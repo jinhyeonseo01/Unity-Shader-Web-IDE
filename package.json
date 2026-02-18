@@ -4,15 +4,17 @@
   "version": "0.1.0",
   "scripts": {
     "gen:symbols-index": "node tools/generate-symbols-index-json.mjs",
-    "predev": "node tools/generate-symbols-index-json.mjs",
+    "gen:shader-viewer-index": "node tools/generate-shader-viewer-index.mjs",
+    "predev": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 8088",
     "dev:8090": "astro dev --host 127.0.0.1 --port 8090",
-    "prebuild": "node tools/generate-symbols-index-json.mjs",
+    "prebuild": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "build": "astro build",
-    "prepreview": "node tools/generate-symbols-index-json.mjs",
+    "prepreview": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 8088",
     "preview:8090": "astro preview --host 127.0.0.1 --port 8090",
-    "check": "astro check"
+    "check": "astro check",
+    "check:shader-viewer-index": "node tools/verify-shader-viewer-index.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

@@ -1,13 +1,13 @@
 ﻿---
-title: "(Generated Code) <URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl`
+# Shader Code Viewer: `<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: "17.3.0"
+- Core 버전: ""
 - 라인 수: 5
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
@@ -15,20 +15,16 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 - (추출된 함수/구조체/매크로 없음)
 
-## Definitions
+## Shader Code Viewer
 
-- (정의 요약 없음)
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;URP&gt;/Shaders/Terrain/TerrainDetailLitInput.hlsl" data-route-path="/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl" class="shader-code-viewer-root"></div>
 
-## Code
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
 
-```hlsl
-
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-TEXTURE2D(_MainTex);       SAMPLER(sampler_MainTex);
-float4 _MainTex_ST;
-```
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
+</div>

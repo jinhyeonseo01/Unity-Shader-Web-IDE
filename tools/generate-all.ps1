@@ -48,6 +48,7 @@ $versionRoot = Join-Path $generatedRoot $urpDirName
 $symbolsDir = Join-Path $versionRoot "symbols"
 $xrefDir = Join-Path $versionRoot "xref"
 $codeDir = Join-Path $versionRoot "code"
+$viewerDir = Join-Path $repoRoot (Join-Path "book/public/generated" (Join-Path $urpDirName "viewer"))
 Ensure-Dir $versionRoot
 Ensure-Dir $symbolsDir
 Ensure-Dir $xrefDir
@@ -62,6 +63,7 @@ $litMapVersioned = Join-Path $versionRoot "urp-lit-map.md"
 
 & (Join-Path $scriptDir "generate-urp-hlsl-symbol-index.ps1") -UnityProjectRoot $projectRoot -OutputDir $symbolsDir
 & (Join-Path $scriptDir "generate-urp-hlsl-xref.ps1") -UnityProjectRoot $projectRoot -OutputPath (Join-Path $xrefDir "lit-key-symbols.md")
+& node (Join-Path $scriptDir "generate-shader-viewer-index.mjs")
 
 $now = Get-Date -Format "yyyy-MM-dd"
 $readmePath = Join-Path $generatedRoot "README.md"
@@ -105,6 +107,7 @@ $md += ('- `book/generated/{0}/symbols/macros.md`' -f $urpDirName)
 $md += ('- `book/generated/{0}/symbols/files.md`' -f $urpDirName)
 $md += ('- `book/generated/{0}/xref/lit-key-symbols.md`' -f $urpDirName)
 $md += ('- `book/generated/{0}/code/index.md`' -f $urpDirName)
+$md += ('- `book/public/generated/{0}/viewer/manifest.json`' -f $urpDirName)
 $md += ""
 $md += "## 운영 원칙"
 $md += ""
@@ -120,4 +123,5 @@ Write-Host " - $litMapVersioned"
 Write-Host " - $symbolsDir"
 Write-Host " - $xrefDir"
 Write-Host " - $codeDir"
+Write-Host " - $viewerDir"
 

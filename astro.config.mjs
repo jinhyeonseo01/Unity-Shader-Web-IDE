@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
 const siteUrl = (process.env.SITE_URL || "https://example.com").replace(/\/+$/, "");
+const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 
 export default defineConfig({
   site: siteUrl,
@@ -10,7 +11,7 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
-    cacheDir: ".cache/vite-site-seo",
+    cacheDir: viteCacheDir,
     optimizeDeps: {
       noDiscovery: true,
       include: [],

@@ -1,14 +1,14 @@
 ﻿---
-title: "(Generated) Code Browser"
-description: "urp-17.3.0 기반 URP/Core HLSL + Shader 코드 브라우저"
+title: "(Generated) Shader Code Viewer Index"
+description: "urp-17.3.0 기반 URP/Core HLSL + Shader 뷰어 파일 인덱스"
 ---
 
-# (Generated) Code Browser
+# (Generated) Shader Code Viewer Index
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: "17.3.0"
-- 파일 수: 278
+- Core 버전: ""
+- 파일 수: 204
 
 ## Links
 
@@ -22,80 +22,6 @@ description: "urp-17.3.0 기반 URP/Core HLSL + Shader 코드 브라우저"
 
 | File | Type | Lines | Functions | Structs | Macros |
 |---|---|---:|---:|---:|---:|
-| [`<CORE>/ShaderLibrary/ACES.hlsl`](CORE/ShaderLibrary/ACES.hlsl.md) | `.hlsl` | 1521 | 51 | 1 | 3 |
-| [`<CORE>/ShaderLibrary/AmbientProbe.hlsl`](CORE/ShaderLibrary/AmbientProbe.hlsl.md) | `.hlsl` | 96 | 6 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/API/D3D11.hlsl`](CORE/ShaderLibrary/API/D3D11.hlsl.md) | `.hlsl` | 164 | 0 | 0 | 126 |
-| [`<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl`](CORE/ShaderLibrary/API/FoveatedRendering_Metal.hlsl.md) | `.hlsl` | 89 | 7 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/API/GLCore.hlsl`](CORE/ShaderLibrary/API/GLCore.hlsl.md) | `.hlsl` | 185 | 0 | 0 | 135 |
-| [`<CORE>/ShaderLibrary/API/GLES3.hlsl`](CORE/ShaderLibrary/API/GLES3.hlsl.md) | `.hlsl` | 206 | 0 | 0 | 140 |
-| [`<CORE>/ShaderLibrary/API/Metal.hlsl`](CORE/ShaderLibrary/API/Metal.hlsl.md) | `.hlsl` | 157 | 0 | 0 | 124 |
-| [`<CORE>/ShaderLibrary/API/Switch.hlsl`](CORE/ShaderLibrary/API/Switch.hlsl.md) | `.hlsl` | 155 | 0 | 0 | 123 |
-| [`<CORE>/ShaderLibrary/API/Switch2.hlsl`](CORE/ShaderLibrary/API/Switch2.hlsl.md) | `.hlsl` | 155 | 0 | 0 | 123 |
-| [`<CORE>/ShaderLibrary/API/Validate.hlsl`](CORE/ShaderLibrary/API/Validate.hlsl.md) | `.hlsl` | 38 | 0 | 0 | 6 |
-| [`<CORE>/ShaderLibrary/API/Vulkan.hlsl`](CORE/ShaderLibrary/API/Vulkan.hlsl.md) | `.hlsl` | 184 | 1 | 0 | 130 |
-| [`<CORE>/ShaderLibrary/API/WebGPU.hlsl`](CORE/ShaderLibrary/API/WebGPU.hlsl.md) | `.hlsl` | 156 | 0 | 0 | 124 |
-| [`<CORE>/ShaderLibrary/AreaLighting.hlsl`](CORE/ShaderLibrary/AreaLighting.hlsl.md) | `.hlsl` | 436 | 8 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/BC6H.hlsl`](CORE/ShaderLibrary/BC6H.hlsl.md) | `.hlsl` | 187 | 12 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/BSDF.hlsl`](CORE/ShaderLibrary/BSDF.hlsl.md) | `.hlsl` | 665 | 53 | 1 | 1 |
-| [`<CORE>/ShaderLibrary/Color.hlsl`](CORE/ShaderLibrary/Color.hlsl.md) | `.hlsl` | 736 | 74 | 1 | 6 |
-| [`<CORE>/ShaderLibrary/Common.hlsl`](CORE/ShaderLibrary/Common.hlsl.md) | `.hlsl` | 1741 | 120 | 9 | 151 |
-| [`<CORE>/ShaderLibrary/CommonDeprecated.hlsl`](CORE/ShaderLibrary/CommonDeprecated.hlsl.md) | `.hlsl` | 17 | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](CORE/ShaderLibrary/CommonLighting.hlsl.md) | `.hlsl` | 559 | 38 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/CommonMaterial.hlsl`](CORE/ShaderLibrary/CommonMaterial.hlsl.md) | `.hlsl` | 370 | 37 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/CommonShadow.hlsl`](CORE/ShaderLibrary/CommonShadow.hlsl.md) | `.hlsl` | 14 | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Coverage.hlsl`](CORE/ShaderLibrary/Coverage.hlsl.md) | `.hlsl` | 424 | 15 | 2 | 1 |
-| [`<CORE>/ShaderLibrary/Debug.hlsl`](CORE/ShaderLibrary/Debug.hlsl.md) | `.hlsl` | 473 | 29 | 0 | 29 |
-| [`<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl`](CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md) | `.hlsl` | 771 | 40 | 0 | 58 |
-| [`<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl.md) | `.hlsl` | 16 | 0 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/DynamicScaling.hlsl`](CORE/ShaderLibrary/DynamicScaling.hlsl.md) | `.hlsl` | 17 | 2 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl`](CORE/ShaderLibrary/DynamicScalingClamping.hlsl.md) | `.hlsl` | 55 | 9 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/EntityLighting.hlsl`](CORE/ShaderLibrary/EntityLighting.hlsl.md) | `.hlsl` | 348 | 17 | 0 | 31 |
-| [`<CORE>/ShaderLibrary/Filtering.hlsl`](CORE/ShaderLibrary/Filtering.hlsl.md) | `.hlsl` | 172 | 14 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/FoveatedRendering.hlsl`](CORE/ShaderLibrary/FoveatedRendering.hlsl.md) | `.hlsl` | 218 | 36 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md) | `.hlsl` | 18 | 0 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/GeometricTools.hlsl`](CORE/ShaderLibrary/GeometricTools.hlsl.md) | `.hlsl` | 313 | 20 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/GlobalSamplers.hlsl`](CORE/ShaderLibrary/GlobalSamplers.hlsl.md) | `.hlsl` | 14 | 0 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl`](CORE/ShaderLibrary/GraniteShaderLibBase.hlsl.md) | `.hlsl` | 864 | 40 | 9 | 93 |
-| [`<CORE>/ShaderLibrary/Hashes.hlsl`](CORE/ShaderLibrary/Hashes.hlsl.md) | `.hlsl` | 227 | 23 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/HDROutput.hlsl`](CORE/ShaderLibrary/HDROutput.hlsl.md) | `.hlsl` | 865 | 78 | 0 | 17 |
-| [`<CORE>/ShaderLibrary/ImageBasedLighting.hlsl`](CORE/ShaderLibrary/ImageBasedLighting.hlsl.md) | `.hlsl` | 703 | 22 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/Macros.hlsl`](CORE/ShaderLibrary/Macros.hlsl.md) | `.hlsl` | 191 | 95 | 0 | 57 |
-| [`<CORE>/ShaderLibrary/MetaPass.hlsl`](CORE/ShaderLibrary/MetaPass.hlsl.md) | `.hlsl` | 188 | 10 | 1 | 8 |
-| [`<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl`](CORE/ShaderLibrary/MostRepresentativePoint.hlsl.md) | `.hlsl` | 76 | 6 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl`](CORE/ShaderLibrary/NormalSurfaceGradient.hlsl.md) | `.hlsl` | 103 | 11 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Packing.hlsl`](CORE/ShaderLibrary/Packing.hlsl.md) | `.hlsl` | 628 | 58 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ParallaxMapping.hlsl`](CORE/ShaderLibrary/ParallaxMapping.hlsl.md) | `.hlsl` | 52 | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl`](CORE/ShaderLibrary/PerPixelDisplacement.hlsl.md) | `.hlsl` | 128 | 0 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/PhysicalCamera.hlsl`](CORE/ShaderLibrary/PhysicalCamera.hlsl.md) | `.hlsl` | 75 | 7 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Random.hlsl`](CORE/ShaderLibrary/Random.hlsl.md) | `.hlsl` | 110 | 14 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Refraction.hlsl`](CORE/ShaderLibrary/Refraction.hlsl.md) | `.hlsl` | 70 | 2 | 1 | 1 |
-| [`<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl`](CORE/ShaderLibrary/Sampling/Fibonacci.hlsl.md) | `.hlsl` | 306 | 7 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl`](CORE/ShaderLibrary/Sampling/Hammersley.hlsl.md) | `.hlsl` | 444 | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl`](CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md) | `.hlsl` | 75 | 0 | 1 | 22 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md) | `.hlsl` | 64 | 1 | 0 | 13 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](CORE/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl.md) | `.hlsl` | 57 | 2 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/Sampling/Sampling.hlsl`](CORE/ShaderLibrary/Sampling/Sampling.hlsl.md) | `.hlsl` | 328 | 20 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`](CORE/ShaderLibrary/ScreenCoordOverride.hlsl.md) | `.hlsl` | 25 | 2 | 0 | 7 |
-| [`<CORE>/ShaderLibrary/SDF2D.hlsl`](CORE/ShaderLibrary/SDF2D.hlsl.md) | `.hlsl` | 28 | 3 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl`](CORE/ShaderLibrary/ShaderDebugPrint.hlsl.md) | `.hlsl` | 299 | 4 | 0 | 9 |
-| [`<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl`](CORE/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl.md) | `.hlsl` | 261 | 8 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/SixWayLighting.hlsl`](CORE/ShaderLibrary/SixWayLighting.hlsl.md) | `.hlsl` | 70 | 4 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl`](CORE/ShaderLibrary/SpaceFillingCurves.hlsl.md) | `.hlsl` | 82 | 10 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/SpaceTransforms.hlsl`](CORE/ShaderLibrary/SpaceTransforms.hlsl.md) | `.hlsl` | 347 | 34 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/SphericalHarmonics.hlsl`](CORE/ShaderLibrary/SphericalHarmonics.hlsl.md) | `.hlsl` | 212 | 11 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/Tessellation.hlsl`](CORE/ShaderLibrary/Tessellation.hlsl.md) | `.hlsl` | 66 | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Texture.hlsl`](CORE/ShaderLibrary/Texture.hlsl.md) | `.hlsl` | 179 | 7 | 5 | 9 |
-| [`<CORE>/ShaderLibrary/TextureStack.hlsl`](CORE/ShaderLibrary/TextureStack.hlsl.md) | `.hlsl` | 471 | 11 | 8 | 43 |
-| [`<CORE>/ShaderLibrary/TextureXR.hlsl`](CORE/ShaderLibrary/TextureXR.hlsl.md) | `.hlsl` | 225 | 0 | 0 | 95 |
-| [`<CORE>/ShaderLibrary/Threading.hlsl`](CORE/ShaderLibrary/Threading.hlsl.md) | `.hlsl` | 200 | 3 | 3 | 6 |
-| [`<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl`](CORE/ShaderLibrary/ThreadingEmuImpl.hlsl.md) | `.hlsl` | 288 | 0 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl`](CORE/ShaderLibrary/ThreadingSM6Impl.hlsl.md) | `.hlsl` | 171 | 0 | 0 | 6 |
-| [`<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl`](CORE/ShaderLibrary/UnityDOTSInstancing.hlsl.md) | `.hlsl` | 802 | 61 | 1 | 97 |
-| [`<CORE>/ShaderLibrary/UnityInstancing.hlsl`](CORE/ShaderLibrary/UnityInstancing.hlsl.md) | `.hlsl` | 504 | 1 | 0 | 146 |
-| [`<CORE>/ShaderLibrary/Version.hlsl`](CORE/ShaderLibrary/Version.hlsl.md) | `.hlsl` | 9 | 0 | 0 | 5 |
-| [`<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl`](CORE/ShaderLibrary/VertexCubeSlicing.hlsl.md) | `.hlsl` | 54 | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/VirtualTexturing.hlsl`](CORE/ShaderLibrary/VirtualTexturing.hlsl.md) | `.hlsl` | 220 | 6 | 1 | 12 |
-| [`<CORE>/ShaderLibrary/VolumeRendering.hlsl`](CORE/ShaderLibrary/VolumeRendering.hlsl.md) | `.hlsl` | 456 | 37 | 0 | 1 |
 | [`<URP>/ShaderLibrary/AmbientOcclusion.hlsl`](URP/ShaderLibrary/AmbientOcclusion.hlsl.md) | `.hlsl` | 68 | 4 | 1 | 2 |
 | [`<URP>/ShaderLibrary/BRDF.hlsl`](URP/ShaderLibrary/BRDF.hlsl.md) | `.hlsl` | 252 | 17 | 1 | 2 |
 | [`<URP>/ShaderLibrary/Clustering.hlsl`](URP/ShaderLibrary/Clustering.hlsl.md) | `.hlsl` | 153 | 4 | 1 | 4 |

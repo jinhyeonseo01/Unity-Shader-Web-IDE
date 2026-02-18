@@ -1,13 +1,13 @@
 ﻿---
-title: "(Generated Code) <URP>/Shaders/Utils/FallbackLoading.shader"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <URP>/Shaders/Utils/FallbackLoading.shader"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<URP>/Shaders/Utils/FallbackLoading.shader`
+# Shader Code Viewer: `<URP>/Shaders/Utils/FallbackLoading.shader`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: "17.3.0"
+- Core 버전: ""
 - 라인 수: 68
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
@@ -15,7 +15,7 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -24,101 +24,16 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Function | `vert` | 50 | [go](#fn-vert-l50) |
 | Function | `frag` | 59 | [go](#fn-frag-l59) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;URP&gt;/Shaders/Utils/FallbackLoading.shader" data-route-path="/generated/urp-17.3.0/code/URP/Shaders/Utils/FallbackLoading.shader" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="st-appdata-t-l38"></a>
-### Struct: `appdata_t`
-
-- line: 38
-- snippet: `struct appdata_t`
-
 <a id="st-v2f-l44"></a>
-### Struct: `v2f`
-
-- line: 44
-- snippet: `struct v2f`
-
 <a id="fn-vert-l50"></a>
-### Function: `vert`
-
-- line: 50
-- snippet: `v2f vert (appdata_t v)`
-
 <a id="fn-frag-l59"></a>
-### Function: `frag`
-
-- line: 59
-- snippet: `float4 frag (v2f i) : SV_Target`
-
-## Code
-
-```shader
-Shader "Hidden/Universal Render Pipeline/FallbackLoading"
-{
-    SubShader
-    {
-        Tags
-        {
-            "RenderType" = "Opaque"
-            "RenderPipeline" = "UniversalPipeline"
-            "IgnoreProjector" = "True"
-            "ShaderModel" = "4.5"
-        }
-
-        Pass
-        {
-            HLSLPROGRAM
-            #pragma target 4.5
-            #pragma editor_sync_compilation
-
-            // -------------------------------------
-            // Shader Stages
-            #pragma vertex vert
-            #pragma fragment frag
-
-            // -------------------------------------
-            // Unity defined keywords
-            #pragma multi_compile _ STEREO_INSTANCING_ON STEREO_MULTIVIEW_ON
-            #pragma multi_compile _ DOTS_INSTANCING_ON
-
-            //--------------------------------------
-            // DOTS Instancing
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-
-            // -------------------------------------
-            // Includes
-            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl"
-
-            struct appdata_t
-            {
-                float4 vertex : POSITION;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            struct v2f
-            {
-                float4 vertex : SV_POSITION;
-                UNITY_VERTEX_OUTPUT_STEREO
-            };
-
-            v2f vert (appdata_t v)
-            {
-                v2f o;
-                UNITY_SETUP_INSTANCE_ID(v);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.vertex = TransformObjectToHClip(v.vertex.xyz);
-                return o;
-            }
-
-            float4 frag (v2f i) : SV_Target
-            {
-                return float4(0,1,1,1);
-            }
-            ENDHLSL
-        }
-    }
-
-    Fallback Off
-}
-```
+</div>

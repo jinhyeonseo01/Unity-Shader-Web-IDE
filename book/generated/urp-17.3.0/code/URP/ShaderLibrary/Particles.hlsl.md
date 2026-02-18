@@ -1,13 +1,13 @@
 ﻿---
-title: "(Generated Code) <URP>/ShaderLibrary/Particles.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <URP>/ShaderLibrary/Particles.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<URP>/ShaderLibrary/Particles.hlsl`
+# Shader Code Viewer: `<URP>/ShaderLibrary/Particles.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: "17.3.0"
+- Core 버전: ""
 - 라인 수: 238
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
@@ -15,7 +15,7 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -39,361 +39,31 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Function | `GetParticleTexcoords` | 184 | [go](#fn-getparticletexcoords-l184) |
 | Function | `GetParticleTexcoords` | 232 | [go](#fn-getparticletexcoords-l232) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;URP&gt;/ShaderLibrary/Particles.hlsl" data-route-path="/generated/urp-17.3.0/code/URP/ShaderLibrary/Particles.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-particles-included-l2"></a>
-### Macro: `UNIVERSAL_PARTICLES_INCLUDED`
-
-- line: 2
-- snippet: `#define UNIVERSAL_PARTICLES_INCLUDED`
-
 <a id="st-particleparams-l13"></a>
-### Struct: `ParticleParams`
-
-- line: 13
-- snippet: `struct ParticleParams`
-
 <a id="fn-initparticleparams-l23"></a>
-### Function: `InitParticleParams`
-
-- line: 23
-- snippet: `void InitParticleParams(VaryingsParticle input, out ParticleParams output)`
-
 <a id="mc-albedo-mul-l49"></a>
-### Macro: `ALBEDO_MUL`
-
-- line: 49
-- snippet: `#define ALBEDO_MUL albedo`
-
 <a id="mc-albedo-mul-l51"></a>
-### Macro: `ALBEDO_MUL`
-
-- line: 51
-- snippet: `#define ALBEDO_MUL albedo.a`
-
 <a id="mc-soft-particle-mul-albedo-l55"></a>
-### Macro: `SOFT_PARTICLE_MUL_ALBEDO`
-
-- line: 55
-- snippet: `#define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) albedo * val`
-
 <a id="mc-soft-particle-mul-albedo-l57"></a>
-### Macro: `SOFT_PARTICLE_MUL_ALBEDO`
-
-- line: 57
-- snippet: `#define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) half4(lerp(half3(1.0, 1.0, 1.0), albedo.rgb, albedo.a * val), albedo.a * val)`
-
 <a id="mc-soft-particle-mul-albedo-l59"></a>
-### Macro: `SOFT_PARTICLE_MUL_ALBEDO`
-
-- line: 59
-- snippet: `#define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) albedo * half4(1.0, 1.0, 1.0, val)`
-
 <a id="fn-mixparticlecolor-l63"></a>
-### Function: `MixParticleColor`
-
-- line: 63
-- snippet: `half4 MixParticleColor(half4 baseColor, half4 particleColor, half4 colorAddSubDiff)`
-
 <a id="fn-softparticles-l87"></a>
-### Function: `SoftParticles`
-
-- line: 87
-- snippet: `float SoftParticles(float near, float far, float4 projection)`
-
 <a id="fn-softparticles-l104"></a>
-### Function: `SoftParticles`
-
-- line: 104
-- snippet: `float SoftParticles(float near, float far, ParticleParams params)`
-
 <a id="fn-camerafade-l121"></a>
-### Function: `CameraFade`
-
-- line: 121
-- snippet: `half CameraFade(float near, float far, float4 projection)`
-
 <a id="fn-alphamodulateandpremultiply-l127"></a>
-### Function: `AlphaModulateAndPremultiply`
-
-- line: 127
-- snippet: `half3 AlphaModulateAndPremultiply(half3 albedo, half alpha)`
-
 <a id="fn-distortion-l138"></a>
-### Function: `Distortion`
-
-- line: 138
-- snippet: `half3 Distortion(float4 baseColor, float3 normal, half strength, half blend, float4 projection)`
-
 <a id="fn-blendtexture-l147"></a>
-### Function: `BlendTexture`
-
-- line: 147
-- snippet: `half4 BlendTexture(TEXTURE2D_PARAM(_Texture, sampler_Texture), float2 uv, float3 blendUv)`
-
 <a id="fn-samplenormalts-l158"></a>
-### Function: `SampleNormalTS`
-
-- line: 158
-- snippet: `half3 SampleNormalTS(float2 uv, float3 blendUv, TEXTURE2D_PARAM(bumpMap, sampler_bumpMap), half scale = half(1.0))`
-
 <a id="fn-getparticlecolor-l172"></a>
-### Function: `GetParticleColor`
-
-- line: 172
-- snippet: `half4 GetParticleColor(half4 color)`
-
 <a id="fn-getparticletexcoords-l184"></a>
-### Function: `GetParticleTexcoords`
-
-- line: 184
-- snippet: `void GetParticleTexcoords(out float2 outputTexcoord, out float3 outputTexcoord2AndBlend, in float4 inputTexcoords, in float inputBlend)`
-
 <a id="fn-getparticletexcoords-l232"></a>
-### Function: `GetParticleTexcoords`
-
-- line: 232
-- snippet: `void GetParticleTexcoords(out float2 outputTexcoord, in float2 inputTexcoord)`
-
-## Code
-
-```hlsl
-#ifndef UNIVERSAL_PARTICLES_INCLUDED
-#define UNIVERSAL_PARTICLES_INCLUDED
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ParticlesInstancing.hlsl"
-#include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
-#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl"
-
-
-struct ParticleParams
-{
-    float4 positionWS;
-    float4 vertexColor;
-    float4 projectedPosition;
-    half4 baseColor;
-    float3 blendUv;
-    float2 uv;
-};
-
-void InitParticleParams(VaryingsParticle input, out ParticleParams output)
-{
-    output = (ParticleParams) 0;
-    output.uv = input.texcoord;
-    output.vertexColor = input.color;
-
-    #if defined(_FLIPBOOKBLENDING_ON)
-        output.blendUv = input.texcoord2AndBlend;
-    #else
-        output.blendUv = float3(0,0,0);
-    #endif
-
-    #if !defined(PARTICLES_EDITOR_META_PASS)
-        output.positionWS = input.positionWS;
-        output.baseColor = _BaseColor;
-
-        #if defined(_SOFTPARTICLES_ON) || defined(_FADING_ON) || defined(_DISTORTION_ON)
-            output.projectedPosition = input.projectedPosition;
-        #else
-            output.projectedPosition = float4(0,0,0,0);
-        #endif
-    #endif
-}
-
-// Pre-multiplied alpha helper
-#if defined(_ALPHAPREMULTIPLY_ON)
-    #define ALBEDO_MUL albedo
-#else
-    #define ALBEDO_MUL albedo.a
-#endif
-
-#if defined(_ALPHAPREMULTIPLY_ON)
-    #define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) albedo * val
-#elif defined(_ALPHAMODULATE_ON)
-    #define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) half4(lerp(half3(1.0, 1.0, 1.0), albedo.rgb, albedo.a * val), albedo.a * val)
-#else
-    #define SOFT_PARTICLE_MUL_ALBEDO(albedo, val) albedo * half4(1.0, 1.0, 1.0, val)
-#endif
-
-// Color blending fragment function
-half4 MixParticleColor(half4 baseColor, half4 particleColor, half4 colorAddSubDiff)
-{
-#if defined(_COLOROVERLAY_ON) // Overlay blend
-    half4 output = baseColor;
-    output.rgb = lerp(1 - 2 * (1 - baseColor.rgb) * (1 - particleColor.rgb), 2 * baseColor.rgb * particleColor.rgb, step(baseColor.rgb, 0.5));
-    output.a *= particleColor.a;
-    return output;
-#elif defined(_COLORCOLOR_ON) // Color blend
-    half3 aHSL = RgbToHsv(baseColor.rgb);
-    half3 bHSL = RgbToHsv(particleColor.rgb);
-    half3 rHSL = half3(bHSL.x, bHSL.y, aHSL.z);
-    return half4(HsvToRgb(rHSL), baseColor.a * particleColor.a);
-#elif defined(_COLORADDSUBDIFF_ON) // Additive, Subtractive and Difference blends based on 'colorAddSubDiff'
-    half4 output = baseColor;
-    output.rgb = baseColor.rgb + particleColor.rgb * colorAddSubDiff.x;
-    output.rgb = lerp(output.rgb, abs(output.rgb), colorAddSubDiff.y);
-    output.a *= particleColor.a;
-    return output;
-#else // Default to Multiply blend
-    return baseColor * particleColor;
-#endif
-}
-
-// Soft particles - returns alpha value for fading particles based on the depth to the background pixel
-float SoftParticles(float near, float far, float4 projection)
-{
-    float fade = 1;
-    if (near > 0.0 || far > 0.0)
-    {
-        float2 uv = UnityStereoTransformScreenSpaceTex(projection.xy / projection.w);
-        uv = FoveatedRemapLinearToNonUniform(uv);
-
-        float rawDepth = SAMPLE_TEXTURE2D_X(_CameraDepthTexture, sampler_PointClamp, uv).r;
-        float sceneZ = (unity_OrthoParams.w == 0) ? LinearEyeDepth(rawDepth, _ZBufferParams) : LinearDepthToEyeDepth(rawDepth);
-        float thisZ = LinearEyeDepth(projection.z / projection.w, _ZBufferParams);
-        fade = saturate(far * ((sceneZ - near) - thisZ));
-    }
-    return fade;
-}
-
-// Soft particles - returns alpha value for fading particles based on the depth to the background pixel
-float SoftParticles(float near, float far, ParticleParams params)
-{
-    float fade = 1;
-    if (near > 0.0 || far > 0.0)
-    {
-        float2 uv = UnityStereoTransformScreenSpaceTex(params.projectedPosition.xy / params.projectedPosition.w);
-        uv = FoveatedRemapLinearToNonUniform(uv);
-
-        float rawDepth = SAMPLE_TEXTURE2D_X(_CameraDepthTexture, sampler_CameraDepthTexture, uv).r;
-        float sceneZ = (unity_OrthoParams.w == 0) ? LinearEyeDepth(rawDepth, _ZBufferParams) : LinearDepthToEyeDepth(rawDepth);
-        float thisZ = LinearEyeDepth(params.positionWS.xyz, GetWorldToViewMatrix());
-        fade = saturate(far * ((sceneZ - near) - thisZ));
-    }
-    return fade;
-}
-
-// Camera fade - returns alpha value for fading particles based on camera distance
-half CameraFade(float near, float far, float4 projection)
-{
-    float thisZ = LinearEyeDepth(projection.z / projection.w, _ZBufferParams);
-    return half(saturate((thisZ - near) * far));
-}
-
-half3 AlphaModulateAndPremultiply(half3 albedo, half alpha)
-{
-#if defined(_ALPHAMODULATE_ON)
-    return AlphaModulate(albedo, alpha);
-#elif defined(_ALPHAPREMULTIPLY_ON)
-    return AlphaPremultiply(albedo, alpha);
-#endif
-    return albedo;
-}
-
-
-half3 Distortion(float4 baseColor, float3 normal, half strength, half blend, float4 projection)
-{
-    float2 screenUV = (projection.xy / projection.w) + normal.xy * strength * baseColor.a;
-    screenUV = UnityStereoTransformScreenSpaceTex(screenUV);
-    float3 distortion = SampleSceneColor(screenUV);
-    return half3(lerp(distortion, baseColor.rgb, saturate(baseColor.a - blend)));
-}
-
-// Sample a texture and do blending for texture sheet animation if needed
-half4 BlendTexture(TEXTURE2D_PARAM(_Texture, sampler_Texture), float2 uv, float3 blendUv)
-{
-    half4 color = half4(SAMPLE_TEXTURE2D(_Texture, sampler_Texture, uv));
-#ifdef _FLIPBOOKBLENDING_ON
-    half4 color2 = half4(SAMPLE_TEXTURE2D(_Texture, sampler_Texture, blendUv.xy));
-    color = lerp(color, color2, half(blendUv.z));
-#endif
-    return color;
-}
-
-// Sample a normal map in tangent space
-half3 SampleNormalTS(float2 uv, float3 blendUv, TEXTURE2D_PARAM(bumpMap, sampler_bumpMap), half scale = half(1.0))
-{
-#if defined(_NORMALMAP)
-    half4 n = BlendTexture(TEXTURE2D_ARGS(bumpMap, sampler_bumpMap), uv, blendUv);
-    #if BUMP_SCALE_NOT_SUPPORTED
-        return UnpackNormal(n);
-    #else
-        return UnpackNormalScale(n, scale);
-    #endif
-#else
-    return half3(0.0, 0.0, 1.0);
-#endif
-}
-
-half4 GetParticleColor(half4 color)
-{
-#if defined(UNITY_PARTICLE_INSTANCING_ENABLED)
-#if !defined(UNITY_PARTICLE_INSTANCE_DATA_NO_COLOR)
-    UNITY_PARTICLE_INSTANCE_DATA data = unity_ParticleInstanceData[unity_InstanceID];
-    color = lerp(half4(1.0, 1.0, 1.0, 1.0), color, unity_ParticleUseMeshColors);
-    color *= half4(UnpackFromR8G8B8A8(data.color));
-#endif
-#endif
-    return color;
-}
-
-void GetParticleTexcoords(out float2 outputTexcoord, out float3 outputTexcoord2AndBlend, in float4 inputTexcoords, in float inputBlend)
-{
-#if defined(UNITY_PARTICLE_INSTANCING_ENABLED)
-    if (unity_ParticleUVShiftData.x != 0.0)
-    {
-        UNITY_PARTICLE_INSTANCE_DATA data = unity_ParticleInstanceData[unity_InstanceID];
-
-        float numTilesX = unity_ParticleUVShiftData.y;
-        float2 animScale = unity_ParticleUVShiftData.zw;
-#ifdef UNITY_PARTICLE_INSTANCE_DATA_NO_ANIM_FRAME
-        float sheetIndex = 0.0;
-#else
-        float sheetIndex = data.animFrame;
-#endif
-
-        float index0 = floor(sheetIndex);
-        float vIdx0 = floor(index0 / numTilesX);
-        float uIdx0 = floor(index0 - vIdx0 * numTilesX);
-        float2 offset0 = float2(uIdx0 * animScale.x, (1.0 - animScale.y) - vIdx0 * animScale.y); // Copied from built-in as is and it looks like upside-down flip
-
-        outputTexcoord = inputTexcoords.xy * animScale.xy + offset0.xy;
-
-#ifdef _FLIPBOOKBLENDING_ON
-        float index1 = floor(sheetIndex + 1.0);
-        float vIdx1 = floor(index1 / numTilesX);
-        float uIdx1 = floor(index1 - vIdx1 * numTilesX);
-        float2 offset1 = float2(uIdx1 * animScale.x, (1.0 - animScale.y) - vIdx1 * animScale.y);
-
-        outputTexcoord2AndBlend.xy = inputTexcoords.xy * animScale.xy + offset1.xy;
-        outputTexcoord2AndBlend.z = frac(sheetIndex);
-#endif
-    }
-    else
-#endif
-    {
-        outputTexcoord = inputTexcoords.xy;
-#ifdef _FLIPBOOKBLENDING_ON
-        outputTexcoord2AndBlend.xy = inputTexcoords.zw;
-        outputTexcoord2AndBlend.z = inputBlend;
-#endif
-    }
-
-#ifndef _FLIPBOOKBLENDING_ON
-    outputTexcoord2AndBlend.xy = inputTexcoords.xy;
-    outputTexcoord2AndBlend.z = 0.5;
-#endif
-}
-
-void GetParticleTexcoords(out float2 outputTexcoord, in float2 inputTexcoord)
-{
-    float3 dummyTexcoord2AndBlend = 0.0;
-    GetParticleTexcoords(outputTexcoord, dummyTexcoord2AndBlend, inputTexcoord.xyxy, 0.0);
-}
-
-#endif // UNIVERSAL_PARTICLES_INCLUDED
-```
+</div>

@@ -118,6 +118,19 @@ const ogType = currentRoute === "/" ? "website" : "article";
     </div>
 
     <script>
+      const shaderViewerRoots = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
+      );
+      if (shaderViewerRoots.length > 0) {
+        import("../scripts/shader-viewer/bootstrap")
+          .then(({ mountShaderCodeViewers }) => {
+            mountShaderCodeViewers(shaderViewerRoots);
+          })
+          .catch((error: unknown) => {
+            console.error("[shader-viewer] bootstrap failed", error);
+          });
+      }
+
       const mermaidNodes = document.querySelectorAll<HTMLElement>(".mermaid");
       if (mermaidNodes.length > 0) {
         import("mermaid").then(({ default: mermaid }) => {

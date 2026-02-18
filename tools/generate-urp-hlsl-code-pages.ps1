@@ -45,6 +45,15 @@ function Collapse-Whitespace([string]$s) {
   return ([regex]::Replace($s, '\s+', ' ')).Trim()
 }
 
+function Escape-HtmlAttr([string]$s) {
+  if ($null -eq $s) { return "" }
+  $v = $s.Replace("&", "&amp;")
+  $v = $v.Replace('"', "&quot;")
+  $v = $v.Replace("<", "&lt;")
+  $v = $v.Replace(">", "&gt;")
+  return $v
+}
+
 function TryParse-FunctionDefinitionAt([string[]]$lines, [int]$startIndex) {
   $line = $lines[$startIndex]
   $trim = $line.Trim()
@@ -133,10 +142,12 @@ $urpRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -Package
 if (-not $urpRoot) { throw "URP package not found under: $projectRoot" }
 
 $coreRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.core"
-if (-not $coreRoot) { throw "SRP Core package not found under: $projectRoot" }
+if (-not $coreRoot) {
+  Write-Warning "SRP Core package not found under: $projectRoot (URP-only mode)"
+}
 
 $urpVersion = Read-PackageJsonVersion $urpRoot
-$coreVersion = Read-PackageJsonVersion $coreRoot
+$coreVersion = if ($coreRoot) { Read-PackageJsonVersion $coreRoot } else { $null }
 $urpDirName = if ($urpVersion) { "urp-$urpVersion" } else { "urp-unknown" }
 $versionRoot = Join-Path $repoRoot (Join-Path "book/generated" $urpDirName)
 
@@ -148,9 +159,11 @@ Ensure-Dir $codeRoot
 
 $roots = @(
   (Join-Path $urpRoot "ShaderLibrary"),
-  (Join-Path $urpRoot "Shaders"),
-  (Join-Path $coreRoot "ShaderLibrary")
+  (Join-Path $urpRoot "Shaders")
 )
+if ($coreRoot) {
+  $roots += (Join-Path $coreRoot "ShaderLibrary")
+}
 
 $sourceFiles = Get-SourceFiles -roots $roots
 $rows = @()
@@ -237,10 +250,11 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   }
   $allSymbols = $allSymbols | Sort-Object Line, Kind, Name
 
-  $codeFence = "hlsl"
-  if ($file.Extension.ToLowerInvariant() -eq ".shader") {
-    $codeFence = "shader"
-  }
+  $routePath = ("/generated/{0}/{1}" -f $urpDirName, ($codeRelative -replace '\.md$', ''))
+  $routePath = $routePath -replace '\\', '/'
+  $escapedAlias = Escape-HtmlAttr $alias
+  $escapedVersion = Escape-HtmlAttr $urpDirName
+  $escapedRoute = Escape-HtmlAttr $routePath
 
   $indexPath = Join-Path $codeRoot "index.md"
   $symbolsFunctions = Join-Path $versionRoot "symbols/functions.md"
@@ -256,11 +270,11 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
 
   $md = @()
   $md += '---'
-  $md += ('title: "(Generated Code) {0}"' -f $alias)
-  $md += ('description: "{0} 코드 스냅샷(HLSL/Shader) + 심볼 앵커"' -f $urpDirName)
+  $md += ('title: "(Shader Code Viewer) {0}"' -f $alias)
+  $md += ('description: "{0} 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"' -f $urpDirName)
   $md += '---'
   $md += ''
-  $md += ('# (Generated Code) `{0}`' -f $alias)
+  $md += ('# Shader Code Viewer: `{0}`' -f $alias)
   $md += ''
   $md += ('- 생성일: {0}' -f $now)
   $md += ('- URP 버전: "{0}"' -f $urpVersion)
@@ -272,7 +286,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $md += ('- 매크로 인덱스: [symbols/macros.md]({0})' -f $linkMacros)
   $md += ('- Lit 키 심볼 xref: [xref/lit-key-symbols.md]({0})' -f $linkXref)
   $md += ''
-  $md += '## Symbol Anchors'
+  $md += '## Symbol Index'
   $md += ''
   if ($allSymbols.Count -eq 0) {
     $md += '- (추출된 함수/구조체/매크로 없음)'
@@ -285,27 +299,18 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
     }
   }
   $md += ''
-  $md += '## Definitions'
+  $md += '## Shader Code Viewer'
   $md += ''
-  if ($allSymbols.Count -eq 0) {
-    $md += '- (정의 요약 없음)'
-    $md += ''
-  }
-  else {
-    foreach ($sym in $allSymbols) {
-      $md += ('<a id="{0}"></a>' -f $sym.Anchor)
-      $md += ('### {0}: `{1}`' -f $sym.Label, $sym.Name)
-      $md += ''
-      $md += ('- line: {0}' -f $sym.Line)
-      $md += ('- snippet: `{0}`' -f ($sym.Snippet -replace '`', '\`'))
-      $md += ''
-    }
-  }
-  $md += '## Code'
+  $md += '<a id="code"></a>'
+  $md += ('<div data-shader-viewer-root data-viewer-version="{0}" data-file-id="{1}" data-route-path="{2}" class="shader-code-viewer-root"></div>' -f $escapedVersion, $escapedAlias, $escapedRoute)
   $md += ''
-  $md += ('```{0}' -f $codeFence)
-  $md += $lines
-  $md += '```'
+  $md += '> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.'
+  $md += ''
+  $md += '<div class="shader-viewer-legacy-anchors" aria-hidden="true">'
+  foreach ($sym in $allSymbols) {
+    $md += ('<a id="{0}"></a>' -f $sym.Anchor)
+  }
+  $md += '</div>'
 
   $md | Set-Content -Path $codeOutPath -Encoding UTF8
 
@@ -323,11 +328,11 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
 $indexOut = Join-Path $codeRoot "index.md"
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) Code Browser"'
-$md += ('description: "{0} 기반 URP/Core HLSL + Shader 코드 브라우저"' -f $urpDirName)
+$md += 'title: "(Generated) Shader Code Viewer Index"'
+$md += ('description: "{0} 기반 URP/Core HLSL + Shader 뷰어 파일 인덱스"' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) Code Browser'
+$md += '# (Generated) Shader Code Viewer Index'
 $md += ''
 $md += ('- 생성일: {0}' -f $now)
 $md += ('- URP 버전: "{0}"' -f $urpVersion)

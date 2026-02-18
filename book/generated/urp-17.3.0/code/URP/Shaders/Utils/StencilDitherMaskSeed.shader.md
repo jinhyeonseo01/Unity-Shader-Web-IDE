@@ -1,13 +1,13 @@
 ﻿---
-title: "(Generated Code) <URP>/Shaders/Utils/StencilDitherMaskSeed.shader"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <URP>/Shaders/Utils/StencilDitherMaskSeed.shader"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<URP>/Shaders/Utils/StencilDitherMaskSeed.shader`
+# Shader Code Viewer: `<URP>/Shaders/Utils/StencilDitherMaskSeed.shader`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: "17.3.0"
+- Core 버전: ""
 - 라인 수: 61
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
@@ -15,82 +15,19 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Function | `Pixel` | 48 | [go](#fn-pixel-l48) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;URP&gt;/Shaders/Utils/StencilDitherMaskSeed.shader" data-route-path="/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDitherMaskSeed.shader" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="fn-pixel-l48"></a>
-### Function: `Pixel`
-
-- line: 48
-- snippet: `void Pixel(Varyings input)`
-
-## Code
-
-```shader
-Shader "Hidden/Universal Render Pipeline/StencilDitherMaskSeed"
-{
-    Properties
-    {
-        _StencilRefDitherMask ("StencilRefDitherMask", Int) = 0
-        _StencilWriteDitherMask ("StencilWriteDitherMask", Int) = 0
-    }
-
-    SubShader
-    {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline"}
-
-        Pass
-        {
-            Name "StencilDitherMaskSeed"
-
-            // -------------------------------------
-            // Render State Commands
-            ZWrite Off
-            ZTest Always
-            Blend Off
-            Cull Off
-
-            // -------------------------------------
-            // Stencil Settings
-            Stencil
-            {
-                Ref [_StencilRefDitherMask]
-                WriteMask [_StencilWriteDitherMask]
-                CompFront Always
-                PassFront Replace
-                PassBack Replace
-            }
-
-            HLSLPROGRAM
-            #pragma target 4.5
-
-            // -------------------------------------
-            // Shader Stages
-            #pragma vertex Vert
-            #pragma fragment Pixel
-
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
-
-            uint _StencilDitherPattern;
-
-            void Pixel(Varyings input)
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-
-                uint a = (uint)input.positionCS.x & 0x1;
-                uint b = (((uint)input.positionCS.y & 0x1) ^ a) << 1;
-                if ((a + b) != _StencilDitherPattern)
-                    discard;
-            }
-
-            ENDHLSL
-        }
-    }
-}
-```
+</div>
