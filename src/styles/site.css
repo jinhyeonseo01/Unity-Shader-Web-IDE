@@ -3,14 +3,14 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-shell: #f1f2ed;
-  --color-paper: #f8f8f4;
-  --color-ink: #17202a;
-  --color-muted: #5f6976;
-  --color-line: #d6dde5;
-  --color-accent: #0f766e;
-  --color-accent-ink: #0b4f49;
-  --color-accent-soft: #d9f4f0;
+  --color-shell: #f4f7fd;
+  --color-paper: #fbfdff;
+  --color-ink: #13223a;
+  --color-muted: #5a6e8d;
+  --color-line: #dbe4f2;
+  --color-accent: #3f73c8;
+  --color-accent-ink: #2d4f8f;
+  --color-accent-soft: #e8f0ff;
 
   --font-sans: "Noto Sans KR", "Noto Sans", sans-serif;
   --font-display: "Noto Sans KR", "Noto Sans", sans-serif;
@@ -111,7 +111,7 @@
   }
 
   .toc-link.is-active {
-    @apply border-accent/35 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(15,118,110,0.2)];
+    @apply border-accent/30 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.16)];
   }
 
   details > summary {
