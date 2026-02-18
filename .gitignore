@@ -1,8 +1,27 @@
 node_modules/
+.pnpm-store/
 
 # VitePress build/cache artifacts
 book/.vitepress/cache/
 book/.vitepress/dist/
+
+# Unity local-generated artifacts
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+MemoryCaptures/
+Recordings/
+
+# IDE/OS local artifacts
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
 
 # Local temp artifacts
 _tmp_*
