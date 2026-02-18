@@ -1,0 +1,191 @@
+﻿{
+    "generatedAt":  "2026-02-18T17:30:02+09:00",
+    "root":  "book",
+    "files":  [
+                  {
+                      "path":  "book/00-getting-started.md",
+                      "title":  "00. 빠른 시작(Quick Start)",
+                      "description":  "Unity 6.3(6000.3) + URP + RenderGraph 환경에서 RenderGraph Viewer와 기성 Feature로 직접 확인하며 공부하는 시작 루틴"
+                  },
+                  {
+                      "path":  "book/00-roadmap.md",
+                      "title":  "00. 학습 로드맵",
+                      "description":  "책 전체를 공부 순서대로 안내하고, 목표 수준/체크포인트/실무 문제 해결 루트를 제시하는 가이드"
+                  },
+                  {
+                      "path":  "book/01-introduction.md",
+                      "title":  "01. 큰그림: 유니티 렌더링 파이프라인과 SRP",
+                      "description":  "Unity 6.3(6000.3) 기준으로 SRP/URP/RenderGraph의 큰 흐름과 버전 감각을 정리한다"
+                  },
+                  {
+                      "path":  "book/02-srp-frame-loop-and-dataflow.md",
+                      "title":  "02. SRP 프레임 루프와 데이터 흐름(CPU↔GPU)",
+                      "description":  "SRP 프레임 루프, 컬링/드로우 구성, NativeArray 감각, CPU↔GPU 경계를 기반으로 RenderGraph/CommandBuffer 이해를 준비한다"
+                  },
+                  {
+                      "path":  "book/03-urp-architecture.md",
+                      "title":  "03. URP 아키텍처: Asset / Renderer / Feature / Pass",
+                      "description":  "URP 확장 포인트(Feature/Pass), 생명주기(Create/AddRenderPasses/Setup/Dispose), Injection Point 선택 기준을 정리한다"
+                  },
+                  {
+                      "path":  "book/04-render-graph-fundamentals.md",
+                      "title":  "04. RenderGraph 핵심 개념과 API (URP 기준)",
+                      "description":  "RenderGraph 패스/리소스 의존성 선언, Frame Data 접근, Import/History 텍스처, Blit/최적화까지 URP 기준으로 정리한다"
+                  },
+                  {
+                      "path":  "book/05-texture-resource-and-ids.md",
+                      "title":  "05. 텍스처 자원과 ID 구조",
+                      "description":  "RenderTexture/RTHandle/TextureHandle 및 Shader Property ID의 차이와 RenderGraph/Compatibility Mode에서의 주고받는 패턴을 정리한다"
+                  },
+                  {
+                      "path":  "book/06-command-buffer-and-context.md",
+                      "title":  "06. CommandBuffer와 ScriptableRenderContext",
+                      "description":  "CommandBuffer 기록/실행 모델, 상태 누수 방지, RenderGraph와의 관계, 프로파일링 기본을 정리한다"
+                  },
+                  {
+                      "path":  "book/07-forward-forwardplus-and-lights.md",
+                      "title":  "07. Forward / Forward+ / Lights",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 Additional Lights의 루프(Forward vs Forward+) 계약, 시그니처, 매크로, 디버깅 루틴을 고정한다"
+                  },
+                  {
+                      "path":  "book/08-urp-hlsl-library-map.md",
+                      "title":  "08. URP HLSL 라이브러리 구조 지도",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 “파일 역할→심볼 시그니처→정의 위치→호출 흐름”을 연결해 탐색/학습 루틴을 고정한다"
+                  },
+                  {
+                      "path":  "book/09-writing-urp-compatible-shaders.md",
+                      "title":  "09. URP 기준 완전 호환 셰이더 작성 가이드",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 Pass 태그/키워드/CBUFFER(SRP Batcher)/Forward+·Deferred·MotionVectors 계약까지 맞추는 ShaderLab/HLSL 체크리스트"
+                  },
+                  {
+                      "path":  "book/10-post-processing-and-fullscreen.md",
+                      "title":  "10. 포스트프로세싱과 Fullscreen Pass",
+                      "description":  "URP 포스트프로세싱(Volume)과 풀스크린 패스 패턴을 RenderGraph 기준으로 설계/구현하는 방법을 정리한다"
+                  },
+                  {
+                      "path":  "book/11-renderer-feature-patterns.md",
+                      "title":  "11. Renderer Feature/Pass 실전 패턴 모음",
+                      "description":  "Copy Color, Depth/Normals 기반 이펙트, 오프스크린 렌더, 다운샘플 체인 등 URP Render Feature 패턴을 정리한다"
+                  },
+                  {
+                      "path":  "book/12-troubleshooting-faq.md",
+                      "title":  "12. 트러블슈팅 / FAQ",
+                      "description":  "URP/RenderGraph/Forward+/SRP Batcher에서 자주 겪는 증상과 원인/해결 절차를 정리한다"
+                  },
+                  {
+                      "path":  "book/13-reference-cheatsheet.md",
+                      "title":  "13. 레퍼런스(치트시트)",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 SRP/URP/RenderGraph/HLSL 핵심 심볼을 “시그니처+정의 위치+참조(xref)”로 빠르게 찾는 페이지"
+                  },
+                  {
+                      "path":  "book/14-resources-and-next-steps.md",
+                      "title":  "14. 관련 리소스 / 다음 단계(Next Steps)",
+                      "description":  "Unity 공식 문서, Graphics/URP 패키지 소스, 실습 과제, 확장 학습 주제를 용도별로 정리한다"
+                  },
+                  {
+                      "path":  "book/15-glossary.md",
+                      "title":  "15. 용어집(Glossary)",
+                      "description":  "SRP/URP/RenderGraph/셰이더 학습에 필요한 핵심 용어를 한 문장 정의와 상호참조로 정리한다"
+                  },
+                  {
+                      "path":  "book/16-urp-shaderlibrary-lit-include-chain.md",
+                      "title":  "16. URP ShaderLibrary 실제 맵: Lit 기준 include 체인",
+                      "description":  "Unity 6.3(6000.3) + URP(17.x)에서 Lit.shader를 기준으로 어떤 HLSL 파일/함수/키워드가 어떻게 연결되는지 ‘실제 소스 기반’으로 지도화한다"
+                  },
+                  {
+                      "path":  "book/17-rendergraph-compute-uav-patterns.md",
+                      "title":  "17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류)",
+                      "description":  "URP RenderGraph에서 AddComputePass/ComputeGraphContext로 컴퓨트 패스를 구성하고, UAV(RandomWrite) 텍스처/버퍼를 안전하게 읽고/쓰는 설계 패턴을 정리한다"
+                  },
+                  {
+                      "path":  "book/18-urp-lit-compatible-pass-template.md",
+                      "title":  "18. URP 완전 호환 ShaderLab Pass 세트 템플릿",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 Forward/ShadowCaster/DepthOnly/DepthNormals/Meta + (옵션) GBuffer/MotionVectors/XR/2D까지 포함한 ‘완전 호환’ Pass 세트 템플릿을 제공한다"
+                  },
+                  {
+                      "path":  "book/19-urp-shader-methods-reference.md",
+                      "title":  "19. URP Shader Methods Reference",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 자주 쓰는 URP/Core HLSL 함수/매크로를 Signature/Returns/Params/Defined-in/Used-by 형태로 정리한 레퍼런스"
+                  },
+                  {
+                      "path":  "book/20-urp-pass-tags-and-lightmode-contract.md",
+                      "title":  "20. URP Pass Tags \u0026 LightMode Contract",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 기준으로 ShaderLab Pass의 LightMode가 URP 파이프라인에서 언제/왜 소비되는지(=계약)를 정리한다"
+                  },
+                  {
+                      "path":  "book/21-urp-hlsl-structs-dataflow.md",
+                      "title":  "21. URP HLSL Structs \u0026 Dataflow",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0에서 VertexPositionInputs/VertexNormalInputs/SurfaceData/InputData/Light를 필드 단위로 해부하고 “누가 채우고 어디서 쓰는지”를 데이터 흐름으로 고정한다"
+                  },
+                  {
+                      "path":  "book/22-urp-lit-callflow-and-edit-points.md",
+                      "title":  "22. URP Lit Call Flow \u0026 Edit Points",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0 Lit Forward(UniversalForward)의 실제 호출 흐름을 소스 기반으로 고정하고, 호환성을 깨지 않는 커스터마이즈 지점을 단계별로 제시한다"
+                  },
+                  {
+                      "path":  "book/23-cn-subculture-shader-rendering-deep-dive.md",
+                      "title":  "23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive",
+                      "description":  "공개된 기술 인터뷰/공식 공지(2024-2026)를 바탕으로 중국 최신 서브컬쳐 게임의 렌더링 패턴을 추출하고 Unity 6.3(6000.3) / URP 17.3.0에서 구현 가능한 심화 셰이더 구조로 정리한다"
+                  },
+                  {
+                      "path":  "book/24-debugging-playbook-unity6-urp.md",
+                      "title":  "24. Debugging Playbook (Unity 6 / URP)",
+                      "description":  "Unity 6.3(6000.3) / URP 17.3.0에서 Frame Debugger/RenderGraph Viewer 기반으로 “증상→원인→확인→해결” 루틴을 정리한 실전 플레이북"
+                  },
+                  {
+                      "path":  "book/25-cn-subculture-rendering-tech-units.md",
+                      "title":  "25. 중국 서브컬쳐 렌더링 기술 단위 분석",
+                      "description":  "Zhihu/CSDN/Baidu 조사와 공개 기술 발표를 합쳐, 카툰/서브컬쳐 렌더링을 기술 단위로 분해하고 URP 17.3.0 구현 계약까지 연결한다"
+                  },
+                  {
+                      "path":  "book/26-cn-subculture-rendering-by-game.md",
+                      "title":  "26. 중국 서브컬쳐 렌더링 게임 단위 분석",
+                      "description":  "주요 타이틀별로 확정 정보와 커뮤니티 역분석을 분리해 읽고, Unity 6.3 / URP 17.3.0에서 재현 가능한 셰이더 아키텍처로 환원한다"
+                  },
+                  {
+                      "path":  "book/27-cn-subculture-rendering-source-notes.md",
+                      "title":  "27. 중국 서브컬쳐 렌더링 소스 노트 (Zhihu/CSDN/Baidu)",
+                      "description":  "웹 조사 소스를 신뢰도별로 분류하고, 문서 설계에 채택/배제한 기준을 명시한다"
+                  },
+                  {
+                      "path":  "book/generated/README.md",
+                      "title":  "Generated",
+                      "description":  "tools/ 스크립트로 생성되는 자동 추출 결과(URP include 맵/심볼 인덱스/xref 등)를 보관하는 폴더"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/symbols/files.md",
+                      "title":  "(Generated) URP HLSL Files Index",
+                      "description":  "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/매크로) 인덱스를 자동 생성"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/symbols/functions.md",
+                      "title":  "(Generated) URP HLSL Functions Index",
+                      "description":  "urp-17.3.0 기반으로 URP/Core HLSL 함수 시그니처/정의 위치를 자동 추출"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/symbols/macros.md",
+                      "title":  "(Generated) URP HLSL Macros Index",
+                      "description":  "urp-17.3.0 기반으로 URP/Core HLSL 매크로(#define) 정의를 자동 추출"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/symbols/structs.md",
+                      "title":  "(Generated) URP HLSL Structs Index",
+                      "description":  "urp-17.3.0 기반으로 URP/Core HLSL 구조체 정의/필드 목록을 자동 추출"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/urp-lit-map.md",
+                      "title":  "(Generated) URP Lit Map",
+                      "description":  "com.unity.render-pipelines.universal 기반으로 Lit.shader의 Pass/LightMode/#include 및 주요 함수 정의 위치를 자동 추출한 문서"
+                  },
+                  {
+                      "path":  "book/generated/urp-17.3.0/xref/lit-key-symbols.md",
+                      "title":  "(Generated) URP HLSL Xref: Lit key symbols",
+                      "description":  "urp-17.3.0 기반으로 Lit 학습 핵심 심볼의 정의 위치/대표 참조를 자동 추출"
+                  },
+                  {
+                      "path":  "book/generated/urp-lit-map.md",
+                      "title":  "(Generated) URP Lit Map",
+                      "description":  "com.unity.render-pipelines.universal 기반으로 Lit.shader의 Pass/LightMode/#include 및 주요 함수 정의 위치를 자동 추출한 문서"
+                  }
+              ]
+}

@@ -1,0 +1,443 @@
+﻿param(
+  [Parameter(Mandatory = $false)]
+  [string]$UnityProjectRoot = ".",
+
+  [Parameter(Mandatory = $false)]
+  [string]$OutputDir = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$repoRoot = Split-Path -Parent $scriptDir
+$pkgResolveLib = Join-Path $scriptDir "_lib/UnityPackageResolve.ps1"
+$codeNavLib = Join-Path $scriptDir "_lib/GeneratedCodeNav.ps1"
+if (Test-Path $pkgResolveLib) { . $pkgResolveLib }
+if (Test-Path $codeNavLib) { . $codeNavLib }
+
+function Read-PackageJsonVersion([string]$packageRoot) {
+  $pkgJson = Join-Path $packageRoot "package.json"
+  if (-not (Test-Path $pkgJson)) { return $null }
+  try {
+    $json = Get-Content -Path $pkgJson -Raw -Encoding UTF8 | ConvertFrom-Json
+    return $json.version
+  }
+  catch {
+    return $null
+  }
+}
+
+function Collapse-Whitespace([string]$s) {
+  return ([regex]::Replace($s, '\s+', ' ')).Trim()
+}
+
+function Strip-LineComment([string]$line) {
+  $idx = $line.IndexOf("//")
+  if ($idx -ge 0) { return $line.Substring(0, $idx) }
+  return $line
+}
+
+function Get-HlslFiles([string[]]$roots) {
+  $exts = @(".hlsl", ".hlsli", ".cginc")
+  $files = @()
+  foreach ($r in $roots) {
+    if (-not (Test-Path $r)) { continue }
+    $files += Get-ChildItem -Path $r -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLowerInvariant() }
+  }
+  return $files
+}
+
+function TryParse-FunctionDefinitionAt([string[]]$lines, [int]$startIndex) {
+  $line = $lines[$startIndex]
+  $trim = $line.Trim()
+  if ($trim -eq "" -or $trim -match '^(#|//)') { return $null }
+  if ($trim -match '^(if|for|while|switch|case|return|catch|foreach)\b') { return $null }
+
+  $parenPos = $line.IndexOf("(")
+  if ($parenPos -lt 0) { return $null }
+
+  $left = $line.Substring(0, $parenPos).Trim()
+  if ($left -eq "") { return $null }
+  if ($left -match '[=\.]') { return $null }
+
+  $tokens = @($left -split '\s+' | Where-Object { $_ -ne "" })
+  if ($tokens.Count -lt 2) { return $null }
+
+  $name = $tokens[$tokens.Count - 1]
+  if ($name -match '[^A-Za-z0-9_]') { return $null }
+
+  $retTokens = @($tokens[0..($tokens.Count - 2)])
+  $qualifiers = @(
+    "inline",
+    "static",
+    "const",
+    "UNITY_INLINE",
+    "UNITY_FORCEINLINE",
+    "UNITY_NOINLINE",
+    "UNITY_FLATTEN",
+    "UNITY_BRANCH"
+  )
+  while ($retTokens.Count -gt 1 -and ($qualifiers -contains $retTokens[0])) {
+    $retTokens = @($retTokens[1..($retTokens.Count - 1)])
+  }
+  $returnType = Collapse-Whitespace ($retTokens -join " ")
+
+  $sigLines = @()
+  $parenDepth = 0
+  $endIndex = $null
+
+  for ($i = $startIndex; $i -lt $lines.Count; $i++) {
+    $l = $lines[$i]
+    $sigLines += $l
+    $parenDepth += ([regex]::Matches($l, '\(')).Count
+    $parenDepth -= ([regex]::Matches($l, '\)')).Count
+    if ($parenDepth -le 0) { $endIndex = $i; break }
+  }
+
+  if ($endIndex -eq $null) { return $null }
+
+  $tailLine = $lines[$endIndex]
+  $closeIdx = $tailLine.LastIndexOf(")")
+  $after = ""
+  if ($closeIdx -ge 0) { $after = $tailLine.Substring($closeIdx + 1) }
+
+  if (($after -match ';') -and -not ($after -match '\{')) {
+    return $null
+  }
+
+  $hasOpenBrace = $false
+  if ($after -match '\{') { $hasOpenBrace = $true }
+  else {
+    for ($j = $endIndex + 1; $j -lt $lines.Count; $j++) {
+      $next = $lines[$j].Trim()
+      if ($next -eq "" -or $next -match '^//') { continue }
+      if ($next -match '^\{') { $hasOpenBrace = $true }
+      break
+    }
+  }
+  if (-not $hasOpenBrace) { return $null }
+
+  $sigText = Collapse-Whitespace (($sigLines -join " "))
+  $firstParen = $sigText.IndexOf("(")
+  $lastParen = $sigText.LastIndexOf(")")
+  $params = ""
+  if ($firstParen -ge 0 -and $lastParen -gt $firstParen) {
+    $params = $sigText.Substring($firstParen + 1, $lastParen - $firstParen - 1).Trim()
+  }
+
+  return [pscustomobject]@{
+    Name = $name
+    Return = $returnType
+    Params = $params
+    Signature = $sigText
+    StartIndex = $startIndex
+    EndIndex = $endIndex
+  }
+}
+
+function Get-CodeFileLink([string]$aliasPath, [string]$fromFile, [string]$versionRoot) {
+  $codeAbs = Convert-AliasToCodeDocAbsolutePath -AliasPath $aliasPath -VersionRoot $versionRoot
+  return Get-RelativePathForMarkdownLink -FromFile $fromFile -ToFile $codeAbs
+}
+
+function Get-CodeSymbolLink([string]$aliasPath, [string]$fromFile, [string]$versionRoot, [string]$kind, [string]$name, [int]$line) {
+  $fileLink = Get-CodeFileLink -aliasPath $aliasPath -fromFile $fromFile -versionRoot $versionRoot
+  $anchor = New-SymbolAnchorId -Kind $kind -Name $name -Line $line
+  return ('{0}#{1}' -f $fileLink, $anchor)
+}
+
+$projectRoot = (Resolve-Path $UnityProjectRoot).Path
+
+if (-not (Get-Command Resolve-EmbeddedOrCachePackagePath -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/UnityPackageResolve.ps1 (Resolve-EmbeddedOrCachePackagePath)."
+}
+if (-not (Get-Command Convert-AliasToCodeDocAbsolutePath -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedCodeNav.ps1 (code-doc link helpers)."
+}
+
+$urpRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.universal"
+if (-not $urpRoot) { throw "URP package not found under: $projectRoot" }
+
+$coreRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.core"
+if (-not $coreRoot) { throw "SRP Core package not found under: $projectRoot" }
+
+$urpVersion = Read-PackageJsonVersion $urpRoot
+$coreVersion = Read-PackageJsonVersion $coreRoot
+$urpDirName = if ($urpVersion) { "urp-$urpVersion" } else { "urp-unknown" }
+$versionRoot = Join-Path $repoRoot (Join-Path "book/generated" $urpDirName)
+
+$outDir = $OutputDir
+if (-not $outDir -or $outDir.Trim() -eq "") {
+  $outDir = Join-Path $versionRoot "symbols"
+}
+
+if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
+
+$roots = @(
+  (Join-Path $urpRoot "ShaderLibrary"),
+  (Join-Path $urpRoot "Shaders"),
+  (Join-Path $coreRoot "ShaderLibrary")
+)
+$files = Get-HlslFiles $roots
+
+$functions = @()
+$structs = @()
+$macros = @()
+
+foreach ($file in $files) {
+  $path = $file.FullName
+  $lines = Get-Content -Path $path -Encoding UTF8
+  $relPath = Convert-SourcePathToAlias -Path $path -UrpRoot $urpRoot -CoreRoot $coreRoot
+
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = $lines[$i]
+    $m = [regex]::Match($line, '^\s*#\s*define\s+([A-Za-z_]\w*)\b(.*)$')
+    if ($m.Success) {
+      $name = $m.Groups[1].Value
+      $rest = $m.Groups[2].Value
+      $kind = if ($rest -match '^\s*\(') { "FunctionLike" } else { "ObjectLike" }
+      $macros += [pscustomobject]@{
+        Name = $name
+        Kind = $kind
+        File = $relPath
+        Line = ($i + 1)
+      }
+    }
+  }
+
+  $inStruct = $false
+  $structName = $null
+  $structLine = $null
+  $structDepth = 0
+  $structFields = @()
+
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = $lines[$i]
+    $trim = $line.Trim()
+
+    if (-not $inStruct) {
+      $sm = [regex]::Match($trim, '^\s*struct\s+([A-Za-z_]\w*)\b')
+      if (-not $sm.Success) { continue }
+
+      if ($trim -match ';\s*$' -and -not ($trim -match '\{')) { continue }
+
+      $structName = $sm.Groups[1].Value
+      $structLine = ($i + 1)
+      $structFields = @()
+      $structDepth = 0
+
+      $opens = ([regex]::Matches($line, '\{')).Count
+      $closes = ([regex]::Matches($line, '\}')).Count
+      $structDepth += ($opens - $closes)
+      $inStruct = $true
+      continue
+    }
+
+    $opens = ([regex]::Matches($line, '\{')).Count
+    $closes = ([regex]::Matches($line, '\}')).Count
+    $structDepth += ($opens - $closes)
+
+    if ($structDepth -ge 1) {
+      $fieldLine = (Strip-LineComment $line).Trim()
+      if ($fieldLine -and -not ($fieldLine -match '^(#|//)') -and ($fieldLine -match ';\s*$')) {
+        $structFields += ($fieldLine.TrimEnd(';').Trim())
+      }
+    }
+
+    if ($structDepth -le 0) {
+      $structs += [pscustomobject]@{
+        Name = $structName
+        File = $relPath
+        Line = $structLine
+        Fields = $structFields
+      }
+      $inStruct = $false
+      $structName = $null
+      $structLine = $null
+      $structDepth = 0
+      $structFields = @()
+    }
+  }
+
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $parsed = TryParse-FunctionDefinitionAt -lines $lines -startIndex $i
+    if (-not $parsed) { continue }
+
+    $functions += [pscustomobject]@{
+      Name = $parsed.Name
+      Return = $parsed.Return
+      Params = $parsed.Params
+      Signature = $parsed.Signature
+      File = $relPath
+      Line = ($i + 1)
+    }
+
+    if ($parsed.EndIndex -gt $i) { $i = $parsed.EndIndex }
+  }
+}
+
+$now = Get-Date -Format "yyyy-MM-dd"
+$meta = @()
+$meta += ('- 생성일: {0}' -f $now)
+$meta += ('- URP 버전: "{0}"' -f $urpVersion)
+$meta += ('- Core 버전: "{0}"' -f $coreVersion)
+$meta += ('- URP 소스: `{0}`' -f (Convert-SourcePathToAlias -Path $urpRoot -UrpRoot $urpRoot -CoreRoot $coreRoot))
+$meta += ('- Core 소스: `{0}`' -f (Convert-SourcePathToAlias -Path $coreRoot -UrpRoot $urpRoot -CoreRoot $coreRoot))
+$meta += ('- Code Browser: `book/generated/{0}/code/index.md`' -f $urpDirName)
+
+$functionsOut = Join-Path $outDir "functions.md"
+$structsOut = Join-Path $outDir "structs.md"
+$macrosOut = Join-Path $outDir "macros.md"
+$filesOut = Join-Path $outDir "files.md"
+
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP HLSL Functions Index"'
+$md += ('description: "{0} 기반으로 URP/Core HLSL 함수 시그니처/정의 위치를 자동 추출"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP HLSL Functions Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '## Index'
+$md += ''
+$md += '| Name | Return | Params | File | Line |'
+$md += '|---|---|---|---|---:|'
+foreach ($f in ($functions | Sort-Object Name, File, Line)) {
+  $nameLink = Get-CodeSymbolLink -aliasPath $f.File -fromFile $functionsOut -versionRoot $versionRoot -kind "fn" -name $f.Name -line $f.Line
+  $fileLink = Get-CodeFileLink -aliasPath $f.File -fromFile $functionsOut -versionRoot $versionRoot
+  $lineLink = ('{0}#code' -f $fileLink)
+  $md += ('| [`{0}`]({1}) | `{2}` | `{3}` | [`{4}`]({5}) | [{6}]({7}) |' -f $f.Name, $nameLink, $f.Return, $f.Params, $f.File, $fileLink, $f.Line, $lineLink)
+}
+$md += ''
+$md += "> NOTE: 자동 생성 파일입니다. 정의/시그니처의 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $functionsOut -Encoding UTF8
+
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP HLSL Structs Index"'
+$md += ('description: "{0} 기반으로 URP/Core HLSL 구조체 정의/필드 목록을 자동 추출"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP HLSL Structs Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '## Index'
+$md += ''
+$md += '| Name | Fields | File | Line |'
+$md += '|---|---:|---|---:|'
+foreach ($s in ($structs | Sort-Object Name, File, Line)) {
+  $nameLink = Get-CodeSymbolLink -aliasPath $s.File -fromFile $structsOut -versionRoot $versionRoot -kind "st" -name $s.Name -line $s.Line
+  $fileLink = Get-CodeFileLink -aliasPath $s.File -fromFile $structsOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | {2} | [`{3}`]({4}) | {5} |' -f $s.Name, $nameLink, $s.Fields.Count, $s.File, $fileLink, $s.Line)
+}
+$md += ''
+$md += '## Fields'
+$md += ''
+foreach ($s in ($structs | Sort-Object Name, File, Line)) {
+  $nameLink = Get-CodeSymbolLink -aliasPath $s.File -fromFile $structsOut -versionRoot $versionRoot -kind "st" -name $s.Name -line $s.Line
+  $md += ('### [`{0}`]({1})' -f $s.Name, $nameLink)
+  $md += ''
+  $md += ('- 정의: `{0}:{1}`' -f $s.File, $s.Line)
+  $md += ('- 필드 수: {0}' -f $s.Fields.Count)
+  $md += ''
+  foreach ($field in $s.Fields) { $md += ('- `{0}`' -f $field) }
+  $md += ''
+}
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $structsOut -Encoding UTF8
+
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP HLSL Macros Index"'
+$md += ('description: "{0} 기반으로 URP/Core HLSL 매크로(#define) 정의를 자동 추출"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP HLSL Macros Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '| Name | Kind | File | Line |'
+$md += '|---|---|---|---:|'
+foreach ($m in ($macros | Sort-Object Name, File, Line)) {
+  $nameLink = Get-CodeSymbolLink -aliasPath $m.File -fromFile $macrosOut -versionRoot $versionRoot -kind "mc" -name $m.Name -line $m.Line
+  $fileLink = Get-CodeFileLink -aliasPath $m.File -fromFile $macrosOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | `{2}` | [`{3}`]({4}) | {5} |' -f $m.Name, $nameLink, $m.Kind, $m.File, $fileLink, $m.Line)
+}
+$md += ''
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $macrosOut -Encoding UTF8
+
+$fileGroups = @{}
+foreach ($f in $functions) {
+  if (-not $fileGroups.ContainsKey($f.File)) { $fileGroups[$f.File] = [pscustomobject]@{ File = $f.File; Functions = @(); Structs = @(); Macros = @() } }
+  $fileGroups[$f.File].Functions += $f
+}
+foreach ($s in $structs) {
+  if (-not $fileGroups.ContainsKey($s.File)) { $fileGroups[$s.File] = [pscustomobject]@{ File = $s.File; Functions = @(); Structs = @(); Macros = @() } }
+  $fileGroups[$s.File].Structs += $s
+}
+foreach ($m in $macros) {
+  if (-not $fileGroups.ContainsKey($m.File)) { $fileGroups[$m.File] = [pscustomobject]@{ File = $m.File; Functions = @(); Structs = @(); Macros = @() } }
+  $fileGroups[$m.File].Macros += $m
+}
+
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP HLSL Files Index"'
+$md += ('description: "{0} 기반으로 파일별 제공 심볼(함수/구조체/매크로) 인덱스를 자동 생성"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP HLSL Files Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '| File | Functions | Structs | Macros |'
+$md += '|---|---:|---:|---:|'
+foreach ($g in ($fileGroups.Values | Sort-Object File)) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $filesOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | {2} | {3} | {4} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count)
+}
+$md += ''
+$md += '## Details'
+$md += ''
+foreach ($g in ($fileGroups.Values | Sort-Object File)) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $filesOut -versionRoot $versionRoot
+  $md += ('### [`{0}`]({1})' -f $g.File, $fileLink)
+  $md += ''
+  if ($g.Functions.Count -gt 0) {
+    $md += '**Functions**'
+    foreach ($fn in ($g.Functions | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $fn.File -fromFile $filesOut -versionRoot $versionRoot -kind "fn" -name $fn.Name -line $fn.Line
+      $md += ('- [`{0} {1}(...)`]({2}) — line {3}' -f $fn.Return, $fn.Name, $symLink, $fn.Line)
+    }
+    $md += ''
+  }
+  if ($g.Structs.Count -gt 0) {
+    $md += '**Structs**'
+    foreach ($st in ($g.Structs | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $st.File -fromFile $filesOut -versionRoot $versionRoot -kind "st" -name $st.Name -line $st.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $st.Name, $symLink, $st.Line)
+    }
+    $md += ''
+  }
+  if ($g.Macros.Count -gt 0) {
+    $md += '**Macros**'
+    foreach ($ma in ($g.Macros | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $ma.File -fromFile $filesOut -versionRoot $versionRoot -kind "mc" -name $ma.Name -line $ma.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $ma.Name, $symLink, $ma.Line)
+    }
+    $md += ''
+  }
+}
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $filesOut -Encoding UTF8
+
+Write-Host "Wrote:"
+Write-Host " - $functionsOut"
+Write-Host " - $structsOut"
+Write-Host " - $macrosOut"
+Write-Host " - $filesOut"
+

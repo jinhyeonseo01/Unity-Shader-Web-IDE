@@ -1,0 +1,45 @@
+﻿---
+title: "Generated"
+description: "tools/ 스크립트로 생성되는 자동 추출 결과(URP include 맵/심볼 인덱스/xref 등)를 보관하는 폴더"
+---
+
+# Generated
+
+이 폴더는 **자동 생성 산출물**을 저장하기 위한 공간입니다.
+
+## 최신 생성 정보
+
+- 생성일: 2026-02-18
+- Unity 프로젝트 루트(이번 생성): "D:\Files\_Projects\_Unity Projects\shader rider test"
+- URP 버전: "17.3.0"
+- Core 버전: "17.3.0"
+- 출력 폴더: `book/generated/urp-17.3.0/`
+
+## 생성 커맨드
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
+```
+
+이번 생성에 사용한 커맨드:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "D:\Files\_Projects\_Unity Projects\shader rider test"
+```
+
+## 주요 산출물
+
+- `book/generated/urp-lit-map.md` (stable path)
+- `book/generated/urp-17.3.0/urp-lit-map.md`
+- `book/generated/urp-17.3.0/symbols/functions.md`
+- `book/generated/urp-17.3.0/symbols/structs.md`
+- `book/generated/urp-17.3.0/symbols/macros.md`
+- `book/generated/urp-17.3.0/symbols/files.md`
+- `book/generated/urp-17.3.0/xref/lit-key-symbols.md`
+- `book/generated/urp-17.3.0/code/index.md`
+
+## 운영 원칙
+
+- URP 패키지 버전이 바뀌면(특히 `com.unity.render-pipelines.universal`), 다시 생성해 최신 상태로 유지하세요.
+- 생성물은 **시그니처/필드/정의 위치/참조** 중심이며, 최종 판단은 로컬 패키지 소스를 기준으로 하세요.
+- 코드 브라우저(code/)는 URP/Core HLSL·Shader를 정적 페이지로 내장해 사이트에서 직접 열람/하이라이트/상호참조 이동을 지원합니다.

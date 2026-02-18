@@ -1,0 +1,11 @@
+node_modules/
+
+# VitePress build/cache artifacts
+book/.vitepress/cache/
+book/.vitepress/dist/
+
+# Local temp artifacts
+_tmp_*
+tmp-delete-test.txt
+*.tmp
+*.log
