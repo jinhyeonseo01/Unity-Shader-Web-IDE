@@ -1,0 +1,65 @@
+---
+import type { SidebarSection } from "../lib/docs";
+
+interface Props {
+  sections: SidebarSection[];
+  currentRoute: string;
+}
+
+const { sections, currentRoute } = Astro.props as Props;
+---
+
+<nav class="mt-6 space-y-4" aria-label="문서 내비게이션">
+  {sections.map((section) => (
+    <section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]">
+      <div class="mb-2 border-b border-line/70 pb-2">
+        <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink">
+          {section.title}
+        </h2>
+        <p class="mt-1 text-xs leading-5 text-muted">{section.description}</p>
+      </div>
+
+      <div class="space-y-2">
+        {section.groups.map((group) => (
+          <details class="group rounded-xl border border-line/60 bg-white/80" open={group.defaultOpen}>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-ink">{group.title}</p>
+                {group.description && (
+                  <p class="truncate text-[11px] text-muted">{group.description}</p>
+                )}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                  {group.docs.length}
+                </span>
+                <span class="text-sm text-muted transition-transform group-open:rotate-90">
+                  ▸
+                </span>
+              </div>
+            </summary>
+
+            <ul class="space-y-1 px-2 pb-2">
+              {group.docs.map((doc) => (
+                <li>
+                  <a
+                    class:list={[
+                      "block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors",
+                      doc.routePath === currentRoute
+                        ? "bg-accent/12 text-accent-ink shadow-[inset_0_0_0_1px_rgba(15,118,110,0.28)]"
+                        : "text-ink/85 hover:bg-accent-soft/80 hover:text-ink",
+                    ]}
+                    href={doc.routePath}
+                    aria-current={doc.routePath === currentRoute ? "page" : undefined}
+                  >
+                    {doc.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+</nav>

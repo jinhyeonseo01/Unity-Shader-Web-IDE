@@ -5,26 +5,40 @@
   "scripts": {
     "gen:symbols-index": "node tools/generate-symbols-index-json.mjs",
     "predev": "node tools/generate-symbols-index-json.mjs",
-    "dev": "vitepress dev book --host 127.0.0.1 --port 8088",
+    "dev": "astro dev --host 127.0.0.1 --port 8088",
+    "dev:8090": "astro dev --host 127.0.0.1 --port 8090",
     "prebuild": "node tools/generate-symbols-index-json.mjs",
-    "build": "vitepress build book",
+    "build": "astro build",
     "prepreview": "node tools/generate-symbols-index-json.mjs",
-    "preview": "vitepress preview book --host 127.0.0.1 --port 8088",
-    "dev:legacy": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/start-book-viewer.ps1",
-    "dev:legacy:no-open": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/start-book-viewer.ps1 -NoOpen",
-    "dev:legacy:8090": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/start-book-viewer.ps1 -Port 8090"
+    "preview": "astro preview --host 127.0.0.1 --port 8088",
+    "preview:8090": "astro preview --host 127.0.0.1 --port 8090",
+    "check": "astro check"
   },
-  "devDependencies": {
-    "@shikijs/transformers": "^2.5.0",
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "markdown-it": "^14.1.0",
     "markdown-it-abbr": "^2.0.0",
+    "markdown-it-anchor": "^9.2.0",
     "markdown-it-attrs": "^4.3.1",
     "markdown-it-deflist": "^3.0.0",
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-mark": "^4.0.0",
+    "markdown-it-mermaid": "^0.2.5",
     "markdown-it-multimd-table": "^4.2.3",
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",
     "markdown-it-task-lists": "^2.1.1",
-    "vitepress": "^1.6.4"
+    "markdown-it-toc-done-right": "^4.2.0",
+    "mermaid": "^11.12.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@astrojs/sitemap": "^3.7.0",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/node": "^22.13.10",
+    "astro": "^5.2.5",
+    "tailwindcss": "^4.2.0",
+    "typescript": "^5.8.2"
   }
 }

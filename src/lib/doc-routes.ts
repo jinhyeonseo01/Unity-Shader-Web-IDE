@@ -1,0 +1,85 @@
+import path from "node:path";
+import { normalizePathSlashes, stripLeadingSlashes, trimSlashes } from "./path-utils";
+
+export function toRoutePath(relativePath: string): string {
+  const normalized = normalizePathSlashes(relativePath).replace(/\.md$/i, "");
+  if (normalized.toLowerCase() === "index") {
+    return "/";
+  }
+  if (normalized.toLowerCase().endsWith("/index")) {
+    return `/${normalized.slice(0, -"/index".length)}/`;
+  }
+  return `/${normalized}`;
+}
+
+export function routePathToSlug(routePath: string): string {
+  if (routePath === "/") {
+    return "";
+  }
+
+  return trimSlashes(routePath);
+}
+
+export function isExternalHref(value: string): boolean {
+  const normalized = value.toLowerCase();
+  return (
+    normalized.startsWith("http://") ||
+    normalized.startsWith("https://") ||
+    normalized.startsWith("//") ||
+    normalized.startsWith("mailto:") ||
+    normalized.startsWith("tel:")
+  );
+}
+
+export function rewriteMarkdownHref(href: string, currentDocRelativePath: string): string {
+  const raw = String(href || "").trim();
+  if (!raw || raw.startsWith("#") || isExternalHref(raw) || raw.startsWith("javascript:")) {
+    return href;
+  }
+
+  const hashIndex = raw.indexOf("#");
+  const hash = hashIndex >= 0 ? raw.slice(hashIndex) : "";
+  const pathPart = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
+
+  let candidateRelativePath = "";
+  let wasBookPrefixed = false;
+
+  if (pathPart.startsWith("/book/")) {
+    candidateRelativePath = pathPart.slice("/book/".length);
+    wasBookPrefixed = true;
+  } else if (pathPart.startsWith("book/")) {
+    candidateRelativePath = pathPart.slice("book/".length);
+    wasBookPrefixed = true;
+  } else if (pathPart.startsWith("/")) {
+    candidateRelativePath = pathPart.slice(1);
+  } else if (pathPart.endsWith(".md")) {
+    const baseDir = path.posix.dirname(currentDocRelativePath);
+    candidateRelativePath = path.posix.normalize(path.posix.join(baseDir, pathPart));
+  } else {
+    return href;
+  }
+
+  candidateRelativePath = stripLeadingSlashes(candidateRelativePath);
+  if (!candidateRelativePath || candidateRelativePath.startsWith("..")) {
+    return href;
+  }
+
+  if (candidateRelativePath.toLowerCase().endsWith(".md")) {
+    return `${toRoutePath(candidateRelativePath)}${hash}`;
+  }
+
+  if (wasBookPrefixed) {
+    return `/${candidateRelativePath}${hash}`;
+  }
+
+  return href;
+}
+
+export function isGeneratedCodeLeafDoc(relativePath: string): boolean {
+  const normalized = normalizePathSlashes(relativePath);
+  return (
+    normalized.startsWith("generated/") &&
+    normalized.includes("/code/") &&
+    !normalized.endsWith("/code/index.md")
+  );
+}

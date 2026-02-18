@@ -1,0 +1,166 @@
+import MarkdownIt from "markdown-it";
+import markdownItAnchor from "markdown-it-anchor";
+import markdownItAbbr from "markdown-it-abbr";
+import markdownItAttrs from "markdown-it-attrs";
+import markdownItDeflist from "markdown-it-deflist";
+import markdownItFootnote from "markdown-it-footnote";
+import markdownItMark from "markdown-it-mark";
+import markdownItMermaid from "markdown-it-mermaid";
+import markdownItMultimdTable from "markdown-it-multimd-table";
+import markdownItSub from "markdown-it-sub";
+import markdownItSup from "markdown-it-sup";
+import markdownItTaskLists from "markdown-it-task-lists";
+import markdownItTocDoneRight from "markdown-it-toc-done-right";
+import { rewriteMarkdownHref } from "./doc-routes";
+
+type MarkdownPlugin = (...args: unknown[]) => unknown;
+
+type LinkToken = {
+  type: string;
+  tag?: string;
+  attrs?: Array<[string, string]>;
+  content?: string;
+  attrGet: (name: string) => string | null;
+  attrSet: (name: string, value: string) => void;
+  children?: LinkToken[];
+};
+
+export type TocItem = {
+  id: string;
+  level: number;
+  text: string;
+};
+
+const markdown = new MarkdownIt({
+  html: true,
+  linkify: true,
+  breaks: false,
+});
+
+markdown.use(markdownItMultimdTable, {
+  multiline: true,
+  rowspan: true,
+  headerless: true,
+  multibody: true,
+});
+markdown.use(markdownItAttrs);
+markdown.use(markdownItFootnote);
+markdown.use(markdownItDeflist);
+markdown.use(markdownItAbbr);
+markdown.use(markdownItMark);
+markdown.use(markdownItSub);
+markdown.use(markdownItSup);
+markdown.use(markdownItTaskLists, {
+  enabled: true,
+  label: true,
+  labelAfter: true,
+});
+markdown.use(markdownItAnchor, {
+  level: [2, 3, 4, 5, 6],
+  tabIndex: false,
+});
+markdown.use(markdownItTocDoneRight, {
+  level: [2, 3, 4],
+  listType: "ul",
+  containerClass: "markdown-toc",
+});
+markdown.use(resolveMarkdownPlugin(markdownItMermaid, "markdown-it-mermaid"));
+
+markdown.core.ruler.push("normalize-internal-doc-links", (state: {
+  env?: { currentDocRelativePath?: string };
+  tokens: LinkToken[];
+}) => {
+  const currentDocRelativePath =
+    typeof state.env?.currentDocRelativePath === "string"
+      ? state.env.currentDocRelativePath
+      : "";
+
+  for (const token of state.tokens) {
+    rewriteTokenLink(token, currentDocRelativePath);
+    if (Array.isArray(token.children)) {
+      for (const childToken of token.children) {
+        rewriteTokenLink(childToken, currentDocRelativePath);
+      }
+    }
+  }
+});
+
+export function renderMarkdown(markdownText: string, currentDocRelativePath: string): {
+  html: string;
+  toc: TocItem[];
+} {
+  const env = { currentDocRelativePath };
+  const tokens = markdown.parse(markdownText, env) as LinkToken[];
+  const toc = extractToc(tokens);
+  const html = markdown.renderer.render(tokens, markdown.options, env);
+  return { html, toc };
+}
+
+function rewriteTokenLink(token: LinkToken, currentDocRelativePath: string): void {
+  if (token.type !== "link_open") {
+    return;
+  }
+
+  const href = token.attrGet("href");
+  if (!href) {
+    return;
+  }
+
+  const rewritten = rewriteMarkdownHref(href, currentDocRelativePath);
+  if (rewritten !== href) {
+    token.attrSet("href", rewritten);
+  }
+}
+
+function extractToc(tokens: LinkToken[]): TocItem[] {
+  const toc: TocItem[] = [];
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (token.type !== "heading_open") {
+      continue;
+    }
+
+    const tag = token.tag || "";
+    if (!/^h[1-6]$/.test(tag)) {
+      continue;
+    }
+
+    const level = Number(tag.slice(1));
+    if (level < 2 || level > 4) {
+      continue;
+    }
+
+    const id = token.attrGet?.("id") || getTokenAttr(token, "id");
+    const inlineToken = tokens[i + 1];
+    const text = (inlineToken?.content || "").trim();
+    if (!id || !text) {
+      continue;
+    }
+
+    toc.push({ id, level, text });
+  }
+
+  return toc;
+}
+
+function getTokenAttr(token: LinkToken, attrName: string): string {
+  if (!Array.isArray(token.attrs)) {
+    return "";
+  }
+  const match = token.attrs.find(([key]) => key === attrName);
+  return match ? match[1] : "";
+}
+
+function resolveMarkdownPlugin(moduleLike: unknown, moduleName: string): MarkdownPlugin {
+  if (typeof moduleLike === "function") {
+    return moduleLike as MarkdownPlugin;
+  }
+
+  const maybeDefault = (moduleLike as { default?: unknown })?.default;
+  if (typeof maybeDefault === "function") {
+    return maybeDefault as MarkdownPlugin;
+  }
+
+  throw new Error(`${moduleName} 플러그인을 함수로 로드하지 못했습니다.`);
+}

@@ -4,6 +4,9 @@ node_modules/
 # VitePress build/cache artifacts
 book/.vitepress/cache/
 book/.vitepress/dist/
+.cache/
+.astro/
+dist/
 
 # Unity local-generated artifacts
 [Ll]ibrary/

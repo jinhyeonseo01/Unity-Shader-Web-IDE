@@ -19,29 +19,27 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 
 ## 웹 뷰어로 읽기
 
+사이트는 **Astro + TypeScript + Tailwind CSS** 단일 구조로 동작합니다.
+기본 배포 모드는 **정적 사이트(`output: "static"`)** 입니다.
+
 브라우저에서 문서를 읽으려면 아래 명령을 실행하세요.
 
-```powershell
+```bash
 pnpm dev
 ```
 
 - 기본 주소: `http://127.0.0.1:8088/`
+- 포트 변경(예시): `pnpm dev:8090`
 - 빌드: `pnpm build`
 - 빌드 결과 미리보기: `pnpm preview`
+- 미리보기 포트 변경(예시): `pnpm preview:8090`
 - 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://example.com`)
+- 배포 빌드 예시:
+  - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`
+  - Windows PowerShell: `$env:SITE_URL="https://your-domain.example"; pnpm build`
+- 빌드 시 `sitemap`과 `robots.txt`가 자동 생성됩니다.
 
-배포 빌드 예시(Windows PowerShell):
-
-```powershell
-$env:SITE_URL = "https://your-domain.example"
-pnpm build
-```
-
-### 레거시 뷰어(기존 ps1 + python http.server)
-
-- 기본 실행: `pnpm dev:legacy`
-- 포트 변경: `pnpm dev:legacy:8090`
-- 브라우저 자동 오픈 끄기: `pnpm dev:legacy:no-open`
+PowerShell(`.ps1`) 기반 사이트 실행 경로는 제거되었습니다.
 
 ## 목차
 

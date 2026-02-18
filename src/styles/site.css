@@ -1,0 +1,124 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap");
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-shell: #f1f2ed;
+  --color-paper: #f8f8f4;
+  --color-ink: #17202a;
+  --color-muted: #5f6976;
+  --color-line: #d6dde5;
+  --color-accent: #0f766e;
+  --color-accent-ink: #0b4f49;
+  --color-accent-soft: #d9f4f0;
+
+  --font-sans: "Noto Sans KR", "Noto Sans", sans-serif;
+  --font-display: "Noto Sans KR", "Noto Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", monospace;
+}
+
+@layer base {
+  html {
+    font-size: 16.5px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans leading-7 text-ink;
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  ::selection {
+    @apply bg-accent-soft text-ink;
+  }
+}
+
+@layer components {
+  .doc-prose {
+    @apply prose prose-slate max-w-none text-[1.01rem] leading-8;
+  }
+
+  .doc-prose :where(h1, h2, h3, h4) {
+    @apply font-sans font-semibold tracking-tight text-ink;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .doc-prose :where(h2) {
+    @apply mt-12 text-[1.75rem] leading-tight;
+  }
+
+  .doc-prose :where(h3) {
+    @apply mt-10 text-[1.36rem] leading-tight;
+  }
+
+  .doc-prose :where(h4) {
+    @apply mt-8 text-[1.14rem] leading-tight;
+  }
+
+  .doc-prose :where(p, li) {
+    @apply text-[1.01rem] leading-8 text-ink/90;
+  }
+
+  .doc-prose :where(a) {
+    @apply font-medium text-accent decoration-accent/35 decoration-2 underline-offset-4 hover:text-accent-ink;
+  }
+
+  .doc-prose :where(blockquote) {
+    @apply border-l-4 border-accent/35 bg-accent-soft/35 px-5 py-2 text-ink;
+  }
+
+  .doc-prose :where(code):not(pre code) {
+    @apply rounded-md bg-accent-soft/70 px-1.5 py-0.5 font-mono text-[0.86em] text-accent-ink;
+  }
+
+  .doc-prose :where(pre) {
+    @apply overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-slate-100 shadow-lg;
+  }
+
+  .doc-prose :where(pre code) {
+    @apply bg-transparent p-0 text-[0.86rem] leading-7 text-slate-100;
+  }
+
+  .doc-prose :where(ul > li)::marker {
+    color: color-mix(in oklab, var(--color-accent) 75%, transparent);
+  }
+
+  .doc-prose :where(table) {
+    @apply block w-full overflow-x-auto rounded-xl border border-line;
+  }
+
+  .doc-prose :where(table tbody tr:nth-child(even)) {
+    @apply bg-slate-50/55;
+  }
+
+  .doc-prose :where(th) {
+    @apply bg-accent-soft/70 px-3 py-2 font-semibold text-accent-ink;
+  }
+
+  .doc-prose :where(td) {
+    @apply px-3 py-2 text-[0.96rem] leading-7;
+  }
+
+  .markdown-body img {
+    @apply max-w-full rounded-lg border border-line/70 shadow-sm;
+  }
+
+  .markdown-body .mermaid {
+    @apply my-7 overflow-auto rounded-xl border border-line bg-white px-3 py-3 shadow-sm;
+  }
+
+  .toc-link.is-active {
+    @apply border-accent/35 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(15,118,110,0.2)];
+  }
+
+  details > summary {
+    list-style: none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+}

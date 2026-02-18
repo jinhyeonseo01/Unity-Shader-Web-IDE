@@ -1,0 +1,47 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import type { DocEntry } from "../lib/docs";
+import { getAllDocs } from "../lib/docs";
+import { routePathToSlug } from "../lib/doc-routes";
+import { renderMarkdown, type TocItem } from "../lib/markdown";
+
+type PageProps = {
+  docs: DocEntry[];
+  doc: DocEntry;
+  html: string;
+  toc: TocItem[];
+};
+
+export async function getStaticPaths() {
+  const docs = getAllDocs();
+
+  return docs
+    .filter((doc) => doc.routePath !== "/")
+    .map((doc) => {
+      const slug = routePathToSlug(doc.routePath);
+      const rendered = renderMarkdown(doc.content, doc.relativePath);
+      return {
+        params: { slug },
+        props: {
+          docs,
+          doc,
+          html: rendered.html,
+          toc: rendered.toc,
+        } satisfies PageProps,
+      };
+    });
+}
+
+const { docs, doc, html, toc } = Astro.props as PageProps;
+---
+
+<DocsLayout
+  title={doc.title}
+  description={doc.description}
+  docs={docs}
+  currentRoute={doc.routePath}
+  currentPathLabel={`book/${doc.relativePath}`}
+  tocItems={toc}
+>
+  <div set:html={html} />
+</DocsLayout>
