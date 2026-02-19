@@ -614,41 +614,19 @@ function resolveConfiguredSiteOrigin(): string {
   return window.location.origin;
 }
 
-function normalizeRoutePath(pathname: string): string {
-  const raw = String(pathname || "").trim();
-  if (!raw) return "/";
-  if (/^https?:\/\//i.test(raw)) {
-    try {
-      return new URL(raw).pathname || "/";
-    } catch {
-      return "/";
-    }
+function resolveShareSymbolId(
+  state: ViewerRuntimeState,
+  shareFileId: string,
+  cursorSymbol: ViewerSymbol | null,
+): string | null {
+  if (isNavigableSymbol(cursorSymbol) && cursorSymbol.fileId === shareFileId) {
+    return cursorSymbol.symbolId;
   }
-  return raw.startsWith("/") ? raw : `/${raw}`;
-}
-
-function localizeRoutePath(pathname: string, currentPathname: string): string {
-  const normalizedPath = normalizeRoutePath(pathname);
-  const isCurrentEn = /^\/en(?:\/|$)/.test(currentPathname);
-  const isTargetEn = /^\/en(?:\/|$)/.test(normalizedPath);
-
-  if (isCurrentEn && !isTargetEn) {
-    return normalizedPath === "/" ? "/en" : `/en${normalizedPath}`;
+  const active = state.activeSymbolId ? state.symbolsById.get(state.activeSymbolId) : null;
+  if (isNavigableSymbol(active) && active.fileId === shareFileId) {
+    return active.symbolId;
   }
-  if (!isCurrentEn && isTargetEn) {
-    const stripped = normalizedPath.replace(/^\/en(?=\/|$)/, "");
-    return stripped || "/";
-  }
-  return normalizedPath;
-}
-
-function resolveSharePathForFile(state: ViewerRuntimeState, fileId: string): string {
-  const entry = state.fileEntriesById.get(fileId);
-  const manifestRoute = entry?.routePath || "";
-  const rootRoute = state.root.dataset.routePath || "";
-  const fallbackRoute = window.location.pathname;
-  const preferredRoute = manifestRoute || rootRoute || fallbackRoute;
-  return localizeRoutePath(preferredRoute, window.location.pathname);
+  return null;
 }
 
 function buildShareUrl(state: ViewerRuntimeState): string {
@@ -663,10 +641,9 @@ function buildShareUrl(state: ViewerRuntimeState): string {
     url.searchParams.set("line", String(Math.max(1, position.lineNumber)));
     url.searchParams.set("col", String(Math.max(1, position.column)));
     const symbol = getSymbolAtPosition(state, model, position);
-    if (isNavigableSymbol(symbol)) {
-      url.searchParams.set("symbol", symbol.symbolId);
-    } else if (state.activeSymbolId) {
-      url.searchParams.set("symbol", state.activeSymbolId);
+    const shareSymbolId = resolveShareSymbolId(state, shareFileId, symbol);
+    if (shareSymbolId) {
+      url.searchParams.set("symbol", shareSymbolId);
     } else {
       url.searchParams.delete("symbol");
     }
@@ -674,8 +651,7 @@ function buildShareUrl(state: ViewerRuntimeState): string {
   }
 
   const domainOrigin = resolveConfiguredSiteOrigin();
-  const sharePath = resolveSharePathForFile(state, shareFileId);
-  const share = new URL(sharePath, domainOrigin);
+  const share = new URL(window.location.pathname, domainOrigin);
   const search = url.searchParams.toString();
   if (search) {
     share.search = search;
@@ -1997,6 +1973,8 @@ function resolveInitialFileId(state: ViewerRuntimeState): string | null {
 
 async function applyInitialNavigation(state: ViewerRuntimeState): Promise<void> {
   const url = new URL(window.location.href);
+  const qFile = url.searchParams.get("file");
+  const hasValidQFile = !!qFile && state.fileEntriesById.has(qFile);
   const qSymbol = url.searchParams.get("symbol");
   const qRef = url.searchParams.get("ref");
   const qLine = Number(url.searchParams.get("line") || 0);
@@ -2019,7 +1997,8 @@ async function applyInitialNavigation(state: ViewerRuntimeState): Promise<void> 
 
   if (initialSymbolId) {
     const symbol = state.symbolsById.get(initialSymbolId);
-    if (isNavigableSymbol(symbol)) {
+    const isSameAsRequestedFile = !hasValidQFile || symbol?.fileId === qFile;
+    if (isNavigableSymbol(symbol) && isSameAsRequestedFile) {
       await navigateToRange(state, symbol.fileId, symbol.range, {
         symbolId: symbol.symbolId,
         updateUrl: true,
