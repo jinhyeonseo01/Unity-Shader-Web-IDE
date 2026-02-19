@@ -11,6 +11,9 @@
 
 ## 모듈 분할
 
+- `src/scripts/reference-graph/types.ts`
+  - Reference Graph가 실제로 사용하는 manifest 최소 타입 집합
+  - Shader Viewer 타입 모듈과 직접 결합되지 않도록 분리
 - `src/scripts/reference-graph/reference-graph-core.ts`
   - 순수 그래프 계산
   - 모델 구성, 검색, BFS traversal, radial layout, edge path
@@ -22,6 +25,8 @@
 - `src/scripts/reference-graph/reference-graph.ts`
   - DOM/UI/이벤트 오케스트레이션
   - controls, pan/zoom/drag, hover 하이라이트, URL sync, 시뮬레이션 루프 연결
+  - 루트 선택 헬퍼(`selectRootFromInteraction`, `selectRootFromNodeActivation`)와
+    노드 액션 헬퍼(`isNodeActionTarget`, `createRootActionButton`) 포함
 
 ## 데이터 흐름
 
@@ -70,6 +75,14 @@
   - incoming/outgoing 방향 강조
   - 비관련 노드/엣지 dim 처리
 
+### 루트 선택 흐름
+
+- 검색/버튼 기반 선택: `selectRootFromInteraction(...)`
+  - `interactionBoost`를 자동 적용
+  - 필요 시 `freezeMotion` 옵션으로 모션 고정 후 전환
+- 노드 본체 클릭/키보드 선택: `selectRootFromNodeActivation(...)`
+  - 드래그/클릭 충돌 방지를 위해 모션 고정 후 루트 전환
+
 ## UI 컨트롤
 
 - Direction: downstream/upstream
@@ -86,6 +99,14 @@
 - `adjacencyIn/out`: hover 방향 하이라이트용
 - `rootScores`: 루트 기준 relevance 점수
 - `viewport`: pan/zoom 변환
+
+## 호환 레이어
+
+- 기존 경로 호환을 위해 아래 파일은 re-export만 담당:
+  - `src/scripts/shader-viewer/reference-graph.ts`
+  - `src/scripts/shader-viewer/reference-graph-core.ts`
+  - `src/scripts/shader-viewer/reference-graph-force.ts`
+- 실제 구현/수정 대상은 `src/scripts/reference-graph/*` 기준으로 유지
 
 ## 확장 포인트
 

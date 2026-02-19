@@ -1,4 +1,4 @@
-import type { ViewerFileEntry, ViewerManifest } from "../shader-viewer/types";
+import type { ReferenceGraphFileEntry, ReferenceGraphManifest } from "./types";
 
 export type GraphDirection = "downstream" | "upstream";
 export type GraphFileType = "shader" | "hlsl" | "compute";
@@ -8,7 +8,7 @@ export type GraphFileMeta = {
   fileId: string;
   fileKey: string;
   routePath: string;
-  language: ViewerFileEntry["language"];
+  language: ReferenceGraphFileEntry["language"];
   type: GraphFileType;
   basename: string;
   directory: string;
@@ -119,7 +119,7 @@ function addEdgeToMap(
   map.set(key, [edge]);
 }
 
-export function buildGraphModel(manifest: ViewerManifest): GraphModel {
+export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
   const filesById = new Map<string, GraphFileMeta>();
   for (const entry of manifest.files) {
     const fileId = String(entry.fileId || "").trim();

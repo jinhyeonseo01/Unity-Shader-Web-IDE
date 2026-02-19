@@ -38,15 +38,15 @@ function Write-ShaderReferenceGraphPage {
   $md += ""
   $md += "# Shader Reference Graph View"
   $md += ""
-  $md += ('- 생성일: {0}' -f $DateLabel)
-  $md += ('- 기본 대상 버전: `{0}`' -f $VersionDir)
-  $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
-  $md += ""
   $md += "## Graph Viewer"
   $md += ""
   $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
   $md += ""
   $md += "> include 관계만을 사용해 하향/역방향 참조를 탐색합니다."
+  $md += ""
+  $md += ('- 생성일: {0}' -f $DateLabel)
+  $md += ('- 기본 대상 버전: `{0}`' -f $VersionDir)
+  $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
 
   $md | Set-Content -Path $graphPath -Encoding UTF8
   return $graphPath
