@@ -1,1 +1,1010 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","fileKey":"PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXQuc2hhZGVy","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlit.shader","language":"shaderlab","lineCount":311,"source":"Shader \"Universal Render Pipeline/Particles/Unlit\"\n{\n    Properties\n    {\n        [MainTexture] _BaseMap(\"Base Map\", 2D) = \"white\" {}\n        [MainColor] _BaseColor(\"Base Color\", Color) = (1,1,1,1)\n        _Cutoff(\"Alpha Cutoff\", Range(0.0, 1.0)) = 0.5\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        [HDR] _EmissionColor(\"Color\", Color) = (0,0,0)\n        _EmissionMap(\"Emission\", 2D) = \"white\" {}\n\n        // -------------------------------------\n        // Particle specific\n        _SoftParticlesNearFadeDistance(\"Soft Particles Near Fade\", Float) = 0.0\n        _SoftParticlesFarFadeDistance(\"Soft Particles Far Fade\", Float) = 1.0\n        _CameraNearFadeDistance(\"Camera Near Fade\", Float) = 1.0\n        _CameraFarFadeDistance(\"Camera Far Fade\", Float) = 2.0\n        _DistortionBlend(\"Distortion Blend\", Range(0.0, 1.0)) = 0.5\n        _DistortionStrength(\"Distortion Strength\", Float) = 1.0\n\n        // -------------------------------------\n        // Hidden properties - Generic\n        _Surface(\"__surface\", Float) = 0.0\n        _Blend(\"__mode\", Float) = 0.0\n        _Cull(\"__cull\", Float) = 2.0\n        [ToggleUI] _AlphaClip(\"__clip\", Float) = 0.0\n        [HideInInspector] _BlendOp(\"__blendop\", Float) = 0.0\n        [HideInInspector] _SrcBlend(\"__src\", Float) = 1.0\n        [HideInInspector] _DstBlend(\"__dst\", Float) = 0.0\n        [HideInInspector] _SrcBlendAlpha(\"__srcA\", Float) = 1.0\n        [HideInInspector] _DstBlendAlpha(\"__dstA\", Float) = 0.0\n        [HideInInspector] _ZWrite(\"__zw\", Float) = 1.0\n        [HideInInspector] _AlphaToMask(\"__alphaToMask\", Float) = 0.0\n\n        // Particle specific\n        _ColorMode(\"_ColorMode\", Float) = 0.0\n        [HideInInspector] _BaseColorAddSubDiff(\"_ColorMode\", Vector) = (0,0,0,0)\n        [ToggleOff] _FlipbookBlending(\"__flipbookblending\", Float) = 0.0\n        [ToggleUI] _SoftParticlesEnabled(\"__softparticlesenabled\", Float) = 0.0\n        [ToggleUI] _CameraFadingEnabled(\"__camerafadingenabled\", Float) = 0.0\n        [ToggleUI] _DistortionEnabled(\"__distortionenabled\", Float) = 0.0\n        [HideInInspector] _SoftParticleFadeParams(\"__softparticlefadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _CameraFadeParams(\"__camerafadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _DistortionStrengthScaled(\"Distortion Strength Scaled\", Float) = 0.1\n\n        // Editmode props\n        _QueueOffset(\"Queue offset\", Float) = 0.0\n\n        // ObsoleteProperties\n        [HideInInspector] _FlipbookMode(\"flipbook\", Float) = 0\n        [HideInInspector] _Mode(\"mode\", Float) = 0\n        [HideInInspector] _Color(\"color\", Color) = (1,1,1,1)\n    }\n\n    HLSLINCLUDE\n\n    //Particle shaders rely on \"write\" to CB syntax which is not supported by DXC\n    #pragma never_use_dxc\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"RenderType\" = \"Opaque\"\n            \"IgnoreProjector\" = \"True\"\n            \"PreviewType\" = \"Plane\"\n            \"PerformanceChecks\" = \"False\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n\n        // ------------------------------------------------------------------\n        //  Forward pass.\n        Pass\n        {\n            Name \"ForwardLit\"\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp[_BlendOp]\n            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]\n            ZWrite[_ZWrite]\n            Cull[_Cull]\n            AlphaToMask[_AlphaToMask]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleUnlit\n            #pragma fragment fragParticleUnlit\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local_fragment _EMISSION\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local _SOFTPARTICLES_ON\n            #pragma shader_feature_local _FADING_ON\n            #pragma shader_feature_local _DISTORTION_ON\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT\n            #pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            #pragma instancing_options procedural:ParticleInstancingSetup\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Depth Only pass.\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            ColorMask R\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthOnlyVertex\n            #pragma fragment DepthOnlyFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local _ _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl\"\n            ENDHLSL\n        }\n        // This pass is used when drawing to a _CameraNormalsTexture texture with the forward renderer or the depthNormal prepass with the deferred renderer.\n        Pass\n        {\n            Name \"DepthNormalsOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthNormalsOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthNormalsVertex\n            #pragma fragment DepthNormalsFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _NORMALMAP\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT // forward-only variant\n\n            //--------------------------------------\n            // GPU Instancing\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene view outline pass.\n        Pass\n        {\n            Name \"SceneSelectionPass\"\n            Tags\n            {\n                \"LightMode\" = \"SceneSelectionPass\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleSceneHighlight\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene picking buffer pass.\n        Pass\n        {\n            Name \"ScenePickingPass\"\n            Tags\n            {\n                \"LightMode\" = \"Picking\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleScenePicking\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n    CustomEditor \"UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader\"\n}\n","includes":[{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","target":"<URP>/ShaderLibrary/Fog.hlsl","kind":"include_with_pragmas","range":{"start":{"line":116,"col":36},"end":{"line":116,"col":104}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl","target":"<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl","kind":"include_with_pragmas","range":{"start":{"line":117,"col":36},"end":{"line":117,"col":120}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","target":"<URP>/ShaderLibrary/DOTS.hlsl","kind":"include_with_pragmas","range":{"start":{"line":118,"col":36},"end":{"line":118,"col":105}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl","kind":"include_with_pragmas","range":{"start":{"line":124,"col":36},"end":{"line":124,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl","kind":"include_with_pragmas","range":{"start":{"line":125,"col":36},"end":{"line":125,"col":130}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","target":"<URP>/ShaderLibrary/DOTS.hlsl","kind":"include_with_pragmas","range":{"start":{"line":164,"col":36},"end":{"line":164,"col":105}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl","kind":"include_with_pragmas","range":{"start":{"line":168,"col":36},"end":{"line":168,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl","target":"<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl","kind":"include","range":{"start":{"line":169,"col":23},"end":{"line":169,"col":114}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","target":"<URP>/ShaderLibrary/DOTS.hlsl","kind":"include_with_pragmas","range":{"start":{"line":208,"col":36},"end":{"line":208,"col":105}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl","kind":"include_with_pragmas","range":{"start":{"line":212,"col":36},"end":{"line":212,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","target":"<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","kind":"include","range":{"start":{"line":213,"col":23},"end":{"line":213,"col":117}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","target":"<URP>/ShaderLibrary/DOTS.hlsl","kind":"include_with_pragmas","range":{"start":{"line":252,"col":36},"end":{"line":252,"col":105}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl","kind":"include_with_pragmas","range":{"start":{"line":256,"col":36},"end":{"line":256,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl","target":"<URP>/Shaders/Particles/ParticlesEditorPass.hlsl","kind":"include_with_pragmas","range":{"start":{"line":257,"col":36},"end":{"line":257,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","target":"<URP>/ShaderLibrary/DOTS.hlsl","kind":"include_with_pragmas","range":{"start":{"line":297,"col":36},"end":{"line":297,"col":105}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","target":"<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl","kind":"include_with_pragmas","range":{"start":{"line":301,"col":36},"end":{"line":301,"col":124}}},{"fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl","target":"<URP>/Shaders/Particles/ParticlesEditorPass.hlsl","kind":"include_with_pragmas","range":{"start":{"line":302,"col":36},"end":{"line":302,"col":124}}}],"embeddedBlocks":[{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:55","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":55,"col":1},"end":{"line":60,"col":12}},"lineMap":{"embeddedStartLine":1,"hostStartLine":56},"contentStartLine":56,"contentEndLine":59,"startKeyword":"HLSLINCLUDE","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":87,"col":1},"end":{"line":127,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":88},"contentStartLine":88,"contentEndLine":126,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":146,"col":1},"end":{"line":170,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":147},"contentStartLine":147,"contentEndLine":169,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":186,"col":1},"end":{"line":214,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":187},"contentStartLine":187,"contentEndLine":213,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":234,"col":1},"end":{"line":259,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":235},"contentStartLine":235,"contentEndLine":258,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279","fileId":"<URP>/Shaders/Particles/ParticlesUnlit.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":279,"col":1},"end":{"line":304,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":280},"contentStartLine":280,"contentEndLine":303,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"}],"outline":[{"symbolId":"sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5","kind":"properties","name":"Properties","languageContext":"shaderlab","range":{"start":{"line":3,"col":5},"end":{"line":53,"col":6}}},{"symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5","kind":"subshader","name":"SubShader 1","languageContext":"shaderlab","range":{"start":{"line":62,"col":5},"end":{"line":306,"col":6}}},{"symbolId":"sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9","kind":"pass","name":"Pass 1","languageContext":"shaderlab","range":{"start":{"line":75,"col":9},"end":{"line":128,"col":10}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":116,"col":36},"end":{"line":116,"col":104}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":117,"col":36},"end":{"line":117,"col":120}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":118,"col":36},"end":{"line":118,"col":105}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":124,"col":36},"end":{"line":124,"col":124}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":125,"col":36},"end":{"line":125,"col":130}}},{"symbolId":"sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9","kind":"pass","name":"Pass 2","languageContext":"shaderlab","range":{"start":{"line":132,"col":9},"end":{"line":171,"col":10}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":164,"col":36},"end":{"line":164,"col":105}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":168,"col":36},"end":{"line":168,"col":124}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":169,"col":23},"end":{"line":169,"col":114}}},{"symbolId":"sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9","kind":"pass","name":"Pass 3","languageContext":"shaderlab","range":{"start":{"line":173,"col":9},"end":{"line":215,"col":10}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":208,"col":36},"end":{"line":208,"col":105}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":212,"col":36},"end":{"line":212,"col":124}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":213,"col":23},"end":{"line":213,"col":117}}},{"symbolId":"sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9","kind":"pass","name":"Pass 4","languageContext":"shaderlab","range":{"start":{"line":219,"col":9},"end":{"line":260,"col":10}}},{"symbolId":"sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21","kind":"macro","name":"PARTICLES_EDITOR_META_PASS","languageContext":"embedded-hlsl","range":{"start":{"line":235,"col":21},"end":{"line":235,"col":47}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":252,"col":36},"end":{"line":252,"col":105}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":256,"col":36},"end":{"line":256,"col":124}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":257,"col":36},"end":{"line":257,"col":124}}},{"symbolId":"sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9","kind":"pass","name":"Pass 5","languageContext":"shaderlab","range":{"start":{"line":264,"col":9},"end":{"line":305,"col":10}}},{"symbolId":"sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21","kind":"macro","name":"PARTICLES_EDITOR_META_PASS","languageContext":"embedded-hlsl","range":{"start":{"line":280,"col":21},"end":{"line":280,"col":47}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":297,"col":36},"end":{"line":297,"col":105}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":301,"col":36},"end":{"line":301,"col":124}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":302,"col":36},"end":{"line":302,"col":124}}}],"symbolIds":["sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5","sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5","sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36","sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23","sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23","sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9","sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36","sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9","sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36"],"legacyAnchors":[{"anchor":"pr-properties-l3","symbolId":"sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5"},{"anchor":"sb-subshader-1-l62","symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5"},{"anchor":"ps-pass-1-l75","symbolId":"sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l116","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l117","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l118","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l124","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitforwardpass-hlsl-l125","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36"},{"anchor":"ps-pass-2-l132","symbolId":"sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l164","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l168","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesdepthonlypass-hlsl-l169","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23"},{"anchor":"ps-pass-3-l173","symbolId":"sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l208","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l212","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesdepthnormalspass-hlsl-l213","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23"},{"anchor":"ps-pass-4-l219","symbolId":"sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9"},{"anchor":"mc-particles-editor-meta-pass-l235","symbolId":"sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l252","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l256","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particleseditorpass-hlsl-l257","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36"},{"anchor":"ps-pass-5-l264","symbolId":"sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9"},{"anchor":"mc-particles-editor-meta-pass-l280","symbolId":"sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l297","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l301","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-particles-particleseditorpass-hlsl-l302","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXQuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlit.shader",
+  "language": "shaderlab",
+  "lineCount": 311,
+  "source": "Shader \"Universal Render Pipeline/Particles/Unlit\"\n{\n    Properties\n    {\n        [MainTexture] _BaseMap(\"Base Map\", 2D) = \"white\" {}\n        [MainColor] _BaseColor(\"Base Color\", Color) = (1,1,1,1)\n        _Cutoff(\"Alpha Cutoff\", Range(0.0, 1.0)) = 0.5\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        [HDR] _EmissionColor(\"Color\", Color) = (0,0,0)\n        _EmissionMap(\"Emission\", 2D) = \"white\" {}\n\n        // -------------------------------------\n        // Particle specific\n        _SoftParticlesNearFadeDistance(\"Soft Particles Near Fade\", Float) = 0.0\n        _SoftParticlesFarFadeDistance(\"Soft Particles Far Fade\", Float) = 1.0\n        _CameraNearFadeDistance(\"Camera Near Fade\", Float) = 1.0\n        _CameraFarFadeDistance(\"Camera Far Fade\", Float) = 2.0\n        _DistortionBlend(\"Distortion Blend\", Range(0.0, 1.0)) = 0.5\n        _DistortionStrength(\"Distortion Strength\", Float) = 1.0\n\n        // -------------------------------------\n        // Hidden properties - Generic\n        _Surface(\"__surface\", Float) = 0.0\n        _Blend(\"__mode\", Float) = 0.0\n        _Cull(\"__cull\", Float) = 2.0\n        [ToggleUI] _AlphaClip(\"__clip\", Float) = 0.0\n        [HideInInspector] _BlendOp(\"__blendop\", Float) = 0.0\n        [HideInInspector] _SrcBlend(\"__src\", Float) = 1.0\n        [HideInInspector] _DstBlend(\"__dst\", Float) = 0.0\n        [HideInInspector] _SrcBlendAlpha(\"__srcA\", Float) = 1.0\n        [HideInInspector] _DstBlendAlpha(\"__dstA\", Float) = 0.0\n        [HideInInspector] _ZWrite(\"__zw\", Float) = 1.0\n        [HideInInspector] _AlphaToMask(\"__alphaToMask\", Float) = 0.0\n\n        // Particle specific\n        _ColorMode(\"_ColorMode\", Float) = 0.0\n        [HideInInspector] _BaseColorAddSubDiff(\"_ColorMode\", Vector) = (0,0,0,0)\n        [ToggleOff] _FlipbookBlending(\"__flipbookblending\", Float) = 0.0\n        [ToggleUI] _SoftParticlesEnabled(\"__softparticlesenabled\", Float) = 0.0\n        [ToggleUI] _CameraFadingEnabled(\"__camerafadingenabled\", Float) = 0.0\n        [ToggleUI] _DistortionEnabled(\"__distortionenabled\", Float) = 0.0\n        [HideInInspector] _SoftParticleFadeParams(\"__softparticlefadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _CameraFadeParams(\"__camerafadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _DistortionStrengthScaled(\"Distortion Strength Scaled\", Float) = 0.1\n\n        // Editmode props\n        _QueueOffset(\"Queue offset\", Float) = 0.0\n\n        // ObsoleteProperties\n        [HideInInspector] _FlipbookMode(\"flipbook\", Float) = 0\n        [HideInInspector] _Mode(\"mode\", Float) = 0\n        [HideInInspector] _Color(\"color\", Color) = (1,1,1,1)\n    }\n\n    HLSLINCLUDE\n\n    //Particle shaders rely on \"write\" to CB syntax which is not supported by DXC\n    #pragma never_use_dxc\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"RenderType\" = \"Opaque\"\n            \"IgnoreProjector\" = \"True\"\n            \"PreviewType\" = \"Plane\"\n            \"PerformanceChecks\" = \"False\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n\n        // ------------------------------------------------------------------\n        //  Forward pass.\n        Pass\n        {\n            Name \"ForwardLit\"\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp[_BlendOp]\n            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]\n            ZWrite[_ZWrite]\n            Cull[_Cull]\n            AlphaToMask[_AlphaToMask]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleUnlit\n            #pragma fragment fragParticleUnlit\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local_fragment _EMISSION\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local _SOFTPARTICLES_ON\n            #pragma shader_feature_local _FADING_ON\n            #pragma shader_feature_local _DISTORTION_ON\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT\n            #pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            #pragma instancing_options procedural:ParticleInstancingSetup\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Depth Only pass.\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            ColorMask R\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthOnlyVertex\n            #pragma fragment DepthOnlyFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local _ _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl\"\n            ENDHLSL\n        }\n        // This pass is used when drawing to a _CameraNormalsTexture texture with the forward renderer or the depthNormal prepass with the deferred renderer.\n        Pass\n        {\n            Name \"DepthNormalsOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthNormalsOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthNormalsVertex\n            #pragma fragment DepthNormalsFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _NORMALMAP\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT // forward-only variant\n\n            //--------------------------------------\n            // GPU Instancing\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene view outline pass.\n        Pass\n        {\n            Name \"SceneSelectionPass\"\n            Tags\n            {\n                \"LightMode\" = \"SceneSelectionPass\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleSceneHighlight\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene picking buffer pass.\n        Pass\n        {\n            Name \"ScenePickingPass\"\n            Tags\n            {\n                \"LightMode\" = \"Picking\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleScenePicking\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n    CustomEditor \"UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader\"\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "target": "<URP>/ShaderLibrary/Fog.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 36
+        },
+        "end": {
+          "line": 116,
+          "col": 104
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "target": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 36
+        },
+        "end": {
+          "line": 117,
+          "col": 120
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "target": "<URP>/ShaderLibrary/DOTS.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 36
+        },
+        "end": {
+          "line": 118,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 36
+        },
+        "end": {
+          "line": 124,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 36
+        },
+        "end": {
+          "line": 125,
+          "col": 130
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "target": "<URP>/ShaderLibrary/DOTS.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 164,
+          "col": 36
+        },
+        "end": {
+          "line": 164,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 168,
+          "col": 36
+        },
+        "end": {
+          "line": 168,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 169,
+          "col": 23
+        },
+        "end": {
+          "line": 169,
+          "col": 114
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "target": "<URP>/ShaderLibrary/DOTS.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 208,
+          "col": 36
+        },
+        "end": {
+          "line": 208,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 212,
+          "col": 36
+        },
+        "end": {
+          "line": 212,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 213,
+          "col": 23
+        },
+        "end": {
+          "line": 213,
+          "col": 117
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "target": "<URP>/ShaderLibrary/DOTS.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 36
+        },
+        "end": {
+          "line": 252,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 256,
+          "col": 36
+        },
+        "end": {
+          "line": 256,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 257,
+          "col": 36
+        },
+        "end": {
+          "line": 257,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "target": "<URP>/ShaderLibrary/DOTS.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 297,
+          "col": 36
+        },
+        "end": {
+          "line": 297,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 301,
+          "col": 36
+        },
+        "end": {
+          "line": 301,
+          "col": 124
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "target": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 302,
+          "col": 36
+        },
+        "end": {
+          "line": 302,
+          "col": 124
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:55",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 55,
+          "col": 1
+        },
+        "end": {
+          "line": 60,
+          "col": 12
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 56
+      },
+      "contentStartLine": 56,
+      "contentEndLine": 59,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 87,
+          "col": 1
+        },
+        "end": {
+          "line": 127,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 88
+      },
+      "contentStartLine": 88,
+      "contentEndLine": 126,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 146,
+          "col": 1
+        },
+        "end": {
+          "line": 170,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 147
+      },
+      "contentStartLine": 147,
+      "contentEndLine": 169,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 186,
+          "col": 1
+        },
+        "end": {
+          "line": 214,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 187
+      },
+      "contentStartLine": 187,
+      "contentEndLine": 213,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 234,
+          "col": 1
+        },
+        "end": {
+          "line": 259,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 235
+      },
+      "contentStartLine": 235,
+      "contentEndLine": 258,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 279,
+          "col": 1
+        },
+        "end": {
+          "line": 304,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 280
+      },
+      "contentStartLine": 280,
+      "contentEndLine": 303,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "outline": [
+    {
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5",
+      "kind": "properties",
+      "name": "Properties",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 5
+        },
+        "end": {
+          "line": 53,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5",
+      "kind": "subshader",
+      "name": "SubShader 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 5
+        },
+        "end": {
+          "line": 306,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9",
+      "kind": "pass",
+      "name": "Pass 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 9
+        },
+        "end": {
+          "line": 128,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 36
+        },
+        "end": {
+          "line": 116,
+          "col": 104
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 36
+        },
+        "end": {
+          "line": 117,
+          "col": 120
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 36
+        },
+        "end": {
+          "line": 118,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 36
+        },
+        "end": {
+          "line": 124,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 36
+        },
+        "end": {
+          "line": 125,
+          "col": 130
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9",
+      "kind": "pass",
+      "name": "Pass 2",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 9
+        },
+        "end": {
+          "line": 171,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 164,
+          "col": 36
+        },
+        "end": {
+          "line": 164,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 168,
+          "col": 36
+        },
+        "end": {
+          "line": 168,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 169,
+          "col": 23
+        },
+        "end": {
+          "line": 169,
+          "col": 114
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9",
+      "kind": "pass",
+      "name": "Pass 3",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 173,
+          "col": 9
+        },
+        "end": {
+          "line": 215,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 208,
+          "col": 36
+        },
+        "end": {
+          "line": 208,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 212,
+          "col": 36
+        },
+        "end": {
+          "line": 212,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 213,
+          "col": 23
+        },
+        "end": {
+          "line": 213,
+          "col": 117
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9",
+      "kind": "pass",
+      "name": "Pass 4",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 219,
+          "col": 9
+        },
+        "end": {
+          "line": 260,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21",
+      "kind": "macro",
+      "name": "PARTICLES_EDITOR_META_PASS",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 235,
+          "col": 21
+        },
+        "end": {
+          "line": 235,
+          "col": 47
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 36
+        },
+        "end": {
+          "line": 252,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 256,
+          "col": 36
+        },
+        "end": {
+          "line": 256,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 257,
+          "col": 36
+        },
+        "end": {
+          "line": 257,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9",
+      "kind": "pass",
+      "name": "Pass 5",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 264,
+          "col": 9
+        },
+        "end": {
+          "line": 305,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21",
+      "kind": "macro",
+      "name": "PARTICLES_EDITOR_META_PASS",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 280,
+          "col": 21
+        },
+        "end": {
+          "line": 280,
+          "col": 47
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 297,
+          "col": 36
+        },
+        "end": {
+          "line": 297,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 301,
+          "col": 36
+        },
+        "end": {
+          "line": 301,
+          "col": 124
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 302,
+          "col": 36
+        },
+        "end": {
+          "line": 302,
+          "col": 124
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36",
+    "sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23",
+    "sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23",
+    "sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9",
+    "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36",
+    "sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9",
+    "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "pr-properties-l3",
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Particles/ParticlesUnlit.shader:3:5"
+    },
+    {
+      "anchor": "sb-subshader-1-l62",
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:62:5"
+    },
+    {
+      "anchor": "ps-pass-1-l75",
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Particles/ParticlesUnlit.shader:75:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l116",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:116:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l117",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:117:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l118",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:118:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l124",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:124:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitforwardpass-hlsl-l125",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:125:36"
+    },
+    {
+      "anchor": "ps-pass-2-l132",
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Particles/ParticlesUnlit.shader:132:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l164",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:164:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l168",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:168:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesdepthonlypass-hlsl-l169",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:169:23"
+    },
+    {
+      "anchor": "ps-pass-3-l173",
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Particles/ParticlesUnlit.shader:173:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l208",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:208:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l212",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:212:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesdepthnormalspass-hlsl-l213",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:213:23"
+    },
+    {
+      "anchor": "ps-pass-4-l219",
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/Particles/ParticlesUnlit.shader:219:9"
+    },
+    {
+      "anchor": "mc-particles-editor-meta-pass-l235",
+      "symbolId": "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:235:21"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l252",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:252:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l256",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:256:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particleseditorpass-hlsl-l257",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:257:36"
+    },
+    {
+      "anchor": "ps-pass-5-l264",
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/Particles/ParticlesUnlit.shader:264:9"
+    },
+    {
+      "anchor": "mc-particles-editor-meta-pass-l280",
+      "symbolId": "sym:macro:PARTICLES_EDITOR_META_PASS:<URP>/Shaders/Particles/ParticlesUnlit.shader:280:21"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l297",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:297:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesunlitinput-hlsl-l301",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:301:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-particles-particleseditorpass-hlsl-l302",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl:<URP>/Shaders/Particles/ParticlesUnlit.shader:302:36"
+    }
+  ]
+}

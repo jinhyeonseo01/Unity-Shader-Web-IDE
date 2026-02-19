@@ -1,1 +1,841 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/LitInput.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9MaXRJbnB1dC5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/LitInput.hlsl","language":"hlsl","lineCount":292,"source":"#ifndef UNIVERSAL_LIT_INPUT_INCLUDED\n#define UNIVERSAL_LIT_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n\n#if defined(_DETAIL_MULX2) || defined(_DETAIL_SCALED)\n#define _DETAIL\n#endif\n\n// NOTE: Do not ifdef the properties here as SRP batcher can not handle different layouts.\nCBUFFER_START(UnityPerMaterial)\nfloat4 _BaseMap_ST;\nfloat4 _BaseMap_TexelSize;\nfloat4 _DetailAlbedoMap_ST;\nhalf4 _BaseColor;\nhalf4 _SpecColor;\nhalf4 _EmissionColor;\nhalf _Cutoff;\nhalf _Smoothness;\nhalf _Metallic;\nhalf _BumpScale;\nhalf _Parallax;\nhalf _OcclusionStrength;\nhalf _ClearCoatMask;\nhalf _ClearCoatSmoothness;\nhalf _DetailAlbedoMapScale;\nhalf _DetailNormalMapScale;\nhalf _Surface;\nUNITY_TEXTURE_STREAMING_DEBUG_VARS;\nCBUFFER_END\n\n// NOTE: Do not ifdef the properties for dots instancing, but ifdef the actual usage.\n// Otherwise you might break CPU-side as property constant-buffer offsets change per variant.\n// NOTE: Dots instancing is orthogonal to the constant buffer above.\n#ifdef UNITY_DOTS_INSTANCING_ENABLED\n\nUNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)\n    UNITY_DOTS_INSTANCED_PROP(float4, _BaseColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _SpecColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _EmissionColor)\n    UNITY_DOTS_INSTANCED_PROP(float , _Cutoff)\n    UNITY_DOTS_INSTANCED_PROP(float , _Smoothness)\n    UNITY_DOTS_INSTANCED_PROP(float , _Metallic)\n    UNITY_DOTS_INSTANCED_PROP(float , _BumpScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _Parallax)\n    UNITY_DOTS_INSTANCED_PROP(float , _OcclusionStrength)\n    UNITY_DOTS_INSTANCED_PROP(float , _ClearCoatMask)\n    UNITY_DOTS_INSTANCED_PROP(float , _ClearCoatSmoothness)\n    UNITY_DOTS_INSTANCED_PROP(float , _DetailAlbedoMapScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _DetailNormalMapScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _Surface)\nUNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)\n\n// Here, we want to avoid overriding a property like e.g. _BaseColor with something like this:\n// #define _BaseColor UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _BaseColor0)\n//\n// It would be simpler, but it can cause the compiler to regenerate the property loading code for each use of _BaseColor.\n//\n// To avoid this, the property loads are cached in some static values at the beginning of the shader.\n// The properties such as _BaseColor are then overridden so that it expand directly to the static value like this:\n// #define _BaseColor unity_DOTS_Sampled_BaseColor\n//\n// This simple fix happened to improve GPU performances by ~10% on Meta Quest 2 with URP on some scenes.\nstatic float4 unity_DOTS_Sampled_BaseColor;\nstatic float4 unity_DOTS_Sampled_SpecColor;\nstatic float4 unity_DOTS_Sampled_EmissionColor;\nstatic float  unity_DOTS_Sampled_Cutoff;\nstatic float  unity_DOTS_Sampled_Smoothness;\nstatic float  unity_DOTS_Sampled_Metallic;\nstatic float  unity_DOTS_Sampled_BumpScale;\nstatic float  unity_DOTS_Sampled_Parallax;\nstatic float  unity_DOTS_Sampled_OcclusionStrength;\nstatic float  unity_DOTS_Sampled_ClearCoatMask;\nstatic float  unity_DOTS_Sampled_ClearCoatSmoothness;\nstatic float  unity_DOTS_Sampled_DetailAlbedoMapScale;\nstatic float  unity_DOTS_Sampled_DetailNormalMapScale;\nstatic float  unity_DOTS_Sampled_Surface;\n\nvoid SetupDOTSLitMaterialPropertyCaches()\n{\n    unity_DOTS_Sampled_BaseColor            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _BaseColor);\n    unity_DOTS_Sampled_SpecColor            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _SpecColor);\n    unity_DOTS_Sampled_EmissionColor        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _EmissionColor);\n    unity_DOTS_Sampled_Cutoff               = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Cutoff);\n    unity_DOTS_Sampled_Smoothness           = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Smoothness);\n    unity_DOTS_Sampled_Metallic             = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Metallic);\n    unity_DOTS_Sampled_BumpScale            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _BumpScale);\n    unity_DOTS_Sampled_Parallax             = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Parallax);\n    unity_DOTS_Sampled_OcclusionStrength    = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _OcclusionStrength);\n    unity_DOTS_Sampled_ClearCoatMask        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _ClearCoatMask);\n    unity_DOTS_Sampled_ClearCoatSmoothness  = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _ClearCoatSmoothness);\n    unity_DOTS_Sampled_DetailAlbedoMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailAlbedoMapScale);\n    unity_DOTS_Sampled_DetailNormalMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailNormalMapScale);\n    unity_DOTS_Sampled_Surface              = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Surface);\n}\n\n#undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES\n#define UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES() SetupDOTSLitMaterialPropertyCaches()\n\n#define _BaseColor              unity_DOTS_Sampled_BaseColor\n#define _SpecColor              unity_DOTS_Sampled_SpecColor\n#define _EmissionColor          unity_DOTS_Sampled_EmissionColor\n#define _Cutoff                 unity_DOTS_Sampled_Cutoff\n#define _Smoothness             unity_DOTS_Sampled_Smoothness\n#define _Metallic               unity_DOTS_Sampled_Metallic\n#define _BumpScale              unity_DOTS_Sampled_BumpScale\n#define _Parallax               unity_DOTS_Sampled_Parallax\n#define _OcclusionStrength      unity_DOTS_Sampled_OcclusionStrength\n#define _ClearCoatMask          unity_DOTS_Sampled_ClearCoatMask\n#define _ClearCoatSmoothness    unity_DOTS_Sampled_ClearCoatSmoothness\n#define _DetailAlbedoMapScale   unity_DOTS_Sampled_DetailAlbedoMapScale\n#define _DetailNormalMapScale   unity_DOTS_Sampled_DetailNormalMapScale\n#define _Surface                unity_DOTS_Sampled_Surface\n\n#endif\n\nTEXTURE2D(_ParallaxMap);        SAMPLER(sampler_ParallaxMap);\nTEXTURE2D(_OcclusionMap);       SAMPLER(sampler_OcclusionMap);\nTEXTURE2D(_DetailMask);         SAMPLER(sampler_DetailMask);\nTEXTURE2D(_DetailAlbedoMap);    SAMPLER(sampler_DetailAlbedoMap);\nTEXTURE2D(_DetailNormalMap);    SAMPLER(sampler_DetailNormalMap);\nTEXTURE2D(_MetallicGlossMap);   SAMPLER(sampler_MetallicGlossMap);\nTEXTURE2D(_SpecGlossMap);       SAMPLER(sampler_SpecGlossMap);\nTEXTURE2D(_ClearCoatMap);       SAMPLER(sampler_ClearCoatMap);\n\n#ifdef _SPECULAR_SETUP\n    #define SAMPLE_METALLICSPECULAR(uv) SAMPLE_TEXTURE2D(_SpecGlossMap, sampler_SpecGlossMap, uv)\n#else\n    #define SAMPLE_METALLICSPECULAR(uv) SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv)\n#endif\n\nhalf4 SampleMetallicSpecGloss(float2 uv, half albedoAlpha)\n{\n    half4 specGloss;\n\n#ifdef _METALLICSPECGLOSSMAP\n    specGloss = half4(SAMPLE_METALLICSPECULAR(uv));\n    #ifdef _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A\n        specGloss.a = albedoAlpha * _Smoothness;\n    #else\n        specGloss.a *= _Smoothness;\n    #endif\n#else // _METALLICSPECGLOSSMAP\n    #if _SPECULAR_SETUP\n        specGloss.rgb = _SpecColor.rgb;\n    #else\n        specGloss.rgb = _Metallic.rrr;\n    #endif\n\n    #ifdef _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A\n        specGloss.a = albedoAlpha * _Smoothness;\n    #else\n        specGloss.a = _Smoothness;\n    #endif\n#endif\n\n    return specGloss;\n}\n\nhalf SampleOcclusion(float2 uv)\n{\n    #ifdef _OCCLUSIONMAP\n        half occ = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, uv).g;\n        return LerpWhiteTo(occ, _OcclusionStrength);\n    #else\n        return half(1.0);\n    #endif\n}\n\n\n// Returns clear coat parameters\n// .x/.r == mask\n// .y/.g == smoothness\nhalf2 SampleClearCoat(float2 uv)\n{\n#if defined(_CLEARCOAT) || defined(_CLEARCOATMAP)\n    half2 clearCoatMaskSmoothness = half2(_ClearCoatMask, _ClearCoatSmoothness);\n\n#if defined(_CLEARCOATMAP)\n    clearCoatMaskSmoothness *= SAMPLE_TEXTURE2D(_ClearCoatMap, sampler_ClearCoatMap, uv).rg;\n#endif\n\n    return clearCoatMaskSmoothness;\n#else\n    return half2(0.0, 1.0);\n#endif  // _CLEARCOAT\n}\n\nvoid ApplyPerPixelDisplacement(half3 viewDirTS, inout float2 uv)\n{\n#if defined(_PARALLAXMAP)\n    uv += ParallaxMapping(TEXTURE2D_ARGS(_ParallaxMap, sampler_ParallaxMap), viewDirTS, _Parallax, uv);\n#endif\n}\n\n// Used for scaling detail albedo. Main features:\n// - Depending if detailAlbedo brightens or darkens, scale magnifies effect.\n// - No effect is applied if detailAlbedo is 0.5.\nhalf3 ScaleDetailAlbedo(half3 detailAlbedo, half scale)\n{\n    // detailAlbedo = detailAlbedo * 2.0h - 1.0h;\n    // detailAlbedo *= _DetailAlbedoMapScale;\n    // detailAlbedo = detailAlbedo * 0.5h + 0.5h;\n    // return detailAlbedo * 2.0f;\n\n    // A bit more optimized\n    return half(2.0) * detailAlbedo * scale - scale + half(1.0);\n}\n\nhalf3 ApplyDetailAlbedo(float2 detailUv, half3 albedo, half detailMask)\n{\n#if defined(_DETAIL)\n    half3 detailAlbedo = SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, detailUv).rgb;\n\n    // In order to have same performance as builtin, we do scaling only if scale is not 1.0 (Scaled version has 6 additional instructions)\n#if defined(_DETAIL_SCALED)\n    detailAlbedo = ScaleDetailAlbedo(detailAlbedo, _DetailAlbedoMapScale);\n#else\n    detailAlbedo = half(2.0) * detailAlbedo;\n#endif\n\n    return albedo * LerpWhiteTo(detailAlbedo, detailMask);\n#else\n    return albedo;\n#endif\n}\n\nhalf3 ApplyDetailNormal(float2 detailUv, half3 normalTS, half detailMask)\n{\n#if defined(_DETAIL)\n#if BUMP_SCALE_NOT_SUPPORTED\n    half3 detailNormalTS = UnpackNormal(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, detailUv));\n#else\n    half3 detailNormalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, detailUv), _DetailNormalMapScale);\n#endif\n\n    // With UNITY_NO_DXT5nm unpacked vector is not normalized for BlendNormalRNM\n    // For visual consistancy we going to do in all cases\n    detailNormalTS = normalize(detailNormalTS);\n\n    return lerp(normalTS, BlendNormalRNM(normalTS, detailNormalTS), detailMask); // todo: detailMask should lerp the angle of the quaternion rotation, not the normals\n#else\n    return normalTS;\n#endif\n}\n\ninline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)\n{\n    half4 albedoAlpha = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap));\n    outSurfaceData.alpha = Alpha(albedoAlpha.a, _BaseColor, _Cutoff);\n\n    half4 specGloss = SampleMetallicSpecGloss(uv, albedoAlpha.a);\n    outSurfaceData.albedo = albedoAlpha.rgb * _BaseColor.rgb;\n    outSurfaceData.albedo = AlphaModulate(outSurfaceData.albedo, outSurfaceData.alpha);\n\n#if _SPECULAR_SETUP\n    outSurfaceData.metallic = half(1.0);\n    outSurfaceData.specular = specGloss.rgb;\n#else\n    outSurfaceData.metallic = specGloss.r;\n    outSurfaceData.specular = half3(0.0, 0.0, 0.0);\n#endif\n\n    outSurfaceData.smoothness = specGloss.a;\n    outSurfaceData.normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap), _BumpScale);\n    outSurfaceData.occlusion = SampleOcclusion(uv);\n    outSurfaceData.emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n\n#if defined(_CLEARCOAT) || defined(_CLEARCOATMAP)\n    half2 clearCoat = SampleClearCoat(uv);\n    outSurfaceData.clearCoatMask       = clearCoat.r;\n    outSurfaceData.clearCoatSmoothness = clearCoat.g;\n#else\n    outSurfaceData.clearCoatMask       = half(0.0);\n    outSurfaceData.clearCoatSmoothness = half(0.0);\n#endif\n\n#if defined(_DETAIL)\n    half detailMask = SAMPLE_TEXTURE2D(_DetailMask, sampler_DetailMask, uv).a;\n    float2 detailUv = uv * _DetailAlbedoMap_ST.xy + _DetailAlbedoMap_ST.zw;\n    outSurfaceData.albedo = ApplyDetailAlbedo(detailUv, outSurfaceData.albedo, detailMask);\n    outSurfaceData.normalTS = ApplyDetailNormal(detailUv, outSurfaceData.normalTS, detailMask);\n#endif\n}\n\n#endif // UNIVERSAL_INPUT_SURFACE_PBR_INCLUDED\n","includes":[{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl","target":"<CORE>/ShaderLibrary/CommonMaterial.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":85}}},{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl","target":"<URP>/ShaderLibrary/SurfaceInput.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":88}}},{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl","target":"<CORE>/ShaderLibrary/ParallaxMapping.hlsl","kind":"include","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":86}}},{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl","target":"<URP>/ShaderLibrary/DBuffer.hlsl","kind":"include","range":{"start":{"line":8,"col":11},"end":{"line":8,"col":83}}},{"fileId":"<URP>/Shaders/LitInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl","target":"<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl","kind":"include","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":97}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9","kind":"macro","name":"UNIVERSAL_LIT_INPUT_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":37}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":85}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl","languageContext":"hlsl","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":86}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl","languageContext":"hlsl","range":{"start":{"line":8,"col":11},"end":{"line":8,"col":83}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl","languageContext":"hlsl","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":97}}},{"symbolId":"sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9","kind":"macro","name":"_DETAIL","languageContext":"hlsl","range":{"start":{"line":12,"col":9},"end":{"line":12,"col":16}}},{"symbolId":"sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6","kind":"function","name":"SetupDOTSLitMaterialPropertyCaches","languageContext":"hlsl","range":{"start":{"line":84,"col":6},"end":{"line":84,"col":40}}},{"symbolId":"sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9","kind":"macro","name":"UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES","languageContext":"hlsl","range":{"start":{"line":103,"col":9},"end":{"line":103,"col":50}}},{"symbolId":"sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9","kind":"macro","name":"_BaseColor","languageContext":"hlsl","range":{"start":{"line":105,"col":9},"end":{"line":105,"col":19}}},{"symbolId":"sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9","kind":"macro","name":"_SpecColor","languageContext":"hlsl","range":{"start":{"line":106,"col":9},"end":{"line":106,"col":19}}},{"symbolId":"sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9","kind":"macro","name":"_EmissionColor","languageContext":"hlsl","range":{"start":{"line":107,"col":9},"end":{"line":107,"col":23}}},{"symbolId":"sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9","kind":"macro","name":"_Cutoff","languageContext":"hlsl","range":{"start":{"line":108,"col":9},"end":{"line":108,"col":16}}},{"symbolId":"sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9","kind":"macro","name":"_Smoothness","languageContext":"hlsl","range":{"start":{"line":109,"col":9},"end":{"line":109,"col":20}}},{"symbolId":"sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9","kind":"macro","name":"_Metallic","languageContext":"hlsl","range":{"start":{"line":110,"col":9},"end":{"line":110,"col":18}}},{"symbolId":"sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9","kind":"macro","name":"_BumpScale","languageContext":"hlsl","range":{"start":{"line":111,"col":9},"end":{"line":111,"col":19}}},{"symbolId":"sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9","kind":"macro","name":"_Parallax","languageContext":"hlsl","range":{"start":{"line":112,"col":9},"end":{"line":112,"col":18}}},{"symbolId":"sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9","kind":"macro","name":"_OcclusionStrength","languageContext":"hlsl","range":{"start":{"line":113,"col":9},"end":{"line":113,"col":27}}},{"symbolId":"sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9","kind":"macro","name":"_ClearCoatMask","languageContext":"hlsl","range":{"start":{"line":114,"col":9},"end":{"line":114,"col":23}}},{"symbolId":"sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9","kind":"macro","name":"_ClearCoatSmoothness","languageContext":"hlsl","range":{"start":{"line":115,"col":9},"end":{"line":115,"col":29}}},{"symbolId":"sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9","kind":"macro","name":"_DetailAlbedoMapScale","languageContext":"hlsl","range":{"start":{"line":116,"col":9},"end":{"line":116,"col":30}}},{"symbolId":"sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9","kind":"macro","name":"_DetailNormalMapScale","languageContext":"hlsl","range":{"start":{"line":117,"col":9},"end":{"line":117,"col":30}}},{"symbolId":"sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9","kind":"macro","name":"_Surface","languageContext":"hlsl","range":{"start":{"line":118,"col":9},"end":{"line":118,"col":17}}},{"symbolId":"sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13","kind":"macro","name":"SAMPLE_METALLICSPECULAR","languageContext":"hlsl","range":{"start":{"line":132,"col":13},"end":{"line":132,"col":36}}},{"symbolId":"sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13","kind":"macro","name":"SAMPLE_METALLICSPECULAR","languageContext":"hlsl","range":{"start":{"line":134,"col":13},"end":{"line":134,"col":36}}},{"symbolId":"sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7","kind":"function","name":"SampleMetallicSpecGloss","languageContext":"hlsl","range":{"start":{"line":137,"col":7},"end":{"line":137,"col":30}}},{"symbolId":"sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6","kind":"function","name":"SampleOcclusion","languageContext":"hlsl","range":{"start":{"line":165,"col":6},"end":{"line":165,"col":21}}},{"symbolId":"sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7","kind":"function","name":"SampleClearCoat","languageContext":"hlsl","range":{"start":{"line":179,"col":7},"end":{"line":179,"col":22}}},{"symbolId":"sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6","kind":"function","name":"ApplyPerPixelDisplacement","languageContext":"hlsl","range":{"start":{"line":194,"col":6},"end":{"line":194,"col":31}}},{"symbolId":"sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7","kind":"function","name":"ScaleDetailAlbedo","languageContext":"hlsl","range":{"start":{"line":204,"col":7},"end":{"line":204,"col":24}}},{"symbolId":"sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7","kind":"function","name":"ApplyDetailAlbedo","languageContext":"hlsl","range":{"start":{"line":215,"col":7},"end":{"line":215,"col":24}}},{"symbolId":"sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7","kind":"function","name":"ApplyDetailNormal","languageContext":"hlsl","range":{"start":{"line":233,"col":7},"end":{"line":233,"col":24}}},{"symbolId":"sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13","kind":"function","name":"InitializeStandardLitSurfaceData","languageContext":"hlsl","range":{"start":{"line":252,"col":13},"end":{"line":252,"col":45}}}],"symbolIds":["sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11","sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9","sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6","sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9","sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9","sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9","sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9","sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9","sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9","sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9","sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9","sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9","sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9","sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9","sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9","sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9","sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9","sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9","sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13","sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13","sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7","sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6","sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7","sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6","sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7","sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7","sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7","sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13"],"legacyAnchors":[{"anchor":"mc-universal-lit-input-included-l2","symbolId":"sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-parallaxmapping-hlsl-l7","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l8","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l9","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11"},{"anchor":"mc-detail-l12","symbolId":"sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9"},{"anchor":"fn-setupdotslitmaterialpropertycaches-l84","symbolId":"sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6"},{"anchor":"mc-unity-setup-dots-material-property-caches-l103","symbolId":"sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9"},{"anchor":"mc-basecolor-l105","symbolId":"sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9"},{"anchor":"mc-speccolor-l106","symbolId":"sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9"},{"anchor":"mc-emissioncolor-l107","symbolId":"sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9"},{"anchor":"mc-cutoff-l108","symbolId":"sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9"},{"anchor":"mc-smoothness-l109","symbolId":"sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9"},{"anchor":"mc-metallic-l110","symbolId":"sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9"},{"anchor":"mc-bumpscale-l111","symbolId":"sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9"},{"anchor":"mc-parallax-l112","symbolId":"sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9"},{"anchor":"mc-occlusionstrength-l113","symbolId":"sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9"},{"anchor":"mc-clearcoatmask-l114","symbolId":"sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9"},{"anchor":"mc-clearcoatsmoothness-l115","symbolId":"sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9"},{"anchor":"mc-detailalbedomapscale-l116","symbolId":"sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9"},{"anchor":"mc-detailnormalmapscale-l117","symbolId":"sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9"},{"anchor":"mc-surface-l118","symbolId":"sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9"},{"anchor":"mc-sample-metallicspecular-l132","symbolId":"sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13"},{"anchor":"mc-sample-metallicspecular-l134","symbolId":"sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13"},{"anchor":"fn-samplemetallicspecgloss-l137","symbolId":"sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7"},{"anchor":"fn-sampleocclusion-l165","symbolId":"sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6"},{"anchor":"fn-sampleclearcoat-l179","symbolId":"sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7"},{"anchor":"fn-applyperpixeldisplacement-l194","symbolId":"sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6"},{"anchor":"fn-scaledetailalbedo-l204","symbolId":"sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7"},{"anchor":"fn-applydetailalbedo-l215","symbolId":"sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7"},{"anchor":"fn-applydetailnormal-l233","symbolId":"sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7"},{"anchor":"fn-initializestandardlitsurfacedata-l252","symbolId":"sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/LitInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9MaXRJbnB1dC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 292,
+  "source": "#ifndef UNIVERSAL_LIT_INPUT_INCLUDED\n#define UNIVERSAL_LIT_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n\n#if defined(_DETAIL_MULX2) || defined(_DETAIL_SCALED)\n#define _DETAIL\n#endif\n\n// NOTE: Do not ifdef the properties here as SRP batcher can not handle different layouts.\nCBUFFER_START(UnityPerMaterial)\nfloat4 _BaseMap_ST;\nfloat4 _BaseMap_TexelSize;\nfloat4 _DetailAlbedoMap_ST;\nhalf4 _BaseColor;\nhalf4 _SpecColor;\nhalf4 _EmissionColor;\nhalf _Cutoff;\nhalf _Smoothness;\nhalf _Metallic;\nhalf _BumpScale;\nhalf _Parallax;\nhalf _OcclusionStrength;\nhalf _ClearCoatMask;\nhalf _ClearCoatSmoothness;\nhalf _DetailAlbedoMapScale;\nhalf _DetailNormalMapScale;\nhalf _Surface;\nUNITY_TEXTURE_STREAMING_DEBUG_VARS;\nCBUFFER_END\n\n// NOTE: Do not ifdef the properties for dots instancing, but ifdef the actual usage.\n// Otherwise you might break CPU-side as property constant-buffer offsets change per variant.\n// NOTE: Dots instancing is orthogonal to the constant buffer above.\n#ifdef UNITY_DOTS_INSTANCING_ENABLED\n\nUNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)\n    UNITY_DOTS_INSTANCED_PROP(float4, _BaseColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _SpecColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _EmissionColor)\n    UNITY_DOTS_INSTANCED_PROP(float , _Cutoff)\n    UNITY_DOTS_INSTANCED_PROP(float , _Smoothness)\n    UNITY_DOTS_INSTANCED_PROP(float , _Metallic)\n    UNITY_DOTS_INSTANCED_PROP(float , _BumpScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _Parallax)\n    UNITY_DOTS_INSTANCED_PROP(float , _OcclusionStrength)\n    UNITY_DOTS_INSTANCED_PROP(float , _ClearCoatMask)\n    UNITY_DOTS_INSTANCED_PROP(float , _ClearCoatSmoothness)\n    UNITY_DOTS_INSTANCED_PROP(float , _DetailAlbedoMapScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _DetailNormalMapScale)\n    UNITY_DOTS_INSTANCED_PROP(float , _Surface)\nUNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)\n\n// Here, we want to avoid overriding a property like e.g. _BaseColor with something like this:\n// #define _BaseColor UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _BaseColor0)\n//\n// It would be simpler, but it can cause the compiler to regenerate the property loading code for each use of _BaseColor.\n//\n// To avoid this, the property loads are cached in some static values at the beginning of the shader.\n// The properties such as _BaseColor are then overridden so that it expand directly to the static value like this:\n// #define _BaseColor unity_DOTS_Sampled_BaseColor\n//\n// This simple fix happened to improve GPU performances by ~10% on Meta Quest 2 with URP on some scenes.\nstatic float4 unity_DOTS_Sampled_BaseColor;\nstatic float4 unity_DOTS_Sampled_SpecColor;\nstatic float4 unity_DOTS_Sampled_EmissionColor;\nstatic float  unity_DOTS_Sampled_Cutoff;\nstatic float  unity_DOTS_Sampled_Smoothness;\nstatic float  unity_DOTS_Sampled_Metallic;\nstatic float  unity_DOTS_Sampled_BumpScale;\nstatic float  unity_DOTS_Sampled_Parallax;\nstatic float  unity_DOTS_Sampled_OcclusionStrength;\nstatic float  unity_DOTS_Sampled_ClearCoatMask;\nstatic float  unity_DOTS_Sampled_ClearCoatSmoothness;\nstatic float  unity_DOTS_Sampled_DetailAlbedoMapScale;\nstatic float  unity_DOTS_Sampled_DetailNormalMapScale;\nstatic float  unity_DOTS_Sampled_Surface;\n\nvoid SetupDOTSLitMaterialPropertyCaches()\n{\n    unity_DOTS_Sampled_BaseColor            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _BaseColor);\n    unity_DOTS_Sampled_SpecColor            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _SpecColor);\n    unity_DOTS_Sampled_EmissionColor        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _EmissionColor);\n    unity_DOTS_Sampled_Cutoff               = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Cutoff);\n    unity_DOTS_Sampled_Smoothness           = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Smoothness);\n    unity_DOTS_Sampled_Metallic             = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Metallic);\n    unity_DOTS_Sampled_BumpScale            = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _BumpScale);\n    unity_DOTS_Sampled_Parallax             = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Parallax);\n    unity_DOTS_Sampled_OcclusionStrength    = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _OcclusionStrength);\n    unity_DOTS_Sampled_ClearCoatMask        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _ClearCoatMask);\n    unity_DOTS_Sampled_ClearCoatSmoothness  = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _ClearCoatSmoothness);\n    unity_DOTS_Sampled_DetailAlbedoMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailAlbedoMapScale);\n    unity_DOTS_Sampled_DetailNormalMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailNormalMapScale);\n    unity_DOTS_Sampled_Surface              = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Surface);\n}\n\n#undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES\n#define UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES() SetupDOTSLitMaterialPropertyCaches()\n\n#define _BaseColor              unity_DOTS_Sampled_BaseColor\n#define _SpecColor              unity_DOTS_Sampled_SpecColor\n#define _EmissionColor          unity_DOTS_Sampled_EmissionColor\n#define _Cutoff                 unity_DOTS_Sampled_Cutoff\n#define _Smoothness             unity_DOTS_Sampled_Smoothness\n#define _Metallic               unity_DOTS_Sampled_Metallic\n#define _BumpScale              unity_DOTS_Sampled_BumpScale\n#define _Parallax               unity_DOTS_Sampled_Parallax\n#define _OcclusionStrength      unity_DOTS_Sampled_OcclusionStrength\n#define _ClearCoatMask          unity_DOTS_Sampled_ClearCoatMask\n#define _ClearCoatSmoothness    unity_DOTS_Sampled_ClearCoatSmoothness\n#define _DetailAlbedoMapScale   unity_DOTS_Sampled_DetailAlbedoMapScale\n#define _DetailNormalMapScale   unity_DOTS_Sampled_DetailNormalMapScale\n#define _Surface                unity_DOTS_Sampled_Surface\n\n#endif\n\nTEXTURE2D(_ParallaxMap);        SAMPLER(sampler_ParallaxMap);\nTEXTURE2D(_OcclusionMap);       SAMPLER(sampler_OcclusionMap);\nTEXTURE2D(_DetailMask);         SAMPLER(sampler_DetailMask);\nTEXTURE2D(_DetailAlbedoMap);    SAMPLER(sampler_DetailAlbedoMap);\nTEXTURE2D(_DetailNormalMap);    SAMPLER(sampler_DetailNormalMap);\nTEXTURE2D(_MetallicGlossMap);   SAMPLER(sampler_MetallicGlossMap);\nTEXTURE2D(_SpecGlossMap);       SAMPLER(sampler_SpecGlossMap);\nTEXTURE2D(_ClearCoatMap);       SAMPLER(sampler_ClearCoatMap);\n\n#ifdef _SPECULAR_SETUP\n    #define SAMPLE_METALLICSPECULAR(uv) SAMPLE_TEXTURE2D(_SpecGlossMap, sampler_SpecGlossMap, uv)\n#else\n    #define SAMPLE_METALLICSPECULAR(uv) SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv)\n#endif\n\nhalf4 SampleMetallicSpecGloss(float2 uv, half albedoAlpha)\n{\n    half4 specGloss;\n\n#ifdef _METALLICSPECGLOSSMAP\n    specGloss = half4(SAMPLE_METALLICSPECULAR(uv));\n    #ifdef _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A\n        specGloss.a = albedoAlpha * _Smoothness;\n    #else\n        specGloss.a *= _Smoothness;\n    #endif\n#else // _METALLICSPECGLOSSMAP\n    #if _SPECULAR_SETUP\n        specGloss.rgb = _SpecColor.rgb;\n    #else\n        specGloss.rgb = _Metallic.rrr;\n    #endif\n\n    #ifdef _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A\n        specGloss.a = albedoAlpha * _Smoothness;\n    #else\n        specGloss.a = _Smoothness;\n    #endif\n#endif\n\n    return specGloss;\n}\n\nhalf SampleOcclusion(float2 uv)\n{\n    #ifdef _OCCLUSIONMAP\n        half occ = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, uv).g;\n        return LerpWhiteTo(occ, _OcclusionStrength);\n    #else\n        return half(1.0);\n    #endif\n}\n\n\n// Returns clear coat parameters\n// .x/.r == mask\n// .y/.g == smoothness\nhalf2 SampleClearCoat(float2 uv)\n{\n#if defined(_CLEARCOAT) || defined(_CLEARCOATMAP)\n    half2 clearCoatMaskSmoothness = half2(_ClearCoatMask, _ClearCoatSmoothness);\n\n#if defined(_CLEARCOATMAP)\n    clearCoatMaskSmoothness *= SAMPLE_TEXTURE2D(_ClearCoatMap, sampler_ClearCoatMap, uv).rg;\n#endif\n\n    return clearCoatMaskSmoothness;\n#else\n    return half2(0.0, 1.0);\n#endif  // _CLEARCOAT\n}\n\nvoid ApplyPerPixelDisplacement(half3 viewDirTS, inout float2 uv)\n{\n#if defined(_PARALLAXMAP)\n    uv += ParallaxMapping(TEXTURE2D_ARGS(_ParallaxMap, sampler_ParallaxMap), viewDirTS, _Parallax, uv);\n#endif\n}\n\n// Used for scaling detail albedo. Main features:\n// - Depending if detailAlbedo brightens or darkens, scale magnifies effect.\n// - No effect is applied if detailAlbedo is 0.5.\nhalf3 ScaleDetailAlbedo(half3 detailAlbedo, half scale)\n{\n    // detailAlbedo = detailAlbedo * 2.0h - 1.0h;\n    // detailAlbedo *= _DetailAlbedoMapScale;\n    // detailAlbedo = detailAlbedo * 0.5h + 0.5h;\n    // return detailAlbedo * 2.0f;\n\n    // A bit more optimized\n    return half(2.0) * detailAlbedo * scale - scale + half(1.0);\n}\n\nhalf3 ApplyDetailAlbedo(float2 detailUv, half3 albedo, half detailMask)\n{\n#if defined(_DETAIL)\n    half3 detailAlbedo = SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, detailUv).rgb;\n\n    // In order to have same performance as builtin, we do scaling only if scale is not 1.0 (Scaled version has 6 additional instructions)\n#if defined(_DETAIL_SCALED)\n    detailAlbedo = ScaleDetailAlbedo(detailAlbedo, _DetailAlbedoMapScale);\n#else\n    detailAlbedo = half(2.0) * detailAlbedo;\n#endif\n\n    return albedo * LerpWhiteTo(detailAlbedo, detailMask);\n#else\n    return albedo;\n#endif\n}\n\nhalf3 ApplyDetailNormal(float2 detailUv, half3 normalTS, half detailMask)\n{\n#if defined(_DETAIL)\n#if BUMP_SCALE_NOT_SUPPORTED\n    half3 detailNormalTS = UnpackNormal(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, detailUv));\n#else\n    half3 detailNormalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, detailUv), _DetailNormalMapScale);\n#endif\n\n    // With UNITY_NO_DXT5nm unpacked vector is not normalized for BlendNormalRNM\n    // For visual consistancy we going to do in all cases\n    detailNormalTS = normalize(detailNormalTS);\n\n    return lerp(normalTS, BlendNormalRNM(normalTS, detailNormalTS), detailMask); // todo: detailMask should lerp the angle of the quaternion rotation, not the normals\n#else\n    return normalTS;\n#endif\n}\n\ninline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)\n{\n    half4 albedoAlpha = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap));\n    outSurfaceData.alpha = Alpha(albedoAlpha.a, _BaseColor, _Cutoff);\n\n    half4 specGloss = SampleMetallicSpecGloss(uv, albedoAlpha.a);\n    outSurfaceData.albedo = albedoAlpha.rgb * _BaseColor.rgb;\n    outSurfaceData.albedo = AlphaModulate(outSurfaceData.albedo, outSurfaceData.alpha);\n\n#if _SPECULAR_SETUP\n    outSurfaceData.metallic = half(1.0);\n    outSurfaceData.specular = specGloss.rgb;\n#else\n    outSurfaceData.metallic = specGloss.r;\n    outSurfaceData.specular = half3(0.0, 0.0, 0.0);\n#endif\n\n    outSurfaceData.smoothness = specGloss.a;\n    outSurfaceData.normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap), _BumpScale);\n    outSurfaceData.occlusion = SampleOcclusion(uv);\n    outSurfaceData.emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n\n#if defined(_CLEARCOAT) || defined(_CLEARCOATMAP)\n    half2 clearCoat = SampleClearCoat(uv);\n    outSurfaceData.clearCoatMask       = clearCoat.r;\n    outSurfaceData.clearCoatSmoothness = clearCoat.g;\n#else\n    outSurfaceData.clearCoatMask       = half(0.0);\n    outSurfaceData.clearCoatSmoothness = half(0.0);\n#endif\n\n#if defined(_DETAIL)\n    half detailMask = SAMPLE_TEXTURE2D(_DetailMask, sampler_DetailMask, uv).a;\n    float2 detailUv = uv * _DetailAlbedoMap_ST.xy + _DetailAlbedoMap_ST.zw;\n    outSurfaceData.albedo = ApplyDetailAlbedo(detailUv, outSurfaceData.albedo, detailMask);\n    outSurfaceData.normalTS = ApplyDetailNormal(detailUv, outSurfaceData.normalTS, detailMask);\n#endif\n}\n\n#endif // UNIVERSAL_INPUT_SURFACE_PBR_INCLUDED\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl",
+      "target": "<CORE>/ShaderLibrary/CommonMaterial.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl",
+      "target": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl",
+      "target": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 86
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl",
+      "target": "<URP>/ShaderLibrary/DBuffer.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 11
+        },
+        "end": {
+          "line": 8,
+          "col": 83
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "target": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 97
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_LIT_INPUT_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 86
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 11
+        },
+        "end": {
+          "line": 8,
+          "col": 83
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 97
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9",
+      "kind": "macro",
+      "name": "_DETAIL",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 9
+        },
+        "end": {
+          "line": 12,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6",
+      "kind": "function",
+      "name": "SetupDOTSLitMaterialPropertyCaches",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 6
+        },
+        "end": {
+          "line": 84,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9",
+      "kind": "macro",
+      "name": "UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 9
+        },
+        "end": {
+          "line": 103,
+          "col": 50
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9",
+      "kind": "macro",
+      "name": "_BaseColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 9
+        },
+        "end": {
+          "line": 105,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9",
+      "kind": "macro",
+      "name": "_SpecColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 9
+        },
+        "end": {
+          "line": 106,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9",
+      "kind": "macro",
+      "name": "_EmissionColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 9
+        },
+        "end": {
+          "line": 107,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9",
+      "kind": "macro",
+      "name": "_Cutoff",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 9
+        },
+        "end": {
+          "line": 108,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9",
+      "kind": "macro",
+      "name": "_Smoothness",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 9
+        },
+        "end": {
+          "line": 109,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9",
+      "kind": "macro",
+      "name": "_Metallic",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 9
+        },
+        "end": {
+          "line": 110,
+          "col": 18
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9",
+      "kind": "macro",
+      "name": "_BumpScale",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 9
+        },
+        "end": {
+          "line": 111,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9",
+      "kind": "macro",
+      "name": "_Parallax",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 112,
+          "col": 9
+        },
+        "end": {
+          "line": 112,
+          "col": 18
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9",
+      "kind": "macro",
+      "name": "_OcclusionStrength",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 113,
+          "col": 9
+        },
+        "end": {
+          "line": 113,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9",
+      "kind": "macro",
+      "name": "_ClearCoatMask",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 9
+        },
+        "end": {
+          "line": 114,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9",
+      "kind": "macro",
+      "name": "_ClearCoatSmoothness",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 9
+        },
+        "end": {
+          "line": 115,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9",
+      "kind": "macro",
+      "name": "_DetailAlbedoMapScale",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 9
+        },
+        "end": {
+          "line": 116,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9",
+      "kind": "macro",
+      "name": "_DetailNormalMapScale",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 9
+        },
+        "end": {
+          "line": 117,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9",
+      "kind": "macro",
+      "name": "_Surface",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 9
+        },
+        "end": {
+          "line": 118,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13",
+      "kind": "macro",
+      "name": "SAMPLE_METALLICSPECULAR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 13
+        },
+        "end": {
+          "line": 132,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13",
+      "kind": "macro",
+      "name": "SAMPLE_METALLICSPECULAR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 134,
+          "col": 13
+        },
+        "end": {
+          "line": 134,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7",
+      "kind": "function",
+      "name": "SampleMetallicSpecGloss",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 7
+        },
+        "end": {
+          "line": 137,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6",
+      "kind": "function",
+      "name": "SampleOcclusion",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 165,
+          "col": 6
+        },
+        "end": {
+          "line": 165,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7",
+      "kind": "function",
+      "name": "SampleClearCoat",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 179,
+          "col": 7
+        },
+        "end": {
+          "line": 179,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6",
+      "kind": "function",
+      "name": "ApplyPerPixelDisplacement",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 6
+        },
+        "end": {
+          "line": 194,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7",
+      "kind": "function",
+      "name": "ScaleDetailAlbedo",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 204,
+          "col": 7
+        },
+        "end": {
+          "line": 204,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7",
+      "kind": "function",
+      "name": "ApplyDetailAlbedo",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 215,
+          "col": 7
+        },
+        "end": {
+          "line": 215,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7",
+      "kind": "function",
+      "name": "ApplyDetailNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 233,
+          "col": 7
+        },
+        "end": {
+          "line": 233,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13",
+      "kind": "function",
+      "name": "InitializeStandardLitSurfaceData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 13
+        },
+        "end": {
+          "line": 252,
+          "col": 45
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11",
+    "sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9",
+    "sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6",
+    "sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9",
+    "sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9",
+    "sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9",
+    "sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9",
+    "sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9",
+    "sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9",
+    "sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9",
+    "sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9",
+    "sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9",
+    "sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9",
+    "sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9",
+    "sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9",
+    "sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9",
+    "sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9",
+    "sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9",
+    "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13",
+    "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13",
+    "sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7",
+    "sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6",
+    "sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7",
+    "sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6",
+    "sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7",
+    "sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7",
+    "sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7",
+    "sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-lit-input-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_LIT_INPUT_INCLUDED:<URP>/Shaders/LitInput.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/LitInput.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/Shaders/LitInput.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/LitInput.hlsl:6:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-parallaxmapping-hlsl-l7",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl:<URP>/Shaders/LitInput.hlsl:7:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l8",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl:<URP>/Shaders/LitInput.hlsl:8:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l9",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/LitInput.hlsl:9:11"
+    },
+    {
+      "anchor": "mc-detail-l12",
+      "symbolId": "sym:macro:_DETAIL:<URP>/Shaders/LitInput.hlsl:12:9"
+    },
+    {
+      "anchor": "fn-setupdotslitmaterialpropertycaches-l84",
+      "symbolId": "sym:function:SetupDOTSLitMaterialPropertyCaches:<URP>/Shaders/LitInput.hlsl:84:6"
+    },
+    {
+      "anchor": "mc-unity-setup-dots-material-property-caches-l103",
+      "symbolId": "sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/LitInput.hlsl:103:9"
+    },
+    {
+      "anchor": "mc-basecolor-l105",
+      "symbolId": "sym:macro:_BaseColor:<URP>/Shaders/LitInput.hlsl:105:9"
+    },
+    {
+      "anchor": "mc-speccolor-l106",
+      "symbolId": "sym:macro:_SpecColor:<URP>/Shaders/LitInput.hlsl:106:9"
+    },
+    {
+      "anchor": "mc-emissioncolor-l107",
+      "symbolId": "sym:macro:_EmissionColor:<URP>/Shaders/LitInput.hlsl:107:9"
+    },
+    {
+      "anchor": "mc-cutoff-l108",
+      "symbolId": "sym:macro:_Cutoff:<URP>/Shaders/LitInput.hlsl:108:9"
+    },
+    {
+      "anchor": "mc-smoothness-l109",
+      "symbolId": "sym:macro:_Smoothness:<URP>/Shaders/LitInput.hlsl:109:9"
+    },
+    {
+      "anchor": "mc-metallic-l110",
+      "symbolId": "sym:macro:_Metallic:<URP>/Shaders/LitInput.hlsl:110:9"
+    },
+    {
+      "anchor": "mc-bumpscale-l111",
+      "symbolId": "sym:macro:_BumpScale:<URP>/Shaders/LitInput.hlsl:111:9"
+    },
+    {
+      "anchor": "mc-parallax-l112",
+      "symbolId": "sym:macro:_Parallax:<URP>/Shaders/LitInput.hlsl:112:9"
+    },
+    {
+      "anchor": "mc-occlusionstrength-l113",
+      "symbolId": "sym:macro:_OcclusionStrength:<URP>/Shaders/LitInput.hlsl:113:9"
+    },
+    {
+      "anchor": "mc-clearcoatmask-l114",
+      "symbolId": "sym:macro:_ClearCoatMask:<URP>/Shaders/LitInput.hlsl:114:9"
+    },
+    {
+      "anchor": "mc-clearcoatsmoothness-l115",
+      "symbolId": "sym:macro:_ClearCoatSmoothness:<URP>/Shaders/LitInput.hlsl:115:9"
+    },
+    {
+      "anchor": "mc-detailalbedomapscale-l116",
+      "symbolId": "sym:macro:_DetailAlbedoMapScale:<URP>/Shaders/LitInput.hlsl:116:9"
+    },
+    {
+      "anchor": "mc-detailnormalmapscale-l117",
+      "symbolId": "sym:macro:_DetailNormalMapScale:<URP>/Shaders/LitInput.hlsl:117:9"
+    },
+    {
+      "anchor": "mc-surface-l118",
+      "symbolId": "sym:macro:_Surface:<URP>/Shaders/LitInput.hlsl:118:9"
+    },
+    {
+      "anchor": "mc-sample-metallicspecular-l132",
+      "symbolId": "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:132:13"
+    },
+    {
+      "anchor": "mc-sample-metallicspecular-l134",
+      "symbolId": "sym:macro:SAMPLE_METALLICSPECULAR:<URP>/Shaders/LitInput.hlsl:134:13"
+    },
+    {
+      "anchor": "fn-samplemetallicspecgloss-l137",
+      "symbolId": "sym:function:SampleMetallicSpecGloss:<URP>/Shaders/LitInput.hlsl:137:7"
+    },
+    {
+      "anchor": "fn-sampleocclusion-l165",
+      "symbolId": "sym:function:SampleOcclusion:<URP>/Shaders/LitInput.hlsl:165:6"
+    },
+    {
+      "anchor": "fn-sampleclearcoat-l179",
+      "symbolId": "sym:function:SampleClearCoat:<URP>/Shaders/LitInput.hlsl:179:7"
+    },
+    {
+      "anchor": "fn-applyperpixeldisplacement-l194",
+      "symbolId": "sym:function:ApplyPerPixelDisplacement:<URP>/Shaders/LitInput.hlsl:194:6"
+    },
+    {
+      "anchor": "fn-scaledetailalbedo-l204",
+      "symbolId": "sym:function:ScaleDetailAlbedo:<URP>/Shaders/LitInput.hlsl:204:7"
+    },
+    {
+      "anchor": "fn-applydetailalbedo-l215",
+      "symbolId": "sym:function:ApplyDetailAlbedo:<URP>/Shaders/LitInput.hlsl:215:7"
+    },
+    {
+      "anchor": "fn-applydetailnormal-l233",
+      "symbolId": "sym:function:ApplyDetailNormal:<URP>/Shaders/LitInput.hlsl:233:7"
+    },
+    {
+      "anchor": "fn-initializestandardlitsurfacedata-l252",
+      "symbolId": "sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/LitInput.hlsl:252:13"
+    }
+  ]
+}

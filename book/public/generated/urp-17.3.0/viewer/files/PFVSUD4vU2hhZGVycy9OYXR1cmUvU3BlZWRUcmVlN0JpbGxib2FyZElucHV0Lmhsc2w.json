@@ -1,1 +1,184 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl","language":"hlsl","lineCount":28,"source":"#ifndef UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n\n#define SPEEDTREE_PI 3.14159265359\n\n#define SPEEDTREE_ALPHATEST\nhalf _Cutoff;\n\n#include \"SpeedTree7CommonInput.hlsl\"\n\nCBUFFER_START(UnityBillboardPerCamera)\nfloat3 unity_BillboardNormal;\nfloat3 unity_BillboardTangent;\nfloat4 unity_BillboardCameraParams;\n#define unity_BillboardCameraPosition (unity_BillboardCameraParams.xyz)\n#define unity_BillboardCameraXZAngle (unity_BillboardCameraParams.w)\nCBUFFER_END\n\nCBUFFER_START(UnityBillboardPerBatch)\nfloat4 unity_BillboardInfo; // x: num of billboard slices; y: 1.0f / (delta angle between slices)\nfloat4 unity_BillboardSize; // x: width; y: height; z: bottom\nfloat4 unity_BillboardImageTexCoords[16];\nCBUFFER_END\n\n#define _Surface 0.0 // Speed Trees are always opaque\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"SpeedTree7CommonInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl","kind":"include","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":37}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":53}}},{"symbolId":"sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9","kind":"macro","name":"SPEEDTREE_PI","languageContext":"hlsl","range":{"start":{"line":4,"col":9},"end":{"line":4,"col":21}}},{"symbolId":"sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9","kind":"macro","name":"SPEEDTREE_ALPHATEST","languageContext":"hlsl","range":{"start":{"line":6,"col":9},"end":{"line":6,"col":28}}},{"symbolId":"sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11","kind":"include","name":"SpeedTree7CommonInput.hlsl","languageContext":"hlsl","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":37}}},{"symbolId":"sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9","kind":"macro","name":"unity_BillboardCameraPosition","languageContext":"hlsl","range":{"start":{"line":15,"col":9},"end":{"line":15,"col":38}}},{"symbolId":"sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9","kind":"macro","name":"unity_BillboardCameraXZAngle","languageContext":"hlsl","range":{"start":{"line":16,"col":9},"end":{"line":16,"col":37}}},{"symbolId":"sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9","kind":"macro","name":"_Surface","languageContext":"hlsl","range":{"start":{"line":25,"col":9},"end":{"line":25,"col":17}}}],"symbolIds":["sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9","sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9","sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9","sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11","sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9","sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9","sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9"],"legacyAnchors":[{"anchor":"mc-universal-speedtree7billboard-input-included-l2","symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9"},{"anchor":"mc-speedtree-pi-l4","symbolId":"sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9"},{"anchor":"mc-speedtree-alphatest-l6","symbolId":"sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9"},{"anchor":"in-speedtree7commoninput-hlsl-l9","symbolId":"sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11"},{"anchor":"mc-unity-billboardcameraposition-l15","symbolId":"sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9"},{"anchor":"mc-unity-billboardcameraxzangle-l16","symbolId":"sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9"},{"anchor":"mc-surface-l25","symbolId":"sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 28,
+  "source": "#ifndef UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n\n#define SPEEDTREE_PI 3.14159265359\n\n#define SPEEDTREE_ALPHATEST\nhalf _Cutoff;\n\n#include \"SpeedTree7CommonInput.hlsl\"\n\nCBUFFER_START(UnityBillboardPerCamera)\nfloat3 unity_BillboardNormal;\nfloat3 unity_BillboardTangent;\nfloat4 unity_BillboardCameraParams;\n#define unity_BillboardCameraPosition (unity_BillboardCameraParams.xyz)\n#define unity_BillboardCameraXZAngle (unity_BillboardCameraParams.w)\nCBUFFER_END\n\nCBUFFER_START(UnityBillboardPerBatch)\nfloat4 unity_BillboardInfo; // x: num of billboard slices; y: 1.0f / (delta angle between slices)\nfloat4 unity_BillboardSize; // x: width; y: height; z: bottom\nfloat4 unity_BillboardImageTexCoords[16];\nCBUFFER_END\n\n#define _Surface 0.0 // Speed Trees are always opaque\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "SpeedTree7CommonInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 37
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9",
+      "kind": "macro",
+      "name": "SPEEDTREE_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 9
+        },
+        "end": {
+          "line": 4,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9",
+      "kind": "macro",
+      "name": "SPEEDTREE_ALPHATEST",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11",
+      "kind": "include",
+      "name": "SpeedTree7CommonInput.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9",
+      "kind": "macro",
+      "name": "unity_BillboardCameraPosition",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 9
+        },
+        "end": {
+          "line": 15,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9",
+      "kind": "macro",
+      "name": "unity_BillboardCameraXZAngle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 9
+        },
+        "end": {
+          "line": 16,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9",
+      "kind": "macro",
+      "name": "_Surface",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 9
+        },
+        "end": {
+          "line": 25,
+          "col": 17
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9",
+    "sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9",
+    "sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9",
+    "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11",
+    "sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9",
+    "sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9",
+    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-speedtree7billboard-input-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-speedtree-pi-l4",
+      "symbolId": "sym:macro:SPEEDTREE_PI:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:4:9"
+    },
+    {
+      "anchor": "mc-speedtree-alphatest-l6",
+      "symbolId": "sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9"
+    },
+    {
+      "anchor": "in-speedtree7commoninput-hlsl-l9",
+      "symbolId": "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11"
+    },
+    {
+      "anchor": "mc-unity-billboardcameraposition-l15",
+      "symbolId": "sym:macro:unity_BillboardCameraPosition:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:15:9"
+    },
+    {
+      "anchor": "mc-unity-billboardcameraxzangle-l16",
+      "symbolId": "sym:macro:unity_BillboardCameraXZAngle:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:16:9"
+    },
+    {
+      "anchor": "mc-surface-l25",
+      "symbolId": "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:25:9"
+    }
+  ]
+}

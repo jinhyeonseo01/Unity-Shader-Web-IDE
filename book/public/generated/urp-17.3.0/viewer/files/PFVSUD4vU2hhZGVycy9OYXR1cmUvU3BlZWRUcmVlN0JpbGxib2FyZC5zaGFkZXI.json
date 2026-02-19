@@ -1,1 +1,960 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","fileKey":"PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZC5zaGFkZXI","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Billboard.shader","language":"shaderlab","lineCount":175,"source":"Shader \"Universal Render Pipeline/Nature/SpeedTree7 Billboard\"\n{\n    Properties\n    {\n        _Color(\"Main Color\", Color) = (1,1,1,1)\n        _HueVariation(\"Hue Variation\", Color) = (1.0,0.5,0.0,0.1)\n        _MainTex(\"Base (RGB) Trans (A)\", 2D) = \"white\" {}\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        _Cutoff(\"Alpha Cutoff\", Range(0,1)) = 0.333\n        [MaterialEnum(None,0,Fastest,1)] _WindQuality(\"Wind Quality\", Range(0,1)) = 0\n    }\n\n    SubShader\n    {\n        Tags\n        {\n            \"Queue\" = \"AlphaTest\"\n            \"IgnoreProjector\" = \"True\"\n            \"RenderType\" = \"TransparentCutout\"\n            \"DisableBatching\" = \"LODFading\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n            \"UniversalMaterialType\" = \"SimpleLit\"\n        }\n        LOD 400\n\n        Pass\n        {\n            Name \"ForwardLit\"\n            Tags { \"LightMode\" = \"UniversalForward\" }\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n\n            #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE\n            #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1\n            #endif\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"ShadowCaster\"\n            Tags{\"LightMode\" = \"ShadowCaster\"}\n\n            ColorMask 0\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n            #define SHADOW_CASTER\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"GBuffer\"\n            Tags{\"LightMode\" = \"UniversalGBuffer\"}\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            //#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            //#pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n            #define GBUFFER\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags{\"LightMode\" = \"DepthOnly\"}\n\n            ColorMask R\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"DepthNormals\"\n            Tags{\"LightMode\" = \"DepthNormals\"}\n\n            ColorMask R\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepthNormalBillboard\n            #pragma fragment SpeedTree7FragDepthNormalBillboard\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n","includes":[{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl","kind":"include_with_pragmas","range":{"start":{"line":41,"col":36},"end":{"line":41,"col":121}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","target":"<URP>/ShaderLibrary/Fog.hlsl","kind":"include_with_pragmas","range":{"start":{"line":42,"col":36},"end":{"line":42,"col":104}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31","literal":"SpeedTree7BillboardInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","kind":"include","range":{"start":{"line":57,"col":23},"end":{"line":57,"col":52}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31","literal":"SpeedTree7BillboardPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","kind":"include","range":{"start":{"line":58,"col":23},"end":{"line":58,"col":53}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70","literal":"SpeedTree7BillboardInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","kind":"include","range":{"start":{"line":82,"col":23},"end":{"line":82,"col":52}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70","literal":"SpeedTree7BillboardPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","kind":"include","range":{"start":{"line":83,"col":23},"end":{"line":83,"col":53}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93","literal":"SpeedTree7BillboardInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","kind":"include","range":{"start":{"line":118,"col":23},"end":{"line":118,"col":52}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93","literal":"SpeedTree7BillboardPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","kind":"include","range":{"start":{"line":119,"col":23},"end":{"line":119,"col":53}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131","literal":"SpeedTree7BillboardInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","kind":"include","range":{"start":{"line":142,"col":23},"end":{"line":142,"col":52}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131","literal":"SpeedTree7BillboardPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","kind":"include","range":{"start":{"line":143,"col":23},"end":{"line":143,"col":53}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155","literal":"SpeedTree7BillboardInput.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl","kind":"include","range":{"start":{"line":166,"col":23},"end":{"line":166,"col":52}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155","literal":"SpeedTree7BillboardPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","kind":"include","range":{"start":{"line":167,"col":23},"end":{"line":167,"col":53}}}],"embeddedBlocks":[{"blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":31,"col":1},"end":{"line":60,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":32},"contentStartLine":32,"contentEndLine":59,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":70,"col":1},"end":{"line":85,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":71},"contentStartLine":71,"contentEndLine":84,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":93,"col":1},"end":{"line":121,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":94},"contentStartLine":94,"contentEndLine":120,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":131,"col":1},"end":{"line":145,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":132},"contentStartLine":132,"contentEndLine":144,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155","fileId":"<URP>/Shaders/Nature/SpeedTree7Billboard.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":155,"col":1},"end":{"line":169,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":156},"contentStartLine":156,"contentEndLine":168,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"}],"outline":[{"symbolId":"sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5","kind":"properties","name":"Properties","languageContext":"shaderlab","range":{"start":{"line":3,"col":5},"end":{"line":11,"col":6}}},{"symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5","kind":"subshader","name":"SubShader 1","languageContext":"shaderlab","range":{"start":{"line":13,"col":5},"end":{"line":171,"col":6}}},{"symbolId":"sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9","kind":"pass","name":"Pass 1","languageContext":"shaderlab","range":{"start":{"line":26,"col":9},"end":{"line":61,"col":10}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":41,"col":36},"end":{"line":41,"col":121}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":42,"col":36},"end":{"line":42,"col":104}}},{"symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21","kind":"macro","name":"ENABLE_WIND","languageContext":"embedded-hlsl","range":{"start":{"line":51,"col":21},"end":{"line":51,"col":32}}},{"symbolId":"sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21","kind":"macro","name":"SKIP_SHADOWS_LIGHT_INDEX_CHECK","languageContext":"embedded-hlsl","range":{"start":{"line":54,"col":21},"end":{"line":54,"col":51}}},{"symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23","kind":"include","name":"SpeedTree7BillboardInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":57,"col":23},"end":{"line":57,"col":52}}},{"symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23","kind":"include","name":"SpeedTree7BillboardPasses.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":58,"col":23},"end":{"line":58,"col":53}}},{"symbolId":"sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9","kind":"pass","name":"Pass 2","languageContext":"shaderlab","range":{"start":{"line":63,"col":9},"end":{"line":86,"col":10}}},{"symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21","kind":"macro","name":"ENABLE_WIND","languageContext":"embedded-hlsl","range":{"start":{"line":78,"col":21},"end":{"line":78,"col":32}}},{"symbolId":"sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21","kind":"macro","name":"DEPTH_ONLY","languageContext":"embedded-hlsl","range":{"start":{"line":79,"col":21},"end":{"line":79,"col":31}}},{"symbolId":"sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21","kind":"macro","name":"SHADOW_CASTER","languageContext":"embedded-hlsl","range":{"start":{"line":80,"col":21},"end":{"line":80,"col":34}}},{"symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23","kind":"include","name":"SpeedTree7BillboardInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":82,"col":23},"end":{"line":82,"col":52}}},{"symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23","kind":"include","name":"SpeedTree7BillboardPasses.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":83,"col":23},"end":{"line":83,"col":53}}},{"symbolId":"sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9","kind":"pass","name":"Pass 3","languageContext":"shaderlab","range":{"start":{"line":88,"col":9},"end":{"line":122,"col":10}}},{"symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21","kind":"macro","name":"ENABLE_WIND","languageContext":"embedded-hlsl","range":{"start":{"line":115,"col":21},"end":{"line":115,"col":32}}},{"symbolId":"sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21","kind":"macro","name":"GBUFFER","languageContext":"embedded-hlsl","range":{"start":{"line":116,"col":21},"end":{"line":116,"col":28}}},{"symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23","kind":"include","name":"SpeedTree7BillboardInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":118,"col":23},"end":{"line":118,"col":52}}},{"symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23","kind":"include","name":"SpeedTree7BillboardPasses.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":119,"col":23},"end":{"line":119,"col":53}}},{"symbolId":"sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9","kind":"pass","name":"Pass 4","languageContext":"shaderlab","range":{"start":{"line":124,"col":9},"end":{"line":146,"col":10}}},{"symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21","kind":"macro","name":"ENABLE_WIND","languageContext":"embedded-hlsl","range":{"start":{"line":139,"col":21},"end":{"line":139,"col":32}}},{"symbolId":"sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21","kind":"macro","name":"DEPTH_ONLY","languageContext":"embedded-hlsl","range":{"start":{"line":140,"col":21},"end":{"line":140,"col":31}}},{"symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23","kind":"include","name":"SpeedTree7BillboardInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":142,"col":23},"end":{"line":142,"col":52}}},{"symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23","kind":"include","name":"SpeedTree7BillboardPasses.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":143,"col":23},"end":{"line":143,"col":53}}},{"symbolId":"sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9","kind":"pass","name":"Pass 5","languageContext":"shaderlab","range":{"start":{"line":148,"col":9},"end":{"line":170,"col":10}}},{"symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21","kind":"macro","name":"ENABLE_WIND","languageContext":"embedded-hlsl","range":{"start":{"line":164,"col":21},"end":{"line":164,"col":32}}},{"symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23","kind":"include","name":"SpeedTree7BillboardInput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":166,"col":23},"end":{"line":166,"col":52}}},{"symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23","kind":"include","name":"SpeedTree7BillboardPasses.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":167,"col":23},"end":{"line":167,"col":53}}}],"symbolIds":["sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5","sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5","sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36","sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21","sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21","sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23","sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23","sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9","sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21","sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21","sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21","sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23","sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23","sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9","sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21","sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21","sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23","sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23","sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9","sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21","sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21","sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23","sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23","sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9","sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21","sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23","sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23"],"legacyAnchors":[{"anchor":"pr-properties-l3","symbolId":"sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5"},{"anchor":"sb-subshader-1-l13","symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5"},{"anchor":"ps-pass-1-l26","symbolId":"sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l41","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l42","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36"},{"anchor":"mc-enable-wind-l51","symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21"},{"anchor":"mc-skip-shadows-light-index-check-l54","symbolId":"sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21"},{"anchor":"in-speedtree7billboardinput-hlsl-l57","symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23"},{"anchor":"in-speedtree7billboardpasses-hlsl-l58","symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23"},{"anchor":"ps-pass-2-l63","symbolId":"sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9"},{"anchor":"mc-enable-wind-l78","symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21"},{"anchor":"mc-depth-only-l79","symbolId":"sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21"},{"anchor":"mc-shadow-caster-l80","symbolId":"sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21"},{"anchor":"in-speedtree7billboardinput-hlsl-l82","symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23"},{"anchor":"in-speedtree7billboardpasses-hlsl-l83","symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23"},{"anchor":"ps-pass-3-l88","symbolId":"sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9"},{"anchor":"mc-enable-wind-l115","symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21"},{"anchor":"mc-gbuffer-l116","symbolId":"sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21"},{"anchor":"in-speedtree7billboardinput-hlsl-l118","symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23"},{"anchor":"in-speedtree7billboardpasses-hlsl-l119","symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23"},{"anchor":"ps-pass-4-l124","symbolId":"sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9"},{"anchor":"mc-enable-wind-l139","symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21"},{"anchor":"mc-depth-only-l140","symbolId":"sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21"},{"anchor":"in-speedtree7billboardinput-hlsl-l142","symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23"},{"anchor":"in-speedtree7billboardpasses-hlsl-l143","symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23"},{"anchor":"ps-pass-5-l148","symbolId":"sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9"},{"anchor":"mc-enable-wind-l164","symbolId":"sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21"},{"anchor":"in-speedtree7billboardinput-hlsl-l166","symbolId":"sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23"},{"anchor":"in-speedtree7billboardpasses-hlsl-l167","symbolId":"sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Billboard.shader",
+  "language": "shaderlab",
+  "lineCount": 175,
+  "source": "Shader \"Universal Render Pipeline/Nature/SpeedTree7 Billboard\"\n{\n    Properties\n    {\n        _Color(\"Main Color\", Color) = (1,1,1,1)\n        _HueVariation(\"Hue Variation\", Color) = (1.0,0.5,0.0,0.1)\n        _MainTex(\"Base (RGB) Trans (A)\", 2D) = \"white\" {}\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        _Cutoff(\"Alpha Cutoff\", Range(0,1)) = 0.333\n        [MaterialEnum(None,0,Fastest,1)] _WindQuality(\"Wind Quality\", Range(0,1)) = 0\n    }\n\n    SubShader\n    {\n        Tags\n        {\n            \"Queue\" = \"AlphaTest\"\n            \"IgnoreProjector\" = \"True\"\n            \"RenderType\" = \"TransparentCutout\"\n            \"DisableBatching\" = \"LODFading\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n            \"UniversalMaterialType\" = \"SimpleLit\"\n        }\n        LOD 400\n\n        Pass\n        {\n            Name \"ForwardLit\"\n            Tags { \"LightMode\" = \"UniversalForward\" }\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n\n            #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE\n            #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1\n            #endif\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"ShadowCaster\"\n            Tags{\"LightMode\" = \"ShadowCaster\"}\n\n            ColorMask 0\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n            #define SHADOW_CASTER\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"GBuffer\"\n            Tags{\"LightMode\" = \"UniversalGBuffer\"}\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            //#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            //#pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n            #define GBUFFER\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags{\"LightMode\" = \"DepthOnly\"}\n\n            ColorMask R\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"DepthNormals\"\n            Tags{\"LightMode\" = \"DepthNormals\"}\n\n            ColorMask R\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepthNormalBillboard\n            #pragma fragment SpeedTree7FragDepthNormalBillboard\n\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma multi_compile __ BILLBOARD_FACE_CAMERA_POS\n            #pragma multi_compile __ LOD_FADE_CROSSFADE\n\n            #define ENABLE_WIND\n\n            #include \"SpeedTree7BillboardInput.hlsl\"\n            #include \"SpeedTree7BillboardPasses.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 36
+        },
+        "end": {
+          "line": 41,
+          "col": 121
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "target": "<URP>/ShaderLibrary/Fog.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 36
+        },
+        "end": {
+          "line": 42,
+          "col": 104
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31",
+      "literal": "SpeedTree7BillboardInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 23
+        },
+        "end": {
+          "line": 57,
+          "col": 52
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31",
+      "literal": "SpeedTree7BillboardPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 23
+        },
+        "end": {
+          "line": 58,
+          "col": 53
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70",
+      "literal": "SpeedTree7BillboardInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 23
+        },
+        "end": {
+          "line": 82,
+          "col": 52
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70",
+      "literal": "SpeedTree7BillboardPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 23
+        },
+        "end": {
+          "line": 83,
+          "col": 53
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93",
+      "literal": "SpeedTree7BillboardInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 23
+        },
+        "end": {
+          "line": 118,
+          "col": 52
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93",
+      "literal": "SpeedTree7BillboardPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 23
+        },
+        "end": {
+          "line": 119,
+          "col": 53
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131",
+      "literal": "SpeedTree7BillboardInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 23
+        },
+        "end": {
+          "line": 142,
+          "col": 52
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131",
+      "literal": "SpeedTree7BillboardPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 143,
+          "col": 23
+        },
+        "end": {
+          "line": 143,
+          "col": 53
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155",
+      "literal": "SpeedTree7BillboardInput.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 166,
+          "col": 23
+        },
+        "end": {
+          "line": 166,
+          "col": 52
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155",
+      "literal": "SpeedTree7BillboardPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 167,
+          "col": 23
+        },
+        "end": {
+          "line": 167,
+          "col": 53
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:31",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 31,
+          "col": 1
+        },
+        "end": {
+          "line": 60,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 32
+      },
+      "contentStartLine": 32,
+      "contentEndLine": 59,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:70",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 70,
+          "col": 1
+        },
+        "end": {
+          "line": 85,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 71
+      },
+      "contentStartLine": 71,
+      "contentEndLine": 84,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:93",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 93,
+          "col": 1
+        },
+        "end": {
+          "line": 121,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 94
+      },
+      "contentStartLine": 94,
+      "contentEndLine": 120,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:131",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 131,
+          "col": 1
+        },
+        "end": {
+          "line": 145,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 132
+      },
+      "contentStartLine": 132,
+      "contentEndLine": 144,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:155",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 155,
+          "col": 1
+        },
+        "end": {
+          "line": 169,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 156
+      },
+      "contentStartLine": 156,
+      "contentEndLine": 168,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "outline": [
+    {
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5",
+      "kind": "properties",
+      "name": "Properties",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 5
+        },
+        "end": {
+          "line": 11,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5",
+      "kind": "subshader",
+      "name": "SubShader 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 5
+        },
+        "end": {
+          "line": 171,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9",
+      "kind": "pass",
+      "name": "Pass 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 9
+        },
+        "end": {
+          "line": 61,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 36
+        },
+        "end": {
+          "line": 41,
+          "col": 121
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 36
+        },
+        "end": {
+          "line": 42,
+          "col": 104
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21",
+      "kind": "macro",
+      "name": "ENABLE_WIND",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 21
+        },
+        "end": {
+          "line": 51,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21",
+      "kind": "macro",
+      "name": "SKIP_SHADOWS_LIGHT_INDEX_CHECK",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 54,
+          "col": 21
+        },
+        "end": {
+          "line": 54,
+          "col": 51
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 23
+        },
+        "end": {
+          "line": 57,
+          "col": 52
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 23
+        },
+        "end": {
+          "line": 58,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9",
+      "kind": "pass",
+      "name": "Pass 2",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 9
+        },
+        "end": {
+          "line": 86,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21",
+      "kind": "macro",
+      "name": "ENABLE_WIND",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 78,
+          "col": 21
+        },
+        "end": {
+          "line": 78,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21",
+      "kind": "macro",
+      "name": "DEPTH_ONLY",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 21
+        },
+        "end": {
+          "line": 79,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21",
+      "kind": "macro",
+      "name": "SHADOW_CASTER",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 21
+        },
+        "end": {
+          "line": 80,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 23
+        },
+        "end": {
+          "line": 82,
+          "col": 52
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 23
+        },
+        "end": {
+          "line": 83,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9",
+      "kind": "pass",
+      "name": "Pass 3",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 9
+        },
+        "end": {
+          "line": 122,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21",
+      "kind": "macro",
+      "name": "ENABLE_WIND",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 21
+        },
+        "end": {
+          "line": 115,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21",
+      "kind": "macro",
+      "name": "GBUFFER",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 21
+        },
+        "end": {
+          "line": 116,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 23
+        },
+        "end": {
+          "line": 118,
+          "col": 52
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 23
+        },
+        "end": {
+          "line": 119,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9",
+      "kind": "pass",
+      "name": "Pass 4",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 9
+        },
+        "end": {
+          "line": 146,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21",
+      "kind": "macro",
+      "name": "ENABLE_WIND",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 21
+        },
+        "end": {
+          "line": 139,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21",
+      "kind": "macro",
+      "name": "DEPTH_ONLY",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 21
+        },
+        "end": {
+          "line": 140,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 23
+        },
+        "end": {
+          "line": 142,
+          "col": 52
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 143,
+          "col": 23
+        },
+        "end": {
+          "line": 143,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9",
+      "kind": "pass",
+      "name": "Pass 5",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 148,
+          "col": 9
+        },
+        "end": {
+          "line": 170,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21",
+      "kind": "macro",
+      "name": "ENABLE_WIND",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 164,
+          "col": 21
+        },
+        "end": {
+          "line": 164,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardInput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 166,
+          "col": 23
+        },
+        "end": {
+          "line": 166,
+          "col": 52
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23",
+      "kind": "include",
+      "name": "SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 167,
+          "col": 23
+        },
+        "end": {
+          "line": 167,
+          "col": 53
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21",
+    "sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21",
+    "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23",
+    "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23",
+    "sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21",
+    "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21",
+    "sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21",
+    "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23",
+    "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23",
+    "sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21",
+    "sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21",
+    "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23",
+    "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23",
+    "sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21",
+    "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21",
+    "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23",
+    "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23",
+    "sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21",
+    "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23",
+    "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "pr-properties-l3",
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:3:5"
+    },
+    {
+      "anchor": "sb-subshader-1-l13",
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:13:5"
+    },
+    {
+      "anchor": "ps-pass-1-l26",
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:26:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l41",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:41:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l42",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:42:36"
+    },
+    {
+      "anchor": "mc-enable-wind-l51",
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:51:21"
+    },
+    {
+      "anchor": "mc-skip-shadows-light-index-check-l54",
+      "symbolId": "sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:54:21"
+    },
+    {
+      "anchor": "in-speedtree7billboardinput-hlsl-l57",
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:57:23"
+    },
+    {
+      "anchor": "in-speedtree7billboardpasses-hlsl-l58",
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:58:23"
+    },
+    {
+      "anchor": "ps-pass-2-l63",
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:63:9"
+    },
+    {
+      "anchor": "mc-enable-wind-l78",
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:78:21"
+    },
+    {
+      "anchor": "mc-depth-only-l79",
+      "symbolId": "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:79:21"
+    },
+    {
+      "anchor": "mc-shadow-caster-l80",
+      "symbolId": "sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:80:21"
+    },
+    {
+      "anchor": "in-speedtree7billboardinput-hlsl-l82",
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:82:23"
+    },
+    {
+      "anchor": "in-speedtree7billboardpasses-hlsl-l83",
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:83:23"
+    },
+    {
+      "anchor": "ps-pass-3-l88",
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:88:9"
+    },
+    {
+      "anchor": "mc-enable-wind-l115",
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:115:21"
+    },
+    {
+      "anchor": "mc-gbuffer-l116",
+      "symbolId": "sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:116:21"
+    },
+    {
+      "anchor": "in-speedtree7billboardinput-hlsl-l118",
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:118:23"
+    },
+    {
+      "anchor": "in-speedtree7billboardpasses-hlsl-l119",
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:119:23"
+    },
+    {
+      "anchor": "ps-pass-4-l124",
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:124:9"
+    },
+    {
+      "anchor": "mc-enable-wind-l139",
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:139:21"
+    },
+    {
+      "anchor": "mc-depth-only-l140",
+      "symbolId": "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:140:21"
+    },
+    {
+      "anchor": "in-speedtree7billboardinput-hlsl-l142",
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:142:23"
+    },
+    {
+      "anchor": "in-speedtree7billboardpasses-hlsl-l143",
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:143:23"
+    },
+    {
+      "anchor": "ps-pass-5-l148",
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:148:9"
+    },
+    {
+      "anchor": "mc-enable-wind-l164",
+      "symbolId": "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:164:21"
+    },
+    {
+      "anchor": "in-speedtree7billboardinput-hlsl-l166",
+      "symbolId": "sym:include:SpeedTree7BillboardInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:166:23"
+    },
+    {
+      "anchor": "in-speedtree7billboardpasses-hlsl-l167",
+      "symbolId": "sym:include:SpeedTree7BillboardPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Billboard.shader:167:23"
+    }
+  ]
+}

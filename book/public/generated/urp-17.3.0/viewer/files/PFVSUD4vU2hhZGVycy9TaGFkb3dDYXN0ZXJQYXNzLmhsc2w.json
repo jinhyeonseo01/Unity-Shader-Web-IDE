@@ -1,1 +1,262 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/ShadowCasterPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9TaGFkb3dDYXN0ZXJQYXNzLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl","language":"hlsl","lineCount":79,"source":"#ifndef UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED\n#define UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\n// Shadow Casting Light geometric parameters. These variables are used when applying the shadow Normal Bias and are set by UnityEngine.Rendering.Universal.ShadowUtils.SetupShadowCasterConstantBuffer in com.unity.render-pipelines.universal/Runtime/ShadowUtils.cs\n// For Directional lights, _LightDirection is used when applying shadow Normal Bias.\n// For Spot lights and Point lights, _LightPosition is used to compute the actual light direction because it is different at each shadow caster geometry vertex.\nfloat3 _LightDirection;\nfloat3 _LightPosition;\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float3 normalOS     : NORMAL;\n    float2 texcoord     : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    #if defined(_ALPHATEST_ON)\n        float2 uv       : TEXCOORD0;\n    #endif\n    float4 positionCS   : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nfloat4 GetShadowPositionHClip(Attributes input)\n{\n    float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);\n    float3 normalWS = TransformObjectToWorldNormal(input.normalOS);\n\n#if _CASTING_PUNCTUAL_LIGHT_SHADOW\n    float3 lightDirectionWS = normalize(_LightPosition - positionWS);\n#else\n    float3 lightDirectionWS = _LightDirection;\n#endif\n\n    float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));\n    positionCS = ApplyShadowClamping(positionCS);\n    return positionCS;\n}\n\nVaryings ShadowPassVertex(Attributes input)\n{\n    Varyings output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    #if defined(_ALPHATEST_ON)\n    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n    #endif\n\n    output.positionCS = GetShadowPositionHClip(input);\n    return output;\n}\n\nhalf4 ShadowPassFragment(Varyings input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n\n    #if defined(_ALPHATEST_ON)\n        Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)).a, _BaseColor, _Cutoff);\n    #endif\n\n    #if defined(LOD_FADE_CROSSFADE)\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    return 0;\n}\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/ShadowCasterPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"fileId":"<URP>/Shaders/ShadowCasterPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl","target":"<URP>/ShaderLibrary/Shadows.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":83}}},{"fileId":"<URP>/Shaders/ShadowCasterPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","target":"<URP>/ShaderLibrary/LODCrossFade.hlsl","kind":"include","range":{"start":{"line":7,"col":15},"end":{"line":7,"col":92}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":46}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":83}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","languageContext":"hlsl","range":{"start":{"line":7,"col":15},"end":{"line":7,"col":92}}},{"symbolId":"sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8","kind":"struct","name":"Attributes","languageContext":"hlsl","range":{"start":{"line":16,"col":8},"end":{"line":22,"col":3}}},{"symbolId":"sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8","kind":"struct","name":"Varyings","languageContext":"hlsl","range":{"start":{"line":24,"col":8},"end":{"line":31,"col":3}}},{"symbolId":"sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8","kind":"function","name":"GetShadowPositionHClip","languageContext":"hlsl","range":{"start":{"line":33,"col":8},"end":{"line":33,"col":30}}},{"symbolId":"sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10","kind":"function","name":"ShadowPassVertex","languageContext":"hlsl","range":{"start":{"line":49,"col":10},"end":{"line":49,"col":26}}},{"symbolId":"sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7","kind":"function","name":"ShadowPassFragment","languageContext":"hlsl","range":{"start":{"line":63,"col":7},"end":{"line":63,"col":25}}}],"symbolIds":["sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15","sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8","sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8","sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8","sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10","sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7"],"legacyAnchors":[{"anchor":"mc-universal-shadow-caster-pass-included-l2","symbolId":"sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15"},{"anchor":"st-attributes-l16","symbolId":"sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8"},{"anchor":"st-varyings-l24","symbolId":"sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8"},{"anchor":"fn-getshadowpositionhclip-l33","symbolId":"sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8"},{"anchor":"fn-shadowpassvertex-l49","symbolId":"sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10"},{"anchor":"fn-shadowpassfragment-l63","symbolId":"sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaGFkb3dDYXN0ZXJQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 79,
+  "source": "#ifndef UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED\n#define UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\n// Shadow Casting Light geometric parameters. These variables are used when applying the shadow Normal Bias and are set by UnityEngine.Rendering.Universal.ShadowUtils.SetupShadowCasterConstantBuffer in com.unity.render-pipelines.universal/Runtime/ShadowUtils.cs\n// For Directional lights, _LightDirection is used when applying shadow Normal Bias.\n// For Spot lights and Point lights, _LightPosition is used to compute the actual light direction because it is different at each shadow caster geometry vertex.\nfloat3 _LightDirection;\nfloat3 _LightPosition;\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float3 normalOS     : NORMAL;\n    float2 texcoord     : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    #if defined(_ALPHATEST_ON)\n        float2 uv       : TEXCOORD0;\n    #endif\n    float4 positionCS   : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nfloat4 GetShadowPositionHClip(Attributes input)\n{\n    float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);\n    float3 normalWS = TransformObjectToWorldNormal(input.normalOS);\n\n#if _CASTING_PUNCTUAL_LIGHT_SHADOW\n    float3 lightDirectionWS = normalize(_LightPosition - positionWS);\n#else\n    float3 lightDirectionWS = _LightDirection;\n#endif\n\n    float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));\n    positionCS = ApplyShadowClamping(positionCS);\n    return positionCS;\n}\n\nVaryings ShadowPassVertex(Attributes input)\n{\n    Varyings output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    #if defined(_ALPHATEST_ON)\n    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n    #endif\n\n    output.positionCS = GetShadowPositionHClip(input);\n    return output;\n}\n\nhalf4 ShadowPassFragment(Varyings input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n\n    #if defined(_ALPHATEST_ON)\n        Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)).a, _BaseColor, _Cutoff);\n    #endif\n\n    #if defined(LOD_FADE_CROSSFADE)\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    return 0;\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl",
+      "target": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 83
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "target": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 15
+        },
+        "end": {
+          "line": 7,
+          "col": 92
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 83
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 15
+        },
+        "end": {
+          "line": 7,
+          "col": 92
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8",
+      "kind": "struct",
+      "name": "Attributes",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 8
+        },
+        "end": {
+          "line": 22,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8",
+      "kind": "struct",
+      "name": "Varyings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 8
+        },
+        "end": {
+          "line": 31,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8",
+      "kind": "function",
+      "name": "GetShadowPositionHClip",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 8
+        },
+        "end": {
+          "line": 33,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10",
+      "kind": "function",
+      "name": "ShadowPassVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 10
+        },
+        "end": {
+          "line": 49,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7",
+      "kind": "function",
+      "name": "ShadowPassFragment",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 7
+        },
+        "end": {
+          "line": 63,
+          "col": 25
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15",
+    "sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8",
+    "sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8",
+    "sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8",
+    "sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10",
+    "sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-shadow-caster-pass-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15"
+    },
+    {
+      "anchor": "st-attributes-l16",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8"
+    },
+    {
+      "anchor": "st-varyings-l24",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8"
+    },
+    {
+      "anchor": "fn-getshadowpositionhclip-l33",
+      "symbolId": "sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8"
+    },
+    {
+      "anchor": "fn-shadowpassvertex-l49",
+      "symbolId": "sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10"
+    },
+    {
+      "anchor": "fn-shadowpassfragment-l63",
+      "symbolId": "sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7"
+    }
+  ]
+}

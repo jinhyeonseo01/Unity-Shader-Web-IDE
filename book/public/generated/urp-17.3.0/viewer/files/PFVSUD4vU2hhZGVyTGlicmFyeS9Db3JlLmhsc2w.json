@@ -1,1 +1,2431 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Core.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9Db3JlLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Core.hlsl","language":"hlsl","lineCount":278,"source":"#ifndef UNIVERSAL_PIPELINE_CORE_INCLUDED\n#define UNIVERSAL_PIPELINE_CORE_INCLUDED\n\n// VT is not supported in URP (for now) this ensures any shaders using the VT\n// node work by falling to regular texture sampling.\n#define FORCE_VIRTUAL_TEXTURING_OFF 1\n\n// _FORWARD_PLUS keyword deprecated in 6.1\n// We will emit a warning and define _CLUSTER_LIGHT_LOOP for backwards compatibility.\n// This block will be removed in a future release.\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl\"\n\n#if defined(_CLUSTER_LIGHT_LOOP)\n#define USE_CLUSTER_LIGHT_LOOP 1\n#else\n#define USE_CLUSTER_LIGHT_LOOP 0\n#endif\n\n#if USE_CLUSTER_LIGHT_LOOP\n#define _ADDITIONAL_LIGHTS 1\n#undef _ADDITIONAL_LIGHTS_VERTEX\n#endif\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl\"\n\n#if UNITY_REVERSED_Z\n    // TODO: workaround. There's a bug where SHADER_API_GL_CORE gets erroneously defined on switch.\n    #if (defined(SHADER_API_GLCORE) && !defined(SHADER_API_SWITCH) && !defined(SHADER_API_SWITCH2)) || defined(SHADER_API_GLES3)\n        //GL with reversed z => z clip range is [near, -far] -> remapping to [0, far]\n        #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max((coord - _ProjectionParams.y)/(-_ProjectionParams.z-_ProjectionParams.y)*_ProjectionParams.z, 0)\n    #else\n        //D3d with reversed Z => z clip range is [near, 0] -> remapping to [0, far]\n        //max is required to protect ourselves from near plane not being correct/meaningful in case of oblique matrices.\n        #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max(((1.0-(coord)/_ProjectionParams.y)*_ProjectionParams.z),0)\n    #endif\n#elif UNITY_UV_STARTS_AT_TOP\n    //D3d without reversed z => z clip range is [0, far] -> nothing to do\n    #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) (coord)\n#else\n    //Opengl => z clip range is [-near, far] -> remapping to [0, far]\n    #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max(((coord + _ProjectionParams.y)/(_ProjectionParams.z+_ProjectionParams.y))*_ProjectionParams.z, 0)\n#endif\n\n// Stereo-related bits\n#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n\n    #define SLICE_ARRAY_INDEX   unity_StereoEyeIndex\n\n    #define TEXTURE2D_X(textureName)                                        TEXTURE2D_ARRAY(textureName)\n    #define TYPED_TEXTURE2D_X(type, textureName)                            TYPED_TEXTURE2D_ARRAY(type, textureName)\n    #define TEXTURE2D_X_PARAM(textureName, samplerName)                     TEXTURE2D_ARRAY_PARAM(textureName, samplerName)\n    #define TEXTURE2D_X_ARGS(textureName, samplerName)                      TEXTURE2D_ARRAY_ARGS(textureName, samplerName)\n    #define TEXTURE2D_X_HALF(textureName)                                   TEXTURE2D_ARRAY_HALF(textureName)\n    #define TEXTURE2D_X_FLOAT(textureName)                                  TEXTURE2D_ARRAY_FLOAT(textureName)\n\n    // We need to redeclare these macros for XR reasons to actually utilise the Texture2DArrays\n    // TODO: add MSAA support, which is not being used anywhere in URP at the moment\n    #undef FRAMEBUFFER_INPUT_X_HALF\n    #undef FRAMEBUFFER_INPUT_X_FLOAT\n    #undef FRAMEBUFFER_INPUT_X_INT\n    #undef FRAMEBUFFER_INPUT_X_UINT\n    #undef LOAD_FRAMEBUFFER_X_INPUT\n    #undef LOAD_FRAMEBUFFER_INPUT_X\n    #undef FRAMEBUFFER_INPUT_X_HALF_MS\n    #undef FRAMEBUFFER_INPUT_X_FLOAT_MS\n    #undef FRAMEBUFFER_INPUT_X_INT_MS\n    #undef FRAMEBUFFER_INPUT_X_UINT_MS\n    #undef LOAD_FRAMEBUFFER_INPUT_X_MS\n\n    #if defined(SHADER_API_METAL) && defined(UNITY_NEEDS_RENDERPASS_FBFETCH_FALLBACK)\n\n        #define RENDERPASS_DECLARE_FALLBACK_X(T, idx)                                                   \\\n        Texture2DArray<T> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize;                    \\\n        inline T ReadFBInput_##idx(bool var, uint2 coord) {                                             \\\n        [branch]if(var) { return hlslcc_fbinput_##idx; }                                                \\\n        else { return _UnityFBInput##idx.Load(uint4(coord, SLICE_ARRAY_INDEX, 0)); }                    \\\n        }\n\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               cbuffer hlslcc_SubpassInput_f_##idx { half4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };    \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(half4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              cbuffer hlslcc_SubpassInput_f_##idx { float4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(float4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                cbuffer hlslcc_SubpassInput_f_##idx { int4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };    \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(int4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               cbuffer hlslcc_SubpassInput_f_##idx { uint4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(uint4, idx)\n\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      ReadFBInput_##idx(hlslcc_fbfetch_##idx, uint2(v2fname.xy))\n\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           cbuffer hlslcc_SubpassInput_F_##idx { float4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; }; \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(float4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            cbuffer hlslcc_SubpassInput_H_##idx { half4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };  \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(half4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             cbuffer hlslcc_SubpassInput_I_##idx { int4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(int4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            cbuffer hlslcc_SubpassInput_U_##idx { uint4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };  \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS(uint4, idx)\n\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        ReadFBInput_##idx(hlslcc_fbfetch_##idx, uint2(v2fname.xy), sampleIdx)\n\n    #elif !defined(PLATFORM_SUPPORTS_NATIVE_RENDERPASS)\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               TEXTURE2D_X_HALF(_UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              TEXTURE2D_X_FLOAT(_UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                TYPED_TEXTURE2D_X(int4, _UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               TYPED_TEXTURE2D_X(uint4, _UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      LOAD_TEXTURE2D_ARRAY(_UnityFBInput##idx, v2fname.xy, SLICE_ARRAY_INDEX)\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            Texture2DMSArray<float4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           Texture2DMSArray<float4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             Texture2DMSArray<int4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            Texture2DMSArray<uint4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        LOAD_TEXTURE2D_ARRAY_MSAA(_UnityFBInput##idx, v2fname.xy, SLICE_ARRAY_INDEX, sampleIdx)\n    #else\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               FRAMEBUFFER_INPUT_HALF(idx)\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              FRAMEBUFFER_INPUT_FLOAT(idx)\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                FRAMEBUFFER_INPUT_INT(idx)\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               FRAMEBUFFER_INPUT_UINT(idx)\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      LOAD_FRAMEBUFFER_INPUT(idx, v2fname)\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            FRAMEBUFFER_INPUT_HALF_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           FRAMEBUFFER_INPUT_FLOAT_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             FRAMEBUFFER_INPUT_INT_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            FRAMEBUFFER_INPUT_UINT_MS(idx)\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        LOAD_FRAMEBUFFER_INPUT_MS(idx, sampleIdx, v2fname)\n    #endif\n\n    #define LOAD_TEXTURE2D_X(textureName, unCoord2)                         LOAD_TEXTURE2D_ARRAY(textureName, unCoord2, SLICE_ARRAY_INDEX)\n    #define LOAD_TEXTURE2D_X_MSAA(textureName, unCoord2, sampleIndex)       LOAD_TEXTURE2D_ARRAY_MSAA(textureName, unCoord2, SLICE_ARRAY_INDEX, sampleIndex)\n    #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod)                LOAD_TEXTURE2D_ARRAY_LOD(textureName, unCoord2, SLICE_ARRAY_INDEX, lod)\n    #define SAMPLE_TEXTURE2D_X(textureName, samplerName, coord2)            SAMPLE_TEXTURE2D_ARRAY(textureName, samplerName, coord2, SLICE_ARRAY_INDEX)\n    #define SAMPLE_TEXTURE2D_X_LOD(textureName, samplerName, coord2, lod)   SAMPLE_TEXTURE2D_ARRAY_LOD(textureName, samplerName, coord2, SLICE_ARRAY_INDEX, lod)\n    #define GATHER_TEXTURE2D_X(textureName, samplerName, coord2)            GATHER_TEXTURE2D_ARRAY(textureName, samplerName, coord2, SLICE_ARRAY_INDEX)\n    #define GATHER_RED_TEXTURE2D_X(textureName, samplerName, coord2)        GATHER_RED_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_GREEN_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_GREEN_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_BLUE_TEXTURE2D_X(textureName, samplerName, coord2)       GATHER_BLUE_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_ALPHA_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_ALPHA_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n\n#else\n    #define SLICE_ARRAY_INDEX       0\n\n    #define TEXTURE2D_X(textureName)                                        TEXTURE2D(textureName)\n    #define TYPED_TEXTURE2D_X(type, textureName)                            TYPED_TEXTURE2D(type, textureName)\n    #define TEXTURE2D_X_PARAM(textureName, samplerName)                     TEXTURE2D_PARAM(textureName, samplerName)\n    #define TEXTURE2D_X_ARGS(textureName, samplerName)                      TEXTURE2D_ARGS(textureName, samplerName)\n    #define TEXTURE2D_X_HALF(textureName)                                   TEXTURE2D_HALF(textureName)\n    #define TEXTURE2D_X_FLOAT(textureName)                                  TEXTURE2D_FLOAT(textureName)\n\n    #define FRAMEBUFFER_INPUT_X_HALF(idx)                                   FRAMEBUFFER_INPUT_HALF(idx)\n    #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                                  FRAMEBUFFER_INPUT_FLOAT(idx)\n    #define FRAMEBUFFER_INPUT_X_INT(idx)                                    FRAMEBUFFER_INPUT_INT(idx)\n    #define FRAMEBUFFER_INPUT_X_UINT(idx)                                   FRAMEBUFFER_INPUT_UINT(idx)\n    #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                          LOAD_FRAMEBUFFER_INPUT(idx, v2fname)\n    #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                          LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n    #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                                FRAMEBUFFER_INPUT_HALF_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                               FRAMEBUFFER_INPUT_FLOAT_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                                 FRAMEBUFFER_INPUT_INT_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                                FRAMEBUFFER_INPUT_UINT_MS(idx)\n    #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)            LOAD_FRAMEBUFFER_INPUT_MS(idx, sampleIdx, v2fname)\n\n    #define LOAD_TEXTURE2D_X(textureName, unCoord2)                         LOAD_TEXTURE2D(textureName, unCoord2)\n    #define LOAD_TEXTURE2D_X_MSAA(textureName, unCoord2, sampleIndex)       LOAD_TEXTURE2D_MSAA(textureName, unCoord2, sampleIndex)\n    #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod)                LOAD_TEXTURE2D_LOD(textureName, unCoord2, lod)\n    #define SAMPLE_TEXTURE2D_X(textureName, samplerName, coord2)            SAMPLE_TEXTURE2D(textureName, samplerName, coord2)\n    #define SAMPLE_TEXTURE2D_X_LOD(textureName, samplerName, coord2, lod)   SAMPLE_TEXTURE2D_LOD(textureName, samplerName, coord2, lod)\n    #define GATHER_TEXTURE2D_X(textureName, samplerName, coord2)            GATHER_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_RED_TEXTURE2D_X(textureName, samplerName, coord2)        GATHER_RED_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_GREEN_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_GREEN_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_BLUE_TEXTURE2D_X(textureName, samplerName, coord2)       GATHER_BLUE_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_ALPHA_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_ALPHA_TEXTURE2D(textureName, samplerName, coord2)\n#endif\n\n///\n/// Texture Sampling Macro Overrides for Scaling\n///\n/// When mip bias is supported by the underlying platform, the following section redefines all 2d texturing operations to support a global mip bias feature.\n/// This feature is used to improve rendering quality when image scaling is active. It achieves this by adding a bias value to the standard mip lod calculation\n/// which allows us to select the mip level based on the final image resolution rather than the current rendering resolution.\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_BIAS\n    #ifdef  SAMPLE_TEXTURE2D\n        #undef  SAMPLE_TEXTURE2D\n        #define SAMPLE_TEXTURE2D(textureName, samplerName, coord2) \\\n            PLATFORM_SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2,  _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURE2D_BIAS\n        #undef  SAMPLE_TEXTURE2D_BIAS\n        #define SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2, bias) \\\n            PLATFORM_SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2,  (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_GRAD\n    #ifdef  SAMPLE_TEXTURE2D_GRAD\n        #undef  SAMPLE_TEXTURE2D_GRAD\n        #define SAMPLE_TEXTURE2D_GRAD(textureName, samplerName, coord2, dpdx, dpdy) \\\n            PLATFORM_SAMPLE_TEXTURE2D_GRAD(textureName, samplerName, coord2, (dpdx * _GlobalMipBias.y), (dpdy * _GlobalMipBias.y))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS\n    #ifdef  SAMPLE_TEXTURE2D_ARRAY\n        #undef  SAMPLE_TEXTURE2D_ARRAY\n        #define SAMPLE_TEXTURE2D_ARRAY(textureName, samplerName, coord2, index) \\\n            PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURE2D_ARRAY_BIAS\n        #undef  SAMPLE_TEXTURE2D_ARRAY_BIAS\n        #define SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, bias) \\\n            PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURECUBE_BIAS\n    #ifdef  SAMPLE_TEXTURECUBE\n        #undef  SAMPLE_TEXTURECUBE\n        #define SAMPLE_TEXTURECUBE(textureName, samplerName, coord3) \\\n            PLATFORM_SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURECUBE_BIAS\n        #undef  SAMPLE_TEXTURECUBE_BIAS\n        #define SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, bias) \\\n            PLATFORM_SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS\n\n    #ifdef  SAMPLE_TEXTURECUBE_ARRAY\n        #undef  SAMPLE_TEXTURECUBE_ARRAY\n        #define SAMPLE_TEXTURECUBE_ARRAY(textureName, samplerName, coord3, index)\\\n            PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, _GlobalMipBias.x)\n    #endif\n\n    #ifdef  SAMPLE_TEXTURECUBE_ARRAY_BIAS\n        #undef  SAMPLE_TEXTURECUBE_ARRAY_BIAS\n        #define SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, bias)\\\n            PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#define VT_GLOBAL_MIP_BIAS_MULTIPLIER (_GlobalMipBias.y)\n\n// Structs\nstruct VertexPositionInputs\n{\n    float3 positionWS; // World space position\n    float3 positionVS; // View space position\n    float4 positionCS; // Homogeneous clip space position\n    float4 positionNDC;// Homogeneous normalized device coordinates\n};\n\nstruct VertexNormalInputs\n{\n    real3 tangentWS;\n    real3 bitangentWS;\n    float3 normalWS;\n};\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl\"\n\n#endif\n","includes":[{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl","target":"<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl","kind":"include","range":{"start":{"line":11,"col":11},"end":{"line":11,"col":105}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","target":"<CORE>/ShaderLibrary/Common.hlsl","kind":"include","range":{"start":{"line":24,"col":11},"end":{"line":24,"col":77}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl","target":"<CORE>/ShaderLibrary/Packing.hlsl","kind":"include","range":{"start":{"line":25,"col":11},"end":{"line":25,"col":78}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl","target":"<CORE>/ShaderLibrary/Version.hlsl","kind":"include","range":{"start":{"line":26,"col":11},"end":{"line":26,"col":78}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl","target":"<CORE>/ShaderLibrary/GlobalSamplers.hlsl","kind":"include","range":{"start":{"line":27,"col":11},"end":{"line":27,"col":85}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl","target":"<URP>/ShaderLibrary/Input.hlsl","kind":"include","range":{"start":{"line":28,"col":11},"end":{"line":28,"col":81}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl","target":"<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl","kind":"include","range":{"start":{"line":274,"col":11},"end":{"line":274,"col":100}}},{"fileId":"<URP>/ShaderLibrary/Core.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl","target":"<URP>/ShaderLibrary/Deprecated.hlsl","kind":"include","range":{"start":{"line":275,"col":11},"end":{"line":275,"col":86}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9","kind":"macro","name":"UNIVERSAL_PIPELINE_CORE_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":41}}},{"symbolId":"sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9","kind":"macro","name":"FORCE_VIRTUAL_TEXTURING_OFF","languageContext":"hlsl","range":{"start":{"line":6,"col":9},"end":{"line":6,"col":36}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl","languageContext":"hlsl","range":{"start":{"line":11,"col":11},"end":{"line":11,"col":105}}},{"symbolId":"sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9","kind":"macro","name":"USE_CLUSTER_LIGHT_LOOP","languageContext":"hlsl","range":{"start":{"line":14,"col":9},"end":{"line":14,"col":31}}},{"symbolId":"sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9","kind":"macro","name":"USE_CLUSTER_LIGHT_LOOP","languageContext":"hlsl","range":{"start":{"line":16,"col":9},"end":{"line":16,"col":31}}},{"symbolId":"sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9","kind":"macro","name":"_ADDITIONAL_LIGHTS","languageContext":"hlsl","range":{"start":{"line":20,"col":9},"end":{"line":20,"col":27}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","languageContext":"hlsl","range":{"start":{"line":24,"col":11},"end":{"line":24,"col":77}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl","languageContext":"hlsl","range":{"start":{"line":25,"col":11},"end":{"line":25,"col":78}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl","languageContext":"hlsl","range":{"start":{"line":26,"col":11},"end":{"line":26,"col":78}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl","languageContext":"hlsl","range":{"start":{"line":27,"col":11},"end":{"line":27,"col":85}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl","languageContext":"hlsl","range":{"start":{"line":28,"col":11},"end":{"line":28,"col":81}}},{"symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17","kind":"macro","name":"UNITY_Z_0_FAR_FROM_CLIPSPACE","languageContext":"hlsl","range":{"start":{"line":34,"col":17},"end":{"line":34,"col":45}}},{"symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17","kind":"macro","name":"UNITY_Z_0_FAR_FROM_CLIPSPACE","languageContext":"hlsl","range":{"start":{"line":38,"col":17},"end":{"line":38,"col":45}}},{"symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13","kind":"macro","name":"UNITY_Z_0_FAR_FROM_CLIPSPACE","languageContext":"hlsl","range":{"start":{"line":42,"col":13},"end":{"line":42,"col":41}}},{"symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13","kind":"macro","name":"UNITY_Z_0_FAR_FROM_CLIPSPACE","languageContext":"hlsl","range":{"start":{"line":45,"col":13},"end":{"line":45,"col":41}}},{"symbolId":"sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13","kind":"macro","name":"SLICE_ARRAY_INDEX","languageContext":"hlsl","range":{"start":{"line":51,"col":13},"end":{"line":51,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13","kind":"macro","name":"TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":53,"col":13},"end":{"line":53,"col":24}}},{"symbolId":"sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13","kind":"macro","name":"TYPED_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":54,"col":13},"end":{"line":54,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13","kind":"macro","name":"TEXTURE2D_X_PARAM","languageContext":"hlsl","range":{"start":{"line":55,"col":13},"end":{"line":55,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13","kind":"macro","name":"TEXTURE2D_X_ARGS","languageContext":"hlsl","range":{"start":{"line":56,"col":13},"end":{"line":56,"col":29}}},{"symbolId":"sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13","kind":"macro","name":"TEXTURE2D_X_HALF","languageContext":"hlsl","range":{"start":{"line":57,"col":13},"end":{"line":57,"col":29}}},{"symbolId":"sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13","kind":"macro","name":"TEXTURE2D_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":58,"col":13},"end":{"line":58,"col":30}}},{"symbolId":"sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17","kind":"macro","name":"RENDERPASS_DECLARE_FALLBACK_X","languageContext":"hlsl","range":{"start":{"line":76,"col":17},"end":{"line":76,"col":46}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF","languageContext":"hlsl","range":{"start":{"line":83,"col":17},"end":{"line":83,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":86,"col":17},"end":{"line":86,"col":42}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT","languageContext":"hlsl","range":{"start":{"line":89,"col":17},"end":{"line":89,"col":40}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT","languageContext":"hlsl","range":{"start":{"line":92,"col":17},"end":{"line":92,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17","kind":"macro","name":"LOAD_FRAMEBUFFER_X_INPUT","languageContext":"hlsl","range":{"start":{"line":95,"col":17},"end":{"line":95,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X","languageContext":"hlsl","range":{"start":{"line":97,"col":17},"end":{"line":97,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT_MS","languageContext":"hlsl","range":{"start":{"line":99,"col":17},"end":{"line":99,"col":45}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF_MS","languageContext":"hlsl","range":{"start":{"line":102,"col":17},"end":{"line":102,"col":44}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT_MS","languageContext":"hlsl","range":{"start":{"line":105,"col":17},"end":{"line":105,"col":43}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT_MS","languageContext":"hlsl","range":{"start":{"line":108,"col":17},"end":{"line":108,"col":44}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X_MS","languageContext":"hlsl","range":{"start":{"line":111,"col":17},"end":{"line":111,"col":44}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF","languageContext":"hlsl","range":{"start":{"line":114,"col":17},"end":{"line":114,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":115,"col":17},"end":{"line":115,"col":42}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT","languageContext":"hlsl","range":{"start":{"line":116,"col":17},"end":{"line":116,"col":40}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT","languageContext":"hlsl","range":{"start":{"line":117,"col":17},"end":{"line":117,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17","kind":"macro","name":"LOAD_FRAMEBUFFER_X_INPUT","languageContext":"hlsl","range":{"start":{"line":118,"col":17},"end":{"line":118,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X","languageContext":"hlsl","range":{"start":{"line":119,"col":17},"end":{"line":119,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF_MS","languageContext":"hlsl","range":{"start":{"line":121,"col":17},"end":{"line":121,"col":44}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT_MS","languageContext":"hlsl","range":{"start":{"line":122,"col":17},"end":{"line":122,"col":45}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT_MS","languageContext":"hlsl","range":{"start":{"line":123,"col":17},"end":{"line":123,"col":43}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT_MS","languageContext":"hlsl","range":{"start":{"line":124,"col":17},"end":{"line":124,"col":44}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X_MS","languageContext":"hlsl","range":{"start":{"line":125,"col":17},"end":{"line":125,"col":44}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF","languageContext":"hlsl","range":{"start":{"line":127,"col":17},"end":{"line":127,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":128,"col":17},"end":{"line":128,"col":42}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT","languageContext":"hlsl","range":{"start":{"line":129,"col":17},"end":{"line":129,"col":40}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT","languageContext":"hlsl","range":{"start":{"line":130,"col":17},"end":{"line":130,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17","kind":"macro","name":"LOAD_FRAMEBUFFER_X_INPUT","languageContext":"hlsl","range":{"start":{"line":131,"col":17},"end":{"line":131,"col":41}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X","languageContext":"hlsl","range":{"start":{"line":132,"col":17},"end":{"line":132,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF_MS","languageContext":"hlsl","range":{"start":{"line":134,"col":17},"end":{"line":134,"col":44}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT_MS","languageContext":"hlsl","range":{"start":{"line":135,"col":17},"end":{"line":135,"col":45}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT_MS","languageContext":"hlsl","range":{"start":{"line":136,"col":17},"end":{"line":136,"col":43}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT_MS","languageContext":"hlsl","range":{"start":{"line":137,"col":17},"end":{"line":137,"col":44}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X_MS","languageContext":"hlsl","range":{"start":{"line":138,"col":17},"end":{"line":138,"col":44}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13","kind":"macro","name":"LOAD_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":141,"col":13},"end":{"line":141,"col":29}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13","kind":"macro","name":"LOAD_TEXTURE2D_X_MSAA","languageContext":"hlsl","range":{"start":{"line":142,"col":13},"end":{"line":142,"col":34}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13","kind":"macro","name":"LOAD_TEXTURE2D_X_LOD","languageContext":"hlsl","range":{"start":{"line":143,"col":13},"end":{"line":143,"col":33}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13","kind":"macro","name":"SAMPLE_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":144,"col":13},"end":{"line":144,"col":31}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13","kind":"macro","name":"SAMPLE_TEXTURE2D_X_LOD","languageContext":"hlsl","range":{"start":{"line":145,"col":13},"end":{"line":145,"col":35}}},{"symbolId":"sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13","kind":"macro","name":"GATHER_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":146,"col":13},"end":{"line":146,"col":31}}},{"symbolId":"sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13","kind":"macro","name":"GATHER_RED_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":147,"col":13},"end":{"line":147,"col":35}}},{"symbolId":"sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13","kind":"macro","name":"GATHER_GREEN_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":148,"col":13},"end":{"line":148,"col":37}}},{"symbolId":"sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13","kind":"macro","name":"GATHER_BLUE_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":149,"col":13},"end":{"line":149,"col":36}}},{"symbolId":"sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13","kind":"macro","name":"GATHER_ALPHA_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":150,"col":13},"end":{"line":150,"col":37}}},{"symbolId":"sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13","kind":"macro","name":"SLICE_ARRAY_INDEX","languageContext":"hlsl","range":{"start":{"line":153,"col":13},"end":{"line":153,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13","kind":"macro","name":"TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":155,"col":13},"end":{"line":155,"col":24}}},{"symbolId":"sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13","kind":"macro","name":"TYPED_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":156,"col":13},"end":{"line":156,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13","kind":"macro","name":"TEXTURE2D_X_PARAM","languageContext":"hlsl","range":{"start":{"line":157,"col":13},"end":{"line":157,"col":30}}},{"symbolId":"sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13","kind":"macro","name":"TEXTURE2D_X_ARGS","languageContext":"hlsl","range":{"start":{"line":158,"col":13},"end":{"line":158,"col":29}}},{"symbolId":"sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13","kind":"macro","name":"TEXTURE2D_X_HALF","languageContext":"hlsl","range":{"start":{"line":159,"col":13},"end":{"line":159,"col":29}}},{"symbolId":"sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13","kind":"macro","name":"TEXTURE2D_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":160,"col":13},"end":{"line":160,"col":30}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF","languageContext":"hlsl","range":{"start":{"line":162,"col":13},"end":{"line":162,"col":37}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT","languageContext":"hlsl","range":{"start":{"line":163,"col":13},"end":{"line":163,"col":38}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT","languageContext":"hlsl","range":{"start":{"line":164,"col":13},"end":{"line":164,"col":36}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT","languageContext":"hlsl","range":{"start":{"line":165,"col":13},"end":{"line":165,"col":37}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13","kind":"macro","name":"LOAD_FRAMEBUFFER_X_INPUT","languageContext":"hlsl","range":{"start":{"line":166,"col":13},"end":{"line":166,"col":37}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X","languageContext":"hlsl","range":{"start":{"line":167,"col":13},"end":{"line":167,"col":37}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_HALF_MS","languageContext":"hlsl","range":{"start":{"line":169,"col":13},"end":{"line":169,"col":40}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_FLOAT_MS","languageContext":"hlsl","range":{"start":{"line":170,"col":13},"end":{"line":170,"col":41}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_INT_MS","languageContext":"hlsl","range":{"start":{"line":171,"col":13},"end":{"line":171,"col":39}}},{"symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13","kind":"macro","name":"FRAMEBUFFER_INPUT_X_UINT_MS","languageContext":"hlsl","range":{"start":{"line":172,"col":13},"end":{"line":172,"col":40}}},{"symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13","kind":"macro","name":"LOAD_FRAMEBUFFER_INPUT_X_MS","languageContext":"hlsl","range":{"start":{"line":173,"col":13},"end":{"line":173,"col":40}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13","kind":"macro","name":"LOAD_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":175,"col":13},"end":{"line":175,"col":29}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13","kind":"macro","name":"LOAD_TEXTURE2D_X_MSAA","languageContext":"hlsl","range":{"start":{"line":176,"col":13},"end":{"line":176,"col":34}}},{"symbolId":"sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13","kind":"macro","name":"LOAD_TEXTURE2D_X_LOD","languageContext":"hlsl","range":{"start":{"line":177,"col":13},"end":{"line":177,"col":33}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13","kind":"macro","name":"SAMPLE_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":178,"col":13},"end":{"line":178,"col":31}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13","kind":"macro","name":"SAMPLE_TEXTURE2D_X_LOD","languageContext":"hlsl","range":{"start":{"line":179,"col":13},"end":{"line":179,"col":35}}},{"symbolId":"sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13","kind":"macro","name":"GATHER_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":180,"col":13},"end":{"line":180,"col":31}}},{"symbolId":"sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13","kind":"macro","name":"GATHER_RED_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":181,"col":13},"end":{"line":181,"col":35}}},{"symbolId":"sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13","kind":"macro","name":"GATHER_GREEN_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":182,"col":13},"end":{"line":182,"col":37}}},{"symbolId":"sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13","kind":"macro","name":"GATHER_BLUE_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":183,"col":13},"end":{"line":183,"col":36}}},{"symbolId":"sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13","kind":"macro","name":"GATHER_ALPHA_TEXTURE2D_X","languageContext":"hlsl","range":{"start":{"line":184,"col":13},"end":{"line":184,"col":37}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17","kind":"macro","name":"SAMPLE_TEXTURE2D","languageContext":"hlsl","range":{"start":{"line":197,"col":17},"end":{"line":197,"col":33}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17","kind":"macro","name":"SAMPLE_TEXTURE2D_BIAS","languageContext":"hlsl","range":{"start":{"line":202,"col":17},"end":{"line":202,"col":38}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17","kind":"macro","name":"SAMPLE_TEXTURE2D_GRAD","languageContext":"hlsl","range":{"start":{"line":210,"col":17},"end":{"line":210,"col":38}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17","kind":"macro","name":"SAMPLE_TEXTURE2D_ARRAY","languageContext":"hlsl","range":{"start":{"line":218,"col":17},"end":{"line":218,"col":39}}},{"symbolId":"sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17","kind":"macro","name":"SAMPLE_TEXTURE2D_ARRAY_BIAS","languageContext":"hlsl","range":{"start":{"line":223,"col":17},"end":{"line":223,"col":44}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17","kind":"macro","name":"SAMPLE_TEXTURECUBE","languageContext":"hlsl","range":{"start":{"line":231,"col":17},"end":{"line":231,"col":35}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17","kind":"macro","name":"SAMPLE_TEXTURECUBE_BIAS","languageContext":"hlsl","range":{"start":{"line":236,"col":17},"end":{"line":236,"col":40}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17","kind":"macro","name":"SAMPLE_TEXTURECUBE_ARRAY","languageContext":"hlsl","range":{"start":{"line":245,"col":17},"end":{"line":245,"col":41}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17","kind":"macro","name":"SAMPLE_TEXTURECUBE_ARRAY_BIAS","languageContext":"hlsl","range":{"start":{"line":251,"col":17},"end":{"line":251,"col":46}}},{"symbolId":"sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9","kind":"macro","name":"VT_GLOBAL_MIP_BIAS_MULTIPLIER","languageContext":"hlsl","range":{"start":{"line":256,"col":9},"end":{"line":256,"col":38}}},{"symbolId":"sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8","kind":"struct","name":"VertexPositionInputs","languageContext":"hlsl","range":{"start":{"line":259,"col":8},"end":{"line":265,"col":3}}},{"symbolId":"sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8","kind":"struct","name":"VertexNormalInputs","languageContext":"hlsl","range":{"start":{"line":267,"col":8},"end":{"line":272,"col":3}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl","languageContext":"hlsl","range":{"start":{"line":274,"col":11},"end":{"line":274,"col":100}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl","languageContext":"hlsl","range":{"start":{"line":275,"col":11},"end":{"line":275,"col":86}}}],"symbolIds":["sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9","sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11","sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9","sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9","sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11","sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17","sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17","sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13","sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13","sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13","sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13","sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13","sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13","sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13","sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13","sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13","sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17","sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17","sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17","sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17","sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17","sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17","sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17","sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17","sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17","sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17","sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17","sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17","sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17","sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13","sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13","sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13","sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13","sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13","sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13","sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13","sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13","sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13","sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13","sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13","sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13","sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13","sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13","sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13","sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13","sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13","sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13","sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13","sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13","sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13","sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13","sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13","sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13","sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13","sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13","sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13","sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13","sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13","sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13","sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13","sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13","sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13","sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13","sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13","sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13","sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13","sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17","sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17","sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17","sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17","sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17","sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17","sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17","sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17","sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17","sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9","sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8","sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11"],"legacyAnchors":[{"anchor":"mc-universal-pipeline-core-included-l2","symbolId":"sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9"},{"anchor":"mc-force-virtual-texturing-off-l6","symbolId":"sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-forwardpluskeyword-deprecated-hlsl-l11","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11"},{"anchor":"mc-use-cluster-light-loop-l14","symbolId":"sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9"},{"anchor":"mc-use-cluster-light-loop-l16","symbolId":"sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9"},{"anchor":"mc-additional-lights-l20","symbolId":"sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l25","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-version-hlsl-l26","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l27","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l28","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11"},{"anchor":"mc-unity-z-0-far-from-clipspace-l34","symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17"},{"anchor":"mc-unity-z-0-far-from-clipspace-l38","symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17"},{"anchor":"mc-unity-z-0-far-from-clipspace-l42","symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13"},{"anchor":"mc-unity-z-0-far-from-clipspace-l45","symbolId":"sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13"},{"anchor":"mc-slice-array-index-l51","symbolId":"sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13"},{"anchor":"mc-texture2d-x-l53","symbolId":"sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13"},{"anchor":"mc-typed-texture2d-x-l54","symbolId":"sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13"},{"anchor":"mc-texture2d-x-param-l55","symbolId":"sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13"},{"anchor":"mc-texture2d-x-args-l56","symbolId":"sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13"},{"anchor":"mc-texture2d-x-half-l57","symbolId":"sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13"},{"anchor":"mc-texture2d-x-float-l58","symbolId":"sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13"},{"anchor":"mc-renderpass-declare-fallback-x-l76","symbolId":"sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17"},{"anchor":"mc-framebuffer-input-x-half-l83","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17"},{"anchor":"mc-framebuffer-input-x-float-l86","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17"},{"anchor":"mc-framebuffer-input-x-int-l89","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17"},{"anchor":"mc-framebuffer-input-x-uint-l92","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17"},{"anchor":"mc-load-framebuffer-x-input-l95","symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17"},{"anchor":"mc-load-framebuffer-input-x-l97","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17"},{"anchor":"mc-framebuffer-input-x-float-ms-l99","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17"},{"anchor":"mc-framebuffer-input-x-half-ms-l102","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17"},{"anchor":"mc-framebuffer-input-x-int-ms-l105","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17"},{"anchor":"mc-framebuffer-input-x-uint-ms-l108","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17"},{"anchor":"mc-load-framebuffer-input-x-ms-l111","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17"},{"anchor":"mc-framebuffer-input-x-half-l114","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17"},{"anchor":"mc-framebuffer-input-x-float-l115","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17"},{"anchor":"mc-framebuffer-input-x-int-l116","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17"},{"anchor":"mc-framebuffer-input-x-uint-l117","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17"},{"anchor":"mc-load-framebuffer-x-input-l118","symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17"},{"anchor":"mc-load-framebuffer-input-x-l119","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17"},{"anchor":"mc-framebuffer-input-x-half-ms-l121","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17"},{"anchor":"mc-framebuffer-input-x-float-ms-l122","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17"},{"anchor":"mc-framebuffer-input-x-int-ms-l123","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17"},{"anchor":"mc-framebuffer-input-x-uint-ms-l124","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17"},{"anchor":"mc-load-framebuffer-input-x-ms-l125","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17"},{"anchor":"mc-framebuffer-input-x-half-l127","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17"},{"anchor":"mc-framebuffer-input-x-float-l128","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17"},{"anchor":"mc-framebuffer-input-x-int-l129","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17"},{"anchor":"mc-framebuffer-input-x-uint-l130","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17"},{"anchor":"mc-load-framebuffer-x-input-l131","symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17"},{"anchor":"mc-load-framebuffer-input-x-l132","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17"},{"anchor":"mc-framebuffer-input-x-half-ms-l134","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17"},{"anchor":"mc-framebuffer-input-x-float-ms-l135","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17"},{"anchor":"mc-framebuffer-input-x-int-ms-l136","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17"},{"anchor":"mc-framebuffer-input-x-uint-ms-l137","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17"},{"anchor":"mc-load-framebuffer-input-x-ms-l138","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17"},{"anchor":"mc-load-texture2d-x-l141","symbolId":"sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13"},{"anchor":"mc-load-texture2d-x-msaa-l142","symbolId":"sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13"},{"anchor":"mc-load-texture2d-x-lod-l143","symbolId":"sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13"},{"anchor":"mc-sample-texture2d-x-l144","symbolId":"sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13"},{"anchor":"mc-sample-texture2d-x-lod-l145","symbolId":"sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13"},{"anchor":"mc-gather-texture2d-x-l146","symbolId":"sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13"},{"anchor":"mc-gather-red-texture2d-x-l147","symbolId":"sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13"},{"anchor":"mc-gather-green-texture2d-x-l148","symbolId":"sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13"},{"anchor":"mc-gather-blue-texture2d-x-l149","symbolId":"sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13"},{"anchor":"mc-gather-alpha-texture2d-x-l150","symbolId":"sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13"},{"anchor":"mc-slice-array-index-l153","symbolId":"sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13"},{"anchor":"mc-texture2d-x-l155","symbolId":"sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13"},{"anchor":"mc-typed-texture2d-x-l156","symbolId":"sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13"},{"anchor":"mc-texture2d-x-param-l157","symbolId":"sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13"},{"anchor":"mc-texture2d-x-args-l158","symbolId":"sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13"},{"anchor":"mc-texture2d-x-half-l159","symbolId":"sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13"},{"anchor":"mc-texture2d-x-float-l160","symbolId":"sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13"},{"anchor":"mc-framebuffer-input-x-half-l162","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13"},{"anchor":"mc-framebuffer-input-x-float-l163","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13"},{"anchor":"mc-framebuffer-input-x-int-l164","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13"},{"anchor":"mc-framebuffer-input-x-uint-l165","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13"},{"anchor":"mc-load-framebuffer-x-input-l166","symbolId":"sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13"},{"anchor":"mc-load-framebuffer-input-x-l167","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13"},{"anchor":"mc-framebuffer-input-x-half-ms-l169","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13"},{"anchor":"mc-framebuffer-input-x-float-ms-l170","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13"},{"anchor":"mc-framebuffer-input-x-int-ms-l171","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13"},{"anchor":"mc-framebuffer-input-x-uint-ms-l172","symbolId":"sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13"},{"anchor":"mc-load-framebuffer-input-x-ms-l173","symbolId":"sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13"},{"anchor":"mc-load-texture2d-x-l175","symbolId":"sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13"},{"anchor":"mc-load-texture2d-x-msaa-l176","symbolId":"sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13"},{"anchor":"mc-load-texture2d-x-lod-l177","symbolId":"sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13"},{"anchor":"mc-sample-texture2d-x-l178","symbolId":"sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13"},{"anchor":"mc-sample-texture2d-x-lod-l179","symbolId":"sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13"},{"anchor":"mc-gather-texture2d-x-l180","symbolId":"sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13"},{"anchor":"mc-gather-red-texture2d-x-l181","symbolId":"sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13"},{"anchor":"mc-gather-green-texture2d-x-l182","symbolId":"sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13"},{"anchor":"mc-gather-blue-texture2d-x-l183","symbolId":"sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13"},{"anchor":"mc-gather-alpha-texture2d-x-l184","symbolId":"sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13"},{"anchor":"mc-sample-texture2d-l197","symbolId":"sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17"},{"anchor":"mc-sample-texture2d-bias-l202","symbolId":"sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17"},{"anchor":"mc-sample-texture2d-grad-l210","symbolId":"sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17"},{"anchor":"mc-sample-texture2d-array-l218","symbolId":"sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17"},{"anchor":"mc-sample-texture2d-array-bias-l223","symbolId":"sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17"},{"anchor":"mc-sample-texturecube-l231","symbolId":"sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17"},{"anchor":"mc-sample-texturecube-bias-l236","symbolId":"sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17"},{"anchor":"mc-sample-texturecube-array-l245","symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17"},{"anchor":"mc-sample-texturecube-array-bias-l251","symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17"},{"anchor":"mc-vt-global-mip-bias-multiplier-l256","symbolId":"sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9"},{"anchor":"st-vertexpositioninputs-l259","symbolId":"sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8"},{"anchor":"st-vertexnormalinputs-l267","symbolId":"sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l274","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l275","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Db3JlLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Core.hlsl",
+  "language": "hlsl",
+  "lineCount": 278,
+  "source": "#ifndef UNIVERSAL_PIPELINE_CORE_INCLUDED\n#define UNIVERSAL_PIPELINE_CORE_INCLUDED\n\n// VT is not supported in URP (for now) this ensures any shaders using the VT\n// node work by falling to regular texture sampling.\n#define FORCE_VIRTUAL_TEXTURING_OFF 1\n\n// _FORWARD_PLUS keyword deprecated in 6.1\n// We will emit a warning and define _CLUSTER_LIGHT_LOOP for backwards compatibility.\n// This block will be removed in a future release.\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl\"\n\n#if defined(_CLUSTER_LIGHT_LOOP)\n#define USE_CLUSTER_LIGHT_LOOP 1\n#else\n#define USE_CLUSTER_LIGHT_LOOP 0\n#endif\n\n#if USE_CLUSTER_LIGHT_LOOP\n#define _ADDITIONAL_LIGHTS 1\n#undef _ADDITIONAL_LIGHTS_VERTEX\n#endif\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl\"\n\n#if UNITY_REVERSED_Z\n    // TODO: workaround. There's a bug where SHADER_API_GL_CORE gets erroneously defined on switch.\n    #if (defined(SHADER_API_GLCORE) && !defined(SHADER_API_SWITCH) && !defined(SHADER_API_SWITCH2)) || defined(SHADER_API_GLES3)\n        //GL with reversed z => z clip range is [near, -far] -> remapping to [0, far]\n        #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max((coord - _ProjectionParams.y)/(-_ProjectionParams.z-_ProjectionParams.y)*_ProjectionParams.z, 0)\n    #else\n        //D3d with reversed Z => z clip range is [near, 0] -> remapping to [0, far]\n        //max is required to protect ourselves from near plane not being correct/meaningful in case of oblique matrices.\n        #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max(((1.0-(coord)/_ProjectionParams.y)*_ProjectionParams.z),0)\n    #endif\n#elif UNITY_UV_STARTS_AT_TOP\n    //D3d without reversed z => z clip range is [0, far] -> nothing to do\n    #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) (coord)\n#else\n    //Opengl => z clip range is [-near, far] -> remapping to [0, far]\n    #define UNITY_Z_0_FAR_FROM_CLIPSPACE(coord) max(((coord + _ProjectionParams.y)/(_ProjectionParams.z+_ProjectionParams.y))*_ProjectionParams.z, 0)\n#endif\n\n// Stereo-related bits\n#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n\n    #define SLICE_ARRAY_INDEX   unity_StereoEyeIndex\n\n    #define TEXTURE2D_X(textureName)                                        TEXTURE2D_ARRAY(textureName)\n    #define TYPED_TEXTURE2D_X(type, textureName)                            TYPED_TEXTURE2D_ARRAY(type, textureName)\n    #define TEXTURE2D_X_PARAM(textureName, samplerName)                     TEXTURE2D_ARRAY_PARAM(textureName, samplerName)\n    #define TEXTURE2D_X_ARGS(textureName, samplerName)                      TEXTURE2D_ARRAY_ARGS(textureName, samplerName)\n    #define TEXTURE2D_X_HALF(textureName)                                   TEXTURE2D_ARRAY_HALF(textureName)\n    #define TEXTURE2D_X_FLOAT(textureName)                                  TEXTURE2D_ARRAY_FLOAT(textureName)\n\n    // We need to redeclare these macros for XR reasons to actually utilise the Texture2DArrays\n    // TODO: add MSAA support, which is not being used anywhere in URP at the moment\n    #undef FRAMEBUFFER_INPUT_X_HALF\n    #undef FRAMEBUFFER_INPUT_X_FLOAT\n    #undef FRAMEBUFFER_INPUT_X_INT\n    #undef FRAMEBUFFER_INPUT_X_UINT\n    #undef LOAD_FRAMEBUFFER_X_INPUT\n    #undef LOAD_FRAMEBUFFER_INPUT_X\n    #undef FRAMEBUFFER_INPUT_X_HALF_MS\n    #undef FRAMEBUFFER_INPUT_X_FLOAT_MS\n    #undef FRAMEBUFFER_INPUT_X_INT_MS\n    #undef FRAMEBUFFER_INPUT_X_UINT_MS\n    #undef LOAD_FRAMEBUFFER_INPUT_X_MS\n\n    #if defined(SHADER_API_METAL) && defined(UNITY_NEEDS_RENDERPASS_FBFETCH_FALLBACK)\n\n        #define RENDERPASS_DECLARE_FALLBACK_X(T, idx)                                                   \\\n        Texture2DArray<T> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize;                    \\\n        inline T ReadFBInput_##idx(bool var, uint2 coord) {                                             \\\n        [branch]if(var) { return hlslcc_fbinput_##idx; }                                                \\\n        else { return _UnityFBInput##idx.Load(uint4(coord, SLICE_ARRAY_INDEX, 0)); }                    \\\n        }\n\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               cbuffer hlslcc_SubpassInput_f_##idx { half4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };    \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(half4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              cbuffer hlslcc_SubpassInput_f_##idx { float4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(float4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                cbuffer hlslcc_SubpassInput_f_##idx { int4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };    \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(int4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               cbuffer hlslcc_SubpassInput_f_##idx { uint4 hlslcc_fbinput_##idx; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_X(uint4, idx)\n\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      ReadFBInput_##idx(hlslcc_fbfetch_##idx, uint2(v2fname.xy))\n\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           cbuffer hlslcc_SubpassInput_F_##idx { float4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; }; \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(float4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            cbuffer hlslcc_SubpassInput_H_##idx { half4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };  \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(half4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             cbuffer hlslcc_SubpassInput_I_##idx { int4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };   \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS_X(int4, idx)\n\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            cbuffer hlslcc_SubpassInput_U_##idx { uint4 hlslcc_fbinput_##idx[8]; bool hlslcc_fbfetch_##idx; };  \\\n                                                                            RENDERPASS_DECLARE_FALLBACK_MS(uint4, idx)\n\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        ReadFBInput_##idx(hlslcc_fbfetch_##idx, uint2(v2fname.xy), sampleIdx)\n\n    #elif !defined(PLATFORM_SUPPORTS_NATIVE_RENDERPASS)\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               TEXTURE2D_X_HALF(_UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              TEXTURE2D_X_FLOAT(_UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                TYPED_TEXTURE2D_X(int4, _UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               TYPED_TEXTURE2D_X(uint4, _UnityFBInput##idx); float4 _UnityFBInput##idx##_TexelSize\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      LOAD_TEXTURE2D_ARRAY(_UnityFBInput##idx, v2fname.xy, SLICE_ARRAY_INDEX)\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            Texture2DMSArray<float4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           Texture2DMSArray<float4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             Texture2DMSArray<int4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            Texture2DMSArray<uint4> _UnityFBInput##idx; float4 _UnityFBInput##idx##_TexelSize\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        LOAD_TEXTURE2D_ARRAY_MSAA(_UnityFBInput##idx, v2fname.xy, SLICE_ARRAY_INDEX, sampleIdx)\n    #else\n        #define FRAMEBUFFER_INPUT_X_HALF(idx)                               FRAMEBUFFER_INPUT_HALF(idx)\n        #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                              FRAMEBUFFER_INPUT_FLOAT(idx)\n        #define FRAMEBUFFER_INPUT_X_INT(idx)                                FRAMEBUFFER_INPUT_INT(idx)\n        #define FRAMEBUFFER_INPUT_X_UINT(idx)                               FRAMEBUFFER_INPUT_UINT(idx)\n        #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                      LOAD_FRAMEBUFFER_INPUT(idx, v2fname)\n        #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                      LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n        #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                            FRAMEBUFFER_INPUT_HALF_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                           FRAMEBUFFER_INPUT_FLOAT_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                             FRAMEBUFFER_INPUT_INT_MS(idx)\n        #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                            FRAMEBUFFER_INPUT_UINT_MS(idx)\n        #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)        LOAD_FRAMEBUFFER_INPUT_MS(idx, sampleIdx, v2fname)\n    #endif\n\n    #define LOAD_TEXTURE2D_X(textureName, unCoord2)                         LOAD_TEXTURE2D_ARRAY(textureName, unCoord2, SLICE_ARRAY_INDEX)\n    #define LOAD_TEXTURE2D_X_MSAA(textureName, unCoord2, sampleIndex)       LOAD_TEXTURE2D_ARRAY_MSAA(textureName, unCoord2, SLICE_ARRAY_INDEX, sampleIndex)\n    #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod)                LOAD_TEXTURE2D_ARRAY_LOD(textureName, unCoord2, SLICE_ARRAY_INDEX, lod)\n    #define SAMPLE_TEXTURE2D_X(textureName, samplerName, coord2)            SAMPLE_TEXTURE2D_ARRAY(textureName, samplerName, coord2, SLICE_ARRAY_INDEX)\n    #define SAMPLE_TEXTURE2D_X_LOD(textureName, samplerName, coord2, lod)   SAMPLE_TEXTURE2D_ARRAY_LOD(textureName, samplerName, coord2, SLICE_ARRAY_INDEX, lod)\n    #define GATHER_TEXTURE2D_X(textureName, samplerName, coord2)            GATHER_TEXTURE2D_ARRAY(textureName, samplerName, coord2, SLICE_ARRAY_INDEX)\n    #define GATHER_RED_TEXTURE2D_X(textureName, samplerName, coord2)        GATHER_RED_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_GREEN_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_GREEN_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_BLUE_TEXTURE2D_X(textureName, samplerName, coord2)       GATHER_BLUE_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n    #define GATHER_ALPHA_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_ALPHA_TEXTURE2D(textureName, samplerName, float3(coord2, SLICE_ARRAY_INDEX))\n\n#else\n    #define SLICE_ARRAY_INDEX       0\n\n    #define TEXTURE2D_X(textureName)                                        TEXTURE2D(textureName)\n    #define TYPED_TEXTURE2D_X(type, textureName)                            TYPED_TEXTURE2D(type, textureName)\n    #define TEXTURE2D_X_PARAM(textureName, samplerName)                     TEXTURE2D_PARAM(textureName, samplerName)\n    #define TEXTURE2D_X_ARGS(textureName, samplerName)                      TEXTURE2D_ARGS(textureName, samplerName)\n    #define TEXTURE2D_X_HALF(textureName)                                   TEXTURE2D_HALF(textureName)\n    #define TEXTURE2D_X_FLOAT(textureName)                                  TEXTURE2D_FLOAT(textureName)\n\n    #define FRAMEBUFFER_INPUT_X_HALF(idx)                                   FRAMEBUFFER_INPUT_HALF(idx)\n    #define FRAMEBUFFER_INPUT_X_FLOAT(idx)                                  FRAMEBUFFER_INPUT_FLOAT(idx)\n    #define FRAMEBUFFER_INPUT_X_INT(idx)                                    FRAMEBUFFER_INPUT_INT(idx)\n    #define FRAMEBUFFER_INPUT_X_UINT(idx)                                   FRAMEBUFFER_INPUT_UINT(idx)\n    #define LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)                          LOAD_FRAMEBUFFER_INPUT(idx, v2fname)\n    #define LOAD_FRAMEBUFFER_INPUT_X(idx, v2fname)                          LOAD_FRAMEBUFFER_X_INPUT(idx, v2fname)\n\n    #define FRAMEBUFFER_INPUT_X_HALF_MS(idx)                                FRAMEBUFFER_INPUT_HALF_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_FLOAT_MS(idx)                               FRAMEBUFFER_INPUT_FLOAT_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_INT_MS(idx)                                 FRAMEBUFFER_INPUT_INT_MS(idx)\n    #define FRAMEBUFFER_INPUT_X_UINT_MS(idx)                                FRAMEBUFFER_INPUT_UINT_MS(idx)\n    #define LOAD_FRAMEBUFFER_INPUT_X_MS(idx, sampleIdx, v2fname)            LOAD_FRAMEBUFFER_INPUT_MS(idx, sampleIdx, v2fname)\n\n    #define LOAD_TEXTURE2D_X(textureName, unCoord2)                         LOAD_TEXTURE2D(textureName, unCoord2)\n    #define LOAD_TEXTURE2D_X_MSAA(textureName, unCoord2, sampleIndex)       LOAD_TEXTURE2D_MSAA(textureName, unCoord2, sampleIndex)\n    #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod)                LOAD_TEXTURE2D_LOD(textureName, unCoord2, lod)\n    #define SAMPLE_TEXTURE2D_X(textureName, samplerName, coord2)            SAMPLE_TEXTURE2D(textureName, samplerName, coord2)\n    #define SAMPLE_TEXTURE2D_X_LOD(textureName, samplerName, coord2, lod)   SAMPLE_TEXTURE2D_LOD(textureName, samplerName, coord2, lod)\n    #define GATHER_TEXTURE2D_X(textureName, samplerName, coord2)            GATHER_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_RED_TEXTURE2D_X(textureName, samplerName, coord2)        GATHER_RED_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_GREEN_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_GREEN_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_BLUE_TEXTURE2D_X(textureName, samplerName, coord2)       GATHER_BLUE_TEXTURE2D(textureName, samplerName, coord2)\n    #define GATHER_ALPHA_TEXTURE2D_X(textureName, samplerName, coord2)      GATHER_ALPHA_TEXTURE2D(textureName, samplerName, coord2)\n#endif\n\n///\n/// Texture Sampling Macro Overrides for Scaling\n///\n/// When mip bias is supported by the underlying platform, the following section redefines all 2d texturing operations to support a global mip bias feature.\n/// This feature is used to improve rendering quality when image scaling is active. It achieves this by adding a bias value to the standard mip lod calculation\n/// which allows us to select the mip level based on the final image resolution rather than the current rendering resolution.\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_BIAS\n    #ifdef  SAMPLE_TEXTURE2D\n        #undef  SAMPLE_TEXTURE2D\n        #define SAMPLE_TEXTURE2D(textureName, samplerName, coord2) \\\n            PLATFORM_SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2,  _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURE2D_BIAS\n        #undef  SAMPLE_TEXTURE2D_BIAS\n        #define SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2, bias) \\\n            PLATFORM_SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2,  (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_GRAD\n    #ifdef  SAMPLE_TEXTURE2D_GRAD\n        #undef  SAMPLE_TEXTURE2D_GRAD\n        #define SAMPLE_TEXTURE2D_GRAD(textureName, samplerName, coord2, dpdx, dpdy) \\\n            PLATFORM_SAMPLE_TEXTURE2D_GRAD(textureName, samplerName, coord2, (dpdx * _GlobalMipBias.y), (dpdy * _GlobalMipBias.y))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS\n    #ifdef  SAMPLE_TEXTURE2D_ARRAY\n        #undef  SAMPLE_TEXTURE2D_ARRAY\n        #define SAMPLE_TEXTURE2D_ARRAY(textureName, samplerName, coord2, index) \\\n            PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURE2D_ARRAY_BIAS\n        #undef  SAMPLE_TEXTURE2D_ARRAY_BIAS\n        #define SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, bias) \\\n            PLATFORM_SAMPLE_TEXTURE2D_ARRAY_BIAS(textureName, samplerName, coord2, index, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURECUBE_BIAS\n    #ifdef  SAMPLE_TEXTURECUBE\n        #undef  SAMPLE_TEXTURECUBE\n        #define SAMPLE_TEXTURECUBE(textureName, samplerName, coord3) \\\n            PLATFORM_SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, _GlobalMipBias.x)\n    #endif\n    #ifdef  SAMPLE_TEXTURECUBE_BIAS\n        #undef  SAMPLE_TEXTURECUBE_BIAS\n        #define SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, bias) \\\n            PLATFORM_SAMPLE_TEXTURECUBE_BIAS(textureName, samplerName, coord3, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#ifdef PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS\n\n    #ifdef  SAMPLE_TEXTURECUBE_ARRAY\n        #undef  SAMPLE_TEXTURECUBE_ARRAY\n        #define SAMPLE_TEXTURECUBE_ARRAY(textureName, samplerName, coord3, index)\\\n            PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, _GlobalMipBias.x)\n    #endif\n\n    #ifdef  SAMPLE_TEXTURECUBE_ARRAY_BIAS\n        #undef  SAMPLE_TEXTURECUBE_ARRAY_BIAS\n        #define SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, bias)\\\n            PLATFORM_SAMPLE_TEXTURECUBE_ARRAY_BIAS(textureName, samplerName, coord3, index, (bias + _GlobalMipBias.x))\n    #endif\n#endif\n\n#define VT_GLOBAL_MIP_BIAS_MULTIPLIER (_GlobalMipBias.y)\n\n// Structs\nstruct VertexPositionInputs\n{\n    float3 positionWS; // World space position\n    float3 positionVS; // View space position\n    float4 positionCS; // Homogeneous clip space position\n    float4 positionNDC;// Homogeneous normalized device coordinates\n};\n\nstruct VertexNormalInputs\n{\n    real3 tangentWS;\n    real3 bitangentWS;\n    float3 normalWS;\n};\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl\"\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "target": "<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 11
+        },
+        "end": {
+          "line": 11,
+          "col": 105
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "target": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 11
+        },
+        "end": {
+          "line": 24,
+          "col": 77
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl",
+      "target": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 11
+        },
+        "end": {
+          "line": 25,
+          "col": 78
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl",
+      "target": "<CORE>/ShaderLibrary/Version.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 11
+        },
+        "end": {
+          "line": 26,
+          "col": 78
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
+      "target": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 11
+        },
+        "end": {
+          "line": 27,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl",
+      "target": "<URP>/ShaderLibrary/Input.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 11
+        },
+        "end": {
+          "line": 28,
+          "col": 81
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "target": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 274,
+          "col": 11
+        },
+        "end": {
+          "line": 274,
+          "col": 100
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl",
+      "target": "<URP>/ShaderLibrary/Deprecated.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 275,
+          "col": 11
+        },
+        "end": {
+          "line": 275,
+          "col": 86
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_PIPELINE_CORE_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9",
+      "kind": "macro",
+      "name": "FORCE_VIRTUAL_TEXTURING_OFF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 11
+        },
+        "end": {
+          "line": 11,
+          "col": 105
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9",
+      "kind": "macro",
+      "name": "USE_CLUSTER_LIGHT_LOOP",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 9
+        },
+        "end": {
+          "line": 14,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9",
+      "kind": "macro",
+      "name": "USE_CLUSTER_LIGHT_LOOP",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 9
+        },
+        "end": {
+          "line": 16,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9",
+      "kind": "macro",
+      "name": "_ADDITIONAL_LIGHTS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 9
+        },
+        "end": {
+          "line": 20,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 11
+        },
+        "end": {
+          "line": 24,
+          "col": 77
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 11
+        },
+        "end": {
+          "line": 25,
+          "col": 78
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 11
+        },
+        "end": {
+          "line": 26,
+          "col": 78
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 11
+        },
+        "end": {
+          "line": 27,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 11
+        },
+        "end": {
+          "line": 28,
+          "col": 81
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17",
+      "kind": "macro",
+      "name": "UNITY_Z_0_FAR_FROM_CLIPSPACE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 17
+        },
+        "end": {
+          "line": 34,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17",
+      "kind": "macro",
+      "name": "UNITY_Z_0_FAR_FROM_CLIPSPACE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 17
+        },
+        "end": {
+          "line": 38,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13",
+      "kind": "macro",
+      "name": "UNITY_Z_0_FAR_FROM_CLIPSPACE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 13
+        },
+        "end": {
+          "line": 42,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13",
+      "kind": "macro",
+      "name": "UNITY_Z_0_FAR_FROM_CLIPSPACE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 13
+        },
+        "end": {
+          "line": 45,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13",
+      "kind": "macro",
+      "name": "SLICE_ARRAY_INDEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 13
+        },
+        "end": {
+          "line": 51,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 53,
+          "col": 13
+        },
+        "end": {
+          "line": 53,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13",
+      "kind": "macro",
+      "name": "TYPED_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 54,
+          "col": 13
+        },
+        "end": {
+          "line": 54,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_PARAM",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 13
+        },
+        "end": {
+          "line": 55,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_ARGS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 13
+        },
+        "end": {
+          "line": 56,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 13
+        },
+        "end": {
+          "line": 57,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 13
+        },
+        "end": {
+          "line": 58,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17",
+      "kind": "macro",
+      "name": "RENDERPASS_DECLARE_FALLBACK_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 76,
+          "col": 17
+        },
+        "end": {
+          "line": 76,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 17
+        },
+        "end": {
+          "line": 83,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 17
+        },
+        "end": {
+          "line": 86,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 17
+        },
+        "end": {
+          "line": 89,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 17
+        },
+        "end": {
+          "line": 92,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_X_INPUT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 17
+        },
+        "end": {
+          "line": 95,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 17
+        },
+        "end": {
+          "line": 97,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 17
+        },
+        "end": {
+          "line": 99,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 102,
+          "col": 17
+        },
+        "end": {
+          "line": 102,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 17
+        },
+        "end": {
+          "line": 105,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 17
+        },
+        "end": {
+          "line": 108,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 17
+        },
+        "end": {
+          "line": 111,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 17
+        },
+        "end": {
+          "line": 114,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 17
+        },
+        "end": {
+          "line": 115,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 17
+        },
+        "end": {
+          "line": 116,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 17
+        },
+        "end": {
+          "line": 117,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_X_INPUT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 17
+        },
+        "end": {
+          "line": 118,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 17
+        },
+        "end": {
+          "line": 119,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 17
+        },
+        "end": {
+          "line": 121,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 122,
+          "col": 17
+        },
+        "end": {
+          "line": 122,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 17
+        },
+        "end": {
+          "line": 123,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 17
+        },
+        "end": {
+          "line": 124,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 17
+        },
+        "end": {
+          "line": 125,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 127,
+          "col": 17
+        },
+        "end": {
+          "line": 127,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 128,
+          "col": 17
+        },
+        "end": {
+          "line": 128,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 129,
+          "col": 17
+        },
+        "end": {
+          "line": 129,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 130,
+          "col": 17
+        },
+        "end": {
+          "line": 130,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_X_INPUT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 131,
+          "col": 17
+        },
+        "end": {
+          "line": 131,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 17
+        },
+        "end": {
+          "line": 132,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 134,
+          "col": 17
+        },
+        "end": {
+          "line": 134,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 17
+        },
+        "end": {
+          "line": 135,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 136,
+          "col": 17
+        },
+        "end": {
+          "line": 136,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 17
+        },
+        "end": {
+          "line": 137,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 17
+        },
+        "end": {
+          "line": 138,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 13
+        },
+        "end": {
+          "line": 141,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X_MSAA",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 13
+        },
+        "end": {
+          "line": 142,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X_LOD",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 143,
+          "col": 13
+        },
+        "end": {
+          "line": 143,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 144,
+          "col": 13
+        },
+        "end": {
+          "line": 144,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_X_LOD",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 145,
+          "col": 13
+        },
+        "end": {
+          "line": 145,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13",
+      "kind": "macro",
+      "name": "GATHER_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 146,
+          "col": 13
+        },
+        "end": {
+          "line": 146,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13",
+      "kind": "macro",
+      "name": "GATHER_RED_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 13
+        },
+        "end": {
+          "line": 147,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13",
+      "kind": "macro",
+      "name": "GATHER_GREEN_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 148,
+          "col": 13
+        },
+        "end": {
+          "line": 148,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13",
+      "kind": "macro",
+      "name": "GATHER_BLUE_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 13
+        },
+        "end": {
+          "line": 149,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13",
+      "kind": "macro",
+      "name": "GATHER_ALPHA_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 150,
+          "col": 13
+        },
+        "end": {
+          "line": 150,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13",
+      "kind": "macro",
+      "name": "SLICE_ARRAY_INDEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 153,
+          "col": 13
+        },
+        "end": {
+          "line": 153,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 155,
+          "col": 13
+        },
+        "end": {
+          "line": 155,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13",
+      "kind": "macro",
+      "name": "TYPED_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 156,
+          "col": 13
+        },
+        "end": {
+          "line": 156,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_PARAM",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 157,
+          "col": 13
+        },
+        "end": {
+          "line": 157,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_ARGS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 158,
+          "col": 13
+        },
+        "end": {
+          "line": 158,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 159,
+          "col": 13
+        },
+        "end": {
+          "line": 159,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13",
+      "kind": "macro",
+      "name": "TEXTURE2D_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 160,
+          "col": 13
+        },
+        "end": {
+          "line": 160,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 162,
+          "col": 13
+        },
+        "end": {
+          "line": 162,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 163,
+          "col": 13
+        },
+        "end": {
+          "line": 163,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 164,
+          "col": 13
+        },
+        "end": {
+          "line": 164,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 165,
+          "col": 13
+        },
+        "end": {
+          "line": 165,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_X_INPUT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 166,
+          "col": 13
+        },
+        "end": {
+          "line": 166,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 167,
+          "col": 13
+        },
+        "end": {
+          "line": 167,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_HALF_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 169,
+          "col": 13
+        },
+        "end": {
+          "line": 169,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_FLOAT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 170,
+          "col": 13
+        },
+        "end": {
+          "line": 170,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_INT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 171,
+          "col": 13
+        },
+        "end": {
+          "line": 171,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13",
+      "kind": "macro",
+      "name": "FRAMEBUFFER_INPUT_X_UINT_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 172,
+          "col": 13
+        },
+        "end": {
+          "line": 172,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13",
+      "kind": "macro",
+      "name": "LOAD_FRAMEBUFFER_INPUT_X_MS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 173,
+          "col": 13
+        },
+        "end": {
+          "line": 173,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 13
+        },
+        "end": {
+          "line": 175,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X_MSAA",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 176,
+          "col": 13
+        },
+        "end": {
+          "line": 176,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13",
+      "kind": "macro",
+      "name": "LOAD_TEXTURE2D_X_LOD",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 177,
+          "col": 13
+        },
+        "end": {
+          "line": 177,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 178,
+          "col": 13
+        },
+        "end": {
+          "line": 178,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_X_LOD",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 179,
+          "col": 13
+        },
+        "end": {
+          "line": 179,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13",
+      "kind": "macro",
+      "name": "GATHER_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 180,
+          "col": 13
+        },
+        "end": {
+          "line": 180,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13",
+      "kind": "macro",
+      "name": "GATHER_RED_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 181,
+          "col": 13
+        },
+        "end": {
+          "line": 181,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13",
+      "kind": "macro",
+      "name": "GATHER_GREEN_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 182,
+          "col": 13
+        },
+        "end": {
+          "line": 182,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13",
+      "kind": "macro",
+      "name": "GATHER_BLUE_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 183,
+          "col": 13
+        },
+        "end": {
+          "line": 183,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13",
+      "kind": "macro",
+      "name": "GATHER_ALPHA_TEXTURE2D_X",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 184,
+          "col": 13
+        },
+        "end": {
+          "line": 184,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 17
+        },
+        "end": {
+          "line": 197,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_BIAS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 202,
+          "col": 17
+        },
+        "end": {
+          "line": 202,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_GRAD",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 210,
+          "col": 17
+        },
+        "end": {
+          "line": 210,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_ARRAY",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 218,
+          "col": 17
+        },
+        "end": {
+          "line": 218,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURE2D_ARRAY_BIAS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 223,
+          "col": 17
+        },
+        "end": {
+          "line": 223,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 231,
+          "col": 17
+        },
+        "end": {
+          "line": 231,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE_BIAS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 236,
+          "col": 17
+        },
+        "end": {
+          "line": 236,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE_ARRAY",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 245,
+          "col": 17
+        },
+        "end": {
+          "line": 245,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE_ARRAY_BIAS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 251,
+          "col": 17
+        },
+        "end": {
+          "line": 251,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9",
+      "kind": "macro",
+      "name": "VT_GLOBAL_MIP_BIAS_MULTIPLIER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 256,
+          "col": 9
+        },
+        "end": {
+          "line": 256,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8",
+      "kind": "struct",
+      "name": "VertexPositionInputs",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 259,
+          "col": 8
+        },
+        "end": {
+          "line": 265,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8",
+      "kind": "struct",
+      "name": "VertexNormalInputs",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 267,
+          "col": 8
+        },
+        "end": {
+          "line": 272,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 274,
+          "col": 11
+        },
+        "end": {
+          "line": 274,
+          "col": 100
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 275,
+          "col": 11
+        },
+        "end": {
+          "line": 275,
+          "col": 86
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9",
+    "sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11",
+    "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9",
+    "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9",
+    "sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11",
+    "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17",
+    "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17",
+    "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13",
+    "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13",
+    "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13",
+    "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13",
+    "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13",
+    "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13",
+    "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13",
+    "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13",
+    "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13",
+    "sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17",
+    "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17",
+    "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17",
+    "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17",
+    "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13",
+    "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13",
+    "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13",
+    "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13",
+    "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13",
+    "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13",
+    "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13",
+    "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13",
+    "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13",
+    "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13",
+    "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13",
+    "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13",
+    "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13",
+    "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13",
+    "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13",
+    "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13",
+    "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13",
+    "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13",
+    "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13",
+    "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13",
+    "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13",
+    "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13",
+    "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13",
+    "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13",
+    "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13",
+    "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13",
+    "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13",
+    "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13",
+    "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13",
+    "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13",
+    "sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17",
+    "sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17",
+    "sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17",
+    "sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17",
+    "sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17",
+    "sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17",
+    "sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17",
+    "sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17",
+    "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17",
+    "sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9",
+    "sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8",
+    "sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-pipeline-core-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_PIPELINE_CORE_INCLUDED:<URP>/ShaderLibrary/Core.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-force-virtual-texturing-off-l6",
+      "symbolId": "sym:macro:FORCE_VIRTUAL_TEXTURING_OFF:<URP>/ShaderLibrary/Core.hlsl:6:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-forwardpluskeyword-deprecated-hlsl-l11",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:11:11"
+    },
+    {
+      "anchor": "mc-use-cluster-light-loop-l14",
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9"
+    },
+    {
+      "anchor": "mc-use-cluster-light-loop-l16",
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9"
+    },
+    {
+      "anchor": "mc-additional-lights-l20",
+      "symbolId": "sym:macro:_ADDITIONAL_LIGHTS:<URP>/ShaderLibrary/Core.hlsl:20:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Core.hlsl:24:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l25",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/Core.hlsl:25:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-version-hlsl-l26",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl:<URP>/ShaderLibrary/Core.hlsl:26:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l27",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Core.hlsl:27:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l28",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Core.hlsl:28:11"
+    },
+    {
+      "anchor": "mc-unity-z-0-far-from-clipspace-l34",
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:34:17"
+    },
+    {
+      "anchor": "mc-unity-z-0-far-from-clipspace-l38",
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:38:17"
+    },
+    {
+      "anchor": "mc-unity-z-0-far-from-clipspace-l42",
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:42:13"
+    },
+    {
+      "anchor": "mc-unity-z-0-far-from-clipspace-l45",
+      "symbolId": "sym:macro:UNITY_Z_0_FAR_FROM_CLIPSPACE:<URP>/ShaderLibrary/Core.hlsl:45:13"
+    },
+    {
+      "anchor": "mc-slice-array-index-l51",
+      "symbolId": "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:51:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-l53",
+      "symbolId": "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:53:13"
+    },
+    {
+      "anchor": "mc-typed-texture2d-x-l54",
+      "symbolId": "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:54:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-param-l55",
+      "symbolId": "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:55:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-args-l56",
+      "symbolId": "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:56:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-half-l57",
+      "symbolId": "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:57:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-float-l58",
+      "symbolId": "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:58:13"
+    },
+    {
+      "anchor": "mc-renderpass-declare-fallback-x-l76",
+      "symbolId": "sym:macro:RENDERPASS_DECLARE_FALLBACK_X:<URP>/ShaderLibrary/Core.hlsl:76:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-l83",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:83:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-l86",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:86:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-l89",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:89:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-l92",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:92:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-x-input-l95",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:95:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-l97",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:97:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-ms-l99",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:99:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-ms-l102",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:102:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-ms-l105",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:105:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-ms-l108",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:108:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-ms-l111",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:111:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-l114",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:114:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-l115",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:115:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-l116",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:116:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-l117",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:117:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-x-input-l118",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:118:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-l119",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:119:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-ms-l121",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:121:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-ms-l122",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:122:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-ms-l123",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:123:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-ms-l124",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:124:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-ms-l125",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:125:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-l127",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:127:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-l128",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:128:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-l129",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:129:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-l130",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:130:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-x-input-l131",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:131:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-l132",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:132:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-ms-l134",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:134:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-ms-l135",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:135:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-ms-l136",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:136:17"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-ms-l137",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:137:17"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-ms-l138",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:138:17"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-l141",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:141:13"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-msaa-l142",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:142:13"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-lod-l143",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:143:13"
+    },
+    {
+      "anchor": "mc-sample-texture2d-x-l144",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:144:13"
+    },
+    {
+      "anchor": "mc-sample-texture2d-x-lod-l145",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:145:13"
+    },
+    {
+      "anchor": "mc-gather-texture2d-x-l146",
+      "symbolId": "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:146:13"
+    },
+    {
+      "anchor": "mc-gather-red-texture2d-x-l147",
+      "symbolId": "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:147:13"
+    },
+    {
+      "anchor": "mc-gather-green-texture2d-x-l148",
+      "symbolId": "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:148:13"
+    },
+    {
+      "anchor": "mc-gather-blue-texture2d-x-l149",
+      "symbolId": "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:149:13"
+    },
+    {
+      "anchor": "mc-gather-alpha-texture2d-x-l150",
+      "symbolId": "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:150:13"
+    },
+    {
+      "anchor": "mc-slice-array-index-l153",
+      "symbolId": "sym:macro:SLICE_ARRAY_INDEX:<URP>/ShaderLibrary/Core.hlsl:153:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-l155",
+      "symbolId": "sym:macro:TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:155:13"
+    },
+    {
+      "anchor": "mc-typed-texture2d-x-l156",
+      "symbolId": "sym:macro:TYPED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:156:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-param-l157",
+      "symbolId": "sym:macro:TEXTURE2D_X_PARAM:<URP>/ShaderLibrary/Core.hlsl:157:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-args-l158",
+      "symbolId": "sym:macro:TEXTURE2D_X_ARGS:<URP>/ShaderLibrary/Core.hlsl:158:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-half-l159",
+      "symbolId": "sym:macro:TEXTURE2D_X_HALF:<URP>/ShaderLibrary/Core.hlsl:159:13"
+    },
+    {
+      "anchor": "mc-texture2d-x-float-l160",
+      "symbolId": "sym:macro:TEXTURE2D_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:160:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-l162",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF:<URP>/ShaderLibrary/Core.hlsl:162:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-l163",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT:<URP>/ShaderLibrary/Core.hlsl:163:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-l164",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT:<URP>/ShaderLibrary/Core.hlsl:164:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-l165",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT:<URP>/ShaderLibrary/Core.hlsl:165:13"
+    },
+    {
+      "anchor": "mc-load-framebuffer-x-input-l166",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_X_INPUT:<URP>/ShaderLibrary/Core.hlsl:166:13"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-l167",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X:<URP>/ShaderLibrary/Core.hlsl:167:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-half-ms-l169",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_HALF_MS:<URP>/ShaderLibrary/Core.hlsl:169:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-float-ms-l170",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_FLOAT_MS:<URP>/ShaderLibrary/Core.hlsl:170:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-int-ms-l171",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_INT_MS:<URP>/ShaderLibrary/Core.hlsl:171:13"
+    },
+    {
+      "anchor": "mc-framebuffer-input-x-uint-ms-l172",
+      "symbolId": "sym:macro:FRAMEBUFFER_INPUT_X_UINT_MS:<URP>/ShaderLibrary/Core.hlsl:172:13"
+    },
+    {
+      "anchor": "mc-load-framebuffer-input-x-ms-l173",
+      "symbolId": "sym:macro:LOAD_FRAMEBUFFER_INPUT_X_MS:<URP>/ShaderLibrary/Core.hlsl:173:13"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-l175",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:175:13"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-msaa-l176",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_MSAA:<URP>/ShaderLibrary/Core.hlsl:176:13"
+    },
+    {
+      "anchor": "mc-load-texture2d-x-lod-l177",
+      "symbolId": "sym:macro:LOAD_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:177:13"
+    },
+    {
+      "anchor": "mc-sample-texture2d-x-l178",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:178:13"
+    },
+    {
+      "anchor": "mc-sample-texture2d-x-lod-l179",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_X_LOD:<URP>/ShaderLibrary/Core.hlsl:179:13"
+    },
+    {
+      "anchor": "mc-gather-texture2d-x-l180",
+      "symbolId": "sym:macro:GATHER_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:180:13"
+    },
+    {
+      "anchor": "mc-gather-red-texture2d-x-l181",
+      "symbolId": "sym:macro:GATHER_RED_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:181:13"
+    },
+    {
+      "anchor": "mc-gather-green-texture2d-x-l182",
+      "symbolId": "sym:macro:GATHER_GREEN_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:182:13"
+    },
+    {
+      "anchor": "mc-gather-blue-texture2d-x-l183",
+      "symbolId": "sym:macro:GATHER_BLUE_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:183:13"
+    },
+    {
+      "anchor": "mc-gather-alpha-texture2d-x-l184",
+      "symbolId": "sym:macro:GATHER_ALPHA_TEXTURE2D_X:<URP>/ShaderLibrary/Core.hlsl:184:13"
+    },
+    {
+      "anchor": "mc-sample-texture2d-l197",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D:<URP>/ShaderLibrary/Core.hlsl:197:17"
+    },
+    {
+      "anchor": "mc-sample-texture2d-bias-l202",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_BIAS:<URP>/ShaderLibrary/Core.hlsl:202:17"
+    },
+    {
+      "anchor": "mc-sample-texture2d-grad-l210",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_GRAD:<URP>/ShaderLibrary/Core.hlsl:210:17"
+    },
+    {
+      "anchor": "mc-sample-texture2d-array-l218",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_ARRAY:<URP>/ShaderLibrary/Core.hlsl:218:17"
+    },
+    {
+      "anchor": "mc-sample-texture2d-array-bias-l223",
+      "symbolId": "sym:macro:SAMPLE_TEXTURE2D_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:223:17"
+    },
+    {
+      "anchor": "mc-sample-texturecube-l231",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE:<URP>/ShaderLibrary/Core.hlsl:231:17"
+    },
+    {
+      "anchor": "mc-sample-texturecube-bias-l236",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_BIAS:<URP>/ShaderLibrary/Core.hlsl:236:17"
+    },
+    {
+      "anchor": "mc-sample-texturecube-array-l245",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY:<URP>/ShaderLibrary/Core.hlsl:245:17"
+    },
+    {
+      "anchor": "mc-sample-texturecube-array-bias-l251",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_BIAS:<URP>/ShaderLibrary/Core.hlsl:251:17"
+    },
+    {
+      "anchor": "mc-vt-global-mip-bias-multiplier-l256",
+      "symbolId": "sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9"
+    },
+    {
+      "anchor": "st-vertexpositioninputs-l259",
+      "symbolId": "sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8"
+    },
+    {
+      "anchor": "st-vertexnormalinputs-l267",
+      "symbolId": "sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l274",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l275",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11"
+    }
+  ]
+}

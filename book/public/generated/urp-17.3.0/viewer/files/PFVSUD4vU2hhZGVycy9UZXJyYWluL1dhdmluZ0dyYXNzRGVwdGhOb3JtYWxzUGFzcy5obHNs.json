@@ -1,1 +1,144 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzRGVwdGhOb3JtYWxzUGFzcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl","language":"hlsl","lineCount":83,"source":"#ifndef UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED\n#define UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED\n\nstruct GrassVertexDepthNormalInput\n{\n    float4 vertex       : POSITION;\n    float3 normal       : NORMAL;\n    float4 tangent      : TANGENT;\n    half4 color         : COLOR;\n    float2 texcoord     : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct GrassVertexDepthNormalOutput\n{\n    float2 uv           : TEXCOORD0;\n    half3 normal        : TEXCOORD1;\n    half4 color         : TEXCOORD2;\n    float3 viewDirWS    : TEXCOORD3;\n    float4 clipPos      : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nGrassVertexDepthNormalOutput DepthNormalOnlyVertex(GrassVertexDepthNormalInput v)\n{\n    GrassVertexDepthNormalOutput o = (GrassVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(v);\n    UNITY_TRANSFER_INSTANCE_ID(v, o);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n\n    // MeshGrass v.color.a: 1 on top vertices, 0 on bottom vertices\n    // _WaveAndDistance.z == 0 for MeshLit\n    float waveAmount = v.color.a * _WaveAndDistance.z;\n    o.color = TerrainWaveGrass(v.vertex, waveAmount, v.color);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(v.vertex.xyz);\n\n    o.uv = v.texcoord;\n    o.normal = TransformObjectToWorldNormal(v.normal);\n    o.clipPos = vertexInput.positionCS;\n    o.viewDirWS = GetCameraPositionWS() - vertexInput.positionWS;\n    return o;\n}\n\nGrassVertexDepthNormalOutput DepthNormalOnlyBillboardVertex(GrassVertexDepthNormalInput v)\n{\n    GrassVertexDepthNormalOutput o = (GrassVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(v);\n    UNITY_TRANSFER_INSTANCE_ID(v, o);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n\n    TerrainBillboardGrass (v.vertex, v.tangent.xy);\n\n    // wave amount defined by the grass height\n    float waveAmount = v.tangent.y;\n    o.color = TerrainWaveGrass(v.vertex, waveAmount, v.color);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(v.vertex.xyz);\n\n    o.uv = v.texcoord;\n    o.normal = TransformObjectToWorldNormal(v.normal);\n    o.clipPos = vertexInput.positionCS;\n    o.viewDirWS = GetCameraPositionWS() - vertexInput.positionWS;\n    return o;\n}\n\nhalf4 DepthNormalOnlyFragment(GrassVertexDepthNormalOutput input) : SV_TARGET\n{\n    Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex)).a, input.color, _Cutoff);\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float3 normalWS = NormalizeNormalPerPixel(input.normal);\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on Nintendo Switch.\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        return half4(packedNormalWS, 0.0);\n    #else\n        return half4(NormalizeNormalPerPixel(input.normal), 0.0);\n    #endif\n}\n\n#endif\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":59}}},{"symbolId":"sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8","kind":"struct","name":"GrassVertexDepthNormalInput","languageContext":"hlsl","range":{"start":{"line":4,"col":8},"end":{"line":12,"col":3}}},{"symbolId":"sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8","kind":"struct","name":"GrassVertexDepthNormalOutput","languageContext":"hlsl","range":{"start":{"line":14,"col":8},"end":{"line":23,"col":3}}},{"symbolId":"sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30","kind":"function","name":"DepthNormalOnlyVertex","languageContext":"hlsl","range":{"start":{"line":25,"col":30},"end":{"line":25,"col":51}}},{"symbolId":"sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30","kind":"function","name":"DepthNormalOnlyBillboardVertex","languageContext":"hlsl","range":{"start":{"line":46,"col":30},"end":{"line":46,"col":60}}},{"symbolId":"sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7","kind":"function","name":"DepthNormalOnlyFragment","languageContext":"hlsl","range":{"start":{"line":68,"col":7},"end":{"line":68,"col":30}}}],"symbolIds":["sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9","sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8","sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8","sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30","sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30","sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7"],"legacyAnchors":[{"anchor":"mc-universal-waving-grass-depth-normal-passe-included-l2","symbolId":"sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9"},{"anchor":"st-grassvertexdepthnormalinput-l4","symbolId":"sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8"},{"anchor":"st-grassvertexdepthnormaloutput-l14","symbolId":"sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8"},{"anchor":"fn-depthnormalonlyvertex-l25","symbolId":"sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30"},{"anchor":"fn-depthnormalonlybillboardvertex-l46","symbolId":"sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30"},{"anchor":"fn-depthnormalonlyfragment-l68","symbolId":"sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 83,
+  "source": "#ifndef UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED\n#define UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED\n\nstruct GrassVertexDepthNormalInput\n{\n    float4 vertex       : POSITION;\n    float3 normal       : NORMAL;\n    float4 tangent      : TANGENT;\n    half4 color         : COLOR;\n    float2 texcoord     : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct GrassVertexDepthNormalOutput\n{\n    float2 uv           : TEXCOORD0;\n    half3 normal        : TEXCOORD1;\n    half4 color         : TEXCOORD2;\n    float3 viewDirWS    : TEXCOORD3;\n    float4 clipPos      : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nGrassVertexDepthNormalOutput DepthNormalOnlyVertex(GrassVertexDepthNormalInput v)\n{\n    GrassVertexDepthNormalOutput o = (GrassVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(v);\n    UNITY_TRANSFER_INSTANCE_ID(v, o);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n\n    // MeshGrass v.color.a: 1 on top vertices, 0 on bottom vertices\n    // _WaveAndDistance.z == 0 for MeshLit\n    float waveAmount = v.color.a * _WaveAndDistance.z;\n    o.color = TerrainWaveGrass(v.vertex, waveAmount, v.color);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(v.vertex.xyz);\n\n    o.uv = v.texcoord;\n    o.normal = TransformObjectToWorldNormal(v.normal);\n    o.clipPos = vertexInput.positionCS;\n    o.viewDirWS = GetCameraPositionWS() - vertexInput.positionWS;\n    return o;\n}\n\nGrassVertexDepthNormalOutput DepthNormalOnlyBillboardVertex(GrassVertexDepthNormalInput v)\n{\n    GrassVertexDepthNormalOutput o = (GrassVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(v);\n    UNITY_TRANSFER_INSTANCE_ID(v, o);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n\n    TerrainBillboardGrass (v.vertex, v.tangent.xy);\n\n    // wave amount defined by the grass height\n    float waveAmount = v.tangent.y;\n    o.color = TerrainWaveGrass(v.vertex, waveAmount, v.color);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(v.vertex.xyz);\n\n    o.uv = v.texcoord;\n    o.normal = TransformObjectToWorldNormal(v.normal);\n    o.clipPos = vertexInput.positionCS;\n    o.viewDirWS = GetCameraPositionWS() - vertexInput.positionWS;\n    return o;\n}\n\nhalf4 DepthNormalOnlyFragment(GrassVertexDepthNormalOutput input) : SV_TARGET\n{\n    Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex)).a, input.color, _Cutoff);\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float3 normalWS = NormalizeNormalPerPixel(input.normal);\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on Nintendo Switch.\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        return half4(packedNormalWS, 0.0);\n    #else\n        return half4(NormalizeNormalPerPixel(input.normal), 0.0);\n    #endif\n}\n\n#endif\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 59
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8",
+      "kind": "struct",
+      "name": "GrassVertexDepthNormalInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 12,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8",
+      "kind": "struct",
+      "name": "GrassVertexDepthNormalOutput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30",
+      "kind": "function",
+      "name": "DepthNormalOnlyVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 30
+        },
+        "end": {
+          "line": 25,
+          "col": 51
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30",
+      "kind": "function",
+      "name": "DepthNormalOnlyBillboardVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 46,
+          "col": 30
+        },
+        "end": {
+          "line": 46,
+          "col": 60
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7",
+      "kind": "function",
+      "name": "DepthNormalOnlyFragment",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 68,
+          "col": 7
+        },
+        "end": {
+          "line": 68,
+          "col": 30
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9",
+    "sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8",
+    "sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8",
+    "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30",
+    "sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30",
+    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-waving-grass-depth-normal-passe-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9"
+    },
+    {
+      "anchor": "st-grassvertexdepthnormalinput-l4",
+      "symbolId": "sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8"
+    },
+    {
+      "anchor": "st-grassvertexdepthnormaloutput-l14",
+      "symbolId": "sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8"
+    },
+    {
+      "anchor": "fn-depthnormalonlyvertex-l25",
+      "symbolId": "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30"
+    },
+    {
+      "anchor": "fn-depthnormalonlybillboardvertex-l46",
+      "symbolId": "sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30"
+    },
+    {
+      "anchor": "fn-depthnormalonlyfragment-l68",
+      "symbolId": "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7"
+    }
+  ]
+}

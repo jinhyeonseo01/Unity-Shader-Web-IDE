@@ -1,1 +1,142 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRNZXRhUGFzcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl","language":"hlsl","lineCount":26,"source":"#ifndef TERRAIN_LIT_META_PASS_INCLUDED\n#define TERRAIN_LIT_META_PASS_INCLUDED\n#define _BaseMap_ST _MainTex_ST\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl\"\n\nVaryings TerrainVertexMeta(Attributes input)\n{\n    Varyings output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    TerrainInstancing(input.positionOS, input.normalOS, input.uv0);\n    // For some reason, uv1 and uv2 are not populated for instanced terrain. Use uv0.\n    input.uv1 = input.uv2 = input.uv0;\n    output = UniversalVertexMeta(input);\n    return output;\n}\n\nhalf4 TerrainFragmentMeta(Varyings input) : SV_Target\n{\n#ifdef _ALPHATEST_ON\n    ClipHoles(input.uv);\n#endif\n    return UniversalFragmentMetaLit(input);\n}\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl","target":"<URP>/Shaders/LitMetaPass.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":81}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9","kind":"macro","name":"TERRAIN_LIT_META_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":39}}},{"symbolId":"sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9","kind":"macro","name":"_BaseMap_ST","languageContext":"hlsl","range":{"start":{"line":3,"col":9},"end":{"line":3,"col":20}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":81}}},{"symbolId":"sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10","kind":"function","name":"TerrainVertexMeta","languageContext":"hlsl","range":{"start":{"line":6,"col":10},"end":{"line":6,"col":27}}},{"symbolId":"sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7","kind":"function","name":"TerrainFragmentMeta","languageContext":"hlsl","range":{"start":{"line":17,"col":7},"end":{"line":17,"col":26}}}],"symbolIds":["sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9","sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11","sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10","sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7"],"legacyAnchors":[{"anchor":"mc-terrain-lit-meta-pass-included-l2","symbolId":"sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9"},{"anchor":"mc-basemap-st-l3","symbolId":"sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-litmetapass-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11"},{"anchor":"fn-terrainvertexmeta-l6","symbolId":"sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10"},{"anchor":"fn-terrainfragmentmeta-l17","symbolId":"sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRNZXRhUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 26,
+  "source": "#ifndef TERRAIN_LIT_META_PASS_INCLUDED\n#define TERRAIN_LIT_META_PASS_INCLUDED\n#define _BaseMap_ST _MainTex_ST\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl\"\n\nVaryings TerrainVertexMeta(Attributes input)\n{\n    Varyings output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    TerrainInstancing(input.positionOS, input.normalOS, input.uv0);\n    // For some reason, uv1 and uv2 are not populated for instanced terrain. Use uv0.\n    input.uv1 = input.uv2 = input.uv0;\n    output = UniversalVertexMeta(input);\n    return output;\n}\n\nhalf4 TerrainFragmentMeta(Varyings input) : SV_Target\n{\n#ifdef _ALPHATEST_ON\n    ClipHoles(input.uv);\n#endif\n    return UniversalFragmentMetaLit(input);\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl",
+      "target": "<URP>/Shaders/LitMetaPass.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 81
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "TERRAIN_LIT_META_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9",
+      "kind": "macro",
+      "name": "_BaseMap_ST",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 9
+        },
+        "end": {
+          "line": 3,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 81
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10",
+      "kind": "function",
+      "name": "TerrainVertexMeta",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 10
+        },
+        "end": {
+          "line": 6,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7",
+      "kind": "function",
+      "name": "TerrainFragmentMeta",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 7
+        },
+        "end": {
+          "line": 17,
+          "col": 26
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9",
+    "sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11",
+    "sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10",
+    "sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-terrain-lit-meta-pass-included-l2",
+      "symbolId": "sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-basemap-st-l3",
+      "symbolId": "sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-litmetapass-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11"
+    },
+    {
+      "anchor": "fn-terrainvertexmeta-l6",
+      "symbolId": "sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10"
+    },
+    {
+      "anchor": "fn-terrainfragmentmeta-l17",
+      "symbolId": "sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7"
+    }
+  ]
+}

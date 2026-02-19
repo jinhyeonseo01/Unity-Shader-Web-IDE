@@ -1,1 +1,769 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/FoveatedRendering.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmcuaGxzbA","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRendering.hlsl","language":"hlsl","lineCount":219,"source":"#ifndef UNITY_FOVEATED_RENDERING_INCLUDED\n#define UNITY_FOVEATED_RENDERING_INCLUDED\n\n/*#ifndef UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED\n#error Use #include_with_pragmas \"FoveatedRenderingKeywords.hlsl\" before including this file\n#endif*/\n\n#if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n\n#if defined(SHADER_API_PS5)\n    #include \"Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl\"\n#endif\n\n#if defined(SHADER_API_METAL)\n    #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl\"\n#endif\n\n// coordinate remapping functions for foveated rendering\n#define FOVEATED_FLIP_Y(uv) uv.y = 1.0f - uv.y\nfloat2 FoveatedRemapLinearToNonUniform(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingLinearToNonUniform(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameLinearToNonUniform(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameLinearToNonUniform(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapDensity(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingDensity(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameDensity(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameDensity(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapNonUniformToLinear(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingNonUniformToLinear(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameNonUniformToLinear(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameNonUniformToLinear(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n#undef FOVEATED_FLIP_Y\n\nfloat2 FoveatedRemapLinearToNonUniformCS(float2 positionCS)\n{\n    return FoveatedRemapLinearToNonUniform(positionCS * _ScreenSize.zw) * _ScreenSize.xy;\n}\n\nfloat2 FoveatedRemapNonUniformToLinearCS(float2 positionCS)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n        positionCS = RemapFoveatedRenderingNonUniformToLinearCS(positionCS, true);\n    return positionCS;\n}\n\n#else // SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER\n\n// dummy coordinate remapping functions for non-foveated rendering\nfloat2 FoveatedRemapLinearToNonUniform(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameLinearToNonUniform(float2 uv) {return uv;}\nfloat2 FoveatedRemapDensity(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameDensity(float2 uv) {return uv;}\nfloat2 FoveatedRemapNonUniformToLinear(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameNonUniformToLinear(float2 uv) {return uv;}\nfloat2 FoveatedRemapLinearToNonUniformCS(float2 positionCS) {return positionCS;}\nfloat2 FoveatedRemapNonUniformToLinearCS(float2 positionCS) {return positionCS;}\n\n#endif\n\n// foveated version of GetPositionInput() functions\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, uint2 tileCoord)\n{\n    PositionInputs posInput = GetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionNDC = FoveatedRemapNonUniformToLinear(posInput.positionNDC);\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, uint2 tileCoord)\n{\n    PositionInputs posInput = GetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionNDC = FoveatedRemapPrevFrameNonUniformToLinear(posInput.positionNDC);\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float3 positionWS)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n    posInput.positionWS = positionWS;\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float3 positionWS)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n    posInput.positionWS = positionWS;\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS, uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = positionWS;\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = linearDepth;\n\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS, uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = positionWS;\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = linearDepth;\n\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, deviceDepth, linearDepth, positionWS, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, deviceDepth, linearDepth, positionWS, uint2(0, 0));\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n    float4x4 invViewProjMatrix, float4x4 viewMatrix,\n    uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = ComputeWorldSpacePosition(posInput.positionNDC, deviceDepth, invViewProjMatrix);\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = LinearEyeDepth(posInput.positionWS, viewMatrix);\n\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n    float4x4 invViewProjMatrix, float4x4 viewMatrix,\n    uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = ComputeWorldSpacePosition(posInput.positionNDC, deviceDepth, invViewProjMatrix);\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = LinearEyeDepth(posInput.positionWS, viewMatrix);\n\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n                                float4x4 invViewProjMatrix, float4x4 viewMatrix)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, deviceDepth, invViewProjMatrix, viewMatrix, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n                                float4x4 invViewProjMatrix, float4x4 viewMatrix)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, deviceDepth, invViewProjMatrix, viewMatrix, uint2(0, 0));\n}\n\n#endif // UNITY_FOVEATED_RENDERING_INCLUDED\n","includes":[{"fileId":"<CORE>/ShaderLibrary/FoveatedRendering.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl","target":"<CORE>/ShaderLibrary/Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl","kind":"include","range":{"start":{"line":11,"col":15},"end":{"line":11,"col":100}}},{"fileId":"<CORE>/ShaderLibrary/FoveatedRendering.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl","target":"<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl","kind":"include","range":{"start":{"line":15,"col":15},"end":{"line":15,"col":102}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9","kind":"macro","name":"UNITY_FOVEATED_RENDERING_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":42}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15","kind":"include","name":"Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl","languageContext":"hlsl","range":{"start":{"line":11,"col":15},"end":{"line":11,"col":100}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl","languageContext":"hlsl","range":{"start":{"line":15,"col":15},"end":{"line":15,"col":102}}},{"symbolId":"sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9","kind":"macro","name":"FOVEATED_FLIP_Y","languageContext":"hlsl","range":{"start":{"line":19,"col":9},"end":{"line":19,"col":24}}},{"symbolId":"sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8","kind":"function","name":"FoveatedRemapLinearToNonUniform","languageContext":"hlsl","range":{"start":{"line":20,"col":8},"end":{"line":20,"col":39}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8","kind":"function","name":"FoveatedRemapPrevFrameLinearToNonUniform","languageContext":"hlsl","range":{"start":{"line":31,"col":8},"end":{"line":31,"col":48}}},{"symbolId":"sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8","kind":"function","name":"FoveatedRemapDensity","languageContext":"hlsl","range":{"start":{"line":42,"col":8},"end":{"line":42,"col":28}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8","kind":"function","name":"FoveatedRemapPrevFrameDensity","languageContext":"hlsl","range":{"start":{"line":53,"col":8},"end":{"line":53,"col":37}}},{"symbolId":"sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8","kind":"function","name":"FoveatedRemapNonUniformToLinear","languageContext":"hlsl","range":{"start":{"line":64,"col":8},"end":{"line":64,"col":39}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8","kind":"function","name":"FoveatedRemapPrevFrameNonUniformToLinear","languageContext":"hlsl","range":{"start":{"line":75,"col":8},"end":{"line":75,"col":48}}},{"symbolId":"sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8","kind":"function","name":"FoveatedRemapLinearToNonUniformCS","languageContext":"hlsl","range":{"start":{"line":87,"col":8},"end":{"line":87,"col":41}}},{"symbolId":"sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8","kind":"function","name":"FoveatedRemapNonUniformToLinearCS","languageContext":"hlsl","range":{"start":{"line":92,"col":8},"end":{"line":92,"col":41}}},{"symbolId":"sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8","kind":"function","name":"FoveatedRemapLinearToNonUniform","languageContext":"hlsl","range":{"start":{"line":102,"col":8},"end":{"line":102,"col":39}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8","kind":"function","name":"FoveatedRemapPrevFrameLinearToNonUniform","languageContext":"hlsl","range":{"start":{"line":103,"col":8},"end":{"line":103,"col":48}}},{"symbolId":"sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8","kind":"function","name":"FoveatedRemapDensity","languageContext":"hlsl","range":{"start":{"line":104,"col":8},"end":{"line":104,"col":28}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8","kind":"function","name":"FoveatedRemapPrevFrameDensity","languageContext":"hlsl","range":{"start":{"line":105,"col":8},"end":{"line":105,"col":37}}},{"symbolId":"sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8","kind":"function","name":"FoveatedRemapNonUniformToLinear","languageContext":"hlsl","range":{"start":{"line":106,"col":8},"end":{"line":106,"col":39}}},{"symbolId":"sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8","kind":"function","name":"FoveatedRemapPrevFrameNonUniformToLinear","languageContext":"hlsl","range":{"start":{"line":107,"col":8},"end":{"line":107,"col":48}}},{"symbolId":"sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8","kind":"function","name":"FoveatedRemapLinearToNonUniformCS","languageContext":"hlsl","range":{"start":{"line":108,"col":8},"end":{"line":108,"col":41}}},{"symbolId":"sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8","kind":"function","name":"FoveatedRemapNonUniformToLinearCS","languageContext":"hlsl","range":{"start":{"line":109,"col":8},"end":{"line":109,"col":41}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":114,"col":16},"end":{"line":114,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":121,"col":16},"end":{"line":121,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":128,"col":16},"end":{"line":128,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":133,"col":16},"end":{"line":133,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":138,"col":16},"end":{"line":138,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":145,"col":16},"end":{"line":145,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":152,"col":16},"end":{"line":152,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":162,"col":16},"end":{"line":162,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":172,"col":16},"end":{"line":172,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":177,"col":16},"end":{"line":177,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":182,"col":16},"end":{"line":182,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":194,"col":16},"end":{"line":194,"col":49}}},{"symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16","kind":"function","name":"FoveatedGetPositionInput","languageContext":"hlsl","range":{"start":{"line":206,"col":16},"end":{"line":206,"col":40}}},{"symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16","kind":"function","name":"FoveatedPrevFrameGetPositionInput","languageContext":"hlsl","range":{"start":{"line":212,"col":16},"end":{"line":212,"col":49}}}],"symbolIds":["sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15","sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9","sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8","sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8","sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8","sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8","sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8","sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8","sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8","sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8","sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8","sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8","sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8","sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8","sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8","sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8","sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8","sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16","sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16","sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16"],"legacyAnchors":[{"anchor":"mc-unity-foveated-rendering-included-l2","symbolId":"sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-foveatedrendering-pssl-hlsl-l11","symbolId":"sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-api-foveatedrendering-metal-hlsl-l15","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15"},{"anchor":"mc-foveated-flip-y-l19","symbolId":"sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9"},{"anchor":"fn-foveatedremaplineartononuniform-l20","symbolId":"sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8"},{"anchor":"fn-foveatedremapprevframelineartononuniform-l31","symbolId":"sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8"},{"anchor":"fn-foveatedremapdensity-l42","symbolId":"sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8"},{"anchor":"fn-foveatedremapprevframedensity-l53","symbolId":"sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8"},{"anchor":"fn-foveatedremapnonuniformtolinear-l64","symbolId":"sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8"},{"anchor":"fn-foveatedremapprevframenonuniformtolinear-l75","symbolId":"sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8"},{"anchor":"fn-foveatedremaplineartononuniformcs-l87","symbolId":"sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8"},{"anchor":"fn-foveatedremapnonuniformtolinearcs-l92","symbolId":"sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8"},{"anchor":"fn-foveatedremaplineartononuniform-l102","symbolId":"sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8"},{"anchor":"fn-foveatedremapprevframelineartononuniform-l103","symbolId":"sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8"},{"anchor":"fn-foveatedremapdensity-l104","symbolId":"sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8"},{"anchor":"fn-foveatedremapprevframedensity-l105","symbolId":"sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8"},{"anchor":"fn-foveatedremapnonuniformtolinear-l106","symbolId":"sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8"},{"anchor":"fn-foveatedremapprevframenonuniformtolinear-l107","symbolId":"sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8"},{"anchor":"fn-foveatedremaplineartononuniformcs-l108","symbolId":"sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8"},{"anchor":"fn-foveatedremapnonuniformtolinearcs-l109","symbolId":"sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8"},{"anchor":"fn-foveatedgetpositioninput-l114","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l121","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16"},{"anchor":"fn-foveatedgetpositioninput-l128","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l133","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16"},{"anchor":"fn-foveatedgetpositioninput-l138","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l145","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16"},{"anchor":"fn-foveatedgetpositioninput-l152","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l162","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16"},{"anchor":"fn-foveatedgetpositioninput-l172","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l177","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16"},{"anchor":"fn-foveatedgetpositioninput-l182","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l194","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16"},{"anchor":"fn-foveatedgetpositioninput-l206","symbolId":"sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16"},{"anchor":"fn-foveatedprevframegetpositioninput-l212","symbolId":"sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmcuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRendering.hlsl",
+  "language": "hlsl",
+  "lineCount": 219,
+  "source": "#ifndef UNITY_FOVEATED_RENDERING_INCLUDED\n#define UNITY_FOVEATED_RENDERING_INCLUDED\n\n/*#ifndef UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED\n#error Use #include_with_pragmas \"FoveatedRenderingKeywords.hlsl\" before including this file\n#endif*/\n\n#if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n\n#if defined(SHADER_API_PS5)\n    #include \"Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl\"\n#endif\n\n#if defined(SHADER_API_METAL)\n    #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl\"\n#endif\n\n// coordinate remapping functions for foveated rendering\n#define FOVEATED_FLIP_Y(uv) uv.y = 1.0f - uv.y\nfloat2 FoveatedRemapLinearToNonUniform(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingLinearToNonUniform(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameLinearToNonUniform(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameLinearToNonUniform(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapDensity(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingDensity(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameDensity(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameDensity(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapNonUniformToLinear(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingNonUniformToLinear(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n\nfloat2 FoveatedRemapPrevFrameNonUniformToLinear(float2 uv)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        FOVEATED_FLIP_Y(uv);\n        uv = RemapFoveatedRenderingPrevFrameNonUniformToLinear(uv);\n        FOVEATED_FLIP_Y(uv);\n    }\n    return uv;\n}\n#undef FOVEATED_FLIP_Y\n\nfloat2 FoveatedRemapLinearToNonUniformCS(float2 positionCS)\n{\n    return FoveatedRemapLinearToNonUniform(positionCS * _ScreenSize.zw) * _ScreenSize.xy;\n}\n\nfloat2 FoveatedRemapNonUniformToLinearCS(float2 positionCS)\n{\n    UNITY_BRANCH if(_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n        positionCS = RemapFoveatedRenderingNonUniformToLinearCS(positionCS, true);\n    return positionCS;\n}\n\n#else // SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER\n\n// dummy coordinate remapping functions for non-foveated rendering\nfloat2 FoveatedRemapLinearToNonUniform(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameLinearToNonUniform(float2 uv) {return uv;}\nfloat2 FoveatedRemapDensity(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameDensity(float2 uv) {return uv;}\nfloat2 FoveatedRemapNonUniformToLinear(float2 uv) {return uv;}\nfloat2 FoveatedRemapPrevFrameNonUniformToLinear(float2 uv) {return uv;}\nfloat2 FoveatedRemapLinearToNonUniformCS(float2 positionCS) {return positionCS;}\nfloat2 FoveatedRemapNonUniformToLinearCS(float2 positionCS) {return positionCS;}\n\n#endif\n\n// foveated version of GetPositionInput() functions\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, uint2 tileCoord)\n{\n    PositionInputs posInput = GetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionNDC = FoveatedRemapNonUniformToLinear(posInput.positionNDC);\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, uint2 tileCoord)\n{\n    PositionInputs posInput = GetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionNDC = FoveatedRemapPrevFrameNonUniformToLinear(posInput.positionNDC);\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float3 positionWS)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n    posInput.positionWS = positionWS;\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float3 positionWS)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, uint2(0, 0));\n    posInput.positionWS = positionWS;\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS, uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = positionWS;\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = linearDepth;\n\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS, uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = positionWS;\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = linearDepth;\n\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, deviceDepth, linearDepth, positionWS, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth, float linearDepth, float3 positionWS)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, deviceDepth, linearDepth, positionWS, uint2(0, 0));\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n    float4x4 invViewProjMatrix, float4x4 viewMatrix,\n    uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = ComputeWorldSpacePosition(posInput.positionNDC, deviceDepth, invViewProjMatrix);\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = LinearEyeDepth(posInput.positionWS, viewMatrix);\n\n    return posInput;\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n    float4x4 invViewProjMatrix, float4x4 viewMatrix,\n    uint2 tileCoord)\n{\n    PositionInputs posInput = FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, tileCoord);\n    posInput.positionWS = ComputeWorldSpacePosition(posInput.positionNDC, deviceDepth, invViewProjMatrix);\n    posInput.deviceDepth = deviceDepth;\n    posInput.linearDepth = LinearEyeDepth(posInput.positionWS, viewMatrix);\n\n    return posInput;\n}\n\nPositionInputs FoveatedGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n                                float4x4 invViewProjMatrix, float4x4 viewMatrix)\n{\n    return FoveatedGetPositionInput(positionSS, invScreenSize, deviceDepth, invViewProjMatrix, viewMatrix, uint2(0, 0));\n}\n\nPositionInputs FoveatedPrevFrameGetPositionInput(float2 positionSS, float2 invScreenSize, float deviceDepth,\n                                float4x4 invViewProjMatrix, float4x4 viewMatrix)\n{\n    return FoveatedPrevFrameGetPositionInput(positionSS, invScreenSize, deviceDepth, invViewProjMatrix, viewMatrix, uint2(0, 0));\n}\n\n#endif // UNITY_FOVEATED_RENDERING_INCLUDED\n",
+  "includes": [
+    {
+      "fileId": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl",
+      "target": "<CORE>/ShaderLibrary/Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 15
+        },
+        "end": {
+          "line": 11,
+          "col": 100
+        }
+      }
+    },
+    {
+      "fileId": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "target": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 15
+        },
+        "end": {
+          "line": 15,
+          "col": 102
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNITY_FOVEATED_RENDERING_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 15
+        },
+        "end": {
+          "line": 11,
+          "col": 100
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 15
+        },
+        "end": {
+          "line": 15,
+          "col": 102
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9",
+      "kind": "macro",
+      "name": "FOVEATED_FLIP_Y",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 9
+        },
+        "end": {
+          "line": 19,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8",
+      "kind": "function",
+      "name": "FoveatedRemapLinearToNonUniform",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameLinearToNonUniform",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 8
+        },
+        "end": {
+          "line": 31,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8",
+      "kind": "function",
+      "name": "FoveatedRemapDensity",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 8
+        },
+        "end": {
+          "line": 42,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameDensity",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 53,
+          "col": 8
+        },
+        "end": {
+          "line": 53,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8",
+      "kind": "function",
+      "name": "FoveatedRemapNonUniformToLinear",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 64,
+          "col": 8
+        },
+        "end": {
+          "line": 64,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameNonUniformToLinear",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 8
+        },
+        "end": {
+          "line": 75,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8",
+      "kind": "function",
+      "name": "FoveatedRemapLinearToNonUniformCS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 8
+        },
+        "end": {
+          "line": 87,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8",
+      "kind": "function",
+      "name": "FoveatedRemapNonUniformToLinearCS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 8
+        },
+        "end": {
+          "line": 92,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8",
+      "kind": "function",
+      "name": "FoveatedRemapLinearToNonUniform",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 102,
+          "col": 8
+        },
+        "end": {
+          "line": 102,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameLinearToNonUniform",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 8
+        },
+        "end": {
+          "line": 103,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8",
+      "kind": "function",
+      "name": "FoveatedRemapDensity",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 8
+        },
+        "end": {
+          "line": 104,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameDensity",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 8
+        },
+        "end": {
+          "line": 105,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8",
+      "kind": "function",
+      "name": "FoveatedRemapNonUniformToLinear",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 8
+        },
+        "end": {
+          "line": 106,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8",
+      "kind": "function",
+      "name": "FoveatedRemapPrevFrameNonUniformToLinear",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 8
+        },
+        "end": {
+          "line": 107,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8",
+      "kind": "function",
+      "name": "FoveatedRemapLinearToNonUniformCS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 8
+        },
+        "end": {
+          "line": 108,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8",
+      "kind": "function",
+      "name": "FoveatedRemapNonUniformToLinearCS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 8
+        },
+        "end": {
+          "line": 109,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 16
+        },
+        "end": {
+          "line": 114,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 16
+        },
+        "end": {
+          "line": 121,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 128,
+          "col": 16
+        },
+        "end": {
+          "line": 128,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 133,
+          "col": 16
+        },
+        "end": {
+          "line": 133,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 16
+        },
+        "end": {
+          "line": 138,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 145,
+          "col": 16
+        },
+        "end": {
+          "line": 145,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 152,
+          "col": 16
+        },
+        "end": {
+          "line": 152,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 162,
+          "col": 16
+        },
+        "end": {
+          "line": 162,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 172,
+          "col": 16
+        },
+        "end": {
+          "line": 172,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 177,
+          "col": 16
+        },
+        "end": {
+          "line": 177,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 182,
+          "col": 16
+        },
+        "end": {
+          "line": 182,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 16
+        },
+        "end": {
+          "line": 194,
+          "col": 49
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16",
+      "kind": "function",
+      "name": "FoveatedGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 206,
+          "col": 16
+        },
+        "end": {
+          "line": 206,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16",
+      "kind": "function",
+      "name": "FoveatedPrevFrameGetPositionInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 212,
+          "col": 16
+        },
+        "end": {
+          "line": 212,
+          "col": 49
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15",
+    "sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9",
+    "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8",
+    "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8",
+    "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8",
+    "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8",
+    "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8",
+    "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8",
+    "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8",
+    "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8",
+    "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8",
+    "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8",
+    "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8",
+    "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8",
+    "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8",
+    "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8",
+    "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8",
+    "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16",
+    "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16",
+    "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-unity-foveated-rendering-included-l2",
+      "symbolId": "sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-foveatedrendering-pssl-hlsl-l11",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-api-foveatedrendering-metal-hlsl-l15",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15"
+    },
+    {
+      "anchor": "mc-foveated-flip-y-l19",
+      "symbolId": "sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9"
+    },
+    {
+      "anchor": "fn-foveatedremaplineartononuniform-l20",
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframelineartononuniform-l31",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:31:8"
+    },
+    {
+      "anchor": "fn-foveatedremapdensity-l42",
+      "symbolId": "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:42:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframedensity-l53",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:53:8"
+    },
+    {
+      "anchor": "fn-foveatedremapnonuniformtolinear-l64",
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:64:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframenonuniformtolinear-l75",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:75:8"
+    },
+    {
+      "anchor": "fn-foveatedremaplineartononuniformcs-l87",
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:87:8"
+    },
+    {
+      "anchor": "fn-foveatedremapnonuniformtolinearcs-l92",
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:92:8"
+    },
+    {
+      "anchor": "fn-foveatedremaplineartononuniform-l102",
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:102:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframelineartononuniform-l103",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:103:8"
+    },
+    {
+      "anchor": "fn-foveatedremapdensity-l104",
+      "symbolId": "sym:function:FoveatedRemapDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:104:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframedensity-l105",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameDensity:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:105:8"
+    },
+    {
+      "anchor": "fn-foveatedremapnonuniformtolinear-l106",
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:106:8"
+    },
+    {
+      "anchor": "fn-foveatedremapprevframenonuniformtolinear-l107",
+      "symbolId": "sym:function:FoveatedRemapPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:107:8"
+    },
+    {
+      "anchor": "fn-foveatedremaplineartononuniformcs-l108",
+      "symbolId": "sym:function:FoveatedRemapLinearToNonUniformCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:108:8"
+    },
+    {
+      "anchor": "fn-foveatedremapnonuniformtolinearcs-l109",
+      "symbolId": "sym:function:FoveatedRemapNonUniformToLinearCS:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:109:8"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l114",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:114:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l121",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:121:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l128",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:128:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l133",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:133:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l138",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:138:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l145",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:145:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l152",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:152:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l162",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:162:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l172",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:172:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l177",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:177:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l182",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:182:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l194",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:194:16"
+    },
+    {
+      "anchor": "fn-foveatedgetpositioninput-l206",
+      "symbolId": "sym:function:FoveatedGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:206:16"
+    },
+    {
+      "anchor": "fn-foveatedprevframegetpositioninput-l212",
+      "symbolId": "sym:function:FoveatedPrevFrameGetPositionInput:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:212:16"
+    }
+  ]
+}

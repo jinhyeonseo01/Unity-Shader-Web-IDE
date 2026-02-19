@@ -98,6 +98,7 @@ writes:
   - <repoRoot>/<generatedRoot>/<versionDir>/symbols/*
   - <repoRoot>/<generatedRoot>/<versionDir>/xref/lit-key-symbols.md
   - <repoRoot>/<generatedRoot>/<versionDir>/code/*
+  - <repoRoot>/book/i18n/en/generated/graph-view/index.md
   - <repoRoot>/<generatedRoot>/README.md
   - <repoRoot>/<publicGeneratedRoot>/<versionDir>/viewer/* (via Node script)
 invokes:

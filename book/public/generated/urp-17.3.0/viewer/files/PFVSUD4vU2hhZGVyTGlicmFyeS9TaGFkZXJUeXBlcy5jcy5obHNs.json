@@ -1,1 +1,60 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/ShaderTypes.cs.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderTypes.cs.hlsl","language":"hlsl","lineCount":21,"source":"//\n// This file was automatically generated. Please don't edit by hand. Execute Editor command [ Edit > Rendering > Generate Shader Includes ] instead\n//\n\n#ifndef SHADERTYPES_CS_HLSL\n#define SHADERTYPES_CS_HLSL\n// Generated from UnityEngine.Rendering.Universal.ShaderInput+LightData\n// PackingRules = Exact\nstruct LightData\n{\n    float4 position;\n    float4 color;\n    float4 attenuation;\n    float4 spotDirection;\n    float4 occlusionProbeChannels;\n    uint layerMask;\n};\n\n\n#endif\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9","kind":"macro","name":"SHADERTYPES_CS_HLSL","languageContext":"hlsl","range":{"start":{"line":6,"col":9},"end":{"line":6,"col":28}}},{"symbolId":"sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8","kind":"struct","name":"LightData","languageContext":"hlsl","range":{"start":{"line":9,"col":8},"end":{"line":17,"col":3}}}],"symbolIds":["sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9","sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8"],"legacyAnchors":[{"anchor":"mc-shadertypes-cs-hlsl-l6","symbolId":"sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9"},{"anchor":"st-lightdata-l9","symbolId":"sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderTypes.cs.hlsl",
+  "language": "hlsl",
+  "lineCount": 21,
+  "source": "//\n// This file was automatically generated. Please don't edit by hand. Execute Editor command [ Edit > Rendering > Generate Shader Includes ] instead\n//\n\n#ifndef SHADERTYPES_CS_HLSL\n#define SHADERTYPES_CS_HLSL\n// Generated from UnityEngine.Rendering.Universal.ShaderInput+LightData\n// PackingRules = Exact\nstruct LightData\n{\n    float4 position;\n    float4 color;\n    float4 attenuation;\n    float4 spotDirection;\n    float4 occlusionProbeChannels;\n    uint layerMask;\n};\n\n\n#endif\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9",
+      "kind": "macro",
+      "name": "SHADERTYPES_CS_HLSL",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8",
+      "kind": "struct",
+      "name": "LightData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9",
+    "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-shadertypes-cs-hlsl-l6",
+      "symbolId": "sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9"
+    },
+    {
+      "anchor": "st-lightdata-l9",
+      "symbolId": "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8"
+    }
+  ]
+}

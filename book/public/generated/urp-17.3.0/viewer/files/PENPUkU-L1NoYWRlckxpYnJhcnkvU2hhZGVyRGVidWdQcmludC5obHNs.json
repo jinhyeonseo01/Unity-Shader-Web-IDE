@@ -1,1 +1,291 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZGVyRGVidWdQcmludC5obHNs","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/ShaderDebugPrint.hlsl","language":"hlsl","lineCount":300,"source":"#ifndef SHADER_DEBUG_PRINT_INCLUDED\n#define SHADER_DEBUG_PRINT_INCLUDED\n\n// NOTE: For URP - set ENABLE_SHADER_DEBUG_PRINT in the project to enable CPU-side integration.\n// NOTE: Currently works in game view/play mode.\n//\n// Include this header to any shader to enable debug printing values from shader code to console.\n//\n// Select threads/pixels to print using plain 'if'.\n//\n// Example:\n// float4 colorRGBA = float4(0.1, 0.2, 0.3, 0.4);\n// if(all(int2(pixel.xy) == int2(100, 100)))\n//     ShaderDebugPrint(ShaderDebugTag('C','o','l'), colorRGBA);\n// ----\n// Output:\n// Frame #270497: Col  float4(0.1f, 0.2f, 0.3f, 0.4f)\n// ----\n//\n// Example:\n// #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ShaderDebugPrint.hlsl\"\n//\n// Print pixel at mouse position.\n// ShaderDebugPrintMouseOver(int2(thisPixel.xy), pixelColor);\n//\n// Print pixel at mouse position on button press.\n// ShaderDebugPrintMouseButtonOver(int2(thisPixel.xy), pixelColor);\n\n// Output buffer bound with cmd.SetGlobalTexture().\nRWStructuredBuffer<uint> shaderDebugOutputData;\n\nstatic const uint MaxShaderDebugOutputElements = 1024 * 16; // Must match the C# side buffer size (16K elems / 6 (header+tag+payload) ~= 2730 uint4s)\n\n// Input Constants\nCBUFFER_START(ShaderDebugPrintInput)\nfloat4 _ShaderDebugPrintInputMouse;\nint    _ShaderDebugPrintInputFrame;\nCBUFFER_END\n\n// Mouse coordinates in pixels\n// Relative to game view surface/rendertarget\n// (Typically (0,0) is bottom-left in Unity. TIP: print mouse coords to check if unsure.)\nint2 ShaderDebugMouseCoords()           { return _ShaderDebugPrintInputMouse.xy; }\n\n// Mouse buttons\n// Returns true on button down.\nint  ShaderDebugMouseButtonLeft()       { return _ShaderDebugPrintInputMouse.z;  }\nint  ShaderDebugMouseButtonRight()      { return _ShaderDebugPrintInputMouse.w;  }\nint  ShaderDebugMouseButton(int button) { return button == 0 ? ShaderDebugMouseButtonLeft() : ShaderDebugMouseButtonRight(); }\n\nint  ShaderDebugFrameNumber()           { return _ShaderDebugPrintInputFrame; }\n\n// Output Data type encodings\n// Must match C# side decoding\nstatic const uint ValueTypeUint   = 1;\nstatic const uint ValueTypeInt    = 2;\nstatic const uint ValueTypeFloat  = 3;\nstatic const uint ValueTypeUint2  = 4;\nstatic const uint ValueTypeInt2   = 5;\nstatic const uint ValueTypeFloat2 = 6;\nstatic const uint ValueTypeUint3  = 7;\nstatic const uint ValueTypeInt3   = 8;\nstatic const uint ValueTypeFloat3 = 9;\nstatic const uint ValueTypeUint4  = 10;\nstatic const uint ValueTypeInt4   = 11;\nstatic const uint ValueTypeFloat4 = 12;\nstatic const uint ValueTypeBool   = 13;\nstatic const uint ValueTypeHasTag = 128;\n\n// Data-buffer format\n// 1    uint    header\n// 1    uint    tag (optional)\n// 1-4  uint    value (type dependent)\n//\n// Header format\n// 1    byte        Type id + tag flag\n//      bits 0..6   value type id/enum\n//      bit  7      has tag flag\n// 3    bytes       (empty)\n#define PRINT1(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 2; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE; \\\n        } \\\n    } \\\n}\n\n#define PRINT2(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 3; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n        } \\\n    } \\\n}\n\n#define PRINT3(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 4; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n            shaderDebugOutputData[index++] = VALUE.z; \\\n        } \\\n    } \\\n}\n\n#define PRINT4(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 5; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n            shaderDebugOutputData[index++] = VALUE.z; \\\n            shaderDebugOutputData[index++] = VALUE.w; \\\n        } \\\n    } \\\n}\n\nstatic const uint ShaderDebugNoTag;\n\n// Create 1-4 letter tags encoded into a uint\n// For example\n// ShaderDebugTag( 'M', 'y', 'I', 'd' );\nuint ShaderDebugTag(uint a, uint b, uint c, uint d) { return a | (b << 8) | (c << 16) | (d << 24); }\nuint ShaderDebugTag(uint a, uint b, uint c)         { return ShaderDebugTag( a, b, c, 0); }\nuint ShaderDebugTag(uint a, uint b)                 { return ShaderDebugTag( a, b, 0); }\nuint ShaderDebugTag(uint a)                         { return ShaderDebugTag( a, 0); }\n\n// Print value to (Unity) console\n// Be careful to not print all N threads (thousands). Use if statements and thread ids to pick values only from a few threads.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrint(uint tag, bool   value) PRINT1(ValueTypeBool,   uint(value),   ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, uint   value) PRINT1(ValueTypeUint,   value,         ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, int    value) PRINT1(ValueTypeInt,    asuint(value), ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, float  value) PRINT1(ValueTypeFloat,  asuint(value), ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, uint2  value) PRINT2(ValueTypeUint2,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int2   value) PRINT2(ValueTypeInt2,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float2 value) PRINT2(ValueTypeFloat2, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, uint3  value) PRINT3(ValueTypeUint3,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int3   value) PRINT3(ValueTypeInt3,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float3 value) PRINT3(ValueTypeFloat3, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, uint4  value) PRINT4(ValueTypeUint4,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int4   value) PRINT4(ValueTypeInt4,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float4 value) PRINT4(ValueTypeFloat4, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(bool   value) PRINT1(ValueTypeBool,   uint(value),   0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint   value) PRINT1(ValueTypeUint,   value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int    value) PRINT1(ValueTypeInt,    asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float  value) PRINT1(ValueTypeFloat,  asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint2  value) PRINT2(ValueTypeUint2,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int2   value) PRINT2(ValueTypeInt2,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float2 value) PRINT2(ValueTypeFloat2, asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint3  value) PRINT3(ValueTypeUint3,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int3   value) PRINT3(ValueTypeInt3,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float3 value) PRINT3(ValueTypeFloat3, asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint4  value) PRINT4(ValueTypeUint4,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int4   value) PRINT4(ValueTypeInt4,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float4 value) PRINT4(ValueTypeFloat4, asuint(value), 0, ShaderDebugNoTag)\n\n#undef PRINT1\n#undef PRINT2\n#undef PRINT3\n#undef PRINT4\n\n#define PRINT_MOUSE(VALUE)                        \\\n{                                                 \\\n    if(all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(VALUE);                  \\\n}\n\n#define PRINT_MOUSE_WITH_TAG(VALUE, TAG)          \\\n{                                                 \\\n    if(all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(TAG, VALUE);             \\\n}\n\n// Print value for pixel under mouse cursor\n// pixelPos, screen pixel coordinates for this fragment shader thread. Typically .xy of fragment shader input parameter with SV_Position semantic.\n//           NOTE: Any render target scaling (or offset) is NOT taken into account as that can be arbitrary. You must correct scaling manually.\n//                 (For example: fragment.xy * _ScreenParams.xy / _ScaledScreenParams.xy or similar)\n//           TIP: Color the pixel (or a box) at mouse coords to debug scaling/offset.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, bool   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int    value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint2  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int2   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float2 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint3  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int3   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float3 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint4  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int4   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float4 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, bool   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int    value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint2  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int2   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float2 value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint3  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int3   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float3 value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint4  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int4   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float4 value) PRINT_MOUSE(value);\n\n#undef PRINT_MOUSE\n#undef PRINT_MOUSE_WITH_TAG\n\n#define PRINT_MOUSE_BUTTON(BUTTON, VALUE)                        \\\n{                                                 \\\n    if(ShaderDebugMouseButton(BUTTON) && all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(VALUE);                  \\\n}\n\n#define PRINT_MOUSE_BUTTON_WITH_TAG(BUTTON, VALUE, TAG)          \\\n{                                                 \\\n    if(ShaderDebugMouseButton(BUTTON) && all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(TAG, VALUE);             \\\n}\n\n// Print value for pixel under mouse cursor when mouse left button is pressed\n// pixelPos, screen pixel coordinates for this fragment shader thread. Typically .xy of fragment shader input parameter with SV_Position semantic.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, bool   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int    value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint2  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int2   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float2 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint3  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int3   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float3 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint4  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int4   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float4 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, bool   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int    value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint2  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int2   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float2 value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint3  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int3   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float3 value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint4  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int4   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float4 value) PRINT_MOUSE_BUTTON(0, value);\n\n#undef PRINT_MOUSE_BUTTON\n#undef PRINT_MOUSE_BUTTON_WITH_TAG\n\n#endif // SHADER_DEBUG_PRINT_INCLUDED\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9","kind":"macro","name":"SHADER_DEBUG_PRINT_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":36}}},{"symbolId":"sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6","kind":"function","name":"ShaderDebugMouseCoords","languageContext":"hlsl","range":{"start":{"line":43,"col":6},"end":{"line":43,"col":28}}},{"symbolId":"sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6","kind":"function","name":"ShaderDebugMouseButtonLeft","languageContext":"hlsl","range":{"start":{"line":47,"col":6},"end":{"line":47,"col":32}}},{"symbolId":"sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6","kind":"function","name":"ShaderDebugMouseButtonRight","languageContext":"hlsl","range":{"start":{"line":48,"col":6},"end":{"line":48,"col":33}}},{"symbolId":"sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6","kind":"function","name":"ShaderDebugFrameNumber","languageContext":"hlsl","range":{"start":{"line":51,"col":6},"end":{"line":51,"col":28}}},{"symbolId":"sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9","kind":"macro","name":"PRINT1","languageContext":"hlsl","range":{"start":{"line":80,"col":9},"end":{"line":80,"col":15}}},{"symbolId":"sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9","kind":"macro","name":"PRINT2","languageContext":"hlsl","range":{"start":{"line":98,"col":9},"end":{"line":98,"col":15}}},{"symbolId":"sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9","kind":"macro","name":"PRINT3","languageContext":"hlsl","range":{"start":{"line":117,"col":9},"end":{"line":117,"col":15}}},{"symbolId":"sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9","kind":"macro","name":"PRINT4","languageContext":"hlsl","range":{"start":{"line":137,"col":9},"end":{"line":137,"col":15}}},{"symbolId":"sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9","kind":"macro","name":"PRINT_MOUSE","languageContext":"hlsl","range":{"start":{"line":204,"col":9},"end":{"line":204,"col":20}}},{"symbolId":"sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9","kind":"macro","name":"PRINT_MOUSE_WITH_TAG","languageContext":"hlsl","range":{"start":{"line":210,"col":9},"end":{"line":210,"col":29}}},{"symbolId":"sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9","kind":"macro","name":"PRINT_MOUSE_BUTTON","languageContext":"hlsl","range":{"start":{"line":253,"col":9},"end":{"line":253,"col":27}}},{"symbolId":"sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9","kind":"macro","name":"PRINT_MOUSE_BUTTON_WITH_TAG","languageContext":"hlsl","range":{"start":{"line":259,"col":9},"end":{"line":259,"col":36}}}],"symbolIds":["sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9","sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6","sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6","sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6","sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6","sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9","sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9","sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9","sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9","sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9","sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9","sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9","sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9"],"legacyAnchors":[{"anchor":"mc-shader-debug-print-included-l2","symbolId":"sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9"},{"anchor":"fn-shaderdebugmousecoords-l43","symbolId":"sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6"},{"anchor":"fn-shaderdebugmousebuttonleft-l47","symbolId":"sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6"},{"anchor":"fn-shaderdebugmousebuttonright-l48","symbolId":"sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6"},{"anchor":"fn-shaderdebugframenumber-l51","symbolId":"sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6"},{"anchor":"mc-print1-l80","symbolId":"sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9"},{"anchor":"mc-print2-l98","symbolId":"sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9"},{"anchor":"mc-print3-l117","symbolId":"sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9"},{"anchor":"mc-print4-l137","symbolId":"sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9"},{"anchor":"mc-print-mouse-l204","symbolId":"sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9"},{"anchor":"mc-print-mouse-with-tag-l210","symbolId":"sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9"},{"anchor":"mc-print-mouse-button-l253","symbolId":"sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9"},{"anchor":"mc-print-mouse-button-with-tag-l259","symbolId":"sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZGVyRGVidWdQcmludC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ShaderDebugPrint.hlsl",
+  "language": "hlsl",
+  "lineCount": 300,
+  "source": "#ifndef SHADER_DEBUG_PRINT_INCLUDED\n#define SHADER_DEBUG_PRINT_INCLUDED\n\n// NOTE: For URP - set ENABLE_SHADER_DEBUG_PRINT in the project to enable CPU-side integration.\n// NOTE: Currently works in game view/play mode.\n//\n// Include this header to any shader to enable debug printing values from shader code to console.\n//\n// Select threads/pixels to print using plain 'if'.\n//\n// Example:\n// float4 colorRGBA = float4(0.1, 0.2, 0.3, 0.4);\n// if(all(int2(pixel.xy) == int2(100, 100)))\n//     ShaderDebugPrint(ShaderDebugTag('C','o','l'), colorRGBA);\n// ----\n// Output:\n// Frame #270497: Col  float4(0.1f, 0.2f, 0.3f, 0.4f)\n// ----\n//\n// Example:\n// #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ShaderDebugPrint.hlsl\"\n//\n// Print pixel at mouse position.\n// ShaderDebugPrintMouseOver(int2(thisPixel.xy), pixelColor);\n//\n// Print pixel at mouse position on button press.\n// ShaderDebugPrintMouseButtonOver(int2(thisPixel.xy), pixelColor);\n\n// Output buffer bound with cmd.SetGlobalTexture().\nRWStructuredBuffer<uint> shaderDebugOutputData;\n\nstatic const uint MaxShaderDebugOutputElements = 1024 * 16; // Must match the C# side buffer size (16K elems / 6 (header+tag+payload) ~= 2730 uint4s)\n\n// Input Constants\nCBUFFER_START(ShaderDebugPrintInput)\nfloat4 _ShaderDebugPrintInputMouse;\nint    _ShaderDebugPrintInputFrame;\nCBUFFER_END\n\n// Mouse coordinates in pixels\n// Relative to game view surface/rendertarget\n// (Typically (0,0) is bottom-left in Unity. TIP: print mouse coords to check if unsure.)\nint2 ShaderDebugMouseCoords()           { return _ShaderDebugPrintInputMouse.xy; }\n\n// Mouse buttons\n// Returns true on button down.\nint  ShaderDebugMouseButtonLeft()       { return _ShaderDebugPrintInputMouse.z;  }\nint  ShaderDebugMouseButtonRight()      { return _ShaderDebugPrintInputMouse.w;  }\nint  ShaderDebugMouseButton(int button) { return button == 0 ? ShaderDebugMouseButtonLeft() : ShaderDebugMouseButtonRight(); }\n\nint  ShaderDebugFrameNumber()           { return _ShaderDebugPrintInputFrame; }\n\n// Output Data type encodings\n// Must match C# side decoding\nstatic const uint ValueTypeUint   = 1;\nstatic const uint ValueTypeInt    = 2;\nstatic const uint ValueTypeFloat  = 3;\nstatic const uint ValueTypeUint2  = 4;\nstatic const uint ValueTypeInt2   = 5;\nstatic const uint ValueTypeFloat2 = 6;\nstatic const uint ValueTypeUint3  = 7;\nstatic const uint ValueTypeInt3   = 8;\nstatic const uint ValueTypeFloat3 = 9;\nstatic const uint ValueTypeUint4  = 10;\nstatic const uint ValueTypeInt4   = 11;\nstatic const uint ValueTypeFloat4 = 12;\nstatic const uint ValueTypeBool   = 13;\nstatic const uint ValueTypeHasTag = 128;\n\n// Data-buffer format\n// 1    uint    header\n// 1    uint    tag (optional)\n// 1-4  uint    value (type dependent)\n//\n// Header format\n// 1    byte        Type id + tag flag\n//      bits 0..6   value type id/enum\n//      bit  7      has tag flag\n// 3    bytes       (empty)\n#define PRINT1(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 2; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE; \\\n        } \\\n    } \\\n}\n\n#define PRINT2(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 3; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n        } \\\n    } \\\n}\n\n#define PRINT3(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 4; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n            shaderDebugOutputData[index++] = VALUE.z; \\\n        } \\\n    } \\\n}\n\n#define PRINT4(TYPE, VALUE, HASTAG, TAG) \\\n{ \\\n    if (shaderDebugOutputData[0] < MaxShaderDebugOutputElements) \\\n    { \\\n        uint index; \\\n        uint elements = 5; \\\n        if (HASTAG) elements++; \\\n        InterlockedAdd(shaderDebugOutputData[0], elements, index); \\\n        index++; \\\n        if (index < MaxShaderDebugOutputElements) \\\n        { \\\n            shaderDebugOutputData[index++] = TYPE | HASTAG; \\\n            if (HASTAG) shaderDebugOutputData[index++] = TAG; \\\n            shaderDebugOutputData[index++] = VALUE.x; \\\n            shaderDebugOutputData[index++] = VALUE.y; \\\n            shaderDebugOutputData[index++] = VALUE.z; \\\n            shaderDebugOutputData[index++] = VALUE.w; \\\n        } \\\n    } \\\n}\n\nstatic const uint ShaderDebugNoTag;\n\n// Create 1-4 letter tags encoded into a uint\n// For example\n// ShaderDebugTag( 'M', 'y', 'I', 'd' );\nuint ShaderDebugTag(uint a, uint b, uint c, uint d) { return a | (b << 8) | (c << 16) | (d << 24); }\nuint ShaderDebugTag(uint a, uint b, uint c)         { return ShaderDebugTag( a, b, c, 0); }\nuint ShaderDebugTag(uint a, uint b)                 { return ShaderDebugTag( a, b, 0); }\nuint ShaderDebugTag(uint a)                         { return ShaderDebugTag( a, 0); }\n\n// Print value to (Unity) console\n// Be careful to not print all N threads (thousands). Use if statements and thread ids to pick values only from a few threads.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrint(uint tag, bool   value) PRINT1(ValueTypeBool,   uint(value),   ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, uint   value) PRINT1(ValueTypeUint,   value,         ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, int    value) PRINT1(ValueTypeInt,    asuint(value), ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, float  value) PRINT1(ValueTypeFloat,  asuint(value), ValueTypeHasTag, tag);\nvoid ShaderDebugPrint(uint tag, uint2  value) PRINT2(ValueTypeUint2,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int2   value) PRINT2(ValueTypeInt2,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float2 value) PRINT2(ValueTypeFloat2, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, uint3  value) PRINT3(ValueTypeUint3,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int3   value) PRINT3(ValueTypeInt3,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float3 value) PRINT3(ValueTypeFloat3, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, uint4  value) PRINT4(ValueTypeUint4,  value,         ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, int4   value) PRINT4(ValueTypeInt4,   asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(uint tag, float4 value) PRINT4(ValueTypeFloat4, asuint(value), ValueTypeHasTag, tag)\nvoid ShaderDebugPrint(bool   value) PRINT1(ValueTypeBool,   uint(value),   0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint   value) PRINT1(ValueTypeUint,   value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int    value) PRINT1(ValueTypeInt,    asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float  value) PRINT1(ValueTypeFloat,  asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint2  value) PRINT2(ValueTypeUint2,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int2   value) PRINT2(ValueTypeInt2,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float2 value) PRINT2(ValueTypeFloat2, asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint3  value) PRINT3(ValueTypeUint3,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int3   value) PRINT3(ValueTypeInt3,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float3 value) PRINT3(ValueTypeFloat3, asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(uint4  value) PRINT4(ValueTypeUint4,  value,         0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(int4   value) PRINT4(ValueTypeInt4,   asuint(value), 0, ShaderDebugNoTag)\nvoid ShaderDebugPrint(float4 value) PRINT4(ValueTypeFloat4, asuint(value), 0, ShaderDebugNoTag)\n\n#undef PRINT1\n#undef PRINT2\n#undef PRINT3\n#undef PRINT4\n\n#define PRINT_MOUSE(VALUE)                        \\\n{                                                 \\\n    if(all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(VALUE);                  \\\n}\n\n#define PRINT_MOUSE_WITH_TAG(VALUE, TAG)          \\\n{                                                 \\\n    if(all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(TAG, VALUE);             \\\n}\n\n// Print value for pixel under mouse cursor\n// pixelPos, screen pixel coordinates for this fragment shader thread. Typically .xy of fragment shader input parameter with SV_Position semantic.\n//           NOTE: Any render target scaling (or offset) is NOT taken into account as that can be arbitrary. You must correct scaling manually.\n//                 (For example: fragment.xy * _ScreenParams.xy / _ScaledScreenParams.xy or similar)\n//           TIP: Color the pixel (or a box) at mouse coords to debug scaling/offset.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, bool   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int    value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint2  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int2   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float2 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint3  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int3   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float3 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, uint4  value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, int4   value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint tag, float4 value) PRINT_MOUSE_WITH_TAG(value, tag);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, bool   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int    value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint2  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int2   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float2 value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint3  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int3   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float3 value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, uint4  value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, int4   value) PRINT_MOUSE(value);\nvoid ShaderDebugPrintMouseOver(int2 pixelPos, float4 value) PRINT_MOUSE(value);\n\n#undef PRINT_MOUSE\n#undef PRINT_MOUSE_WITH_TAG\n\n#define PRINT_MOUSE_BUTTON(BUTTON, VALUE)                        \\\n{                                                 \\\n    if(ShaderDebugMouseButton(BUTTON) && all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(VALUE);                  \\\n}\n\n#define PRINT_MOUSE_BUTTON_WITH_TAG(BUTTON, VALUE, TAG)          \\\n{                                                 \\\n    if(ShaderDebugMouseButton(BUTTON) && all(pixelPos == ShaderDebugMouseCoords())) \\\n        ShaderDebugPrint(TAG, VALUE);             \\\n}\n\n// Print value for pixel under mouse cursor when mouse left button is pressed\n// pixelPos, screen pixel coordinates for this fragment shader thread. Typically .xy of fragment shader input parameter with SV_Position semantic.\n// (tag), an optional text tag for the print. Use ShaderDebugTag() helper to create.\n// value, to be printed\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, bool   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int    value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint2  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int2   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float2 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint3  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int3   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float3 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, uint4  value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, int4   value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint tag, float4 value) PRINT_MOUSE_BUTTON_WITH_TAG(0, value, tag);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, bool   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int    value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint2  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int2   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float2 value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint3  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int3   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float3 value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, uint4  value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, int4   value) PRINT_MOUSE_BUTTON(0, value);\nvoid ShaderDebugPrintMouseButtonOver(int2 pixelPos, float4 value) PRINT_MOUSE_BUTTON(0, value);\n\n#undef PRINT_MOUSE_BUTTON\n#undef PRINT_MOUSE_BUTTON_WITH_TAG\n\n#endif // SHADER_DEBUG_PRINT_INCLUDED\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9",
+      "kind": "macro",
+      "name": "SHADER_DEBUG_PRINT_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6",
+      "kind": "function",
+      "name": "ShaderDebugMouseCoords",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 6
+        },
+        "end": {
+          "line": 43,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6",
+      "kind": "function",
+      "name": "ShaderDebugMouseButtonLeft",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 6
+        },
+        "end": {
+          "line": 47,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6",
+      "kind": "function",
+      "name": "ShaderDebugMouseButtonRight",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 6
+        },
+        "end": {
+          "line": 48,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6",
+      "kind": "function",
+      "name": "ShaderDebugFrameNumber",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 6
+        },
+        "end": {
+          "line": 51,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9",
+      "kind": "macro",
+      "name": "PRINT1",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 9
+        },
+        "end": {
+          "line": 80,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9",
+      "kind": "macro",
+      "name": "PRINT2",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 9
+        },
+        "end": {
+          "line": 98,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9",
+      "kind": "macro",
+      "name": "PRINT3",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 9
+        },
+        "end": {
+          "line": 117,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9",
+      "kind": "macro",
+      "name": "PRINT4",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 9
+        },
+        "end": {
+          "line": 137,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9",
+      "kind": "macro",
+      "name": "PRINT_MOUSE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 204,
+          "col": 9
+        },
+        "end": {
+          "line": 204,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9",
+      "kind": "macro",
+      "name": "PRINT_MOUSE_WITH_TAG",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 210,
+          "col": 9
+        },
+        "end": {
+          "line": 210,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9",
+      "kind": "macro",
+      "name": "PRINT_MOUSE_BUTTON",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 9
+        },
+        "end": {
+          "line": 253,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9",
+      "kind": "macro",
+      "name": "PRINT_MOUSE_BUTTON_WITH_TAG",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 259,
+          "col": 9
+        },
+        "end": {
+          "line": 259,
+          "col": 36
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9",
+    "sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6",
+    "sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6",
+    "sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6",
+    "sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6",
+    "sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9",
+    "sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9",
+    "sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9",
+    "sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9",
+    "sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9",
+    "sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9",
+    "sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9",
+    "sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-shader-debug-print-included-l2",
+      "symbolId": "sym:macro:SHADER_DEBUG_PRINT_INCLUDED:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:2:9"
+    },
+    {
+      "anchor": "fn-shaderdebugmousecoords-l43",
+      "symbolId": "sym:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6"
+    },
+    {
+      "anchor": "fn-shaderdebugmousebuttonleft-l47",
+      "symbolId": "sym:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6"
+    },
+    {
+      "anchor": "fn-shaderdebugmousebuttonright-l48",
+      "symbolId": "sym:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6"
+    },
+    {
+      "anchor": "fn-shaderdebugframenumber-l51",
+      "symbolId": "sym:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6"
+    },
+    {
+      "anchor": "mc-print1-l80",
+      "symbolId": "sym:macro:PRINT1:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:80:9"
+    },
+    {
+      "anchor": "mc-print2-l98",
+      "symbolId": "sym:macro:PRINT2:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:98:9"
+    },
+    {
+      "anchor": "mc-print3-l117",
+      "symbolId": "sym:macro:PRINT3:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:117:9"
+    },
+    {
+      "anchor": "mc-print4-l137",
+      "symbolId": "sym:macro:PRINT4:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:137:9"
+    },
+    {
+      "anchor": "mc-print-mouse-l204",
+      "symbolId": "sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9"
+    },
+    {
+      "anchor": "mc-print-mouse-with-tag-l210",
+      "symbolId": "sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9"
+    },
+    {
+      "anchor": "mc-print-mouse-button-l253",
+      "symbolId": "sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9"
+    },
+    {
+      "anchor": "mc-print-mouse-button-with-tag-l259",
+      "symbolId": "sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9"
+    }
+  ]
+}

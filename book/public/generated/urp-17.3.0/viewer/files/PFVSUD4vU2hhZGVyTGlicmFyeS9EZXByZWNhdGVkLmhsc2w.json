@@ -1,1 +1,60 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Deprecated.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9EZXByZWNhdGVkLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Deprecated.hlsl","language":"hlsl","lineCount":9,"source":"#ifndef UNIVERSAL_DEPRECATED_INCLUDED\n#define UNIVERSAL_DEPRECATED_INCLUDED\n\n// Remove in 2023.2.\n// Deprecated define that was used in shadows.hlsl to set the array size of _AdditionalLightsWorldToShadow.\n#define MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO (MAX_VISIBLE_LIGHTS)\n\n#endif // UNIVERSAL_DEPRECATED_INCLUDED\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9","kind":"macro","name":"UNIVERSAL_DEPRECATED_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":38}}},{"symbolId":"sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9","kind":"macro","name":"MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO","languageContext":"hlsl","range":{"start":{"line":6,"col":9},"end":{"line":6,"col":48}}}],"symbolIds":["sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9","sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9"],"legacyAnchors":[{"anchor":"mc-universal-deprecated-included-l2","symbolId":"sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9"},{"anchor":"mc-max-punctual-light-shadow-slices-in-ubo-l6","symbolId":"sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Deprecated.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZXByZWNhdGVkLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Deprecated.hlsl",
+  "language": "hlsl",
+  "lineCount": 9,
+  "source": "#ifndef UNIVERSAL_DEPRECATED_INCLUDED\n#define UNIVERSAL_DEPRECATED_INCLUDED\n\n// Remove in 2023.2.\n// Deprecated define that was used in shadows.hlsl to set the array size of _AdditionalLightsWorldToShadow.\n#define MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO (MAX_VISIBLE_LIGHTS)\n\n#endif // UNIVERSAL_DEPRECATED_INCLUDED\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_DEPRECATED_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9",
+      "kind": "macro",
+      "name": "MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 48
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9",
+    "sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-deprecated-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Deprecated.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-max-punctual-light-shadow-slices-in-ubo-l6",
+      "symbolId": "sym:macro:MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO:<URP>/ShaderLibrary/Deprecated.hlsl:6:9"
+    }
+  ]
+}

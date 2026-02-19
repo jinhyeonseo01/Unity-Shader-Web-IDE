@@ -1,1 +1,202 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","language":"hlsl","lineCount":215,"source":"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl\"\n\n#if defined(DEBUG_DISPLAY)\n\nint _DebugMaxPixelCost;\nint _ValidationChannels;\nfloat _RangeMinimum;\nfloat _RangeMaximum;\n\nTEXTURE2D_X(_DebugTexture);\nTEXTURE2D(_DebugTextureNoStereo);\n\n// 2023.3 Deprecated. This is for backwards compatibility. Remove in the future.\n#define sampler_DebugTexture sampler_PointClamp\n\nhalf4 _DebugTextureDisplayRect;\nint _DebugRenderTargetSupportsStereo;\nfloat4 _DebugRenderTargetRangeRemap;\n\n// CPU parametrized, non-clamping, range remap. (RangeRemap in common.hlsl saturates!)\nhalf4 RemapSourceRange(half4 source)\n{\n    float4 r = _DebugRenderTargetRangeRemap;\n    float4 s = source;\n    // Remap(float origFrom, float origTo, float targetFrom, float targetTo, float value)\n    s.r = Remap(r.x, r.y, r.z, r.w, s.r);\n    s.g = Remap(r.x, r.y, r.z, r.w, s.g);\n    s.b = Remap(r.x, r.y, r.z, r.w, s.b);\n    s.a = Remap(r.x, r.y, r.z, r.w, s.a);\n    return half4(s);\n}\n\nbool CalculateDebugColorRenderingSettings(half4 color, float2 uv, inout half4 debugColor)\n{\n    if (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_OVERDRAW)\n    {\n        // color.r is (Number of overdraw / Max displayed overdraw count)\n        debugColor.rgb = GetOverdrawColor(color.r * _DebugMaxPixelCost, _DebugMaxPixelCost).rgb;\n        DrawOverdrawLegend(uv, _DebugMaxPixelCost, _ScreenSize, debugColor.rgb);\n        return true;\n    }\n\n    if (_DebugMipInfoMode != DEBUGMIPINFOMODE_NONE)\n    {\n        debugColor = color; // just passing through\n\n        // draw legend\n        switch(_DebugMipInfoMode)\n        {\n            case DEBUGMIPINFOMODE_MIP_COUNT:\n                DrawMipCountLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_RATIO:\n                DrawMipRatioLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_STATUS:\n                if (_DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE)\n                    DrawMipStreamingStatusLegend(uv, _ScreenSize, _DebugMipMapShowStatusCode, debugColor.rgb);\n                else\n                    DrawMipStreamingStatusPerMaterialLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_PERFORMANCE:\n                DrawTextureStreamingPerformanceLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_PRIORITY:\n                DrawMipPriorityLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_ACTIVITY:\n                DrawMipRecentlyUpdatedLegend(uv, _ScreenSize, _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_MATERIAL, debugColor.rgb);\n                break;\n        }\n\n        return true;\n    }\n\n    switch(_DebugFullScreenMode)\n    {\n        case DEBUGFULLSCREENMODE_DEPTH:\n        case DEBUGFULLSCREENMODE_MOTION_VECTOR:\n        case DEBUGFULLSCREENMODE_MAIN_LIGHT_SHADOW_MAP:\n        case DEBUGFULLSCREENMODE_ADDITIONAL_LIGHTS_SHADOW_MAP:\n        case DEBUGFULLSCREENMODE_ADDITIONAL_LIGHTS_COOKIE_ATLAS:\n        case DEBUGFULLSCREENMODE_REFLECTION_PROBE_ATLAS:\n        case DEBUGFULLSCREENMODE_STP:\n        {\n            float2 uvOffset = half2(uv.x - _DebugTextureDisplayRect.x, uv.y - _DebugTextureDisplayRect.y);\n\n            if ((uvOffset.x >= 0) && (uvOffset.x < _DebugTextureDisplayRect.z) &&\n                (uvOffset.y >= 0) && (uvOffset.y < _DebugTextureDisplayRect.w))\n            {\n                float2 debugTextureUv = float2(uvOffset.x / _DebugTextureDisplayRect.z, uvOffset.y / _DebugTextureDisplayRect.w);\n\n                half4 sampleColor = (half4)0;\n                if (_DebugRenderTargetSupportsStereo == 1)\n                    sampleColor = SAMPLE_TEXTURE2D_X(_DebugTexture, sampler_DebugTexture, debugTextureUv);\n                else\n                    sampleColor = SAMPLE_TEXTURE2D(_DebugTextureNoStereo, sampler_DebugTexture, debugTextureUv);\n\n                // Optionally remap source to valid visualization range.\n                if(any(_DebugRenderTargetRangeRemap != 0))\n                {\n                    sampleColor.rgb = RemapSourceRange(sampleColor).rgb;\n                }\n\n                if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_DEPTH)\n                {\n                    debugColor = half4(sampleColor.rrr, 1);\n                }\n                else if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_MOTION_VECTOR)\n                {\n                    // Motion vector is RG only.\n                    debugColor = half4(sampleColor.rg, 0, 1);\n                }\n                else if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_STP)\n                {\n                    // This is encoded in gamma 2.0 (so the square is needed to get it back to linear).\n                    debugColor = sampleColor * sampleColor;\n                }\n                else\n                {\n                    debugColor = sampleColor;\n                }\n\n                return true;\n            }\n            else\n            {\n                return false;\n            }\n        }\n\n        default:\n        {\n            return false;\n        }\n    }       // End of switch.\n}\n\nbool CalculateDebugColorValidationSettings(half4 color, float2 uv, inout half4 debugColor)\n{\n    switch(_DebugValidationMode)\n    {\n        case DEBUGVALIDATIONMODE_HIGHLIGHT_NAN_INF_NEGATIVE:\n        {\n            if (AnyIsNaN(color))\n            {\n                debugColor = half4(1, 0, 0, 1);\n            }\n            else if (AnyIsInf(color))\n            {\n                debugColor = half4(0, 1, 0, 1);\n            }\n            else if (color.r < 0 || color.g < 0 || color.b < 0 || color.a < 0)\n            {\n                debugColor = half4(0, 0, 1, 1);\n            }\n            else\n            {\n                debugColor = half4(Luminance(color).rrr, 1);\n            }\n\n            return true;\n        }\n\n        case DEBUGVALIDATIONMODE_HIGHLIGHT_OUTSIDE_OF_RANGE:\n        {\n            float val;\n            if (_ValidationChannels == PIXELVALIDATIONCHANNELS_RGB)\n            {\n                val = Luminance(color.rgb);\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_R)\n            {\n                val = color.r;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_G)\n            {\n                val = color.g;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_B)\n            {\n                val = color.b;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_A)\n            {\n                val = color.a;\n            }\n\n            if (val < _RangeMinimum)\n                debugColor = _DebugValidateBelowMinThresholdColor;\n            else if (val > _RangeMaximum)\n                debugColor = _DebugValidateAboveMaxThresholdColor;\n            else\n                debugColor = half4(Luminance(color.rgb).rrr, 1);\n\n            return true;\n        }\n\n        default:\n        {\n            return false;\n        }\n    }       // End of switch.\n}\n\nbool CanDebugOverrideOutputColor(half4 color, float2 uv, inout half4 debugColor)\n{\n    return CalculateDebugColorRenderingSettings(color, uv, debugColor) ||\n           CalculateDebugColorValidationSettings(color, uv, debugColor);\n}\n\n#endif\n","includes":[{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl","target":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","kind":"include","range":{"start":{"line":2,"col":11},"end":{"line":2,"col":97}}},{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl","target":"<CORE>/ShaderLibrary/Debug.hlsl","kind":"include","range":{"start":{"line":3,"col":11},"end":{"line":3,"col":76}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl","languageContext":"hlsl","range":{"start":{"line":2,"col":11},"end":{"line":2,"col":97}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl","languageContext":"hlsl","range":{"start":{"line":3,"col":11},"end":{"line":3,"col":76}}},{"symbolId":"sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9","kind":"macro","name":"sampler_DebugTexture","languageContext":"hlsl","range":{"start":{"line":16,"col":9},"end":{"line":16,"col":29}}},{"symbolId":"sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7","kind":"function","name":"RemapSourceRange","languageContext":"hlsl","range":{"start":{"line":23,"col":7},"end":{"line":23,"col":23}}},{"symbolId":"sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6","kind":"function","name":"CalculateDebugColorRenderingSettings","languageContext":"hlsl","range":{"start":{"line":35,"col":6},"end":{"line":35,"col":42}}},{"symbolId":"sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6","kind":"function","name":"CalculateDebugColorValidationSettings","languageContext":"hlsl","range":{"start":{"line":141,"col":6},"end":{"line":141,"col":43}}},{"symbolId":"sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6","kind":"function","name":"CanDebugOverrideOutputColor","languageContext":"hlsl","range":{"start":{"line":208,"col":6},"end":{"line":208,"col":33}}}],"symbolIds":["sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11","sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9","sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7","sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6","sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6","sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"],"legacyAnchors":[{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l2","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l3","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11"},{"anchor":"mc-sampler-debugtexture-l16","symbolId":"sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9"},{"anchor":"fn-remapsourcerange-l23","symbolId":"sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7"},{"anchor":"fn-calculatedebugcolorrenderingsettings-l35","symbolId":"sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6"},{"anchor":"fn-calculatedebugcolorvalidationsettings-l141","symbolId":"sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6"},{"anchor":"fn-candebugoverrideoutputcolor-l208","symbolId":"sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+  "language": "hlsl",
+  "lineCount": 215,
+  "source": "\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl\"\n\n#if defined(DEBUG_DISPLAY)\n\nint _DebugMaxPixelCost;\nint _ValidationChannels;\nfloat _RangeMinimum;\nfloat _RangeMaximum;\n\nTEXTURE2D_X(_DebugTexture);\nTEXTURE2D(_DebugTextureNoStereo);\n\n// 2023.3 Deprecated. This is for backwards compatibility. Remove in the future.\n#define sampler_DebugTexture sampler_PointClamp\n\nhalf4 _DebugTextureDisplayRect;\nint _DebugRenderTargetSupportsStereo;\nfloat4 _DebugRenderTargetRangeRemap;\n\n// CPU parametrized, non-clamping, range remap. (RangeRemap in common.hlsl saturates!)\nhalf4 RemapSourceRange(half4 source)\n{\n    float4 r = _DebugRenderTargetRangeRemap;\n    float4 s = source;\n    // Remap(float origFrom, float origTo, float targetFrom, float targetTo, float value)\n    s.r = Remap(r.x, r.y, r.z, r.w, s.r);\n    s.g = Remap(r.x, r.y, r.z, r.w, s.g);\n    s.b = Remap(r.x, r.y, r.z, r.w, s.b);\n    s.a = Remap(r.x, r.y, r.z, r.w, s.a);\n    return half4(s);\n}\n\nbool CalculateDebugColorRenderingSettings(half4 color, float2 uv, inout half4 debugColor)\n{\n    if (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_OVERDRAW)\n    {\n        // color.r is (Number of overdraw / Max displayed overdraw count)\n        debugColor.rgb = GetOverdrawColor(color.r * _DebugMaxPixelCost, _DebugMaxPixelCost).rgb;\n        DrawOverdrawLegend(uv, _DebugMaxPixelCost, _ScreenSize, debugColor.rgb);\n        return true;\n    }\n\n    if (_DebugMipInfoMode != DEBUGMIPINFOMODE_NONE)\n    {\n        debugColor = color; // just passing through\n\n        // draw legend\n        switch(_DebugMipInfoMode)\n        {\n            case DEBUGMIPINFOMODE_MIP_COUNT:\n                DrawMipCountLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_RATIO:\n                DrawMipRatioLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_STATUS:\n                if (_DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE)\n                    DrawMipStreamingStatusLegend(uv, _ScreenSize, _DebugMipMapShowStatusCode, debugColor.rgb);\n                else\n                    DrawMipStreamingStatusPerMaterialLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_PERFORMANCE:\n                DrawTextureStreamingPerformanceLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_PRIORITY:\n                DrawMipPriorityLegend(uv, _ScreenSize, debugColor.rgb);\n                break;\n            case DEBUGMIPINFOMODE_MIP_STREAMING_ACTIVITY:\n                DrawMipRecentlyUpdatedLegend(uv, _ScreenSize, _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_MATERIAL, debugColor.rgb);\n                break;\n        }\n\n        return true;\n    }\n\n    switch(_DebugFullScreenMode)\n    {\n        case DEBUGFULLSCREENMODE_DEPTH:\n        case DEBUGFULLSCREENMODE_MOTION_VECTOR:\n        case DEBUGFULLSCREENMODE_MAIN_LIGHT_SHADOW_MAP:\n        case DEBUGFULLSCREENMODE_ADDITIONAL_LIGHTS_SHADOW_MAP:\n        case DEBUGFULLSCREENMODE_ADDITIONAL_LIGHTS_COOKIE_ATLAS:\n        case DEBUGFULLSCREENMODE_REFLECTION_PROBE_ATLAS:\n        case DEBUGFULLSCREENMODE_STP:\n        {\n            float2 uvOffset = half2(uv.x - _DebugTextureDisplayRect.x, uv.y - _DebugTextureDisplayRect.y);\n\n            if ((uvOffset.x >= 0) && (uvOffset.x < _DebugTextureDisplayRect.z) &&\n                (uvOffset.y >= 0) && (uvOffset.y < _DebugTextureDisplayRect.w))\n            {\n                float2 debugTextureUv = float2(uvOffset.x / _DebugTextureDisplayRect.z, uvOffset.y / _DebugTextureDisplayRect.w);\n\n                half4 sampleColor = (half4)0;\n                if (_DebugRenderTargetSupportsStereo == 1)\n                    sampleColor = SAMPLE_TEXTURE2D_X(_DebugTexture, sampler_DebugTexture, debugTextureUv);\n                else\n                    sampleColor = SAMPLE_TEXTURE2D(_DebugTextureNoStereo, sampler_DebugTexture, debugTextureUv);\n\n                // Optionally remap source to valid visualization range.\n                if(any(_DebugRenderTargetRangeRemap != 0))\n                {\n                    sampleColor.rgb = RemapSourceRange(sampleColor).rgb;\n                }\n\n                if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_DEPTH)\n                {\n                    debugColor = half4(sampleColor.rrr, 1);\n                }\n                else if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_MOTION_VECTOR)\n                {\n                    // Motion vector is RG only.\n                    debugColor = half4(sampleColor.rg, 0, 1);\n                }\n                else if (_DebugFullScreenMode == DEBUGFULLSCREENMODE_STP)\n                {\n                    // This is encoded in gamma 2.0 (so the square is needed to get it back to linear).\n                    debugColor = sampleColor * sampleColor;\n                }\n                else\n                {\n                    debugColor = sampleColor;\n                }\n\n                return true;\n            }\n            else\n            {\n                return false;\n            }\n        }\n\n        default:\n        {\n            return false;\n        }\n    }       // End of switch.\n}\n\nbool CalculateDebugColorValidationSettings(half4 color, float2 uv, inout half4 debugColor)\n{\n    switch(_DebugValidationMode)\n    {\n        case DEBUGVALIDATIONMODE_HIGHLIGHT_NAN_INF_NEGATIVE:\n        {\n            if (AnyIsNaN(color))\n            {\n                debugColor = half4(1, 0, 0, 1);\n            }\n            else if (AnyIsInf(color))\n            {\n                debugColor = half4(0, 1, 0, 1);\n            }\n            else if (color.r < 0 || color.g < 0 || color.b < 0 || color.a < 0)\n            {\n                debugColor = half4(0, 0, 1, 1);\n            }\n            else\n            {\n                debugColor = half4(Luminance(color).rrr, 1);\n            }\n\n            return true;\n        }\n\n        case DEBUGVALIDATIONMODE_HIGHLIGHT_OUTSIDE_OF_RANGE:\n        {\n            float val;\n            if (_ValidationChannels == PIXELVALIDATIONCHANNELS_RGB)\n            {\n                val = Luminance(color.rgb);\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_R)\n            {\n                val = color.r;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_G)\n            {\n                val = color.g;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_B)\n            {\n                val = color.b;\n            }\n            else if (_ValidationChannels == PIXELVALIDATIONCHANNELS_A)\n            {\n                val = color.a;\n            }\n\n            if (val < _RangeMinimum)\n                debugColor = _DebugValidateBelowMinThresholdColor;\n            else if (val > _RangeMaximum)\n                debugColor = _DebugValidateAboveMaxThresholdColor;\n            else\n                debugColor = half4(Luminance(color.rgb).rrr, 1);\n\n            return true;\n        }\n\n        default:\n        {\n            return false;\n        }\n    }       // End of switch.\n}\n\nbool CanDebugOverrideOutputColor(half4 color, float2 uv, inout half4 debugColor)\n{\n    return CalculateDebugColorRenderingSettings(color, uv, debugColor) ||\n           CalculateDebugColorValidationSettings(color, uv, debugColor);\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "target": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 11
+        },
+        "end": {
+          "line": 2,
+          "col": 97
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl",
+      "target": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 11
+        },
+        "end": {
+          "line": 3,
+          "col": 76
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 11
+        },
+        "end": {
+          "line": 2,
+          "col": 97
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 11
+        },
+        "end": {
+          "line": 3,
+          "col": 76
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9",
+      "kind": "macro",
+      "name": "sampler_DebugTexture",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 9
+        },
+        "end": {
+          "line": 16,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7",
+      "kind": "function",
+      "name": "RemapSourceRange",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 23,
+          "col": 7
+        },
+        "end": {
+          "line": 23,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6",
+      "kind": "function",
+      "name": "CalculateDebugColorRenderingSettings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 6
+        },
+        "end": {
+          "line": 35,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6",
+      "kind": "function",
+      "name": "CalculateDebugColorValidationSettings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 6
+        },
+        "end": {
+          "line": 141,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6",
+      "kind": "function",
+      "name": "CanDebugOverrideOutputColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 208,
+          "col": 6
+        },
+        "end": {
+          "line": 208,
+          "col": 33
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11",
+    "sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9",
+    "sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7",
+    "sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6",
+    "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6",
+    "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l2",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l3",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11"
+    },
+    {
+      "anchor": "mc-sampler-debugtexture-l16",
+      "symbolId": "sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9"
+    },
+    {
+      "anchor": "fn-remapsourcerange-l23",
+      "symbolId": "sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7"
+    },
+    {
+      "anchor": "fn-calculatedebugcolorrenderingsettings-l35",
+      "symbolId": "sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6"
+    },
+    {
+      "anchor": "fn-calculatedebugcolorvalidationsettings-l141",
+      "symbolId": "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6"
+    },
+    {
+      "anchor": "fn-candebugoverrideoutputcolor-l208",
+      "symbolId": "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"
+    }
+  ]
+}

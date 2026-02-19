@@ -1,1 +1,753 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/SpaceTransforms.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvU3BhY2VUcmFuc2Zvcm1zLmhsc2w","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/SpaceTransforms.hlsl","language":"hlsl","lineCount":348,"source":"#ifndef UNITY_SPACE_TRANSFORMS_INCLUDED\n#define UNITY_SPACE_TRANSFORMS_INCLUDED\n\n#if SHADER_API_MOBILE || SHADER_API_GLES3 || SHADER_API_SWITCH || SHADER_API_SWITCH2 || defined(UNITY_UNIFIED_SHADER_PRECISION_MODEL)\n#pragma warning (disable : 3205) // conversion of larger type to smaller\n#endif\n\n// Caution: For HDRP, adding a function in this file requires adding the appropriate #define in PickingSpaceTransforms.hlsl\n\n// Return the PreTranslated ObjectToWorld Matrix (i.e matrix with _WorldSpaceCameraPos apply to it if we use camera relative rendering)\nfloat4x4 GetObjectToWorldMatrix()\n{\n    return UNITY_MATRIX_M;\n}\n\nfloat4x4 GetWorldToObjectMatrix()\n{\n    return UNITY_MATRIX_I_M;\n}\n\nfloat4x4 GetPrevObjectToWorldMatrix()\n{\n    return UNITY_PREV_MATRIX_M;\n}\n\nfloat4x4 GetPrevWorldToObjectMatrix()\n{\n    return UNITY_PREV_MATRIX_I_M;\n}\n\nfloat4x4 GetWorldToViewMatrix()\n{\n    return UNITY_MATRIX_V;\n}\n\nfloat4x4 GetViewToWorldMatrix()\n{\n    return UNITY_MATRIX_I_V;\n}\n\n// Transform to homogenous clip space\nfloat4x4 GetWorldToHClipMatrix()\n{\n    return UNITY_MATRIX_VP;\n}\n\n// Transform to homogenous clip space\nfloat4x4 GetViewToHClipMatrix()\n{\n    return UNITY_MATRIX_P;\n}\n\n// This function always return the absolute position in WS\nfloat3 GetAbsolutePositionWS(float3 positionRWS)\n{\n#if (SHADEROPTIONS_CAMERA_RELATIVE_RENDERING != 0)\n    positionRWS += _WorldSpaceCameraPos.xyz;\n#endif\n    return positionRWS;\n}\n\n// This function return the camera relative position in WS\nfloat3 GetCameraRelativePositionWS(float3 positionWS)\n{\n#if (SHADEROPTIONS_CAMERA_RELATIVE_RENDERING != 0)\n    positionWS -= _WorldSpaceCameraPos.xyz;\n#endif\n    return positionWS;\n}\n\nreal GetOddNegativeScale()\n{\n    // FIXME: We should be able to just return unity_WorldTransformParams.w, but it is not\n    // properly set at the moment, when doing ray-tracing; once this has been fixed in cpp,\n    // we can revert back to the former implementation.\n    return unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0;\n}\n\nfloat3 TransformObjectToWorld(float3 positionOS)\n{\n    #if defined(SHADER_STAGE_RAY_TRACING)\n    return mul(ObjectToWorld3x4(), float4(positionOS, 1.0)).xyz;\n    #else\n    return mul(GetObjectToWorldMatrix(), float4(positionOS, 1.0)).xyz;\n    #endif\n}\n\nfloat3 TransformWorldToObject(float3 positionWS)\n{\n    #if defined(SHADER_STAGE_RAY_TRACING)\n    return mul(WorldToObject3x4(), float4(positionWS, 1.0)).xyz;\n    #else\n    return mul(GetWorldToObjectMatrix(), float4(positionWS, 1.0)).xyz;\n    #endif\n}\n\nfloat3 TransformWorldToView(float3 positionWS)\n{\n    return mul(GetWorldToViewMatrix(), float4(positionWS, 1.0)).xyz;\n}\n\nfloat3 TransformViewToWorld(float3 positionVS)\n{\n    return mul(GetViewToWorldMatrix(), float4(positionVS, 1.0)).xyz;\n}\n\n// Transforms position from object space to homogenous space\nfloat4 TransformObjectToHClip(float3 positionOS)\n{\n    // More efficient than computing M*VP matrix product\n    return mul(GetWorldToHClipMatrix(), mul(GetObjectToWorldMatrix(), float4(positionOS, 1.0)));\n}\n\n// Transforms position from world space to homogenous space\nfloat4 TransformWorldToHClip(float3 positionWS)\n{\n    return mul(GetWorldToHClipMatrix(), float4(positionWS, 1.0));\n}\n\n// Transforms position from view space to homogenous space\nfloat4 TransformWViewToHClip(float3 positionVS)\n{\n    return mul(GetViewToHClipMatrix(), float4(positionVS, 1.0));\n}\n\n// Normalize to support uniform scaling\nfloat3 TransformObjectToWorldDir(float3 dirOS, bool doNormalize = true)\n{\n    #ifndef SHADER_STAGE_RAY_TRACING\n    float3 dirWS = mul((float3x3)GetObjectToWorldMatrix(), dirOS);\n    #else\n    float3 dirWS = mul((float3x3)ObjectToWorld3x4(), dirOS);\n    #endif\n    if (doNormalize)\n        return SafeNormalize(dirWS);\n\n    return dirWS;\n}\n\n// Normalize to support uniform scaling\nfloat3 TransformWorldToObjectDir(float3 dirWS, bool doNormalize = true)\n{\n    #ifndef SHADER_STAGE_RAY_TRACING\n    float3 dirOS = mul((float3x3)GetWorldToObjectMatrix(), dirWS);\n    #else\n    float3 dirOS = mul((float3x3)WorldToObject3x4(), dirWS);\n    #endif\n    if (doNormalize)\n        return normalize(dirOS);\n\n    return dirOS;\n}\n\n// Transforms vector from world space to view space\nreal3 TransformWorldToViewDir(real3 dirWS, bool doNormalize = false)\n{\n    float3 dirVS = mul((real3x3)GetWorldToViewMatrix(), dirWS).xyz;\n    if (doNormalize)\n        return normalize(dirVS);\n\n    return dirVS;\n}\n\n// Transforms vector from view space to world space\nreal3 TransformViewToWorldDir(real3 dirVS, bool doNormalize = false)\n{\n    float3 dirWS = mul((real3x3)GetViewToWorldMatrix(), dirVS).xyz;\n    if (doNormalize)\n        return normalize(dirWS);\n\n    return dirWS;\n}\n\n// Transforms normal from world space to view space\nreal3 TransformWorldToViewNormal(real3 normalWS, bool doNormalize = false)\n{\n    // assuming view matrix is uniformly scaled, we can use direction transform\n    return TransformWorldToViewDir(normalWS, doNormalize);\n}\n\n// Transforms normal from view space to world space\nreal3 TransformViewToWorldNormal(real3 normalVS, bool doNormalize = false)\n{\n    // assuming view matrix is uniformly scaled, we can use direction transform\n    return TransformViewToWorldDir(normalVS, doNormalize);\n}\n\n// Transforms vector from world space to homogenous space\nreal3 TransformWorldToHClipDir(real3 directionWS, bool doNormalize = false)\n{\n    float3 dirHCS = mul((real3x3)GetWorldToHClipMatrix(), directionWS).xyz;\n    if (doNormalize)\n        return normalize(dirHCS);\n\n    return dirHCS;\n}\n\n// Transforms normal from object to world space\nfloat3 TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)\n{\n#ifdef UNITY_ASSUME_UNIFORM_SCALING\n    return TransformObjectToWorldDir(normalOS, doNormalize);\n#else\n    // Normal need to be multiply by inverse transpose\n    float3 normalWS = mul(normalOS, (float3x3)GetWorldToObjectMatrix());\n    if (doNormalize)\n        return SafeNormalize(normalWS);\n\n    return normalWS;\n#endif\n}\n\n// Transforms normal from world to object space\nfloat3 TransformWorldToObjectNormal(float3 normalWS, bool doNormalize = true)\n{\n#ifdef UNITY_ASSUME_UNIFORM_SCALING\n    return TransformWorldToObjectDir(normalWS, doNormalize);\n#else\n    // Normal need to be multiply by inverse transpose\n    float3 normalOS = mul(normalWS, (float3x3)GetObjectToWorldMatrix());\n    if (doNormalize)\n        return SafeNormalize(normalOS);\n\n    return normalOS;\n#endif\n}\n\nreal3x3 CreateTangentToWorld(real3 normal, real3 tangent, real flipSign)\n{\n    // For odd-negative scale transforms we need to flip the sign\n    real sgn = flipSign * GetOddNegativeScale();\n    real3 bitangent = cross(normal, tangent) * sgn;\n\n    return real3x3(tangent, bitangent, normal);\n}\n\n// this function is intended to work on Normals (handles non-uniform scale)\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToWorld(float3 normalTS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 result = mul(normalTS, tangentToWorld);\n    if (doNormalize)\n        return SafeNormalize(result);\n    return result;\n}\n\n// this function is intended to work on Normals (handles non-uniform scale)\n// This function does the exact inverse of TransformTangentToWorld() and is\n// also decribed within comments in mikktspace.h and it follows implicitly\n// from the scalar triple product (google it).\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformWorldToTangent(real3 normalWS, real3x3 tangentToWorld, bool doNormalize = true)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    float3 row0 = tangentToWorld[0];\n    float3 row1 = tangentToWorld[1];\n    float3 row2 = tangentToWorld[2];\n\n    // these are the columns of the inverse matrix but scaled by the determinant\n    float3 col0 = cross(row1, row2);\n    float3 col1 = cross(row2, row0);\n    float3 col2 = cross(row0, row1);\n\n    float determinant = dot(row0, col0);\n\n    // inverse transposed but scaled by determinant\n    // Will remove transpose part by using matrix as the first arg in the mul() below\n    // this makes it the exact inverse of what TransformTangentToWorld() does.\n    real3x3 matTBN_I_T = real3x3(col0, col1, col2);\n    real3 result = mul(matTBN_I_T, normalWS);\n    if (doNormalize)\n    {\n        float sgn = determinant < 0.0 ? (-1.0) : 1.0;\n        return SafeNormalize(sgn * result);\n    }\n    else\n        return result / determinant;\n}\n\n// this function is intended to work on Vectors/Directions\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformWorldToTangentDir(real3 dirWS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 result = mul(tangentToWorld, dirWS);\n    if (doNormalize)\n        return SafeNormalize(result);\n    return result;\n}\n\n// this function is intended to work on Vectors/Directions\n// This function does the exact inverse of TransformWorldToTangentDir()\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToWorldDir(real3 dirWS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    float3 row0 = tangentToWorld[0];\n    float3 row1 = tangentToWorld[1];\n    float3 row2 = tangentToWorld[2];\n\n    // these are the columns of the inverse matrix but scaled by the determinant\n    float3 col0 = cross(row1, row2);\n    float3 col1 = cross(row2, row0);\n    float3 col2 = cross(row0, row1);\n\n    float determinant = dot(row0, col0);\n\n    // inverse transposed but scaled by determinant\n    // Will remove transpose part by using matrix as the second arg in the mul() below\n    // this makes it the exact inverse of what TransformWorldToTangentDir() does.\n    real3x3 matTBN_I_T = real3x3(col0, col1, col2);\n    real3 result = mul(dirWS, matTBN_I_T);\n    if (doNormalize)\n    {\n        float sgn = determinant < 0.0 ? (-1.0) : 1.0;\n        return SafeNormalize(sgn * result);\n    }\n    else\n        return result / determinant;\n}\n\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToObject(real3 dirTS, real3x3 tangentToWorld)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 normalWS = TransformTangentToWorld(dirTS, tangentToWorld);\n    return TransformWorldToObjectNormal(normalWS);\n}\n\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformObjectToTangent(real3 dirOS, real3x3 tangentToWorld)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n\n    // don't normalize, as normalWS will be normalized after TransformWorldToTangent\n    float3 normalWS = TransformObjectToWorldNormal(dirOS, false);\n\n    // transform from world to tangent\n    return TransformWorldToTangent(normalWS, tangentToWorld);\n}\n\n#if SHADER_API_MOBILE || SHADER_API_GLES3 || SHADER_API_SWITCH || SHADER_API_SWITCH2\n#pragma warning (enable : 3205) // conversion of larger type to smaller\n#endif\n\n#endif\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9","kind":"macro","name":"UNITY_SPACE_TRANSFORMS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":40}}},{"symbolId":"sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10","kind":"function","name":"GetObjectToWorldMatrix","languageContext":"hlsl","range":{"start":{"line":11,"col":10},"end":{"line":11,"col":32}}},{"symbolId":"sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10","kind":"function","name":"GetWorldToObjectMatrix","languageContext":"hlsl","range":{"start":{"line":16,"col":10},"end":{"line":16,"col":32}}},{"symbolId":"sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10","kind":"function","name":"GetPrevObjectToWorldMatrix","languageContext":"hlsl","range":{"start":{"line":21,"col":10},"end":{"line":21,"col":36}}},{"symbolId":"sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10","kind":"function","name":"GetPrevWorldToObjectMatrix","languageContext":"hlsl","range":{"start":{"line":26,"col":10},"end":{"line":26,"col":36}}},{"symbolId":"sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10","kind":"function","name":"GetWorldToViewMatrix","languageContext":"hlsl","range":{"start":{"line":31,"col":10},"end":{"line":31,"col":30}}},{"symbolId":"sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10","kind":"function","name":"GetViewToWorldMatrix","languageContext":"hlsl","range":{"start":{"line":36,"col":10},"end":{"line":36,"col":30}}},{"symbolId":"sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10","kind":"function","name":"GetWorldToHClipMatrix","languageContext":"hlsl","range":{"start":{"line":42,"col":10},"end":{"line":42,"col":31}}},{"symbolId":"sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10","kind":"function","name":"GetViewToHClipMatrix","languageContext":"hlsl","range":{"start":{"line":48,"col":10},"end":{"line":48,"col":30}}},{"symbolId":"sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8","kind":"function","name":"GetAbsolutePositionWS","languageContext":"hlsl","range":{"start":{"line":54,"col":8},"end":{"line":54,"col":29}}},{"symbolId":"sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8","kind":"function","name":"GetCameraRelativePositionWS","languageContext":"hlsl","range":{"start":{"line":63,"col":8},"end":{"line":63,"col":35}}},{"symbolId":"sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6","kind":"function","name":"GetOddNegativeScale","languageContext":"hlsl","range":{"start":{"line":71,"col":6},"end":{"line":71,"col":25}}},{"symbolId":"sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8","kind":"function","name":"TransformObjectToWorld","languageContext":"hlsl","range":{"start":{"line":79,"col":8},"end":{"line":79,"col":30}}},{"symbolId":"sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8","kind":"function","name":"TransformWorldToObject","languageContext":"hlsl","range":{"start":{"line":88,"col":8},"end":{"line":88,"col":30}}},{"symbolId":"sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8","kind":"function","name":"TransformWorldToView","languageContext":"hlsl","range":{"start":{"line":97,"col":8},"end":{"line":97,"col":28}}},{"symbolId":"sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8","kind":"function","name":"TransformViewToWorld","languageContext":"hlsl","range":{"start":{"line":102,"col":8},"end":{"line":102,"col":28}}},{"symbolId":"sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8","kind":"function","name":"TransformObjectToHClip","languageContext":"hlsl","range":{"start":{"line":108,"col":8},"end":{"line":108,"col":30}}},{"symbolId":"sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8","kind":"function","name":"TransformWorldToHClip","languageContext":"hlsl","range":{"start":{"line":115,"col":8},"end":{"line":115,"col":29}}},{"symbolId":"sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8","kind":"function","name":"TransformWViewToHClip","languageContext":"hlsl","range":{"start":{"line":121,"col":8},"end":{"line":121,"col":29}}},{"symbolId":"sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8","kind":"function","name":"TransformObjectToWorldDir","languageContext":"hlsl","range":{"start":{"line":127,"col":8},"end":{"line":127,"col":33}}},{"symbolId":"sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8","kind":"function","name":"TransformWorldToObjectDir","languageContext":"hlsl","range":{"start":{"line":141,"col":8},"end":{"line":141,"col":33}}},{"symbolId":"sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7","kind":"function","name":"TransformWorldToViewDir","languageContext":"hlsl","range":{"start":{"line":155,"col":7},"end":{"line":155,"col":30}}},{"symbolId":"sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7","kind":"function","name":"TransformViewToWorldDir","languageContext":"hlsl","range":{"start":{"line":165,"col":7},"end":{"line":165,"col":30}}},{"symbolId":"sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7","kind":"function","name":"TransformWorldToViewNormal","languageContext":"hlsl","range":{"start":{"line":175,"col":7},"end":{"line":175,"col":33}}},{"symbolId":"sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7","kind":"function","name":"TransformViewToWorldNormal","languageContext":"hlsl","range":{"start":{"line":182,"col":7},"end":{"line":182,"col":33}}},{"symbolId":"sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7","kind":"function","name":"TransformWorldToHClipDir","languageContext":"hlsl","range":{"start":{"line":189,"col":7},"end":{"line":189,"col":31}}},{"symbolId":"sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8","kind":"function","name":"TransformObjectToWorldNormal","languageContext":"hlsl","range":{"start":{"line":199,"col":8},"end":{"line":199,"col":36}}},{"symbolId":"sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8","kind":"function","name":"TransformWorldToObjectNormal","languageContext":"hlsl","range":{"start":{"line":214,"col":8},"end":{"line":214,"col":36}}},{"symbolId":"sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9","kind":"function","name":"CreateTangentToWorld","languageContext":"hlsl","range":{"start":{"line":228,"col":9},"end":{"line":228,"col":29}}},{"symbolId":"sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7","kind":"function","name":"TransformTangentToWorld","languageContext":"hlsl","range":{"start":{"line":239,"col":7},"end":{"line":239,"col":30}}},{"symbolId":"sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7","kind":"function","name":"TransformWorldToTangent","languageContext":"hlsl","range":{"start":{"line":253,"col":7},"end":{"line":253,"col":30}}},{"symbolId":"sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7","kind":"function","name":"TransformWorldToTangentDir","languageContext":"hlsl","range":{"start":{"line":283,"col":7},"end":{"line":283,"col":33}}},{"symbolId":"sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7","kind":"function","name":"TransformTangentToWorldDir","languageContext":"hlsl","range":{"start":{"line":295,"col":7},"end":{"line":295,"col":33}}},{"symbolId":"sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7","kind":"function","name":"TransformTangentToObject","languageContext":"hlsl","range":{"start":{"line":324,"col":7},"end":{"line":324,"col":31}}},{"symbolId":"sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7","kind":"function","name":"TransformObjectToTangent","languageContext":"hlsl","range":{"start":{"line":332,"col":7},"end":{"line":332,"col":31}}}],"symbolIds":["sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9","sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10","sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10","sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10","sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10","sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10","sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10","sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10","sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10","sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8","sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8","sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6","sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8","sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8","sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8","sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8","sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8","sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8","sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8","sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8","sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8","sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7","sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7","sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7","sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7","sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7","sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8","sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8","sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9","sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7","sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7","sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7","sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7","sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7","sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7"],"legacyAnchors":[{"anchor":"mc-unity-space-transforms-included-l2","symbolId":"sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9"},{"anchor":"fn-getobjecttoworldmatrix-l11","symbolId":"sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10"},{"anchor":"fn-getworldtoobjectmatrix-l16","symbolId":"sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10"},{"anchor":"fn-getprevobjecttoworldmatrix-l21","symbolId":"sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10"},{"anchor":"fn-getprevworldtoobjectmatrix-l26","symbolId":"sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10"},{"anchor":"fn-getworldtoviewmatrix-l31","symbolId":"sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10"},{"anchor":"fn-getviewtoworldmatrix-l36","symbolId":"sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10"},{"anchor":"fn-getworldtohclipmatrix-l42","symbolId":"sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10"},{"anchor":"fn-getviewtohclipmatrix-l48","symbolId":"sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10"},{"anchor":"fn-getabsolutepositionws-l54","symbolId":"sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8"},{"anchor":"fn-getcamerarelativepositionws-l63","symbolId":"sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8"},{"anchor":"fn-getoddnegativescale-l71","symbolId":"sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6"},{"anchor":"fn-transformobjecttoworld-l79","symbolId":"sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8"},{"anchor":"fn-transformworldtoobject-l88","symbolId":"sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8"},{"anchor":"fn-transformworldtoview-l97","symbolId":"sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8"},{"anchor":"fn-transformviewtoworld-l102","symbolId":"sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8"},{"anchor":"fn-transformobjecttohclip-l108","symbolId":"sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8"},{"anchor":"fn-transformworldtohclip-l115","symbolId":"sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8"},{"anchor":"fn-transformwviewtohclip-l121","symbolId":"sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8"},{"anchor":"fn-transformobjecttoworlddir-l127","symbolId":"sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8"},{"anchor":"fn-transformworldtoobjectdir-l141","symbolId":"sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8"},{"anchor":"fn-transformworldtoviewdir-l155","symbolId":"sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7"},{"anchor":"fn-transformviewtoworlddir-l165","symbolId":"sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7"},{"anchor":"fn-transformworldtoviewnormal-l175","symbolId":"sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7"},{"anchor":"fn-transformviewtoworldnormal-l182","symbolId":"sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7"},{"anchor":"fn-transformworldtohclipdir-l189","symbolId":"sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7"},{"anchor":"fn-transformobjecttoworldnormal-l199","symbolId":"sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8"},{"anchor":"fn-transformworldtoobjectnormal-l214","symbolId":"sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8"},{"anchor":"fn-createtangenttoworld-l228","symbolId":"sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9"},{"anchor":"fn-transformtangenttoworld-l239","symbolId":"sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7"},{"anchor":"fn-transformworldtotangent-l253","symbolId":"sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7"},{"anchor":"fn-transformworldtotangentdir-l283","symbolId":"sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7"},{"anchor":"fn-transformtangenttoworlddir-l295","symbolId":"sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7"},{"anchor":"fn-transformtangenttoobject-l324","symbolId":"sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7"},{"anchor":"fn-transformobjecttotangent-l332","symbolId":"sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BhY2VUcmFuc2Zvcm1zLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SpaceTransforms.hlsl",
+  "language": "hlsl",
+  "lineCount": 348,
+  "source": "#ifndef UNITY_SPACE_TRANSFORMS_INCLUDED\n#define UNITY_SPACE_TRANSFORMS_INCLUDED\n\n#if SHADER_API_MOBILE || SHADER_API_GLES3 || SHADER_API_SWITCH || SHADER_API_SWITCH2 || defined(UNITY_UNIFIED_SHADER_PRECISION_MODEL)\n#pragma warning (disable : 3205) // conversion of larger type to smaller\n#endif\n\n// Caution: For HDRP, adding a function in this file requires adding the appropriate #define in PickingSpaceTransforms.hlsl\n\n// Return the PreTranslated ObjectToWorld Matrix (i.e matrix with _WorldSpaceCameraPos apply to it if we use camera relative rendering)\nfloat4x4 GetObjectToWorldMatrix()\n{\n    return UNITY_MATRIX_M;\n}\n\nfloat4x4 GetWorldToObjectMatrix()\n{\n    return UNITY_MATRIX_I_M;\n}\n\nfloat4x4 GetPrevObjectToWorldMatrix()\n{\n    return UNITY_PREV_MATRIX_M;\n}\n\nfloat4x4 GetPrevWorldToObjectMatrix()\n{\n    return UNITY_PREV_MATRIX_I_M;\n}\n\nfloat4x4 GetWorldToViewMatrix()\n{\n    return UNITY_MATRIX_V;\n}\n\nfloat4x4 GetViewToWorldMatrix()\n{\n    return UNITY_MATRIX_I_V;\n}\n\n// Transform to homogenous clip space\nfloat4x4 GetWorldToHClipMatrix()\n{\n    return UNITY_MATRIX_VP;\n}\n\n// Transform to homogenous clip space\nfloat4x4 GetViewToHClipMatrix()\n{\n    return UNITY_MATRIX_P;\n}\n\n// This function always return the absolute position in WS\nfloat3 GetAbsolutePositionWS(float3 positionRWS)\n{\n#if (SHADEROPTIONS_CAMERA_RELATIVE_RENDERING != 0)\n    positionRWS += _WorldSpaceCameraPos.xyz;\n#endif\n    return positionRWS;\n}\n\n// This function return the camera relative position in WS\nfloat3 GetCameraRelativePositionWS(float3 positionWS)\n{\n#if (SHADEROPTIONS_CAMERA_RELATIVE_RENDERING != 0)\n    positionWS -= _WorldSpaceCameraPos.xyz;\n#endif\n    return positionWS;\n}\n\nreal GetOddNegativeScale()\n{\n    // FIXME: We should be able to just return unity_WorldTransformParams.w, but it is not\n    // properly set at the moment, when doing ray-tracing; once this has been fixed in cpp,\n    // we can revert back to the former implementation.\n    return unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0;\n}\n\nfloat3 TransformObjectToWorld(float3 positionOS)\n{\n    #if defined(SHADER_STAGE_RAY_TRACING)\n    return mul(ObjectToWorld3x4(), float4(positionOS, 1.0)).xyz;\n    #else\n    return mul(GetObjectToWorldMatrix(), float4(positionOS, 1.0)).xyz;\n    #endif\n}\n\nfloat3 TransformWorldToObject(float3 positionWS)\n{\n    #if defined(SHADER_STAGE_RAY_TRACING)\n    return mul(WorldToObject3x4(), float4(positionWS, 1.0)).xyz;\n    #else\n    return mul(GetWorldToObjectMatrix(), float4(positionWS, 1.0)).xyz;\n    #endif\n}\n\nfloat3 TransformWorldToView(float3 positionWS)\n{\n    return mul(GetWorldToViewMatrix(), float4(positionWS, 1.0)).xyz;\n}\n\nfloat3 TransformViewToWorld(float3 positionVS)\n{\n    return mul(GetViewToWorldMatrix(), float4(positionVS, 1.0)).xyz;\n}\n\n// Transforms position from object space to homogenous space\nfloat4 TransformObjectToHClip(float3 positionOS)\n{\n    // More efficient than computing M*VP matrix product\n    return mul(GetWorldToHClipMatrix(), mul(GetObjectToWorldMatrix(), float4(positionOS, 1.0)));\n}\n\n// Transforms position from world space to homogenous space\nfloat4 TransformWorldToHClip(float3 positionWS)\n{\n    return mul(GetWorldToHClipMatrix(), float4(positionWS, 1.0));\n}\n\n// Transforms position from view space to homogenous space\nfloat4 TransformWViewToHClip(float3 positionVS)\n{\n    return mul(GetViewToHClipMatrix(), float4(positionVS, 1.0));\n}\n\n// Normalize to support uniform scaling\nfloat3 TransformObjectToWorldDir(float3 dirOS, bool doNormalize = true)\n{\n    #ifndef SHADER_STAGE_RAY_TRACING\n    float3 dirWS = mul((float3x3)GetObjectToWorldMatrix(), dirOS);\n    #else\n    float3 dirWS = mul((float3x3)ObjectToWorld3x4(), dirOS);\n    #endif\n    if (doNormalize)\n        return SafeNormalize(dirWS);\n\n    return dirWS;\n}\n\n// Normalize to support uniform scaling\nfloat3 TransformWorldToObjectDir(float3 dirWS, bool doNormalize = true)\n{\n    #ifndef SHADER_STAGE_RAY_TRACING\n    float3 dirOS = mul((float3x3)GetWorldToObjectMatrix(), dirWS);\n    #else\n    float3 dirOS = mul((float3x3)WorldToObject3x4(), dirWS);\n    #endif\n    if (doNormalize)\n        return normalize(dirOS);\n\n    return dirOS;\n}\n\n// Transforms vector from world space to view space\nreal3 TransformWorldToViewDir(real3 dirWS, bool doNormalize = false)\n{\n    float3 dirVS = mul((real3x3)GetWorldToViewMatrix(), dirWS).xyz;\n    if (doNormalize)\n        return normalize(dirVS);\n\n    return dirVS;\n}\n\n// Transforms vector from view space to world space\nreal3 TransformViewToWorldDir(real3 dirVS, bool doNormalize = false)\n{\n    float3 dirWS = mul((real3x3)GetViewToWorldMatrix(), dirVS).xyz;\n    if (doNormalize)\n        return normalize(dirWS);\n\n    return dirWS;\n}\n\n// Transforms normal from world space to view space\nreal3 TransformWorldToViewNormal(real3 normalWS, bool doNormalize = false)\n{\n    // assuming view matrix is uniformly scaled, we can use direction transform\n    return TransformWorldToViewDir(normalWS, doNormalize);\n}\n\n// Transforms normal from view space to world space\nreal3 TransformViewToWorldNormal(real3 normalVS, bool doNormalize = false)\n{\n    // assuming view matrix is uniformly scaled, we can use direction transform\n    return TransformViewToWorldDir(normalVS, doNormalize);\n}\n\n// Transforms vector from world space to homogenous space\nreal3 TransformWorldToHClipDir(real3 directionWS, bool doNormalize = false)\n{\n    float3 dirHCS = mul((real3x3)GetWorldToHClipMatrix(), directionWS).xyz;\n    if (doNormalize)\n        return normalize(dirHCS);\n\n    return dirHCS;\n}\n\n// Transforms normal from object to world space\nfloat3 TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)\n{\n#ifdef UNITY_ASSUME_UNIFORM_SCALING\n    return TransformObjectToWorldDir(normalOS, doNormalize);\n#else\n    // Normal need to be multiply by inverse transpose\n    float3 normalWS = mul(normalOS, (float3x3)GetWorldToObjectMatrix());\n    if (doNormalize)\n        return SafeNormalize(normalWS);\n\n    return normalWS;\n#endif\n}\n\n// Transforms normal from world to object space\nfloat3 TransformWorldToObjectNormal(float3 normalWS, bool doNormalize = true)\n{\n#ifdef UNITY_ASSUME_UNIFORM_SCALING\n    return TransformWorldToObjectDir(normalWS, doNormalize);\n#else\n    // Normal need to be multiply by inverse transpose\n    float3 normalOS = mul(normalWS, (float3x3)GetObjectToWorldMatrix());\n    if (doNormalize)\n        return SafeNormalize(normalOS);\n\n    return normalOS;\n#endif\n}\n\nreal3x3 CreateTangentToWorld(real3 normal, real3 tangent, real flipSign)\n{\n    // For odd-negative scale transforms we need to flip the sign\n    real sgn = flipSign * GetOddNegativeScale();\n    real3 bitangent = cross(normal, tangent) * sgn;\n\n    return real3x3(tangent, bitangent, normal);\n}\n\n// this function is intended to work on Normals (handles non-uniform scale)\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToWorld(float3 normalTS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 result = mul(normalTS, tangentToWorld);\n    if (doNormalize)\n        return SafeNormalize(result);\n    return result;\n}\n\n// this function is intended to work on Normals (handles non-uniform scale)\n// This function does the exact inverse of TransformTangentToWorld() and is\n// also decribed within comments in mikktspace.h and it follows implicitly\n// from the scalar triple product (google it).\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformWorldToTangent(real3 normalWS, real3x3 tangentToWorld, bool doNormalize = true)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    float3 row0 = tangentToWorld[0];\n    float3 row1 = tangentToWorld[1];\n    float3 row2 = tangentToWorld[2];\n\n    // these are the columns of the inverse matrix but scaled by the determinant\n    float3 col0 = cross(row1, row2);\n    float3 col1 = cross(row2, row0);\n    float3 col2 = cross(row0, row1);\n\n    float determinant = dot(row0, col0);\n\n    // inverse transposed but scaled by determinant\n    // Will remove transpose part by using matrix as the first arg in the mul() below\n    // this makes it the exact inverse of what TransformTangentToWorld() does.\n    real3x3 matTBN_I_T = real3x3(col0, col1, col2);\n    real3 result = mul(matTBN_I_T, normalWS);\n    if (doNormalize)\n    {\n        float sgn = determinant < 0.0 ? (-1.0) : 1.0;\n        return SafeNormalize(sgn * result);\n    }\n    else\n        return result / determinant;\n}\n\n// this function is intended to work on Vectors/Directions\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformWorldToTangentDir(real3 dirWS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 result = mul(tangentToWorld, dirWS);\n    if (doNormalize)\n        return SafeNormalize(result);\n    return result;\n}\n\n// this function is intended to work on Vectors/Directions\n// This function does the exact inverse of TransformWorldToTangentDir()\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToWorldDir(real3 dirWS, real3x3 tangentToWorld, bool doNormalize = false)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    float3 row0 = tangentToWorld[0];\n    float3 row1 = tangentToWorld[1];\n    float3 row2 = tangentToWorld[2];\n\n    // these are the columns of the inverse matrix but scaled by the determinant\n    float3 col0 = cross(row1, row2);\n    float3 col1 = cross(row2, row0);\n    float3 col2 = cross(row0, row1);\n\n    float determinant = dot(row0, col0);\n\n    // inverse transposed but scaled by determinant\n    // Will remove transpose part by using matrix as the second arg in the mul() below\n    // this makes it the exact inverse of what TransformWorldToTangentDir() does.\n    real3x3 matTBN_I_T = real3x3(col0, col1, col2);\n    real3 result = mul(dirWS, matTBN_I_T);\n    if (doNormalize)\n    {\n        float sgn = determinant < 0.0 ? (-1.0) : 1.0;\n        return SafeNormalize(sgn * result);\n    }\n    else\n        return result / determinant;\n}\n\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformTangentToObject(real3 dirTS, real3x3 tangentToWorld)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n    real3 normalWS = TransformTangentToWorld(dirTS, tangentToWorld);\n    return TransformWorldToObjectNormal(normalWS);\n}\n\n// tangentToWorld is the matrix representing the transformation of a normal from tangent to world space\nreal3 TransformObjectToTangent(real3 dirOS, real3x3 tangentToWorld)\n{\n    // Note matrix is in row major convention with left multiplication as it is build on the fly\n\n    // don't normalize, as normalWS will be normalized after TransformWorldToTangent\n    float3 normalWS = TransformObjectToWorldNormal(dirOS, false);\n\n    // transform from world to tangent\n    return TransformWorldToTangent(normalWS, tangentToWorld);\n}\n\n#if SHADER_API_MOBILE || SHADER_API_GLES3 || SHADER_API_SWITCH || SHADER_API_SWITCH2\n#pragma warning (enable : 3205) // conversion of larger type to smaller\n#endif\n\n#endif\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNITY_SPACE_TRANSFORMS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10",
+      "kind": "function",
+      "name": "GetObjectToWorldMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 10
+        },
+        "end": {
+          "line": 11,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10",
+      "kind": "function",
+      "name": "GetWorldToObjectMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 10
+        },
+        "end": {
+          "line": 16,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10",
+      "kind": "function",
+      "name": "GetPrevObjectToWorldMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 10
+        },
+        "end": {
+          "line": 21,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10",
+      "kind": "function",
+      "name": "GetPrevWorldToObjectMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 10
+        },
+        "end": {
+          "line": 26,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10",
+      "kind": "function",
+      "name": "GetWorldToViewMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 10
+        },
+        "end": {
+          "line": 31,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10",
+      "kind": "function",
+      "name": "GetViewToWorldMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 10
+        },
+        "end": {
+          "line": 36,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10",
+      "kind": "function",
+      "name": "GetWorldToHClipMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 10
+        },
+        "end": {
+          "line": 42,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10",
+      "kind": "function",
+      "name": "GetViewToHClipMatrix",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 10
+        },
+        "end": {
+          "line": 48,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8",
+      "kind": "function",
+      "name": "GetAbsolutePositionWS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 54,
+          "col": 8
+        },
+        "end": {
+          "line": 54,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8",
+      "kind": "function",
+      "name": "GetCameraRelativePositionWS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 8
+        },
+        "end": {
+          "line": 63,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6",
+      "kind": "function",
+      "name": "GetOddNegativeScale",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 6
+        },
+        "end": {
+          "line": 71,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8",
+      "kind": "function",
+      "name": "TransformObjectToWorld",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 8
+        },
+        "end": {
+          "line": 79,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8",
+      "kind": "function",
+      "name": "TransformWorldToObject",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 8
+        },
+        "end": {
+          "line": 88,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8",
+      "kind": "function",
+      "name": "TransformWorldToView",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 8
+        },
+        "end": {
+          "line": 97,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8",
+      "kind": "function",
+      "name": "TransformViewToWorld",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 102,
+          "col": 8
+        },
+        "end": {
+          "line": 102,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8",
+      "kind": "function",
+      "name": "TransformObjectToHClip",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 8
+        },
+        "end": {
+          "line": 108,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8",
+      "kind": "function",
+      "name": "TransformWorldToHClip",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 8
+        },
+        "end": {
+          "line": 115,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8",
+      "kind": "function",
+      "name": "TransformWViewToHClip",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 8
+        },
+        "end": {
+          "line": 121,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8",
+      "kind": "function",
+      "name": "TransformObjectToWorldDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 127,
+          "col": 8
+        },
+        "end": {
+          "line": 127,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8",
+      "kind": "function",
+      "name": "TransformWorldToObjectDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 8
+        },
+        "end": {
+          "line": 141,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7",
+      "kind": "function",
+      "name": "TransformWorldToViewDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 155,
+          "col": 7
+        },
+        "end": {
+          "line": 155,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7",
+      "kind": "function",
+      "name": "TransformViewToWorldDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 165,
+          "col": 7
+        },
+        "end": {
+          "line": 165,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7",
+      "kind": "function",
+      "name": "TransformWorldToViewNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 7
+        },
+        "end": {
+          "line": 175,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7",
+      "kind": "function",
+      "name": "TransformViewToWorldNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 182,
+          "col": 7
+        },
+        "end": {
+          "line": 182,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7",
+      "kind": "function",
+      "name": "TransformWorldToHClipDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 189,
+          "col": 7
+        },
+        "end": {
+          "line": 189,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8",
+      "kind": "function",
+      "name": "TransformObjectToWorldNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 199,
+          "col": 8
+        },
+        "end": {
+          "line": 199,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8",
+      "kind": "function",
+      "name": "TransformWorldToObjectNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 214,
+          "col": 8
+        },
+        "end": {
+          "line": 214,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9",
+      "kind": "function",
+      "name": "CreateTangentToWorld",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 228,
+          "col": 9
+        },
+        "end": {
+          "line": 228,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7",
+      "kind": "function",
+      "name": "TransformTangentToWorld",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 239,
+          "col": 7
+        },
+        "end": {
+          "line": 239,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7",
+      "kind": "function",
+      "name": "TransformWorldToTangent",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 7
+        },
+        "end": {
+          "line": 253,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7",
+      "kind": "function",
+      "name": "TransformWorldToTangentDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 283,
+          "col": 7
+        },
+        "end": {
+          "line": 283,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7",
+      "kind": "function",
+      "name": "TransformTangentToWorldDir",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 295,
+          "col": 7
+        },
+        "end": {
+          "line": 295,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7",
+      "kind": "function",
+      "name": "TransformTangentToObject",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 324,
+          "col": 7
+        },
+        "end": {
+          "line": 324,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7",
+      "kind": "function",
+      "name": "TransformObjectToTangent",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 332,
+          "col": 7
+        },
+        "end": {
+          "line": 332,
+          "col": 31
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9",
+    "sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10",
+    "sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10",
+    "sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10",
+    "sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10",
+    "sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10",
+    "sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10",
+    "sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10",
+    "sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10",
+    "sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8",
+    "sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8",
+    "sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6",
+    "sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8",
+    "sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8",
+    "sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8",
+    "sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8",
+    "sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8",
+    "sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8",
+    "sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8",
+    "sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8",
+    "sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8",
+    "sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7",
+    "sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7",
+    "sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7",
+    "sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7",
+    "sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7",
+    "sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8",
+    "sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8",
+    "sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9",
+    "sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7",
+    "sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7",
+    "sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7",
+    "sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7",
+    "sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7",
+    "sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-unity-space-transforms-included-l2",
+      "symbolId": "sym:macro:UNITY_SPACE_TRANSFORMS_INCLUDED:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:2:9"
+    },
+    {
+      "anchor": "fn-getobjecttoworldmatrix-l11",
+      "symbolId": "sym:function:GetObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:11:10"
+    },
+    {
+      "anchor": "fn-getworldtoobjectmatrix-l16",
+      "symbolId": "sym:function:GetWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:16:10"
+    },
+    {
+      "anchor": "fn-getprevobjecttoworldmatrix-l21",
+      "symbolId": "sym:function:GetPrevObjectToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:21:10"
+    },
+    {
+      "anchor": "fn-getprevworldtoobjectmatrix-l26",
+      "symbolId": "sym:function:GetPrevWorldToObjectMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:26:10"
+    },
+    {
+      "anchor": "fn-getworldtoviewmatrix-l31",
+      "symbolId": "sym:function:GetWorldToViewMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:31:10"
+    },
+    {
+      "anchor": "fn-getviewtoworldmatrix-l36",
+      "symbolId": "sym:function:GetViewToWorldMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:36:10"
+    },
+    {
+      "anchor": "fn-getworldtohclipmatrix-l42",
+      "symbolId": "sym:function:GetWorldToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:42:10"
+    },
+    {
+      "anchor": "fn-getviewtohclipmatrix-l48",
+      "symbolId": "sym:function:GetViewToHClipMatrix:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:48:10"
+    },
+    {
+      "anchor": "fn-getabsolutepositionws-l54",
+      "symbolId": "sym:function:GetAbsolutePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:54:8"
+    },
+    {
+      "anchor": "fn-getcamerarelativepositionws-l63",
+      "symbolId": "sym:function:GetCameraRelativePositionWS:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:63:8"
+    },
+    {
+      "anchor": "fn-getoddnegativescale-l71",
+      "symbolId": "sym:function:GetOddNegativeScale:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:71:6"
+    },
+    {
+      "anchor": "fn-transformobjecttoworld-l79",
+      "symbolId": "sym:function:TransformObjectToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:79:8"
+    },
+    {
+      "anchor": "fn-transformworldtoobject-l88",
+      "symbolId": "sym:function:TransformWorldToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:88:8"
+    },
+    {
+      "anchor": "fn-transformworldtoview-l97",
+      "symbolId": "sym:function:TransformWorldToView:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:97:8"
+    },
+    {
+      "anchor": "fn-transformviewtoworld-l102",
+      "symbolId": "sym:function:TransformViewToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:102:8"
+    },
+    {
+      "anchor": "fn-transformobjecttohclip-l108",
+      "symbolId": "sym:function:TransformObjectToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108:8"
+    },
+    {
+      "anchor": "fn-transformworldtohclip-l115",
+      "symbolId": "sym:function:TransformWorldToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:115:8"
+    },
+    {
+      "anchor": "fn-transformwviewtohclip-l121",
+      "symbolId": "sym:function:TransformWViewToHClip:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:121:8"
+    },
+    {
+      "anchor": "fn-transformobjecttoworlddir-l127",
+      "symbolId": "sym:function:TransformObjectToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:127:8"
+    },
+    {
+      "anchor": "fn-transformworldtoobjectdir-l141",
+      "symbolId": "sym:function:TransformWorldToObjectDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:8"
+    },
+    {
+      "anchor": "fn-transformworldtoviewdir-l155",
+      "symbolId": "sym:function:TransformWorldToViewDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:7"
+    },
+    {
+      "anchor": "fn-transformviewtoworlddir-l165",
+      "symbolId": "sym:function:TransformViewToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:7"
+    },
+    {
+      "anchor": "fn-transformworldtoviewnormal-l175",
+      "symbolId": "sym:function:TransformWorldToViewNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:175:7"
+    },
+    {
+      "anchor": "fn-transformviewtoworldnormal-l182",
+      "symbolId": "sym:function:TransformViewToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:182:7"
+    },
+    {
+      "anchor": "fn-transformworldtohclipdir-l189",
+      "symbolId": "sym:function:TransformWorldToHClipDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:7"
+    },
+    {
+      "anchor": "fn-transformobjecttoworldnormal-l199",
+      "symbolId": "sym:function:TransformObjectToWorldNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:199:8"
+    },
+    {
+      "anchor": "fn-transformworldtoobjectnormal-l214",
+      "symbolId": "sym:function:TransformWorldToObjectNormal:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8"
+    },
+    {
+      "anchor": "fn-createtangenttoworld-l228",
+      "symbolId": "sym:function:CreateTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9"
+    },
+    {
+      "anchor": "fn-transformtangenttoworld-l239",
+      "symbolId": "sym:function:TransformTangentToWorld:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:239:7"
+    },
+    {
+      "anchor": "fn-transformworldtotangent-l253",
+      "symbolId": "sym:function:TransformWorldToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:253:7"
+    },
+    {
+      "anchor": "fn-transformworldtotangentdir-l283",
+      "symbolId": "sym:function:TransformWorldToTangentDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:283:7"
+    },
+    {
+      "anchor": "fn-transformtangenttoworlddir-l295",
+      "symbolId": "sym:function:TransformTangentToWorldDir:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:295:7"
+    },
+    {
+      "anchor": "fn-transformtangenttoobject-l324",
+      "symbolId": "sym:function:TransformTangentToObject:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:324:7"
+    },
+    {
+      "anchor": "fn-transformobjecttotangent-l332",
+      "symbolId": "sym:function:TransformObjectToTangent:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:332:7"
+    }
+  ]
+}

@@ -19,36 +19,79 @@ function Ensure-Dir([string]$path) {
 function Write-ShaderReferenceGraphPage {
   param(
     [Parameter(Mandatory = $true)]
-    [string]$GeneratedRoot,
+    [string]$OutputRoot,
     [Parameter(Mandatory = $true)]
     [string]$VersionDir,
     [Parameter(Mandatory = $true)]
-    [string]$DateLabel
+    [string]$DateLabel,
+    [Parameter(Mandatory = $false)]
+    [ValidateSet("ko", "en")]
+    [string]$Locale = "ko"
   )
 
-  $graphDir = Join-Path $GeneratedRoot "graph-view"
+  $graphDir = Join-Path $OutputRoot "graph-view"
   Ensure-Dir $graphDir
   $graphPath = Join-Path $graphDir "index.md"
 
   $md = @()
-  $md += "---"
-  $md += 'title: "Shader Reference Graph Viewer"'
-  $md += ('description: "Unity {0} include 기반 셰이더 참조 그래프 뷰."' -f $VersionDir)
-  $md += "---"
-  $md += ""
-  $md += "# Shader Reference Graph Viewer"
-  $md += ""
-  $md += "## Graph Viewer"
-  $md += ""
-  $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
-  $md += ""
-  $md += "> 조작: 휠 스크롤로 확대/축소, 휠 클릭 드래그 또는 좌클릭 드래그(빈 영역)로 화면 이동, 우클릭으로 포커스 취소, 휠 클릭으로 시뮬레이션 정지, 노드 클릭으로 포커스."
-  $md += ""
-  $md += "> include 관계만을 사용해 하향/역방향 참조를 탐색합니다."
-  $md += ""
-  $md += ('- 생성일: {0}' -f $DateLabel)
-  $md += ('- 기본 대상 버전: `{0}`' -f $VersionDir)
-  $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
+  if ($Locale -eq "en") {
+    $md += "---"
+    $md += 'title: "Shader Reference Graph Viewer"'
+    $md += ('description: "Include-based shader reference graph view for Unity {0}."' -f $VersionDir)
+    $md += "---"
+    $md += ""
+    $md += "# Shader Reference Graph Viewer"
+    $md += ""
+    $md += "## Graph Viewer"
+    $md += ""
+    $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
+    $md += ""
+    $md += "> Controls"
+    $md += "> - Mouse wheel scroll: zoom in/out"
+    $md += "> - Middle-click drag: pan view"
+    $md += "> - Left-click drag (empty space): pan view"
+    $md += "> - Left-click (node): focus"
+    $md += "> - Right-click: clear focus and pause simulation"
+    $md += ""
+    $md += "> TIP"
+    $md += "> Line semantics: Both solid and dashed lines represent valid reference relationships. Solid lines indicate primary (direct) references, while dashed lines indicate secondary (indirect) references. Blue indicates the file that issues the include call, and yellow indicates the file being included."
+    $md += "> If nodes keep moving and left-click focus is hard to lock, right-click once on empty space and then left-click again."
+    $md += ""
+    $md += "> The graph explores downstream/upstream references using include relationships only."
+    $md += ""
+    $md += ('- Generated on: {0}' -f $DateLabel)
+    $md += ('- Default target version: `{0}`' -f $VersionDir)
+    $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
+  }
+  else {
+    $md += "---"
+    $md += 'title: "Shader Reference Graph Viewer"'
+    $md += ('description: "Unity {0} include 기반 셰이더 참조 그래프 뷰."' -f $VersionDir)
+    $md += "---"
+    $md += ""
+    $md += "# Shader Reference Graph Viewer"
+    $md += ""
+    $md += "## Graph Viewer"
+    $md += ""
+    $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
+    $md += ""
+    $md += "> 조작"
+    $md += "> - 휠 스크롤: 확대/축소"
+    $md += "> - 휠 클릭 드래그: 화면 이동"
+    $md += "> - 좌클릭 드래그(빈 영역): 화면 이동"
+    $md += "> - 좌클릭(노드): 포커스"
+    $md += "> - 우클릭: 포커스 취소, 시뮬레이션 정지"
+    $md += ""
+    $md += "> TIP"
+    $md += "> 선 의미: 실선과 점선은 모두 참조 관계를 의미합니다. 실선은 대표(직접) 참조, 점선은 보조(간접) 참조입니다. 파란색은 include를 호출하는 파일, 노란색은 include되는 파일을 나타냅니다."
+    $md += "> 클릭 시 노드가 이동하여 좌클릭 포커스가 잘 안된다면 빈 공간에 1회 우클릭 후 좌클릭을 해보세요."
+    $md += ""
+    $md += "> include 관계만을 사용해 하향/역방향 참조를 탐색합니다."
+    $md += ""
+    $md += ('- 생성일: {0}' -f $DateLabel)
+    $md += ('- 기본 대상 버전: `{0}`' -f $VersionDir)
+    $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
+  }
 
   $md | Set-Content -Path $graphPath -Encoding UTF8
   return $graphPath
@@ -106,7 +149,9 @@ $litMapVersioned = Join-Path $versionRoot "urp-lit-map.md"
 & node (Join-Path $scriptDir "generate-shader-viewer-index.mjs")
 
 $now = Get-Date -Format "yyyy-MM-dd"
-$graphViewDocPath = Write-ShaderReferenceGraphPage -GeneratedRoot $generatedRoot -VersionDir $urpDirName -DateLabel $now
+$graphViewDocPath = Write-ShaderReferenceGraphPage -OutputRoot $generatedRoot -VersionDir $urpDirName -DateLabel $now -Locale "ko"
+$enGeneratedRoot = Join-Path $repoRoot "book/i18n/en/generated"
+$graphViewDocPathEn = Write-ShaderReferenceGraphPage -OutputRoot $enGeneratedRoot -VersionDir $urpDirName -DateLabel $now -Locale "en"
 $readmePath = Join-Path $generatedRoot "README.md"
 $generatedRootLabel = $pipelineConfig.generatedRoot
 $publicGeneratedRootLabel = $pipelineConfig.publicGeneratedRoot
@@ -156,6 +201,7 @@ $md += ('- `{0}/{1}/symbols/compute-files.md`' -f $generatedRootLabel, $urpDirNa
 $md += ('- `{0}/{1}/xref/lit-key-symbols.md`' -f $generatedRootLabel, $urpDirName)
 $md += ('- `{0}/{1}/code/index.md`' -f $generatedRootLabel, $urpDirName)
 $md += ('- `{0}/graph-view/index.md`' -f $generatedRootLabel)
+$md += '- `book/i18n/en/generated/graph-view/index.md` (EN)'
 $md += ('- `{0}/{1}/viewer/manifest.json`' -f $publicGeneratedRootLabel, $urpDirName)
 $md += ""
 $md += "## 빠른 Shader Viewer"
@@ -183,5 +229,6 @@ Write-Host " - $symbolsDir"
 Write-Host " - $xrefDir"
 Write-Host " - $codeDir"
 Write-Host " - $graphViewDocPath"
+Write-Host " - $graphViewDocPathEn"
 Write-Host " - $viewerDir"
 

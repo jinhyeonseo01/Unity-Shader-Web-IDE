@@ -1,1 +1,1460 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","fileKey":"PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9VYmVyUG9zdC5zaGFkZXI","routePath":"/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/UberPost.shader","language":"shaderlab","lineCount":360,"source":"Shader \"Hidden/Universal Render Pipeline/UberPost\"\n{\n    HLSLINCLUDE\n        #pragma multi_compile_local_fragment _ _DISTORTION\n        #pragma multi_compile_local_fragment _ _CHROMATIC_ABERRATION\n        #pragma multi_compile_local_fragment _ _BLOOM_LQ _BLOOM_HQ _BLOOM_LQ_DIRT _BLOOM_HQ_DIRT\n        #pragma multi_compile_local_fragment _ _HDR_GRADING _TONEMAP_ACES _TONEMAP_NEUTRAL\n        #pragma multi_compile_local_fragment _ _FILM_GRAIN\n        #pragma multi_compile_local_fragment _ _DITHERING\n        #pragma multi_compile_local_fragment _ _GAMMA_20 _LINEAR_TO_SRGB_CONVERSION\n        #pragma multi_compile_local_fragment _ _USE_FAST_SRGB_LINEAR_CONVERSION\n        #pragma multi_compile_local_fragment _ _ENABLE_ALPHA_OUTPUT\n        #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n        #pragma multi_compile_fragment _ DEBUG_DISPLAY\n        #pragma multi_compile_fragment _ SCREEN_COORD_OVERRIDE\n        #pragma multi_compile_local_fragment _ HDR_INPUT HDR_ENCODING\n\n        #pragma dynamic_branch_local_fragment _ _HDR_OVERLAY\n\n        #ifdef HDR_ENCODING\n        #define HDR_INPUT 1 // this should be defined when HDR_ENCODING is defined\n        #endif\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl\"\n#ifdef HDR_INPUT\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl\"\n#endif\n\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl\"\n\n        // Hardcoded dependencies to reduce the number of variants\n        #if _BLOOM_LQ || _BLOOM_HQ || _BLOOM_LQ_DIRT || _BLOOM_HQ_DIRT\n            #define BLOOM\n            #if _BLOOM_LQ_DIRT || _BLOOM_HQ_DIRT\n                #define BLOOM_DIRT\n            #endif\n        #endif\n\n        TEXTURE2D_X(_Bloom_Texture);\n        TEXTURE2D(_LensDirt_Texture);\n        TEXTURE2D(_Grain_Texture);\n        TEXTURE2D(_InternalLut);\n        TEXTURE2D(_UserLut);\n        TEXTURE2D(_BlueNoise_Texture);\n        TEXTURE2D_X(_OverlayUITexture);\n\n        float4 _BloomTexture_TexelSize;\n        float4 _Lut_Params;\n        float4 _UserLut_Params;\n        float4 _Bloom_Params;\n        float4 _LensDirt_Params;\n        float _LensDirt_Intensity;\n        float4 _Distortion_Params1;\n        float4 _Distortion_Params2;\n        float _Chroma_Params;\n        half4 _Vignette_Params1;\n        float4 _Vignette_Params2;\n    #ifdef USING_STEREO_MATRICES\n        float4 _Vignette_ParamsXR;\n    #endif\n        float2 _Grain_Params;\n        float4 _Grain_TilingParams;\n        float4 _Bloom_Texture_TexelSize;\n        float4 _Dithering_Params;\n        float4 _HDROutputLuminanceParams;\n        float4 _OffscreenUIViewportParams;\n\n        #define DistCenter              _Distortion_Params1.xy\n        #define DistAxis                _Distortion_Params1.zw\n        #define DistTheta               _Distortion_Params2.x\n        #define DistSigma               _Distortion_Params2.y\n        #define DistScale               _Distortion_Params2.z\n        #define DistIntensity           _Distortion_Params2.w\n\n        #define ChromaAmount            _Chroma_Params.x\n\n        #define BloomIntensity          _Bloom_Params.x\n        #define BloomTint               _Bloom_Params.yzw\n        #define LensDirtScale           _LensDirt_Params.xy\n        #define LensDirtOffset          _LensDirt_Params.zw\n        #define LensDirtIntensity       _LensDirt_Intensity.x\n\n        #define VignetteColor           _Vignette_Params1.xyz\n    #ifdef USING_STEREO_MATRICES\n        #define VignetteCenterEye0      _Vignette_ParamsXR.xy\n        #define VignetteCenterEye1      _Vignette_ParamsXR.zw\n    #else\n        #define VignetteCenter          _Vignette_Params2.xy\n    #endif\n        #define VignetteIntensity       _Vignette_Params2.z\n        #define VignetteSmoothness      _Vignette_Params2.w\n        #define VignetteRoundness       _Vignette_Params1.w\n\n        #define LutParams               _Lut_Params.xyz\n        #define PostExposure            _Lut_Params.w\n        #define UserLutParams           _UserLut_Params.xyz\n        #define UserLutContribution     _UserLut_Params.w\n\n        #define GrainIntensity          _Grain_Params.x\n        #define GrainResponse           _Grain_Params.y\n        #define GrainScale              _Grain_TilingParams.xy\n        #define GrainOffset             _Grain_TilingParams.zw\n\n        #define DitheringScale          _Dithering_Params.xy\n        #define DitheringOffset         _Dithering_Params.zw\n\n        #define AlphaScale              1.0\n        #define AlphaBias               0.0\n\n        #define MinNits                 _HDROutputLuminanceParams.x\n        #define MaxNits                 _HDROutputLuminanceParams.y\n        #define PaperWhite              _HDROutputLuminanceParams.z\n        #define OneOverPaperWhite       _HDROutputLuminanceParams.w\n\n        float2 DistortUV(float2 uv)\n        {\n            // Note: this variant should never be set with XR\n            #if _DISTORTION\n            {\n                uv = (uv - 0.5) * DistScale + 0.5;\n                float2 ruv = DistAxis * (uv - 0.5 - DistCenter);\n                float ru = length(float2(ruv));\n\n                UNITY_BRANCH\n                if (DistIntensity > 0.0)\n                {\n                    float wu = ru * DistTheta;\n                    ru = tan(wu) * (rcp(ru * DistSigma + HALF_MIN)); // Add HALF_MIN to avoid 1/0\n                    uv = uv + ruv * (ru - 1.0);\n                }\n                else\n                {\n                    ru = rcp(ru) * DistTheta * atan(ru * DistSigma);\n                    uv = uv + ruv * (ru - 1.0);\n                }\n            }\n            #endif\n\n            return uv;\n        }\n\n        half4 FragUberPost(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n            float2 uv = SCREEN_COORD_APPLY_SCALEBIAS(UnityStereoTransformScreenSpaceTex(input.texcoord));\n            float2 uvDistorted = DistortUV(uv);\n\n            // NOTE: Hlsl specifies missing input.a to fill 1 (0 for .rgb).\n            // InputColor is a \"bottom\" layer for alpha output.\n            half4 inputColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(uvDistorted), _BlitTexture_TexelSize.xy));\n            half3 color = inputColor.rgb;\n\n            #if _CHROMATIC_ABERRATION\n            {\n                // Very fast version of chromatic aberration from HDRP using 3 samples and hardcoded\n                // spectral lut. Performs significantly better on lower end GPUs.\n                float2 coords = 2.0 * uv - 1.0;\n                float2 end = uv - coords * dot(coords, coords) * ChromaAmount;\n                float2 delta = (end - uv) / 3.0;\n\n                half r = color.r;\n                half g = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(DistortUV(delta + uv)      ), _BlitTexture_TexelSize.xy)).y;\n                half b = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(DistortUV(delta * 2.0 + uv)), _BlitTexture_TexelSize.xy)).z;\n\n                color = half3(r, g, b);\n            }\n            #endif\n\n            // Gamma space... Just do the rest of Uber in linear and convert back to sRGB at the end\n            #if UNITY_COLORSPACE_GAMMA\n            {\n                color = GetSRGBToLinear(color);\n                inputColor = GetSRGBToLinear(inputColor);   // Deadcode removal if no effect on output color\n            }\n            #endif\n\n            #if defined(BLOOM)\n            {\n                float2 uvBloom = ClampUVForBilinear(uvDistorted, _BloomTexture_TexelSize.xy);\n                #if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n                UNITY_BRANCH if (_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n                {\n                    uvBloom = RemapFoveatedRenderingNonUniformToLinear(uvBloom);\n                }\n                #endif\n\n                #if _BLOOM_HQ\n                half3 bloom = SampleTexture2DBicubic(TEXTURE2D_X_ARGS(_Bloom_Texture, sampler_LinearClamp), SCREEN_COORD_REMOVE_SCALEBIAS(uvBloom), _Bloom_Texture_TexelSize.zwxy, (1.0).xx, unity_StereoEyeIndex).xyz;\n                #else\n                half3 bloom = SAMPLE_TEXTURE2D_X(_Bloom_Texture, sampler_LinearClamp, SCREEN_COORD_REMOVE_SCALEBIAS(uvBloom)).xyz;\n                #endif\n\n                #if UNITY_COLORSPACE_GAMMA\n                bloom *= bloom; // γ to linear\n                #endif\n\n                bloom *= BloomIntensity;\n                color += bloom * BloomTint;\n\n                #if defined(BLOOM_DIRT)\n                {\n                    // UVs for the dirt texture should be DistortUV(uv * DirtScale + DirtOffset) but\n                    // considering we use a cover-style scale on the dirt texture the difference\n                    // isn't massive so we chose to save a few ALUs here instead in case lens\n                    // distortion is active.\n                    half3 dirt = SAMPLE_TEXTURE2D(_LensDirt_Texture, sampler_LinearClamp, uvDistorted * LensDirtScale + LensDirtOffset).xyz;\n                    dirt *= LensDirtIntensity;\n                    color += dirt * bloom.xyz;\n                }\n                #endif\n\n                #if _ENABLE_ALPHA_OUTPUT\n                // Bloom should also spread in areas with zero alpha, so we save the image with bloom here to do the mixing at the end of the shader\n                inputColor.xyz = color.xyz;\n                #endif\n            }\n            #endif\n\n            // To save on variants we'll use an uniform branch for vignette. Lower end platforms\n            // don't like these but if we're running Uber it means we're running more expensive\n            // effects anyway. Lower-end devices would limit themselves to on-tile compatible effect\n            // and thus this shouldn't too much of a problem (famous last words).\n            UNITY_BRANCH\n            if (VignetteIntensity > 0)\n            {\n            #ifdef USING_STEREO_MATRICES\n                // With XR, the views can use asymmetric FOV which will have the center of each\n                // view be at a different location.\n                const float2 VignetteCenter = unity_StereoEyeIndex == 0 ? VignetteCenterEye0 : VignetteCenterEye1;\n            #endif\n\n                color = ApplyVignette(color, uvDistorted, VignetteCenter, VignetteIntensity, VignetteRoundness, VignetteSmoothness, VignetteColor);\n            }\n\n            // Color grading is always enabled when post-processing/uber is active\n            {\n                color = ApplyColorGrading(color, PostExposure, TEXTURE2D_ARGS(_InternalLut, sampler_LinearClamp), LutParams, TEXTURE2D_ARGS(_UserLut, sampler_LinearClamp), UserLutParams, UserLutContribution, PaperWhite, OneOverPaperWhite);\n            }\n\n            #if _FILM_GRAIN\n            {\n                color = ApplyGrain(color, uv, TEXTURE2D_ARGS(_Grain_Texture, sampler_LinearRepeat), GrainIntensity, GrainResponse, GrainScale, GrainOffset, OneOverPaperWhite);\n            }\n            #endif\n\n            // When Unity is configured to use gamma color encoding, we ignore the request to convert to gamma 2.0 and instead fall back to sRGB encoding\n            #if _GAMMA_20 && !UNITY_COLORSPACE_GAMMA\n            {\n                color = LinearToGamma20(color);\n                inputColor = LinearToGamma20(inputColor);\n            }\n            // Back to sRGB\n            #elif UNITY_COLORSPACE_GAMMA || _LINEAR_TO_SRGB_CONVERSION\n            {\n                color = GetLinearToSRGB(color);\n                inputColor = LinearToSRGB(inputColor);\n            }\n            #endif\n\n            #if _DITHERING\n            {\n                color = ApplyDithering(color, uv, TEXTURE2D_ARGS(_BlueNoise_Texture, sampler_PointRepeat), DitheringScale, DitheringOffset, PaperWhite, OneOverPaperWhite);\n                // Assume color > 0 and prevent 0 - ditherNoise.\n                // Negative colors can cause problems if fed back to the postprocess via render to FP16 texture.\n                color = max(color, 0);\n            }\n            #endif\n\n            #ifdef HDR_ENCODING\n            {\n                // HDR UI composition\n                UNITY_BRANCH if(_HDR_OVERLAY)\n                {\n                    float2 uiCoord = input.texcoord * _OffscreenUIViewportParams.zw + _OffscreenUIViewportParams.xy;\n                    float4 uiSample = SAMPLE_TEXTURE2D_X(_OverlayUITexture, sampler_PointClamp, uiCoord);\n                    color.rgb = SceneUIComposition(uiSample, color.rgb, PaperWhite, MaxNits);\n                }\n            }\n            #endif\n\n            // Alpha mask\n            #if _ENABLE_ALPHA_OUTPUT\n            {\n                // Post processing is not applied on pixels with zero alpha\n                // The alpha scale and bias control how steep is the transition between the post-processed and plain regions\n                half alpha = inputColor.a * AlphaScale + AlphaBias;\n                // Saturate is necessary to avoid issues when additive blending pushes the alpha over 1.\n                // NOTE: in UNITY_COLORSPACE_GAMMA we alpha blend in gamma here, linear otherwise.\n                color.xyz = lerp(inputColor.xyz, color.xyz, saturate(alpha));\n            }\n            #endif\n\n            #ifdef HDR_ENCODING\n            {\n                color.rgb = OETF(color.rgb, MaxNits);\n            }\n            #endif\n\n            #if defined(DEBUG_DISPLAY)\n            half4 debugColor = 0;\n\n            if(CanDebugOverrideOutputColor(half4(color, 1), uv, debugColor))\n            {\n                return debugColor;\n            }\n            #endif\n\n            #if _ENABLE_ALPHA_OUTPUT\n            // Saturate is necessary to avoid issues when additive blending pushes the alpha over 1.\n            return half4(color, saturate(inputColor.a));\n            #else\n            return half4(color, 1);\n            #endif\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        Pass\n        {\n            Name \"UberPost\"\n\n            LOD 100\n            ZTest Always ZWrite Off Cull Off\n            //ColorMask RGB\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragUberPost\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"UberPostXR\"\n            LOD 100\n            ZWrite Off ZTest LEqual Blend Off Cull Off\n\n            HLSLPROGRAM\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl\"\n\n                #pragma vertex VertVisibilityMeshXR\n                #pragma fragment FragUberPost\n            ENDHLSL\n\n        }\n    }\n}\n","includes":[{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl","kind":"include_with_pragmas","range":{"start":{"line":13,"col":32},"end":{"line":13,"col":117}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","target":"<CORE>/ShaderLibrary/Common.hlsl","kind":"include","range":{"start":{"line":24,"col":19},"end":{"line":24,"col":85}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl","target":"<CORE>/ShaderLibrary/Filtering.hlsl","kind":"include","range":{"start":{"line":25,"col":19},"end":{"line":25,"col":88}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl","target":"<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl","kind":"include","range":{"start":{"line":26,"col":19},"end":{"line":26,"col":98}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl","target":"<CORE>/ShaderLibrary/Color.hlsl","kind":"include","range":{"start":{"line":28,"col":19},"end":{"line":28,"col":84}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl","target":"<CORE>/ShaderLibrary/HDROutput.hlsl","kind":"include","range":{"start":{"line":29,"col":19},"end":{"line":29,"col":88}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":32,"col":19},"end":{"line":32,"col":88}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl","target":"<URP>/Shaders/PostProcessing/Common.hlsl","kind":"include","range":{"start":{"line":33,"col":19},"end":{"line":33,"col":99}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","target":"<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","kind":"include","range":{"start":{"line":34,"col":19},"end":{"line":34,"col":109}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl","target":"<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl","kind":"include","range":{"start":{"line":35,"col":19},"end":{"line":35,"col":101}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRendering.hlsl","kind":"include","range":{"start":{"line":36,"col":19},"end":{"line":36,"col":96}}},{"fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:350","literal":"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl","target":"<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl","kind":"include","range":{"start":{"line":351,"col":27},"end":{"line":351,"col":111}}}],"embeddedBlocks":[{"blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:3","fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":3,"col":1},"end":{"line":324,"col":12}},"lineMap":{"embeddedStartLine":1,"hostStartLine":4},"contentStartLine":4,"contentEndLine":323,"startKeyword":"HLSLINCLUDE","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:338","fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":338,"col":1},"end":{"line":341,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":339},"contentStartLine":339,"contentEndLine":340,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/UberPost.shader:350","fileId":"<URP>/Shaders/PostProcessing/UberPost.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":350,"col":1},"end":{"line":355,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":351},"contentStartLine":351,"contentEndLine":354,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"}],"outline":[{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":13,"col":32},"end":{"line":13,"col":117}}},{"symbolId":"sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17","kind":"macro","name":"HDR_INPUT","languageContext":"embedded-hlsl","range":{"start":{"line":21,"col":17},"end":{"line":21,"col":26}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":24,"col":19},"end":{"line":24,"col":85}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":25,"col":19},"end":{"line":25,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":26,"col":19},"end":{"line":26,"col":98}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":28,"col":19},"end":{"line":28,"col":84}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":29,"col":19},"end":{"line":29,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":32,"col":19},"end":{"line":32,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":33,"col":19},"end":{"line":33,"col":99}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":34,"col":19},"end":{"line":34,"col":109}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":35,"col":19},"end":{"line":35,"col":101}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":36,"col":19},"end":{"line":36,"col":96}}},{"symbolId":"sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21","kind":"macro","name":"BLOOM","languageContext":"embedded-hlsl","range":{"start":{"line":40,"col":21},"end":{"line":40,"col":26}}},{"symbolId":"sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25","kind":"macro","name":"BLOOM_DIRT","languageContext":"embedded-hlsl","range":{"start":{"line":42,"col":25},"end":{"line":42,"col":35}}},{"symbolId":"sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17","kind":"macro","name":"DistCenter","languageContext":"embedded-hlsl","range":{"start":{"line":75,"col":17},"end":{"line":75,"col":27}}},{"symbolId":"sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17","kind":"macro","name":"DistAxis","languageContext":"embedded-hlsl","range":{"start":{"line":76,"col":17},"end":{"line":76,"col":25}}},{"symbolId":"sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17","kind":"macro","name":"DistTheta","languageContext":"embedded-hlsl","range":{"start":{"line":77,"col":17},"end":{"line":77,"col":26}}},{"symbolId":"sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17","kind":"macro","name":"DistSigma","languageContext":"embedded-hlsl","range":{"start":{"line":78,"col":17},"end":{"line":78,"col":26}}},{"symbolId":"sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17","kind":"macro","name":"DistScale","languageContext":"embedded-hlsl","range":{"start":{"line":79,"col":17},"end":{"line":79,"col":26}}},{"symbolId":"sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17","kind":"macro","name":"DistIntensity","languageContext":"embedded-hlsl","range":{"start":{"line":80,"col":17},"end":{"line":80,"col":30}}},{"symbolId":"sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17","kind":"macro","name":"ChromaAmount","languageContext":"embedded-hlsl","range":{"start":{"line":82,"col":17},"end":{"line":82,"col":29}}},{"symbolId":"sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17","kind":"macro","name":"BloomIntensity","languageContext":"embedded-hlsl","range":{"start":{"line":84,"col":17},"end":{"line":84,"col":31}}},{"symbolId":"sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17","kind":"macro","name":"BloomTint","languageContext":"embedded-hlsl","range":{"start":{"line":85,"col":17},"end":{"line":85,"col":26}}},{"symbolId":"sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17","kind":"macro","name":"LensDirtScale","languageContext":"embedded-hlsl","range":{"start":{"line":86,"col":17},"end":{"line":86,"col":30}}},{"symbolId":"sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17","kind":"macro","name":"LensDirtOffset","languageContext":"embedded-hlsl","range":{"start":{"line":87,"col":17},"end":{"line":87,"col":31}}},{"symbolId":"sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17","kind":"macro","name":"LensDirtIntensity","languageContext":"embedded-hlsl","range":{"start":{"line":88,"col":17},"end":{"line":88,"col":34}}},{"symbolId":"sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17","kind":"macro","name":"VignetteColor","languageContext":"embedded-hlsl","range":{"start":{"line":90,"col":17},"end":{"line":90,"col":30}}},{"symbolId":"sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17","kind":"macro","name":"VignetteCenterEye0","languageContext":"embedded-hlsl","range":{"start":{"line":92,"col":17},"end":{"line":92,"col":35}}},{"symbolId":"sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17","kind":"macro","name":"VignetteCenterEye1","languageContext":"embedded-hlsl","range":{"start":{"line":93,"col":17},"end":{"line":93,"col":35}}},{"symbolId":"sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17","kind":"macro","name":"VignetteCenter","languageContext":"embedded-hlsl","range":{"start":{"line":95,"col":17},"end":{"line":95,"col":31}}},{"symbolId":"sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17","kind":"macro","name":"VignetteIntensity","languageContext":"embedded-hlsl","range":{"start":{"line":97,"col":17},"end":{"line":97,"col":34}}},{"symbolId":"sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17","kind":"macro","name":"VignetteSmoothness","languageContext":"embedded-hlsl","range":{"start":{"line":98,"col":17},"end":{"line":98,"col":35}}},{"symbolId":"sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17","kind":"macro","name":"VignetteRoundness","languageContext":"embedded-hlsl","range":{"start":{"line":99,"col":17},"end":{"line":99,"col":34}}},{"symbolId":"sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17","kind":"macro","name":"LutParams","languageContext":"embedded-hlsl","range":{"start":{"line":101,"col":17},"end":{"line":101,"col":26}}},{"symbolId":"sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17","kind":"macro","name":"PostExposure","languageContext":"embedded-hlsl","range":{"start":{"line":102,"col":17},"end":{"line":102,"col":29}}},{"symbolId":"sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17","kind":"macro","name":"UserLutParams","languageContext":"embedded-hlsl","range":{"start":{"line":103,"col":17},"end":{"line":103,"col":30}}},{"symbolId":"sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17","kind":"macro","name":"UserLutContribution","languageContext":"embedded-hlsl","range":{"start":{"line":104,"col":17},"end":{"line":104,"col":36}}},{"symbolId":"sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17","kind":"macro","name":"GrainIntensity","languageContext":"embedded-hlsl","range":{"start":{"line":106,"col":17},"end":{"line":106,"col":31}}},{"symbolId":"sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17","kind":"macro","name":"GrainResponse","languageContext":"embedded-hlsl","range":{"start":{"line":107,"col":17},"end":{"line":107,"col":30}}},{"symbolId":"sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17","kind":"macro","name":"GrainScale","languageContext":"embedded-hlsl","range":{"start":{"line":108,"col":17},"end":{"line":108,"col":27}}},{"symbolId":"sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17","kind":"macro","name":"GrainOffset","languageContext":"embedded-hlsl","range":{"start":{"line":109,"col":17},"end":{"line":109,"col":28}}},{"symbolId":"sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17","kind":"macro","name":"DitheringScale","languageContext":"embedded-hlsl","range":{"start":{"line":111,"col":17},"end":{"line":111,"col":31}}},{"symbolId":"sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17","kind":"macro","name":"DitheringOffset","languageContext":"embedded-hlsl","range":{"start":{"line":112,"col":17},"end":{"line":112,"col":32}}},{"symbolId":"sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17","kind":"macro","name":"AlphaScale","languageContext":"embedded-hlsl","range":{"start":{"line":114,"col":17},"end":{"line":114,"col":27}}},{"symbolId":"sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17","kind":"macro","name":"AlphaBias","languageContext":"embedded-hlsl","range":{"start":{"line":115,"col":17},"end":{"line":115,"col":26}}},{"symbolId":"sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17","kind":"macro","name":"MinNits","languageContext":"embedded-hlsl","range":{"start":{"line":117,"col":17},"end":{"line":117,"col":24}}},{"symbolId":"sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17","kind":"macro","name":"MaxNits","languageContext":"embedded-hlsl","range":{"start":{"line":118,"col":17},"end":{"line":118,"col":24}}},{"symbolId":"sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17","kind":"macro","name":"PaperWhite","languageContext":"embedded-hlsl","range":{"start":{"line":119,"col":17},"end":{"line":119,"col":27}}},{"symbolId":"sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17","kind":"macro","name":"OneOverPaperWhite","languageContext":"embedded-hlsl","range":{"start":{"line":120,"col":17},"end":{"line":120,"col":34}}},{"symbolId":"sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16","kind":"function","name":"DistortUV","languageContext":"embedded-hlsl","range":{"start":{"line":122,"col":16},"end":{"line":122,"col":25}}},{"symbolId":"sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15","kind":"function","name":"FragUberPost","languageContext":"embedded-hlsl","range":{"start":{"line":149,"col":15},"end":{"line":149,"col":27}}},{"symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5","kind":"subshader","name":"SubShader 1","languageContext":"shaderlab","range":{"start":{"line":326,"col":5},"end":{"line":358,"col":6}}},{"symbolId":"sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9","kind":"pass","name":"Pass 1","languageContext":"shaderlab","range":{"start":{"line":330,"col":9},"end":{"line":342,"col":10}}},{"symbolId":"sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9","kind":"pass","name":"Pass 2","languageContext":"shaderlab","range":{"start":{"line":344,"col":9},"end":{"line":357,"col":10}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":351,"col":27},"end":{"line":351,"col":111}}}],"symbolIds":["sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32","sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19","sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21","sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25","sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17","sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17","sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17","sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17","sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17","sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17","sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17","sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17","sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17","sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17","sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17","sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17","sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17","sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17","sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17","sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17","sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17","sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17","sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17","sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17","sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17","sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17","sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17","sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17","sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17","sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17","sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17","sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17","sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17","sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17","sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17","sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17","sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17","sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17","sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17","sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16","sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15","sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5","sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9","sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27"],"legacyAnchors":[{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l13","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32"},{"anchor":"mc-hdr-input-l21","symbolId":"sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l25","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-screencoordoverride-hlsl-l26","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l28","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l29","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l32","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l33","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingfullscreen-hlsl-l34","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l35","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l36","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19"},{"anchor":"mc-bloom-l40","symbolId":"sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21"},{"anchor":"mc-bloom-dirt-l42","symbolId":"sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25"},{"anchor":"mc-distcenter-l75","symbolId":"sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17"},{"anchor":"mc-distaxis-l76","symbolId":"sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17"},{"anchor":"mc-disttheta-l77","symbolId":"sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17"},{"anchor":"mc-distsigma-l78","symbolId":"sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17"},{"anchor":"mc-distscale-l79","symbolId":"sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17"},{"anchor":"mc-distintensity-l80","symbolId":"sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17"},{"anchor":"mc-chromaamount-l82","symbolId":"sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17"},{"anchor":"mc-bloomintensity-l84","symbolId":"sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17"},{"anchor":"mc-bloomtint-l85","symbolId":"sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17"},{"anchor":"mc-lensdirtscale-l86","symbolId":"sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17"},{"anchor":"mc-lensdirtoffset-l87","symbolId":"sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17"},{"anchor":"mc-lensdirtintensity-l88","symbolId":"sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17"},{"anchor":"mc-vignettecolor-l90","symbolId":"sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17"},{"anchor":"mc-vignettecentereye0-l92","symbolId":"sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17"},{"anchor":"mc-vignettecentereye1-l93","symbolId":"sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17"},{"anchor":"mc-vignettecenter-l95","symbolId":"sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17"},{"anchor":"mc-vignetteintensity-l97","symbolId":"sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17"},{"anchor":"mc-vignettesmoothness-l98","symbolId":"sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17"},{"anchor":"mc-vignetteroundness-l99","symbolId":"sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17"},{"anchor":"mc-lutparams-l101","symbolId":"sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17"},{"anchor":"mc-postexposure-l102","symbolId":"sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17"},{"anchor":"mc-userlutparams-l103","symbolId":"sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17"},{"anchor":"mc-userlutcontribution-l104","symbolId":"sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17"},{"anchor":"mc-grainintensity-l106","symbolId":"sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17"},{"anchor":"mc-grainresponse-l107","symbolId":"sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17"},{"anchor":"mc-grainscale-l108","symbolId":"sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17"},{"anchor":"mc-grainoffset-l109","symbolId":"sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17"},{"anchor":"mc-ditheringscale-l111","symbolId":"sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17"},{"anchor":"mc-ditheringoffset-l112","symbolId":"sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17"},{"anchor":"mc-alphascale-l114","symbolId":"sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17"},{"anchor":"mc-alphabias-l115","symbolId":"sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17"},{"anchor":"mc-minnits-l117","symbolId":"sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17"},{"anchor":"mc-maxnits-l118","symbolId":"sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17"},{"anchor":"mc-paperwhite-l119","symbolId":"sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17"},{"anchor":"mc-oneoverpaperwhite-l120","symbolId":"sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17"},{"anchor":"fn-distortuv-l122","symbolId":"sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16"},{"anchor":"fn-fraguberpost-l149","symbolId":"sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15"},{"anchor":"sb-subshader-1-l326","symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5"},{"anchor":"ps-pass-1-l330","symbolId":"sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9"},{"anchor":"ps-pass-2-l344","symbolId":"sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l351","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9VYmVyUG9zdC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/UberPost.shader",
+  "language": "shaderlab",
+  "lineCount": 360,
+  "source": "Shader \"Hidden/Universal Render Pipeline/UberPost\"\n{\n    HLSLINCLUDE\n        #pragma multi_compile_local_fragment _ _DISTORTION\n        #pragma multi_compile_local_fragment _ _CHROMATIC_ABERRATION\n        #pragma multi_compile_local_fragment _ _BLOOM_LQ _BLOOM_HQ _BLOOM_LQ_DIRT _BLOOM_HQ_DIRT\n        #pragma multi_compile_local_fragment _ _HDR_GRADING _TONEMAP_ACES _TONEMAP_NEUTRAL\n        #pragma multi_compile_local_fragment _ _FILM_GRAIN\n        #pragma multi_compile_local_fragment _ _DITHERING\n        #pragma multi_compile_local_fragment _ _GAMMA_20 _LINEAR_TO_SRGB_CONVERSION\n        #pragma multi_compile_local_fragment _ _USE_FAST_SRGB_LINEAR_CONVERSION\n        #pragma multi_compile_local_fragment _ _ENABLE_ALPHA_OUTPUT\n        #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n        #pragma multi_compile_fragment _ DEBUG_DISPLAY\n        #pragma multi_compile_fragment _ SCREEN_COORD_OVERRIDE\n        #pragma multi_compile_local_fragment _ HDR_INPUT HDR_ENCODING\n\n        #pragma dynamic_branch_local_fragment _ _HDR_OVERLAY\n\n        #ifdef HDR_ENCODING\n        #define HDR_INPUT 1 // this should be defined when HDR_ENCODING is defined\n        #endif\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl\"\n#ifdef HDR_INPUT\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl\"\n#endif\n\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl\"\n\n        // Hardcoded dependencies to reduce the number of variants\n        #if _BLOOM_LQ || _BLOOM_HQ || _BLOOM_LQ_DIRT || _BLOOM_HQ_DIRT\n            #define BLOOM\n            #if _BLOOM_LQ_DIRT || _BLOOM_HQ_DIRT\n                #define BLOOM_DIRT\n            #endif\n        #endif\n\n        TEXTURE2D_X(_Bloom_Texture);\n        TEXTURE2D(_LensDirt_Texture);\n        TEXTURE2D(_Grain_Texture);\n        TEXTURE2D(_InternalLut);\n        TEXTURE2D(_UserLut);\n        TEXTURE2D(_BlueNoise_Texture);\n        TEXTURE2D_X(_OverlayUITexture);\n\n        float4 _BloomTexture_TexelSize;\n        float4 _Lut_Params;\n        float4 _UserLut_Params;\n        float4 _Bloom_Params;\n        float4 _LensDirt_Params;\n        float _LensDirt_Intensity;\n        float4 _Distortion_Params1;\n        float4 _Distortion_Params2;\n        float _Chroma_Params;\n        half4 _Vignette_Params1;\n        float4 _Vignette_Params2;\n    #ifdef USING_STEREO_MATRICES\n        float4 _Vignette_ParamsXR;\n    #endif\n        float2 _Grain_Params;\n        float4 _Grain_TilingParams;\n        float4 _Bloom_Texture_TexelSize;\n        float4 _Dithering_Params;\n        float4 _HDROutputLuminanceParams;\n        float4 _OffscreenUIViewportParams;\n\n        #define DistCenter              _Distortion_Params1.xy\n        #define DistAxis                _Distortion_Params1.zw\n        #define DistTheta               _Distortion_Params2.x\n        #define DistSigma               _Distortion_Params2.y\n        #define DistScale               _Distortion_Params2.z\n        #define DistIntensity           _Distortion_Params2.w\n\n        #define ChromaAmount            _Chroma_Params.x\n\n        #define BloomIntensity          _Bloom_Params.x\n        #define BloomTint               _Bloom_Params.yzw\n        #define LensDirtScale           _LensDirt_Params.xy\n        #define LensDirtOffset          _LensDirt_Params.zw\n        #define LensDirtIntensity       _LensDirt_Intensity.x\n\n        #define VignetteColor           _Vignette_Params1.xyz\n    #ifdef USING_STEREO_MATRICES\n        #define VignetteCenterEye0      _Vignette_ParamsXR.xy\n        #define VignetteCenterEye1      _Vignette_ParamsXR.zw\n    #else\n        #define VignetteCenter          _Vignette_Params2.xy\n    #endif\n        #define VignetteIntensity       _Vignette_Params2.z\n        #define VignetteSmoothness      _Vignette_Params2.w\n        #define VignetteRoundness       _Vignette_Params1.w\n\n        #define LutParams               _Lut_Params.xyz\n        #define PostExposure            _Lut_Params.w\n        #define UserLutParams           _UserLut_Params.xyz\n        #define UserLutContribution     _UserLut_Params.w\n\n        #define GrainIntensity          _Grain_Params.x\n        #define GrainResponse           _Grain_Params.y\n        #define GrainScale              _Grain_TilingParams.xy\n        #define GrainOffset             _Grain_TilingParams.zw\n\n        #define DitheringScale          _Dithering_Params.xy\n        #define DitheringOffset         _Dithering_Params.zw\n\n        #define AlphaScale              1.0\n        #define AlphaBias               0.0\n\n        #define MinNits                 _HDROutputLuminanceParams.x\n        #define MaxNits                 _HDROutputLuminanceParams.y\n        #define PaperWhite              _HDROutputLuminanceParams.z\n        #define OneOverPaperWhite       _HDROutputLuminanceParams.w\n\n        float2 DistortUV(float2 uv)\n        {\n            // Note: this variant should never be set with XR\n            #if _DISTORTION\n            {\n                uv = (uv - 0.5) * DistScale + 0.5;\n                float2 ruv = DistAxis * (uv - 0.5 - DistCenter);\n                float ru = length(float2(ruv));\n\n                UNITY_BRANCH\n                if (DistIntensity > 0.0)\n                {\n                    float wu = ru * DistTheta;\n                    ru = tan(wu) * (rcp(ru * DistSigma + HALF_MIN)); // Add HALF_MIN to avoid 1/0\n                    uv = uv + ruv * (ru - 1.0);\n                }\n                else\n                {\n                    ru = rcp(ru) * DistTheta * atan(ru * DistSigma);\n                    uv = uv + ruv * (ru - 1.0);\n                }\n            }\n            #endif\n\n            return uv;\n        }\n\n        half4 FragUberPost(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n            float2 uv = SCREEN_COORD_APPLY_SCALEBIAS(UnityStereoTransformScreenSpaceTex(input.texcoord));\n            float2 uvDistorted = DistortUV(uv);\n\n            // NOTE: Hlsl specifies missing input.a to fill 1 (0 for .rgb).\n            // InputColor is a \"bottom\" layer for alpha output.\n            half4 inputColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(uvDistorted), _BlitTexture_TexelSize.xy));\n            half3 color = inputColor.rgb;\n\n            #if _CHROMATIC_ABERRATION\n            {\n                // Very fast version of chromatic aberration from HDRP using 3 samples and hardcoded\n                // spectral lut. Performs significantly better on lower end GPUs.\n                float2 coords = 2.0 * uv - 1.0;\n                float2 end = uv - coords * dot(coords, coords) * ChromaAmount;\n                float2 delta = (end - uv) / 3.0;\n\n                half r = color.r;\n                half g = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(DistortUV(delta + uv)      ), _BlitTexture_TexelSize.xy)).y;\n                half b = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(SCREEN_COORD_REMOVE_SCALEBIAS(DistortUV(delta * 2.0 + uv)), _BlitTexture_TexelSize.xy)).z;\n\n                color = half3(r, g, b);\n            }\n            #endif\n\n            // Gamma space... Just do the rest of Uber in linear and convert back to sRGB at the end\n            #if UNITY_COLORSPACE_GAMMA\n            {\n                color = GetSRGBToLinear(color);\n                inputColor = GetSRGBToLinear(inputColor);   // Deadcode removal if no effect on output color\n            }\n            #endif\n\n            #if defined(BLOOM)\n            {\n                float2 uvBloom = ClampUVForBilinear(uvDistorted, _BloomTexture_TexelSize.xy);\n                #if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n                UNITY_BRANCH if (_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n                {\n                    uvBloom = RemapFoveatedRenderingNonUniformToLinear(uvBloom);\n                }\n                #endif\n\n                #if _BLOOM_HQ\n                half3 bloom = SampleTexture2DBicubic(TEXTURE2D_X_ARGS(_Bloom_Texture, sampler_LinearClamp), SCREEN_COORD_REMOVE_SCALEBIAS(uvBloom), _Bloom_Texture_TexelSize.zwxy, (1.0).xx, unity_StereoEyeIndex).xyz;\n                #else\n                half3 bloom = SAMPLE_TEXTURE2D_X(_Bloom_Texture, sampler_LinearClamp, SCREEN_COORD_REMOVE_SCALEBIAS(uvBloom)).xyz;\n                #endif\n\n                #if UNITY_COLORSPACE_GAMMA\n                bloom *= bloom; // γ to linear\n                #endif\n\n                bloom *= BloomIntensity;\n                color += bloom * BloomTint;\n\n                #if defined(BLOOM_DIRT)\n                {\n                    // UVs for the dirt texture should be DistortUV(uv * DirtScale + DirtOffset) but\n                    // considering we use a cover-style scale on the dirt texture the difference\n                    // isn't massive so we chose to save a few ALUs here instead in case lens\n                    // distortion is active.\n                    half3 dirt = SAMPLE_TEXTURE2D(_LensDirt_Texture, sampler_LinearClamp, uvDistorted * LensDirtScale + LensDirtOffset).xyz;\n                    dirt *= LensDirtIntensity;\n                    color += dirt * bloom.xyz;\n                }\n                #endif\n\n                #if _ENABLE_ALPHA_OUTPUT\n                // Bloom should also spread in areas with zero alpha, so we save the image with bloom here to do the mixing at the end of the shader\n                inputColor.xyz = color.xyz;\n                #endif\n            }\n            #endif\n\n            // To save on variants we'll use an uniform branch for vignette. Lower end platforms\n            // don't like these but if we're running Uber it means we're running more expensive\n            // effects anyway. Lower-end devices would limit themselves to on-tile compatible effect\n            // and thus this shouldn't too much of a problem (famous last words).\n            UNITY_BRANCH\n            if (VignetteIntensity > 0)\n            {\n            #ifdef USING_STEREO_MATRICES\n                // With XR, the views can use asymmetric FOV which will have the center of each\n                // view be at a different location.\n                const float2 VignetteCenter = unity_StereoEyeIndex == 0 ? VignetteCenterEye0 : VignetteCenterEye1;\n            #endif\n\n                color = ApplyVignette(color, uvDistorted, VignetteCenter, VignetteIntensity, VignetteRoundness, VignetteSmoothness, VignetteColor);\n            }\n\n            // Color grading is always enabled when post-processing/uber is active\n            {\n                color = ApplyColorGrading(color, PostExposure, TEXTURE2D_ARGS(_InternalLut, sampler_LinearClamp), LutParams, TEXTURE2D_ARGS(_UserLut, sampler_LinearClamp), UserLutParams, UserLutContribution, PaperWhite, OneOverPaperWhite);\n            }\n\n            #if _FILM_GRAIN\n            {\n                color = ApplyGrain(color, uv, TEXTURE2D_ARGS(_Grain_Texture, sampler_LinearRepeat), GrainIntensity, GrainResponse, GrainScale, GrainOffset, OneOverPaperWhite);\n            }\n            #endif\n\n            // When Unity is configured to use gamma color encoding, we ignore the request to convert to gamma 2.0 and instead fall back to sRGB encoding\n            #if _GAMMA_20 && !UNITY_COLORSPACE_GAMMA\n            {\n                color = LinearToGamma20(color);\n                inputColor = LinearToGamma20(inputColor);\n            }\n            // Back to sRGB\n            #elif UNITY_COLORSPACE_GAMMA || _LINEAR_TO_SRGB_CONVERSION\n            {\n                color = GetLinearToSRGB(color);\n                inputColor = LinearToSRGB(inputColor);\n            }\n            #endif\n\n            #if _DITHERING\n            {\n                color = ApplyDithering(color, uv, TEXTURE2D_ARGS(_BlueNoise_Texture, sampler_PointRepeat), DitheringScale, DitheringOffset, PaperWhite, OneOverPaperWhite);\n                // Assume color > 0 and prevent 0 - ditherNoise.\n                // Negative colors can cause problems if fed back to the postprocess via render to FP16 texture.\n                color = max(color, 0);\n            }\n            #endif\n\n            #ifdef HDR_ENCODING\n            {\n                // HDR UI composition\n                UNITY_BRANCH if(_HDR_OVERLAY)\n                {\n                    float2 uiCoord = input.texcoord * _OffscreenUIViewportParams.zw + _OffscreenUIViewportParams.xy;\n                    float4 uiSample = SAMPLE_TEXTURE2D_X(_OverlayUITexture, sampler_PointClamp, uiCoord);\n                    color.rgb = SceneUIComposition(uiSample, color.rgb, PaperWhite, MaxNits);\n                }\n            }\n            #endif\n\n            // Alpha mask\n            #if _ENABLE_ALPHA_OUTPUT\n            {\n                // Post processing is not applied on pixels with zero alpha\n                // The alpha scale and bias control how steep is the transition between the post-processed and plain regions\n                half alpha = inputColor.a * AlphaScale + AlphaBias;\n                // Saturate is necessary to avoid issues when additive blending pushes the alpha over 1.\n                // NOTE: in UNITY_COLORSPACE_GAMMA we alpha blend in gamma here, linear otherwise.\n                color.xyz = lerp(inputColor.xyz, color.xyz, saturate(alpha));\n            }\n            #endif\n\n            #ifdef HDR_ENCODING\n            {\n                color.rgb = OETF(color.rgb, MaxNits);\n            }\n            #endif\n\n            #if defined(DEBUG_DISPLAY)\n            half4 debugColor = 0;\n\n            if(CanDebugOverrideOutputColor(half4(color, 1), uv, debugColor))\n            {\n                return debugColor;\n            }\n            #endif\n\n            #if _ENABLE_ALPHA_OUTPUT\n            // Saturate is necessary to avoid issues when additive blending pushes the alpha over 1.\n            return half4(color, saturate(inputColor.a));\n            #else\n            return half4(color, 1);\n            #endif\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        Pass\n        {\n            Name \"UberPost\"\n\n            LOD 100\n            ZTest Always ZWrite Off Cull Off\n            //ColorMask RGB\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragUberPost\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"UberPostXR\"\n            LOD 100\n            ZWrite Off ZTest LEqual Blend Off Cull Off\n\n            HLSLPROGRAM\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl\"\n\n                #pragma vertex VertVisibilityMeshXR\n                #pragma fragment FragUberPost\n            ENDHLSL\n\n        }\n    }\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 32
+        },
+        "end": {
+          "line": 13,
+          "col": 117
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "target": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 19
+        },
+        "end": {
+          "line": 24,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl",
+      "target": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 19
+        },
+        "end": {
+          "line": 25,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "target": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 19
+        },
+        "end": {
+          "line": 26,
+          "col": 98
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
+      "target": "<CORE>/ShaderLibrary/Color.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 19
+        },
+        "end": {
+          "line": 28,
+          "col": 84
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl",
+      "target": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 29,
+          "col": 19
+        },
+        "end": {
+          "line": 29,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 19
+        },
+        "end": {
+          "line": 32,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
+      "target": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 19
+        },
+        "end": {
+          "line": 33,
+          "col": 99
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "target": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 19
+        },
+        "end": {
+          "line": 34,
+          "col": 109
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl",
+      "target": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 19
+        },
+        "end": {
+          "line": 35,
+          "col": 101
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 19
+        },
+        "end": {
+          "line": 36,
+          "col": 96
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:350",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "target": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 27
+        },
+        "end": {
+          "line": 351,
+          "col": 111
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:3",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 3,
+          "col": 1
+        },
+        "end": {
+          "line": 324,
+          "col": 12
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 4
+      },
+      "contentStartLine": 4,
+      "contentEndLine": 323,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:338",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 338,
+          "col": 1
+        },
+        "end": {
+          "line": 341,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 339
+      },
+      "contentStartLine": 339,
+      "contentEndLine": 340,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/UberPost.shader:350",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 350,
+          "col": 1
+        },
+        "end": {
+          "line": 355,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 351
+      },
+      "contentStartLine": 351,
+      "contentEndLine": 354,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "outline": [
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 32
+        },
+        "end": {
+          "line": 13,
+          "col": 117
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17",
+      "kind": "macro",
+      "name": "HDR_INPUT",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 17
+        },
+        "end": {
+          "line": 21,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 19
+        },
+        "end": {
+          "line": 24,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 19
+        },
+        "end": {
+          "line": 25,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 19
+        },
+        "end": {
+          "line": 26,
+          "col": 98
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 19
+        },
+        "end": {
+          "line": 28,
+          "col": 84
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 29,
+          "col": 19
+        },
+        "end": {
+          "line": 29,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 19
+        },
+        "end": {
+          "line": 32,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 19
+        },
+        "end": {
+          "line": 33,
+          "col": 99
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 19
+        },
+        "end": {
+          "line": 34,
+          "col": 109
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 19
+        },
+        "end": {
+          "line": 35,
+          "col": 101
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 19
+        },
+        "end": {
+          "line": 36,
+          "col": 96
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21",
+      "kind": "macro",
+      "name": "BLOOM",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 21
+        },
+        "end": {
+          "line": 40,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25",
+      "kind": "macro",
+      "name": "BLOOM_DIRT",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 25
+        },
+        "end": {
+          "line": 42,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17",
+      "kind": "macro",
+      "name": "DistCenter",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 17
+        },
+        "end": {
+          "line": 75,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17",
+      "kind": "macro",
+      "name": "DistAxis",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 76,
+          "col": 17
+        },
+        "end": {
+          "line": 76,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17",
+      "kind": "macro",
+      "name": "DistTheta",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 77,
+          "col": 17
+        },
+        "end": {
+          "line": 77,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17",
+      "kind": "macro",
+      "name": "DistSigma",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 78,
+          "col": 17
+        },
+        "end": {
+          "line": 78,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17",
+      "kind": "macro",
+      "name": "DistScale",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 17
+        },
+        "end": {
+          "line": 79,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17",
+      "kind": "macro",
+      "name": "DistIntensity",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 17
+        },
+        "end": {
+          "line": 80,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17",
+      "kind": "macro",
+      "name": "ChromaAmount",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 17
+        },
+        "end": {
+          "line": 82,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17",
+      "kind": "macro",
+      "name": "BloomIntensity",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 17
+        },
+        "end": {
+          "line": 84,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17",
+      "kind": "macro",
+      "name": "BloomTint",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 17
+        },
+        "end": {
+          "line": 85,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17",
+      "kind": "macro",
+      "name": "LensDirtScale",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 17
+        },
+        "end": {
+          "line": 86,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17",
+      "kind": "macro",
+      "name": "LensDirtOffset",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 17
+        },
+        "end": {
+          "line": 87,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17",
+      "kind": "macro",
+      "name": "LensDirtIntensity",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 17
+        },
+        "end": {
+          "line": 88,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17",
+      "kind": "macro",
+      "name": "VignetteColor",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 90,
+          "col": 17
+        },
+        "end": {
+          "line": 90,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17",
+      "kind": "macro",
+      "name": "VignetteCenterEye0",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 17
+        },
+        "end": {
+          "line": 92,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17",
+      "kind": "macro",
+      "name": "VignetteCenterEye1",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 17
+        },
+        "end": {
+          "line": 93,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17",
+      "kind": "macro",
+      "name": "VignetteCenter",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 17
+        },
+        "end": {
+          "line": 95,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17",
+      "kind": "macro",
+      "name": "VignetteIntensity",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 17
+        },
+        "end": {
+          "line": 97,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17",
+      "kind": "macro",
+      "name": "VignetteSmoothness",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 17
+        },
+        "end": {
+          "line": 98,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17",
+      "kind": "macro",
+      "name": "VignetteRoundness",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 17
+        },
+        "end": {
+          "line": 99,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17",
+      "kind": "macro",
+      "name": "LutParams",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 17
+        },
+        "end": {
+          "line": 101,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17",
+      "kind": "macro",
+      "name": "PostExposure",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 102,
+          "col": 17
+        },
+        "end": {
+          "line": 102,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17",
+      "kind": "macro",
+      "name": "UserLutParams",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 17
+        },
+        "end": {
+          "line": 103,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17",
+      "kind": "macro",
+      "name": "UserLutContribution",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 17
+        },
+        "end": {
+          "line": 104,
+          "col": 36
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17",
+      "kind": "macro",
+      "name": "GrainIntensity",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 17
+        },
+        "end": {
+          "line": 106,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17",
+      "kind": "macro",
+      "name": "GrainResponse",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 17
+        },
+        "end": {
+          "line": 107,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17",
+      "kind": "macro",
+      "name": "GrainScale",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 17
+        },
+        "end": {
+          "line": 108,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17",
+      "kind": "macro",
+      "name": "GrainOffset",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 17
+        },
+        "end": {
+          "line": 109,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17",
+      "kind": "macro",
+      "name": "DitheringScale",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 17
+        },
+        "end": {
+          "line": 111,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17",
+      "kind": "macro",
+      "name": "DitheringOffset",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 112,
+          "col": 17
+        },
+        "end": {
+          "line": 112,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17",
+      "kind": "macro",
+      "name": "AlphaScale",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 17
+        },
+        "end": {
+          "line": 114,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17",
+      "kind": "macro",
+      "name": "AlphaBias",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 17
+        },
+        "end": {
+          "line": 115,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17",
+      "kind": "macro",
+      "name": "MinNits",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 17
+        },
+        "end": {
+          "line": 117,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17",
+      "kind": "macro",
+      "name": "MaxNits",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 17
+        },
+        "end": {
+          "line": 118,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17",
+      "kind": "macro",
+      "name": "PaperWhite",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 17
+        },
+        "end": {
+          "line": 119,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17",
+      "kind": "macro",
+      "name": "OneOverPaperWhite",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 120,
+          "col": 17
+        },
+        "end": {
+          "line": 120,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16",
+      "kind": "function",
+      "name": "DistortUV",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 122,
+          "col": 16
+        },
+        "end": {
+          "line": 122,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15",
+      "kind": "function",
+      "name": "FragUberPost",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 15
+        },
+        "end": {
+          "line": 149,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5",
+      "kind": "subshader",
+      "name": "SubShader 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 326,
+          "col": 5
+        },
+        "end": {
+          "line": 358,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9",
+      "kind": "pass",
+      "name": "Pass 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 330,
+          "col": 9
+        },
+        "end": {
+          "line": 342,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9",
+      "kind": "pass",
+      "name": "Pass 2",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 344,
+          "col": 9
+        },
+        "end": {
+          "line": 357,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 27
+        },
+        "end": {
+          "line": 351,
+          "col": 111
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32",
+    "sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19",
+    "sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21",
+    "sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25",
+    "sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17",
+    "sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17",
+    "sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17",
+    "sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17",
+    "sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17",
+    "sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17",
+    "sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17",
+    "sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17",
+    "sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17",
+    "sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17",
+    "sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17",
+    "sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17",
+    "sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17",
+    "sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17",
+    "sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17",
+    "sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17",
+    "sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17",
+    "sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17",
+    "sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17",
+    "sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17",
+    "sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17",
+    "sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17",
+    "sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17",
+    "sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17",
+    "sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17",
+    "sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17",
+    "sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17",
+    "sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17",
+    "sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17",
+    "sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17",
+    "sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17",
+    "sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17",
+    "sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17",
+    "sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17",
+    "sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17",
+    "sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16",
+    "sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l13",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:13:32"
+    },
+    {
+      "anchor": "mc-hdr-input-l21",
+      "symbolId": "sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/UberPost.shader:21:17"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:24:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l25",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:25:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-screencoordoverride-hlsl-l26",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:26:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l28",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:28:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l29",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:29:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l32",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:32:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l33",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:33:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingfullscreen-hlsl-l34",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:34:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l35",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:35:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l36",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:36:19"
+    },
+    {
+      "anchor": "mc-bloom-l40",
+      "symbolId": "sym:macro:BLOOM:<URP>/Shaders/PostProcessing/UberPost.shader:40:21"
+    },
+    {
+      "anchor": "mc-bloom-dirt-l42",
+      "symbolId": "sym:macro:BLOOM_DIRT:<URP>/Shaders/PostProcessing/UberPost.shader:42:25"
+    },
+    {
+      "anchor": "mc-distcenter-l75",
+      "symbolId": "sym:macro:DistCenter:<URP>/Shaders/PostProcessing/UberPost.shader:75:17"
+    },
+    {
+      "anchor": "mc-distaxis-l76",
+      "symbolId": "sym:macro:DistAxis:<URP>/Shaders/PostProcessing/UberPost.shader:76:17"
+    },
+    {
+      "anchor": "mc-disttheta-l77",
+      "symbolId": "sym:macro:DistTheta:<URP>/Shaders/PostProcessing/UberPost.shader:77:17"
+    },
+    {
+      "anchor": "mc-distsigma-l78",
+      "symbolId": "sym:macro:DistSigma:<URP>/Shaders/PostProcessing/UberPost.shader:78:17"
+    },
+    {
+      "anchor": "mc-distscale-l79",
+      "symbolId": "sym:macro:DistScale:<URP>/Shaders/PostProcessing/UberPost.shader:79:17"
+    },
+    {
+      "anchor": "mc-distintensity-l80",
+      "symbolId": "sym:macro:DistIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:80:17"
+    },
+    {
+      "anchor": "mc-chromaamount-l82",
+      "symbolId": "sym:macro:ChromaAmount:<URP>/Shaders/PostProcessing/UberPost.shader:82:17"
+    },
+    {
+      "anchor": "mc-bloomintensity-l84",
+      "symbolId": "sym:macro:BloomIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:84:17"
+    },
+    {
+      "anchor": "mc-bloomtint-l85",
+      "symbolId": "sym:macro:BloomTint:<URP>/Shaders/PostProcessing/UberPost.shader:85:17"
+    },
+    {
+      "anchor": "mc-lensdirtscale-l86",
+      "symbolId": "sym:macro:LensDirtScale:<URP>/Shaders/PostProcessing/UberPost.shader:86:17"
+    },
+    {
+      "anchor": "mc-lensdirtoffset-l87",
+      "symbolId": "sym:macro:LensDirtOffset:<URP>/Shaders/PostProcessing/UberPost.shader:87:17"
+    },
+    {
+      "anchor": "mc-lensdirtintensity-l88",
+      "symbolId": "sym:macro:LensDirtIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:88:17"
+    },
+    {
+      "anchor": "mc-vignettecolor-l90",
+      "symbolId": "sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17"
+    },
+    {
+      "anchor": "mc-vignettecentereye0-l92",
+      "symbolId": "sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17"
+    },
+    {
+      "anchor": "mc-vignettecentereye1-l93",
+      "symbolId": "sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17"
+    },
+    {
+      "anchor": "mc-vignettecenter-l95",
+      "symbolId": "sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17"
+    },
+    {
+      "anchor": "mc-vignetteintensity-l97",
+      "symbolId": "sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17"
+    },
+    {
+      "anchor": "mc-vignettesmoothness-l98",
+      "symbolId": "sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17"
+    },
+    {
+      "anchor": "mc-vignetteroundness-l99",
+      "symbolId": "sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17"
+    },
+    {
+      "anchor": "mc-lutparams-l101",
+      "symbolId": "sym:macro:LutParams:<URP>/Shaders/PostProcessing/UberPost.shader:101:17"
+    },
+    {
+      "anchor": "mc-postexposure-l102",
+      "symbolId": "sym:macro:PostExposure:<URP>/Shaders/PostProcessing/UberPost.shader:102:17"
+    },
+    {
+      "anchor": "mc-userlutparams-l103",
+      "symbolId": "sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17"
+    },
+    {
+      "anchor": "mc-userlutcontribution-l104",
+      "symbolId": "sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17"
+    },
+    {
+      "anchor": "mc-grainintensity-l106",
+      "symbolId": "sym:macro:GrainIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:106:17"
+    },
+    {
+      "anchor": "mc-grainresponse-l107",
+      "symbolId": "sym:macro:GrainResponse:<URP>/Shaders/PostProcessing/UberPost.shader:107:17"
+    },
+    {
+      "anchor": "mc-grainscale-l108",
+      "symbolId": "sym:macro:GrainScale:<URP>/Shaders/PostProcessing/UberPost.shader:108:17"
+    },
+    {
+      "anchor": "mc-grainoffset-l109",
+      "symbolId": "sym:macro:GrainOffset:<URP>/Shaders/PostProcessing/UberPost.shader:109:17"
+    },
+    {
+      "anchor": "mc-ditheringscale-l111",
+      "symbolId": "sym:macro:DitheringScale:<URP>/Shaders/PostProcessing/UberPost.shader:111:17"
+    },
+    {
+      "anchor": "mc-ditheringoffset-l112",
+      "symbolId": "sym:macro:DitheringOffset:<URP>/Shaders/PostProcessing/UberPost.shader:112:17"
+    },
+    {
+      "anchor": "mc-alphascale-l114",
+      "symbolId": "sym:macro:AlphaScale:<URP>/Shaders/PostProcessing/UberPost.shader:114:17"
+    },
+    {
+      "anchor": "mc-alphabias-l115",
+      "symbolId": "sym:macro:AlphaBias:<URP>/Shaders/PostProcessing/UberPost.shader:115:17"
+    },
+    {
+      "anchor": "mc-minnits-l117",
+      "symbolId": "sym:macro:MinNits:<URP>/Shaders/PostProcessing/UberPost.shader:117:17"
+    },
+    {
+      "anchor": "mc-maxnits-l118",
+      "symbolId": "sym:macro:MaxNits:<URP>/Shaders/PostProcessing/UberPost.shader:118:17"
+    },
+    {
+      "anchor": "mc-paperwhite-l119",
+      "symbolId": "sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:119:17"
+    },
+    {
+      "anchor": "mc-oneoverpaperwhite-l120",
+      "symbolId": "sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/UberPost.shader:120:17"
+    },
+    {
+      "anchor": "fn-distortuv-l122",
+      "symbolId": "sym:function:DistortUV:<URP>/Shaders/PostProcessing/UberPost.shader:122:16"
+    },
+    {
+      "anchor": "fn-fraguberpost-l149",
+      "symbolId": "sym:function:FragUberPost:<URP>/Shaders/PostProcessing/UberPost.shader:149:15"
+    },
+    {
+      "anchor": "sb-subshader-1-l326",
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/UberPost.shader:326:5"
+    },
+    {
+      "anchor": "ps-pass-1-l330",
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/UberPost.shader:330:9"
+    },
+    {
+      "anchor": "ps-pass-2-l344",
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/UberPost.shader:344:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l351",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/UberPost.shader:351:27"
+    }
+  ]
+}

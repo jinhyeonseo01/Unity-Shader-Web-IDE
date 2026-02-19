@@ -1,1 +1,123 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Utils/Universal2D.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl","language":"hlsl","lineCount":48,"source":"#ifndef UNIVERSAL_FALLBACK_2D_INCLUDED\n#define UNIVERSAL_FALLBACK_2D_INCLUDED\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv        : TEXCOORD0;\n    float4 vertex : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nVaryings vert(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.vertex = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap);\n\n    return output;\n}\n\nhalf4 frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    half2 uv = input.uv;\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n#ifdef _ALPHAPREMULTIPLY_ON\n    color *= alpha;\n#endif\n    return half4(color, alpha);\n}\n\n#endif\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9","kind":"macro","name":"UNIVERSAL_FALLBACK_2D_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":39}}},{"symbolId":"sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8","kind":"struct","name":"Attributes","languageContext":"hlsl","range":{"start":{"line":4,"col":8},"end":{"line":9,"col":3}}},{"symbolId":"sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8","kind":"struct","name":"Varyings","languageContext":"hlsl","range":{"start":{"line":11,"col":8},"end":{"line":16,"col":3}}},{"symbolId":"sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10","kind":"function","name":"vert","languageContext":"hlsl","range":{"start":{"line":18,"col":10},"end":{"line":18,"col":14}}},{"symbolId":"sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7","kind":"function","name":"frag","languageContext":"hlsl","range":{"start":{"line":32,"col":7},"end":{"line":32,"col":11}}}],"symbolIds":["sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9","sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8","sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8","sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10","sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7"],"legacyAnchors":[{"anchor":"mc-universal-fallback-2d-included-l2","symbolId":"sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9"},{"anchor":"st-attributes-l4","symbolId":"sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8"},{"anchor":"st-varyings-l11","symbolId":"sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8"},{"anchor":"fn-vert-l18","symbolId":"sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10"},{"anchor":"fn-frag-l32","symbolId":"sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl",
+  "language": "hlsl",
+  "lineCount": 48,
+  "source": "#ifndef UNIVERSAL_FALLBACK_2D_INCLUDED\n#define UNIVERSAL_FALLBACK_2D_INCLUDED\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv        : TEXCOORD0;\n    float4 vertex : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nVaryings vert(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.vertex = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap);\n\n    return output;\n}\n\nhalf4 frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    half2 uv = input.uv;\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n#ifdef _ALPHAPREMULTIPLY_ON\n    color *= alpha;\n#endif\n    return half4(color, alpha);\n}\n\n#endif\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_FALLBACK_2D_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "kind": "struct",
+      "name": "Attributes",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "kind": "struct",
+      "name": "Varyings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
+      "kind": "function",
+      "name": "vert",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 10
+        },
+        "end": {
+          "line": 18,
+          "col": 14
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7",
+      "kind": "function",
+      "name": "frag",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 7
+        },
+        "end": {
+          "line": 32,
+          "col": 11
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9",
+    "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+    "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+    "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
+    "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-fallback-2d-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9"
+    },
+    {
+      "anchor": "st-attributes-l4",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8"
+    },
+    {
+      "anchor": "st-varyings-l11",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8"
+    },
+    {
+      "anchor": "fn-vert-l18",
+      "symbolId": "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10"
+    },
+    {
+      "anchor": "fn-frag-l32",
+      "symbolId": "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7"
+    }
+  ]
+}

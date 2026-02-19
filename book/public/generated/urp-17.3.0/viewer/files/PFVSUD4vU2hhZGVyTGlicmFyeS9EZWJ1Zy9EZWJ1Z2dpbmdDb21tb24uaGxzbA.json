@@ -1,1 +1,511 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdDb21tb24uaGxzbA","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl","language":"hlsl","lineCount":301,"source":"\n#ifndef UNIVERSAL_DEBUGGING_COMMON_INCLUDED\n#define UNIVERSAL_DEBUGGING_COMMON_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl\"\n\n#if defined(DEBUG_DISPLAY)\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl\"\n\n// Material settings...\nint _DebugMaterialMode;\nint _DebugVertexAttributeMode;\nint _DebugMaterialValidationMode;\n\n// Rendering settings...\nint _DebugFullScreenMode;\nint _DebugSceneOverrideMode;\nint _DebugMipInfoMode;\nint _DebugMipMapStatusMode;\nint _DebugMipMapShowStatusCode;\nhalf _DebugMipMapOpacity;\nhalf _DebugMipMapRecentlyUpdatedCooldown;\nint _DebugMipMapTerrainTextureMode;\nint _DebugValidationMode;\n\n// Lighting settings...\nint _DebugLightingMode;\nint _DebugLightingFeatureFlags;\n\nhalf _DebugValidateAlbedoMinLuminance = 0.01;\nhalf _DebugValidateAlbedoMaxLuminance = 0.90;\nhalf _DebugValidateAlbedoSaturationTolerance = 0.214;\nhalf _DebugValidateAlbedoHueTolerance = 0.104;\nhalf3 _DebugValidateAlbedoCompareColor = half3(0.5, 0.5, 0.5);\n\nuint _DebugRenderingLayerMask = 0;\n\nCBUFFER_START(_DebugDisplayConstant)\nfloat4 _DebugRenderingLayerMaskColors [32];\nCBUFFER_END\n\nhalf _DebugValidateMetallicMinValue = 0;\nhalf _DebugValidateMetallicMaxValue = 0.9;\n\nfloat4 _DebugColor;\nfloat4 _DebugColorInvalidMode;\nfloat4 _DebugValidateBelowMinThresholdColor;\nfloat4 _DebugValidateAboveMaxThresholdColor;\n\n// Not particular to any settings; used by MipMap debugging because we don't have reliable access to _Time.y\nfloat _DebugCurrentRealTime;\n\n// We commonly need to undo a previous TRANSFORM_TEX to get UV0s back, followed by a TRANSFORM_TEX with the UV0s / _ST of the StreamingDebugTex... hence, this macro.\n#define UNDO_TRANSFORM_TEX(uv, undoTex)    ((uv - undoTex##_ST.zw) / undoTex##_ST.xy)\n\nhalf3 GetDebugColor(uint index)\n{\n    uint clampedIndex = clamp(index, 0, DEBUG_COLORS_COUNT-1);\n    return kDebugColorGradient[clampedIndex].rgb;\n}\n\nbool TryGetDebugColorInvalidMode(out half4 debugColor)\n{\n    // Depending upon how we want to deal with invalid modes, this code may need to change,\n    // for now we'll simply make each pixel use \"_DebugColorInvalidMode\"...\n    debugColor = _DebugColorInvalidMode;\n    return true;\n}\n\nuint GetMipMapLevel(float2 nonNormalizedUVCoordinate)\n{\n    // The OpenGL Graphics System: A Specification 4.2\n    //  - chapter 3.9.11, equation 3.21\n\n    float2  dx_vtc = ddx(nonNormalizedUVCoordinate);\n    float2  dy_vtc = ddy(nonNormalizedUVCoordinate);\n    float delta_max_sqr = max(dot(dx_vtc, dx_vtc), dot(dy_vtc, dy_vtc));\n\n    return (uint)(0.5 * log2(delta_max_sqr));\n}\n\nbool CalculateValidationAlbedo(half3 albedo, out half4 color)\n{\n    half luminance = Luminance(albedo);\n\n    if (luminance < _DebugValidateAlbedoMinLuminance)\n    {\n        color = _DebugValidateBelowMinThresholdColor;\n    }\n    else if (luminance > _DebugValidateAlbedoMaxLuminance)\n    {\n        color = _DebugValidateAboveMaxThresholdColor;\n    }\n    else\n    {\n        half3 hsv = RgbToHsv(albedo);\n        half hue = hsv.r;\n        half sat = hsv.g;\n\n        half3 compHSV = RgbToHsv(_DebugValidateAlbedoCompareColor.rgb);\n        half compHue = compHSV.r;\n        half compSat = compHSV.g;\n\n        if ((compSat - _DebugValidateAlbedoSaturationTolerance > sat) || ((compHue - _DebugValidateAlbedoHueTolerance > hue) && (compHue - _DebugValidateAlbedoHueTolerance + 1.0 > hue)))\n        {\n            color = _DebugValidateBelowMinThresholdColor;\n        }\n        else if ((sat > compSat + _DebugValidateAlbedoSaturationTolerance) || ((hue > compHue + _DebugValidateAlbedoHueTolerance) && (hue > compHue + _DebugValidateAlbedoHueTolerance - 1.0)))\n        {\n            color = _DebugValidateAboveMaxThresholdColor;\n        }\n        else\n        {\n            color = half4(luminance, luminance, luminance, 1.0);\n        }\n    }\n    return true;\n}\n\nbool CalculateColorForDebugSceneOverride(out half4 color)\n{\n    if (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE)\n    {\n        color = 0;\n        return false;\n    }\n    else\n    {\n        color = _DebugColor;\n        return true;\n    }\n}\n\nhalf4 BlitScreenSpaceDigit(half4 originalColor, uint2 screenSpaceCoords, int digit, uint spacing, bool invertColors)\n{\n    half4 outColor = originalColor;\n\n    const uint2 pixCoord = screenSpaceCoords / 2;\n    const uint2 tileSize = uint2(spacing, spacing);\n    const int2 coord = (pixCoord & (tileSize - 1)) - int2(tileSize.x/4+1, tileSize.y/3-3);\n\n    UNITY_LOOP for (int i = 0; i <= 1; ++i)\n    {\n        // 0 == shadow, 1 == text\n        if (SampleDebugFontNumber2Digits(coord + i, digit))\n        {\n            outColor = (i == 0)\n                ? (invertColors ? half4(1, 1, 1, 1) : half4(0, 0, 0, 1))\n                : (invertColors ? half4(0, 0, 0, 1) : half4(1, 1, 1, 1));\n        }\n    }\n\n    return outColor;\n}\n\nvoid GetHatchedColor(uint2 screenSpaceCoords, half4 hatchingColor, inout half4 debugColor)\n{\n    const uint spacing = 16; // increase spacing compared to the legend (easier on the eyes)\n    const uint thickness = 3;\n    if((screenSpaceCoords.x + screenSpaceCoords.y) % spacing < thickness)\n        debugColor = hatchingColor;\n}\n\nvoid GetHatchedColor(uint2 screenSpaceCoords, inout half4 debugColor)\n{\n    GetHatchedColor(screenSpaceCoords, half4(0.1, 0.1, 0.1, 1), debugColor);\n}\n\n// Keep in sync with GetTextureDataDebug in HDRP's Runtime/Debug/DebugDisplay.hlsl\nbool CalculateColorForDebugMipmapStreaming(in uint mipCount, uint2 screenSpaceCoords, in float4 texelSize, in float2 uv, in float4 mipInfo, in float4 streamInfo, in half3 originalColor, inout half4 debugColor)\n{\n    bool hasDebugColor = false;\n    bool needsHatching;\n\n    switch (_DebugMipInfoMode)\n    {\n        case DEBUGMIPINFOMODE_NONE:\n            hasDebugColor = false;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_COUNT:\n            debugColor = half4(GetDebugMipCountColor(mipCount, needsHatching), 1);\n            if (needsHatching)\n            {\n                half4 hatchingColor = half4(GetDebugMipCountHatchingColor(mipCount), 1);\n                GetHatchedColor(screenSpaceCoords, hatchingColor, debugColor);\n            }\n\n            if (mipCount > 0 && mipCount <= 14)\n                debugColor = BlitScreenSpaceDigit(debugColor, screenSpaceCoords, mipCount, 32, true);\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_RATIO:\n            debugColor = half4(GetDebugMipColorIncludingMipReduction(originalColor, mipCount, texelSize, uv, mipInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_PERFORMANCE:\n            debugColor = half4(GetDebugStreamingMipColor(mipCount, mipInfo, streamInfo, needsHatching), 1);\n            if (needsHatching)\n                GetHatchedColor(screenSpaceCoords, debugColor);\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_STATUS:\n            if(_DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE)\n                debugColor = half4(GetDebugStreamingStatusColor(streamInfo, needsHatching), 1);\n            else\n                debugColor = half4(GetDebugPerMaterialStreamingStatusColor(streamInfo, needsHatching), 1);\n            if (needsHatching)\n                GetHatchedColor(screenSpaceCoords, debugColor);\n\n            if (_DebugMipMapShowStatusCode && _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE && !IsStreaming(streamInfo))\n            {\n                if (GetStatusCode(streamInfo, false) != kMipmapDebugStatusCodeNotSet && GetStatusCode(streamInfo, false) != kMipmapDebugStatusCodeNoTexture) // we're ignoring these because there's just one status anyway (so the color itself is enough)\n                    debugColor = BlitScreenSpaceDigit(debugColor, screenSpaceCoords, GetStatusCode(streamInfo, false), 16, false);\n            }\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_PRIORITY:\n            debugColor = half4(GetDebugStreamingPriorityColor(streamInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_ACTIVITY:\n            debugColor = half4(GetDebugStreamingRecentlyUpdatedColor(_DebugCurrentRealTime, _DebugMipMapRecentlyUpdatedCooldown, _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_MATERIAL, streamInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        default:\n            hasDebugColor = TryGetDebugColorInvalidMode(debugColor);\n            break;\n    }\n\n    // Blend the original color with the debug color\n    if(hasDebugColor)\n        debugColor = lerp(half4(originalColor, 1), debugColor, _DebugMipMapOpacity);\n\n    return hasDebugColor;\n}\n\n#else\n\n// When \"DEBUG_DISPLAY\" isn't defined this macro just returns the original UVs.\n#define UNDO_TRANSFORM_TEX(uv, undoTex)    uv\n\n#endif\n\nbool IsAlphaDiscardEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE);\n    #else\n    return true;\n    #endif\n}\n\nbool IsFogEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugMaterialMode == DEBUGMATERIALMODE_NONE) &&\n           (_DebugVertexAttributeMode == DEBUGVERTEXATTRIBUTEMODE_NONE) &&\n           (_DebugMaterialValidationMode == DEBUGMATERIALVALIDATIONMODE_NONE) &&\n           (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE) &&\n           (_DebugMipInfoMode == DEBUGMIPINFOMODE_NONE) &&\n           (_DebugLightingMode == DEBUGLIGHTINGMODE_NONE) &&\n           (_DebugLightingFeatureFlags == 0) &&\n           (_DebugValidationMode == DEBUGVALIDATIONMODE_NONE);\n    #else\n    return true;\n    #endif\n}\n\nbool IsLightingFeatureEnabled(uint bitMask)\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugLightingFeatureFlags == 0) || ((_DebugLightingFeatureFlags & bitMask) != 0);\n    #else\n    return true;\n    #endif\n}\n\nbool IsOnlyAOLightingFeatureEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return _DebugLightingFeatureFlags == DEBUGLIGHTINGFEATUREFLAGS_AMBIENT_OCCLUSION;\n    #else\n    return false;\n    #endif\n}\n\n#endif\n","includes":[{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl","target":"<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":99}}},{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl","target":"<CORE>/ShaderLibrary/Color.hlsl","kind":"include","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":76}}},{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl","target":"<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl","kind":"include","range":{"start":{"line":10,"col":11},"end":{"line":10,"col":91}}},{"fileId":"<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl","target":"<CORE>/ShaderLibrary/Debug.hlsl","kind":"include","range":{"start":{"line":11,"col":11},"end":{"line":11,"col":76}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9","kind":"macro","name":"UNIVERSAL_DEBUGGING_COMMON_INCLUDED","languageContext":"hlsl","range":{"start":{"line":3,"col":9},"end":{"line":3,"col":44}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":99}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl","languageContext":"hlsl","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":76}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl","languageContext":"hlsl","range":{"start":{"line":10,"col":11},"end":{"line":10,"col":91}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl","languageContext":"hlsl","range":{"start":{"line":11,"col":11},"end":{"line":11,"col":76}}},{"symbolId":"sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9","kind":"macro","name":"UNDO_TRANSFORM_TEX","languageContext":"hlsl","range":{"start":{"line":57,"col":9},"end":{"line":57,"col":27}}},{"symbolId":"sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7","kind":"function","name":"GetDebugColor","languageContext":"hlsl","range":{"start":{"line":59,"col":7},"end":{"line":59,"col":20}}},{"symbolId":"sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6","kind":"function","name":"TryGetDebugColorInvalidMode","languageContext":"hlsl","range":{"start":{"line":65,"col":6},"end":{"line":65,"col":33}}},{"symbolId":"sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6","kind":"function","name":"GetMipMapLevel","languageContext":"hlsl","range":{"start":{"line":73,"col":6},"end":{"line":73,"col":20}}},{"symbolId":"sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6","kind":"function","name":"CalculateValidationAlbedo","languageContext":"hlsl","range":{"start":{"line":85,"col":6},"end":{"line":85,"col":31}}},{"symbolId":"sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6","kind":"function","name":"CalculateColorForDebugSceneOverride","languageContext":"hlsl","range":{"start":{"line":123,"col":6},"end":{"line":123,"col":41}}},{"symbolId":"sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7","kind":"function","name":"BlitScreenSpaceDigit","languageContext":"hlsl","range":{"start":{"line":137,"col":7},"end":{"line":137,"col":27}}},{"symbolId":"sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6","kind":"function","name":"GetHatchedColor","languageContext":"hlsl","range":{"start":{"line":159,"col":6},"end":{"line":159,"col":21}}},{"symbolId":"sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6","kind":"function","name":"GetHatchedColor","languageContext":"hlsl","range":{"start":{"line":167,"col":6},"end":{"line":167,"col":21}}},{"symbolId":"sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6","kind":"function","name":"CalculateColorForDebugMipmapStreaming","languageContext":"hlsl","range":{"start":{"line":173,"col":6},"end":{"line":173,"col":43}}},{"symbolId":"sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9","kind":"macro","name":"UNDO_TRANSFORM_TEX","languageContext":"hlsl","range":{"start":{"line":253,"col":9},"end":{"line":253,"col":27}}},{"symbolId":"sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6","kind":"function","name":"IsAlphaDiscardEnabled","languageContext":"hlsl","range":{"start":{"line":257,"col":6},"end":{"line":257,"col":27}}},{"symbolId":"sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6","kind":"function","name":"IsFogEnabled","languageContext":"hlsl","range":{"start":{"line":266,"col":6},"end":{"line":266,"col":18}}},{"symbolId":"sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6","kind":"function","name":"IsLightingFeatureEnabled","languageContext":"hlsl","range":{"start":{"line":282,"col":6},"end":{"line":282,"col":30}}},{"symbolId":"sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6","kind":"function","name":"IsOnlyAOLightingFeatureEnabled","languageContext":"hlsl","range":{"start":{"line":291,"col":6},"end":{"line":291,"col":36}}}],"symbolIds":["sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11","sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9","sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7","sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6","sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6","sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6","sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6","sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7","sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6","sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6","sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6","sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9","sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6","sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6","sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6","sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6"],"legacyAnchors":[{"anchor":"mc-universal-debugging-common-included-l3","symbolId":"sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugviewenums-cs-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreaming-hlsl-l10","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l11","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11"},{"anchor":"mc-undo-transform-tex-l57","symbolId":"sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9"},{"anchor":"fn-getdebugcolor-l59","symbolId":"sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7"},{"anchor":"fn-trygetdebugcolorinvalidmode-l65","symbolId":"sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6"},{"anchor":"fn-getmipmaplevel-l73","symbolId":"sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6"},{"anchor":"fn-calculatevalidationalbedo-l85","symbolId":"sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6"},{"anchor":"fn-calculatecolorfordebugsceneoverride-l123","symbolId":"sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6"},{"anchor":"fn-blitscreenspacedigit-l137","symbolId":"sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7"},{"anchor":"fn-gethatchedcolor-l159","symbolId":"sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6"},{"anchor":"fn-gethatchedcolor-l167","symbolId":"sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6"},{"anchor":"fn-calculatecolorfordebugmipmapstreaming-l173","symbolId":"sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6"},{"anchor":"mc-undo-transform-tex-l253","symbolId":"sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9"},{"anchor":"fn-isalphadiscardenabled-l257","symbolId":"sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6"},{"anchor":"fn-isfogenabled-l266","symbolId":"sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6"},{"anchor":"fn-islightingfeatureenabled-l282","symbolId":"sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6"},{"anchor":"fn-isonlyaolightingfeatureenabled-l291","symbolId":"sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdDb21tb24uaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+  "language": "hlsl",
+  "lineCount": 301,
+  "source": "\n#ifndef UNIVERSAL_DEBUGGING_COMMON_INCLUDED\n#define UNIVERSAL_DEBUGGING_COMMON_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl\"\n\n#if defined(DEBUG_DISPLAY)\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl\"\n\n// Material settings...\nint _DebugMaterialMode;\nint _DebugVertexAttributeMode;\nint _DebugMaterialValidationMode;\n\n// Rendering settings...\nint _DebugFullScreenMode;\nint _DebugSceneOverrideMode;\nint _DebugMipInfoMode;\nint _DebugMipMapStatusMode;\nint _DebugMipMapShowStatusCode;\nhalf _DebugMipMapOpacity;\nhalf _DebugMipMapRecentlyUpdatedCooldown;\nint _DebugMipMapTerrainTextureMode;\nint _DebugValidationMode;\n\n// Lighting settings...\nint _DebugLightingMode;\nint _DebugLightingFeatureFlags;\n\nhalf _DebugValidateAlbedoMinLuminance = 0.01;\nhalf _DebugValidateAlbedoMaxLuminance = 0.90;\nhalf _DebugValidateAlbedoSaturationTolerance = 0.214;\nhalf _DebugValidateAlbedoHueTolerance = 0.104;\nhalf3 _DebugValidateAlbedoCompareColor = half3(0.5, 0.5, 0.5);\n\nuint _DebugRenderingLayerMask = 0;\n\nCBUFFER_START(_DebugDisplayConstant)\nfloat4 _DebugRenderingLayerMaskColors [32];\nCBUFFER_END\n\nhalf _DebugValidateMetallicMinValue = 0;\nhalf _DebugValidateMetallicMaxValue = 0.9;\n\nfloat4 _DebugColor;\nfloat4 _DebugColorInvalidMode;\nfloat4 _DebugValidateBelowMinThresholdColor;\nfloat4 _DebugValidateAboveMaxThresholdColor;\n\n// Not particular to any settings; used by MipMap debugging because we don't have reliable access to _Time.y\nfloat _DebugCurrentRealTime;\n\n// We commonly need to undo a previous TRANSFORM_TEX to get UV0s back, followed by a TRANSFORM_TEX with the UV0s / _ST of the StreamingDebugTex... hence, this macro.\n#define UNDO_TRANSFORM_TEX(uv, undoTex)    ((uv - undoTex##_ST.zw) / undoTex##_ST.xy)\n\nhalf3 GetDebugColor(uint index)\n{\n    uint clampedIndex = clamp(index, 0, DEBUG_COLORS_COUNT-1);\n    return kDebugColorGradient[clampedIndex].rgb;\n}\n\nbool TryGetDebugColorInvalidMode(out half4 debugColor)\n{\n    // Depending upon how we want to deal with invalid modes, this code may need to change,\n    // for now we'll simply make each pixel use \"_DebugColorInvalidMode\"...\n    debugColor = _DebugColorInvalidMode;\n    return true;\n}\n\nuint GetMipMapLevel(float2 nonNormalizedUVCoordinate)\n{\n    // The OpenGL Graphics System: A Specification 4.2\n    //  - chapter 3.9.11, equation 3.21\n\n    float2  dx_vtc = ddx(nonNormalizedUVCoordinate);\n    float2  dy_vtc = ddy(nonNormalizedUVCoordinate);\n    float delta_max_sqr = max(dot(dx_vtc, dx_vtc), dot(dy_vtc, dy_vtc));\n\n    return (uint)(0.5 * log2(delta_max_sqr));\n}\n\nbool CalculateValidationAlbedo(half3 albedo, out half4 color)\n{\n    half luminance = Luminance(albedo);\n\n    if (luminance < _DebugValidateAlbedoMinLuminance)\n    {\n        color = _DebugValidateBelowMinThresholdColor;\n    }\n    else if (luminance > _DebugValidateAlbedoMaxLuminance)\n    {\n        color = _DebugValidateAboveMaxThresholdColor;\n    }\n    else\n    {\n        half3 hsv = RgbToHsv(albedo);\n        half hue = hsv.r;\n        half sat = hsv.g;\n\n        half3 compHSV = RgbToHsv(_DebugValidateAlbedoCompareColor.rgb);\n        half compHue = compHSV.r;\n        half compSat = compHSV.g;\n\n        if ((compSat - _DebugValidateAlbedoSaturationTolerance > sat) || ((compHue - _DebugValidateAlbedoHueTolerance > hue) && (compHue - _DebugValidateAlbedoHueTolerance + 1.0 > hue)))\n        {\n            color = _DebugValidateBelowMinThresholdColor;\n        }\n        else if ((sat > compSat + _DebugValidateAlbedoSaturationTolerance) || ((hue > compHue + _DebugValidateAlbedoHueTolerance) && (hue > compHue + _DebugValidateAlbedoHueTolerance - 1.0)))\n        {\n            color = _DebugValidateAboveMaxThresholdColor;\n        }\n        else\n        {\n            color = half4(luminance, luminance, luminance, 1.0);\n        }\n    }\n    return true;\n}\n\nbool CalculateColorForDebugSceneOverride(out half4 color)\n{\n    if (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE)\n    {\n        color = 0;\n        return false;\n    }\n    else\n    {\n        color = _DebugColor;\n        return true;\n    }\n}\n\nhalf4 BlitScreenSpaceDigit(half4 originalColor, uint2 screenSpaceCoords, int digit, uint spacing, bool invertColors)\n{\n    half4 outColor = originalColor;\n\n    const uint2 pixCoord = screenSpaceCoords / 2;\n    const uint2 tileSize = uint2(spacing, spacing);\n    const int2 coord = (pixCoord & (tileSize - 1)) - int2(tileSize.x/4+1, tileSize.y/3-3);\n\n    UNITY_LOOP for (int i = 0; i <= 1; ++i)\n    {\n        // 0 == shadow, 1 == text\n        if (SampleDebugFontNumber2Digits(coord + i, digit))\n        {\n            outColor = (i == 0)\n                ? (invertColors ? half4(1, 1, 1, 1) : half4(0, 0, 0, 1))\n                : (invertColors ? half4(0, 0, 0, 1) : half4(1, 1, 1, 1));\n        }\n    }\n\n    return outColor;\n}\n\nvoid GetHatchedColor(uint2 screenSpaceCoords, half4 hatchingColor, inout half4 debugColor)\n{\n    const uint spacing = 16; // increase spacing compared to the legend (easier on the eyes)\n    const uint thickness = 3;\n    if((screenSpaceCoords.x + screenSpaceCoords.y) % spacing < thickness)\n        debugColor = hatchingColor;\n}\n\nvoid GetHatchedColor(uint2 screenSpaceCoords, inout half4 debugColor)\n{\n    GetHatchedColor(screenSpaceCoords, half4(0.1, 0.1, 0.1, 1), debugColor);\n}\n\n// Keep in sync with GetTextureDataDebug in HDRP's Runtime/Debug/DebugDisplay.hlsl\nbool CalculateColorForDebugMipmapStreaming(in uint mipCount, uint2 screenSpaceCoords, in float4 texelSize, in float2 uv, in float4 mipInfo, in float4 streamInfo, in half3 originalColor, inout half4 debugColor)\n{\n    bool hasDebugColor = false;\n    bool needsHatching;\n\n    switch (_DebugMipInfoMode)\n    {\n        case DEBUGMIPINFOMODE_NONE:\n            hasDebugColor = false;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_COUNT:\n            debugColor = half4(GetDebugMipCountColor(mipCount, needsHatching), 1);\n            if (needsHatching)\n            {\n                half4 hatchingColor = half4(GetDebugMipCountHatchingColor(mipCount), 1);\n                GetHatchedColor(screenSpaceCoords, hatchingColor, debugColor);\n            }\n\n            if (mipCount > 0 && mipCount <= 14)\n                debugColor = BlitScreenSpaceDigit(debugColor, screenSpaceCoords, mipCount, 32, true);\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_RATIO:\n            debugColor = half4(GetDebugMipColorIncludingMipReduction(originalColor, mipCount, texelSize, uv, mipInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_PERFORMANCE:\n            debugColor = half4(GetDebugStreamingMipColor(mipCount, mipInfo, streamInfo, needsHatching), 1);\n            if (needsHatching)\n                GetHatchedColor(screenSpaceCoords, debugColor);\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_STATUS:\n            if(_DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE)\n                debugColor = half4(GetDebugStreamingStatusColor(streamInfo, needsHatching), 1);\n            else\n                debugColor = half4(GetDebugPerMaterialStreamingStatusColor(streamInfo, needsHatching), 1);\n            if (needsHatching)\n                GetHatchedColor(screenSpaceCoords, debugColor);\n\n            if (_DebugMipMapShowStatusCode && _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_TEXTURE && !IsStreaming(streamInfo))\n            {\n                if (GetStatusCode(streamInfo, false) != kMipmapDebugStatusCodeNotSet && GetStatusCode(streamInfo, false) != kMipmapDebugStatusCodeNoTexture) // we're ignoring these because there's just one status anyway (so the color itself is enough)\n                    debugColor = BlitScreenSpaceDigit(debugColor, screenSpaceCoords, GetStatusCode(streamInfo, false), 16, false);\n            }\n\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_PRIORITY:\n            debugColor = half4(GetDebugStreamingPriorityColor(streamInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        case DEBUGMIPINFOMODE_MIP_STREAMING_ACTIVITY:\n            debugColor = half4(GetDebugStreamingRecentlyUpdatedColor(_DebugCurrentRealTime, _DebugMipMapRecentlyUpdatedCooldown, _DebugMipMapStatusMode == DEBUGMIPMAPSTATUSMODE_MATERIAL, streamInfo), 1);\n            hasDebugColor = true;\n            break;\n\n        default:\n            hasDebugColor = TryGetDebugColorInvalidMode(debugColor);\n            break;\n    }\n\n    // Blend the original color with the debug color\n    if(hasDebugColor)\n        debugColor = lerp(half4(originalColor, 1), debugColor, _DebugMipMapOpacity);\n\n    return hasDebugColor;\n}\n\n#else\n\n// When \"DEBUG_DISPLAY\" isn't defined this macro just returns the original UVs.\n#define UNDO_TRANSFORM_TEX(uv, undoTex)    uv\n\n#endif\n\nbool IsAlphaDiscardEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE);\n    #else\n    return true;\n    #endif\n}\n\nbool IsFogEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugMaterialMode == DEBUGMATERIALMODE_NONE) &&\n           (_DebugVertexAttributeMode == DEBUGVERTEXATTRIBUTEMODE_NONE) &&\n           (_DebugMaterialValidationMode == DEBUGMATERIALVALIDATIONMODE_NONE) &&\n           (_DebugSceneOverrideMode == DEBUGSCENEOVERRIDEMODE_NONE) &&\n           (_DebugMipInfoMode == DEBUGMIPINFOMODE_NONE) &&\n           (_DebugLightingMode == DEBUGLIGHTINGMODE_NONE) &&\n           (_DebugLightingFeatureFlags == 0) &&\n           (_DebugValidationMode == DEBUGVALIDATIONMODE_NONE);\n    #else\n    return true;\n    #endif\n}\n\nbool IsLightingFeatureEnabled(uint bitMask)\n{\n    #if defined(DEBUG_DISPLAY)\n    return (_DebugLightingFeatureFlags == 0) || ((_DebugLightingFeatureFlags & bitMask) != 0);\n    #else\n    return true;\n    #endif\n}\n\nbool IsOnlyAOLightingFeatureEnabled()\n{\n    #if defined(DEBUG_DISPLAY)\n    return _DebugLightingFeatureFlags == DEBUGLIGHTINGFEATUREFLAGS_AMBIENT_OCCLUSION;\n    #else\n    return false;\n    #endif\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
+      "target": "<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 99
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
+      "target": "<CORE>/ShaderLibrary/Color.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 76
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "target": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 11
+        },
+        "end": {
+          "line": 10,
+          "col": 91
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl",
+      "target": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 11
+        },
+        "end": {
+          "line": 11,
+          "col": 76
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_DEBUGGING_COMMON_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 9
+        },
+        "end": {
+          "line": 3,
+          "col": 44
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 99
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 76
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 11
+        },
+        "end": {
+          "line": 10,
+          "col": 91
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 11
+        },
+        "end": {
+          "line": 11,
+          "col": 76
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9",
+      "kind": "macro",
+      "name": "UNDO_TRANSFORM_TEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 9
+        },
+        "end": {
+          "line": 57,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7",
+      "kind": "function",
+      "name": "GetDebugColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 7
+        },
+        "end": {
+          "line": 59,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6",
+      "kind": "function",
+      "name": "TryGetDebugColorInvalidMode",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 6
+        },
+        "end": {
+          "line": 65,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6",
+      "kind": "function",
+      "name": "GetMipMapLevel",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 73,
+          "col": 6
+        },
+        "end": {
+          "line": 73,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6",
+      "kind": "function",
+      "name": "CalculateValidationAlbedo",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 6
+        },
+        "end": {
+          "line": 85,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6",
+      "kind": "function",
+      "name": "CalculateColorForDebugSceneOverride",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 6
+        },
+        "end": {
+          "line": 123,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7",
+      "kind": "function",
+      "name": "BlitScreenSpaceDigit",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 7
+        },
+        "end": {
+          "line": 137,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6",
+      "kind": "function",
+      "name": "GetHatchedColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 159,
+          "col": 6
+        },
+        "end": {
+          "line": 159,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6",
+      "kind": "function",
+      "name": "GetHatchedColor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 167,
+          "col": 6
+        },
+        "end": {
+          "line": 167,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6",
+      "kind": "function",
+      "name": "CalculateColorForDebugMipmapStreaming",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 173,
+          "col": 6
+        },
+        "end": {
+          "line": 173,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9",
+      "kind": "macro",
+      "name": "UNDO_TRANSFORM_TEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 9
+        },
+        "end": {
+          "line": 253,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6",
+      "kind": "function",
+      "name": "IsAlphaDiscardEnabled",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 257,
+          "col": 6
+        },
+        "end": {
+          "line": 257,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6",
+      "kind": "function",
+      "name": "IsFogEnabled",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 266,
+          "col": 6
+        },
+        "end": {
+          "line": 266,
+          "col": 18
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6",
+      "kind": "function",
+      "name": "IsLightingFeatureEnabled",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 282,
+          "col": 6
+        },
+        "end": {
+          "line": 282,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6",
+      "kind": "function",
+      "name": "IsOnlyAOLightingFeatureEnabled",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 291,
+          "col": 6
+        },
+        "end": {
+          "line": 291,
+          "col": 36
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11",
+    "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9",
+    "sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7",
+    "sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6",
+    "sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6",
+    "sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6",
+    "sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6",
+    "sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7",
+    "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6",
+    "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6",
+    "sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6",
+    "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9",
+    "sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6",
+    "sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6",
+    "sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6",
+    "sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-debugging-common-included-l3",
+      "symbolId": "sym:macro:UNIVERSAL_DEBUGGING_COMMON_INCLUDED:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:3:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugviewenums-cs-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:9:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreaming-hlsl-l10",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:10:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l11",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:11:11"
+    },
+    {
+      "anchor": "mc-undo-transform-tex-l57",
+      "symbolId": "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:57:9"
+    },
+    {
+      "anchor": "fn-getdebugcolor-l59",
+      "symbolId": "sym:function:GetDebugColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:59:7"
+    },
+    {
+      "anchor": "fn-trygetdebugcolorinvalidmode-l65",
+      "symbolId": "sym:function:TryGetDebugColorInvalidMode:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:65:6"
+    },
+    {
+      "anchor": "fn-getmipmaplevel-l73",
+      "symbolId": "sym:function:GetMipMapLevel:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:73:6"
+    },
+    {
+      "anchor": "fn-calculatevalidationalbedo-l85",
+      "symbolId": "sym:function:CalculateValidationAlbedo:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:6"
+    },
+    {
+      "anchor": "fn-calculatecolorfordebugsceneoverride-l123",
+      "symbolId": "sym:function:CalculateColorForDebugSceneOverride:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:123:6"
+    },
+    {
+      "anchor": "fn-blitscreenspacedigit-l137",
+      "symbolId": "sym:function:BlitScreenSpaceDigit:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:137:7"
+    },
+    {
+      "anchor": "fn-gethatchedcolor-l159",
+      "symbolId": "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:159:6"
+    },
+    {
+      "anchor": "fn-gethatchedcolor-l167",
+      "symbolId": "sym:function:GetHatchedColor:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:167:6"
+    },
+    {
+      "anchor": "fn-calculatecolorfordebugmipmapstreaming-l173",
+      "symbolId": "sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:173:6"
+    },
+    {
+      "anchor": "mc-undo-transform-tex-l253",
+      "symbolId": "sym:macro:UNDO_TRANSFORM_TEX:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:253:9"
+    },
+    {
+      "anchor": "fn-isalphadiscardenabled-l257",
+      "symbolId": "sym:function:IsAlphaDiscardEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:257:6"
+    },
+    {
+      "anchor": "fn-isfogenabled-l266",
+      "symbolId": "sym:function:IsFogEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:6"
+    },
+    {
+      "anchor": "fn-islightingfeatureenabled-l282",
+      "symbolId": "sym:function:IsLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:6"
+    },
+    {
+      "anchor": "fn-isonlyaolightingfeatureenabled-l291",
+      "symbolId": "sym:function:IsOnlyAOLightingFeatureEnabled:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:6"
+    }
+  ]
+}

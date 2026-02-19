@@ -1,1 +1,121 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhOb3JtYWxzUGFzcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","language":"hlsl","lineCount":99,"source":"#ifndef UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\nVaryingsDepthNormalsParticle DepthNormalsVertex(AttributesDepthNormalsParticle input)\n{\n    VaryingsDepthNormalsParticle output = (VaryingsDepthNormalsParticle)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normal, input.tangent);\n\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n\n    #if defined(_NORMALMAP)\n        output.normalWS = half4(normalInput.normalWS, viewDirWS.x);\n        output.tangentWS = half4(normalInput.tangentWS, viewDirWS.y);\n        output.bitangentWS = half4(normalInput.bitangentWS, viewDirWS.z);\n    #else\n        output.normalWS = normalInput.normalWS;\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.clipPos = vertexInput.positionCS;\n\n    #if defined(_ALPHATEST_ON)\n        output.color = GetParticleColor(input.color);\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        #if defined(_FLIPBOOKBLENDING_ON)\n            #if defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords.xyxy, 0.0);\n            #else\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords, input.texcoordBlend);\n            #endif\n        #else\n            GetParticleTexcoords(output.texcoord, input.texcoords.xy);\n        #endif\n    #endif\n\n    return output;\n}\n\nhalf4 DepthNormalsFragment(VaryingsDepthNormalsParticle input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    // Inputs...\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        float2 uv = input.texcoord;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 blendUv = input.texcoord2AndBlend;\n        #else\n            float3 blendUv = float3(0,0,0);\n        #endif\n    #endif\n\n    // Check if we need to discard...\n    #if defined(_ALPHATEST_ON)\n        half4 vertexColor = input.color;\n        half4 baseColor = _BaseColor;\n        half4 albedo = BlendTexture(TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap), uv, blendUv) * baseColor;\n\n        half4 colorAddSubDiff = half4(0, 0, 0, 0);\n        #if defined(_COLORADDSUBDIFF_ON)\n            colorAddSubDiff = _BaseColorAddSubDiff;\n        #endif\n\n        albedo = MixParticleColor(albedo, vertexColor, colorAddSubDiff);\n        AlphaDiscard(albedo.a, _Cutoff);\n    #endif\n\n    // Normals...\n    #ifdef _NORMALMAP\n        half3 normalTS = SampleNormalTS(uv, blendUv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap), _BumpScale);\n        float3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n    #else\n        float3 normalWS = input.normalWS;\n    #endif\n\n    // Output...\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on some platforms\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        return half4(packedNormalWS, 0.0);\n    #else\n        return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n    #endif\n}\n\n#endif // UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n","includes":[{"fileId":"<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":60}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"symbolId":"sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30","kind":"function","name":"DepthNormalsVertex","languageContext":"hlsl","range":{"start":{"line":6,"col":30},"end":{"line":6,"col":48}}},{"symbolId":"sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7","kind":"function","name":"DepthNormalsFragment","languageContext":"hlsl","range":{"start":{"line":48,"col":7},"end":{"line":48,"col":27}}}],"symbolIds":["sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11","sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30","sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7"],"legacyAnchors":[{"anchor":"mc-universal-particles-lit-depth-normals-pass-included-l2","symbolId":"sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11"},{"anchor":"fn-depthnormalsvertex-l6","symbolId":"sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30"},{"anchor":"fn-depthnormalsfragment-l48","symbolId":"sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 99,
+  "source": "#ifndef UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\nVaryingsDepthNormalsParticle DepthNormalsVertex(AttributesDepthNormalsParticle input)\n{\n    VaryingsDepthNormalsParticle output = (VaryingsDepthNormalsParticle)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normal, input.tangent);\n\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n\n    #if defined(_NORMALMAP)\n        output.normalWS = half4(normalInput.normalWS, viewDirWS.x);\n        output.tangentWS = half4(normalInput.tangentWS, viewDirWS.y);\n        output.bitangentWS = half4(normalInput.bitangentWS, viewDirWS.z);\n    #else\n        output.normalWS = normalInput.normalWS;\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.clipPos = vertexInput.positionCS;\n\n    #if defined(_ALPHATEST_ON)\n        output.color = GetParticleColor(input.color);\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        #if defined(_FLIPBOOKBLENDING_ON)\n            #if defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords.xyxy, 0.0);\n            #else\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords, input.texcoordBlend);\n            #endif\n        #else\n            GetParticleTexcoords(output.texcoord, input.texcoords.xy);\n        #endif\n    #endif\n\n    return output;\n}\n\nhalf4 DepthNormalsFragment(VaryingsDepthNormalsParticle input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    // Inputs...\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        float2 uv = input.texcoord;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 blendUv = input.texcoord2AndBlend;\n        #else\n            float3 blendUv = float3(0,0,0);\n        #endif\n    #endif\n\n    // Check if we need to discard...\n    #if defined(_ALPHATEST_ON)\n        half4 vertexColor = input.color;\n        half4 baseColor = _BaseColor;\n        half4 albedo = BlendTexture(TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap), uv, blendUv) * baseColor;\n\n        half4 colorAddSubDiff = half4(0, 0, 0, 0);\n        #if defined(_COLORADDSUBDIFF_ON)\n            colorAddSubDiff = _BaseColorAddSubDiff;\n        #endif\n\n        albedo = MixParticleColor(albedo, vertexColor, colorAddSubDiff);\n        AlphaDiscard(albedo.a, _Cutoff);\n    #endif\n\n    // Normals...\n    #ifdef _NORMALMAP\n        half3 normalTS = SampleNormalTS(uv, blendUv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap), _BumpScale);\n        float3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n    #else\n        float3 normalWS = input.normalWS;\n    #endif\n\n    // Output...\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on some platforms\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        return half4(packedNormalWS, 0.0);\n    #else\n        return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n    #endif\n}\n\n#endif // UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 60
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30",
+      "kind": "function",
+      "name": "DepthNormalsVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 30
+        },
+        "end": {
+          "line": 6,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7",
+      "kind": "function",
+      "name": "DepthNormalsFragment",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 7
+        },
+        "end": {
+          "line": 48,
+          "col": 27
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11",
+    "sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30",
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-particles-lit-depth-normals-pass-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11"
+    },
+    {
+      "anchor": "fn-depthnormalsvertex-l6",
+      "symbolId": "sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30"
+    },
+    {
+      "anchor": "fn-depthnormalsfragment-l48",
+      "symbolId": "sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7"
+    }
+  ]
+}

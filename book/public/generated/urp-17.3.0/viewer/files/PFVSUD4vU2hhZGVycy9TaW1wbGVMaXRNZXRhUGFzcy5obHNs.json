@@ -1,1 +1,100 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/SimpleLitMetaPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/SimpleLitMetaPass.hlsl","language":"hlsl","lineCount":16,"source":"#ifndef UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n#define UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl\"\n\nhalf4 UniversalFragmentMetaSimple(Varyings input) : SV_Target\n{\n    float2 uv = input.uv;\n    MetaInput metaInput;\n    metaInput.Albedo = _BaseColor.rgb * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;\n    metaInput.Emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n\n    return UniversalFragmentMeta(input, metaInput);\n}\n#endif\n","includes":[{"fileId":"<URP>/Shaders/SimpleLitMetaPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl","target":"<URP>/ShaderLibrary/UniversalMetaPass.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":93}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":48}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":93}}},{"symbolId":"sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7","kind":"function","name":"UniversalFragmentMetaSimple","languageContext":"hlsl","range":{"start":{"line":6,"col":7},"end":{"line":6,"col":34}}}],"symbolIds":["sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11","sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7"],"legacyAnchors":[{"anchor":"mc-universal-simple-lit-meta-pass-included-l2","symbolId":"sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-universalmetapass-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11"},{"anchor":"fn-universalfragmentmetasimple-l6","symbolId":"sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 16,
+  "source": "#ifndef UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n#define UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl\"\n\nhalf4 UniversalFragmentMetaSimple(Varyings input) : SV_Target\n{\n    float2 uv = input.uv;\n    MetaInput metaInput;\n    metaInput.Albedo = _BaseColor.rgb * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;\n    metaInput.Emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n\n    return UniversalFragmentMeta(input, metaInput);\n}\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl",
+      "target": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 93
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 48
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 93
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7",
+      "kind": "function",
+      "name": "UniversalFragmentMetaSimple",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 7
+        },
+        "end": {
+          "line": 6,
+          "col": 34
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11",
+    "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-simple-lit-meta-pass-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-universalmetapass-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11"
+    },
+    {
+      "anchor": "fn-universalfragmentmetasimple-l6",
+      "symbolId": "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7"
+    }
+  ]
+}

@@ -1,1 +1,205 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/AmbientProbe.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/AmbientProbe.hlsl","language":"hlsl","lineCount":97,"source":"#ifndef __AMBIENTPROBE_HLSL__\n#define __AMBIENTPROBE_HLSL__\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl\"\n\n// Ambient Probe is preconvolved with clamped cosinus\n// In case we use a diffuse power, we have to edit the coefficients to change the convolution\n// This is currently not used because visual difference is really minor\nvoid ReconvolveAmbientProbeWithPower(float diffusePower, inout float4 SHCoefficients[7])\n{\n    if (diffusePower == 0.0f)\n        return;\n\n    // convolution coefs\n    float w = diffusePower + 1;\n    float kModifiedLambertian0 = 1.0f;\n    float kModifiedLambertian1 = (w + 1.0f) / (w + 2.0f);\n    float kModifiedLambertian2 = w / (w + 3.0f);\n\n    // ambient probe is pre-convolved by clamped cosine - we have to undo pre-convolution and\n    // convolve again with coefs for modified lambertian\n    float wrapScaling0 = kModifiedLambertian0 / kClampedCosine0;\n    float wrapScaling1 = kModifiedLambertian1 / kClampedCosine1;\n    float wrapScaling2 = kModifiedLambertian2 / kClampedCosine2;\n\n    // handle coeficient packing - see AmbientProbeConvolution.compute : PackSHFromScratchBuffer\n    float3 ambient6 = float3(SHCoefficients[3].z, SHCoefficients[4].z, SHCoefficients[5].z) / 3.0f;\n    float3 ambient0 = float3(SHCoefficients[0].a, SHCoefficients[1].a, SHCoefficients[2].a) + ambient6;\n\n    SHCoefficients[0].xyz *= wrapScaling1;\n    SHCoefficients[1].xyz *= wrapScaling1;\n    SHCoefficients[2].xyz *= wrapScaling1;\n    SHCoefficients[3]     *= wrapScaling2;\n    SHCoefficients[4]     *= wrapScaling2;\n    SHCoefficients[5]     *= wrapScaling2;\n    SHCoefficients[6]     *= wrapScaling2;\n\n    SHCoefficients[0].a = ambient0.r * wrapScaling0 - ambient6.r * wrapScaling2;\n    SHCoefficients[1].a = ambient0.g * wrapScaling0 - ambient6.g * wrapScaling2;\n    SHCoefficients[2].a = ambient0.b * wrapScaling0 - ambient6.b * wrapScaling2;\n}\n\n// We need to define this before including ProbeVolume.hlsl as that file expects this function to be defined.\n// AmbientProbe Data is fetch directly from a compute buffer to remain on GPU and is preconvolved with clamped cosinus\nreal3 EvaluateAmbientProbe(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    return SampleSH9(_AmbientProbeData, normalWS);\n#else\n    // Linear + constant polynomial terms\n    real3 res = SHEvalLinearL0L1(normalWS, unity_SHAr, unity_SHAg, unity_SHAb);\n\n    // Quadratic polynomials\n    res += SHEvalLinearL2(normalWS, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC);\n\n    return res;\n#endif\n}\n\nreal3 EvaluateAmbientProbeSRGB(real3 normalWS)\n{\n    real3 res = EvaluateAmbientProbe(normalWS);\n#ifdef UNITY_COLORSPACE_GAMMA\n    res = LinearToSRGB(res);\n#endif\n    return res;\n}\n\nreal3 SampleSH(real3 normalWS)\n{\n    return EvaluateAmbientProbeSRGB(normalWS);\n}\n\nreal3 EvaluateAmbientProbeL1(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    real4 SHCoefficients[3];\n    SHCoefficients[0] = _AmbientProbeData[0];\n    SHCoefficients[1] = _AmbientProbeData[1];\n    SHCoefficients[2] = _AmbientProbeData[2];\n    return SampleSH4_L1(SHCoefficients, normalWS);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\nreal3 EvaluateAmbientProbeL0()\n{\n#if AMBIENT_PROBE_BUFFER\n    return real3(_AmbientProbeData[0].w, _AmbientProbeData[1].w, _AmbientProbeData[2].w);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\n#endif\n","includes":[{"fileId":"<CORE>/ShaderLibrary/AmbientProbe.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl","target":"<CORE>/ShaderLibrary/SphericalHarmonics.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":89}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9","kind":"macro","name":"__AMBIENTPROBE_HLSL__","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":30}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":89}}},{"symbolId":"sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6","kind":"function","name":"ReconvolveAmbientProbeWithPower","languageContext":"hlsl","range":{"start":{"line":9,"col":6},"end":{"line":9,"col":37}}},{"symbolId":"sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7","kind":"function","name":"EvaluateAmbientProbe","languageContext":"hlsl","range":{"start":{"line":45,"col":7},"end":{"line":45,"col":27}}},{"symbolId":"sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7","kind":"function","name":"EvaluateAmbientProbeSRGB","languageContext":"hlsl","range":{"start":{"line":60,"col":7},"end":{"line":60,"col":31}}},{"symbolId":"sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7","kind":"function","name":"SampleSH","languageContext":"hlsl","range":{"start":{"line":69,"col":7},"end":{"line":69,"col":15}}},{"symbolId":"sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7","kind":"function","name":"EvaluateAmbientProbeL1","languageContext":"hlsl","range":{"start":{"line":74,"col":7},"end":{"line":74,"col":29}}},{"symbolId":"sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7","kind":"function","name":"EvaluateAmbientProbeL0","languageContext":"hlsl","range":{"start":{"line":87,"col":7},"end":{"line":87,"col":29}}}],"symbolIds":["sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11","sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6","sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7","sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7","sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7","sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7","sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"],"legacyAnchors":[{"anchor":"mc-ambientprobe-hlsl-l2","symbolId":"sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-sphericalharmonics-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11"},{"anchor":"fn-reconvolveambientprobewithpower-l9","symbolId":"sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6"},{"anchor":"fn-evaluateambientprobe-l45","symbolId":"sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7"},{"anchor":"fn-evaluateambientprobesrgb-l60","symbolId":"sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7"},{"anchor":"fn-samplesh-l69","symbolId":"sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7"},{"anchor":"fn-evaluateambientprobel1-l74","symbolId":"sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7"},{"anchor":"fn-evaluateambientprobel0-l87","symbolId":"sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/AmbientProbe.hlsl",
+  "language": "hlsl",
+  "lineCount": 97,
+  "source": "#ifndef __AMBIENTPROBE_HLSL__\n#define __AMBIENTPROBE_HLSL__\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl\"\n\n// Ambient Probe is preconvolved with clamped cosinus\n// In case we use a diffuse power, we have to edit the coefficients to change the convolution\n// This is currently not used because visual difference is really minor\nvoid ReconvolveAmbientProbeWithPower(float diffusePower, inout float4 SHCoefficients[7])\n{\n    if (diffusePower == 0.0f)\n        return;\n\n    // convolution coefs\n    float w = diffusePower + 1;\n    float kModifiedLambertian0 = 1.0f;\n    float kModifiedLambertian1 = (w + 1.0f) / (w + 2.0f);\n    float kModifiedLambertian2 = w / (w + 3.0f);\n\n    // ambient probe is pre-convolved by clamped cosine - we have to undo pre-convolution and\n    // convolve again with coefs for modified lambertian\n    float wrapScaling0 = kModifiedLambertian0 / kClampedCosine0;\n    float wrapScaling1 = kModifiedLambertian1 / kClampedCosine1;\n    float wrapScaling2 = kModifiedLambertian2 / kClampedCosine2;\n\n    // handle coeficient packing - see AmbientProbeConvolution.compute : PackSHFromScratchBuffer\n    float3 ambient6 = float3(SHCoefficients[3].z, SHCoefficients[4].z, SHCoefficients[5].z) / 3.0f;\n    float3 ambient0 = float3(SHCoefficients[0].a, SHCoefficients[1].a, SHCoefficients[2].a) + ambient6;\n\n    SHCoefficients[0].xyz *= wrapScaling1;\n    SHCoefficients[1].xyz *= wrapScaling1;\n    SHCoefficients[2].xyz *= wrapScaling1;\n    SHCoefficients[3]     *= wrapScaling2;\n    SHCoefficients[4]     *= wrapScaling2;\n    SHCoefficients[5]     *= wrapScaling2;\n    SHCoefficients[6]     *= wrapScaling2;\n\n    SHCoefficients[0].a = ambient0.r * wrapScaling0 - ambient6.r * wrapScaling2;\n    SHCoefficients[1].a = ambient0.g * wrapScaling0 - ambient6.g * wrapScaling2;\n    SHCoefficients[2].a = ambient0.b * wrapScaling0 - ambient6.b * wrapScaling2;\n}\n\n// We need to define this before including ProbeVolume.hlsl as that file expects this function to be defined.\n// AmbientProbe Data is fetch directly from a compute buffer to remain on GPU and is preconvolved with clamped cosinus\nreal3 EvaluateAmbientProbe(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    return SampleSH9(_AmbientProbeData, normalWS);\n#else\n    // Linear + constant polynomial terms\n    real3 res = SHEvalLinearL0L1(normalWS, unity_SHAr, unity_SHAg, unity_SHAb);\n\n    // Quadratic polynomials\n    res += SHEvalLinearL2(normalWS, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC);\n\n    return res;\n#endif\n}\n\nreal3 EvaluateAmbientProbeSRGB(real3 normalWS)\n{\n    real3 res = EvaluateAmbientProbe(normalWS);\n#ifdef UNITY_COLORSPACE_GAMMA\n    res = LinearToSRGB(res);\n#endif\n    return res;\n}\n\nreal3 SampleSH(real3 normalWS)\n{\n    return EvaluateAmbientProbeSRGB(normalWS);\n}\n\nreal3 EvaluateAmbientProbeL1(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    real4 SHCoefficients[3];\n    SHCoefficients[0] = _AmbientProbeData[0];\n    SHCoefficients[1] = _AmbientProbeData[1];\n    SHCoefficients[2] = _AmbientProbeData[2];\n    return SampleSH4_L1(SHCoefficients, normalWS);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\nreal3 EvaluateAmbientProbeL0()\n{\n#if AMBIENT_PROBE_BUFFER\n    return real3(_AmbientProbeData[0].w, _AmbientProbeData[1].w, _AmbientProbeData[2].w);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl",
+      "target": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 89
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9",
+      "kind": "macro",
+      "name": "__AMBIENTPROBE_HLSL__",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 89
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
+      "kind": "function",
+      "name": "ReconvolveAmbientProbeWithPower",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 6
+        },
+        "end": {
+          "line": 9,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7",
+      "kind": "function",
+      "name": "EvaluateAmbientProbe",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 7
+        },
+        "end": {
+          "line": 45,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7",
+      "kind": "function",
+      "name": "EvaluateAmbientProbeSRGB",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 60,
+          "col": 7
+        },
+        "end": {
+          "line": 60,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7",
+      "kind": "function",
+      "name": "SampleSH",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 7
+        },
+        "end": {
+          "line": 69,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7",
+      "kind": "function",
+      "name": "EvaluateAmbientProbeL1",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 7
+        },
+        "end": {
+          "line": 74,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7",
+      "kind": "function",
+      "name": "EvaluateAmbientProbeL0",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 7
+        },
+        "end": {
+          "line": 87,
+          "col": 29
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11",
+    "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
+    "sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7",
+    "sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7",
+    "sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7",
+    "sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7",
+    "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-ambientprobe-hlsl-l2",
+      "symbolId": "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-sphericalharmonics-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11"
+    },
+    {
+      "anchor": "fn-reconvolveambientprobewithpower-l9",
+      "symbolId": "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6"
+    },
+    {
+      "anchor": "fn-evaluateambientprobe-l45",
+      "symbolId": "sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7"
+    },
+    {
+      "anchor": "fn-evaluateambientprobesrgb-l60",
+      "symbolId": "sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7"
+    },
+    {
+      "anchor": "fn-samplesh-l69",
+      "symbolId": "sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7"
+    },
+    {
+      "anchor": "fn-evaluateambientprobel1-l74",
+      "symbolId": "sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7"
+    },
+    {
+      "anchor": "fn-evaluateambientprobel0-l87",
+      "symbolId": "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"
+    }
+  ]
+}

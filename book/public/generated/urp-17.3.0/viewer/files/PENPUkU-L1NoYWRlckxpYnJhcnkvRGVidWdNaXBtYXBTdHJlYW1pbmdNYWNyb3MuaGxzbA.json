@@ -1,1 +1,81 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl","language":"hlsl","lineCount":17,"source":"#ifndef UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n#define UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS        \\\n    float4 unity_MipmapStreaming_DebugTex_ST;        \\\n    float4 unity_MipmapStreaming_DebugTex_TexelSize; \\\n    float4 unity_MipmapStreaming_DebugTex_MipInfo;   \\\n    float4 unity_MipmapStreaming_DebugTex_StreamInfo;\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(tex) \\\n    float4 tex##_MipInfo;                                  \\\n    float4 tex##_StreamInfo;\n\n#endif // UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9","kind":"macro","name":"UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":53}}},{"symbolId":"sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9","kind":"macro","name":"UNITY_TEXTURE_STREAMING_DEBUG_VARS","languageContext":"hlsl","range":{"start":{"line":5,"col":9},"end":{"line":5,"col":43}}},{"symbolId":"sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9","kind":"macro","name":"UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX","languageContext":"hlsl","range":{"start":{"line":12,"col":9},"end":{"line":12,"col":51}}}],"symbolIds":["sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9","sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9","sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9"],"legacyAnchors":[{"anchor":"mc-unity-debug-mipmap-streaming-macros-included-l2","symbolId":"sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9"},{"anchor":"mc-unity-texture-streaming-debug-vars-l5","symbolId":"sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9"},{"anchor":"mc-unity-texture-streaming-debug-vars-for-tex-l12","symbolId":"sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+  "language": "hlsl",
+  "lineCount": 17,
+  "source": "#ifndef UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n#define UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS        \\\n    float4 unity_MipmapStreaming_DebugTex_ST;        \\\n    float4 unity_MipmapStreaming_DebugTex_TexelSize; \\\n    float4 unity_MipmapStreaming_DebugTex_MipInfo;   \\\n    float4 unity_MipmapStreaming_DebugTex_StreamInfo;\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(tex) \\\n    float4 tex##_MipInfo;                                  \\\n    float4 tex##_StreamInfo;\n\n#endif // UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 53
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9",
+      "kind": "macro",
+      "name": "UNITY_TEXTURE_STREAMING_DEBUG_VARS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 9
+        },
+        "end": {
+          "line": 5,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9",
+      "kind": "macro",
+      "name": "UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 9
+        },
+        "end": {
+          "line": 12,
+          "col": 51
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9",
+    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9",
+    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-unity-debug-mipmap-streaming-macros-included-l2",
+      "symbolId": "sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-unity-texture-streaming-debug-vars-l5",
+      "symbolId": "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9"
+    },
+    {
+      "anchor": "mc-unity-texture-streaming-debug-vars-for-tex-l12",
+      "symbolId": "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9"
+    }
+  ]
+}

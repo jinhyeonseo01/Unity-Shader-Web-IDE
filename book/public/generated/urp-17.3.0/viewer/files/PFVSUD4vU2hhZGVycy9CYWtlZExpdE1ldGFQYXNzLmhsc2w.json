@@ -1,1 +1,79 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/BakedLitMetaPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/Shaders/BakedLitMetaPass.hlsl","language":"hlsl","lineCount":7,"source":"#ifndef UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n#define UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl\"\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/BakedLitMetaPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl","target":"<URP>/Shaders/UnlitMetaPass.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":83}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":46}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":83}}}],"symbolIds":["sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"],"legacyAnchors":[{"anchor":"mc-universal-bakedlit-meta-pass-included-l2","symbolId":"sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-unlitmetapass-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 7,
+  "source": "#ifndef UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n#define UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl\"\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl",
+      "target": "<URP>/Shaders/UnlitMetaPass.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 83
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 83
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-bakedlit-meta-pass-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-unlitmetapass-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"
+    }
+  ]
+}

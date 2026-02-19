@@ -1,1 +1,616 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmdCcmlkZ2UuaGxzbA","routePath":"/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","language":"hlsl","lineCount":139,"source":"#ifndef UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n#define UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl\"\n\n#define SMAA_HLSL_4_1\n\n#if _SMAA_PRESET_LOW\n    #define SMAA_PRESET_LOW\n#elif _SMAA_PRESET_MEDIUM\n    #define SMAA_PRESET_MEDIUM\n#else\n    #define SMAA_PRESET_HIGH\n#endif\n\nTEXTURE2D_X(_BlendTexture);\nTEXTURE2D(_AreaTexture);\nTEXTURE2D(_SearchTexture);\n\nfloat4 _Metrics;\n\n#define SMAA_RT_METRICS _Metrics\n#define SMAA_AREATEX_SELECT(s) s.rg\n#define SMAA_SEARCHTEX_SELECT(s) s.a\n#define LinearSampler sampler_LinearClamp\n#define PointSampler sampler_PointClamp\n\n#if UNITY_COLORSPACE_GAMMA\n    #define GAMMA_FOR_EDGE_DETECTION (1)\n#else\n    #define GAMMA_FOR_EDGE_DETECTION (1/2.2)\n#endif\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl\"\n\n// ----------------------------------------------------------------------------------------\n// Edge Detection\n\nstruct VaryingsEdge\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float4 offsets[3]    : TEXCOORD1;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsEdge VertEdge(Attributes input)\n{\n    VaryingsEdge output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAAEdgeDetectionVS(output.texcoord, output.offsets);\n    return output;\n}\n\nfloat4 FragEdge(VaryingsEdge input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return float4(SMAAColorEdgeDetectionPS(input.texcoord, input.offsets, _BlitTexture), 0.0, 0.0);\n}\n\n// ----------------------------------------------------------------------------------------\n// Blend Weights Calculation\n\nstruct VaryingsBlend\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float2 pixcoord      : TEXCOORD1;\n    float4 offsets[3]    : TEXCOORD2;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsBlend VertBlend(Attributes input)\n{\n    VaryingsBlend output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAABlendingWeightCalculationVS(output.texcoord, output.pixcoord, output.offsets);\n    return output;\n}\n\nfloat4 FragBlend(VaryingsBlend input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return SMAABlendingWeightCalculationPS(input.texcoord, input.pixcoord, input.offsets, _BlitTexture, _AreaTexture, _SearchTexture, 0);\n}\n\n// ----------------------------------------------------------------------------------------\n// Neighborhood Blending\n\nstruct VaryingsNeighbor\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float4 offset        : TEXCOORD1;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsNeighbor VertNeighbor(Attributes input)\n{\n    VaryingsNeighbor output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAANeighborhoodBlendingVS(output.texcoord, output.offset);\n    return output;\n}\n\nfloat4 FragNeighbor(VaryingsNeighbor input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return SMAANeighborhoodBlendingPS(input.texcoord, input.offset, _BlitTexture, _BlendTexture);\n}\n\n#endif // UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n","includes":[{"fileId":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","target":"<CORE>/ShaderLibrary/Common.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":77}}},{"fileId":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":80}}},{"fileId":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl","target":"<URP>/Shaders/PostProcessing/Common.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":91}}},{"fileId":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl","target":"<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl","kind":"include","range":{"start":{"line":36,"col":11},"end":{"line":36,"col":118}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9","kind":"macro","name":"UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":45}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":77}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":80}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":91}}},{"symbolId":"sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9","kind":"macro","name":"SMAA_HLSL_4_1","languageContext":"hlsl","range":{"start":{"line":8,"col":9},"end":{"line":8,"col":22}}},{"symbolId":"sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13","kind":"macro","name":"SMAA_PRESET_LOW","languageContext":"hlsl","range":{"start":{"line":11,"col":13},"end":{"line":11,"col":28}}},{"symbolId":"sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13","kind":"macro","name":"SMAA_PRESET_MEDIUM","languageContext":"hlsl","range":{"start":{"line":13,"col":13},"end":{"line":13,"col":31}}},{"symbolId":"sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13","kind":"macro","name":"SMAA_PRESET_HIGH","languageContext":"hlsl","range":{"start":{"line":15,"col":13},"end":{"line":15,"col":29}}},{"symbolId":"sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9","kind":"macro","name":"SMAA_RT_METRICS","languageContext":"hlsl","range":{"start":{"line":24,"col":9},"end":{"line":24,"col":24}}},{"symbolId":"sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9","kind":"macro","name":"SMAA_AREATEX_SELECT","languageContext":"hlsl","range":{"start":{"line":25,"col":9},"end":{"line":25,"col":28}}},{"symbolId":"sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9","kind":"macro","name":"SMAA_SEARCHTEX_SELECT","languageContext":"hlsl","range":{"start":{"line":26,"col":9},"end":{"line":26,"col":30}}},{"symbolId":"sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9","kind":"macro","name":"LinearSampler","languageContext":"hlsl","range":{"start":{"line":27,"col":9},"end":{"line":27,"col":22}}},{"symbolId":"sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9","kind":"macro","name":"PointSampler","languageContext":"hlsl","range":{"start":{"line":28,"col":9},"end":{"line":28,"col":21}}},{"symbolId":"sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13","kind":"macro","name":"GAMMA_FOR_EDGE_DETECTION","languageContext":"hlsl","range":{"start":{"line":31,"col":13},"end":{"line":31,"col":37}}},{"symbolId":"sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13","kind":"macro","name":"GAMMA_FOR_EDGE_DETECTION","languageContext":"hlsl","range":{"start":{"line":33,"col":13},"end":{"line":33,"col":37}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl","languageContext":"hlsl","range":{"start":{"line":36,"col":11},"end":{"line":36,"col":118}}},{"symbolId":"sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8","kind":"struct","name":"VaryingsEdge","languageContext":"hlsl","range":{"start":{"line":41,"col":8},"end":{"line":47,"col":3}}},{"symbolId":"sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14","kind":"function","name":"VertEdge","languageContext":"hlsl","range":{"start":{"line":49,"col":14},"end":{"line":49,"col":22}}},{"symbolId":"sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8","kind":"function","name":"FragEdge","languageContext":"hlsl","range":{"start":{"line":65,"col":8},"end":{"line":65,"col":16}}},{"symbolId":"sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8","kind":"struct","name":"VaryingsBlend","languageContext":"hlsl","range":{"start":{"line":74,"col":8},"end":{"line":81,"col":3}}},{"symbolId":"sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15","kind":"function","name":"VertBlend","languageContext":"hlsl","range":{"start":{"line":83,"col":15},"end":{"line":83,"col":24}}},{"symbolId":"sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8","kind":"function","name":"FragBlend","languageContext":"hlsl","range":{"start":{"line":99,"col":8},"end":{"line":99,"col":17}}},{"symbolId":"sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8","kind":"struct","name":"VaryingsNeighbor","languageContext":"hlsl","range":{"start":{"line":108,"col":8},"end":{"line":114,"col":3}}},{"symbolId":"sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18","kind":"function","name":"VertNeighbor","languageContext":"hlsl","range":{"start":{"line":116,"col":18},"end":{"line":116,"col":30}}},{"symbolId":"sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8","kind":"function","name":"FragNeighbor","languageContext":"hlsl","range":{"start":{"line":132,"col":8},"end":{"line":132,"col":20}}}],"symbolIds":["sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11","sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9","sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13","sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13","sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13","sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9","sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9","sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9","sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9","sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9","sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13","sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11","sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8","sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14","sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8","sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8","sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15","sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8","sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8","sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18","sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8"],"legacyAnchors":[{"anchor":"mc-universal-postprocessing-smaa-bridge-l2","symbolId":"sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11"},{"anchor":"mc-smaa-hlsl-4-1-l8","symbolId":"sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9"},{"anchor":"mc-smaa-preset-low-l11","symbolId":"sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13"},{"anchor":"mc-smaa-preset-medium-l13","symbolId":"sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13"},{"anchor":"mc-smaa-preset-high-l15","symbolId":"sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13"},{"anchor":"mc-smaa-rt-metrics-l24","symbolId":"sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9"},{"anchor":"mc-smaa-areatex-select-l25","symbolId":"sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9"},{"anchor":"mc-smaa-searchtex-select-l26","symbolId":"sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9"},{"anchor":"mc-linearsampler-l27","symbolId":"sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9"},{"anchor":"mc-pointsampler-l28","symbolId":"sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9"},{"anchor":"mc-gamma-for-edge-detection-l31","symbolId":"sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13"},{"anchor":"mc-gamma-for-edge-detection-l33","symbolId":"sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-subpixelmorphologicalantialiasing-hlsl-l36","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11"},{"anchor":"st-varyingsedge-l41","symbolId":"sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8"},{"anchor":"fn-vertedge-l49","symbolId":"sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14"},{"anchor":"fn-fragedge-l65","symbolId":"sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8"},{"anchor":"st-varyingsblend-l74","symbolId":"sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8"},{"anchor":"fn-vertblend-l83","symbolId":"sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15"},{"anchor":"fn-fragblend-l99","symbolId":"sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8"},{"anchor":"st-varyingsneighbor-l108","symbolId":"sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8"},{"anchor":"fn-vertneighbor-l116","symbolId":"sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18"},{"anchor":"fn-fragneighbor-l132","symbolId":"sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmdCcmlkZ2UuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+  "language": "hlsl",
+  "lineCount": 139,
+  "source": "#ifndef UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n#define UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl\"\n\n#define SMAA_HLSL_4_1\n\n#if _SMAA_PRESET_LOW\n    #define SMAA_PRESET_LOW\n#elif _SMAA_PRESET_MEDIUM\n    #define SMAA_PRESET_MEDIUM\n#else\n    #define SMAA_PRESET_HIGH\n#endif\n\nTEXTURE2D_X(_BlendTexture);\nTEXTURE2D(_AreaTexture);\nTEXTURE2D(_SearchTexture);\n\nfloat4 _Metrics;\n\n#define SMAA_RT_METRICS _Metrics\n#define SMAA_AREATEX_SELECT(s) s.rg\n#define SMAA_SEARCHTEX_SELECT(s) s.a\n#define LinearSampler sampler_LinearClamp\n#define PointSampler sampler_PointClamp\n\n#if UNITY_COLORSPACE_GAMMA\n    #define GAMMA_FOR_EDGE_DETECTION (1)\n#else\n    #define GAMMA_FOR_EDGE_DETECTION (1/2.2)\n#endif\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl\"\n\n// ----------------------------------------------------------------------------------------\n// Edge Detection\n\nstruct VaryingsEdge\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float4 offsets[3]    : TEXCOORD1;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsEdge VertEdge(Attributes input)\n{\n    VaryingsEdge output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAAEdgeDetectionVS(output.texcoord, output.offsets);\n    return output;\n}\n\nfloat4 FragEdge(VaryingsEdge input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return float4(SMAAColorEdgeDetectionPS(input.texcoord, input.offsets, _BlitTexture), 0.0, 0.0);\n}\n\n// ----------------------------------------------------------------------------------------\n// Blend Weights Calculation\n\nstruct VaryingsBlend\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float2 pixcoord      : TEXCOORD1;\n    float4 offsets[3]    : TEXCOORD2;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsBlend VertBlend(Attributes input)\n{\n    VaryingsBlend output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAABlendingWeightCalculationVS(output.texcoord, output.pixcoord, output.offsets);\n    return output;\n}\n\nfloat4 FragBlend(VaryingsBlend input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return SMAABlendingWeightCalculationPS(input.texcoord, input.pixcoord, input.offsets, _BlitTexture, _AreaTexture, _SearchTexture, 0);\n}\n\n// ----------------------------------------------------------------------------------------\n// Neighborhood Blending\n\nstruct VaryingsNeighbor\n{\n    float4 positionCS    : SV_POSITION;\n    float2 texcoord      : TEXCOORD0;\n    float4 offset        : TEXCOORD1;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsNeighbor VertNeighbor(Attributes input)\n{\n    VaryingsNeighbor output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n    float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n    output.positionCS = pos;\n    output.texcoord   = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n    SMAANeighborhoodBlendingVS(output.texcoord, output.offset);\n    return output;\n}\n\nfloat4 FragNeighbor(VaryingsNeighbor input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return SMAANeighborhoodBlendingPS(input.texcoord, input.offset, _BlitTexture, _BlendTexture);\n}\n\n#endif // UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "target": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 77
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 80
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
+      "target": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 91
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "target": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 11
+        },
+        "end": {
+          "line": 36,
+          "col": 118
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 77
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 91
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9",
+      "kind": "macro",
+      "name": "SMAA_HLSL_4_1",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 9
+        },
+        "end": {
+          "line": 8,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13",
+      "kind": "macro",
+      "name": "SMAA_PRESET_LOW",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 13
+        },
+        "end": {
+          "line": 11,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13",
+      "kind": "macro",
+      "name": "SMAA_PRESET_MEDIUM",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 13
+        },
+        "end": {
+          "line": 13,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13",
+      "kind": "macro",
+      "name": "SMAA_PRESET_HIGH",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 13
+        },
+        "end": {
+          "line": 15,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9",
+      "kind": "macro",
+      "name": "SMAA_RT_METRICS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 9
+        },
+        "end": {
+          "line": 24,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9",
+      "kind": "macro",
+      "name": "SMAA_AREATEX_SELECT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 9
+        },
+        "end": {
+          "line": 25,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9",
+      "kind": "macro",
+      "name": "SMAA_SEARCHTEX_SELECT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 9
+        },
+        "end": {
+          "line": 26,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9",
+      "kind": "macro",
+      "name": "LinearSampler",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 9
+        },
+        "end": {
+          "line": 27,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9",
+      "kind": "macro",
+      "name": "PointSampler",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 9
+        },
+        "end": {
+          "line": 28,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13",
+      "kind": "macro",
+      "name": "GAMMA_FOR_EDGE_DETECTION",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 13
+        },
+        "end": {
+          "line": 31,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13",
+      "kind": "macro",
+      "name": "GAMMA_FOR_EDGE_DETECTION",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 13
+        },
+        "end": {
+          "line": 33,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 11
+        },
+        "end": {
+          "line": 36,
+          "col": 118
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8",
+      "kind": "struct",
+      "name": "VaryingsEdge",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 8
+        },
+        "end": {
+          "line": 47,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14",
+      "kind": "function",
+      "name": "VertEdge",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 14
+        },
+        "end": {
+          "line": 49,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8",
+      "kind": "function",
+      "name": "FragEdge",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 8
+        },
+        "end": {
+          "line": 65,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8",
+      "kind": "struct",
+      "name": "VaryingsBlend",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 8
+        },
+        "end": {
+          "line": 81,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15",
+      "kind": "function",
+      "name": "VertBlend",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 15
+        },
+        "end": {
+          "line": 83,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8",
+      "kind": "function",
+      "name": "FragBlend",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 8
+        },
+        "end": {
+          "line": 99,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8",
+      "kind": "struct",
+      "name": "VaryingsNeighbor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 8
+        },
+        "end": {
+          "line": 114,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18",
+      "kind": "function",
+      "name": "VertNeighbor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 18
+        },
+        "end": {
+          "line": 116,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8",
+      "kind": "function",
+      "name": "FragNeighbor",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 8
+        },
+        "end": {
+          "line": 132,
+          "col": 20
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11",
+    "sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9",
+    "sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13",
+    "sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13",
+    "sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13",
+    "sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9",
+    "sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9",
+    "sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9",
+    "sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9",
+    "sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9",
+    "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13",
+    "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11",
+    "sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8",
+    "sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14",
+    "sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8",
+    "sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8",
+    "sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15",
+    "sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8",
+    "sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8",
+    "sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18",
+    "sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-postprocessing-smaa-bridge-l2",
+      "symbolId": "sym:macro:UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:6:11"
+    },
+    {
+      "anchor": "mc-smaa-hlsl-4-1-l8",
+      "symbolId": "sym:macro:SMAA_HLSL_4_1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:8:9"
+    },
+    {
+      "anchor": "mc-smaa-preset-low-l11",
+      "symbolId": "sym:macro:SMAA_PRESET_LOW:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:11:13"
+    },
+    {
+      "anchor": "mc-smaa-preset-medium-l13",
+      "symbolId": "sym:macro:SMAA_PRESET_MEDIUM:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:13:13"
+    },
+    {
+      "anchor": "mc-smaa-preset-high-l15",
+      "symbolId": "sym:macro:SMAA_PRESET_HIGH:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:15:13"
+    },
+    {
+      "anchor": "mc-smaa-rt-metrics-l24",
+      "symbolId": "sym:macro:SMAA_RT_METRICS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:24:9"
+    },
+    {
+      "anchor": "mc-smaa-areatex-select-l25",
+      "symbolId": "sym:macro:SMAA_AREATEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:25:9"
+    },
+    {
+      "anchor": "mc-smaa-searchtex-select-l26",
+      "symbolId": "sym:macro:SMAA_SEARCHTEX_SELECT:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:26:9"
+    },
+    {
+      "anchor": "mc-linearsampler-l27",
+      "symbolId": "sym:macro:LinearSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:27:9"
+    },
+    {
+      "anchor": "mc-pointsampler-l28",
+      "symbolId": "sym:macro:PointSampler:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:28:9"
+    },
+    {
+      "anchor": "mc-gamma-for-edge-detection-l31",
+      "symbolId": "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:31:13"
+    },
+    {
+      "anchor": "mc-gamma-for-edge-detection-l33",
+      "symbolId": "sym:macro:GAMMA_FOR_EDGE_DETECTION:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:33:13"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-subpixelmorphologicalantialiasing-hlsl-l36",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:36:11"
+    },
+    {
+      "anchor": "st-varyingsedge-l41",
+      "symbolId": "sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8"
+    },
+    {
+      "anchor": "fn-vertedge-l49",
+      "symbolId": "sym:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14"
+    },
+    {
+      "anchor": "fn-fragedge-l65",
+      "symbolId": "sym:function:FragEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:65:8"
+    },
+    {
+      "anchor": "st-varyingsblend-l74",
+      "symbolId": "sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8"
+    },
+    {
+      "anchor": "fn-vertblend-l83",
+      "symbolId": "sym:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15"
+    },
+    {
+      "anchor": "fn-fragblend-l99",
+      "symbolId": "sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8"
+    },
+    {
+      "anchor": "st-varyingsneighbor-l108",
+      "symbolId": "sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8"
+    },
+    {
+      "anchor": "fn-vertneighbor-l116",
+      "symbolId": "sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18"
+    },
+    {
+      "anchor": "fn-fragneighbor-l132",
+      "symbolId": "sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
----
+﻿---
 title: "Shader Reference Graph Viewer"
-description: "Include-based shader reference graph view for Unity URP 17.3.0."
+description: "Include-based shader reference graph view for Unity urp-17.3.0."
 ---
 
 # Shader Reference Graph Viewer

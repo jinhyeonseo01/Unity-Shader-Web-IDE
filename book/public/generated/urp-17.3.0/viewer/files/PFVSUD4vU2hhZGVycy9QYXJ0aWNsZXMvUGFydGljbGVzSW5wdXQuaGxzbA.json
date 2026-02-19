@@ -1,1 +1,205 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Particles/ParticlesInput.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzSW5wdXQuaGxzbA","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesInput.hlsl","language":"hlsl","lineCount":154,"source":"#ifndef UNIVERSAL_PARTICLES_INPUT_INCLUDED\n#define UNIVERSAL_PARTICLES_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n\nstruct AttributesParticle\n{\n    float4 positionOS               : POSITION;\n    half4 color                     : COLOR;\n\n    #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n        float4 texcoords            : TEXCOORD0;\n        float texcoordBlend         : TEXCOORD1;\n    #else\n        float2 texcoords            : TEXCOORD0;\n    #endif\n\n    #if !defined(PARTICLES_EDITOR_META_PASS)\n        float3 normalOS             : NORMAL;\n        float4 tangentOS            : TANGENT;\n    #endif\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct VaryingsParticle\n{\n    float4 clipPos                  : SV_POSITION;\n    float2 texcoord                 : TEXCOORD0;\n    half4 color                     : COLOR;\n\n    #if defined(_FLIPBOOKBLENDING_ON)\n        float3 texcoord2AndBlend    : TEXCOORD5;\n    #endif\n\n    #if !defined(PARTICLES_EDITOR_META_PASS)\n        float4 positionWS           : TEXCOORD1;\n\n        #ifdef _NORMALMAP\n            half4 normalWS         : TEXCOORD2;    // xyz: normal, w: viewDir.x\n            half4 tangentWS        : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n            half4 bitangentWS      : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n        #else\n            half3 normalWS         : TEXCOORD2;\n            half3 viewDirWS        : TEXCOORD3;\n        #endif\n\n        #if defined(_SOFTPARTICLES_ON) || defined(_FADING_ON) || defined(_DISTORTION_ON)\n            float4 projectedPosition: TEXCOORD6;\n        #endif\n\n        #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n            float4 shadowCoord      : TEXCOORD7;\n        #endif\n\n        half3 vertexSH             : TEXCOORD8; // SH\n\n        #ifdef USE_APV_PROBE_OCCLUSION\n            float4 probeOcclusion  : TEXCOORD9;\n        #endif\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct AttributesDepthOnlyParticle\n{\n    float4 vertex                       : POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n\n        #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n            float4 texcoords            : TEXCOORD0;\n            float texcoordBlend         : TEXCOORD1;\n        #else\n            float2 texcoords            : TEXCOORD0;\n        #endif\n    #endif\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct VaryingsDepthOnlyParticle\n{\n    float4 clipPos                      : SV_POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        float2 texcoord                 : TEXCOORD0;\n        half4 color                     : COLOR;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 texcoord2AndBlend    : TEXCOORD5;\n        #endif\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct AttributesDepthNormalsParticle\n{\n    float4 vertex                       : POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n            float4 texcoords            : TEXCOORD0;\n            float texcoordBlend         : TEXCOORD1;\n        #else\n            float2 texcoords            : TEXCOORD0;\n        #endif\n    #endif\n\n    float3 normal                       : NORMAL;\n    float4 tangent                      : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\n\nstruct VaryingsDepthNormalsParticle\n{\n    float4 clipPos                      : SV_POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        float2 texcoord                 : TEXCOORD0;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 texcoord2AndBlend    : TEXCOORD5;\n        #endif\n    #endif\n\n    #if defined(_NORMALMAP)\n        float4 normalWS                 : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        float4 tangentWS                : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        float4 bitangentWS              : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        float3 normalWS                 : TEXCOORD2;\n        float3 viewDirWS                : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\n#endif // UNIVERSAL_PARTICLES_INPUT_INCLUDED\n","includes":[{"fileId":"<URP>/Shaders/Particles/ParticlesInput.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","target":"<URP>/ShaderLibrary/Lighting.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9","kind":"macro","name":"UNIVERSAL_PARTICLES_INPUT_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":43}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}},{"symbolId":"sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8","kind":"struct","name":"AttributesParticle","languageContext":"hlsl","range":{"start":{"line":6,"col":8},"end":{"line":23,"col":3}}},{"symbolId":"sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8","kind":"struct","name":"VaryingsParticle","languageContext":"hlsl","range":{"start":{"line":25,"col":8},"end":{"line":64,"col":3}}},{"symbolId":"sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8","kind":"struct","name":"AttributesDepthOnlyParticle","languageContext":"hlsl","range":{"start":{"line":66,"col":8},"end":{"line":81,"col":3}}},{"symbolId":"sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8","kind":"struct","name":"VaryingsDepthOnlyParticle","languageContext":"hlsl","range":{"start":{"line":83,"col":8},"end":{"line":98,"col":3}}},{"symbolId":"sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8","kind":"struct","name":"AttributesDepthNormalsParticle","languageContext":"hlsl","range":{"start":{"line":100,"col":8},"end":{"line":121,"col":3}}},{"symbolId":"sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8","kind":"struct","name":"VaryingsDepthNormalsParticle","languageContext":"hlsl","range":{"start":{"line":124,"col":8},"end":{"line":151,"col":3}}}],"symbolIds":["sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11","sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8","sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8","sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8","sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8","sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8","sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8"],"legacyAnchors":[{"anchor":"mc-universal-particles-input-included-l2","symbolId":"sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11"},{"anchor":"st-attributesparticle-l6","symbolId":"sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8"},{"anchor":"st-varyingsparticle-l25","symbolId":"sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8"},{"anchor":"st-attributesdepthonlyparticle-l66","symbolId":"sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8"},{"anchor":"st-varyingsdepthonlyparticle-l83","symbolId":"sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8"},{"anchor":"st-attributesdepthnormalsparticle-l100","symbolId":"sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8"},{"anchor":"st-varyingsdepthnormalsparticle-l124","symbolId":"sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzSW5wdXQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 154,
+  "source": "#ifndef UNIVERSAL_PARTICLES_INPUT_INCLUDED\n#define UNIVERSAL_PARTICLES_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n\nstruct AttributesParticle\n{\n    float4 positionOS               : POSITION;\n    half4 color                     : COLOR;\n\n    #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n        float4 texcoords            : TEXCOORD0;\n        float texcoordBlend         : TEXCOORD1;\n    #else\n        float2 texcoords            : TEXCOORD0;\n    #endif\n\n    #if !defined(PARTICLES_EDITOR_META_PASS)\n        float3 normalOS             : NORMAL;\n        float4 tangentOS            : TANGENT;\n    #endif\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct VaryingsParticle\n{\n    float4 clipPos                  : SV_POSITION;\n    float2 texcoord                 : TEXCOORD0;\n    half4 color                     : COLOR;\n\n    #if defined(_FLIPBOOKBLENDING_ON)\n        float3 texcoord2AndBlend    : TEXCOORD5;\n    #endif\n\n    #if !defined(PARTICLES_EDITOR_META_PASS)\n        float4 positionWS           : TEXCOORD1;\n\n        #ifdef _NORMALMAP\n            half4 normalWS         : TEXCOORD2;    // xyz: normal, w: viewDir.x\n            half4 tangentWS        : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n            half4 bitangentWS      : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n        #else\n            half3 normalWS         : TEXCOORD2;\n            half3 viewDirWS        : TEXCOORD3;\n        #endif\n\n        #if defined(_SOFTPARTICLES_ON) || defined(_FADING_ON) || defined(_DISTORTION_ON)\n            float4 projectedPosition: TEXCOORD6;\n        #endif\n\n        #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n            float4 shadowCoord      : TEXCOORD7;\n        #endif\n\n        half3 vertexSH             : TEXCOORD8; // SH\n\n        #ifdef USE_APV_PROBE_OCCLUSION\n            float4 probeOcclusion  : TEXCOORD9;\n        #endif\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct AttributesDepthOnlyParticle\n{\n    float4 vertex                       : POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n\n        #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n            float4 texcoords            : TEXCOORD0;\n            float texcoordBlend         : TEXCOORD1;\n        #else\n            float2 texcoords            : TEXCOORD0;\n        #endif\n    #endif\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct VaryingsDepthOnlyParticle\n{\n    float4 clipPos                      : SV_POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        float2 texcoord                 : TEXCOORD0;\n        half4 color                     : COLOR;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 texcoord2AndBlend    : TEXCOORD5;\n        #endif\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct AttributesDepthNormalsParticle\n{\n    float4 vertex                       : POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        #if defined(_FLIPBOOKBLENDING_ON) && !defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n            float4 texcoords            : TEXCOORD0;\n            float texcoordBlend         : TEXCOORD1;\n        #else\n            float2 texcoords            : TEXCOORD0;\n        #endif\n    #endif\n\n    float3 normal                       : NORMAL;\n    float4 tangent                      : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\n\nstruct VaryingsDepthNormalsParticle\n{\n    float4 clipPos                      : SV_POSITION;\n\n    #if defined(_ALPHATEST_ON)\n        half4 color                     : COLOR;\n    #endif\n\n    #if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n        float2 texcoord                 : TEXCOORD0;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 texcoord2AndBlend    : TEXCOORD5;\n        #endif\n    #endif\n\n    #if defined(_NORMALMAP)\n        float4 normalWS                 : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        float4 tangentWS                : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        float4 bitangentWS              : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        float3 normalWS                 : TEXCOORD2;\n        float3 viewDirWS                : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\n#endif // UNIVERSAL_PARTICLES_INPUT_INCLUDED\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "target": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_PARTICLES_INPUT_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 43
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8",
+      "kind": "struct",
+      "name": "AttributesParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8",
+      "kind": "struct",
+      "name": "VaryingsParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 8
+        },
+        "end": {
+          "line": 64,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8",
+      "kind": "struct",
+      "name": "AttributesDepthOnlyParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 8
+        },
+        "end": {
+          "line": 81,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8",
+      "kind": "struct",
+      "name": "VaryingsDepthOnlyParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 8
+        },
+        "end": {
+          "line": 98,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8",
+      "kind": "struct",
+      "name": "AttributesDepthNormalsParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 8
+        },
+        "end": {
+          "line": 121,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8",
+      "kind": "struct",
+      "name": "VaryingsDepthNormalsParticle",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 8
+        },
+        "end": {
+          "line": 151,
+          "col": 3
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11",
+    "sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8",
+    "sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8",
+    "sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8",
+    "sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8",
+    "sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8",
+    "sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-particles-input-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_PARTICLES_INPUT_INCLUDED:<URP>/Shaders/Particles/ParticlesInput.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesInput.hlsl:4:11"
+    },
+    {
+      "anchor": "st-attributesparticle-l6",
+      "symbolId": "sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8"
+    },
+    {
+      "anchor": "st-varyingsparticle-l25",
+      "symbolId": "sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8"
+    },
+    {
+      "anchor": "st-attributesdepthonlyparticle-l66",
+      "symbolId": "sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8"
+    },
+    {
+      "anchor": "st-varyingsdepthonlyparticle-l83",
+      "symbolId": "sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8"
+    },
+    {
+      "anchor": "st-attributesdepthnormalsparticle-l100",
+      "symbolId": "sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8"
+    },
+    {
+      "anchor": "st-varyingsdepthnormalsparticle-l124",
+      "symbolId": "sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8"
+    }
+  ]
+}

@@ -1,1 +1,202 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Utils/FogDeferred.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Utils/FogDeferred.hlsl","language":"hlsl","lineCount":50,"source":"// This file contains functionality to apply Fog as a deferred, full-screen post-processing pass.\n// Requires depth texture as input.\n#ifndef UNIVERSAL_FOG_DEFERRED\n#define UNIVERSAL_FOG_DEFERRED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl\"\n\nstruct Attributes\n{\n    float4 positionOS : POSITION;\n    uint vertexID : SV_VertexID;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryings Vertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float3 positionOS = input.positionOS.xyz;\n    output.positionCS = float4(positionOS.xy, UNITY_RAW_FAR_CLIP_VALUE, 1.0); // Force triangle to be on zfar\n\n    return output;\n}\n\nhalf4 Frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    GBufferData gBufferData = UnpackGBuffers(input.positionCS.xy);\n    float viewZ = LinearEyeDepth(gBufferData.depth, _ZBufferParams); // TODO: This wont work for orthographic camera!\n    float nearToFarZ = max(viewZ - _ProjectionParams.y, 0);\n    half fogFactor = ComputeFogFactorZ0ToFar(nearToFarZ);\n    half fogIntensity = ComputeFogIntensity(fogFactor);\n\n    return half4(unity_FogColor.rgb, fogIntensity);\n}\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/Utils/FogDeferred.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":80}}},{"fileId":"<URP>/Shaders/Utils/FogDeferred.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl","target":"<URP>/ShaderLibrary/GBufferInput.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":88}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9","kind":"macro","name":"UNIVERSAL_FOG_DEFERRED","languageContext":"hlsl","range":{"start":{"line":4,"col":9},"end":{"line":4,"col":31}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":80}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":88}}},{"symbolId":"sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8","kind":"struct","name":"Attributes","languageContext":"hlsl","range":{"start":{"line":8,"col":8},"end":{"line":13,"col":3}}},{"symbolId":"sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8","kind":"struct","name":"Varyings","languageContext":"hlsl","range":{"start":{"line":15,"col":8},"end":{"line":20,"col":3}}},{"symbolId":"sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10","kind":"function","name":"Vertex","languageContext":"hlsl","range":{"start":{"line":22,"col":10},"end":{"line":22,"col":16}}},{"symbolId":"sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7","kind":"function","name":"Frag","languageContext":"hlsl","range":{"start":{"line":36,"col":7},"end":{"line":36,"col":11}}}],"symbolIds":["sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11","sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8","sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8","sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10","sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"],"legacyAnchors":[{"anchor":"mc-universal-fog-deferred-l4","symbolId":"sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferinput-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11"},{"anchor":"st-attributes-l8","symbolId":"sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8"},{"anchor":"st-varyings-l15","symbolId":"sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8"},{"anchor":"fn-vertex-l22","symbolId":"sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10"},{"anchor":"fn-frag-l36","symbolId":"sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FogDeferred.hlsl",
+  "language": "hlsl",
+  "lineCount": 50,
+  "source": "// This file contains functionality to apply Fog as a deferred, full-screen post-processing pass.\n// Requires depth texture as input.\n#ifndef UNIVERSAL_FOG_DEFERRED\n#define UNIVERSAL_FOG_DEFERRED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl\"\n\nstruct Attributes\n{\n    float4 positionOS : POSITION;\n    uint vertexID : SV_VertexID;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryings Vertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    float3 positionOS = input.positionOS.xyz;\n    output.positionCS = float4(positionOS.xy, UNITY_RAW_FAR_CLIP_VALUE, 1.0); // Force triangle to be on zfar\n\n    return output;\n}\n\nhalf4 Frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    GBufferData gBufferData = UnpackGBuffers(input.positionCS.xy);\n    float viewZ = LinearEyeDepth(gBufferData.depth, _ZBufferParams); // TODO: This wont work for orthographic camera!\n    float nearToFarZ = max(viewZ - _ProjectionParams.y, 0);\n    half fogFactor = ComputeFogFactorZ0ToFar(nearToFarZ);\n    half fogIntensity = ComputeFogIntensity(fogFactor);\n\n    return half4(unity_FogColor.rgb, fogIntensity);\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 80
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl",
+      "target": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 88
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_FOG_DEFERRED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 9
+        },
+        "end": {
+          "line": 4,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
+      "kind": "struct",
+      "name": "Attributes",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
+      "kind": "struct",
+      "name": "Varyings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10",
+      "kind": "function",
+      "name": "Vertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 10
+        },
+        "end": {
+          "line": 22,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7",
+      "kind": "function",
+      "name": "Frag",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 7
+        },
+        "end": {
+          "line": 36,
+          "col": 11
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11",
+    "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
+    "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
+    "sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10",
+    "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-fog-deferred-l4",
+      "symbolId": "sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferinput-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11"
+    },
+    {
+      "anchor": "st-attributes-l8",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8"
+    },
+    {
+      "anchor": "st-varyings-l15",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8"
+    },
+    {
+      "anchor": "fn-vertex-l22",
+      "symbolId": "sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10"
+    },
+    {
+      "anchor": "fn-frag-l36",
+      "symbolId": "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"
+    }
+  ]
+}

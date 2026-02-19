@@ -1,1 +1,572 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","fileKey":"PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuc2hhZGVy","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.shader","language":"shaderlab","lineCount":188,"source":"Shader \"Hidden/Universal Render Pipeline/ClusterDeferred\"\n{\n    Properties {\n        _LitStencilRef (\"LitStencilRef\", Int) = 0\n        _LitStencilReadMask (\"LitStencilReadMask\", Int) = 0\n        _LitStencilWriteMask (\"LitStencilWriteMask\", Int) = 0\n\n        _SimpleLitStencilRef (\"SimpleLitStencilRef\", Int) = 0\n        _SimpleLitStencilReadMask (\"SimpleLitStencilReadMask\", Int) = 0\n        _SimpleLitStencilWriteMask (\"SimpleLitStencilWriteMask\", Int) = 0\n    }\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        // 0 - Clustered Lights - Lit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (Lit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_LitStencilRef]\n                ReadMask [_LitStencilReadMask]\n                WriteMask [_LitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _LIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 1 - Clustered Lights - SimpleLit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (SimpleLit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_SimpleLitStencilRef]\n                ReadMask [_SimpleLitStencilReadMask]\n                WriteMask [_SimpleLitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _SIMPLELIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 2 - Legacy fog (reused from StencilDeferred)\n        Pass\n        {\n            Name \"Fog\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend OneMinusSrcAlpha SrcAlpha, Zero One\n            BlendOp Add, Add\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex Vertex\n            #pragma fragment Frag\n\n            // -------------------------------------\n            // Defines\n            #define _FOG\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n","includes":[{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl","kind":"include_with_pragmas","range":{"start":{"line":71,"col":36},"end":{"line":71,"col":121}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl","target":"<URP>/Shaders/Utils/ClusterDeferred.hlsl","kind":"include","range":{"start":{"line":75,"col":23},"end":{"line":75,"col":103}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl","kind":"include_with_pragmas","range":{"start":{"line":134,"col":36},"end":{"line":134,"col":121}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl","target":"<URP>/Shaders/Utils/ClusterDeferred.hlsl","kind":"include","range":{"start":{"line":138,"col":23},"end":{"line":138,"col":103}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","target":"<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl","kind":"include_with_pragmas","range":{"start":{"line":175,"col":36},"end":{"line":175,"col":121}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","target":"<URP>/ShaderLibrary/Fog.hlsl","kind":"include_with_pragmas","range":{"start":{"line":176,"col":36},"end":{"line":176,"col":104}}},{"fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156","literal":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl","target":"<URP>/Shaders/Utils/FogDeferred.hlsl","kind":"include","range":{"start":{"line":180,"col":23},"end":{"line":180,"col":99}}}],"embeddedBlocks":[{"blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41","fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":41,"col":1},"end":{"line":77,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":42},"contentStartLine":42,"contentEndLine":76,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104","fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":104,"col":1},"end":{"line":140,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":105},"contentStartLine":105,"contentEndLine":139,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156","fileId":"<URP>/Shaders/Utils/ClusterDeferred.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":156,"col":1},"end":{"line":182,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":157},"contentStartLine":157,"contentEndLine":181,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"}],"outline":[{"symbolId":"sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5","kind":"properties","name":"Properties","languageContext":"shaderlab","range":{"start":{"line":3,"col":5},"end":{"line":11,"col":6}}},{"symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5","kind":"subshader","name":"SubShader 1","languageContext":"shaderlab","range":{"start":{"line":13,"col":5},"end":{"line":184,"col":6}}},{"symbolId":"sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9","kind":"pass","name":"Pass 1","languageContext":"shaderlab","range":{"start":{"line":18,"col":9},"end":{"line":78,"col":10}}},{"symbolId":"sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21","kind":"macro","name":"_CLUSTER_LIGHT_LOOP","languageContext":"embedded-hlsl","range":{"start":{"line":55,"col":21},"end":{"line":55,"col":40}}},{"symbolId":"sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21","kind":"macro","name":"_LIT","languageContext":"embedded-hlsl","range":{"start":{"line":56,"col":21},"end":{"line":56,"col":25}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":71,"col":36},"end":{"line":71,"col":121}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":75,"col":23},"end":{"line":75,"col":103}}},{"symbolId":"sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9","kind":"pass","name":"Pass 2","languageContext":"shaderlab","range":{"start":{"line":81,"col":9},"end":{"line":141,"col":10}}},{"symbolId":"sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21","kind":"macro","name":"_CLUSTER_LIGHT_LOOP","languageContext":"embedded-hlsl","range":{"start":{"line":118,"col":21},"end":{"line":118,"col":40}}},{"symbolId":"sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21","kind":"macro","name":"_SIMPLELIT","languageContext":"embedded-hlsl","range":{"start":{"line":119,"col":21},"end":{"line":119,"col":31}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":134,"col":36},"end":{"line":134,"col":121}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":138,"col":23},"end":{"line":138,"col":103}}},{"symbolId":"sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9","kind":"pass","name":"Pass 3","languageContext":"shaderlab","range":{"start":{"line":144,"col":9},"end":{"line":183,"col":10}}},{"symbolId":"sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21","kind":"macro","name":"_FOG","languageContext":"embedded-hlsl","range":{"start":{"line":170,"col":21},"end":{"line":170,"col":25}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":175,"col":36},"end":{"line":175,"col":121}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":176,"col":36},"end":{"line":176,"col":104}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23","kind":"include","name":"Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":180,"col":23},"end":{"line":180,"col":99}}}],"symbolIds":["sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5","sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5","sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9","sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21","sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23","sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9","sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21","sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23","sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9","sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36","sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23"],"legacyAnchors":[{"anchor":"pr-properties-l3","symbolId":"sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5"},{"anchor":"sb-subshader-1-l13","symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5"},{"anchor":"ps-pass-1-l18","symbolId":"sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9"},{"anchor":"mc-cluster-light-loop-l55","symbolId":"sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21"},{"anchor":"mc-lit-l56","symbolId":"sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l71","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-utils-clusterdeferred-hlsl-l75","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23"},{"anchor":"ps-pass-2-l81","symbolId":"sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9"},{"anchor":"mc-cluster-light-loop-l118","symbolId":"sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21"},{"anchor":"mc-simplelit-l119","symbolId":"sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l134","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-utils-clusterdeferred-hlsl-l138","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23"},{"anchor":"ps-pass-3-l144","symbolId":"sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9"},{"anchor":"mc-fog-l170","symbolId":"sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l175","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l176","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaders-utils-fogdeferred-hlsl-l180","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.shader",
+  "language": "shaderlab",
+  "lineCount": 188,
+  "source": "Shader \"Hidden/Universal Render Pipeline/ClusterDeferred\"\n{\n    Properties {\n        _LitStencilRef (\"LitStencilRef\", Int) = 0\n        _LitStencilReadMask (\"LitStencilReadMask\", Int) = 0\n        _LitStencilWriteMask (\"LitStencilWriteMask\", Int) = 0\n\n        _SimpleLitStencilRef (\"SimpleLitStencilRef\", Int) = 0\n        _SimpleLitStencilReadMask (\"SimpleLitStencilReadMask\", Int) = 0\n        _SimpleLitStencilWriteMask (\"SimpleLitStencilWriteMask\", Int) = 0\n    }\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        // 0 - Clustered Lights - Lit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (Lit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_LitStencilRef]\n                ReadMask [_LitStencilReadMask]\n                WriteMask [_LitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _LIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 1 - Clustered Lights - SimpleLit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (SimpleLit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_SimpleLitStencilRef]\n                ReadMask [_SimpleLitStencilReadMask]\n                WriteMask [_SimpleLitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _SIMPLELIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 2 - Legacy fog (reused from StencilDeferred)\n        Pass\n        {\n            Name \"Fog\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend OneMinusSrcAlpha SrcAlpha, Zero One\n            BlendOp Add, Add\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex Vertex\n            #pragma fragment Frag\n\n            // -------------------------------------\n            // Defines\n            #define _FOG\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 36
+        },
+        "end": {
+          "line": 71,
+          "col": 121
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl",
+      "target": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 23
+        },
+        "end": {
+          "line": 75,
+          "col": 103
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 134,
+          "col": 36
+        },
+        "end": {
+          "line": 134,
+          "col": 121
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl",
+      "target": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 23
+        },
+        "end": {
+          "line": 138,
+          "col": 103
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "target": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 36
+        },
+        "end": {
+          "line": 175,
+          "col": 121
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "target": "<URP>/ShaderLibrary/Fog.hlsl",
+      "kind": "include_with_pragmas",
+      "range": {
+        "start": {
+          "line": 176,
+          "col": 36
+        },
+        "end": {
+          "line": 176,
+          "col": 104
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "literal": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl",
+      "target": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 180,
+          "col": 23
+        },
+        "end": {
+          "line": 180,
+          "col": 99
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 41,
+          "col": 1
+        },
+        "end": {
+          "line": 77,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 42
+      },
+      "contentStartLine": 42,
+      "contentEndLine": 76,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 104,
+          "col": 1
+        },
+        "end": {
+          "line": 140,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 105
+      },
+      "contentStartLine": 105,
+      "contentEndLine": 139,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 156,
+          "col": 1
+        },
+        "end": {
+          "line": 182,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 157
+      },
+      "contentStartLine": 157,
+      "contentEndLine": 181,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "outline": [
+    {
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5",
+      "kind": "properties",
+      "name": "Properties",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 5
+        },
+        "end": {
+          "line": 11,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5",
+      "kind": "subshader",
+      "name": "SubShader 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 5
+        },
+        "end": {
+          "line": 184,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9",
+      "kind": "pass",
+      "name": "Pass 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 9
+        },
+        "end": {
+          "line": 78,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21",
+      "kind": "macro",
+      "name": "_CLUSTER_LIGHT_LOOP",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 21
+        },
+        "end": {
+          "line": 55,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21",
+      "kind": "macro",
+      "name": "_LIT",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 21
+        },
+        "end": {
+          "line": 56,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 36
+        },
+        "end": {
+          "line": 71,
+          "col": 121
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 23
+        },
+        "end": {
+          "line": 75,
+          "col": 103
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9",
+      "kind": "pass",
+      "name": "Pass 2",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 9
+        },
+        "end": {
+          "line": 141,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21",
+      "kind": "macro",
+      "name": "_CLUSTER_LIGHT_LOOP",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 21
+        },
+        "end": {
+          "line": 118,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21",
+      "kind": "macro",
+      "name": "_SIMPLELIT",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 21
+        },
+        "end": {
+          "line": 119,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 134,
+          "col": 36
+        },
+        "end": {
+          "line": 134,
+          "col": 121
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 23
+        },
+        "end": {
+          "line": 138,
+          "col": 103
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9",
+      "kind": "pass",
+      "name": "Pass 3",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 144,
+          "col": 9
+        },
+        "end": {
+          "line": 183,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21",
+      "kind": "macro",
+      "name": "_FOG",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 170,
+          "col": 21
+        },
+        "end": {
+          "line": 170,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 36
+        },
+        "end": {
+          "line": 175,
+          "col": 121
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 176,
+          "col": 36
+        },
+        "end": {
+          "line": 176,
+          "col": 104
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 180,
+          "col": 23
+        },
+        "end": {
+          "line": 180,
+          "col": 99
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9",
+    "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21",
+    "sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23",
+    "sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9",
+    "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21",
+    "sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23",
+    "sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9",
+    "sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "pr-properties-l3",
+      "symbolId": "sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5"
+    },
+    {
+      "anchor": "sb-subshader-1-l13",
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5"
+    },
+    {
+      "anchor": "ps-pass-1-l18",
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9"
+    },
+    {
+      "anchor": "mc-cluster-light-loop-l55",
+      "symbolId": "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21"
+    },
+    {
+      "anchor": "mc-lit-l56",
+      "symbolId": "sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l71",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-utils-clusterdeferred-hlsl-l75",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23"
+    },
+    {
+      "anchor": "ps-pass-2-l81",
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9"
+    },
+    {
+      "anchor": "mc-cluster-light-loop-l118",
+      "symbolId": "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21"
+    },
+    {
+      "anchor": "mc-simplelit-l119",
+      "symbolId": "sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l134",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-utils-clusterdeferred-hlsl-l138",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23"
+    },
+    {
+      "anchor": "ps-pass-3-l144",
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9"
+    },
+    {
+      "anchor": "mc-fog-l170",
+      "symbolId": "sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l175",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l176",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaders-utils-fogdeferred-hlsl-l180",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23"
+    }
+  ]
+}

@@ -1,1 +1,199 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Unlit.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9VbmxpdC5obHNs","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Unlit.hlsl","language":"hlsl","lineCount":47,"source":"\n#ifndef UNLIT_INCLUDED\n#define UNLIT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl\"\n\nhalf4 UniversalFragmentUnlit(InputData inputData, SurfaceData surfaceData)\n{\n    half3 albedo = surfaceData.albedo;\n\n    #if defined(DEBUG_DISPLAY)\n    half4 debugColor;\n\n    if (CanDebugOverrideOutputColor(inputData, surfaceData, debugColor))\n    {\n        return debugColor;\n    }\n    #endif\n\n    half4 finalColor = half4(albedo + surfaceData.emission, surfaceData.alpha);\n\n    return finalColor;\n}\n\n// Deprecated: Use the version which takes \"SurfaceData\" instead of passing all of these arguments.\nhalf4 UniversalFragmentUnlit(InputData inputData, half3 color, half alpha)\n{\n    SurfaceData surfaceData;\n\n    surfaceData.albedo = color;\n    surfaceData.alpha = alpha;\n    surfaceData.emission = 0;\n    surfaceData.metallic = 0;\n    surfaceData.occlusion = 1;\n    surfaceData.smoothness = 1;\n    surfaceData.specular = 0;\n    surfaceData.clearCoatMask = 0;\n    surfaceData.clearCoatSmoothness = 1;\n    surfaceData.normalTS = half3(0, 0, 1);\n\n    return UniversalFragmentUnlit(inputData, surfaceData);\n}\n\n#endif\n","includes":[{"fileId":"<URP>/ShaderLibrary/Unlit.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl","target":"<URP>/ShaderLibrary/Debug/Debugging3D.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":93}}},{"fileId":"<URP>/ShaderLibrary/Unlit.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl","target":"<URP>/ShaderLibrary/Input.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":81}}},{"fileId":"<URP>/ShaderLibrary/Unlit.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl","target":"<URP>/ShaderLibrary/SurfaceData.hlsl","kind":"include","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":87}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9","kind":"macro","name":"UNLIT_INCLUDED","languageContext":"hlsl","range":{"start":{"line":3,"col":9},"end":{"line":3,"col":23}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":93}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":81}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl","languageContext":"hlsl","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":87}}},{"symbolId":"sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7","kind":"function","name":"UniversalFragmentUnlit","languageContext":"hlsl","range":{"start":{"line":9,"col":7},"end":{"line":9,"col":29}}},{"symbolId":"sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7","kind":"function","name":"UniversalFragmentUnlit","languageContext":"hlsl","range":{"start":{"line":28,"col":7},"end":{"line":28,"col":29}}}],"symbolIds":["sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11","sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7","sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7"],"legacyAnchors":[{"anchor":"mc-unlit-included-l3","symbolId":"sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l7","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11"},{"anchor":"fn-universalfragmentunlit-l9","symbolId":"sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7"},{"anchor":"fn-universalfragmentunlit-l28","symbolId":"sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9VbmxpdC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Unlit.hlsl",
+  "language": "hlsl",
+  "lineCount": 47,
+  "source": "\n#ifndef UNLIT_INCLUDED\n#define UNLIT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl\"\n\nhalf4 UniversalFragmentUnlit(InputData inputData, SurfaceData surfaceData)\n{\n    half3 albedo = surfaceData.albedo;\n\n    #if defined(DEBUG_DISPLAY)\n    half4 debugColor;\n\n    if (CanDebugOverrideOutputColor(inputData, surfaceData, debugColor))\n    {\n        return debugColor;\n    }\n    #endif\n\n    half4 finalColor = half4(albedo + surfaceData.emission, surfaceData.alpha);\n\n    return finalColor;\n}\n\n// Deprecated: Use the version which takes \"SurfaceData\" instead of passing all of these arguments.\nhalf4 UniversalFragmentUnlit(InputData inputData, half3 color, half alpha)\n{\n    SurfaceData surfaceData;\n\n    surfaceData.albedo = color;\n    surfaceData.alpha = alpha;\n    surfaceData.emission = 0;\n    surfaceData.metallic = 0;\n    surfaceData.occlusion = 1;\n    surfaceData.smoothness = 1;\n    surfaceData.specular = 0;\n    surfaceData.clearCoatMask = 0;\n    surfaceData.clearCoatSmoothness = 1;\n    surfaceData.normalTS = half3(0, 0, 1);\n\n    return UniversalFragmentUnlit(inputData, surfaceData);\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl",
+      "target": "<URP>/ShaderLibrary/Debug/Debugging3D.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 93
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl",
+      "target": "<URP>/ShaderLibrary/Input.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 81
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl",
+      "target": "<URP>/ShaderLibrary/SurfaceData.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 87
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9",
+      "kind": "macro",
+      "name": "UNLIT_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 9
+        },
+        "end": {
+          "line": 3,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 93
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 81
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 87
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7",
+      "kind": "function",
+      "name": "UniversalFragmentUnlit",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 7
+        },
+        "end": {
+          "line": 9,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7",
+      "kind": "function",
+      "name": "UniversalFragmentUnlit",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 7
+        },
+        "end": {
+          "line": 28,
+          "col": 29
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11",
+    "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7",
+    "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-unlit-included-l3",
+      "symbolId": "sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l7",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11"
+    },
+    {
+      "anchor": "fn-universalfragmentunlit-l9",
+      "symbolId": "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7"
+    },
+    {
+      "anchor": "fn-universalfragmentunlit-l28",
+      "symbolId": "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7"
+    }
+  ]
+}

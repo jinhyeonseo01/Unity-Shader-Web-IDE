@@ -1,1 +1,223 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZFBhc3Nlcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","language":"hlsl","lineCount":204,"source":"#ifndef UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED\n#define UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"SpeedTree7CommonPasses.hlsl\"\n\nvoid InitializeData(inout SpeedTreeVertexInput input, out half2 outUV, out half outHueVariation)\n{\n    // assume no scaling & rotation\n    float3 worldPos = input.vertex.xyz + float3(UNITY_MATRIX_M[0].w, UNITY_MATRIX_M[1].w, UNITY_MATRIX_M[2].w);\n\n#ifdef BILLBOARD_FACE_CAMERA_POS\n    float3 eyeVec = normalize(unity_BillboardCameraPosition - worldPos);\n    float3 billboardTangent = normalize(float3(-eyeVec.z, 0, eyeVec.x));            // cross(eyeVec, {0,1,0})\n    float3 billboardNormal = float3(billboardTangent.z, 0, -billboardTangent.x);    // cross({0,1,0},billboardTangent)\n    float angle = atan2(billboardNormal.z, billboardNormal.x);                     // signed angle between billboardNormal to {0,0,1}\n    angle += angle < 0 ? 2 * SPEEDTREE_PI : 0;\n#else\n    float3 billboardTangent = unity_BillboardTangent;\n    float3 billboardNormal = unity_BillboardNormal;\n    float angle = unity_BillboardCameraXZAngle;\n#endif\n\n    float widthScale = input.texcoord1.x;\n    float heightScale = input.texcoord1.y;\n    float rotation = input.texcoord1.z;\n\n    float2 percent = input.texcoord.xy;\n    float3 billboardPos = (percent.x - 0.5f) * unity_BillboardSize.x * widthScale * billboardTangent;\n    billboardPos.y += (percent.y * unity_BillboardSize.y + unity_BillboardSize.z) * heightScale;\n\n#ifdef ENABLE_WIND\n    float windEnabled = dot(_ST_WindVector.xyz, _ST_WindVector.xyz) > 0.0f ? 1.0f : 0.0f;\n    if (_WindQuality * windEnabled > 0)\n    {\n        billboardPos = GlobalWind(billboardPos, worldPos, true, _ST_WindVector.xyz, input.texcoord1.w);\n    }\n#endif\n\n    input.vertex.xyz += billboardPos;\n    input.vertex.w = 1.0f;\n    input.normal = billboardNormal.xyz;\n    input.tangent = float4(billboardTangent.xyz, -1);\n\n    float slices = unity_BillboardInfo.x;\n    float invDelta = unity_BillboardInfo.y;\n    angle += rotation;\n\n    float imageIndex = fmod(floor(angle * invDelta + 0.5f), slices);\n    float4 imageTexCoords = unity_BillboardImageTexCoords[imageIndex];\n    if (imageTexCoords.w < 0)\n    {\n        outUV = imageTexCoords.xy - imageTexCoords.zw * percent.yx;\n    }\n    else\n    {\n        outUV = imageTexCoords.xy + imageTexCoords.zw * percent;\n    }\n\n#ifdef EFFECT_HUE_VARIATION\n    float hueVariationAmount = frac(worldPos.x + worldPos.y + worldPos.z);\n    outHueVariation = saturate(hueVariationAmount * _HueVariation.a);\n#else\n    outHueVariation = 0;\n#endif\n}\n\nSpeedTreeVertexOutput SpeedTree7Vert(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexOutput output = (SpeedTreeVertexOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n    half3 normalWS = input.normal; // Already calculated in world space. Can probably get rid of the world space transform in GetVertexPositionInputs too.\n\n    half3 vertexLight = VertexLighting(vertexInput.positionWS, normalWS);\n    half fogFactor = 0.0;\n#if !defined(_FOG_FRAGMENT)\n    fogFactor = ComputeFogFactor(vertexInput.positionCS.z);\n#endif\n    output.fogFactorAndVertexLight = half4(fogFactor, vertexLight);\n\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n    #ifdef EFFECT_BUMP\n        real sign = input.tangent.w * GetOddNegativeScale();\n        output.normalWS.xyz = TransformObjectToWorldNormal(input.normal);\n        output.tangentWS.xyz = TransformObjectToWorldDir(input.tangent.xyz);\n        output.bitangentWS.xyz = cross(output.normalWS.xyz, output.tangentWS.xyz) * sign;\n\n        // View dir packed in w.\n        output.normalWS.w = viewDirWS.x;\n        output.tangentWS.w = viewDirWS.y;\n        output.bitangentWS.w = viewDirWS.z;\n    #else\n        output.normalWS.xyz = TransformObjectToWorldNormal(input.normal);\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.positionWS = vertexInput.positionWS;\n\n    output.clipPos = vertexInput.positionCS;\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        output.shadowCoord = GetShadowCoord(vertexInput);\n    #endif\n\n    return output;\n}\n\nSpeedTreeVertexDepthOutput SpeedTree7VertDepth(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexDepthOutput output = (SpeedTreeVertexDepthOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n\n#ifdef SHADOW_CASTER\n    half3 normalWS = TransformObjectToWorldNormal(input.normal);\n\n#if _CASTING_PUNCTUAL_LIGHT_SHADOW\n    float3 lightDirectionWS = normalize(_LightPosition - vertexInput.positionWS);\n#else\n    float3 lightDirectionWS = _LightDirection;\n#endif\n\n    output.clipPos = TransformWorldToHClip(ApplyShadowBias(vertexInput.positionWS, normalWS, lightDirectionWS));\n#else\n    output.clipPos = vertexInput.positionCS;\n#endif\n    return output;\n}\n\nSpeedTreeVertexDepthNormalOutput SpeedTree7VertDepthNormalBillboard(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexDepthNormalOutput output = (SpeedTreeVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n\n    half3 normalWS = TransformObjectToWorldNormal(input.normal);\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n\n    #ifdef EFFECT_BUMP\n        real sign = input.tangent.w * GetOddNegativeScale();\n        output.normalWS.xyz = normalWS;\n        output.tangentWS.xyz = TransformObjectToWorldDir(input.tangent.xyz);\n        output.bitangentWS.xyz = cross(output.normalWS.xyz, output.tangentWS.xyz) * sign;\n\n        // View dir packed in w.\n        output.normalWS.w = viewDirWS.x;\n        output.tangentWS.w = viewDirWS.y;\n        output.bitangentWS.w = viewDirWS.z;\n    #else\n        output.normalWS = normalWS;\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.clipPos = vertexInput.positionCS;\n    return output;\n}\n\nhalf4 SpeedTree7FragDepthNormalBillboard(SpeedTreeVertexDepthNormalOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(EFFECT_BUMP)\n        half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz)).xyz;\n    #else\n        half3 normalWS = input.normalWS.xyz;\n    #endif\n\n    return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n}\n\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","target":"<URP>/ShaderLibrary/Lighting.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"SpeedTree7CommonPasses.hlsl","target":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":38}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":54}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}},{"symbolId":"sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11","kind":"include","name":"SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":38}}},{"symbolId":"sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6","kind":"function","name":"InitializeData","languageContext":"hlsl","range":{"start":{"line":7,"col":6},"end":{"line":7,"col":20}}},{"symbolId":"sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23","kind":"function","name":"SpeedTree7Vert","languageContext":"hlsl","range":{"start":{"line":68,"col":23},"end":{"line":68,"col":37}}},{"symbolId":"sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28","kind":"function","name":"SpeedTree7VertDepth","languageContext":"hlsl","range":{"start":{"line":115,"col":28},"end":{"line":115,"col":47}}},{"symbolId":"sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34","kind":"function","name":"SpeedTree7VertDepthNormalBillboard","languageContext":"hlsl","range":{"start":{"line":142,"col":34},"end":{"line":142,"col":68}}},{"symbolId":"sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7","kind":"function","name":"SpeedTree7FragDepthNormalBillboard","languageContext":"hlsl","range":{"start":{"line":175,"col":7},"end":{"line":175,"col":41}}}],"symbolIds":["sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11","sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11","sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6","sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23","sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28","sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34","sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7"],"legacyAnchors":[{"anchor":"mc-universal-speedtree7billboard-passes-included-l2","symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11"},{"anchor":"in-speedtree7commonpasses-hlsl-l5","symbolId":"sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11"},{"anchor":"fn-initializedata-l7","symbolId":"sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6"},{"anchor":"fn-speedtree7vert-l68","symbolId":"sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23"},{"anchor":"fn-speedtree7vertdepth-l115","symbolId":"sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28"},{"anchor":"fn-speedtree7vertdepthnormalbillboard-l142","symbolId":"sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34"},{"anchor":"fn-speedtree7fragdepthnormalbillboard-l175","symbolId":"sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZFBhc3Nlcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+  "language": "hlsl",
+  "lineCount": 204,
+  "source": "#ifndef UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED\n#define UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"SpeedTree7CommonPasses.hlsl\"\n\nvoid InitializeData(inout SpeedTreeVertexInput input, out half2 outUV, out half outHueVariation)\n{\n    // assume no scaling & rotation\n    float3 worldPos = input.vertex.xyz + float3(UNITY_MATRIX_M[0].w, UNITY_MATRIX_M[1].w, UNITY_MATRIX_M[2].w);\n\n#ifdef BILLBOARD_FACE_CAMERA_POS\n    float3 eyeVec = normalize(unity_BillboardCameraPosition - worldPos);\n    float3 billboardTangent = normalize(float3(-eyeVec.z, 0, eyeVec.x));            // cross(eyeVec, {0,1,0})\n    float3 billboardNormal = float3(billboardTangent.z, 0, -billboardTangent.x);    // cross({0,1,0},billboardTangent)\n    float angle = atan2(billboardNormal.z, billboardNormal.x);                     // signed angle between billboardNormal to {0,0,1}\n    angle += angle < 0 ? 2 * SPEEDTREE_PI : 0;\n#else\n    float3 billboardTangent = unity_BillboardTangent;\n    float3 billboardNormal = unity_BillboardNormal;\n    float angle = unity_BillboardCameraXZAngle;\n#endif\n\n    float widthScale = input.texcoord1.x;\n    float heightScale = input.texcoord1.y;\n    float rotation = input.texcoord1.z;\n\n    float2 percent = input.texcoord.xy;\n    float3 billboardPos = (percent.x - 0.5f) * unity_BillboardSize.x * widthScale * billboardTangent;\n    billboardPos.y += (percent.y * unity_BillboardSize.y + unity_BillboardSize.z) * heightScale;\n\n#ifdef ENABLE_WIND\n    float windEnabled = dot(_ST_WindVector.xyz, _ST_WindVector.xyz) > 0.0f ? 1.0f : 0.0f;\n    if (_WindQuality * windEnabled > 0)\n    {\n        billboardPos = GlobalWind(billboardPos, worldPos, true, _ST_WindVector.xyz, input.texcoord1.w);\n    }\n#endif\n\n    input.vertex.xyz += billboardPos;\n    input.vertex.w = 1.0f;\n    input.normal = billboardNormal.xyz;\n    input.tangent = float4(billboardTangent.xyz, -1);\n\n    float slices = unity_BillboardInfo.x;\n    float invDelta = unity_BillboardInfo.y;\n    angle += rotation;\n\n    float imageIndex = fmod(floor(angle * invDelta + 0.5f), slices);\n    float4 imageTexCoords = unity_BillboardImageTexCoords[imageIndex];\n    if (imageTexCoords.w < 0)\n    {\n        outUV = imageTexCoords.xy - imageTexCoords.zw * percent.yx;\n    }\n    else\n    {\n        outUV = imageTexCoords.xy + imageTexCoords.zw * percent;\n    }\n\n#ifdef EFFECT_HUE_VARIATION\n    float hueVariationAmount = frac(worldPos.x + worldPos.y + worldPos.z);\n    outHueVariation = saturate(hueVariationAmount * _HueVariation.a);\n#else\n    outHueVariation = 0;\n#endif\n}\n\nSpeedTreeVertexOutput SpeedTree7Vert(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexOutput output = (SpeedTreeVertexOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n    half3 normalWS = input.normal; // Already calculated in world space. Can probably get rid of the world space transform in GetVertexPositionInputs too.\n\n    half3 vertexLight = VertexLighting(vertexInput.positionWS, normalWS);\n    half fogFactor = 0.0;\n#if !defined(_FOG_FRAGMENT)\n    fogFactor = ComputeFogFactor(vertexInput.positionCS.z);\n#endif\n    output.fogFactorAndVertexLight = half4(fogFactor, vertexLight);\n\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n    #ifdef EFFECT_BUMP\n        real sign = input.tangent.w * GetOddNegativeScale();\n        output.normalWS.xyz = TransformObjectToWorldNormal(input.normal);\n        output.tangentWS.xyz = TransformObjectToWorldDir(input.tangent.xyz);\n        output.bitangentWS.xyz = cross(output.normalWS.xyz, output.tangentWS.xyz) * sign;\n\n        // View dir packed in w.\n        output.normalWS.w = viewDirWS.x;\n        output.tangentWS.w = viewDirWS.y;\n        output.bitangentWS.w = viewDirWS.z;\n    #else\n        output.normalWS.xyz = TransformObjectToWorldNormal(input.normal);\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.positionWS = vertexInput.positionWS;\n\n    output.clipPos = vertexInput.positionCS;\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        output.shadowCoord = GetShadowCoord(vertexInput);\n    #endif\n\n    return output;\n}\n\nSpeedTreeVertexDepthOutput SpeedTree7VertDepth(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexDepthOutput output = (SpeedTreeVertexDepthOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n\n#ifdef SHADOW_CASTER\n    half3 normalWS = TransformObjectToWorldNormal(input.normal);\n\n#if _CASTING_PUNCTUAL_LIGHT_SHADOW\n    float3 lightDirectionWS = normalize(_LightPosition - vertexInput.positionWS);\n#else\n    float3 lightDirectionWS = _LightDirection;\n#endif\n\n    output.clipPos = TransformWorldToHClip(ApplyShadowBias(vertexInput.positionWS, normalWS, lightDirectionWS));\n#else\n    output.clipPos = vertexInput.positionCS;\n#endif\n    return output;\n}\n\nSpeedTreeVertexDepthNormalOutput SpeedTree7VertDepthNormalBillboard(SpeedTreeVertexInput input)\n{\n    SpeedTreeVertexDepthNormalOutput output = (SpeedTreeVertexDepthNormalOutput)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    // handle speedtree wind and lod\n    InitializeData(input, output.uvHueVariation.xy, output.uvHueVariation.z);\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n\n    half3 normalWS = TransformObjectToWorldNormal(input.normal);\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n\n    #ifdef EFFECT_BUMP\n        real sign = input.tangent.w * GetOddNegativeScale();\n        output.normalWS.xyz = normalWS;\n        output.tangentWS.xyz = TransformObjectToWorldDir(input.tangent.xyz);\n        output.bitangentWS.xyz = cross(output.normalWS.xyz, output.tangentWS.xyz) * sign;\n\n        // View dir packed in w.\n        output.normalWS.w = viewDirWS.x;\n        output.tangentWS.w = viewDirWS.y;\n        output.bitangentWS.w = viewDirWS.z;\n    #else\n        output.normalWS = normalWS;\n        output.viewDirWS = viewDirWS;\n    #endif\n\n    output.clipPos = vertexInput.positionCS;\n    return output;\n}\n\nhalf4 SpeedTree7FragDepthNormalBillboard(SpeedTreeVertexDepthNormalOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(EFFECT_BUMP)\n        half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz)).xyz;\n    #else\n        half3 normalWS = input.normalWS.xyz;\n    #endif\n\n    return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n}\n\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "target": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "SpeedTree7CommonPasses.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 38
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 54
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11",
+      "kind": "include",
+      "name": "SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6",
+      "kind": "function",
+      "name": "InitializeData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 6
+        },
+        "end": {
+          "line": 7,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23",
+      "kind": "function",
+      "name": "SpeedTree7Vert",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 68,
+          "col": 23
+        },
+        "end": {
+          "line": 68,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28",
+      "kind": "function",
+      "name": "SpeedTree7VertDepth",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 28
+        },
+        "end": {
+          "line": 115,
+          "col": 47
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34",
+      "kind": "function",
+      "name": "SpeedTree7VertDepthNormalBillboard",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 34
+        },
+        "end": {
+          "line": 142,
+          "col": 68
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7",
+      "kind": "function",
+      "name": "SpeedTree7FragDepthNormalBillboard",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 7
+        },
+        "end": {
+          "line": 175,
+          "col": 41
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11",
+    "sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11",
+    "sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6",
+    "sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23",
+    "sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28",
+    "sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34",
+    "sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-speedtree7billboard-passes-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:4:11"
+    },
+    {
+      "anchor": "in-speedtree7commonpasses-hlsl-l5",
+      "symbolId": "sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:5:11"
+    },
+    {
+      "anchor": "fn-initializedata-l7",
+      "symbolId": "sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:6"
+    },
+    {
+      "anchor": "fn-speedtree7vert-l68",
+      "symbolId": "sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:68:23"
+    },
+    {
+      "anchor": "fn-speedtree7vertdepth-l115",
+      "symbolId": "sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:28"
+    },
+    {
+      "anchor": "fn-speedtree7vertdepthnormalbillboard-l142",
+      "symbolId": "sym:function:SpeedTree7VertDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:142:34"
+    },
+    {
+      "anchor": "fn-speedtree7fragdepthnormalbillboard-l175",
+      "symbolId": "sym:function:SpeedTree7FragDepthNormalBillboard:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:175:7"
+    }
+  ]
+}

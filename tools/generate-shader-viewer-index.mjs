@@ -870,7 +870,7 @@ function buildRoutePath(versionDir, relativeFromCodeRoot) {
 
 async function writeJson(filePath, payload) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  await fs.writeFile(filePath, `${JSON.stringify(payload)}\n`, "utf8");
+  await fs.writeFile(filePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
 async function generateForVersion({ repoRoot, versionDir, config }) {

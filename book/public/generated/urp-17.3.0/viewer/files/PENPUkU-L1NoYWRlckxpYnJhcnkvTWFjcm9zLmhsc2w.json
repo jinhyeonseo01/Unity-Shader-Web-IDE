@@ -1,1 +1,3210 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<CORE>/ShaderLibrary/Macros.hlsl","fileKey":"PENPUkU-L1NoYWRlckxpYnJhcnkvTWFjcm9zLmhsc2w","routePath":"/generated/urp-17.3.0/code/CORE/ShaderLibrary/Macros.hlsl","language":"hlsl","lineCount":192,"source":"#ifndef UNITY_MACROS_INCLUDED\n#define UNITY_MACROS_INCLUDED\n\n// Some shader compiler don't support to do multiple ## for concatenation inside the same macro, it require an indirection.\n// This is the purpose of this macro\n#define MERGE_NAME(X, Y) X##Y\n#define CALL_MERGE_NAME(X, Y) MERGE_NAME(X, Y)\n\n// These define are use to abstract the way we sample into a cubemap array.\n// Some platform don't support cubemap array so we fallback on 2D latlong\n#ifdef  UNITY_NO_CUBEMAP_ARRAY\n#define TEXTURECUBE_ARRAY_ABSTRACT TEXTURE2D_ARRAY\n#define TEXTURECUBE_ARRAY_PARAM_ABSTRACT TEXTURE2D_ARRAY_PARAM\n#define TEXTURECUBE_ARRAY_ARGS_ABSTRACT TEXTURE2D_ARRAY_ARGS\n#define SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT(textureName, samplerName, coord3, index, lod) SAMPLE_TEXTURE2D_ARRAY_LOD(textureName, samplerName, DirectionToLatLongCoordinate(coord3), index, lod)\n#else\n#define TEXTURECUBE_ARRAY_ABSTRACT TEXTURECUBE_ARRAY\n#define TEXTURECUBE_ARRAY_PARAM_ABSTRACT TEXTURECUBE_ARRAY_PARAM\n#define TEXTURECUBE_ARRAY_ARGS_ABSTRACT TEXTURECUBE_ARRAY_ARGS\n#define SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT(textureName, samplerName, coord3, index, lod) SAMPLE_TEXTURECUBE_ARRAY_LOD(textureName, samplerName, coord3, index, lod)\n#endif\n\n#define PI          3.14159265358979323846\n#define TWO_PI      6.28318530717958647693\n#define FOUR_PI     12.5663706143591729538\n#define INV_PI      0.31830988618379067154\n#define INV_TWO_PI  0.15915494309189533577\n#define INV_FOUR_PI 0.07957747154594766788\n#define HALF_PI     1.57079632679489661923\n#define INV_HALF_PI 0.63661977236758134308\n#define LOG2_E      1.44269504088896340736\n#define INV_SQRT2   0.70710678118654752440\n#define PI_DIV_FOUR 0.78539816339744830961\n\n#define MILLIMETERS_PER_METER 1000\n#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)\n#define CENTIMETERS_PER_METER 100\n#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)\n\n#define FLT_INF  asfloat(0x7F800000)\n#define FLT_NAN  asfloat(0xffc00000)\n#define FLT_EPS  5.960464478e-8  // 2^-24, machine epsilon: 1 + EPS = 1 (half of the ULP for 1.0f)\n#define FLT_MIN  1.175494351e-38 // Minimum normalized positive floating-point number\n#ifndef FLT_MAX\n#define FLT_MAX  3.402823466e+38 // Maximum representable floating-point number\n#endif\n#define HALF_EPS 4.8828125e-4    // 2^-11, machine epsilon: 1 + EPS = 1 (half of the ULP for 1.0f)\n#define HALF_MIN 6.103515625e-5  // 2^-14, the same value for 10, 11 and 16-bit: https://www.khronos.org/opengl/wiki/Small_Float_Formats\n#define HALF_MIN_SQRT 0.0078125  // 2^-7 == sqrt(HALF_MIN), useful for ensuring HALF_MIN after x^2\n#define HALF_MAX 65504.0\n#define UINT_MAX 0xFFFFFFFFu\n#define INT_MAX  0x7FFFFFFF\n\n#define GENERATE_INT_FLOAT_1_ARG(FunctionName, Parameter1, FunctionBody) \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    uint   FunctionName(uint  Parameter1) { FunctionBody; } \\\n    int    FunctionName(int  Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_FLT(FunctionName, Parameter1, FunctionBody) \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_FLT_HALF(FunctionName, Parameter1, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_HALF(FunctionName, Parameter1, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_INT(FunctionName, Parameter1, FunctionBody) \\\n    int    FunctionName(int    Parameter1) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1) { FunctionBody; }\n\n#define TEMPLATE_2_FLT(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    float  FunctionName(float  Parameter1, float  Parameter2) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_FLT_HALF(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1, float  Parameter2) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_HALF(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_INT(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    int    FunctionName(int    Parameter1, int    Parameter2) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1, int2   Parameter2) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1, int3   Parameter2) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1, int4   Parameter2) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1, uint   Parameter2) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1, uint2  Parameter2) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1, uint3  Parameter2) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1, uint4  Parameter2) { FunctionBody; }\n\n#define TEMPLATE_3_FLT(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    float  FunctionName(float  Parameter1, float  Parameter2, float  Parameter3) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2, float2 Parameter3) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2, float3 Parameter3) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2, float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_FLT_HALF(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2, min16float  Parameter3) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2, min16float2 Parameter3) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2, min16float3 Parameter3) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2, min16float4 Parameter3) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1, float  Parameter2, float  Parameter3) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2, float2 Parameter3) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2, float3 Parameter3) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2, float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_HALF(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2, min16float  Parameter3) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2, min16float2 Parameter3) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2, min16float3 Parameter3) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2, min16float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_INT(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    int    FunctionName(int    Parameter1, int    Parameter2, int    Parameter3) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1, int2   Parameter2, int2   Parameter3) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1, int3   Parameter2, int3   Parameter3) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1, int4   Parameter2, int4   Parameter3) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1, uint   Parameter2, uint   Parameter3) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1, uint2  Parameter2, uint2  Parameter3) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1, uint3  Parameter2, uint3  Parameter3) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1, uint4  Parameter2, uint4  Parameter3) { FunctionBody; }\n\n#define TEMPLATE_SWAP(FunctionName) \\\n    void FunctionName(inout min16float  a, inout min16float  b) { min16float  t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float2 a, inout min16float2 b) { min16float2 t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float3 a, inout min16float3 b) { min16float3 t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float4 a, inout min16float4 b) { min16float4 t = a; a = b; b = t; } \\\n    void FunctionName(inout float  a, inout float  b) { float  t = a; a = b; b = t; } \\\n    void FunctionName(inout float2 a, inout float2 b) { float2 t = a; a = b; b = t; } \\\n    void FunctionName(inout float3 a, inout float3 b) { float3 t = a; a = b; b = t; } \\\n    void FunctionName(inout float4 a, inout float4 b) { float4 t = a; a = b; b = t; } \\\n    void FunctionName(inout int    a, inout int    b) { int    t = a; a = b; b = t; } \\\n    void FunctionName(inout int2   a, inout int2   b) { int2   t = a; a = b; b = t; } \\\n    void FunctionName(inout int3   a, inout int3   b) { int3   t = a; a = b; b = t; } \\\n    void FunctionName(inout int4   a, inout int4   b) { int4   t = a; a = b; b = t; } \\\n    void FunctionName(inout uint   a, inout uint   b) { uint   t = a; a = b; b = t; } \\\n    void FunctionName(inout uint2  a, inout uint2  b) { uint2  t = a; a = b; b = t; } \\\n    void FunctionName(inout uint3  a, inout uint3  b) { uint3  t = a; a = b; b = t; } \\\n    void FunctionName(inout uint4  a, inout uint4  b) { uint4  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool   a, inout bool   b) { bool   t = a; a = b; b = t; } \\\n    void FunctionName(inout bool2  a, inout bool2  b) { bool2  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool3  a, inout bool3  b) { bool3  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool4  a, inout bool4  b) { bool4  t = a; a = b; b = t; }\n\n\n// MACRO from Legacy Untiy\n// Transforms 2D UV by scale/bias property\n#define TRANSFORM_TEX(tex, name) ((tex.xy) * name##_ST.xy + name##_ST.zw)\n#define GET_TEXELSIZE_NAME(name) (name##_TexelSize)\n\n#if UNITY_REVERSED_Z\n# define COMPARE_DEVICE_DEPTH_CLOSER(shadowMapDepth, zDevice)      (shadowMapDepth >  zDevice)\n# define COMPARE_DEVICE_DEPTH_CLOSEREQUAL(shadowMapDepth, zDevice) (shadowMapDepth >= zDevice)\n#else\n# define COMPARE_DEVICE_DEPTH_CLOSER(shadowMapDepth, zDevice)      (shadowMapDepth <  zDevice)\n# define COMPARE_DEVICE_DEPTH_CLOSEREQUAL(shadowMapDepth, zDevice) (shadowMapDepth <= zDevice)\n#endif\n\n#endif // UNITY_MACROS_INCLUDED\n","includes":[],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9","kind":"macro","name":"UNITY_MACROS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":30}}},{"symbolId":"sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9","kind":"macro","name":"MERGE_NAME","languageContext":"hlsl","range":{"start":{"line":6,"col":9},"end":{"line":6,"col":19}}},{"symbolId":"sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9","kind":"macro","name":"CALL_MERGE_NAME","languageContext":"hlsl","range":{"start":{"line":7,"col":9},"end":{"line":7,"col":24}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9","kind":"macro","name":"TEXTURECUBE_ARRAY_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":12,"col":9},"end":{"line":12,"col":35}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9","kind":"macro","name":"TEXTURECUBE_ARRAY_PARAM_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":13,"col":9},"end":{"line":13,"col":41}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9","kind":"macro","name":"TEXTURECUBE_ARRAY_ARGS_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":14,"col":9},"end":{"line":14,"col":40}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9","kind":"macro","name":"SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":15,"col":9},"end":{"line":15,"col":46}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9","kind":"macro","name":"TEXTURECUBE_ARRAY_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":17,"col":9},"end":{"line":17,"col":35}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9","kind":"macro","name":"TEXTURECUBE_ARRAY_PARAM_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":18,"col":9},"end":{"line":18,"col":41}}},{"symbolId":"sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9","kind":"macro","name":"TEXTURECUBE_ARRAY_ARGS_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":19,"col":9},"end":{"line":19,"col":40}}},{"symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9","kind":"macro","name":"SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT","languageContext":"hlsl","range":{"start":{"line":20,"col":9},"end":{"line":20,"col":46}}},{"symbolId":"sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9","kind":"macro","name":"PI","languageContext":"hlsl","range":{"start":{"line":23,"col":9},"end":{"line":23,"col":11}}},{"symbolId":"sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9","kind":"macro","name":"TWO_PI","languageContext":"hlsl","range":{"start":{"line":24,"col":9},"end":{"line":24,"col":15}}},{"symbolId":"sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9","kind":"macro","name":"FOUR_PI","languageContext":"hlsl","range":{"start":{"line":25,"col":9},"end":{"line":25,"col":16}}},{"symbolId":"sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9","kind":"macro","name":"INV_PI","languageContext":"hlsl","range":{"start":{"line":26,"col":9},"end":{"line":26,"col":15}}},{"symbolId":"sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9","kind":"macro","name":"INV_TWO_PI","languageContext":"hlsl","range":{"start":{"line":27,"col":9},"end":{"line":27,"col":19}}},{"symbolId":"sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9","kind":"macro","name":"INV_FOUR_PI","languageContext":"hlsl","range":{"start":{"line":28,"col":9},"end":{"line":28,"col":20}}},{"symbolId":"sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9","kind":"macro","name":"HALF_PI","languageContext":"hlsl","range":{"start":{"line":29,"col":9},"end":{"line":29,"col":16}}},{"symbolId":"sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9","kind":"macro","name":"INV_HALF_PI","languageContext":"hlsl","range":{"start":{"line":30,"col":9},"end":{"line":30,"col":20}}},{"symbolId":"sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9","kind":"macro","name":"LOG2_E","languageContext":"hlsl","range":{"start":{"line":31,"col":9},"end":{"line":31,"col":15}}},{"symbolId":"sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9","kind":"macro","name":"INV_SQRT2","languageContext":"hlsl","range":{"start":{"line":32,"col":9},"end":{"line":32,"col":18}}},{"symbolId":"sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9","kind":"macro","name":"PI_DIV_FOUR","languageContext":"hlsl","range":{"start":{"line":33,"col":9},"end":{"line":33,"col":20}}},{"symbolId":"sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9","kind":"macro","name":"MILLIMETERS_PER_METER","languageContext":"hlsl","range":{"start":{"line":35,"col":9},"end":{"line":35,"col":30}}},{"symbolId":"sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9","kind":"macro","name":"METERS_PER_MILLIMETER","languageContext":"hlsl","range":{"start":{"line":36,"col":9},"end":{"line":36,"col":30}}},{"symbolId":"sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9","kind":"macro","name":"CENTIMETERS_PER_METER","languageContext":"hlsl","range":{"start":{"line":37,"col":9},"end":{"line":37,"col":30}}},{"symbolId":"sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9","kind":"macro","name":"METERS_PER_CENTIMETER","languageContext":"hlsl","range":{"start":{"line":38,"col":9},"end":{"line":38,"col":30}}},{"symbolId":"sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9","kind":"macro","name":"FLT_INF","languageContext":"hlsl","range":{"start":{"line":40,"col":9},"end":{"line":40,"col":16}}},{"symbolId":"sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9","kind":"macro","name":"FLT_NAN","languageContext":"hlsl","range":{"start":{"line":41,"col":9},"end":{"line":41,"col":16}}},{"symbolId":"sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9","kind":"macro","name":"FLT_EPS","languageContext":"hlsl","range":{"start":{"line":42,"col":9},"end":{"line":42,"col":16}}},{"symbolId":"sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9","kind":"macro","name":"FLT_MIN","languageContext":"hlsl","range":{"start":{"line":43,"col":9},"end":{"line":43,"col":16}}},{"symbolId":"sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9","kind":"macro","name":"FLT_MAX","languageContext":"hlsl","range":{"start":{"line":45,"col":9},"end":{"line":45,"col":16}}},{"symbolId":"sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9","kind":"macro","name":"HALF_EPS","languageContext":"hlsl","range":{"start":{"line":47,"col":9},"end":{"line":47,"col":17}}},{"symbolId":"sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9","kind":"macro","name":"HALF_MIN","languageContext":"hlsl","range":{"start":{"line":48,"col":9},"end":{"line":48,"col":17}}},{"symbolId":"sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9","kind":"macro","name":"HALF_MIN_SQRT","languageContext":"hlsl","range":{"start":{"line":49,"col":9},"end":{"line":49,"col":22}}},{"symbolId":"sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9","kind":"macro","name":"HALF_MAX","languageContext":"hlsl","range":{"start":{"line":50,"col":9},"end":{"line":50,"col":17}}},{"symbolId":"sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9","kind":"macro","name":"UINT_MAX","languageContext":"hlsl","range":{"start":{"line":51,"col":9},"end":{"line":51,"col":17}}},{"symbolId":"sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9","kind":"macro","name":"INT_MAX","languageContext":"hlsl","range":{"start":{"line":52,"col":9},"end":{"line":52,"col":16}}},{"symbolId":"sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9","kind":"macro","name":"GENERATE_INT_FLOAT_1_ARG","languageContext":"hlsl","range":{"start":{"line":54,"col":9},"end":{"line":54,"col":33}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":55,"col":12},"end":{"line":55,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":56,"col":12},"end":{"line":56,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":57,"col":12},"end":{"line":57,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9","kind":"macro","name":"TEMPLATE_1_FLT","languageContext":"hlsl","range":{"start":{"line":59,"col":9},"end":{"line":59,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":60,"col":12},"end":{"line":60,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":61,"col":12},"end":{"line":61,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":62,"col":12},"end":{"line":62,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":63,"col":12},"end":{"line":63,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9","kind":"macro","name":"TEMPLATE_1_FLT_HALF","languageContext":"hlsl","range":{"start":{"line":65,"col":9},"end":{"line":65,"col":28}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":66,"col":17},"end":{"line":66,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":67,"col":17},"end":{"line":67,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":68,"col":17},"end":{"line":68,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":69,"col":17},"end":{"line":69,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":70,"col":12},"end":{"line":70,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":71,"col":12},"end":{"line":71,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":72,"col":12},"end":{"line":72,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":73,"col":12},"end":{"line":73,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9","kind":"macro","name":"TEMPLATE_1_HALF","languageContext":"hlsl","range":{"start":{"line":75,"col":9},"end":{"line":75,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":76,"col":17},"end":{"line":76,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":77,"col":17},"end":{"line":77,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":78,"col":17},"end":{"line":78,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":79,"col":17},"end":{"line":79,"col":29}}},{"symbolId":"sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9","kind":"macro","name":"TEMPLATE_1_INT","languageContext":"hlsl","range":{"start":{"line":81,"col":9},"end":{"line":81,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":82,"col":12},"end":{"line":82,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":83,"col":12},"end":{"line":83,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":84,"col":12},"end":{"line":84,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":85,"col":12},"end":{"line":85,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":86,"col":12},"end":{"line":86,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":87,"col":12},"end":{"line":87,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":88,"col":12},"end":{"line":88,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":89,"col":12},"end":{"line":89,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9","kind":"macro","name":"TEMPLATE_2_FLT","languageContext":"hlsl","range":{"start":{"line":91,"col":9},"end":{"line":91,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":92,"col":12},"end":{"line":92,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":93,"col":12},"end":{"line":93,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":94,"col":12},"end":{"line":94,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":95,"col":12},"end":{"line":95,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9","kind":"macro","name":"TEMPLATE_2_FLT_HALF","languageContext":"hlsl","range":{"start":{"line":97,"col":9},"end":{"line":97,"col":28}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":98,"col":17},"end":{"line":98,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":99,"col":17},"end":{"line":99,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":100,"col":17},"end":{"line":100,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":101,"col":17},"end":{"line":101,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":102,"col":12},"end":{"line":102,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":103,"col":12},"end":{"line":103,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":104,"col":12},"end":{"line":104,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":105,"col":12},"end":{"line":105,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9","kind":"macro","name":"TEMPLATE_2_HALF","languageContext":"hlsl","range":{"start":{"line":107,"col":9},"end":{"line":107,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":108,"col":17},"end":{"line":108,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":109,"col":17},"end":{"line":109,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":110,"col":17},"end":{"line":110,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":111,"col":17},"end":{"line":111,"col":29}}},{"symbolId":"sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9","kind":"macro","name":"TEMPLATE_2_INT","languageContext":"hlsl","range":{"start":{"line":113,"col":9},"end":{"line":113,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":114,"col":12},"end":{"line":114,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":115,"col":12},"end":{"line":115,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":116,"col":12},"end":{"line":116,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":117,"col":12},"end":{"line":117,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":118,"col":12},"end":{"line":118,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":119,"col":12},"end":{"line":119,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":120,"col":12},"end":{"line":120,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":121,"col":12},"end":{"line":121,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9","kind":"macro","name":"TEMPLATE_3_FLT","languageContext":"hlsl","range":{"start":{"line":123,"col":9},"end":{"line":123,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":124,"col":12},"end":{"line":124,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":125,"col":12},"end":{"line":125,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":126,"col":12},"end":{"line":126,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":127,"col":12},"end":{"line":127,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9","kind":"macro","name":"TEMPLATE_3_FLT_HALF","languageContext":"hlsl","range":{"start":{"line":129,"col":9},"end":{"line":129,"col":28}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":130,"col":17},"end":{"line":130,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":131,"col":17},"end":{"line":131,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":132,"col":17},"end":{"line":132,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":133,"col":17},"end":{"line":133,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":134,"col":12},"end":{"line":134,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":135,"col":12},"end":{"line":135,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":136,"col":12},"end":{"line":136,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":137,"col":12},"end":{"line":137,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9","kind":"macro","name":"TEMPLATE_3_HALF","languageContext":"hlsl","range":{"start":{"line":139,"col":9},"end":{"line":139,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":140,"col":17},"end":{"line":140,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":141,"col":17},"end":{"line":141,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":142,"col":17},"end":{"line":142,"col":29}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":143,"col":17},"end":{"line":143,"col":29}}},{"symbolId":"sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9","kind":"macro","name":"TEMPLATE_3_INT","languageContext":"hlsl","range":{"start":{"line":145,"col":9},"end":{"line":145,"col":23}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":146,"col":12},"end":{"line":146,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":147,"col":12},"end":{"line":147,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":148,"col":12},"end":{"line":148,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":149,"col":12},"end":{"line":149,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":150,"col":12},"end":{"line":150,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":151,"col":12},"end":{"line":151,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":152,"col":12},"end":{"line":152,"col":24}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":153,"col":12},"end":{"line":153,"col":24}}},{"symbolId":"sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9","kind":"macro","name":"TEMPLATE_SWAP","languageContext":"hlsl","range":{"start":{"line":155,"col":9},"end":{"line":155,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":156,"col":10},"end":{"line":156,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":157,"col":10},"end":{"line":157,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":158,"col":10},"end":{"line":158,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":159,"col":10},"end":{"line":159,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":160,"col":10},"end":{"line":160,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":161,"col":10},"end":{"line":161,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":162,"col":10},"end":{"line":162,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":163,"col":10},"end":{"line":163,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":164,"col":10},"end":{"line":164,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":165,"col":10},"end":{"line":165,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":166,"col":10},"end":{"line":166,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":167,"col":10},"end":{"line":167,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":168,"col":10},"end":{"line":168,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":169,"col":10},"end":{"line":169,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":170,"col":10},"end":{"line":170,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":171,"col":10},"end":{"line":171,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":172,"col":10},"end":{"line":172,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":173,"col":10},"end":{"line":173,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":174,"col":10},"end":{"line":174,"col":22}}},{"symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10","kind":"function","name":"FunctionName","languageContext":"hlsl","range":{"start":{"line":175,"col":10},"end":{"line":175,"col":22}}},{"symbolId":"sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9","kind":"macro","name":"TRANSFORM_TEX","languageContext":"hlsl","range":{"start":{"line":180,"col":9},"end":{"line":180,"col":22}}},{"symbolId":"sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9","kind":"macro","name":"GET_TEXELSIZE_NAME","languageContext":"hlsl","range":{"start":{"line":181,"col":9},"end":{"line":181,"col":27}}},{"symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10","kind":"macro","name":"COMPARE_DEVICE_DEPTH_CLOSER","languageContext":"hlsl","range":{"start":{"line":184,"col":10},"end":{"line":184,"col":37}}},{"symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10","kind":"macro","name":"COMPARE_DEVICE_DEPTH_CLOSEREQUAL","languageContext":"hlsl","range":{"start":{"line":185,"col":10},"end":{"line":185,"col":42}}},{"symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10","kind":"macro","name":"COMPARE_DEVICE_DEPTH_CLOSER","languageContext":"hlsl","range":{"start":{"line":187,"col":10},"end":{"line":187,"col":37}}},{"symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10","kind":"macro","name":"COMPARE_DEVICE_DEPTH_CLOSEREQUAL","languageContext":"hlsl","range":{"start":{"line":188,"col":10},"end":{"line":188,"col":42}}}],"symbolIds":["sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9","sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9","sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9","sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9","sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9","sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9","sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9","sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9","sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9","sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9","sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9","sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9","sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9","sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9","sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9","sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9","sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9","sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9","sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9","sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9","sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9","sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9","sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9","sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9","sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9","sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9","sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9","sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9","sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9","sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9","sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9","sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9","sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9","sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9","sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9","sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9","sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9","sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12","sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12","sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12","sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17","sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12","sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12","sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12","sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17","sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12","sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12","sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12","sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17","sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12","sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10","sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10","sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9","sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9","sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10","sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10","sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10","sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10"],"legacyAnchors":[{"anchor":"mc-unity-macros-included-l2","symbolId":"sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9"},{"anchor":"mc-merge-name-l6","symbolId":"sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9"},{"anchor":"mc-call-merge-name-l7","symbolId":"sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9"},{"anchor":"mc-texturecube-array-abstract-l12","symbolId":"sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9"},{"anchor":"mc-texturecube-array-param-abstract-l13","symbolId":"sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9"},{"anchor":"mc-texturecube-array-args-abstract-l14","symbolId":"sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9"},{"anchor":"mc-sample-texturecube-array-lod-abstract-l15","symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9"},{"anchor":"mc-texturecube-array-abstract-l17","symbolId":"sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9"},{"anchor":"mc-texturecube-array-param-abstract-l18","symbolId":"sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9"},{"anchor":"mc-texturecube-array-args-abstract-l19","symbolId":"sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9"},{"anchor":"mc-sample-texturecube-array-lod-abstract-l20","symbolId":"sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9"},{"anchor":"mc-pi-l23","symbolId":"sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9"},{"anchor":"mc-two-pi-l24","symbolId":"sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9"},{"anchor":"mc-four-pi-l25","symbolId":"sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9"},{"anchor":"mc-inv-pi-l26","symbolId":"sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9"},{"anchor":"mc-inv-two-pi-l27","symbolId":"sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9"},{"anchor":"mc-inv-four-pi-l28","symbolId":"sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9"},{"anchor":"mc-half-pi-l29","symbolId":"sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9"},{"anchor":"mc-inv-half-pi-l30","symbolId":"sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9"},{"anchor":"mc-log2-e-l31","symbolId":"sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9"},{"anchor":"mc-inv-sqrt2-l32","symbolId":"sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9"},{"anchor":"mc-pi-div-four-l33","symbolId":"sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9"},{"anchor":"mc-millimeters-per-meter-l35","symbolId":"sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9"},{"anchor":"mc-meters-per-millimeter-l36","symbolId":"sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9"},{"anchor":"mc-centimeters-per-meter-l37","symbolId":"sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9"},{"anchor":"mc-meters-per-centimeter-l38","symbolId":"sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9"},{"anchor":"mc-flt-inf-l40","symbolId":"sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9"},{"anchor":"mc-flt-nan-l41","symbolId":"sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9"},{"anchor":"mc-flt-eps-l42","symbolId":"sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9"},{"anchor":"mc-flt-min-l43","symbolId":"sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9"},{"anchor":"mc-flt-max-l45","symbolId":"sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9"},{"anchor":"mc-half-eps-l47","symbolId":"sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9"},{"anchor":"mc-half-min-l48","symbolId":"sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9"},{"anchor":"mc-half-min-sqrt-l49","symbolId":"sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9"},{"anchor":"mc-half-max-l50","symbolId":"sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9"},{"anchor":"mc-uint-max-l51","symbolId":"sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9"},{"anchor":"mc-int-max-l52","symbolId":"sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9"},{"anchor":"mc-generate-int-float-1-arg-l54","symbolId":"sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9"},{"anchor":"fn-functionname-l55","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12"},{"anchor":"fn-functionname-l56","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12"},{"anchor":"fn-functionname-l57","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12"},{"anchor":"mc-template-1-flt-l59","symbolId":"sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9"},{"anchor":"fn-functionname-l60","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12"},{"anchor":"fn-functionname-l61","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12"},{"anchor":"fn-functionname-l62","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12"},{"anchor":"fn-functionname-l63","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12"},{"anchor":"mc-template-1-flt-half-l65","symbolId":"sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9"},{"anchor":"fn-functionname-l66","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17"},{"anchor":"fn-functionname-l67","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17"},{"anchor":"fn-functionname-l68","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17"},{"anchor":"fn-functionname-l69","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17"},{"anchor":"fn-functionname-l70","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12"},{"anchor":"fn-functionname-l71","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12"},{"anchor":"fn-functionname-l72","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12"},{"anchor":"fn-functionname-l73","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12"},{"anchor":"mc-template-1-half-l75","symbolId":"sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9"},{"anchor":"fn-functionname-l76","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17"},{"anchor":"fn-functionname-l77","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17"},{"anchor":"fn-functionname-l78","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17"},{"anchor":"fn-functionname-l79","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17"},{"anchor":"mc-template-1-int-l81","symbolId":"sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9"},{"anchor":"fn-functionname-l82","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12"},{"anchor":"fn-functionname-l83","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12"},{"anchor":"fn-functionname-l84","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12"},{"anchor":"fn-functionname-l85","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12"},{"anchor":"fn-functionname-l86","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12"},{"anchor":"fn-functionname-l87","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12"},{"anchor":"fn-functionname-l88","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12"},{"anchor":"fn-functionname-l89","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12"},{"anchor":"mc-template-2-flt-l91","symbolId":"sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9"},{"anchor":"fn-functionname-l92","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12"},{"anchor":"fn-functionname-l93","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12"},{"anchor":"fn-functionname-l94","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12"},{"anchor":"fn-functionname-l95","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12"},{"anchor":"mc-template-2-flt-half-l97","symbolId":"sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9"},{"anchor":"fn-functionname-l98","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17"},{"anchor":"fn-functionname-l99","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17"},{"anchor":"fn-functionname-l100","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17"},{"anchor":"fn-functionname-l101","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17"},{"anchor":"fn-functionname-l102","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12"},{"anchor":"fn-functionname-l103","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12"},{"anchor":"fn-functionname-l104","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12"},{"anchor":"fn-functionname-l105","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12"},{"anchor":"mc-template-2-half-l107","symbolId":"sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9"},{"anchor":"fn-functionname-l108","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17"},{"anchor":"fn-functionname-l109","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17"},{"anchor":"fn-functionname-l110","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17"},{"anchor":"fn-functionname-l111","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17"},{"anchor":"mc-template-2-int-l113","symbolId":"sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9"},{"anchor":"fn-functionname-l114","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12"},{"anchor":"fn-functionname-l115","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12"},{"anchor":"fn-functionname-l116","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12"},{"anchor":"fn-functionname-l117","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12"},{"anchor":"fn-functionname-l118","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12"},{"anchor":"fn-functionname-l119","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12"},{"anchor":"fn-functionname-l120","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12"},{"anchor":"fn-functionname-l121","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12"},{"anchor":"mc-template-3-flt-l123","symbolId":"sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9"},{"anchor":"fn-functionname-l124","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12"},{"anchor":"fn-functionname-l125","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12"},{"anchor":"fn-functionname-l126","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12"},{"anchor":"fn-functionname-l127","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12"},{"anchor":"mc-template-3-flt-half-l129","symbolId":"sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9"},{"anchor":"fn-functionname-l130","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17"},{"anchor":"fn-functionname-l131","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17"},{"anchor":"fn-functionname-l132","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17"},{"anchor":"fn-functionname-l133","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17"},{"anchor":"fn-functionname-l134","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12"},{"anchor":"fn-functionname-l135","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12"},{"anchor":"fn-functionname-l136","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12"},{"anchor":"fn-functionname-l137","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12"},{"anchor":"mc-template-3-half-l139","symbolId":"sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9"},{"anchor":"fn-functionname-l140","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17"},{"anchor":"fn-functionname-l141","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17"},{"anchor":"fn-functionname-l142","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17"},{"anchor":"fn-functionname-l143","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17"},{"anchor":"mc-template-3-int-l145","symbolId":"sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9"},{"anchor":"fn-functionname-l146","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12"},{"anchor":"fn-functionname-l147","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12"},{"anchor":"fn-functionname-l148","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12"},{"anchor":"fn-functionname-l149","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12"},{"anchor":"fn-functionname-l150","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12"},{"anchor":"fn-functionname-l151","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12"},{"anchor":"fn-functionname-l152","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12"},{"anchor":"fn-functionname-l153","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12"},{"anchor":"mc-template-swap-l155","symbolId":"sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9"},{"anchor":"fn-functionname-l156","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10"},{"anchor":"fn-functionname-l157","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10"},{"anchor":"fn-functionname-l158","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10"},{"anchor":"fn-functionname-l159","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10"},{"anchor":"fn-functionname-l160","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10"},{"anchor":"fn-functionname-l161","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10"},{"anchor":"fn-functionname-l162","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10"},{"anchor":"fn-functionname-l163","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10"},{"anchor":"fn-functionname-l164","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10"},{"anchor":"fn-functionname-l165","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10"},{"anchor":"fn-functionname-l166","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10"},{"anchor":"fn-functionname-l167","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10"},{"anchor":"fn-functionname-l168","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10"},{"anchor":"fn-functionname-l169","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10"},{"anchor":"fn-functionname-l170","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10"},{"anchor":"fn-functionname-l171","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10"},{"anchor":"fn-functionname-l172","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10"},{"anchor":"fn-functionname-l173","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10"},{"anchor":"fn-functionname-l174","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10"},{"anchor":"fn-functionname-l175","symbolId":"sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10"},{"anchor":"mc-transform-tex-l180","symbolId":"sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9"},{"anchor":"mc-get-texelsize-name-l181","symbolId":"sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9"},{"anchor":"mc-compare-device-depth-closer-l184","symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10"},{"anchor":"mc-compare-device-depth-closerequal-l185","symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10"},{"anchor":"mc-compare-device-depth-closer-l187","symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10"},{"anchor":"mc-compare-device-depth-closerequal-l188","symbolId":"sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTWFjcm9zLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Macros.hlsl",
+  "language": "hlsl",
+  "lineCount": 192,
+  "source": "#ifndef UNITY_MACROS_INCLUDED\n#define UNITY_MACROS_INCLUDED\n\n// Some shader compiler don't support to do multiple ## for concatenation inside the same macro, it require an indirection.\n// This is the purpose of this macro\n#define MERGE_NAME(X, Y) X##Y\n#define CALL_MERGE_NAME(X, Y) MERGE_NAME(X, Y)\n\n// These define are use to abstract the way we sample into a cubemap array.\n// Some platform don't support cubemap array so we fallback on 2D latlong\n#ifdef  UNITY_NO_CUBEMAP_ARRAY\n#define TEXTURECUBE_ARRAY_ABSTRACT TEXTURE2D_ARRAY\n#define TEXTURECUBE_ARRAY_PARAM_ABSTRACT TEXTURE2D_ARRAY_PARAM\n#define TEXTURECUBE_ARRAY_ARGS_ABSTRACT TEXTURE2D_ARRAY_ARGS\n#define SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT(textureName, samplerName, coord3, index, lod) SAMPLE_TEXTURE2D_ARRAY_LOD(textureName, samplerName, DirectionToLatLongCoordinate(coord3), index, lod)\n#else\n#define TEXTURECUBE_ARRAY_ABSTRACT TEXTURECUBE_ARRAY\n#define TEXTURECUBE_ARRAY_PARAM_ABSTRACT TEXTURECUBE_ARRAY_PARAM\n#define TEXTURECUBE_ARRAY_ARGS_ABSTRACT TEXTURECUBE_ARRAY_ARGS\n#define SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT(textureName, samplerName, coord3, index, lod) SAMPLE_TEXTURECUBE_ARRAY_LOD(textureName, samplerName, coord3, index, lod)\n#endif\n\n#define PI          3.14159265358979323846\n#define TWO_PI      6.28318530717958647693\n#define FOUR_PI     12.5663706143591729538\n#define INV_PI      0.31830988618379067154\n#define INV_TWO_PI  0.15915494309189533577\n#define INV_FOUR_PI 0.07957747154594766788\n#define HALF_PI     1.57079632679489661923\n#define INV_HALF_PI 0.63661977236758134308\n#define LOG2_E      1.44269504088896340736\n#define INV_SQRT2   0.70710678118654752440\n#define PI_DIV_FOUR 0.78539816339744830961\n\n#define MILLIMETERS_PER_METER 1000\n#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)\n#define CENTIMETERS_PER_METER 100\n#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)\n\n#define FLT_INF  asfloat(0x7F800000)\n#define FLT_NAN  asfloat(0xffc00000)\n#define FLT_EPS  5.960464478e-8  // 2^-24, machine epsilon: 1 + EPS = 1 (half of the ULP for 1.0f)\n#define FLT_MIN  1.175494351e-38 // Minimum normalized positive floating-point number\n#ifndef FLT_MAX\n#define FLT_MAX  3.402823466e+38 // Maximum representable floating-point number\n#endif\n#define HALF_EPS 4.8828125e-4    // 2^-11, machine epsilon: 1 + EPS = 1 (half of the ULP for 1.0f)\n#define HALF_MIN 6.103515625e-5  // 2^-14, the same value for 10, 11 and 16-bit: https://www.khronos.org/opengl/wiki/Small_Float_Formats\n#define HALF_MIN_SQRT 0.0078125  // 2^-7 == sqrt(HALF_MIN), useful for ensuring HALF_MIN after x^2\n#define HALF_MAX 65504.0\n#define UINT_MAX 0xFFFFFFFFu\n#define INT_MAX  0x7FFFFFFF\n\n#define GENERATE_INT_FLOAT_1_ARG(FunctionName, Parameter1, FunctionBody) \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    uint   FunctionName(uint  Parameter1) { FunctionBody; } \\\n    int    FunctionName(int  Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_FLT(FunctionName, Parameter1, FunctionBody) \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_FLT_HALF(FunctionName, Parameter1, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_HALF(FunctionName, Parameter1, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1) { FunctionBody; }\n\n#define TEMPLATE_1_INT(FunctionName, Parameter1, FunctionBody) \\\n    int    FunctionName(int    Parameter1) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1) { FunctionBody; }\n\n#define TEMPLATE_2_FLT(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    float  FunctionName(float  Parameter1, float  Parameter2) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_FLT_HALF(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1, float  Parameter2) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_HALF(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2) { FunctionBody; }\n\n#define TEMPLATE_2_INT(FunctionName, Parameter1, Parameter2, FunctionBody) \\\n    int    FunctionName(int    Parameter1, int    Parameter2) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1, int2   Parameter2) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1, int3   Parameter2) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1, int4   Parameter2) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1, uint   Parameter2) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1, uint2  Parameter2) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1, uint3  Parameter2) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1, uint4  Parameter2) { FunctionBody; }\n\n#define TEMPLATE_3_FLT(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    float  FunctionName(float  Parameter1, float  Parameter2, float  Parameter3) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2, float2 Parameter3) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2, float3 Parameter3) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2, float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_FLT_HALF(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2, min16float  Parameter3) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2, min16float2 Parameter3) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2, min16float3 Parameter3) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2, min16float4 Parameter3) { FunctionBody; } \\\n    float  FunctionName(float  Parameter1, float  Parameter2, float  Parameter3) { FunctionBody; } \\\n    float2 FunctionName(float2 Parameter1, float2 Parameter2, float2 Parameter3) { FunctionBody; } \\\n    float3 FunctionName(float3 Parameter1, float3 Parameter2, float3 Parameter3) { FunctionBody; } \\\n    float4 FunctionName(float4 Parameter1, float4 Parameter2, float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_HALF(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    min16float  FunctionName(min16float  Parameter1, min16float  Parameter2, min16float  Parameter3) { FunctionBody; } \\\n    min16float2 FunctionName(min16float2 Parameter1, min16float2 Parameter2, min16float2 Parameter3) { FunctionBody; } \\\n    min16float3 FunctionName(min16float3 Parameter1, min16float3 Parameter2, min16float3 Parameter3) { FunctionBody; } \\\n    min16float4 FunctionName(min16float4 Parameter1, min16float4 Parameter2, min16float4 Parameter3) { FunctionBody; }\n\n#define TEMPLATE_3_INT(FunctionName, Parameter1, Parameter2, Parameter3, FunctionBody) \\\n    int    FunctionName(int    Parameter1, int    Parameter2, int    Parameter3) { FunctionBody; } \\\n    int2   FunctionName(int2   Parameter1, int2   Parameter2, int2   Parameter3) { FunctionBody; } \\\n    int3   FunctionName(int3   Parameter1, int3   Parameter2, int3   Parameter3) { FunctionBody; } \\\n    int4   FunctionName(int4   Parameter1, int4   Parameter2, int4   Parameter3) { FunctionBody; } \\\n    uint   FunctionName(uint   Parameter1, uint   Parameter2, uint   Parameter3) { FunctionBody; } \\\n    uint2  FunctionName(uint2  Parameter1, uint2  Parameter2, uint2  Parameter3) { FunctionBody; } \\\n    uint3  FunctionName(uint3  Parameter1, uint3  Parameter2, uint3  Parameter3) { FunctionBody; } \\\n    uint4  FunctionName(uint4  Parameter1, uint4  Parameter2, uint4  Parameter3) { FunctionBody; }\n\n#define TEMPLATE_SWAP(FunctionName) \\\n    void FunctionName(inout min16float  a, inout min16float  b) { min16float  t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float2 a, inout min16float2 b) { min16float2 t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float3 a, inout min16float3 b) { min16float3 t = a; a = b; b = t; } \\\n    void FunctionName(inout min16float4 a, inout min16float4 b) { min16float4 t = a; a = b; b = t; } \\\n    void FunctionName(inout float  a, inout float  b) { float  t = a; a = b; b = t; } \\\n    void FunctionName(inout float2 a, inout float2 b) { float2 t = a; a = b; b = t; } \\\n    void FunctionName(inout float3 a, inout float3 b) { float3 t = a; a = b; b = t; } \\\n    void FunctionName(inout float4 a, inout float4 b) { float4 t = a; a = b; b = t; } \\\n    void FunctionName(inout int    a, inout int    b) { int    t = a; a = b; b = t; } \\\n    void FunctionName(inout int2   a, inout int2   b) { int2   t = a; a = b; b = t; } \\\n    void FunctionName(inout int3   a, inout int3   b) { int3   t = a; a = b; b = t; } \\\n    void FunctionName(inout int4   a, inout int4   b) { int4   t = a; a = b; b = t; } \\\n    void FunctionName(inout uint   a, inout uint   b) { uint   t = a; a = b; b = t; } \\\n    void FunctionName(inout uint2  a, inout uint2  b) { uint2  t = a; a = b; b = t; } \\\n    void FunctionName(inout uint3  a, inout uint3  b) { uint3  t = a; a = b; b = t; } \\\n    void FunctionName(inout uint4  a, inout uint4  b) { uint4  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool   a, inout bool   b) { bool   t = a; a = b; b = t; } \\\n    void FunctionName(inout bool2  a, inout bool2  b) { bool2  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool3  a, inout bool3  b) { bool3  t = a; a = b; b = t; } \\\n    void FunctionName(inout bool4  a, inout bool4  b) { bool4  t = a; a = b; b = t; }\n\n\n// MACRO from Legacy Untiy\n// Transforms 2D UV by scale/bias property\n#define TRANSFORM_TEX(tex, name) ((tex.xy) * name##_ST.xy + name##_ST.zw)\n#define GET_TEXELSIZE_NAME(name) (name##_TexelSize)\n\n#if UNITY_REVERSED_Z\n# define COMPARE_DEVICE_DEPTH_CLOSER(shadowMapDepth, zDevice)      (shadowMapDepth >  zDevice)\n# define COMPARE_DEVICE_DEPTH_CLOSEREQUAL(shadowMapDepth, zDevice) (shadowMapDepth >= zDevice)\n#else\n# define COMPARE_DEVICE_DEPTH_CLOSER(shadowMapDepth, zDevice)      (shadowMapDepth <  zDevice)\n# define COMPARE_DEVICE_DEPTH_CLOSEREQUAL(shadowMapDepth, zDevice) (shadowMapDepth <= zDevice)\n#endif\n\n#endif // UNITY_MACROS_INCLUDED\n",
+  "includes": [],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNITY_MACROS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9",
+      "kind": "macro",
+      "name": "MERGE_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9",
+      "kind": "macro",
+      "name": "CALL_MERGE_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 9
+        },
+        "end": {
+          "line": 7,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 9
+        },
+        "end": {
+          "line": 12,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_PARAM_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 9
+        },
+        "end": {
+          "line": 13,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_ARGS_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 9
+        },
+        "end": {
+          "line": 14,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 9
+        },
+        "end": {
+          "line": 15,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 9
+        },
+        "end": {
+          "line": 17,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_PARAM_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 9
+        },
+        "end": {
+          "line": 18,
+          "col": 41
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9",
+      "kind": "macro",
+      "name": "TEXTURECUBE_ARRAY_ARGS_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 9
+        },
+        "end": {
+          "line": 19,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9",
+      "kind": "macro",
+      "name": "SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 9
+        },
+        "end": {
+          "line": 20,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9",
+      "kind": "macro",
+      "name": "PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 23,
+          "col": 9
+        },
+        "end": {
+          "line": 23,
+          "col": 11
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9",
+      "kind": "macro",
+      "name": "TWO_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 9
+        },
+        "end": {
+          "line": 24,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9",
+      "kind": "macro",
+      "name": "FOUR_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 9
+        },
+        "end": {
+          "line": 25,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9",
+      "kind": "macro",
+      "name": "INV_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 9
+        },
+        "end": {
+          "line": 26,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9",
+      "kind": "macro",
+      "name": "INV_TWO_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 9
+        },
+        "end": {
+          "line": 27,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9",
+      "kind": "macro",
+      "name": "INV_FOUR_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 9
+        },
+        "end": {
+          "line": 28,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9",
+      "kind": "macro",
+      "name": "HALF_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 29,
+          "col": 9
+        },
+        "end": {
+          "line": 29,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9",
+      "kind": "macro",
+      "name": "INV_HALF_PI",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 30,
+          "col": 9
+        },
+        "end": {
+          "line": 30,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9",
+      "kind": "macro",
+      "name": "LOG2_E",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 15
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9",
+      "kind": "macro",
+      "name": "INV_SQRT2",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 18
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9",
+      "kind": "macro",
+      "name": "PI_DIV_FOUR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 9
+        },
+        "end": {
+          "line": 33,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9",
+      "kind": "macro",
+      "name": "MILLIMETERS_PER_METER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 9
+        },
+        "end": {
+          "line": 35,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9",
+      "kind": "macro",
+      "name": "METERS_PER_MILLIMETER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 9
+        },
+        "end": {
+          "line": 36,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9",
+      "kind": "macro",
+      "name": "CENTIMETERS_PER_METER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 37,
+          "col": 9
+        },
+        "end": {
+          "line": 37,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9",
+      "kind": "macro",
+      "name": "METERS_PER_CENTIMETER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 9
+        },
+        "end": {
+          "line": 38,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9",
+      "kind": "macro",
+      "name": "FLT_INF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 9
+        },
+        "end": {
+          "line": 40,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9",
+      "kind": "macro",
+      "name": "FLT_NAN",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 9
+        },
+        "end": {
+          "line": 41,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9",
+      "kind": "macro",
+      "name": "FLT_EPS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 9
+        },
+        "end": {
+          "line": 42,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9",
+      "kind": "macro",
+      "name": "FLT_MIN",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 9
+        },
+        "end": {
+          "line": 43,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9",
+      "kind": "macro",
+      "name": "FLT_MAX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 9
+        },
+        "end": {
+          "line": 45,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9",
+      "kind": "macro",
+      "name": "HALF_EPS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 9
+        },
+        "end": {
+          "line": 47,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9",
+      "kind": "macro",
+      "name": "HALF_MIN",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 9
+        },
+        "end": {
+          "line": 48,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9",
+      "kind": "macro",
+      "name": "HALF_MIN_SQRT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 9
+        },
+        "end": {
+          "line": 49,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9",
+      "kind": "macro",
+      "name": "HALF_MAX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 50,
+          "col": 9
+        },
+        "end": {
+          "line": 50,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9",
+      "kind": "macro",
+      "name": "UINT_MAX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 9
+        },
+        "end": {
+          "line": 51,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9",
+      "kind": "macro",
+      "name": "INT_MAX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 9
+        },
+        "end": {
+          "line": 52,
+          "col": 16
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9",
+      "kind": "macro",
+      "name": "GENERATE_INT_FLOAT_1_ARG",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 54,
+          "col": 9
+        },
+        "end": {
+          "line": 54,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 12
+        },
+        "end": {
+          "line": 55,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 12
+        },
+        "end": {
+          "line": 56,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 12
+        },
+        "end": {
+          "line": 57,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9",
+      "kind": "macro",
+      "name": "TEMPLATE_1_FLT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 9
+        },
+        "end": {
+          "line": 59,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 60,
+          "col": 12
+        },
+        "end": {
+          "line": 60,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 61,
+          "col": 12
+        },
+        "end": {
+          "line": 61,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 12
+        },
+        "end": {
+          "line": 62,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 12
+        },
+        "end": {
+          "line": 63,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9",
+      "kind": "macro",
+      "name": "TEMPLATE_1_FLT_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 9
+        },
+        "end": {
+          "line": 65,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 17
+        },
+        "end": {
+          "line": 66,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 67,
+          "col": 17
+        },
+        "end": {
+          "line": 67,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 68,
+          "col": 17
+        },
+        "end": {
+          "line": 68,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 17
+        },
+        "end": {
+          "line": 69,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 12
+        },
+        "end": {
+          "line": 70,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 12
+        },
+        "end": {
+          "line": 71,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 12
+        },
+        "end": {
+          "line": 72,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 73,
+          "col": 12
+        },
+        "end": {
+          "line": 73,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9",
+      "kind": "macro",
+      "name": "TEMPLATE_1_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 9
+        },
+        "end": {
+          "line": 75,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 76,
+          "col": 17
+        },
+        "end": {
+          "line": 76,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 77,
+          "col": 17
+        },
+        "end": {
+          "line": 77,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 78,
+          "col": 17
+        },
+        "end": {
+          "line": 78,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 17
+        },
+        "end": {
+          "line": 79,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9",
+      "kind": "macro",
+      "name": "TEMPLATE_1_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 9
+        },
+        "end": {
+          "line": 81,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 12
+        },
+        "end": {
+          "line": 82,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 12
+        },
+        "end": {
+          "line": 83,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 12
+        },
+        "end": {
+          "line": 84,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 12
+        },
+        "end": {
+          "line": 85,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 12
+        },
+        "end": {
+          "line": 86,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 12
+        },
+        "end": {
+          "line": 87,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 12
+        },
+        "end": {
+          "line": 88,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 12
+        },
+        "end": {
+          "line": 89,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9",
+      "kind": "macro",
+      "name": "TEMPLATE_2_FLT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 9
+        },
+        "end": {
+          "line": 91,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 12
+        },
+        "end": {
+          "line": 92,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 12
+        },
+        "end": {
+          "line": 93,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 12
+        },
+        "end": {
+          "line": 94,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 12
+        },
+        "end": {
+          "line": 95,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9",
+      "kind": "macro",
+      "name": "TEMPLATE_2_FLT_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 9
+        },
+        "end": {
+          "line": 97,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 17
+        },
+        "end": {
+          "line": 98,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 17
+        },
+        "end": {
+          "line": 99,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 17
+        },
+        "end": {
+          "line": 100,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 17
+        },
+        "end": {
+          "line": 101,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 102,
+          "col": 12
+        },
+        "end": {
+          "line": 102,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 12
+        },
+        "end": {
+          "line": 103,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 12
+        },
+        "end": {
+          "line": 104,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 12
+        },
+        "end": {
+          "line": 105,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9",
+      "kind": "macro",
+      "name": "TEMPLATE_2_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 9
+        },
+        "end": {
+          "line": 107,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 17
+        },
+        "end": {
+          "line": 108,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 17
+        },
+        "end": {
+          "line": 109,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 17
+        },
+        "end": {
+          "line": 110,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 17
+        },
+        "end": {
+          "line": 111,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9",
+      "kind": "macro",
+      "name": "TEMPLATE_2_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 113,
+          "col": 9
+        },
+        "end": {
+          "line": 113,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 12
+        },
+        "end": {
+          "line": 114,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 12
+        },
+        "end": {
+          "line": 115,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 116,
+          "col": 12
+        },
+        "end": {
+          "line": 116,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 12
+        },
+        "end": {
+          "line": 117,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 12
+        },
+        "end": {
+          "line": 118,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 119,
+          "col": 12
+        },
+        "end": {
+          "line": 119,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 120,
+          "col": 12
+        },
+        "end": {
+          "line": 120,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 12
+        },
+        "end": {
+          "line": 121,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9",
+      "kind": "macro",
+      "name": "TEMPLATE_3_FLT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 9
+        },
+        "end": {
+          "line": 123,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 12
+        },
+        "end": {
+          "line": 124,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 12
+        },
+        "end": {
+          "line": 125,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 126,
+          "col": 12
+        },
+        "end": {
+          "line": 126,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 127,
+          "col": 12
+        },
+        "end": {
+          "line": 127,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9",
+      "kind": "macro",
+      "name": "TEMPLATE_3_FLT_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 129,
+          "col": 9
+        },
+        "end": {
+          "line": 129,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 130,
+          "col": 17
+        },
+        "end": {
+          "line": 130,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 131,
+          "col": 17
+        },
+        "end": {
+          "line": 131,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 17
+        },
+        "end": {
+          "line": 132,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 133,
+          "col": 17
+        },
+        "end": {
+          "line": 133,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 134,
+          "col": 12
+        },
+        "end": {
+          "line": 134,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 12
+        },
+        "end": {
+          "line": 135,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 136,
+          "col": 12
+        },
+        "end": {
+          "line": 136,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 12
+        },
+        "end": {
+          "line": 137,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9",
+      "kind": "macro",
+      "name": "TEMPLATE_3_HALF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 9
+        },
+        "end": {
+          "line": 139,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 17
+        },
+        "end": {
+          "line": 140,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 17
+        },
+        "end": {
+          "line": 141,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 17
+        },
+        "end": {
+          "line": 142,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 143,
+          "col": 17
+        },
+        "end": {
+          "line": 143,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9",
+      "kind": "macro",
+      "name": "TEMPLATE_3_INT",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 145,
+          "col": 9
+        },
+        "end": {
+          "line": 145,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 146,
+          "col": 12
+        },
+        "end": {
+          "line": 146,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 12
+        },
+        "end": {
+          "line": 147,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 148,
+          "col": 12
+        },
+        "end": {
+          "line": 148,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 12
+        },
+        "end": {
+          "line": 149,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 150,
+          "col": 12
+        },
+        "end": {
+          "line": 150,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 151,
+          "col": 12
+        },
+        "end": {
+          "line": 151,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 152,
+          "col": 12
+        },
+        "end": {
+          "line": 152,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 153,
+          "col": 12
+        },
+        "end": {
+          "line": 153,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9",
+      "kind": "macro",
+      "name": "TEMPLATE_SWAP",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 155,
+          "col": 9
+        },
+        "end": {
+          "line": 155,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 156,
+          "col": 10
+        },
+        "end": {
+          "line": 156,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 157,
+          "col": 10
+        },
+        "end": {
+          "line": 157,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 158,
+          "col": 10
+        },
+        "end": {
+          "line": 158,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 159,
+          "col": 10
+        },
+        "end": {
+          "line": 159,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 160,
+          "col": 10
+        },
+        "end": {
+          "line": 160,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 161,
+          "col": 10
+        },
+        "end": {
+          "line": 161,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 162,
+          "col": 10
+        },
+        "end": {
+          "line": 162,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 163,
+          "col": 10
+        },
+        "end": {
+          "line": 163,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 164,
+          "col": 10
+        },
+        "end": {
+          "line": 164,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 165,
+          "col": 10
+        },
+        "end": {
+          "line": 165,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 166,
+          "col": 10
+        },
+        "end": {
+          "line": 166,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 167,
+          "col": 10
+        },
+        "end": {
+          "line": 167,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 168,
+          "col": 10
+        },
+        "end": {
+          "line": 168,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 169,
+          "col": 10
+        },
+        "end": {
+          "line": 169,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 170,
+          "col": 10
+        },
+        "end": {
+          "line": 170,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 171,
+          "col": 10
+        },
+        "end": {
+          "line": 171,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 172,
+          "col": 10
+        },
+        "end": {
+          "line": 172,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 173,
+          "col": 10
+        },
+        "end": {
+          "line": 173,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 174,
+          "col": 10
+        },
+        "end": {
+          "line": 174,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10",
+      "kind": "function",
+      "name": "FunctionName",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 10
+        },
+        "end": {
+          "line": 175,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9",
+      "kind": "macro",
+      "name": "TRANSFORM_TEX",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 180,
+          "col": 9
+        },
+        "end": {
+          "line": 180,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9",
+      "kind": "macro",
+      "name": "GET_TEXELSIZE_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 181,
+          "col": 9
+        },
+        "end": {
+          "line": 181,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10",
+      "kind": "macro",
+      "name": "COMPARE_DEVICE_DEPTH_CLOSER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 184,
+          "col": 10
+        },
+        "end": {
+          "line": 184,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10",
+      "kind": "macro",
+      "name": "COMPARE_DEVICE_DEPTH_CLOSEREQUAL",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 185,
+          "col": 10
+        },
+        "end": {
+          "line": 185,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10",
+      "kind": "macro",
+      "name": "COMPARE_DEVICE_DEPTH_CLOSER",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 187,
+          "col": 10
+        },
+        "end": {
+          "line": 187,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10",
+      "kind": "macro",
+      "name": "COMPARE_DEVICE_DEPTH_CLOSEREQUAL",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 188,
+          "col": 10
+        },
+        "end": {
+          "line": 188,
+          "col": 42
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9",
+    "sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9",
+    "sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9",
+    "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9",
+    "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9",
+    "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9",
+    "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9",
+    "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9",
+    "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9",
+    "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9",
+    "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9",
+    "sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9",
+    "sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9",
+    "sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9",
+    "sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9",
+    "sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9",
+    "sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9",
+    "sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9",
+    "sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9",
+    "sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9",
+    "sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9",
+    "sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9",
+    "sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9",
+    "sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9",
+    "sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9",
+    "sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9",
+    "sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9",
+    "sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9",
+    "sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9",
+    "sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9",
+    "sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9",
+    "sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9",
+    "sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9",
+    "sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9",
+    "sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9",
+    "sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9",
+    "sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9",
+    "sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12",
+    "sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12",
+    "sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12",
+    "sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17",
+    "sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12",
+    "sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12",
+    "sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12",
+    "sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17",
+    "sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12",
+    "sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12",
+    "sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12",
+    "sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17",
+    "sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12",
+    "sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10",
+    "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10",
+    "sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9",
+    "sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9",
+    "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10",
+    "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10",
+    "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10",
+    "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-unity-macros-included-l2",
+      "symbolId": "sym:macro:UNITY_MACROS_INCLUDED:<CORE>/ShaderLibrary/Macros.hlsl:2:9"
+    },
+    {
+      "anchor": "mc-merge-name-l6",
+      "symbolId": "sym:macro:MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:6:9"
+    },
+    {
+      "anchor": "mc-call-merge-name-l7",
+      "symbolId": "sym:macro:CALL_MERGE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:7:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-abstract-l12",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:12:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-param-abstract-l13",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:13:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-args-abstract-l14",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:14:9"
+    },
+    {
+      "anchor": "mc-sample-texturecube-array-lod-abstract-l15",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:15:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-abstract-l17",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:17:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-param-abstract-l18",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_PARAM_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:18:9"
+    },
+    {
+      "anchor": "mc-texturecube-array-args-abstract-l19",
+      "symbolId": "sym:macro:TEXTURECUBE_ARRAY_ARGS_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:19:9"
+    },
+    {
+      "anchor": "mc-sample-texturecube-array-lod-abstract-l20",
+      "symbolId": "sym:macro:SAMPLE_TEXTURECUBE_ARRAY_LOD_ABSTRACT:<CORE>/ShaderLibrary/Macros.hlsl:20:9"
+    },
+    {
+      "anchor": "mc-pi-l23",
+      "symbolId": "sym:macro:PI:<CORE>/ShaderLibrary/Macros.hlsl:23:9"
+    },
+    {
+      "anchor": "mc-two-pi-l24",
+      "symbolId": "sym:macro:TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:24:9"
+    },
+    {
+      "anchor": "mc-four-pi-l25",
+      "symbolId": "sym:macro:FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:25:9"
+    },
+    {
+      "anchor": "mc-inv-pi-l26",
+      "symbolId": "sym:macro:INV_PI:<CORE>/ShaderLibrary/Macros.hlsl:26:9"
+    },
+    {
+      "anchor": "mc-inv-two-pi-l27",
+      "symbolId": "sym:macro:INV_TWO_PI:<CORE>/ShaderLibrary/Macros.hlsl:27:9"
+    },
+    {
+      "anchor": "mc-inv-four-pi-l28",
+      "symbolId": "sym:macro:INV_FOUR_PI:<CORE>/ShaderLibrary/Macros.hlsl:28:9"
+    },
+    {
+      "anchor": "mc-half-pi-l29",
+      "symbolId": "sym:macro:HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:29:9"
+    },
+    {
+      "anchor": "mc-inv-half-pi-l30",
+      "symbolId": "sym:macro:INV_HALF_PI:<CORE>/ShaderLibrary/Macros.hlsl:30:9"
+    },
+    {
+      "anchor": "mc-log2-e-l31",
+      "symbolId": "sym:macro:LOG2_E:<CORE>/ShaderLibrary/Macros.hlsl:31:9"
+    },
+    {
+      "anchor": "mc-inv-sqrt2-l32",
+      "symbolId": "sym:macro:INV_SQRT2:<CORE>/ShaderLibrary/Macros.hlsl:32:9"
+    },
+    {
+      "anchor": "mc-pi-div-four-l33",
+      "symbolId": "sym:macro:PI_DIV_FOUR:<CORE>/ShaderLibrary/Macros.hlsl:33:9"
+    },
+    {
+      "anchor": "mc-millimeters-per-meter-l35",
+      "symbolId": "sym:macro:MILLIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:35:9"
+    },
+    {
+      "anchor": "mc-meters-per-millimeter-l36",
+      "symbolId": "sym:macro:METERS_PER_MILLIMETER:<CORE>/ShaderLibrary/Macros.hlsl:36:9"
+    },
+    {
+      "anchor": "mc-centimeters-per-meter-l37",
+      "symbolId": "sym:macro:CENTIMETERS_PER_METER:<CORE>/ShaderLibrary/Macros.hlsl:37:9"
+    },
+    {
+      "anchor": "mc-meters-per-centimeter-l38",
+      "symbolId": "sym:macro:METERS_PER_CENTIMETER:<CORE>/ShaderLibrary/Macros.hlsl:38:9"
+    },
+    {
+      "anchor": "mc-flt-inf-l40",
+      "symbolId": "sym:macro:FLT_INF:<CORE>/ShaderLibrary/Macros.hlsl:40:9"
+    },
+    {
+      "anchor": "mc-flt-nan-l41",
+      "symbolId": "sym:macro:FLT_NAN:<CORE>/ShaderLibrary/Macros.hlsl:41:9"
+    },
+    {
+      "anchor": "mc-flt-eps-l42",
+      "symbolId": "sym:macro:FLT_EPS:<CORE>/ShaderLibrary/Macros.hlsl:42:9"
+    },
+    {
+      "anchor": "mc-flt-min-l43",
+      "symbolId": "sym:macro:FLT_MIN:<CORE>/ShaderLibrary/Macros.hlsl:43:9"
+    },
+    {
+      "anchor": "mc-flt-max-l45",
+      "symbolId": "sym:macro:FLT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:45:9"
+    },
+    {
+      "anchor": "mc-half-eps-l47",
+      "symbolId": "sym:macro:HALF_EPS:<CORE>/ShaderLibrary/Macros.hlsl:47:9"
+    },
+    {
+      "anchor": "mc-half-min-l48",
+      "symbolId": "sym:macro:HALF_MIN:<CORE>/ShaderLibrary/Macros.hlsl:48:9"
+    },
+    {
+      "anchor": "mc-half-min-sqrt-l49",
+      "symbolId": "sym:macro:HALF_MIN_SQRT:<CORE>/ShaderLibrary/Macros.hlsl:49:9"
+    },
+    {
+      "anchor": "mc-half-max-l50",
+      "symbolId": "sym:macro:HALF_MAX:<CORE>/ShaderLibrary/Macros.hlsl:50:9"
+    },
+    {
+      "anchor": "mc-uint-max-l51",
+      "symbolId": "sym:macro:UINT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:51:9"
+    },
+    {
+      "anchor": "mc-int-max-l52",
+      "symbolId": "sym:macro:INT_MAX:<CORE>/ShaderLibrary/Macros.hlsl:52:9"
+    },
+    {
+      "anchor": "mc-generate-int-float-1-arg-l54",
+      "symbolId": "sym:macro:GENERATE_INT_FLOAT_1_ARG:<CORE>/ShaderLibrary/Macros.hlsl:54:9"
+    },
+    {
+      "anchor": "fn-functionname-l55",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:55:12"
+    },
+    {
+      "anchor": "fn-functionname-l56",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:56:12"
+    },
+    {
+      "anchor": "fn-functionname-l57",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:57:12"
+    },
+    {
+      "anchor": "mc-template-1-flt-l59",
+      "symbolId": "sym:macro:TEMPLATE_1_FLT:<CORE>/ShaderLibrary/Macros.hlsl:59:9"
+    },
+    {
+      "anchor": "fn-functionname-l60",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:60:12"
+    },
+    {
+      "anchor": "fn-functionname-l61",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:61:12"
+    },
+    {
+      "anchor": "fn-functionname-l62",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:62:12"
+    },
+    {
+      "anchor": "fn-functionname-l63",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:63:12"
+    },
+    {
+      "anchor": "mc-template-1-flt-half-l65",
+      "symbolId": "sym:macro:TEMPLATE_1_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:65:9"
+    },
+    {
+      "anchor": "fn-functionname-l66",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:66:17"
+    },
+    {
+      "anchor": "fn-functionname-l67",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:67:17"
+    },
+    {
+      "anchor": "fn-functionname-l68",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:68:17"
+    },
+    {
+      "anchor": "fn-functionname-l69",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:69:17"
+    },
+    {
+      "anchor": "fn-functionname-l70",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:70:12"
+    },
+    {
+      "anchor": "fn-functionname-l71",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:71:12"
+    },
+    {
+      "anchor": "fn-functionname-l72",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:72:12"
+    },
+    {
+      "anchor": "fn-functionname-l73",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:73:12"
+    },
+    {
+      "anchor": "mc-template-1-half-l75",
+      "symbolId": "sym:macro:TEMPLATE_1_HALF:<CORE>/ShaderLibrary/Macros.hlsl:75:9"
+    },
+    {
+      "anchor": "fn-functionname-l76",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:76:17"
+    },
+    {
+      "anchor": "fn-functionname-l77",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:77:17"
+    },
+    {
+      "anchor": "fn-functionname-l78",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:78:17"
+    },
+    {
+      "anchor": "fn-functionname-l79",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:79:17"
+    },
+    {
+      "anchor": "mc-template-1-int-l81",
+      "symbolId": "sym:macro:TEMPLATE_1_INT:<CORE>/ShaderLibrary/Macros.hlsl:81:9"
+    },
+    {
+      "anchor": "fn-functionname-l82",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:82:12"
+    },
+    {
+      "anchor": "fn-functionname-l83",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:83:12"
+    },
+    {
+      "anchor": "fn-functionname-l84",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:84:12"
+    },
+    {
+      "anchor": "fn-functionname-l85",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:85:12"
+    },
+    {
+      "anchor": "fn-functionname-l86",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:86:12"
+    },
+    {
+      "anchor": "fn-functionname-l87",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:87:12"
+    },
+    {
+      "anchor": "fn-functionname-l88",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:88:12"
+    },
+    {
+      "anchor": "fn-functionname-l89",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:89:12"
+    },
+    {
+      "anchor": "mc-template-2-flt-l91",
+      "symbolId": "sym:macro:TEMPLATE_2_FLT:<CORE>/ShaderLibrary/Macros.hlsl:91:9"
+    },
+    {
+      "anchor": "fn-functionname-l92",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:92:12"
+    },
+    {
+      "anchor": "fn-functionname-l93",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:93:12"
+    },
+    {
+      "anchor": "fn-functionname-l94",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:94:12"
+    },
+    {
+      "anchor": "fn-functionname-l95",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:95:12"
+    },
+    {
+      "anchor": "mc-template-2-flt-half-l97",
+      "symbolId": "sym:macro:TEMPLATE_2_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:97:9"
+    },
+    {
+      "anchor": "fn-functionname-l98",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:98:17"
+    },
+    {
+      "anchor": "fn-functionname-l99",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:99:17"
+    },
+    {
+      "anchor": "fn-functionname-l100",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:100:17"
+    },
+    {
+      "anchor": "fn-functionname-l101",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:101:17"
+    },
+    {
+      "anchor": "fn-functionname-l102",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:102:12"
+    },
+    {
+      "anchor": "fn-functionname-l103",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:103:12"
+    },
+    {
+      "anchor": "fn-functionname-l104",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:104:12"
+    },
+    {
+      "anchor": "fn-functionname-l105",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:105:12"
+    },
+    {
+      "anchor": "mc-template-2-half-l107",
+      "symbolId": "sym:macro:TEMPLATE_2_HALF:<CORE>/ShaderLibrary/Macros.hlsl:107:9"
+    },
+    {
+      "anchor": "fn-functionname-l108",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:108:17"
+    },
+    {
+      "anchor": "fn-functionname-l109",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:109:17"
+    },
+    {
+      "anchor": "fn-functionname-l110",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:110:17"
+    },
+    {
+      "anchor": "fn-functionname-l111",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:111:17"
+    },
+    {
+      "anchor": "mc-template-2-int-l113",
+      "symbolId": "sym:macro:TEMPLATE_2_INT:<CORE>/ShaderLibrary/Macros.hlsl:113:9"
+    },
+    {
+      "anchor": "fn-functionname-l114",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:114:12"
+    },
+    {
+      "anchor": "fn-functionname-l115",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:115:12"
+    },
+    {
+      "anchor": "fn-functionname-l116",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:116:12"
+    },
+    {
+      "anchor": "fn-functionname-l117",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:117:12"
+    },
+    {
+      "anchor": "fn-functionname-l118",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:118:12"
+    },
+    {
+      "anchor": "fn-functionname-l119",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:119:12"
+    },
+    {
+      "anchor": "fn-functionname-l120",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:120:12"
+    },
+    {
+      "anchor": "fn-functionname-l121",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:121:12"
+    },
+    {
+      "anchor": "mc-template-3-flt-l123",
+      "symbolId": "sym:macro:TEMPLATE_3_FLT:<CORE>/ShaderLibrary/Macros.hlsl:123:9"
+    },
+    {
+      "anchor": "fn-functionname-l124",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:124:12"
+    },
+    {
+      "anchor": "fn-functionname-l125",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:125:12"
+    },
+    {
+      "anchor": "fn-functionname-l126",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:126:12"
+    },
+    {
+      "anchor": "fn-functionname-l127",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:127:12"
+    },
+    {
+      "anchor": "mc-template-3-flt-half-l129",
+      "symbolId": "sym:macro:TEMPLATE_3_FLT_HALF:<CORE>/ShaderLibrary/Macros.hlsl:129:9"
+    },
+    {
+      "anchor": "fn-functionname-l130",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:130:17"
+    },
+    {
+      "anchor": "fn-functionname-l131",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:131:17"
+    },
+    {
+      "anchor": "fn-functionname-l132",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:132:17"
+    },
+    {
+      "anchor": "fn-functionname-l133",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:133:17"
+    },
+    {
+      "anchor": "fn-functionname-l134",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:134:12"
+    },
+    {
+      "anchor": "fn-functionname-l135",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:135:12"
+    },
+    {
+      "anchor": "fn-functionname-l136",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:136:12"
+    },
+    {
+      "anchor": "fn-functionname-l137",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:137:12"
+    },
+    {
+      "anchor": "mc-template-3-half-l139",
+      "symbolId": "sym:macro:TEMPLATE_3_HALF:<CORE>/ShaderLibrary/Macros.hlsl:139:9"
+    },
+    {
+      "anchor": "fn-functionname-l140",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:140:17"
+    },
+    {
+      "anchor": "fn-functionname-l141",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:141:17"
+    },
+    {
+      "anchor": "fn-functionname-l142",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:142:17"
+    },
+    {
+      "anchor": "fn-functionname-l143",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:143:17"
+    },
+    {
+      "anchor": "mc-template-3-int-l145",
+      "symbolId": "sym:macro:TEMPLATE_3_INT:<CORE>/ShaderLibrary/Macros.hlsl:145:9"
+    },
+    {
+      "anchor": "fn-functionname-l146",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:146:12"
+    },
+    {
+      "anchor": "fn-functionname-l147",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:147:12"
+    },
+    {
+      "anchor": "fn-functionname-l148",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:148:12"
+    },
+    {
+      "anchor": "fn-functionname-l149",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:149:12"
+    },
+    {
+      "anchor": "fn-functionname-l150",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:150:12"
+    },
+    {
+      "anchor": "fn-functionname-l151",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:151:12"
+    },
+    {
+      "anchor": "fn-functionname-l152",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:152:12"
+    },
+    {
+      "anchor": "fn-functionname-l153",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:153:12"
+    },
+    {
+      "anchor": "mc-template-swap-l155",
+      "symbolId": "sym:macro:TEMPLATE_SWAP:<CORE>/ShaderLibrary/Macros.hlsl:155:9"
+    },
+    {
+      "anchor": "fn-functionname-l156",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:156:10"
+    },
+    {
+      "anchor": "fn-functionname-l157",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:157:10"
+    },
+    {
+      "anchor": "fn-functionname-l158",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:158:10"
+    },
+    {
+      "anchor": "fn-functionname-l159",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:159:10"
+    },
+    {
+      "anchor": "fn-functionname-l160",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:160:10"
+    },
+    {
+      "anchor": "fn-functionname-l161",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:161:10"
+    },
+    {
+      "anchor": "fn-functionname-l162",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:162:10"
+    },
+    {
+      "anchor": "fn-functionname-l163",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:163:10"
+    },
+    {
+      "anchor": "fn-functionname-l164",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:164:10"
+    },
+    {
+      "anchor": "fn-functionname-l165",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:165:10"
+    },
+    {
+      "anchor": "fn-functionname-l166",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:166:10"
+    },
+    {
+      "anchor": "fn-functionname-l167",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:167:10"
+    },
+    {
+      "anchor": "fn-functionname-l168",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:168:10"
+    },
+    {
+      "anchor": "fn-functionname-l169",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:169:10"
+    },
+    {
+      "anchor": "fn-functionname-l170",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:170:10"
+    },
+    {
+      "anchor": "fn-functionname-l171",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:171:10"
+    },
+    {
+      "anchor": "fn-functionname-l172",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:172:10"
+    },
+    {
+      "anchor": "fn-functionname-l173",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:173:10"
+    },
+    {
+      "anchor": "fn-functionname-l174",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:174:10"
+    },
+    {
+      "anchor": "fn-functionname-l175",
+      "symbolId": "sym:function:FunctionName:<CORE>/ShaderLibrary/Macros.hlsl:175:10"
+    },
+    {
+      "anchor": "mc-transform-tex-l180",
+      "symbolId": "sym:macro:TRANSFORM_TEX:<CORE>/ShaderLibrary/Macros.hlsl:180:9"
+    },
+    {
+      "anchor": "mc-get-texelsize-name-l181",
+      "symbolId": "sym:macro:GET_TEXELSIZE_NAME:<CORE>/ShaderLibrary/Macros.hlsl:181:9"
+    },
+    {
+      "anchor": "mc-compare-device-depth-closer-l184",
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:184:10"
+    },
+    {
+      "anchor": "mc-compare-device-depth-closerequal-l185",
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:185:10"
+    },
+    {
+      "anchor": "mc-compare-device-depth-closer-l187",
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSER:<CORE>/ShaderLibrary/Macros.hlsl:187:10"
+    },
+    {
+      "anchor": "mc-compare-device-depth-closerequal-l188",
+      "symbolId": "sym:macro:COMPARE_DEVICE_DEPTH_CLOSEREQUAL:<CORE>/ShaderLibrary/Macros.hlsl:188:10"
+    }
+  ]
+}

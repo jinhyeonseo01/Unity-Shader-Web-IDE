@@ -1,1 +1,223 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/BakedLitForwardPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9CYWtlZExpdEZvcndhcmRQYXNzLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/Shaders/BakedLitForwardPass.hlsl","language":"hlsl","lineCount":182,"source":"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    float2 staticLightmapUV : TEXCOORD1;\n    float3 normalOS         : NORMAL;\n    float4 tangentOS        : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS : SV_POSITION;\n    float3 uv0AndFogCoord : TEXCOORD0; // xy: uv0, z: fogCoord\n    DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 1);\n    half3 normalWS : TEXCOORD2;\n\n    #if defined(_NORMALMAP)\n    half4 tangentWS : TEXCOORD3;\n    #endif\n\n    #if defined(DEBUG_DISPLAY) || (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    float3 positionWS : TEXCOORD4;\n    float3 viewDirWS : TEXCOORD5;\n    #endif\n\n    #ifdef USE_APV_PROBE_OCCLUSION\n    float4 probeOcclusion : TEXCOORD6;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(Varyings input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    #if defined(DEBUG_DISPLAY)\n    inputData.positionWS = input.positionWS;\n    inputData.positionCS = input.positionCS;\n    inputData.viewDirectionWS = input.viewDirWS;\n    #else\n    inputData.positionWS = float3(0, 0, 0);\n    inputData.viewDirectionWS = half3(0, 0, 1);\n    #endif\n\n    #if defined(_NORMALMAP)\n    float sgn = input.tangentWS.w;      // should be either +1 or -1\n    float3 bitangent = sgn * cross(input.normalWS.xyz, input.tangentWS.xyz);\n\n    inputData.tangentToWorld = half3x3(input.tangentWS.xyz, bitangent.xyz, input.normalWS.xyz);\n    inputData.normalWS = TransformTangentToWorld(normalTS, inputData.tangentToWorld);\n    #else\n    inputData.normalWS = input.normalWS;\n    #endif\n\n    inputData.shadowCoord = float4(0, 0, 0, 0);\n    inputData.fogCoord = input.uv0AndFogCoord.z;\n    inputData.vertexLighting = half3(0, 0, 0);\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);\n    inputData.shadowMask = half4(1, 1, 1, 1);\n\n    #if defined(DEBUG_DISPLAY)\n    #if defined(LIGHTMAP_ON)\n    inputData.staticLightmapUV = input.staticLightmapUV;\n    #else\n    inputData.vertexSH = input.vertexSH;\n    #endif\n    #if defined(USE_APV_PROBE_OCCLUSION)\n    inputData.probeOcclusion = input.probeOcclusion;\n    #endif\n    #endif\n}\n\nvoid InitializeBakedGIData(Varyings input, inout InputData inputData)\n{\n#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(input.positionWS),\n        inputData.normalWS,\n        input.viewDirWS,\n        input.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS);\n#endif\n}\n\nVaryings BakedLitForwardPassVertex(Attributes input)\n{\n    Varyings output;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.positionCS = vertexInput.positionCS;\n    output.uv0AndFogCoord.xy = TRANSFORM_TEX(input.uv, _BaseMap);\n    #if defined(_FOG_FRAGMENT)\n    output.uv0AndFogCoord.z = vertexInput.positionVS.z;\n    #else\n    output.uv0AndFogCoord.z = ComputeFogFactor(vertexInput.positionCS.z);\n    #endif\n\n    // normalWS and tangentWS already normalize.\n    // this is required to avoid skewing the direction during interpolation\n    // also required for per-vertex SH evaluation\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n    output.normalWS = normalInput.normalWS;\n    #if defined(_NORMALMAP)\n    real sign = input.tangentOS.w * GetOddNegativeScale();\n    output.tangentWS = half4(normalInput.tangentWS.xyz, sign);\n    #endif\n    OUTPUT_LIGHTMAP_UV(input.staticLightmapUV, unity_LightmapST, output.staticLightmapUV);\n    OUTPUT_SH4(vertexInput.positionWS, output.normalWS.xyz, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);\n\n    #if defined(DEBUG_DISPLAY) || (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    output.positionWS = vertexInput.positionWS;\n    output.viewDirWS = GetWorldSpaceViewDir(vertexInput.positionWS);\n    #endif\n\n    return output;\n}\n\nvoid BakedLitForwardPassFragment(\n    Varyings input\n    , out half4 outColor : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n    )\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uv0AndFogCoord.xy;\n    #if defined(_NORMALMAP)\n    half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap)).xyz;\n    #else\n    half3 normalTS = half3(0, 0, 1);\n    #endif\n    InputData inputData;\n    InitializeInputData(input, normalTS, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv0AndFogCoord.xy, _BaseMap));\n\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n\n    alpha = AlphaDiscard(alpha, _Cutoff);\n    color = AlphaModulate(color, alpha);\n\n#ifdef LOD_FADE_CROSSFADE\n    LODFadeCrossFade(input.positionCS);\n#endif\n\n#if defined(_DBUFFER)\n    ApplyDecalToBaseColorAndNormal(input.positionCS, color, inputData.normalWS);\n#endif\n\n    InitializeBakedGIData(input, inputData);\n\n    half4 finalColor = UniversalFragmentBakedLit(inputData, color, alpha, normalTS);\n\n    finalColor.a = OutputAlpha(finalColor.a, _Surface);\n    outColor = finalColor;\n\n#ifdef _WRITE_RENDERING_LAYERS\n    outRenderingLayers = EncodeMeshRenderingLayer();\n#endif\n}\n","includes":[{"fileId":"<URP>/Shaders/BakedLitForwardPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","target":"<URP>/ShaderLibrary/Lighting.hlsl","kind":"include","range":{"start":{"line":2,"col":11},"end":{"line":2,"col":84}}},{"fileId":"<URP>/Shaders/BakedLitForwardPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","target":"<URP>/ShaderLibrary/LODCrossFade.hlsl","kind":"include","range":{"start":{"line":4,"col":15},"end":{"line":4,"col":92}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","languageContext":"hlsl","range":{"start":{"line":2,"col":11},"end":{"line":2,"col":84}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":15},"end":{"line":4,"col":92}}},{"symbolId":"sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8","kind":"struct","name":"Attributes","languageContext":"hlsl","range":{"start":{"line":7,"col":8},"end":{"line":16,"col":3}}},{"symbolId":"sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8","kind":"struct","name":"Varyings","languageContext":"hlsl","range":{"start":{"line":18,"col":8},"end":{"line":40,"col":3}}},{"symbolId":"sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6","kind":"function","name":"InitializeInputData","languageContext":"hlsl","range":{"start":{"line":42,"col":6},"end":{"line":42,"col":25}}},{"symbolId":"sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6","kind":"function","name":"InitializeBakedGIData","languageContext":"hlsl","range":{"start":{"line":83,"col":6},"end":{"line":83,"col":27}}},{"symbolId":"sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10","kind":"function","name":"BakedLitForwardPassVertex","languageContext":"hlsl","range":{"start":{"line":98,"col":10},"end":{"line":98,"col":35}}},{"symbolId":"sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6","kind":"function","name":"BakedLitForwardPassFragment","languageContext":"hlsl","range":{"start":{"line":135,"col":6},"end":{"line":135,"col":33}}}],"symbolIds":["sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15","sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8","sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8","sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6","sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6","sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10","sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6"],"legacyAnchors":[{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l2","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15"},{"anchor":"st-attributes-l7","symbolId":"sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8"},{"anchor":"st-varyings-l18","symbolId":"sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8"},{"anchor":"fn-initializeinputdata-l42","symbolId":"sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6"},{"anchor":"fn-initializebakedgidata-l83","symbolId":"sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6"},{"anchor":"fn-bakedlitforwardpassvertex-l98","symbolId":"sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10"},{"anchor":"fn-bakedlitforwardpassfragment-l135","symbolId":"sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdEZvcndhcmRQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitForwardPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 182,
+  "source": "\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    float2 staticLightmapUV : TEXCOORD1;\n    float3 normalOS         : NORMAL;\n    float4 tangentOS        : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS : SV_POSITION;\n    float3 uv0AndFogCoord : TEXCOORD0; // xy: uv0, z: fogCoord\n    DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 1);\n    half3 normalWS : TEXCOORD2;\n\n    #if defined(_NORMALMAP)\n    half4 tangentWS : TEXCOORD3;\n    #endif\n\n    #if defined(DEBUG_DISPLAY) || (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    float3 positionWS : TEXCOORD4;\n    float3 viewDirWS : TEXCOORD5;\n    #endif\n\n    #ifdef USE_APV_PROBE_OCCLUSION\n    float4 probeOcclusion : TEXCOORD6;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(Varyings input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    #if defined(DEBUG_DISPLAY)\n    inputData.positionWS = input.positionWS;\n    inputData.positionCS = input.positionCS;\n    inputData.viewDirectionWS = input.viewDirWS;\n    #else\n    inputData.positionWS = float3(0, 0, 0);\n    inputData.viewDirectionWS = half3(0, 0, 1);\n    #endif\n\n    #if defined(_NORMALMAP)\n    float sgn = input.tangentWS.w;      // should be either +1 or -1\n    float3 bitangent = sgn * cross(input.normalWS.xyz, input.tangentWS.xyz);\n\n    inputData.tangentToWorld = half3x3(input.tangentWS.xyz, bitangent.xyz, input.normalWS.xyz);\n    inputData.normalWS = TransformTangentToWorld(normalTS, inputData.tangentToWorld);\n    #else\n    inputData.normalWS = input.normalWS;\n    #endif\n\n    inputData.shadowCoord = float4(0, 0, 0, 0);\n    inputData.fogCoord = input.uv0AndFogCoord.z;\n    inputData.vertexLighting = half3(0, 0, 0);\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);\n    inputData.shadowMask = half4(1, 1, 1, 1);\n\n    #if defined(DEBUG_DISPLAY)\n    #if defined(LIGHTMAP_ON)\n    inputData.staticLightmapUV = input.staticLightmapUV;\n    #else\n    inputData.vertexSH = input.vertexSH;\n    #endif\n    #if defined(USE_APV_PROBE_OCCLUSION)\n    inputData.probeOcclusion = input.probeOcclusion;\n    #endif\n    #endif\n}\n\nvoid InitializeBakedGIData(Varyings input, inout InputData inputData)\n{\n#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(input.positionWS),\n        inputData.normalWS,\n        input.viewDirWS,\n        input.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS);\n#endif\n}\n\nVaryings BakedLitForwardPassVertex(Attributes input)\n{\n    Varyings output;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.positionCS = vertexInput.positionCS;\n    output.uv0AndFogCoord.xy = TRANSFORM_TEX(input.uv, _BaseMap);\n    #if defined(_FOG_FRAGMENT)\n    output.uv0AndFogCoord.z = vertexInput.positionVS.z;\n    #else\n    output.uv0AndFogCoord.z = ComputeFogFactor(vertexInput.positionCS.z);\n    #endif\n\n    // normalWS and tangentWS already normalize.\n    // this is required to avoid skewing the direction during interpolation\n    // also required for per-vertex SH evaluation\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n    output.normalWS = normalInput.normalWS;\n    #if defined(_NORMALMAP)\n    real sign = input.tangentOS.w * GetOddNegativeScale();\n    output.tangentWS = half4(normalInput.tangentWS.xyz, sign);\n    #endif\n    OUTPUT_LIGHTMAP_UV(input.staticLightmapUV, unity_LightmapST, output.staticLightmapUV);\n    OUTPUT_SH4(vertexInput.positionWS, output.normalWS.xyz, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);\n\n    #if defined(DEBUG_DISPLAY) || (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    output.positionWS = vertexInput.positionWS;\n    output.viewDirWS = GetWorldSpaceViewDir(vertexInput.positionWS);\n    #endif\n\n    return output;\n}\n\nvoid BakedLitForwardPassFragment(\n    Varyings input\n    , out half4 outColor : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n    )\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uv0AndFogCoord.xy;\n    #if defined(_NORMALMAP)\n    half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap)).xyz;\n    #else\n    half3 normalTS = half3(0, 0, 1);\n    #endif\n    InputData inputData;\n    InitializeInputData(input, normalTS, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv0AndFogCoord.xy, _BaseMap));\n\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n\n    alpha = AlphaDiscard(alpha, _Cutoff);\n    color = AlphaModulate(color, alpha);\n\n#ifdef LOD_FADE_CROSSFADE\n    LODFadeCrossFade(input.positionCS);\n#endif\n\n#if defined(_DBUFFER)\n    ApplyDecalToBaseColorAndNormal(input.positionCS, color, inputData.normalWS);\n#endif\n\n    InitializeBakedGIData(input, inputData);\n\n    half4 finalColor = UniversalFragmentBakedLit(inputData, color, alpha, normalTS);\n\n    finalColor.a = OutputAlpha(finalColor.a, _Surface);\n    outColor = finalColor;\n\n#ifdef _WRITE_RENDERING_LAYERS\n    outRenderingLayers = EncodeMeshRenderingLayer();\n#endif\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "target": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 11
+        },
+        "end": {
+          "line": 2,
+          "col": 84
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "target": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 15
+        },
+        "end": {
+          "line": 4,
+          "col": 92
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 11
+        },
+        "end": {
+          "line": 2,
+          "col": 84
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 15
+        },
+        "end": {
+          "line": 4,
+          "col": 92
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8",
+      "kind": "struct",
+      "name": "Attributes",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8",
+      "kind": "struct",
+      "name": "Varyings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 8
+        },
+        "end": {
+          "line": 40,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6",
+      "kind": "function",
+      "name": "InitializeInputData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 6
+        },
+        "end": {
+          "line": 42,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6",
+      "kind": "function",
+      "name": "InitializeBakedGIData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 6
+        },
+        "end": {
+          "line": 83,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10",
+      "kind": "function",
+      "name": "BakedLitForwardPassVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 10
+        },
+        "end": {
+          "line": 98,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6",
+      "kind": "function",
+      "name": "BakedLitForwardPassFragment",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 6
+        },
+        "end": {
+          "line": 135,
+          "col": 33
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15",
+    "sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8",
+    "sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8",
+    "sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6",
+    "sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6",
+    "sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10",
+    "sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l2",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:2:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitForwardPass.hlsl:4:15"
+    },
+    {
+      "anchor": "st-attributes-l7",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8"
+    },
+    {
+      "anchor": "st-varyings-l18",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8"
+    },
+    {
+      "anchor": "fn-initializeinputdata-l42",
+      "symbolId": "sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6"
+    },
+    {
+      "anchor": "fn-initializebakedgidata-l83",
+      "symbolId": "sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6"
+    },
+    {
+      "anchor": "fn-bakedlitforwardpassvertex-l98",
+      "symbolId": "sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10"
+    },
+    {
+      "anchor": "fn-bakedlitforwardpassfragment-l135",
+      "symbolId": "sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6"
+    }
+  ]
+}

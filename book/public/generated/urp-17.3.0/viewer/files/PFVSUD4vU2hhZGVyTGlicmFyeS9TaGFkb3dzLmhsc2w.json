@@ -1,1 +1,1492 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/ShaderLibrary/Shadows.hlsl","fileKey":"PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmhsc2w","routePath":"/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.hlsl","language":"hlsl","lineCount":630,"source":"#ifndef UNIVERSAL_SHADOWS_INCLUDED\n#define UNIVERSAL_SHADOWS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl\"\n#include \"Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl\"\n#include \"Shadows.deprecated.hlsl\"\n\n#define MAX_SHADOW_CASCADES 4\n\n#if !defined(_RECEIVE_SHADOWS_OFF)\n    #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)\n        #define MAIN_LIGHT_CALCULATE_SHADOWS\n\n        #if defined(_MAIN_LIGHT_SHADOWS) || (defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT))\n            #define REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR\n        #endif\n    #endif\n\n    #if defined(_ADDITIONAL_LIGHT_SHADOWS)\n        #define ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n    #endif\n#endif\n\n#if defined(UNITY_DOTS_INSTANCING_ENABLED) && !defined(USE_LEGACY_LIGHTMAPS)\n// ^ GPU-driven rendering is enabled, and we haven't opted-out from lightmap\n// texture arrays. This minimizes batch breakages, but texture arrays aren't\n// supported in a performant way on all GPUs.\n#define SHADOWMASK_NAME unity_ShadowMasks\n#define SHADOWMASK_SAMPLER_NAME samplerunity_ShadowMasks\n#define SHADOWMASK_SAMPLE_EXTRA_ARGS , unity_LightmapIndex.x\n#else\n// ^ Lightmaps are not bound as texture arrays, but as individual textures. The\n// batch is broken every time lightmaps are changed, but this is well-supported\n// on all GPUs.\n#define SHADOWMASK_NAME unity_ShadowMask\n#define SHADOWMASK_SAMPLER_NAME samplerunity_ShadowMask\n#define SHADOWMASK_SAMPLE_EXTRA_ARGS\n#endif\n\n#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)\n    #if defined(LIGHTMAP_BICUBIC_SAMPLING)\n    #define SAMPLE_SHADOWMASK(uv) SampleLightmapBicubic(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);\n    #else\n    #define SAMPLE_SHADOWMASK(uv) SAMPLE_TEXTURE2D_LIGHTMAP(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);\n    #endif\n#elif !defined (LIGHTMAP_ON)\n    #define SAMPLE_SHADOWMASK(uv) unity_ProbesOcclusion;\n#else\n    #define SAMPLE_SHADOWMASK(uv) half4(1, 1, 1, 1);\n#endif\n\n#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR\n\n#if defined(LIGHTMAP_ON) || defined(LIGHTMAP_SHADOW_MIXING) || defined(SHADOWS_SHADOWMASK)\n#define CALCULATE_BAKED_SHADOWS\n#endif\n\nTEXTURE2D_X(_ScreenSpaceShadowmapTexture);\n\nTEXTURE2D_SHADOW(_MainLightShadowmapTexture);\nTEXTURE2D_SHADOW(_AdditionalLightsShadowmapTexture);\nSAMPLER_CMP(sampler_LinearClampCompare);\n\n// GLES3 causes a performance regression in some devices when using CBUFFER.\n#ifndef LIGHT_SHADOWS_NO_CBUFFER\nCBUFFER_START(LightShadows)\n#endif\n\n// Last cascade is initialized with a no-op matrix. It always transforms\n// shadow coord to half3(0, 0, NEAR_PLANE). We use this trick to avoid\n// branching since ComputeCascadeIndex can return cascade index = MAX_SHADOW_CASCADES\nfloat4x4    _MainLightWorldToShadow[MAX_SHADOW_CASCADES + 1];\nfloat4      _CascadeShadowSplitSpheres0;\nfloat4      _CascadeShadowSplitSpheres1;\nfloat4      _CascadeShadowSplitSpheres2;\nfloat4      _CascadeShadowSplitSpheres3;\nfloat4      _CascadeShadowSplitSphereRadii;\n\nfloat4      _MainLightShadowOffset0; // xy: offset0, zw: offset1\nfloat4      _MainLightShadowOffset1; // xy: offset2, zw: offset3\nfloat4      _MainLightShadowParams;   // (x: shadowStrength, y: >= 1.0 if soft shadows, 0.0 otherwise, z: main light fade scale, w: main light fade bias)\nfloat4      _MainLightShadowmapSize;  // (xy: 1/width and 1/height, zw: width and height)\n\nfloat4      _AdditionalShadowOffset0; // xy: offset0, zw: offset1\nfloat4      _AdditionalShadowOffset1; // xy: offset2, zw: offset3\nfloat4      _AdditionalShadowFadeParams; // x: additional light fade scale, y: additional light fade bias, z: 0.0, w: 0.0)\nfloat4      _AdditionalShadowmapSize; // (xy: 1/width and 1/height, zw: width and height)\n\n#if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n#if !USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n// Point lights can use 6 shadow slices. Some mobile GPUs performance decrease drastically with uniform\n// blocks bigger than 8kb while others have a 64kb max uniform block size. This number ensures size of buffer\n// AdditionalLightShadows stays reasonable. It also avoids shader compilation errors on SHADER_API_GLES30\n// devices where max number of uniforms per shader GL_MAX_FRAGMENT_UNIFORM_VECTORS is low (224)\nfloat4      _AdditionalShadowParams[MAX_VISIBLE_LIGHTS];         // Per-light data: (x: shadowStrength, y: softShadows, z: light type (Spot: 0, Point: 1), w: perLightFirstShadowSliceIndex)\nfloat4x4    _AdditionalLightsWorldToShadow[MAX_VISIBLE_LIGHTS];  // Per-shadow-slice-data\n#endif\n#endif\n\n#ifndef LIGHT_SHADOWS_NO_CBUFFER\nCBUFFER_END\n#endif\n\n#if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n    #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n        StructuredBuffer<float4>   _AdditionalShadowParams_SSBO;        // Per-light data - TODO: test if splitting _AdditionalShadowParams_SSBO[lightIndex].w into a separate StructuredBuffer<int> buffer is faster\n        StructuredBuffer<float4x4> _AdditionalLightsWorldToShadow_SSBO; // Per-shadow-slice-data - A shadow casting light can have 6 shadow slices (if it's a point light)\n    #endif\n#endif\n\n// x: depth bias,\n// y: normal bias,\n// z: light type (Spot = 0, Directional = 1, Point = 2, Area/Rectangle = 3, Disc = 4, Pyramid = 5, Box = 6, Tube = 7)\n// w: unused\nfloat4 _ShadowBias;\n\nhalf IsSpotLight()\n{\n    return round(_ShadowBias.z) == 0.0 ? 1 : 0;\n}\n\nhalf IsDirectionalLight()\n{\n    return round(_ShadowBias.z) == 1.0 ? 1 : 0;\n}\n\nhalf IsPointLight()\n{\n    return round(_ShadowBias.z) == 2.0 ? 1 : 0;\n}\n\n#define BEYOND_SHADOW_FAR(shadowCoord) shadowCoord.z <= 0.0 || shadowCoord.z >= 1.0\n\n// Should match: UnityEngine.Rendering.Universal + 1\n#define SOFT_SHADOW_QUALITY_OFF    half(0.0)\n#define SOFT_SHADOW_QUALITY_LOW    half(1.0)\n#define SOFT_SHADOW_QUALITY_MEDIUM half(2.0)\n#define SOFT_SHADOW_QUALITY_HIGH   half(3.0)\n\nstruct ShadowSamplingData\n{\n    half4 shadowOffset0;\n    half4 shadowOffset1;\n    float4 shadowmapSize;\n    half softShadowQuality;\n};\n\nShadowSamplingData GetMainLightShadowSamplingData()\n{\n    ShadowSamplingData shadowSamplingData;\n\n    // shadowOffsets are used in SampleShadowmapFiltered for low quality soft shadows.\n    shadowSamplingData.shadowOffset0 = half4(_MainLightShadowOffset0);\n    shadowSamplingData.shadowOffset1 = half4(_MainLightShadowOffset1);\n\n    // shadowmapSize is used in SampleShadowmapFiltered otherwise\n    shadowSamplingData.shadowmapSize = _MainLightShadowmapSize;\n    shadowSamplingData.softShadowQuality = half(_MainLightShadowParams.y);\n\n    return shadowSamplingData;\n}\n\nShadowSamplingData GetAdditionalLightShadowSamplingData(int index)\n{\n    ShadowSamplingData shadowSamplingData = (ShadowSamplingData)0;\n\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        // shadowOffsets are used in SampleShadowmapFiltered for low quality soft shadows.\n        shadowSamplingData.shadowOffset0 = _AdditionalShadowOffset0;\n        shadowSamplingData.shadowOffset1 = _AdditionalShadowOffset1;\n\n        // shadowmapSize is used in SampleShadowmapFiltered otherwise.\n        shadowSamplingData.shadowmapSize = _AdditionalShadowmapSize;\n        shadowSamplingData.softShadowQuality = _AdditionalShadowParams[index].y;\n    #endif\n\n    return shadowSamplingData;\n}\n\n// ShadowParams\n// x: ShadowStrength\n// y: 1.0 if shadow is soft, 0.0 otherwise\nhalf4 GetMainLightShadowParams()\n{\n    return half4(_MainLightShadowParams);\n}\n\n\n// ShadowParams\n// x: ShadowStrength\n// y: >= 1.0 if shadow is soft, 0.0 otherwise. Higher value for higher quality. (1.0 == low, 2.0 == medium, 3.0 == high)\n// z: 1.0 if cast by a point light (6 shadow slices), 0.0 if cast by a spot light (1 shadow slice)\n// w: first shadow slice index for this light, there can be 6 in case of point lights. (-1 for non-shadow-casting-lights)\nhalf4 GetAdditionalLightShadowParams(int lightIndex)\n{\n    half4 results;\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            results = _AdditionalShadowParams_SSBO[lightIndex];\n        #else\n            results = _AdditionalShadowParams[lightIndex];\n            // workaround: Avoid failing the graphics test using Terrain Shader on Android Vulkan when using dynamic branching for fog keywords.\n            #if !SKIP_SHADOWS_LIGHT_INDEX_CHECK\n                results.w = lightIndex < 0 ? -1 : results.w;\n            #endif\n        #endif\n    #else\n        // Same defaults as set in AdditionalLightsShadowCasterPass.cs\n        return half4(0, 0, 0, -1);\n    #endif\n\n    return results;\n}\n\nhalf SampleScreenSpaceShadowmap(float4 shadowCoord)\n{\n    shadowCoord.xy /= max(0.00001, shadowCoord.w); // Prevent division by zero.\n\n    // The stereo transform has to happen after the manual perspective divide\n    shadowCoord.xy = UnityStereoTransformScreenSpaceTex(shadowCoord.xy);\n\n#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n    half attenuation = SAMPLE_TEXTURE2D_ARRAY(_ScreenSpaceShadowmapTexture, sampler_PointClamp, shadowCoord.xy, unity_StereoEyeIndex).x;\n#else\n    half attenuation = half(SAMPLE_TEXTURE2D(_ScreenSpaceShadowmapTexture, sampler_PointClamp, shadowCoord.xy).x);\n#endif\n\n    return attenuation;\n}\n\nreal SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    // 4-tap hardware comparison\n    real4 attenuation4;\n    attenuation4.x = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset0.xy, 0)));\n    attenuation4.y = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset0.zw, 0)));\n    attenuation4.z = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset1.xy, 0)));\n    attenuation4.w = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset1.zw, 0)));\n    return dot(attenuation4, real(0.25));\n}\n\nreal SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    float fetchesWeights[9];\n    float2 fetchesUV[9];\n    SampleShadow_ComputeSamples_Tent_Filter_5x5(float, samplingData.shadowmapSize, shadowCoord, fetchesWeights, fetchesUV);\n\n    return fetchesWeights[0] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[0].xy, shadowCoord.z))\n                + fetchesWeights[1] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[1].xy, shadowCoord.z))\n                + fetchesWeights[2] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[2].xy, shadowCoord.z))\n                + fetchesWeights[3] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[3].xy, shadowCoord.z))\n                + fetchesWeights[4] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[4].xy, shadowCoord.z))\n                + fetchesWeights[5] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[5].xy, shadowCoord.z))\n                + fetchesWeights[6] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[6].xy, shadowCoord.z))\n                + fetchesWeights[7] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[7].xy, shadowCoord.z))\n                + fetchesWeights[8] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[8].xy, shadowCoord.z));\n}\n\nreal SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    float fetchesWeights[16];\n    float2 fetchesUV[16];\n    SampleShadow_ComputeSamples_Tent_Filter_7x7(float, samplingData.shadowmapSize, shadowCoord, fetchesWeights, fetchesUV);\n\n    return fetchesWeights[0] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[0].xy, shadowCoord.z))\n                + fetchesWeights[1] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[1].xy, shadowCoord.z))\n                + fetchesWeights[2] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[2].xy, shadowCoord.z))\n                + fetchesWeights[3] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[3].xy, shadowCoord.z))\n                + fetchesWeights[4] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[4].xy, shadowCoord.z))\n                + fetchesWeights[5] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[5].xy, shadowCoord.z))\n                + fetchesWeights[6] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[6].xy, shadowCoord.z))\n                + fetchesWeights[7] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[7].xy, shadowCoord.z))\n                + fetchesWeights[8] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[8].xy, shadowCoord.z))\n                + fetchesWeights[9] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[9].xy, shadowCoord.z))\n                + fetchesWeights[10] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[10].xy, shadowCoord.z))\n                + fetchesWeights[11] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[11].xy, shadowCoord.z))\n                + fetchesWeights[12] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[12].xy, shadowCoord.z))\n                + fetchesWeights[13] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[13].xy, shadowCoord.z))\n                + fetchesWeights[14] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[14].xy, shadowCoord.z))\n                + fetchesWeights[15] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[15].xy, shadowCoord.z));\n}\n\nreal SampleShadowmapFiltered(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    real attenuation = real(1.0);\n\n    if (samplingData.softShadowQuality == SOFT_SHADOW_QUALITY_LOW)\n    {\n        attenuation = SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n    else if(samplingData.softShadowQuality == SOFT_SHADOW_QUALITY_MEDIUM)\n    {\n        attenuation = SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n    else // SOFT_SHADOW_QUALITY_HIGH\n    {\n        attenuation = SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n\n    return attenuation;\n}\n\nreal SampleShadowmap(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData, half4 shadowParams, bool isPerspectiveProjection = true)\n{\n    // Compiler will optimize this branch away as long as isPerspectiveProjection is known at compile time\n    if (isPerspectiveProjection)\n        shadowCoord.xyz /= shadowCoord.w;\n\n    real attenuation;\n    real shadowStrength = shadowParams.x;\n\n    // Quality levels are only for platforms requiring strict static branches\n    #if defined(_SHADOWS_SOFT_LOW)\n        attenuation = SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT_MEDIUM)\n        attenuation = SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT_HIGH)\n        attenuation = SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT)\n        if (shadowParams.y > SOFT_SHADOW_QUALITY_OFF)\n        {\n            attenuation = SampleShadowmapFiltered(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n        }\n        else\n        {\n            attenuation = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz));\n        }\n    #else\n        attenuation = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz));\n    #endif\n\n    attenuation = LerpWhiteTo(attenuation, shadowStrength);\n\n    // Shadow coords that fall out of the light frustum volume must always return attenuation 1.0\n    // TODO: We could use branch here to save some perf on some platforms.\n    return BEYOND_SHADOW_FAR(shadowCoord) ? 1.0 : attenuation;\n}\n\nhalf ComputeCascadeIndex(float3 positionWS)\n{\n    float3 fromCenter0 = positionWS - _CascadeShadowSplitSpheres0.xyz;\n    float3 fromCenter1 = positionWS - _CascadeShadowSplitSpheres1.xyz;\n    float3 fromCenter2 = positionWS - _CascadeShadowSplitSpheres2.xyz;\n    float3 fromCenter3 = positionWS - _CascadeShadowSplitSpheres3.xyz;\n    float4 distances2 = float4(dot(fromCenter0, fromCenter0), dot(fromCenter1, fromCenter1), dot(fromCenter2, fromCenter2), dot(fromCenter3, fromCenter3));\n\n    half4 weights = half4(distances2 < _CascadeShadowSplitSphereRadii);\n    weights.yzw = saturate(weights.yzw - weights.xyz);\n\n    return half(4.0) - dot(weights, half4(4, 3, 2, 1));\n}\n\nfloat4 TransformWorldToShadowCoord(float3 positionWS)\n{\n#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n    float4 shadowCoord = float4(ComputeNormalizedDeviceCoordinatesWithZ(positionWS, GetWorldToHClipMatrix()), 1.0);\n#else\n    #ifdef _MAIN_LIGHT_SHADOWS_CASCADE\n        half cascadeIndex = ComputeCascadeIndex(positionWS);\n    #else\n        half cascadeIndex = half(0.0);\n    #endif\n\n    float4 shadowCoord = float4(mul(_MainLightWorldToShadow[cascadeIndex], float4(positionWS, 1.0)).xyz, 0.0);\n#endif\n    return shadowCoord;\n}\n\nhalf MainLightRealtimeShadow(float4 shadowCoord, half4 shadowParams, ShadowSamplingData shadowSamplingData)\n{\n    #if !defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    #if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n        return SampleScreenSpaceShadowmap(shadowCoord);\n    #else\n        return SampleShadowmap(TEXTURE2D_ARGS(_MainLightShadowmapTexture, sampler_LinearClampCompare), shadowCoord, shadowSamplingData, shadowParams, false);\n    #endif\n}\n\nhalf MainLightRealtimeShadow(float4 shadowCoord)\n{\n    #if !defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    return MainLightRealtimeShadow(shadowCoord, GetMainLightShadowParams(), GetMainLightShadowSamplingData());\n}\n\n// returns 0.0 if position is in light's shadow\n// returns 1.0 if position is in light\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection, half4 shadowParams, ShadowSamplingData shadowSamplingData)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        int shadowSliceIndex = shadowParams.w;\n        if (shadowSliceIndex < 0)\n            return 1.0;\n\n        half isPointLight = shadowParams.z;\n\n        UNITY_BRANCH\n        if (isPointLight)\n        {\n            // This is a point light, we have to find out which shadow slice to sample from\n            const int cubeFaceOffset = CubeMapFaceID(-lightDirection);\n            shadowSliceIndex += cubeFaceOffset;\n        }\n\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            float4 shadowCoord = mul(_AdditionalLightsWorldToShadow_SSBO[shadowSliceIndex], float4(positionWS, 1.0));\n        #else\n            float4 shadowCoord = mul(_AdditionalLightsWorldToShadow[shadowSliceIndex], float4(positionWS, 1.0));\n        #endif\n\n        return SampleShadowmap(TEXTURE2D_ARGS(_AdditionalLightsShadowmapTexture, sampler_LinearClampCompare), shadowCoord, shadowSamplingData, shadowParams, true);\n    #else\n        return half(1.0);\n    #endif\n}\n\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection)\n{\n    #if !defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    return AdditionalLightRealtimeShadow(lightIndex, positionWS, lightDirection, GetAdditionalLightShadowParams(lightIndex), GetAdditionalLightShadowSamplingData(lightIndex));\n}\n\nhalf GetMainLightShadowFade(float3 positionWS)\n{\n    float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n    float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n    float fade = saturate(distanceCamToPixel2 * float(_MainLightShadowParams.z) + float(_MainLightShadowParams.w));\n    return half(fade);\n}\n\nhalf GetAdditionalLightShadowFade(float3 positionWS)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n        float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n        float fade = saturate(distanceCamToPixel2 * float(_AdditionalShadowFadeParams.x) + float(_AdditionalShadowFadeParams.y));\n        return half(fade);\n    #else\n        return half(1.0);\n    #endif\n}\n\nhalf MixRealtimeAndBakedShadows(half realtimeShadow, half bakedShadow, half shadowFade)\n{\n#if defined(LIGHTMAP_SHADOW_MIXING)\n    return min(lerp(realtimeShadow, 1, shadowFade), bakedShadow);\n#else\n    return lerp(realtimeShadow, bakedShadow, shadowFade);\n#endif\n}\n\nhalf BakedShadow(half4 shadowMask, half4 occlusionProbeChannels, half4 shadowParams)\n{\n    // Here occlusionProbeChannels used as mask selector to select shadows in shadowMask\n    // If occlusionProbeChannels all components are zero we use default baked shadow value 1.0\n    // This code is optimized for mobile platforms:\n    // half bakedShadow = any(occlusionProbeChannels) ? dot(shadowMask, occlusionProbeChannels) : 1.0h;\n    half bakedShadow = half(1.0) + dot(shadowMask - half(1.0), occlusionProbeChannels);\n    bakedShadow = LerpWhiteTo(bakedShadow, shadowParams.x);\n\n    return bakedShadow;\n}\n\nhalf MainLightShadow(float4 shadowCoord, float3 positionWS, half4 shadowMask, half4 occlusionProbeChannels)\n{\n    half4 shadowParams = GetMainLightShadowParams();\n    half realtimeShadow = MainLightRealtimeShadow(shadowCoord, shadowParams, GetMainLightShadowSamplingData());\n\n    #ifdef CALCULATE_BAKED_SHADOWS\n        half bakedShadow = BakedShadow(shadowMask, occlusionProbeChannels, shadowParams);\n    #else\n        half bakedShadow = half(1.0);\n    #endif\n\n    #ifdef MAIN_LIGHT_CALCULATE_SHADOWS\n        half shadowFade = GetMainLightShadowFade(positionWS);\n    #else\n        half shadowFade = half(1.0);\n    #endif\n\n    return MixRealtimeAndBakedShadows(realtimeShadow, bakedShadow, shadowFade);\n}\n\nhalf AdditionalLightShadow(int lightIndex, float3 positionWS, half3 lightDirection, half4 shadowMask, half4 occlusionProbeChannels)\n{\n    half4 shadowParams = GetAdditionalLightShadowParams(lightIndex);\n    ShadowSamplingData samplingData = GetAdditionalLightShadowSamplingData(lightIndex);\n    half realtimeShadow = AdditionalLightRealtimeShadow(lightIndex, positionWS, lightDirection, shadowParams, samplingData);\n\n    #ifdef CALCULATE_BAKED_SHADOWS\n        // This fading of the baked shadow using the light's shadow strength parameter needs\n        // to be guarded against the Real-Time Shadow keyword as _AdditionalShadowParams is\n        // only included in URP Shaders and updated when real time additional shadows are enabled.\n        #ifndef ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n            shadowParams.x = half(1.0);\n        #endif\n        half bakedShadow = BakedShadow(shadowMask, occlusionProbeChannels, shadowParams);\n    #else\n        half bakedShadow = half(1.0);\n    #endif\n\n    #ifdef ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n        half shadowFade = GetAdditionalLightShadowFade(positionWS);\n    #else\n        half shadowFade = half(1.0);\n    #endif\n\n    return MixRealtimeAndBakedShadows(realtimeShadow, bakedShadow, shadowFade);\n}\n\nfloat4 GetShadowCoord(VertexPositionInputs vertexInput)\n{\n#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n    return ComputeScreenPos(vertexInput.positionCS);\n#else\n    return TransformWorldToShadowCoord(vertexInput.positionWS);\n#endif\n}\n\nfloat3 ApplyShadowBias(float3 positionWS, float3 normalWS, float3 lightDirection)\n{\n    float invNdotL = 1.0 - saturate(dot(lightDirection, normalWS));\n    float scale = invNdotL * _ShadowBias.y;\n\n    // normal bias is negative since we want to apply an inset normal offset\n    positionWS = lightDirection * _ShadowBias.xxx + positionWS;\n    positionWS = normalWS * scale.xxx + positionWS;\n    return positionWS;\n}\n\nfloat4 ApplyShadowClamping(float4 positionCS)\n{\n    #if UNITY_REVERSED_Z\n        float clamped = min(positionCS.z, positionCS.w * UNITY_NEAR_CLIP_VALUE);\n    #else\n        float clamped = max(positionCS.z, positionCS.w * UNITY_NEAR_CLIP_VALUE);\n    #endif\n\n    // The current implementation of vertex clamping in Universal RP is the same as in Unity Built-In RP.\n    // We follow the same convention in Universal RP where it's only enabled for Directional Lights\n    // (see: Shadows.cpp::RenderShadowMaps() #L2161-L2162)\n    // (see: Shadows.cpp::RenderShadowMaps() #L2086-L2102)\n    // (see: Shadows.cpp::PrepareStateForShadowMap() #L1685-L1686)\n    positionCS.z = lerp(positionCS.z, clamped, IsDirectionalLight());\n\n    return positionCS;\n}\n\n///////////////////////////////////////////////////////////////////////////////\n// Deprecated                                                                 /\n///////////////////////////////////////////////////////////////////////////////\n\n// Renamed -> _MainLightShadowParams\n#define _MainLightShadowData _MainLightShadowParams\n\n// Deprecated: Use GetMainLightShadowFade or GetAdditionalLightShadowFade instead.\nfloat GetShadowFade(float3 positionWS)\n{\n    float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n    float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n    float fade = saturate(distanceCamToPixel2 * float(_MainLightShadowParams.z) + float(_MainLightShadowParams.w));\n    return fade * fade;\n}\n\n// Deprecated: Use GetShadowFade instead.\nfloat ApplyShadowFade(float shadowAttenuation, float3 positionWS)\n{\n    float fade = GetShadowFade(positionWS);\n    return shadowAttenuation + (1 - shadowAttenuation) * fade * fade;\n}\n\n// Deprecated: Use GetMainLightShadowParams instead.\nhalf GetMainLightShadowStrength()\n{\n    return half(_MainLightShadowData.x);\n}\n\n// Deprecated: Use GetAdditionalLightShadowParams instead.\nhalf GetAdditionalLightShadowStrenth(int lightIndex)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            return half(_AdditionalShadowParams_SSBO[lightIndex].x);\n        #else\n            return half(_AdditionalShadowParams[lightIndex].x);\n        #endif\n    #else\n        return half(1.0);\n    #endif\n}\n\n// Deprecated: Use SampleShadowmap that takes shadowParams instead of strength.\nreal SampleShadowmap(float4 shadowCoord, TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), ShadowSamplingData samplingData, half shadowStrength, bool isPerspectiveProjection = true)\n{\n    half4 shadowParams = half4(shadowStrength, 1.0, 0.0, 0.0);\n    return SampleShadowmap(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData, shadowParams, isPerspectiveProjection);\n}\n\n// Deprecated: Use AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection) in Shadows.hlsl instead, as it supports Point Light shadows\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS)\n{\n    return AdditionalLightRealtimeShadow(lightIndex, positionWS, half3(1, 0, 0));\n}\n\n// Deprecated: Use BakedShadow(half4 shadowMask, half4 occlusionProbeChannels, half4 shadowParams) as it supports shadowStrength from the light\nhalf BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)\n{\n    #ifndef CALCULATE_BAKED_SHADOWS\n        return half(1.0);\n    #endif\n\n    return BakedShadow(shadowMask, occlusionProbeChannels, half4(1,0,0,0));\n}\n\n#endif\n","includes":[{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","target":"<CORE>/ShaderLibrary/Common.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":77}}},{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl","target":"<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":96}}},{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl","target":"<CORE>/ShaderLibrary/GlobalSamplers.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":85}}},{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":20}}},{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl","target":"<CORE>/ShaderLibrary/CommonMaterial.hlsl","kind":"include","range":{"start":{"line":8,"col":11},"end":{"line":8,"col":85}}},{"fileId":"<URP>/ShaderLibrary/Shadows.hlsl","languageContext":"hlsl","blockId":null,"literal":"Shadows.deprecated.hlsl","target":"<URP>/ShaderLibrary/Shadows.deprecated.hlsl","kind":"include","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":34}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SHADOWS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":35}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":77}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":96}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":85}}},{"symbolId":"sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11","kind":"include","name":"Core.hlsl","languageContext":"hlsl","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":20}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl","languageContext":"hlsl","range":{"start":{"line":8,"col":11},"end":{"line":8,"col":85}}},{"symbolId":"sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11","kind":"include","name":"Shadows.deprecated.hlsl","languageContext":"hlsl","range":{"start":{"line":9,"col":11},"end":{"line":9,"col":34}}},{"symbolId":"sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9","kind":"macro","name":"MAX_SHADOW_CASCADES","languageContext":"hlsl","range":{"start":{"line":11,"col":9},"end":{"line":11,"col":28}}},{"symbolId":"sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17","kind":"macro","name":"MAIN_LIGHT_CALCULATE_SHADOWS","languageContext":"hlsl","range":{"start":{"line":15,"col":17},"end":{"line":15,"col":45}}},{"symbolId":"sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21","kind":"macro","name":"REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR","languageContext":"hlsl","range":{"start":{"line":18,"col":21},"end":{"line":18,"col":62}}},{"symbolId":"sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17","kind":"macro","name":"ADDITIONAL_LIGHT_CALCULATE_SHADOWS","languageContext":"hlsl","range":{"start":{"line":23,"col":17},"end":{"line":23,"col":51}}},{"symbolId":"sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9","kind":"macro","name":"SHADOWMASK_NAME","languageContext":"hlsl","range":{"start":{"line":31,"col":9},"end":{"line":31,"col":24}}},{"symbolId":"sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9","kind":"macro","name":"SHADOWMASK_SAMPLER_NAME","languageContext":"hlsl","range":{"start":{"line":32,"col":9},"end":{"line":32,"col":32}}},{"symbolId":"sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9","kind":"macro","name":"SHADOWMASK_SAMPLE_EXTRA_ARGS","languageContext":"hlsl","range":{"start":{"line":33,"col":9},"end":{"line":33,"col":37}}},{"symbolId":"sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9","kind":"macro","name":"SHADOWMASK_NAME","languageContext":"hlsl","range":{"start":{"line":38,"col":9},"end":{"line":38,"col":24}}},{"symbolId":"sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9","kind":"macro","name":"SHADOWMASK_SAMPLER_NAME","languageContext":"hlsl","range":{"start":{"line":39,"col":9},"end":{"line":39,"col":32}}},{"symbolId":"sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9","kind":"macro","name":"SHADOWMASK_SAMPLE_EXTRA_ARGS","languageContext":"hlsl","range":{"start":{"line":40,"col":9},"end":{"line":40,"col":37}}},{"symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13","kind":"macro","name":"SAMPLE_SHADOWMASK","languageContext":"hlsl","range":{"start":{"line":45,"col":13},"end":{"line":45,"col":30}}},{"symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13","kind":"macro","name":"SAMPLE_SHADOWMASK","languageContext":"hlsl","range":{"start":{"line":47,"col":13},"end":{"line":47,"col":30}}},{"symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13","kind":"macro","name":"SAMPLE_SHADOWMASK","languageContext":"hlsl","range":{"start":{"line":50,"col":13},"end":{"line":50,"col":30}}},{"symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13","kind":"macro","name":"SAMPLE_SHADOWMASK","languageContext":"hlsl","range":{"start":{"line":52,"col":13},"end":{"line":52,"col":30}}},{"symbolId":"sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9","kind":"macro","name":"REQUIRES_WORLD_SPACE_POS_INTERPOLATOR","languageContext":"hlsl","range":{"start":{"line":55,"col":9},"end":{"line":55,"col":46}}},{"symbolId":"sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9","kind":"macro","name":"CALCULATE_BAKED_SHADOWS","languageContext":"hlsl","range":{"start":{"line":58,"col":9},"end":{"line":58,"col":32}}},{"symbolId":"sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6","kind":"function","name":"IsSpotLight","languageContext":"hlsl","range":{"start":{"line":120,"col":6},"end":{"line":120,"col":17}}},{"symbolId":"sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6","kind":"function","name":"IsDirectionalLight","languageContext":"hlsl","range":{"start":{"line":125,"col":6},"end":{"line":125,"col":24}}},{"symbolId":"sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6","kind":"function","name":"IsPointLight","languageContext":"hlsl","range":{"start":{"line":130,"col":6},"end":{"line":130,"col":18}}},{"symbolId":"sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9","kind":"macro","name":"BEYOND_SHADOW_FAR","languageContext":"hlsl","range":{"start":{"line":135,"col":9},"end":{"line":135,"col":26}}},{"symbolId":"sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9","kind":"macro","name":"SOFT_SHADOW_QUALITY_OFF","languageContext":"hlsl","range":{"start":{"line":138,"col":9},"end":{"line":138,"col":32}}},{"symbolId":"sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9","kind":"macro","name":"SOFT_SHADOW_QUALITY_LOW","languageContext":"hlsl","range":{"start":{"line":139,"col":9},"end":{"line":139,"col":32}}},{"symbolId":"sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9","kind":"macro","name":"SOFT_SHADOW_QUALITY_MEDIUM","languageContext":"hlsl","range":{"start":{"line":140,"col":9},"end":{"line":140,"col":35}}},{"symbolId":"sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9","kind":"macro","name":"SOFT_SHADOW_QUALITY_HIGH","languageContext":"hlsl","range":{"start":{"line":141,"col":9},"end":{"line":141,"col":33}}},{"symbolId":"sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8","kind":"struct","name":"ShadowSamplingData","languageContext":"hlsl","range":{"start":{"line":143,"col":8},"end":{"line":149,"col":3}}},{"symbolId":"sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20","kind":"function","name":"GetMainLightShadowSamplingData","languageContext":"hlsl","range":{"start":{"line":151,"col":20},"end":{"line":151,"col":50}}},{"symbolId":"sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20","kind":"function","name":"GetAdditionalLightShadowSamplingData","languageContext":"hlsl","range":{"start":{"line":166,"col":20},"end":{"line":166,"col":56}}},{"symbolId":"sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7","kind":"function","name":"GetMainLightShadowParams","languageContext":"hlsl","range":{"start":{"line":186,"col":7},"end":{"line":186,"col":31}}},{"symbolId":"sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7","kind":"function","name":"GetAdditionalLightShadowParams","languageContext":"hlsl","range":{"start":{"line":197,"col":7},"end":{"line":197,"col":37}}},{"symbolId":"sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6","kind":"function","name":"SampleScreenSpaceShadowmap","languageContext":"hlsl","range":{"start":{"line":218,"col":6},"end":{"line":218,"col":32}}},{"symbolId":"sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6","kind":"function","name":"SampleShadowmapFilteredLowQuality","languageContext":"hlsl","range":{"start":{"line":234,"col":6},"end":{"line":234,"col":39}}},{"symbolId":"sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6","kind":"function","name":"SampleShadowmapFilteredMediumQuality","languageContext":"hlsl","range":{"start":{"line":245,"col":6},"end":{"line":245,"col":42}}},{"symbolId":"sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6","kind":"function","name":"SampleShadowmapFilteredHighQuality","languageContext":"hlsl","range":{"start":{"line":262,"col":6},"end":{"line":262,"col":40}}},{"symbolId":"sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6","kind":"function","name":"SampleShadowmapFiltered","languageContext":"hlsl","range":{"start":{"line":286,"col":6},"end":{"line":286,"col":29}}},{"symbolId":"sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6","kind":"function","name":"SampleShadowmap","languageContext":"hlsl","range":{"start":{"line":306,"col":6},"end":{"line":306,"col":21}}},{"symbolId":"sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6","kind":"function","name":"ComputeCascadeIndex","languageContext":"hlsl","range":{"start":{"line":342,"col":6},"end":{"line":342,"col":25}}},{"symbolId":"sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8","kind":"function","name":"TransformWorldToShadowCoord","languageContext":"hlsl","range":{"start":{"line":356,"col":8},"end":{"line":356,"col":35}}},{"symbolId":"sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6","kind":"function","name":"MainLightRealtimeShadow","languageContext":"hlsl","range":{"start":{"line":372,"col":6},"end":{"line":372,"col":29}}},{"symbolId":"sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6","kind":"function","name":"MainLightRealtimeShadow","languageContext":"hlsl","range":{"start":{"line":385,"col":6},"end":{"line":385,"col":29}}},{"symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6","kind":"function","name":"AdditionalLightRealtimeShadow","languageContext":"hlsl","range":{"start":{"line":396,"col":6},"end":{"line":396,"col":35}}},{"symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6","kind":"function","name":"AdditionalLightRealtimeShadow","languageContext":"hlsl","range":{"start":{"line":425,"col":6},"end":{"line":425,"col":35}}},{"symbolId":"sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6","kind":"function","name":"GetMainLightShadowFade","languageContext":"hlsl","range":{"start":{"line":434,"col":6},"end":{"line":434,"col":28}}},{"symbolId":"sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6","kind":"function","name":"GetAdditionalLightShadowFade","languageContext":"hlsl","range":{"start":{"line":443,"col":6},"end":{"line":443,"col":34}}},{"symbolId":"sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6","kind":"function","name":"MixRealtimeAndBakedShadows","languageContext":"hlsl","range":{"start":{"line":456,"col":6},"end":{"line":456,"col":32}}},{"symbolId":"sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6","kind":"function","name":"BakedShadow","languageContext":"hlsl","range":{"start":{"line":465,"col":6},"end":{"line":465,"col":17}}},{"symbolId":"sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6","kind":"function","name":"MainLightShadow","languageContext":"hlsl","range":{"start":{"line":477,"col":6},"end":{"line":477,"col":21}}},{"symbolId":"sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6","kind":"function","name":"AdditionalLightShadow","languageContext":"hlsl","range":{"start":{"line":497,"col":6},"end":{"line":497,"col":27}}},{"symbolId":"sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8","kind":"function","name":"GetShadowCoord","languageContext":"hlsl","range":{"start":{"line":524,"col":8},"end":{"line":524,"col":22}}},{"symbolId":"sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8","kind":"function","name":"ApplyShadowBias","languageContext":"hlsl","range":{"start":{"line":533,"col":8},"end":{"line":533,"col":23}}},{"symbolId":"sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8","kind":"function","name":"ApplyShadowClamping","languageContext":"hlsl","range":{"start":{"line":544,"col":8},"end":{"line":544,"col":27}}},{"symbolId":"sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9","kind":"macro","name":"_MainLightShadowData","languageContext":"hlsl","range":{"start":{"line":567,"col":9},"end":{"line":567,"col":29}}},{"symbolId":"sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7","kind":"function","name":"GetShadowFade","languageContext":"hlsl","range":{"start":{"line":570,"col":7},"end":{"line":570,"col":20}}},{"symbolId":"sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7","kind":"function","name":"ApplyShadowFade","languageContext":"hlsl","range":{"start":{"line":580,"col":7},"end":{"line":580,"col":22}}},{"symbolId":"sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6","kind":"function","name":"GetMainLightShadowStrength","languageContext":"hlsl","range":{"start":{"line":587,"col":6},"end":{"line":587,"col":32}}},{"symbolId":"sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6","kind":"function","name":"GetAdditionalLightShadowStrenth","languageContext":"hlsl","range":{"start":{"line":593,"col":6},"end":{"line":593,"col":37}}},{"symbolId":"sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6","kind":"function","name":"SampleShadowmap","languageContext":"hlsl","range":{"start":{"line":607,"col":6},"end":{"line":607,"col":21}}},{"symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6","kind":"function","name":"AdditionalLightRealtimeShadow","languageContext":"hlsl","range":{"start":{"line":614,"col":6},"end":{"line":614,"col":35}}},{"symbolId":"sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6","kind":"function","name":"BakedShadow","languageContext":"hlsl","range":{"start":{"line":620,"col":6},"end":{"line":620,"col":17}}}],"symbolIds":["sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11","sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11","sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11","sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9","sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17","sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21","sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17","sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9","sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9","sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9","sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9","sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9","sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9","sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13","sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13","sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13","sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13","sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9","sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9","sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6","sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6","sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6","sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9","sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9","sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9","sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9","sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9","sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8","sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20","sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20","sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7","sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7","sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6","sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6","sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6","sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6","sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6","sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6","sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6","sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8","sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6","sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6","sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6","sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6","sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6","sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6","sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6","sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6","sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6","sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6","sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8","sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8","sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8","sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9","sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7","sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7","sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6","sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6","sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6","sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6","sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6"],"legacyAnchors":[{"anchor":"mc-universal-shadows-included-l2","symbolId":"sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-shadow-shadowsamplingtent-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11"},{"anchor":"in-core-hlsl-l7","symbolId":"sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l8","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11"},{"anchor":"in-shadows-deprecated-hlsl-l9","symbolId":"sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11"},{"anchor":"mc-max-shadow-cascades-l11","symbolId":"sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9"},{"anchor":"mc-main-light-calculate-shadows-l15","symbolId":"sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17"},{"anchor":"mc-requires-vertex-shadow-coord-interpolator-l18","symbolId":"sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21"},{"anchor":"mc-additional-light-calculate-shadows-l23","symbolId":"sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17"},{"anchor":"mc-shadowmask-name-l31","symbolId":"sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9"},{"anchor":"mc-shadowmask-sampler-name-l32","symbolId":"sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9"},{"anchor":"mc-shadowmask-sample-extra-args-l33","symbolId":"sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9"},{"anchor":"mc-shadowmask-name-l38","symbolId":"sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9"},{"anchor":"mc-shadowmask-sampler-name-l39","symbolId":"sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9"},{"anchor":"mc-shadowmask-sample-extra-args-l40","symbolId":"sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9"},{"anchor":"mc-sample-shadowmask-l45","symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13"},{"anchor":"mc-sample-shadowmask-l47","symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13"},{"anchor":"mc-sample-shadowmask-l50","symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13"},{"anchor":"mc-sample-shadowmask-l52","symbolId":"sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13"},{"anchor":"mc-requires-world-space-pos-interpolator-l55","symbolId":"sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9"},{"anchor":"mc-calculate-baked-shadows-l58","symbolId":"sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9"},{"anchor":"fn-isspotlight-l120","symbolId":"sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6"},{"anchor":"fn-isdirectionallight-l125","symbolId":"sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6"},{"anchor":"fn-ispointlight-l130","symbolId":"sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6"},{"anchor":"mc-beyond-shadow-far-l135","symbolId":"sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9"},{"anchor":"mc-soft-shadow-quality-off-l138","symbolId":"sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9"},{"anchor":"mc-soft-shadow-quality-low-l139","symbolId":"sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9"},{"anchor":"mc-soft-shadow-quality-medium-l140","symbolId":"sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9"},{"anchor":"mc-soft-shadow-quality-high-l141","symbolId":"sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9"},{"anchor":"st-shadowsamplingdata-l143","symbolId":"sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8"},{"anchor":"fn-getmainlightshadowsamplingdata-l151","symbolId":"sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20"},{"anchor":"fn-getadditionallightshadowsamplingdata-l166","symbolId":"sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20"},{"anchor":"fn-getmainlightshadowparams-l186","symbolId":"sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7"},{"anchor":"fn-getadditionallightshadowparams-l197","symbolId":"sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7"},{"anchor":"fn-samplescreenspaceshadowmap-l218","symbolId":"sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6"},{"anchor":"fn-sampleshadowmapfilteredlowquality-l234","symbolId":"sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6"},{"anchor":"fn-sampleshadowmapfilteredmediumquality-l245","symbolId":"sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6"},{"anchor":"fn-sampleshadowmapfilteredhighquality-l262","symbolId":"sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6"},{"anchor":"fn-sampleshadowmapfiltered-l286","symbolId":"sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6"},{"anchor":"fn-sampleshadowmap-l306","symbolId":"sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6"},{"anchor":"fn-computecascadeindex-l342","symbolId":"sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6"},{"anchor":"fn-transformworldtoshadowcoord-l356","symbolId":"sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8"},{"anchor":"fn-mainlightrealtimeshadow-l372","symbolId":"sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6"},{"anchor":"fn-mainlightrealtimeshadow-l385","symbolId":"sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6"},{"anchor":"fn-additionallightrealtimeshadow-l396","symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6"},{"anchor":"fn-additionallightrealtimeshadow-l425","symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6"},{"anchor":"fn-getmainlightshadowfade-l434","symbolId":"sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6"},{"anchor":"fn-getadditionallightshadowfade-l443","symbolId":"sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6"},{"anchor":"fn-mixrealtimeandbakedshadows-l456","symbolId":"sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6"},{"anchor":"fn-bakedshadow-l465","symbolId":"sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6"},{"anchor":"fn-mainlightshadow-l477","symbolId":"sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6"},{"anchor":"fn-additionallightshadow-l497","symbolId":"sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6"},{"anchor":"fn-getshadowcoord-l524","symbolId":"sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8"},{"anchor":"fn-applyshadowbias-l533","symbolId":"sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8"},{"anchor":"fn-applyshadowclamping-l544","symbolId":"sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8"},{"anchor":"mc-mainlightshadowdata-l567","symbolId":"sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9"},{"anchor":"fn-getshadowfade-l570","symbolId":"sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7"},{"anchor":"fn-applyshadowfade-l580","symbolId":"sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7"},{"anchor":"fn-getmainlightshadowstrength-l587","symbolId":"sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6"},{"anchor":"fn-getadditionallightshadowstrenth-l593","symbolId":"sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6"},{"anchor":"fn-sampleshadowmap-l607","symbolId":"sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6"},{"anchor":"fn-additionallightrealtimeshadow-l614","symbolId":"sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6"},{"anchor":"fn-bakedshadow-l620","symbolId":"sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.hlsl",
+  "language": "hlsl",
+  "lineCount": 630,
+  "source": "#ifndef UNIVERSAL_SHADOWS_INCLUDED\n#define UNIVERSAL_SHADOWS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl\"\n#include \"Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl\"\n#include \"Shadows.deprecated.hlsl\"\n\n#define MAX_SHADOW_CASCADES 4\n\n#if !defined(_RECEIVE_SHADOWS_OFF)\n    #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)\n        #define MAIN_LIGHT_CALCULATE_SHADOWS\n\n        #if defined(_MAIN_LIGHT_SHADOWS) || (defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT))\n            #define REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR\n        #endif\n    #endif\n\n    #if defined(_ADDITIONAL_LIGHT_SHADOWS)\n        #define ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n    #endif\n#endif\n\n#if defined(UNITY_DOTS_INSTANCING_ENABLED) && !defined(USE_LEGACY_LIGHTMAPS)\n// ^ GPU-driven rendering is enabled, and we haven't opted-out from lightmap\n// texture arrays. This minimizes batch breakages, but texture arrays aren't\n// supported in a performant way on all GPUs.\n#define SHADOWMASK_NAME unity_ShadowMasks\n#define SHADOWMASK_SAMPLER_NAME samplerunity_ShadowMasks\n#define SHADOWMASK_SAMPLE_EXTRA_ARGS , unity_LightmapIndex.x\n#else\n// ^ Lightmaps are not bound as texture arrays, but as individual textures. The\n// batch is broken every time lightmaps are changed, but this is well-supported\n// on all GPUs.\n#define SHADOWMASK_NAME unity_ShadowMask\n#define SHADOWMASK_SAMPLER_NAME samplerunity_ShadowMask\n#define SHADOWMASK_SAMPLE_EXTRA_ARGS\n#endif\n\n#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)\n    #if defined(LIGHTMAP_BICUBIC_SAMPLING)\n    #define SAMPLE_SHADOWMASK(uv) SampleLightmapBicubic(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);\n    #else\n    #define SAMPLE_SHADOWMASK(uv) SAMPLE_TEXTURE2D_LIGHTMAP(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);\n    #endif\n#elif !defined (LIGHTMAP_ON)\n    #define SAMPLE_SHADOWMASK(uv) unity_ProbesOcclusion;\n#else\n    #define SAMPLE_SHADOWMASK(uv) half4(1, 1, 1, 1);\n#endif\n\n#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR\n\n#if defined(LIGHTMAP_ON) || defined(LIGHTMAP_SHADOW_MIXING) || defined(SHADOWS_SHADOWMASK)\n#define CALCULATE_BAKED_SHADOWS\n#endif\n\nTEXTURE2D_X(_ScreenSpaceShadowmapTexture);\n\nTEXTURE2D_SHADOW(_MainLightShadowmapTexture);\nTEXTURE2D_SHADOW(_AdditionalLightsShadowmapTexture);\nSAMPLER_CMP(sampler_LinearClampCompare);\n\n// GLES3 causes a performance regression in some devices when using CBUFFER.\n#ifndef LIGHT_SHADOWS_NO_CBUFFER\nCBUFFER_START(LightShadows)\n#endif\n\n// Last cascade is initialized with a no-op matrix. It always transforms\n// shadow coord to half3(0, 0, NEAR_PLANE). We use this trick to avoid\n// branching since ComputeCascadeIndex can return cascade index = MAX_SHADOW_CASCADES\nfloat4x4    _MainLightWorldToShadow[MAX_SHADOW_CASCADES + 1];\nfloat4      _CascadeShadowSplitSpheres0;\nfloat4      _CascadeShadowSplitSpheres1;\nfloat4      _CascadeShadowSplitSpheres2;\nfloat4      _CascadeShadowSplitSpheres3;\nfloat4      _CascadeShadowSplitSphereRadii;\n\nfloat4      _MainLightShadowOffset0; // xy: offset0, zw: offset1\nfloat4      _MainLightShadowOffset1; // xy: offset2, zw: offset3\nfloat4      _MainLightShadowParams;   // (x: shadowStrength, y: >= 1.0 if soft shadows, 0.0 otherwise, z: main light fade scale, w: main light fade bias)\nfloat4      _MainLightShadowmapSize;  // (xy: 1/width and 1/height, zw: width and height)\n\nfloat4      _AdditionalShadowOffset0; // xy: offset0, zw: offset1\nfloat4      _AdditionalShadowOffset1; // xy: offset2, zw: offset3\nfloat4      _AdditionalShadowFadeParams; // x: additional light fade scale, y: additional light fade bias, z: 0.0, w: 0.0)\nfloat4      _AdditionalShadowmapSize; // (xy: 1/width and 1/height, zw: width and height)\n\n#if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n#if !USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n// Point lights can use 6 shadow slices. Some mobile GPUs performance decrease drastically with uniform\n// blocks bigger than 8kb while others have a 64kb max uniform block size. This number ensures size of buffer\n// AdditionalLightShadows stays reasonable. It also avoids shader compilation errors on SHADER_API_GLES30\n// devices where max number of uniforms per shader GL_MAX_FRAGMENT_UNIFORM_VECTORS is low (224)\nfloat4      _AdditionalShadowParams[MAX_VISIBLE_LIGHTS];         // Per-light data: (x: shadowStrength, y: softShadows, z: light type (Spot: 0, Point: 1), w: perLightFirstShadowSliceIndex)\nfloat4x4    _AdditionalLightsWorldToShadow[MAX_VISIBLE_LIGHTS];  // Per-shadow-slice-data\n#endif\n#endif\n\n#ifndef LIGHT_SHADOWS_NO_CBUFFER\nCBUFFER_END\n#endif\n\n#if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n    #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n        StructuredBuffer<float4>   _AdditionalShadowParams_SSBO;        // Per-light data - TODO: test if splitting _AdditionalShadowParams_SSBO[lightIndex].w into a separate StructuredBuffer<int> buffer is faster\n        StructuredBuffer<float4x4> _AdditionalLightsWorldToShadow_SSBO; // Per-shadow-slice-data - A shadow casting light can have 6 shadow slices (if it's a point light)\n    #endif\n#endif\n\n// x: depth bias,\n// y: normal bias,\n// z: light type (Spot = 0, Directional = 1, Point = 2, Area/Rectangle = 3, Disc = 4, Pyramid = 5, Box = 6, Tube = 7)\n// w: unused\nfloat4 _ShadowBias;\n\nhalf IsSpotLight()\n{\n    return round(_ShadowBias.z) == 0.0 ? 1 : 0;\n}\n\nhalf IsDirectionalLight()\n{\n    return round(_ShadowBias.z) == 1.0 ? 1 : 0;\n}\n\nhalf IsPointLight()\n{\n    return round(_ShadowBias.z) == 2.0 ? 1 : 0;\n}\n\n#define BEYOND_SHADOW_FAR(shadowCoord) shadowCoord.z <= 0.0 || shadowCoord.z >= 1.0\n\n// Should match: UnityEngine.Rendering.Universal + 1\n#define SOFT_SHADOW_QUALITY_OFF    half(0.0)\n#define SOFT_SHADOW_QUALITY_LOW    half(1.0)\n#define SOFT_SHADOW_QUALITY_MEDIUM half(2.0)\n#define SOFT_SHADOW_QUALITY_HIGH   half(3.0)\n\nstruct ShadowSamplingData\n{\n    half4 shadowOffset0;\n    half4 shadowOffset1;\n    float4 shadowmapSize;\n    half softShadowQuality;\n};\n\nShadowSamplingData GetMainLightShadowSamplingData()\n{\n    ShadowSamplingData shadowSamplingData;\n\n    // shadowOffsets are used in SampleShadowmapFiltered for low quality soft shadows.\n    shadowSamplingData.shadowOffset0 = half4(_MainLightShadowOffset0);\n    shadowSamplingData.shadowOffset1 = half4(_MainLightShadowOffset1);\n\n    // shadowmapSize is used in SampleShadowmapFiltered otherwise\n    shadowSamplingData.shadowmapSize = _MainLightShadowmapSize;\n    shadowSamplingData.softShadowQuality = half(_MainLightShadowParams.y);\n\n    return shadowSamplingData;\n}\n\nShadowSamplingData GetAdditionalLightShadowSamplingData(int index)\n{\n    ShadowSamplingData shadowSamplingData = (ShadowSamplingData)0;\n\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        // shadowOffsets are used in SampleShadowmapFiltered for low quality soft shadows.\n        shadowSamplingData.shadowOffset0 = _AdditionalShadowOffset0;\n        shadowSamplingData.shadowOffset1 = _AdditionalShadowOffset1;\n\n        // shadowmapSize is used in SampleShadowmapFiltered otherwise.\n        shadowSamplingData.shadowmapSize = _AdditionalShadowmapSize;\n        shadowSamplingData.softShadowQuality = _AdditionalShadowParams[index].y;\n    #endif\n\n    return shadowSamplingData;\n}\n\n// ShadowParams\n// x: ShadowStrength\n// y: 1.0 if shadow is soft, 0.0 otherwise\nhalf4 GetMainLightShadowParams()\n{\n    return half4(_MainLightShadowParams);\n}\n\n\n// ShadowParams\n// x: ShadowStrength\n// y: >= 1.0 if shadow is soft, 0.0 otherwise. Higher value for higher quality. (1.0 == low, 2.0 == medium, 3.0 == high)\n// z: 1.0 if cast by a point light (6 shadow slices), 0.0 if cast by a spot light (1 shadow slice)\n// w: first shadow slice index for this light, there can be 6 in case of point lights. (-1 for non-shadow-casting-lights)\nhalf4 GetAdditionalLightShadowParams(int lightIndex)\n{\n    half4 results;\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            results = _AdditionalShadowParams_SSBO[lightIndex];\n        #else\n            results = _AdditionalShadowParams[lightIndex];\n            // workaround: Avoid failing the graphics test using Terrain Shader on Android Vulkan when using dynamic branching for fog keywords.\n            #if !SKIP_SHADOWS_LIGHT_INDEX_CHECK\n                results.w = lightIndex < 0 ? -1 : results.w;\n            #endif\n        #endif\n    #else\n        // Same defaults as set in AdditionalLightsShadowCasterPass.cs\n        return half4(0, 0, 0, -1);\n    #endif\n\n    return results;\n}\n\nhalf SampleScreenSpaceShadowmap(float4 shadowCoord)\n{\n    shadowCoord.xy /= max(0.00001, shadowCoord.w); // Prevent division by zero.\n\n    // The stereo transform has to happen after the manual perspective divide\n    shadowCoord.xy = UnityStereoTransformScreenSpaceTex(shadowCoord.xy);\n\n#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n    half attenuation = SAMPLE_TEXTURE2D_ARRAY(_ScreenSpaceShadowmapTexture, sampler_PointClamp, shadowCoord.xy, unity_StereoEyeIndex).x;\n#else\n    half attenuation = half(SAMPLE_TEXTURE2D(_ScreenSpaceShadowmapTexture, sampler_PointClamp, shadowCoord.xy).x);\n#endif\n\n    return attenuation;\n}\n\nreal SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    // 4-tap hardware comparison\n    real4 attenuation4;\n    attenuation4.x = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset0.xy, 0)));\n    attenuation4.y = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset0.zw, 0)));\n    attenuation4.z = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset1.xy, 0)));\n    attenuation4.w = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz + float3(samplingData.shadowOffset1.zw, 0)));\n    return dot(attenuation4, real(0.25));\n}\n\nreal SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    float fetchesWeights[9];\n    float2 fetchesUV[9];\n    SampleShadow_ComputeSamples_Tent_Filter_5x5(float, samplingData.shadowmapSize, shadowCoord, fetchesWeights, fetchesUV);\n\n    return fetchesWeights[0] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[0].xy, shadowCoord.z))\n                + fetchesWeights[1] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[1].xy, shadowCoord.z))\n                + fetchesWeights[2] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[2].xy, shadowCoord.z))\n                + fetchesWeights[3] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[3].xy, shadowCoord.z))\n                + fetchesWeights[4] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[4].xy, shadowCoord.z))\n                + fetchesWeights[5] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[5].xy, shadowCoord.z))\n                + fetchesWeights[6] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[6].xy, shadowCoord.z))\n                + fetchesWeights[7] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[7].xy, shadowCoord.z))\n                + fetchesWeights[8] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[8].xy, shadowCoord.z));\n}\n\nreal SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    float fetchesWeights[16];\n    float2 fetchesUV[16];\n    SampleShadow_ComputeSamples_Tent_Filter_7x7(float, samplingData.shadowmapSize, shadowCoord, fetchesWeights, fetchesUV);\n\n    return fetchesWeights[0] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[0].xy, shadowCoord.z))\n                + fetchesWeights[1] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[1].xy, shadowCoord.z))\n                + fetchesWeights[2] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[2].xy, shadowCoord.z))\n                + fetchesWeights[3] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[3].xy, shadowCoord.z))\n                + fetchesWeights[4] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[4].xy, shadowCoord.z))\n                + fetchesWeights[5] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[5].xy, shadowCoord.z))\n                + fetchesWeights[6] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[6].xy, shadowCoord.z))\n                + fetchesWeights[7] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[7].xy, shadowCoord.z))\n                + fetchesWeights[8] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[8].xy, shadowCoord.z))\n                + fetchesWeights[9] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[9].xy, shadowCoord.z))\n                + fetchesWeights[10] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[10].xy, shadowCoord.z))\n                + fetchesWeights[11] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[11].xy, shadowCoord.z))\n                + fetchesWeights[12] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[12].xy, shadowCoord.z))\n                + fetchesWeights[13] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[13].xy, shadowCoord.z))\n                + fetchesWeights[14] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[14].xy, shadowCoord.z))\n                + fetchesWeights[15] * SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, float3(fetchesUV[15].xy, shadowCoord.z));\n}\n\nreal SampleShadowmapFiltered(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData)\n{\n    real attenuation = real(1.0);\n\n    if (samplingData.softShadowQuality == SOFT_SHADOW_QUALITY_LOW)\n    {\n        attenuation = SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n    else if(samplingData.softShadowQuality == SOFT_SHADOW_QUALITY_MEDIUM)\n    {\n        attenuation = SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n    else // SOFT_SHADOW_QUALITY_HIGH\n    {\n        attenuation = SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    }\n\n    return attenuation;\n}\n\nreal SampleShadowmap(TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), float4 shadowCoord, ShadowSamplingData samplingData, half4 shadowParams, bool isPerspectiveProjection = true)\n{\n    // Compiler will optimize this branch away as long as isPerspectiveProjection is known at compile time\n    if (isPerspectiveProjection)\n        shadowCoord.xyz /= shadowCoord.w;\n\n    real attenuation;\n    real shadowStrength = shadowParams.x;\n\n    // Quality levels are only for platforms requiring strict static branches\n    #if defined(_SHADOWS_SOFT_LOW)\n        attenuation = SampleShadowmapFilteredLowQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT_MEDIUM)\n        attenuation = SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT_HIGH)\n        attenuation = SampleShadowmapFilteredHighQuality(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n    #elif defined(_SHADOWS_SOFT)\n        if (shadowParams.y > SOFT_SHADOW_QUALITY_OFF)\n        {\n            attenuation = SampleShadowmapFiltered(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData);\n        }\n        else\n        {\n            attenuation = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz));\n        }\n    #else\n        attenuation = real(SAMPLE_TEXTURE2D_SHADOW(ShadowMap, sampler_ShadowMap, shadowCoord.xyz));\n    #endif\n\n    attenuation = LerpWhiteTo(attenuation, shadowStrength);\n\n    // Shadow coords that fall out of the light frustum volume must always return attenuation 1.0\n    // TODO: We could use branch here to save some perf on some platforms.\n    return BEYOND_SHADOW_FAR(shadowCoord) ? 1.0 : attenuation;\n}\n\nhalf ComputeCascadeIndex(float3 positionWS)\n{\n    float3 fromCenter0 = positionWS - _CascadeShadowSplitSpheres0.xyz;\n    float3 fromCenter1 = positionWS - _CascadeShadowSplitSpheres1.xyz;\n    float3 fromCenter2 = positionWS - _CascadeShadowSplitSpheres2.xyz;\n    float3 fromCenter3 = positionWS - _CascadeShadowSplitSpheres3.xyz;\n    float4 distances2 = float4(dot(fromCenter0, fromCenter0), dot(fromCenter1, fromCenter1), dot(fromCenter2, fromCenter2), dot(fromCenter3, fromCenter3));\n\n    half4 weights = half4(distances2 < _CascadeShadowSplitSphereRadii);\n    weights.yzw = saturate(weights.yzw - weights.xyz);\n\n    return half(4.0) - dot(weights, half4(4, 3, 2, 1));\n}\n\nfloat4 TransformWorldToShadowCoord(float3 positionWS)\n{\n#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n    float4 shadowCoord = float4(ComputeNormalizedDeviceCoordinatesWithZ(positionWS, GetWorldToHClipMatrix()), 1.0);\n#else\n    #ifdef _MAIN_LIGHT_SHADOWS_CASCADE\n        half cascadeIndex = ComputeCascadeIndex(positionWS);\n    #else\n        half cascadeIndex = half(0.0);\n    #endif\n\n    float4 shadowCoord = float4(mul(_MainLightWorldToShadow[cascadeIndex], float4(positionWS, 1.0)).xyz, 0.0);\n#endif\n    return shadowCoord;\n}\n\nhalf MainLightRealtimeShadow(float4 shadowCoord, half4 shadowParams, ShadowSamplingData shadowSamplingData)\n{\n    #if !defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    #if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n        return SampleScreenSpaceShadowmap(shadowCoord);\n    #else\n        return SampleShadowmap(TEXTURE2D_ARGS(_MainLightShadowmapTexture, sampler_LinearClampCompare), shadowCoord, shadowSamplingData, shadowParams, false);\n    #endif\n}\n\nhalf MainLightRealtimeShadow(float4 shadowCoord)\n{\n    #if !defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    return MainLightRealtimeShadow(shadowCoord, GetMainLightShadowParams(), GetMainLightShadowSamplingData());\n}\n\n// returns 0.0 if position is in light's shadow\n// returns 1.0 if position is in light\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection, half4 shadowParams, ShadowSamplingData shadowSamplingData)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        int shadowSliceIndex = shadowParams.w;\n        if (shadowSliceIndex < 0)\n            return 1.0;\n\n        half isPointLight = shadowParams.z;\n\n        UNITY_BRANCH\n        if (isPointLight)\n        {\n            // This is a point light, we have to find out which shadow slice to sample from\n            const int cubeFaceOffset = CubeMapFaceID(-lightDirection);\n            shadowSliceIndex += cubeFaceOffset;\n        }\n\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            float4 shadowCoord = mul(_AdditionalLightsWorldToShadow_SSBO[shadowSliceIndex], float4(positionWS, 1.0));\n        #else\n            float4 shadowCoord = mul(_AdditionalLightsWorldToShadow[shadowSliceIndex], float4(positionWS, 1.0));\n        #endif\n\n        return SampleShadowmap(TEXTURE2D_ARGS(_AdditionalLightsShadowmapTexture, sampler_LinearClampCompare), shadowCoord, shadowSamplingData, shadowParams, true);\n    #else\n        return half(1.0);\n    #endif\n}\n\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection)\n{\n    #if !defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        return half(1.0);\n    #endif\n\n    return AdditionalLightRealtimeShadow(lightIndex, positionWS, lightDirection, GetAdditionalLightShadowParams(lightIndex), GetAdditionalLightShadowSamplingData(lightIndex));\n}\n\nhalf GetMainLightShadowFade(float3 positionWS)\n{\n    float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n    float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n    float fade = saturate(distanceCamToPixel2 * float(_MainLightShadowParams.z) + float(_MainLightShadowParams.w));\n    return half(fade);\n}\n\nhalf GetAdditionalLightShadowFade(float3 positionWS)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n        float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n        float fade = saturate(distanceCamToPixel2 * float(_AdditionalShadowFadeParams.x) + float(_AdditionalShadowFadeParams.y));\n        return half(fade);\n    #else\n        return half(1.0);\n    #endif\n}\n\nhalf MixRealtimeAndBakedShadows(half realtimeShadow, half bakedShadow, half shadowFade)\n{\n#if defined(LIGHTMAP_SHADOW_MIXING)\n    return min(lerp(realtimeShadow, 1, shadowFade), bakedShadow);\n#else\n    return lerp(realtimeShadow, bakedShadow, shadowFade);\n#endif\n}\n\nhalf BakedShadow(half4 shadowMask, half4 occlusionProbeChannels, half4 shadowParams)\n{\n    // Here occlusionProbeChannels used as mask selector to select shadows in shadowMask\n    // If occlusionProbeChannels all components are zero we use default baked shadow value 1.0\n    // This code is optimized for mobile platforms:\n    // half bakedShadow = any(occlusionProbeChannels) ? dot(shadowMask, occlusionProbeChannels) : 1.0h;\n    half bakedShadow = half(1.0) + dot(shadowMask - half(1.0), occlusionProbeChannels);\n    bakedShadow = LerpWhiteTo(bakedShadow, shadowParams.x);\n\n    return bakedShadow;\n}\n\nhalf MainLightShadow(float4 shadowCoord, float3 positionWS, half4 shadowMask, half4 occlusionProbeChannels)\n{\n    half4 shadowParams = GetMainLightShadowParams();\n    half realtimeShadow = MainLightRealtimeShadow(shadowCoord, shadowParams, GetMainLightShadowSamplingData());\n\n    #ifdef CALCULATE_BAKED_SHADOWS\n        half bakedShadow = BakedShadow(shadowMask, occlusionProbeChannels, shadowParams);\n    #else\n        half bakedShadow = half(1.0);\n    #endif\n\n    #ifdef MAIN_LIGHT_CALCULATE_SHADOWS\n        half shadowFade = GetMainLightShadowFade(positionWS);\n    #else\n        half shadowFade = half(1.0);\n    #endif\n\n    return MixRealtimeAndBakedShadows(realtimeShadow, bakedShadow, shadowFade);\n}\n\nhalf AdditionalLightShadow(int lightIndex, float3 positionWS, half3 lightDirection, half4 shadowMask, half4 occlusionProbeChannels)\n{\n    half4 shadowParams = GetAdditionalLightShadowParams(lightIndex);\n    ShadowSamplingData samplingData = GetAdditionalLightShadowSamplingData(lightIndex);\n    half realtimeShadow = AdditionalLightRealtimeShadow(lightIndex, positionWS, lightDirection, shadowParams, samplingData);\n\n    #ifdef CALCULATE_BAKED_SHADOWS\n        // This fading of the baked shadow using the light's shadow strength parameter needs\n        // to be guarded against the Real-Time Shadow keyword as _AdditionalShadowParams is\n        // only included in URP Shaders and updated when real time additional shadows are enabled.\n        #ifndef ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n            shadowParams.x = half(1.0);\n        #endif\n        half bakedShadow = BakedShadow(shadowMask, occlusionProbeChannels, shadowParams);\n    #else\n        half bakedShadow = half(1.0);\n    #endif\n\n    #ifdef ADDITIONAL_LIGHT_CALCULATE_SHADOWS\n        half shadowFade = GetAdditionalLightShadowFade(positionWS);\n    #else\n        half shadowFade = half(1.0);\n    #endif\n\n    return MixRealtimeAndBakedShadows(realtimeShadow, bakedShadow, shadowFade);\n}\n\nfloat4 GetShadowCoord(VertexPositionInputs vertexInput)\n{\n#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)\n    return ComputeScreenPos(vertexInput.positionCS);\n#else\n    return TransformWorldToShadowCoord(vertexInput.positionWS);\n#endif\n}\n\nfloat3 ApplyShadowBias(float3 positionWS, float3 normalWS, float3 lightDirection)\n{\n    float invNdotL = 1.0 - saturate(dot(lightDirection, normalWS));\n    float scale = invNdotL * _ShadowBias.y;\n\n    // normal bias is negative since we want to apply an inset normal offset\n    positionWS = lightDirection * _ShadowBias.xxx + positionWS;\n    positionWS = normalWS * scale.xxx + positionWS;\n    return positionWS;\n}\n\nfloat4 ApplyShadowClamping(float4 positionCS)\n{\n    #if UNITY_REVERSED_Z\n        float clamped = min(positionCS.z, positionCS.w * UNITY_NEAR_CLIP_VALUE);\n    #else\n        float clamped = max(positionCS.z, positionCS.w * UNITY_NEAR_CLIP_VALUE);\n    #endif\n\n    // The current implementation of vertex clamping in Universal RP is the same as in Unity Built-In RP.\n    // We follow the same convention in Universal RP where it's only enabled for Directional Lights\n    // (see: Shadows.cpp::RenderShadowMaps() #L2161-L2162)\n    // (see: Shadows.cpp::RenderShadowMaps() #L2086-L2102)\n    // (see: Shadows.cpp::PrepareStateForShadowMap() #L1685-L1686)\n    positionCS.z = lerp(positionCS.z, clamped, IsDirectionalLight());\n\n    return positionCS;\n}\n\n///////////////////////////////////////////////////////////////////////////////\n// Deprecated                                                                 /\n///////////////////////////////////////////////////////////////////////////////\n\n// Renamed -> _MainLightShadowParams\n#define _MainLightShadowData _MainLightShadowParams\n\n// Deprecated: Use GetMainLightShadowFade or GetAdditionalLightShadowFade instead.\nfloat GetShadowFade(float3 positionWS)\n{\n    float3 camToPixel = positionWS - _WorldSpaceCameraPos;\n    float distanceCamToPixel2 = dot(camToPixel, camToPixel);\n\n    float fade = saturate(distanceCamToPixel2 * float(_MainLightShadowParams.z) + float(_MainLightShadowParams.w));\n    return fade * fade;\n}\n\n// Deprecated: Use GetShadowFade instead.\nfloat ApplyShadowFade(float shadowAttenuation, float3 positionWS)\n{\n    float fade = GetShadowFade(positionWS);\n    return shadowAttenuation + (1 - shadowAttenuation) * fade * fade;\n}\n\n// Deprecated: Use GetMainLightShadowParams instead.\nhalf GetMainLightShadowStrength()\n{\n    return half(_MainLightShadowData.x);\n}\n\n// Deprecated: Use GetAdditionalLightShadowParams instead.\nhalf GetAdditionalLightShadowStrenth(int lightIndex)\n{\n    #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)\n        #if USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA\n            return half(_AdditionalShadowParams_SSBO[lightIndex].x);\n        #else\n            return half(_AdditionalShadowParams[lightIndex].x);\n        #endif\n    #else\n        return half(1.0);\n    #endif\n}\n\n// Deprecated: Use SampleShadowmap that takes shadowParams instead of strength.\nreal SampleShadowmap(float4 shadowCoord, TEXTURE2D_SHADOW_PARAM(ShadowMap, sampler_ShadowMap), ShadowSamplingData samplingData, half shadowStrength, bool isPerspectiveProjection = true)\n{\n    half4 shadowParams = half4(shadowStrength, 1.0, 0.0, 0.0);\n    return SampleShadowmap(TEXTURE2D_SHADOW_ARGS(ShadowMap, sampler_ShadowMap), shadowCoord, samplingData, shadowParams, isPerspectiveProjection);\n}\n\n// Deprecated: Use AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS, half3 lightDirection) in Shadows.hlsl instead, as it supports Point Light shadows\nhalf AdditionalLightRealtimeShadow(int lightIndex, float3 positionWS)\n{\n    return AdditionalLightRealtimeShadow(lightIndex, positionWS, half3(1, 0, 0));\n}\n\n// Deprecated: Use BakedShadow(half4 shadowMask, half4 occlusionProbeChannels, half4 shadowParams) as it supports shadowStrength from the light\nhalf BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)\n{\n    #ifndef CALCULATE_BAKED_SHADOWS\n        return half(1.0);\n    #endif\n\n    return BakedShadow(shadowMask, occlusionProbeChannels, half4(1,0,0,0));\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "target": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 77
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "target": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 96
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
+      "target": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 20
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl",
+      "target": "<CORE>/ShaderLibrary/CommonMaterial.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 11
+        },
+        "end": {
+          "line": 8,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Shadows.deprecated.hlsl",
+      "target": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 34
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SHADOWS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 77
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 96
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11",
+      "kind": "include",
+      "name": "Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 11
+        },
+        "end": {
+          "line": 8,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11",
+      "kind": "include",
+      "name": "Shadows.deprecated.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 11
+        },
+        "end": {
+          "line": 9,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9",
+      "kind": "macro",
+      "name": "MAX_SHADOW_CASCADES",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 9
+        },
+        "end": {
+          "line": 11,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17",
+      "kind": "macro",
+      "name": "MAIN_LIGHT_CALCULATE_SHADOWS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 17
+        },
+        "end": {
+          "line": 15,
+          "col": 45
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21",
+      "kind": "macro",
+      "name": "REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 21
+        },
+        "end": {
+          "line": 18,
+          "col": 62
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17",
+      "kind": "macro",
+      "name": "ADDITIONAL_LIGHT_CALCULATE_SHADOWS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 23,
+          "col": 17
+        },
+        "end": {
+          "line": 23,
+          "col": 51
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_SAMPLER_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_SAMPLE_EXTRA_ARGS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 9
+        },
+        "end": {
+          "line": 33,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 9
+        },
+        "end": {
+          "line": 38,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_SAMPLER_NAME",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 9
+        },
+        "end": {
+          "line": 39,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9",
+      "kind": "macro",
+      "name": "SHADOWMASK_SAMPLE_EXTRA_ARGS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 9
+        },
+        "end": {
+          "line": 40,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13",
+      "kind": "macro",
+      "name": "SAMPLE_SHADOWMASK",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 13
+        },
+        "end": {
+          "line": 45,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13",
+      "kind": "macro",
+      "name": "SAMPLE_SHADOWMASK",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 13
+        },
+        "end": {
+          "line": 47,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13",
+      "kind": "macro",
+      "name": "SAMPLE_SHADOWMASK",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 50,
+          "col": 13
+        },
+        "end": {
+          "line": 50,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13",
+      "kind": "macro",
+      "name": "SAMPLE_SHADOWMASK",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 13
+        },
+        "end": {
+          "line": 52,
+          "col": 30
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9",
+      "kind": "macro",
+      "name": "REQUIRES_WORLD_SPACE_POS_INTERPOLATOR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 9
+        },
+        "end": {
+          "line": 55,
+          "col": 46
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9",
+      "kind": "macro",
+      "name": "CALCULATE_BAKED_SHADOWS",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 9
+        },
+        "end": {
+          "line": 58,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6",
+      "kind": "function",
+      "name": "IsSpotLight",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 120,
+          "col": 6
+        },
+        "end": {
+          "line": 120,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6",
+      "kind": "function",
+      "name": "IsDirectionalLight",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 6
+        },
+        "end": {
+          "line": 125,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6",
+      "kind": "function",
+      "name": "IsPointLight",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 130,
+          "col": 6
+        },
+        "end": {
+          "line": 130,
+          "col": 18
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9",
+      "kind": "macro",
+      "name": "BEYOND_SHADOW_FAR",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 9
+        },
+        "end": {
+          "line": 135,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9",
+      "kind": "macro",
+      "name": "SOFT_SHADOW_QUALITY_OFF",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 9
+        },
+        "end": {
+          "line": 138,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9",
+      "kind": "macro",
+      "name": "SOFT_SHADOW_QUALITY_LOW",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 9
+        },
+        "end": {
+          "line": 139,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9",
+      "kind": "macro",
+      "name": "SOFT_SHADOW_QUALITY_MEDIUM",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 9
+        },
+        "end": {
+          "line": 140,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9",
+      "kind": "macro",
+      "name": "SOFT_SHADOW_QUALITY_HIGH",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 9
+        },
+        "end": {
+          "line": 141,
+          "col": 33
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8",
+      "kind": "struct",
+      "name": "ShadowSamplingData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 143,
+          "col": 8
+        },
+        "end": {
+          "line": 149,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20",
+      "kind": "function",
+      "name": "GetMainLightShadowSamplingData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 151,
+          "col": 20
+        },
+        "end": {
+          "line": 151,
+          "col": 50
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20",
+      "kind": "function",
+      "name": "GetAdditionalLightShadowSamplingData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 166,
+          "col": 20
+        },
+        "end": {
+          "line": 166,
+          "col": 56
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7",
+      "kind": "function",
+      "name": "GetMainLightShadowParams",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 186,
+          "col": 7
+        },
+        "end": {
+          "line": 186,
+          "col": 31
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7",
+      "kind": "function",
+      "name": "GetAdditionalLightShadowParams",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 7
+        },
+        "end": {
+          "line": 197,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6",
+      "kind": "function",
+      "name": "SampleScreenSpaceShadowmap",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 218,
+          "col": 6
+        },
+        "end": {
+          "line": 218,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6",
+      "kind": "function",
+      "name": "SampleShadowmapFilteredLowQuality",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 234,
+          "col": 6
+        },
+        "end": {
+          "line": 234,
+          "col": 39
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6",
+      "kind": "function",
+      "name": "SampleShadowmapFilteredMediumQuality",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 245,
+          "col": 6
+        },
+        "end": {
+          "line": 245,
+          "col": 42
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6",
+      "kind": "function",
+      "name": "SampleShadowmapFilteredHighQuality",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 262,
+          "col": 6
+        },
+        "end": {
+          "line": 262,
+          "col": 40
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6",
+      "kind": "function",
+      "name": "SampleShadowmapFiltered",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 286,
+          "col": 6
+        },
+        "end": {
+          "line": 286,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6",
+      "kind": "function",
+      "name": "SampleShadowmap",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 306,
+          "col": 6
+        },
+        "end": {
+          "line": 306,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6",
+      "kind": "function",
+      "name": "ComputeCascadeIndex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 342,
+          "col": 6
+        },
+        "end": {
+          "line": 342,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8",
+      "kind": "function",
+      "name": "TransformWorldToShadowCoord",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 356,
+          "col": 8
+        },
+        "end": {
+          "line": 356,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6",
+      "kind": "function",
+      "name": "MainLightRealtimeShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 372,
+          "col": 6
+        },
+        "end": {
+          "line": 372,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6",
+      "kind": "function",
+      "name": "MainLightRealtimeShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 385,
+          "col": 6
+        },
+        "end": {
+          "line": 385,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6",
+      "kind": "function",
+      "name": "AdditionalLightRealtimeShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 396,
+          "col": 6
+        },
+        "end": {
+          "line": 396,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6",
+      "kind": "function",
+      "name": "AdditionalLightRealtimeShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 425,
+          "col": 6
+        },
+        "end": {
+          "line": 425,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6",
+      "kind": "function",
+      "name": "GetMainLightShadowFade",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 434,
+          "col": 6
+        },
+        "end": {
+          "line": 434,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6",
+      "kind": "function",
+      "name": "GetAdditionalLightShadowFade",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 443,
+          "col": 6
+        },
+        "end": {
+          "line": 443,
+          "col": 34
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6",
+      "kind": "function",
+      "name": "MixRealtimeAndBakedShadows",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 456,
+          "col": 6
+        },
+        "end": {
+          "line": 456,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6",
+      "kind": "function",
+      "name": "BakedShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 465,
+          "col": 6
+        },
+        "end": {
+          "line": 465,
+          "col": 17
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6",
+      "kind": "function",
+      "name": "MainLightShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 477,
+          "col": 6
+        },
+        "end": {
+          "line": 477,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6",
+      "kind": "function",
+      "name": "AdditionalLightShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 497,
+          "col": 6
+        },
+        "end": {
+          "line": 497,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8",
+      "kind": "function",
+      "name": "GetShadowCoord",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 524,
+          "col": 8
+        },
+        "end": {
+          "line": 524,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8",
+      "kind": "function",
+      "name": "ApplyShadowBias",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 533,
+          "col": 8
+        },
+        "end": {
+          "line": 533,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8",
+      "kind": "function",
+      "name": "ApplyShadowClamping",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 544,
+          "col": 8
+        },
+        "end": {
+          "line": 544,
+          "col": 27
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9",
+      "kind": "macro",
+      "name": "_MainLightShadowData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 567,
+          "col": 9
+        },
+        "end": {
+          "line": 567,
+          "col": 29
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7",
+      "kind": "function",
+      "name": "GetShadowFade",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 570,
+          "col": 7
+        },
+        "end": {
+          "line": 570,
+          "col": 20
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7",
+      "kind": "function",
+      "name": "ApplyShadowFade",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 580,
+          "col": 7
+        },
+        "end": {
+          "line": 580,
+          "col": 22
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6",
+      "kind": "function",
+      "name": "GetMainLightShadowStrength",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 587,
+          "col": 6
+        },
+        "end": {
+          "line": 587,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6",
+      "kind": "function",
+      "name": "GetAdditionalLightShadowStrenth",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 593,
+          "col": 6
+        },
+        "end": {
+          "line": 593,
+          "col": 37
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6",
+      "kind": "function",
+      "name": "SampleShadowmap",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 607,
+          "col": 6
+        },
+        "end": {
+          "line": 607,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6",
+      "kind": "function",
+      "name": "AdditionalLightRealtimeShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 614,
+          "col": 6
+        },
+        "end": {
+          "line": 614,
+          "col": 35
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6",
+      "kind": "function",
+      "name": "BakedShadow",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 620,
+          "col": 6
+        },
+        "end": {
+          "line": 620,
+          "col": 17
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11",
+    "sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11",
+    "sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11",
+    "sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9",
+    "sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17",
+    "sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21",
+    "sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17",
+    "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9",
+    "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9",
+    "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9",
+    "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9",
+    "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9",
+    "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9",
+    "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13",
+    "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13",
+    "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13",
+    "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13",
+    "sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9",
+    "sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9",
+    "sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6",
+    "sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6",
+    "sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6",
+    "sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9",
+    "sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9",
+    "sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9",
+    "sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9",
+    "sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9",
+    "sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8",
+    "sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20",
+    "sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20",
+    "sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7",
+    "sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7",
+    "sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6",
+    "sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6",
+    "sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6",
+    "sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6",
+    "sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6",
+    "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6",
+    "sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6",
+    "sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8",
+    "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6",
+    "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6",
+    "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6",
+    "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6",
+    "sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6",
+    "sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6",
+    "sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6",
+    "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6",
+    "sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6",
+    "sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6",
+    "sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8",
+    "sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8",
+    "sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8",
+    "sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9",
+    "sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7",
+    "sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7",
+    "sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6",
+    "sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6",
+    "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6",
+    "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6",
+    "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-shadows-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SHADOWS_INCLUDED:<URP>/ShaderLibrary/Shadows.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-shadow-shadowsamplingtent-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:6:11"
+    },
+    {
+      "anchor": "in-core-hlsl-l7",
+      "symbolId": "sym:include:Core.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:7:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l8",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:8:11"
+    },
+    {
+      "anchor": "in-shadows-deprecated-hlsl-l9",
+      "symbolId": "sym:include:Shadows.deprecated.hlsl:<URP>/ShaderLibrary/Shadows.hlsl:9:11"
+    },
+    {
+      "anchor": "mc-max-shadow-cascades-l11",
+      "symbolId": "sym:macro:MAX_SHADOW_CASCADES:<URP>/ShaderLibrary/Shadows.hlsl:11:9"
+    },
+    {
+      "anchor": "mc-main-light-calculate-shadows-l15",
+      "symbolId": "sym:macro:MAIN_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:15:17"
+    },
+    {
+      "anchor": "mc-requires-vertex-shadow-coord-interpolator-l18",
+      "symbolId": "sym:macro:REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:18:21"
+    },
+    {
+      "anchor": "mc-additional-light-calculate-shadows-l23",
+      "symbolId": "sym:macro:ADDITIONAL_LIGHT_CALCULATE_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:23:17"
+    },
+    {
+      "anchor": "mc-shadowmask-name-l31",
+      "symbolId": "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:31:9"
+    },
+    {
+      "anchor": "mc-shadowmask-sampler-name-l32",
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:32:9"
+    },
+    {
+      "anchor": "mc-shadowmask-sample-extra-args-l33",
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:33:9"
+    },
+    {
+      "anchor": "mc-shadowmask-name-l38",
+      "symbolId": "sym:macro:SHADOWMASK_NAME:<URP>/ShaderLibrary/Shadows.hlsl:38:9"
+    },
+    {
+      "anchor": "mc-shadowmask-sampler-name-l39",
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLER_NAME:<URP>/ShaderLibrary/Shadows.hlsl:39:9"
+    },
+    {
+      "anchor": "mc-shadowmask-sample-extra-args-l40",
+      "symbolId": "sym:macro:SHADOWMASK_SAMPLE_EXTRA_ARGS:<URP>/ShaderLibrary/Shadows.hlsl:40:9"
+    },
+    {
+      "anchor": "mc-sample-shadowmask-l45",
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:45:13"
+    },
+    {
+      "anchor": "mc-sample-shadowmask-l47",
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:47:13"
+    },
+    {
+      "anchor": "mc-sample-shadowmask-l50",
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:50:13"
+    },
+    {
+      "anchor": "mc-sample-shadowmask-l52",
+      "symbolId": "sym:macro:SAMPLE_SHADOWMASK:<URP>/ShaderLibrary/Shadows.hlsl:52:13"
+    },
+    {
+      "anchor": "mc-requires-world-space-pos-interpolator-l55",
+      "symbolId": "sym:macro:REQUIRES_WORLD_SPACE_POS_INTERPOLATOR:<URP>/ShaderLibrary/Shadows.hlsl:55:9"
+    },
+    {
+      "anchor": "mc-calculate-baked-shadows-l58",
+      "symbolId": "sym:macro:CALCULATE_BAKED_SHADOWS:<URP>/ShaderLibrary/Shadows.hlsl:58:9"
+    },
+    {
+      "anchor": "fn-isspotlight-l120",
+      "symbolId": "sym:function:IsSpotLight:<URP>/ShaderLibrary/Shadows.hlsl:120:6"
+    },
+    {
+      "anchor": "fn-isdirectionallight-l125",
+      "symbolId": "sym:function:IsDirectionalLight:<URP>/ShaderLibrary/Shadows.hlsl:125:6"
+    },
+    {
+      "anchor": "fn-ispointlight-l130",
+      "symbolId": "sym:function:IsPointLight:<URP>/ShaderLibrary/Shadows.hlsl:130:6"
+    },
+    {
+      "anchor": "mc-beyond-shadow-far-l135",
+      "symbolId": "sym:macro:BEYOND_SHADOW_FAR:<URP>/ShaderLibrary/Shadows.hlsl:135:9"
+    },
+    {
+      "anchor": "mc-soft-shadow-quality-off-l138",
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_OFF:<URP>/ShaderLibrary/Shadows.hlsl:138:9"
+    },
+    {
+      "anchor": "mc-soft-shadow-quality-low-l139",
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_LOW:<URP>/ShaderLibrary/Shadows.hlsl:139:9"
+    },
+    {
+      "anchor": "mc-soft-shadow-quality-medium-l140",
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_MEDIUM:<URP>/ShaderLibrary/Shadows.hlsl:140:9"
+    },
+    {
+      "anchor": "mc-soft-shadow-quality-high-l141",
+      "symbolId": "sym:macro:SOFT_SHADOW_QUALITY_HIGH:<URP>/ShaderLibrary/Shadows.hlsl:141:9"
+    },
+    {
+      "anchor": "st-shadowsamplingdata-l143",
+      "symbolId": "sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8"
+    },
+    {
+      "anchor": "fn-getmainlightshadowsamplingdata-l151",
+      "symbolId": "sym:function:GetMainLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:151:20"
+    },
+    {
+      "anchor": "fn-getadditionallightshadowsamplingdata-l166",
+      "symbolId": "sym:function:GetAdditionalLightShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:166:20"
+    },
+    {
+      "anchor": "fn-getmainlightshadowparams-l186",
+      "symbolId": "sym:function:GetMainLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:186:7"
+    },
+    {
+      "anchor": "fn-getadditionallightshadowparams-l197",
+      "symbolId": "sym:function:GetAdditionalLightShadowParams:<URP>/ShaderLibrary/Shadows.hlsl:197:7"
+    },
+    {
+      "anchor": "fn-samplescreenspaceshadowmap-l218",
+      "symbolId": "sym:function:SampleScreenSpaceShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:218:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmapfilteredlowquality-l234",
+      "symbolId": "sym:function:SampleShadowmapFilteredLowQuality:<URP>/ShaderLibrary/Shadows.hlsl:234:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmapfilteredmediumquality-l245",
+      "symbolId": "sym:function:SampleShadowmapFilteredMediumQuality:<URP>/ShaderLibrary/Shadows.hlsl:245:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmapfilteredhighquality-l262",
+      "symbolId": "sym:function:SampleShadowmapFilteredHighQuality:<URP>/ShaderLibrary/Shadows.hlsl:262:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmapfiltered-l286",
+      "symbolId": "sym:function:SampleShadowmapFiltered:<URP>/ShaderLibrary/Shadows.hlsl:286:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmap-l306",
+      "symbolId": "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:306:6"
+    },
+    {
+      "anchor": "fn-computecascadeindex-l342",
+      "symbolId": "sym:function:ComputeCascadeIndex:<URP>/ShaderLibrary/Shadows.hlsl:342:6"
+    },
+    {
+      "anchor": "fn-transformworldtoshadowcoord-l356",
+      "symbolId": "sym:function:TransformWorldToShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:356:8"
+    },
+    {
+      "anchor": "fn-mainlightrealtimeshadow-l372",
+      "symbolId": "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:372:6"
+    },
+    {
+      "anchor": "fn-mainlightrealtimeshadow-l385",
+      "symbolId": "sym:function:MainLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:385:6"
+    },
+    {
+      "anchor": "fn-additionallightrealtimeshadow-l396",
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:396:6"
+    },
+    {
+      "anchor": "fn-additionallightrealtimeshadow-l425",
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:425:6"
+    },
+    {
+      "anchor": "fn-getmainlightshadowfade-l434",
+      "symbolId": "sym:function:GetMainLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:434:6"
+    },
+    {
+      "anchor": "fn-getadditionallightshadowfade-l443",
+      "symbolId": "sym:function:GetAdditionalLightShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:443:6"
+    },
+    {
+      "anchor": "fn-mixrealtimeandbakedshadows-l456",
+      "symbolId": "sym:function:MixRealtimeAndBakedShadows:<URP>/ShaderLibrary/Shadows.hlsl:456:6"
+    },
+    {
+      "anchor": "fn-bakedshadow-l465",
+      "symbolId": "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:465:6"
+    },
+    {
+      "anchor": "fn-mainlightshadow-l477",
+      "symbolId": "sym:function:MainLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:477:6"
+    },
+    {
+      "anchor": "fn-additionallightshadow-l497",
+      "symbolId": "sym:function:AdditionalLightShadow:<URP>/ShaderLibrary/Shadows.hlsl:497:6"
+    },
+    {
+      "anchor": "fn-getshadowcoord-l524",
+      "symbolId": "sym:function:GetShadowCoord:<URP>/ShaderLibrary/Shadows.hlsl:524:8"
+    },
+    {
+      "anchor": "fn-applyshadowbias-l533",
+      "symbolId": "sym:function:ApplyShadowBias:<URP>/ShaderLibrary/Shadows.hlsl:533:8"
+    },
+    {
+      "anchor": "fn-applyshadowclamping-l544",
+      "symbolId": "sym:function:ApplyShadowClamping:<URP>/ShaderLibrary/Shadows.hlsl:544:8"
+    },
+    {
+      "anchor": "mc-mainlightshadowdata-l567",
+      "symbolId": "sym:macro:_MainLightShadowData:<URP>/ShaderLibrary/Shadows.hlsl:567:9"
+    },
+    {
+      "anchor": "fn-getshadowfade-l570",
+      "symbolId": "sym:function:GetShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:570:7"
+    },
+    {
+      "anchor": "fn-applyshadowfade-l580",
+      "symbolId": "sym:function:ApplyShadowFade:<URP>/ShaderLibrary/Shadows.hlsl:580:7"
+    },
+    {
+      "anchor": "fn-getmainlightshadowstrength-l587",
+      "symbolId": "sym:function:GetMainLightShadowStrength:<URP>/ShaderLibrary/Shadows.hlsl:587:6"
+    },
+    {
+      "anchor": "fn-getadditionallightshadowstrenth-l593",
+      "symbolId": "sym:function:GetAdditionalLightShadowStrenth:<URP>/ShaderLibrary/Shadows.hlsl:593:6"
+    },
+    {
+      "anchor": "fn-sampleshadowmap-l607",
+      "symbolId": "sym:function:SampleShadowmap:<URP>/ShaderLibrary/Shadows.hlsl:607:6"
+    },
+    {
+      "anchor": "fn-additionallightrealtimeshadow-l614",
+      "symbolId": "sym:function:AdditionalLightRealtimeShadow:<URP>/ShaderLibrary/Shadows.hlsl:614:6"
+    },
+    {
+      "anchor": "fn-bakedshadow-l620",
+      "symbolId": "sym:function:BakedShadow:<URP>/ShaderLibrary/Shadows.hlsl:620:6"
+    }
+  ]
+}

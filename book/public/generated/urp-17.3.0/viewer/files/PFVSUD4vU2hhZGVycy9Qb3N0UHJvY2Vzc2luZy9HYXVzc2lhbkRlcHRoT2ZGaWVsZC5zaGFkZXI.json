@@ -1,1 +1,710 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","fileKey":"PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9HYXVzc2lhbkRlcHRoT2ZGaWVsZC5zaGFkZXI","routePath":"/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/GaussianDepthOfField.shader","language":"shaderlab","lineCount":292,"source":"Shader \"Hidden/Universal Render Pipeline/GaussianDepthOfField\"\n{\n    HLSLINCLUDE\n\n        #pragma target 3.5\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n\n        TEXTURE2D_X(_ColorTexture);\n        TEXTURE2D_X(_FullCoCTexture);\n        TEXTURE2D_X(_HalfCoCTexture);\n\n        float4 _SourceSize;\n        float4 _DownSampleScaleFactor;\n\n        float3 _CoCParams;\n\n        #define FarStart        _CoCParams.x\n        #define FarEnd          _CoCParams.y\n        #define MaxRadius       _CoCParams.z\n\n        #define BLUR_KERNEL 0\n\n        #if BLUR_KERNEL == 0\n\n        // Offsets & coeffs for optimized separable bilinear 3-tap gaussian (5-tap equivalent)\n        const static int kTapCount = 3;\n        const static float kOffsets[] = {\n            -1.33333333,\n             0.00000000,\n             1.33333333\n        };\n        const static half kCoeffs[] = {\n             0.35294118,\n             0.29411765,\n             0.35294118\n        };\n\n        #elif BLUR_KERNEL == 1\n\n        // Offsets & coeffs for optimized separable bilinear 5-tap gaussian (9-tap equivalent)\n        const static int kTapCount = 5;\n        const static float kOffsets[] = {\n            -3.23076923,\n            -1.38461538,\n             0.00000000,\n             1.38461538,\n             3.23076923\n        };\n        const static half kCoeffs[] = {\n             0.07027027,\n             0.31621622,\n             0.22702703,\n             0.31621622,\n             0.07027027\n        };\n\n        #endif\n\n        half FragCoC(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            float depth = LOAD_TEXTURE2D_X(_CameraDepthTexture, _SourceSize.xy * uv).x;\n            depth = LinearEyeDepth(depth, _ZBufferParams);\n            half coc = (depth - FarStart) / (FarEnd - FarStart);\n            return saturate(coc);\n        }\n\n        struct PrefilterOutput\n        {\n            half  coc   : SV_Target0;\n            half4 color : SV_Target1;\n        };\n\n        PrefilterOutput FragPrefilter(Varyings input)\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n        #if _HIGH_QUALITY_SAMPLING\n\n            // Use a rotated grid to minimize artifacts coming from horizontal and vertical boundaries\n            // \"High Quality Antialiasing\" [Lorach07]\n            const int kCount = 5;\n            const float2 kTaps[] = {\n                float2( 0.0,  0.0),\n                float2( 0.9, -0.4),\n                float2(-0.9,  0.4),\n                float2( 0.4,  0.9),\n                float2(-0.4, -0.9)\n            };\n\n            half4 colorAcc = 0.0;\n            half farCoCAcc = 0.0;\n\n            UNITY_UNROLL\n            for (int i = 0; i < kCount; i++)\n            {\n                float2 tapCoord = _SourceSize.zw * kTaps[i] + uv;\n                half4 tapColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, tapCoord);\n                half coc = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, tapCoord).x;\n\n                // Pre-multiply CoC to reduce bleeding of background blur on focused areas\n                colorAcc += tapColor * coc;\n                farCoCAcc += coc;\n            }\n\n            half4 color = colorAcc * rcp(kCount);\n            half farCoC = farCoCAcc * rcp(kCount);\n\n        #else\n\n            // Bilinear sampling the coc is technically incorrect but we're aiming for speed here\n            half farCoC = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv).x;\n\n            // Fast bilinear downscale of the source target and pre-multiply the CoC to reduce\n            // bleeding of background blur on focused areas\n            half4 color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n            color *= farCoC;\n\n        #endif\n\n            PrefilterOutput o;\n            o.coc   = farCoC;\n            #if _ENABLE_ALPHA_OUTPUT\n            o.color = color;\n            #else\n            o.color = half4(color.xyz, 0);\n            #endif\n            return o;\n        }\n\n        half4 Blur(Varyings input, float2 dir, float premultiply)\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            // Use the center CoC as radius\n            int2 positionSS = int2(_SourceSize.xy * _DownSampleScaleFactor.xy * uv);\n            half samp0CoC = LOAD_TEXTURE2D_X(_HalfCoCTexture, positionSS).x;\n\n            float2 offset = _SourceSize.zw * _DownSampleScaleFactor.zw * dir * samp0CoC * MaxRadius;\n            half4 acc = 0.0;\n            half accAlpha = 0.0;\n\n            UNITY_UNROLL\n            for (int i = 0; i < kTapCount; i++)\n            {\n                float2 sampCoord = uv + kOffsets[i] * offset;\n                half sampCoC = SAMPLE_TEXTURE2D_X(_HalfCoCTexture, sampler_LinearClamp, sampCoord).x;\n                half4 sampColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, sampCoord);\n\n                // Weight & pre-multiply to limit bleeding on the focused area\n                half weight = saturate(1.0 - (samp0CoC - sampCoC));\n                acc += half4(sampColor.xyz, premultiply ? sampCoC : 1.0) * kCoeffs[i] * weight;\n\n                #if _ENABLE_ALPHA_OUTPUT\n                accAlpha  += sampColor.a * kCoeffs[i] * weight;\n                #endif\n\n            }\n            acc.xyz /= acc.w + 1e-4; // Zero-div guard\n\n            #if _ENABLE_ALPHA_OUTPUT\n            accAlpha /= acc.w + 1e-4; // Zero-div guard\n            return half4(acc.xyz, accAlpha);\n            #else\n            return half4(acc.xyz, 1.0);\n            #endif\n        }\n\n        half4 FragBlurH(Varyings input) : SV_Target\n        {\n            return Blur(input, float2(1.0, 0.0), 1.0);\n        }\n\n        half4 FragBlurV(Varyings input) : SV_Target\n        {\n            return Blur(input, float2(0.0, 1.0), 0.0);\n        }\n\n        half4 FragComposite(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            half4 baseColor = LOAD_TEXTURE2D_X(_BlitTexture, _SourceSize.xy * uv);\n            half coc = LOAD_TEXTURE2D_X(_FullCoCTexture, _SourceSize.xy * uv).x;\n\n        #if _HIGH_QUALITY_SAMPLING\n            half4 farColor = SampleTexture2DBicubic(TEXTURE2D_X_ARGS(_ColorTexture, sampler_LinearClamp), uv, _SourceSize * _DownSampleScaleFactor, 1.0, unity_StereoEyeIndex);\n        #else\n            half4 farColor = SAMPLE_TEXTURE2D_X(_ColorTexture, sampler_LinearClamp, uv);\n        #endif\n\n            half4 dstColor = 0.0;\n            half dstAlpha = 1.0;\n\n            UNITY_BRANCH\n            if (coc > 0.0)\n            {\n                // Non-linear blend\n                // \"CryEngine 3 Graphics Gems\" [Sousa13]\n                half blend = sqrt(coc * TWO_PI);\n                dstColor = farColor * saturate(blend);\n                dstAlpha = saturate(1.0 - blend);\n            }\n\n            #if _ENABLE_ALPHA_OUTPUT\n            half4 outColor = dstColor + baseColor * dstAlpha;\n            // Preserve the original value of the pixels with zero alpha\n            outColor.rgb = outColor.a > 0 ? outColor.rgb : baseColor.rgb;\n            return outColor;\n            #else\n            return half4(dstColor.rgb + baseColor.rgb * dstAlpha, 1.0);\n            #endif\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderPipeline\" = \"UniversalPipeline\" }\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field CoC\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragCoC\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Prefilter\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPrefilter\n                #pragma multi_compile_local_fragment _ _HIGH_QUALITY_SAMPLING\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Blur Horizontal\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurH\n\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Blur Vertical\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurV\n\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Composite\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragComposite\n                #pragma multi_compile_local_fragment _ _HIGH_QUALITY_SAMPLING\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n    }\n}\n","includes":[{"fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","target":"<CORE>/ShaderLibrary/Common.hlsl","kind":"include","range":{"start":{"line":7,"col":19},"end":{"line":7,"col":85}}},{"fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","literal":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl","target":"<CORE>/ShaderLibrary/Filtering.hlsl","kind":"include","range":{"start":{"line":8,"col":19},"end":{"line":8,"col":88}}},{"fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":9,"col":19},"end":{"line":9,"col":88}}},{"fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl","target":"<URP>/ShaderLibrary/DeclareDepthTexture.hlsl","kind":"include","range":{"start":{"line":10,"col":19},"end":{"line":10,"col":103}}},{"fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","literal":"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl","target":"<CORE>/Runtime/Utilities/Blit.hlsl","kind":"include","range":{"start":{"line":11,"col":19},"end":{"line":11,"col":87}}}],"embeddedBlocks":[{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":3,"col":1},"end":{"line":225,"col":12}},"lineMap":{"embeddedStartLine":1,"hostStartLine":4},"contentStartLine":4,"contentEndLine":224,"startKeyword":"HLSLINCLUDE","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:237","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":237,"col":1},"end":{"line":240,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":238},"contentStartLine":238,"contentEndLine":239,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:247","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":247,"col":1},"end":{"line":252,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":248},"contentStartLine":248,"contentEndLine":251,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:259","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":259,"col":1},"end":{"line":264,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":260},"contentStartLine":260,"contentEndLine":263,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:271","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":271,"col":1},"end":{"line":276,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":272},"contentStartLine":272,"contentEndLine":275,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"},{"blockId":"blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:283","fileId":"<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader","languageContext":"embedded-hlsl","hostRange":{"start":{"line":283,"col":1},"end":{"line":288,"col":20}},"lineMap":{"embeddedStartLine":1,"hostStartLine":284},"contentStartLine":284,"contentEndLine":287,"startKeyword":"HLSLPROGRAM","endKeyword":"ENDHLSL"}],"outline":[{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":7,"col":19},"end":{"line":7,"col":85}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":8,"col":19},"end":{"line":8,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":9,"col":19},"end":{"line":9,"col":88}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":10,"col":19},"end":{"line":10,"col":103}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19","kind":"include","name":"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl","languageContext":"embedded-hlsl","range":{"start":{"line":11,"col":19},"end":{"line":11,"col":87}}},{"symbolId":"sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17","kind":"macro","name":"FarStart","languageContext":"embedded-hlsl","range":{"start":{"line":22,"col":17},"end":{"line":22,"col":25}}},{"symbolId":"sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17","kind":"macro","name":"FarEnd","languageContext":"embedded-hlsl","range":{"start":{"line":23,"col":17},"end":{"line":23,"col":23}}},{"symbolId":"sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17","kind":"macro","name":"MaxRadius","languageContext":"embedded-hlsl","range":{"start":{"line":24,"col":17},"end":{"line":24,"col":26}}},{"symbolId":"sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17","kind":"macro","name":"BLUR_KERNEL","languageContext":"embedded-hlsl","range":{"start":{"line":26,"col":17},"end":{"line":26,"col":28}}},{"symbolId":"sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14","kind":"function","name":"FragCoC","languageContext":"embedded-hlsl","range":{"start":{"line":64,"col":14},"end":{"line":64,"col":21}}},{"symbolId":"sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16","kind":"struct","name":"PrefilterOutput","languageContext":"embedded-hlsl","range":{"start":{"line":75,"col":16},"end":{"line":79,"col":11}}},{"symbolId":"sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25","kind":"function","name":"FragPrefilter","languageContext":"embedded-hlsl","range":{"start":{"line":81,"col":25},"end":{"line":81,"col":38}}},{"symbolId":"sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15","kind":"function","name":"Blur","languageContext":"embedded-hlsl","range":{"start":{"line":139,"col":15},"end":{"line":139,"col":19}}},{"symbolId":"sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15","kind":"function","name":"FragBlurH","languageContext":"embedded-hlsl","range":{"start":{"line":178,"col":15},"end":{"line":178,"col":24}}},{"symbolId":"sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15","kind":"function","name":"FragBlurV","languageContext":"embedded-hlsl","range":{"start":{"line":183,"col":15},"end":{"line":183,"col":24}}},{"symbolId":"sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15","kind":"function","name":"FragComposite","languageContext":"embedded-hlsl","range":{"start":{"line":188,"col":15},"end":{"line":188,"col":28}}},{"symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5","kind":"subshader","name":"SubShader 1","languageContext":"shaderlab","range":{"start":{"line":227,"col":5},"end":{"line":290,"col":6}}},{"symbolId":"sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9","kind":"pass","name":"Pass 1","languageContext":"shaderlab","range":{"start":{"line":233,"col":9},"end":{"line":241,"col":10}}},{"symbolId":"sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9","kind":"pass","name":"Pass 2","languageContext":"shaderlab","range":{"start":{"line":243,"col":9},"end":{"line":253,"col":10}}},{"symbolId":"sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9","kind":"pass","name":"Pass 3","languageContext":"shaderlab","range":{"start":{"line":255,"col":9},"end":{"line":265,"col":10}}},{"symbolId":"sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9","kind":"pass","name":"Pass 4","languageContext":"shaderlab","range":{"start":{"line":267,"col":9},"end":{"line":277,"col":10}}},{"symbolId":"sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9","kind":"pass","name":"Pass 5","languageContext":"shaderlab","range":{"start":{"line":279,"col":9},"end":{"line":289,"col":10}}}],"symbolIds":["sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19","sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19","sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19","sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17","sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17","sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17","sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17","sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14","sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16","sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25","sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15","sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15","sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15","sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15","sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5","sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9","sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9","sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9","sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9","sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9"],"legacyAnchors":[{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l7","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l8","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l9","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l10","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19"},{"anchor":"in-packages-com-unity-render-pipelines-core-runtime-utilities-blit-hlsl-l11","symbolId":"sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19"},{"anchor":"mc-farstart-l22","symbolId":"sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17"},{"anchor":"mc-farend-l23","symbolId":"sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17"},{"anchor":"mc-maxradius-l24","symbolId":"sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17"},{"anchor":"mc-blur-kernel-l26","symbolId":"sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17"},{"anchor":"fn-fragcoc-l64","symbolId":"sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14"},{"anchor":"st-prefilteroutput-l75","symbolId":"sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16"},{"anchor":"fn-fragprefilter-l81","symbolId":"sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25"},{"anchor":"fn-blur-l139","symbolId":"sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15"},{"anchor":"fn-fragblurh-l178","symbolId":"sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15"},{"anchor":"fn-fragblurv-l183","symbolId":"sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15"},{"anchor":"fn-fragcomposite-l188","symbolId":"sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15"},{"anchor":"sb-subshader-1-l227","symbolId":"sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5"},{"anchor":"ps-pass-1-l233","symbolId":"sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9"},{"anchor":"ps-pass-2-l243","symbolId":"sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9"},{"anchor":"ps-pass-3-l255","symbolId":"sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9"},{"anchor":"ps-pass-4-l267","symbolId":"sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9"},{"anchor":"ps-pass-5-l279","symbolId":"sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9HYXVzc2lhbkRlcHRoT2ZGaWVsZC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/GaussianDepthOfField.shader",
+  "language": "shaderlab",
+  "lineCount": 292,
+  "source": "Shader \"Hidden/Universal Render Pipeline/GaussianDepthOfField\"\n{\n    HLSLINCLUDE\n\n        #pragma target 3.5\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n\n        TEXTURE2D_X(_ColorTexture);\n        TEXTURE2D_X(_FullCoCTexture);\n        TEXTURE2D_X(_HalfCoCTexture);\n\n        float4 _SourceSize;\n        float4 _DownSampleScaleFactor;\n\n        float3 _CoCParams;\n\n        #define FarStart        _CoCParams.x\n        #define FarEnd          _CoCParams.y\n        #define MaxRadius       _CoCParams.z\n\n        #define BLUR_KERNEL 0\n\n        #if BLUR_KERNEL == 0\n\n        // Offsets & coeffs for optimized separable bilinear 3-tap gaussian (5-tap equivalent)\n        const static int kTapCount = 3;\n        const static float kOffsets[] = {\n            -1.33333333,\n             0.00000000,\n             1.33333333\n        };\n        const static half kCoeffs[] = {\n             0.35294118,\n             0.29411765,\n             0.35294118\n        };\n\n        #elif BLUR_KERNEL == 1\n\n        // Offsets & coeffs for optimized separable bilinear 5-tap gaussian (9-tap equivalent)\n        const static int kTapCount = 5;\n        const static float kOffsets[] = {\n            -3.23076923,\n            -1.38461538,\n             0.00000000,\n             1.38461538,\n             3.23076923\n        };\n        const static half kCoeffs[] = {\n             0.07027027,\n             0.31621622,\n             0.22702703,\n             0.31621622,\n             0.07027027\n        };\n\n        #endif\n\n        half FragCoC(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            float depth = LOAD_TEXTURE2D_X(_CameraDepthTexture, _SourceSize.xy * uv).x;\n            depth = LinearEyeDepth(depth, _ZBufferParams);\n            half coc = (depth - FarStart) / (FarEnd - FarStart);\n            return saturate(coc);\n        }\n\n        struct PrefilterOutput\n        {\n            half  coc   : SV_Target0;\n            half4 color : SV_Target1;\n        };\n\n        PrefilterOutput FragPrefilter(Varyings input)\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n        #if _HIGH_QUALITY_SAMPLING\n\n            // Use a rotated grid to minimize artifacts coming from horizontal and vertical boundaries\n            // \"High Quality Antialiasing\" [Lorach07]\n            const int kCount = 5;\n            const float2 kTaps[] = {\n                float2( 0.0,  0.0),\n                float2( 0.9, -0.4),\n                float2(-0.9,  0.4),\n                float2( 0.4,  0.9),\n                float2(-0.4, -0.9)\n            };\n\n            half4 colorAcc = 0.0;\n            half farCoCAcc = 0.0;\n\n            UNITY_UNROLL\n            for (int i = 0; i < kCount; i++)\n            {\n                float2 tapCoord = _SourceSize.zw * kTaps[i] + uv;\n                half4 tapColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, tapCoord);\n                half coc = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, tapCoord).x;\n\n                // Pre-multiply CoC to reduce bleeding of background blur on focused areas\n                colorAcc += tapColor * coc;\n                farCoCAcc += coc;\n            }\n\n            half4 color = colorAcc * rcp(kCount);\n            half farCoC = farCoCAcc * rcp(kCount);\n\n        #else\n\n            // Bilinear sampling the coc is technically incorrect but we're aiming for speed here\n            half farCoC = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv).x;\n\n            // Fast bilinear downscale of the source target and pre-multiply the CoC to reduce\n            // bleeding of background blur on focused areas\n            half4 color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n            color *= farCoC;\n\n        #endif\n\n            PrefilterOutput o;\n            o.coc   = farCoC;\n            #if _ENABLE_ALPHA_OUTPUT\n            o.color = color;\n            #else\n            o.color = half4(color.xyz, 0);\n            #endif\n            return o;\n        }\n\n        half4 Blur(Varyings input, float2 dir, float premultiply)\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            // Use the center CoC as radius\n            int2 positionSS = int2(_SourceSize.xy * _DownSampleScaleFactor.xy * uv);\n            half samp0CoC = LOAD_TEXTURE2D_X(_HalfCoCTexture, positionSS).x;\n\n            float2 offset = _SourceSize.zw * _DownSampleScaleFactor.zw * dir * samp0CoC * MaxRadius;\n            half4 acc = 0.0;\n            half accAlpha = 0.0;\n\n            UNITY_UNROLL\n            for (int i = 0; i < kTapCount; i++)\n            {\n                float2 sampCoord = uv + kOffsets[i] * offset;\n                half sampCoC = SAMPLE_TEXTURE2D_X(_HalfCoCTexture, sampler_LinearClamp, sampCoord).x;\n                half4 sampColor = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, sampCoord);\n\n                // Weight & pre-multiply to limit bleeding on the focused area\n                half weight = saturate(1.0 - (samp0CoC - sampCoC));\n                acc += half4(sampColor.xyz, premultiply ? sampCoC : 1.0) * kCoeffs[i] * weight;\n\n                #if _ENABLE_ALPHA_OUTPUT\n                accAlpha  += sampColor.a * kCoeffs[i] * weight;\n                #endif\n\n            }\n            acc.xyz /= acc.w + 1e-4; // Zero-div guard\n\n            #if _ENABLE_ALPHA_OUTPUT\n            accAlpha /= acc.w + 1e-4; // Zero-div guard\n            return half4(acc.xyz, accAlpha);\n            #else\n            return half4(acc.xyz, 1.0);\n            #endif\n        }\n\n        half4 FragBlurH(Varyings input) : SV_Target\n        {\n            return Blur(input, float2(1.0, 0.0), 1.0);\n        }\n\n        half4 FragBlurV(Varyings input) : SV_Target\n        {\n            return Blur(input, float2(0.0, 1.0), 0.0);\n        }\n\n        half4 FragComposite(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            half4 baseColor = LOAD_TEXTURE2D_X(_BlitTexture, _SourceSize.xy * uv);\n            half coc = LOAD_TEXTURE2D_X(_FullCoCTexture, _SourceSize.xy * uv).x;\n\n        #if _HIGH_QUALITY_SAMPLING\n            half4 farColor = SampleTexture2DBicubic(TEXTURE2D_X_ARGS(_ColorTexture, sampler_LinearClamp), uv, _SourceSize * _DownSampleScaleFactor, 1.0, unity_StereoEyeIndex);\n        #else\n            half4 farColor = SAMPLE_TEXTURE2D_X(_ColorTexture, sampler_LinearClamp, uv);\n        #endif\n\n            half4 dstColor = 0.0;\n            half dstAlpha = 1.0;\n\n            UNITY_BRANCH\n            if (coc > 0.0)\n            {\n                // Non-linear blend\n                // \"CryEngine 3 Graphics Gems\" [Sousa13]\n                half blend = sqrt(coc * TWO_PI);\n                dstColor = farColor * saturate(blend);\n                dstAlpha = saturate(1.0 - blend);\n            }\n\n            #if _ENABLE_ALPHA_OUTPUT\n            half4 outColor = dstColor + baseColor * dstAlpha;\n            // Preserve the original value of the pixels with zero alpha\n            outColor.rgb = outColor.a > 0 ? outColor.rgb : baseColor.rgb;\n            return outColor;\n            #else\n            return half4(dstColor.rgb + baseColor.rgb * dstAlpha, 1.0);\n            #endif\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderPipeline\" = \"UniversalPipeline\" }\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field CoC\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragCoC\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Prefilter\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPrefilter\n                #pragma multi_compile_local_fragment _ _HIGH_QUALITY_SAMPLING\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Blur Horizontal\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurH\n\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Blur Vertical\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurV\n\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Gaussian Depth Of Field Composite\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragComposite\n                #pragma multi_compile_local_fragment _ _HIGH_QUALITY_SAMPLING\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n    }\n}\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "target": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 19
+        },
+        "end": {
+          "line": 7,
+          "col": 85
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl",
+      "target": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 19
+        },
+        "end": {
+          "line": 8,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 19
+        },
+        "end": {
+          "line": 9,
+          "col": 88
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "target": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 19
+        },
+        "end": {
+          "line": 10,
+          "col": 103
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "literal": "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
+      "target": "<CORE>/Runtime/Utilities/Blit.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 19
+        },
+        "end": {
+          "line": 11,
+          "col": 87
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:3",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 3,
+          "col": 1
+        },
+        "end": {
+          "line": 225,
+          "col": 12
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 4
+      },
+      "contentStartLine": 4,
+      "contentEndLine": 224,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:237",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 237,
+          "col": 1
+        },
+        "end": {
+          "line": 240,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 238
+      },
+      "contentStartLine": 238,
+      "contentEndLine": 239,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:247",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 247,
+          "col": 1
+        },
+        "end": {
+          "line": 252,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 248
+      },
+      "contentStartLine": 248,
+      "contentEndLine": 251,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:259",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 259,
+          "col": 1
+        },
+        "end": {
+          "line": 264,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 260
+      },
+      "contentStartLine": 260,
+      "contentEndLine": 263,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:271",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 271,
+          "col": 1
+        },
+        "end": {
+          "line": 276,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 272
+      },
+      "contentStartLine": 272,
+      "contentEndLine": 275,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:283",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "languageContext": "embedded-hlsl",
+      "hostRange": {
+        "start": {
+          "line": 283,
+          "col": 1
+        },
+        "end": {
+          "line": 288,
+          "col": 20
+        }
+      },
+      "lineMap": {
+        "embeddedStartLine": 1,
+        "hostStartLine": 284
+      },
+      "contentStartLine": 284,
+      "contentEndLine": 287,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "outline": [
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 19
+        },
+        "end": {
+          "line": 7,
+          "col": 85
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 19
+        },
+        "end": {
+          "line": 8,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 19
+        },
+        "end": {
+          "line": 9,
+          "col": 88
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 19
+        },
+        "end": {
+          "line": 10,
+          "col": 103
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 19
+        },
+        "end": {
+          "line": 11,
+          "col": 87
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17",
+      "kind": "macro",
+      "name": "FarStart",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 17
+        },
+        "end": {
+          "line": 22,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17",
+      "kind": "macro",
+      "name": "FarEnd",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 23,
+          "col": 17
+        },
+        "end": {
+          "line": 23,
+          "col": 23
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17",
+      "kind": "macro",
+      "name": "MaxRadius",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 17
+        },
+        "end": {
+          "line": 24,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17",
+      "kind": "macro",
+      "name": "BLUR_KERNEL",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 17
+        },
+        "end": {
+          "line": 26,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14",
+      "kind": "function",
+      "name": "FragCoC",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 64,
+          "col": 14
+        },
+        "end": {
+          "line": 64,
+          "col": 21
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16",
+      "kind": "struct",
+      "name": "PrefilterOutput",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 75,
+          "col": 16
+        },
+        "end": {
+          "line": 79,
+          "col": 11
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25",
+      "kind": "function",
+      "name": "FragPrefilter",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 25
+        },
+        "end": {
+          "line": 81,
+          "col": 38
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15",
+      "kind": "function",
+      "name": "Blur",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 15
+        },
+        "end": {
+          "line": 139,
+          "col": 19
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15",
+      "kind": "function",
+      "name": "FragBlurH",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 178,
+          "col": 15
+        },
+        "end": {
+          "line": 178,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15",
+      "kind": "function",
+      "name": "FragBlurV",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 183,
+          "col": 15
+        },
+        "end": {
+          "line": 183,
+          "col": 24
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15",
+      "kind": "function",
+      "name": "FragComposite",
+      "languageContext": "embedded-hlsl",
+      "range": {
+        "start": {
+          "line": 188,
+          "col": 15
+        },
+        "end": {
+          "line": 188,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5",
+      "kind": "subshader",
+      "name": "SubShader 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 227,
+          "col": 5
+        },
+        "end": {
+          "line": 290,
+          "col": 6
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9",
+      "kind": "pass",
+      "name": "Pass 1",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 233,
+          "col": 9
+        },
+        "end": {
+          "line": 241,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9",
+      "kind": "pass",
+      "name": "Pass 2",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 243,
+          "col": 9
+        },
+        "end": {
+          "line": 253,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9",
+      "kind": "pass",
+      "name": "Pass 3",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 255,
+          "col": 9
+        },
+        "end": {
+          "line": 265,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9",
+      "kind": "pass",
+      "name": "Pass 4",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 267,
+          "col": 9
+        },
+        "end": {
+          "line": 277,
+          "col": 10
+        }
+      }
+    },
+    {
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9",
+      "kind": "pass",
+      "name": "Pass 5",
+      "languageContext": "shaderlab",
+      "range": {
+        "start": {
+          "line": 279,
+          "col": 9
+        },
+        "end": {
+          "line": 289,
+          "col": 10
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19",
+    "sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17",
+    "sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17",
+    "sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17",
+    "sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17",
+    "sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14",
+    "sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16",
+    "sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25",
+    "sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15",
+    "sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15",
+    "sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15",
+    "sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9",
+    "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9",
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l7",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:7:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l8",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:8:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l9",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:9:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l10",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:10:19"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-core-runtime-utilities-blit-hlsl-l11",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:11:19"
+    },
+    {
+      "anchor": "mc-farstart-l22",
+      "symbolId": "sym:macro:FarStart:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:22:17"
+    },
+    {
+      "anchor": "mc-farend-l23",
+      "symbolId": "sym:macro:FarEnd:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:23:17"
+    },
+    {
+      "anchor": "mc-maxradius-l24",
+      "symbolId": "sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:24:17"
+    },
+    {
+      "anchor": "mc-blur-kernel-l26",
+      "symbolId": "sym:macro:BLUR_KERNEL:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:26:17"
+    },
+    {
+      "anchor": "fn-fragcoc-l64",
+      "symbolId": "sym:function:FragCoC:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:64:14"
+    },
+    {
+      "anchor": "st-prefilteroutput-l75",
+      "symbolId": "sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16"
+    },
+    {
+      "anchor": "fn-fragprefilter-l81",
+      "symbolId": "sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25"
+    },
+    {
+      "anchor": "fn-blur-l139",
+      "symbolId": "sym:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15"
+    },
+    {
+      "anchor": "fn-fragblurh-l178",
+      "symbolId": "sym:function:FragBlurH:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:178:15"
+    },
+    {
+      "anchor": "fn-fragblurv-l183",
+      "symbolId": "sym:function:FragBlurV:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:183:15"
+    },
+    {
+      "anchor": "fn-fragcomposite-l188",
+      "symbolId": "sym:function:FragComposite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:188:15"
+    },
+    {
+      "anchor": "sb-subshader-1-l227",
+      "symbolId": "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:227:5"
+    },
+    {
+      "anchor": "ps-pass-1-l233",
+      "symbolId": "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:233:9"
+    },
+    {
+      "anchor": "ps-pass-2-l243",
+      "symbolId": "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9"
+    },
+    {
+      "anchor": "ps-pass-3-l255",
+      "symbolId": "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9"
+    },
+    {
+      "anchor": "ps-pass-4-l267",
+      "symbolId": "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9"
+    },
+    {
+      "anchor": "ps-pass-5-l279",
+      "symbolId": "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9"
+    }
+  ]
+}

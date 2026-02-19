@@ -1,1 +1,382 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vblBhc3Nlcy5obHNs","routePath":"/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl","language":"hlsl","lineCount":287,"source":"#ifndef UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED\n#define UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl\"\n#include \"SpeedTreeUtility.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct SpeedTreeVertexInput\n{\n    float4 vertex       : POSITION;\n    float3 normal       : NORMAL;\n    float4 tangent      : TANGENT;\n    float4 texcoord     : TEXCOORD0;\n    float4 texcoord1    : TEXCOORD1;\n    float4 texcoord2    : TEXCOORD2;\n    float2 texcoord3    : TEXCOORD3;\n    half4 color         : COLOR;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct SpeedTreeVertexOutput\n{\n    #ifdef VERTEX_COLOR\n        half4 color                 : COLOR;\n    #endif\n\n    half3 uvHueVariation            : TEXCOORD0;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half3 detail                : TEXCOORD1;\n    #endif\n\n    half4 fogFactorAndVertexLight   : TEXCOORD2;    // x: fogFactor, yzw: vertex light\n\n    #ifdef EFFECT_BUMP\n        half4 normalWS              : TEXCOORD3;    // xyz: normal, w: viewDir.x\n        half4 tangentWS             : TEXCOORD4;    // xyz: tangent, w: viewDir.y\n        half4 bitangentWS           : TEXCOORD5;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normalWS              : TEXCOORD3;\n        half3 viewDirWS             : TEXCOORD4;\n    #endif\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        float4 shadowCoord          : TEXCOORD6;\n    #endif\n\n    float3 positionWS               : TEXCOORD7;\n    DECLARE_LIGHTMAP_OR_SH(lightmapUV, vertexSH, 8);\n    float4 clipPos                  : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct SpeedTreeVertexDepthOutput\n{\n    half3 uvHueVariation            : TEXCOORD0;\n    half3 viewDirWS                 : TEXCOORD1;\n    float4 clipPos                  : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct SpeedTreeVertexDepthNormalOutput\n{\n    half3 uvHueVariation            : TEXCOORD0;\n    float4 clipPos                  : SV_POSITION;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half3 detail                : TEXCOORD1;\n    #endif\n\n    #ifdef EFFECT_BUMP\n        half4 normalWS              : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        half4 tangentWS             : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        half4 bitangentWS           : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normalWS              : TEXCOORD2;\n        half3 viewDirWS             : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(SpeedTreeVertexOutput input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    inputData.positionWS = input.positionWS.xyz;\n    inputData.positionCS = input.clipPos;\n\n    #ifdef EFFECT_BUMP\n        inputData.normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n        inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS);\n        inputData.viewDirectionWS = half3(input.normalWS.w, input.tangentWS.w, input.bitangentWS.w);\n    #else\n        inputData.normalWS = NormalizeNormalPerPixel(input.normalWS);\n        inputData.viewDirectionWS = input.viewDirWS;\n    #endif\n\n    inputData.viewDirectionWS = SafeNormalize(inputData.viewDirectionWS);\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        inputData.shadowCoord = input.shadowCoord;\n    #elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);\n    #else\n        inputData.shadowCoord = float4(0, 0, 0, 0);\n    #endif\n\n    inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x);\n    inputData.vertexLighting = input.fogFactorAndVertexLight.yzw;\n    // Billboards cannot use lightmaps.\n#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(inputData.positionWS),\n        inputData.normalWS,\n        inputData.viewDirectionWS,\n        inputData.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SAMPLE_GI(NOT_USED, input.vertexSH, inputData.normalWS);\n#endif\n\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.clipPos);\n    inputData.shadowMask = half4(1, 1, 1, 1); // No GI currently.\n\n    #if defined(DEBUG_DISPLAY) && !defined(LIGHTMAP_ON)\n    inputData.vertexSH = input.vertexSH;\n    #endif\n\n    #if defined(_NORMALMAP)\n    inputData.tangentToWorld = half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz);\n    #endif\n}\n\n#ifdef GBUFFER\nGBufferFragOutput SpeedTree7Frag(SpeedTreeVertexOutput input)\n#else\nhalf4 SpeedTree7Frag(SpeedTreeVertexOutput input) : SV_Target\n#endif\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        diffuse.a = AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    half3 diffuseColor = diffuse.rgb;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half4 detailColor = tex2D(_DetailTex, input.detail.xy);\n        diffuseColor.rgb = lerp(diffuseColor.rgb, detailColor.rgb, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n    #endif\n\n    #ifdef EFFECT_HUE_VARIATION\n        half3 shiftedColor = lerp(diffuseColor.rgb, _HueVariation.rgb, input.uvHueVariation.z);\n        half maxBase = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));\n        half newMaxBase = max(shiftedColor.r, max(shiftedColor.g, shiftedColor.b));\n        maxBase /= newMaxBase;\n        maxBase = maxBase * 0.5f + 0.5f;\n        // preserve vibrance\n        shiftedColor.rgb *= maxBase;\n        diffuseColor.rgb = saturate(shiftedColor);\n    #endif\n\n    #ifdef EFFECT_BUMP\n        half3 normalTs = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        #ifdef GEOM_TYPE_BRANCH_DETAIL\n            half3 detailNormal = SampleNormal(input.detail.xy, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n            normalTs = lerp(normalTs, detailNormal, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n        #endif\n    #else\n        half3 normalTs = half3(0, 0, 1);\n    #endif\n\n    InputData inputData;\n    InitializeInputData(input, normalTs, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, input.uvHueVariation.xy);\n\n    #ifdef VERTEX_COLOR\n        diffuseColor.rgb *= input.color.rgb;\n    #else\n        diffuseColor.rgb *= _Color.rgb;\n    #endif\n\n    SurfaceData surfaceData;\n\n    surfaceData.albedo = diffuseColor.rgb;\n    surfaceData.alpha = diffuse.a;\n    surfaceData.emission = half3(0, 0, 0);\n    surfaceData.metallic = 0;\n    surfaceData.occlusion = 1;\n    surfaceData.smoothness = 0;\n    surfaceData.specular = half3(0, 0, 0);\n    surfaceData.clearCoatMask = 0;\n    surfaceData.clearCoatSmoothness = 1;\n    surfaceData.normalTS = normalTs;\n\n    #ifdef GBUFFER\n        half4 color = half4(inputData.bakedGI * diffuseColor.rgb, diffuse.a);\n        surfaceData.occlusion = 1.0;\n        return PackGBuffersSurfaceData(surfaceData, inputData, color.rgb);\n    #else\n        half4 color = UniversalFragmentBlinnPhong(inputData, surfaceData);\n        color.rgb = MixFog(color.rgb, inputData.fogCoord);\n        color.a = OutputAlpha(color.a, _Surface);\n        return color;\n    #endif\n}\n\nhalf4 SpeedTree7FragDepth(SpeedTreeVertexDepthOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(SCENESELECTIONPASS)\n        // We use depth prepass for scene selection in the editor, this code allow to output the outline correctly\n        return half4(_ObjectId, _PassValue, 1.0, 1.0);\n    #else\n        return half4(input.clipPos.z, 0, 0, 0);\n    #endif\n}\n\nhalf4 SpeedTree7FragDepthNormal(SpeedTreeVertexDepthNormalOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(EFFECT_BUMP)\n        half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        #ifdef GEOM_TYPE_BRANCH_DETAIL\n            half4 detailColor = tex2D(_DetailTex, input.detail.xy);\n            half3 detailNormal = SampleNormal(input.detail.xy, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n            normalTS = lerp(normalTS, detailNormal, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n        #endif\n\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz)).xyz;\n    #else\n        half3 normalWS = input.normalWS.xyz;\n    #endif\n\n    return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n}\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","target":"<URP>/ShaderLibrary/Lighting.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl","target":"<URP>/ShaderLibrary/GBufferOutput.hlsl","kind":"include","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":89}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl","target":"<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl","kind":"include","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":100}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"SpeedTreeUtility.hlsl","target":"<URP>/Shaders/Nature/SpeedTreeUtility.hlsl","kind":"include","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":32}}},{"fileId":"<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","target":"<URP>/ShaderLibrary/LODCrossFade.hlsl","kind":"include","range":{"start":{"line":9,"col":15},"end":{"line":9,"col":92}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9","kind":"macro","name":"UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":51}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":84}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl","languageContext":"hlsl","range":{"start":{"line":5,"col":11},"end":{"line":5,"col":89}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":11},"end":{"line":6,"col":100}}},{"symbolId":"sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11","kind":"include","name":"SpeedTreeUtility.hlsl","languageContext":"hlsl","range":{"start":{"line":7,"col":11},"end":{"line":7,"col":32}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","languageContext":"hlsl","range":{"start":{"line":9,"col":15},"end":{"line":9,"col":92}}},{"symbolId":"sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8","kind":"struct","name":"SpeedTreeVertexInput","languageContext":"hlsl","range":{"start":{"line":12,"col":8},"end":{"line":24,"col":3}}},{"symbolId":"sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8","kind":"struct","name":"SpeedTreeVertexOutput","languageContext":"hlsl","range":{"start":{"line":26,"col":8},"end":{"line":58,"col":3}}},{"symbolId":"sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8","kind":"struct","name":"SpeedTreeVertexDepthOutput","languageContext":"hlsl","range":{"start":{"line":60,"col":8},"end":{"line":67,"col":3}}},{"symbolId":"sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8","kind":"struct","name":"SpeedTreeVertexDepthNormalOutput","languageContext":"hlsl","range":{"start":{"line":69,"col":8},"end":{"line":89,"col":3}}},{"symbolId":"sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6","kind":"function","name":"InitializeInputData","languageContext":"hlsl","range":{"start":{"line":91,"col":6},"end":{"line":91,"col":25}}},{"symbolId":"sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7","kind":"function","name":"SpeedTree7FragDepth","languageContext":"hlsl","range":{"start":{"line":228,"col":7},"end":{"line":228,"col":26}}},{"symbolId":"sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7","kind":"function","name":"SpeedTree7FragDepthNormal","languageContext":"hlsl","range":{"start":{"line":253,"col":7},"end":{"line":253,"col":32}}}],"symbolIds":["sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11","sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15","sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8","sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8","sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8","sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8","sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6","sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7","sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7"],"legacyAnchors":[{"anchor":"mc-universal-speedtree7common-passes-included-l2","symbolId":"sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11"},{"anchor":"in-speedtreeutility-hlsl-l7","symbolId":"sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l9","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15"},{"anchor":"st-speedtreevertexinput-l12","symbolId":"sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8"},{"anchor":"st-speedtreevertexoutput-l26","symbolId":"sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8"},{"anchor":"st-speedtreevertexdepthoutput-l60","symbolId":"sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8"},{"anchor":"st-speedtreevertexdepthnormaloutput-l69","symbolId":"sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8"},{"anchor":"fn-initializeinputdata-l91","symbolId":"sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6"},{"anchor":"fn-speedtree7fragdepth-l228","symbolId":"sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7"},{"anchor":"fn-speedtree7fragdepthnormal-l253","symbolId":"sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vblBhc3Nlcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+  "language": "hlsl",
+  "lineCount": 287,
+  "source": "#ifndef UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED\n#define UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl\"\n#include \"SpeedTreeUtility.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct SpeedTreeVertexInput\n{\n    float4 vertex       : POSITION;\n    float3 normal       : NORMAL;\n    float4 tangent      : TANGENT;\n    float4 texcoord     : TEXCOORD0;\n    float4 texcoord1    : TEXCOORD1;\n    float4 texcoord2    : TEXCOORD2;\n    float2 texcoord3    : TEXCOORD3;\n    half4 color         : COLOR;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct SpeedTreeVertexOutput\n{\n    #ifdef VERTEX_COLOR\n        half4 color                 : COLOR;\n    #endif\n\n    half3 uvHueVariation            : TEXCOORD0;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half3 detail                : TEXCOORD1;\n    #endif\n\n    half4 fogFactorAndVertexLight   : TEXCOORD2;    // x: fogFactor, yzw: vertex light\n\n    #ifdef EFFECT_BUMP\n        half4 normalWS              : TEXCOORD3;    // xyz: normal, w: viewDir.x\n        half4 tangentWS             : TEXCOORD4;    // xyz: tangent, w: viewDir.y\n        half4 bitangentWS           : TEXCOORD5;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normalWS              : TEXCOORD3;\n        half3 viewDirWS             : TEXCOORD4;\n    #endif\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        float4 shadowCoord          : TEXCOORD6;\n    #endif\n\n    float3 positionWS               : TEXCOORD7;\n    DECLARE_LIGHTMAP_OR_SH(lightmapUV, vertexSH, 8);\n    float4 clipPos                  : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct SpeedTreeVertexDepthOutput\n{\n    half3 uvHueVariation            : TEXCOORD0;\n    half3 viewDirWS                 : TEXCOORD1;\n    float4 clipPos                  : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nstruct SpeedTreeVertexDepthNormalOutput\n{\n    half3 uvHueVariation            : TEXCOORD0;\n    float4 clipPos                  : SV_POSITION;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half3 detail                : TEXCOORD1;\n    #endif\n\n    #ifdef EFFECT_BUMP\n        half4 normalWS              : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        half4 tangentWS             : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        half4 bitangentWS           : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normalWS              : TEXCOORD2;\n        half3 viewDirWS             : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(SpeedTreeVertexOutput input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    inputData.positionWS = input.positionWS.xyz;\n    inputData.positionCS = input.clipPos;\n\n    #ifdef EFFECT_BUMP\n        inputData.normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n        inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS);\n        inputData.viewDirectionWS = half3(input.normalWS.w, input.tangentWS.w, input.bitangentWS.w);\n    #else\n        inputData.normalWS = NormalizeNormalPerPixel(input.normalWS);\n        inputData.viewDirectionWS = input.viewDirWS;\n    #endif\n\n    inputData.viewDirectionWS = SafeNormalize(inputData.viewDirectionWS);\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        inputData.shadowCoord = input.shadowCoord;\n    #elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);\n    #else\n        inputData.shadowCoord = float4(0, 0, 0, 0);\n    #endif\n\n    inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x);\n    inputData.vertexLighting = input.fogFactorAndVertexLight.yzw;\n    // Billboards cannot use lightmaps.\n#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(inputData.positionWS),\n        inputData.normalWS,\n        inputData.viewDirectionWS,\n        inputData.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SAMPLE_GI(NOT_USED, input.vertexSH, inputData.normalWS);\n#endif\n\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.clipPos);\n    inputData.shadowMask = half4(1, 1, 1, 1); // No GI currently.\n\n    #if defined(DEBUG_DISPLAY) && !defined(LIGHTMAP_ON)\n    inputData.vertexSH = input.vertexSH;\n    #endif\n\n    #if defined(_NORMALMAP)\n    inputData.tangentToWorld = half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz);\n    #endif\n}\n\n#ifdef GBUFFER\nGBufferFragOutput SpeedTree7Frag(SpeedTreeVertexOutput input)\n#else\nhalf4 SpeedTree7Frag(SpeedTreeVertexOutput input) : SV_Target\n#endif\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        diffuse.a = AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    half3 diffuseColor = diffuse.rgb;\n\n    #ifdef GEOM_TYPE_BRANCH_DETAIL\n        half4 detailColor = tex2D(_DetailTex, input.detail.xy);\n        diffuseColor.rgb = lerp(diffuseColor.rgb, detailColor.rgb, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n    #endif\n\n    #ifdef EFFECT_HUE_VARIATION\n        half3 shiftedColor = lerp(diffuseColor.rgb, _HueVariation.rgb, input.uvHueVariation.z);\n        half maxBase = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));\n        half newMaxBase = max(shiftedColor.r, max(shiftedColor.g, shiftedColor.b));\n        maxBase /= newMaxBase;\n        maxBase = maxBase * 0.5f + 0.5f;\n        // preserve vibrance\n        shiftedColor.rgb *= maxBase;\n        diffuseColor.rgb = saturate(shiftedColor);\n    #endif\n\n    #ifdef EFFECT_BUMP\n        half3 normalTs = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        #ifdef GEOM_TYPE_BRANCH_DETAIL\n            half3 detailNormal = SampleNormal(input.detail.xy, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n            normalTs = lerp(normalTs, detailNormal, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n        #endif\n    #else\n        half3 normalTs = half3(0, 0, 1);\n    #endif\n\n    InputData inputData;\n    InitializeInputData(input, normalTs, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, input.uvHueVariation.xy);\n\n    #ifdef VERTEX_COLOR\n        diffuseColor.rgb *= input.color.rgb;\n    #else\n        diffuseColor.rgb *= _Color.rgb;\n    #endif\n\n    SurfaceData surfaceData;\n\n    surfaceData.albedo = diffuseColor.rgb;\n    surfaceData.alpha = diffuse.a;\n    surfaceData.emission = half3(0, 0, 0);\n    surfaceData.metallic = 0;\n    surfaceData.occlusion = 1;\n    surfaceData.smoothness = 0;\n    surfaceData.specular = half3(0, 0, 0);\n    surfaceData.clearCoatMask = 0;\n    surfaceData.clearCoatSmoothness = 1;\n    surfaceData.normalTS = normalTs;\n\n    #ifdef GBUFFER\n        half4 color = half4(inputData.bakedGI * diffuseColor.rgb, diffuse.a);\n        surfaceData.occlusion = 1.0;\n        return PackGBuffersSurfaceData(surfaceData, inputData, color.rgb);\n    #else\n        half4 color = UniversalFragmentBlinnPhong(inputData, surfaceData);\n        color.rgb = MixFog(color.rgb, inputData.fogCoord);\n        color.a = OutputAlpha(color.a, _Surface);\n        return color;\n    #endif\n}\n\nhalf4 SpeedTree7FragDepth(SpeedTreeVertexDepthOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(SCENESELECTIONPASS)\n        // We use depth prepass for scene selection in the editor, this code allow to output the outline correctly\n        return half4(_ObjectId, _PassValue, 1.0, 1.0);\n    #else\n        return half4(input.clipPos.z, 0, 0, 0);\n    #endif\n}\n\nhalf4 SpeedTree7FragDepthNormal(SpeedTreeVertexDepthNormalOutput input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uvHueVariation.xy;\n    half4 diffuse = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_MainTex, sampler_MainTex));\n    diffuse.a *= _Color.a;\n\n    #ifdef SPEEDTREE_ALPHATEST\n        AlphaDiscard(diffuse.a, _Cutoff);\n    #endif\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.clipPos);\n    #endif\n\n    #if defined(EFFECT_BUMP)\n        half3 normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n        #ifdef GEOM_TYPE_BRANCH_DETAIL\n            half4 detailColor = tex2D(_DetailTex, input.detail.xy);\n            half3 detailNormal = SampleNormal(input.detail.xy, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n            normalTS = lerp(normalTS, detailNormal, input.detail.z < 2.0f ? saturate(input.detail.z) : detailColor.a);\n        #endif\n\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz)).xyz;\n    #else\n        half3 normalWS = input.normalWS.xyz;\n    #endif\n\n    return half4(NormalizeNormalPerPixel(normalWS), 0.0);\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "target": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl",
+      "target": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 89
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "target": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 100
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "SpeedTreeUtility.hlsl",
+      "target": "<URP>/Shaders/Nature/SpeedTreeUtility.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 32
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "target": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 15
+        },
+        "end": {
+          "line": 9,
+          "col": 92
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 51
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 84
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 11
+        },
+        "end": {
+          "line": 5,
+          "col": 89
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 11
+        },
+        "end": {
+          "line": 6,
+          "col": 100
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11",
+      "kind": "include",
+      "name": "SpeedTreeUtility.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 11
+        },
+        "end": {
+          "line": 7,
+          "col": 32
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 15
+        },
+        "end": {
+          "line": 9,
+          "col": 92
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8",
+      "kind": "struct",
+      "name": "SpeedTreeVertexInput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8",
+      "kind": "struct",
+      "name": "SpeedTreeVertexOutput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 58,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8",
+      "kind": "struct",
+      "name": "SpeedTreeVertexDepthOutput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 60,
+          "col": 8
+        },
+        "end": {
+          "line": 67,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8",
+      "kind": "struct",
+      "name": "SpeedTreeVertexDepthNormalOutput",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 8
+        },
+        "end": {
+          "line": 89,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6",
+      "kind": "function",
+      "name": "InitializeInputData",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 6
+        },
+        "end": {
+          "line": 91,
+          "col": 25
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7",
+      "kind": "function",
+      "name": "SpeedTree7FragDepth",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 228,
+          "col": 7
+        },
+        "end": {
+          "line": 228,
+          "col": 26
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7",
+      "kind": "function",
+      "name": "SpeedTree7FragDepthNormal",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 7
+        },
+        "end": {
+          "line": 253,
+          "col": 32
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11",
+    "sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15",
+    "sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8",
+    "sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8",
+    "sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8",
+    "sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8",
+    "sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6",
+    "sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7",
+    "sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-speedtree7common-passes-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:5:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:6:11"
+    },
+    {
+      "anchor": "in-speedtreeutility-hlsl-l7",
+      "symbolId": "sym:include:SpeedTreeUtility.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:7:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l9",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:9:15"
+    },
+    {
+      "anchor": "st-speedtreevertexinput-l12",
+      "symbolId": "sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8"
+    },
+    {
+      "anchor": "st-speedtreevertexoutput-l26",
+      "symbolId": "sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8"
+    },
+    {
+      "anchor": "st-speedtreevertexdepthoutput-l60",
+      "symbolId": "sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8"
+    },
+    {
+      "anchor": "st-speedtreevertexdepthnormaloutput-l69",
+      "symbolId": "sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8"
+    },
+    {
+      "anchor": "fn-initializeinputdata-l91",
+      "symbolId": "sym:function:InitializeInputData:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:91:6"
+    },
+    {
+      "anchor": "fn-speedtree7fragdepth-l228",
+      "symbolId": "sym:function:SpeedTree7FragDepth:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:228:7"
+    },
+    {
+      "anchor": "fn-speedtree7fragdepthnormal-l253",
+      "symbolId": "sym:function:SpeedTree7FragDepthNormal:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:253:7"
+    }
+  ]
+}

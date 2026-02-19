@@ -1,1 +1,202 @@
-{"schemaVersion":"1.0","versionDir":"urp-17.3.0","fileId":"<URP>/Shaders/BakedLitDepthNormalsPass.hlsl","fileKey":"PFVSUD4vU2hhZGVycy9CYWtlZExpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA","routePath":"/generated/urp-17.3.0/code/URP/Shaders/BakedLitDepthNormalsPass.hlsl","language":"hlsl","lineCount":101,"source":"#ifndef UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float2 uv           : TEXCOORD0;\n    half3 normalOS      : NORMAL;\n    half4 tangentOS     : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS   : SV_POSITION;\n    float2 uv           : TEXCOORD0;\n    half3 normalWS      : TEXCOORD1;\n\n    #if defined(_NORMALMAP)\n        half4 tangentWS : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryings DepthNormalsVertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.positionCS = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap).xy;\n\n    // normalWS and tangentWS already normalize.\n    // this is required to avoid skewing the direction during interpolation\n    // also required for per-vertex SH evaluation\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n    output.normalWS = half3(normalInput.normalWS);\n    #if defined(_NORMALMAP)\n        real sign = input.tangentOS.w * GetOddNegativeScale();\n        output.tangentWS = half4(normalInput.tangentWS.xyz, sign);\n    #endif\n\n    return output;\n}\n\nvoid DepthNormalsFragment(\n    Varyings input\n    , out half4 outNormalWS : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half4 texColor = (half4) SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float3 normalWS = normalize(input.normalWS);\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on some platforms\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        outNormalWS = half4(packedNormalWS, 0.0);\n    #else\n        #if defined(_NORMALMAP)\n            half3 normalTS = SampleNormal(input.uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap)).xyz;\n            half sgn = input.tangentWS.w;      // should be either +1 or -1\n            half3 bitangent = sgn * cross(input.normalWS.xyz, input.tangentWS.xyz);\n            half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, bitangent, input.normalWS));\n        #else\n            half3 normalWS = input.normalWS;\n        #endif\n\n        outNormalWS = half4(NormalizeNormalPerPixel(normalWS), 0.0);\n    #endif\n\n    #ifdef _WRITE_RENDERING_LAYERS\n        outRenderingLayers = EncodeMeshRenderingLayer();\n    #endif\n}\n\n#endif\n","includes":[{"fileId":"<URP>/Shaders/BakedLitDepthNormalsPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","target":"<URP>/ShaderLibrary/Core.hlsl","kind":"include","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"fileId":"<URP>/Shaders/BakedLitDepthNormalsPass.hlsl","languageContext":"hlsl","blockId":null,"literal":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","target":"<URP>/ShaderLibrary/LODCrossFade.hlsl","kind":"include","range":{"start":{"line":6,"col":15},"end":{"line":6,"col":92}}}],"embeddedBlocks":[],"outline":[{"symbolId":"sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9","kind":"macro","name":"UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED","languageContext":"hlsl","range":{"start":{"line":2,"col":9},"end":{"line":2,"col":55}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl","languageContext":"hlsl","range":{"start":{"line":4,"col":11},"end":{"line":4,"col":80}}},{"symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15","kind":"include","name":"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl","languageContext":"hlsl","range":{"start":{"line":6,"col":15},"end":{"line":6,"col":92}}},{"symbolId":"sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8","kind":"struct","name":"Attributes","languageContext":"hlsl","range":{"start":{"line":9,"col":8},"end":{"line":17,"col":3}}},{"symbolId":"sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8","kind":"struct","name":"Varyings","languageContext":"hlsl","range":{"start":{"line":19,"col":8},"end":{"line":31,"col":3}}},{"symbolId":"sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10","kind":"function","name":"DepthNormalsVertex","languageContext":"hlsl","range":{"start":{"line":33,"col":10},"end":{"line":33,"col":28}}},{"symbolId":"sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6","kind":"function","name":"DepthNormalsFragment","languageContext":"hlsl","range":{"start":{"line":57,"col":6},"end":{"line":57,"col":26}}}],"symbolIds":["sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11","sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15","sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8","sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8","sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10","sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6"],"legacyAnchors":[{"anchor":"mc-universal-bakedlit-depth-normals-pass-included-l2","symbolId":"sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11"},{"anchor":"in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6","symbolId":"sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15"},{"anchor":"st-attributes-l9","symbolId":"sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8"},{"anchor":"st-varyings-l19","symbolId":"sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8"},{"anchor":"fn-depthnormalsvertex-l33","symbolId":"sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10"},{"anchor":"fn-depthnormalsfragment-l57","symbolId":"sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6"}]}
+{
+  "schemaVersion": "1.0",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitDepthNormalsPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 101,
+  "source": "#ifndef UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float2 uv           : TEXCOORD0;\n    half3 normalOS      : NORMAL;\n    half4 tangentOS     : TANGENT;\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS   : SV_POSITION;\n    float2 uv           : TEXCOORD0;\n    half3 normalWS      : TEXCOORD1;\n\n    #if defined(_NORMALMAP)\n        half4 tangentWS : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryings DepthNormalsVertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.positionCS = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap).xy;\n\n    // normalWS and tangentWS already normalize.\n    // this is required to avoid skewing the direction during interpolation\n    // also required for per-vertex SH evaluation\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n    output.normalWS = half3(normalInput.normalWS);\n    #if defined(_NORMALMAP)\n        real sign = input.tangentOS.w * GetOddNegativeScale();\n        output.tangentWS = half4(normalInput.tangentWS.xyz, sign);\n    #endif\n\n    return output;\n}\n\nvoid DepthNormalsFragment(\n    Varyings input\n    , out half4 outNormalWS : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half4 texColor = (half4) SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n    #ifdef LOD_FADE_CROSSFADE\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float3 normalWS = normalize(input.normalWS);\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on some platforms\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        outNormalWS = half4(packedNormalWS, 0.0);\n    #else\n        #if defined(_NORMALMAP)\n            half3 normalTS = SampleNormal(input.uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap)).xyz;\n            half sgn = input.tangentWS.w;      // should be either +1 or -1\n            half3 bitangent = sgn * cross(input.normalWS.xyz, input.tangentWS.xyz);\n            half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, bitangent, input.normalWS));\n        #else\n            half3 normalWS = input.normalWS;\n        #endif\n\n        outNormalWS = half4(NormalizeNormalPerPixel(normalWS), 0.0);\n    #endif\n\n    #ifdef _WRITE_RENDERING_LAYERS\n        outRenderingLayers = EncodeMeshRenderingLayer();\n    #endif\n}\n\n#endif\n",
+  "includes": [
+    {
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "target": "<URP>/ShaderLibrary/Core.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "languageContext": "hlsl",
+      "blockId": null,
+      "literal": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "target": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "kind": "include",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 15
+        },
+        "end": {
+          "line": 6,
+          "col": 92
+        }
+      }
+    }
+  ],
+  "embeddedBlocks": [],
+  "outline": [
+    {
+      "symbolId": "sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9",
+      "kind": "macro",
+      "name": "UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 55
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 11
+        },
+        "end": {
+          "line": 4,
+          "col": 80
+        }
+      }
+    },
+    {
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15",
+      "kind": "include",
+      "name": "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 15
+        },
+        "end": {
+          "line": 6,
+          "col": 92
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8",
+      "kind": "struct",
+      "name": "Attributes",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8",
+      "kind": "struct",
+      "name": "Varyings",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 8
+        },
+        "end": {
+          "line": 31,
+          "col": 3
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10",
+      "kind": "function",
+      "name": "DepthNormalsVertex",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 10
+        },
+        "end": {
+          "line": 33,
+          "col": 28
+        }
+      }
+    },
+    {
+      "symbolId": "sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6",
+      "kind": "function",
+      "name": "DepthNormalsFragment",
+      "languageContext": "hlsl",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 6
+        },
+        "end": {
+          "line": 57,
+          "col": 26
+        }
+      }
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15",
+    "sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8",
+    "sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8",
+    "sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10",
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6"
+  ],
+  "legacyAnchors": [
+    {
+      "anchor": "mc-universal-bakedlit-depth-normals-pass-included-l2",
+      "symbolId": "sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11"
+    },
+    {
+      "anchor": "in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6",
+      "symbolId": "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15"
+    },
+    {
+      "anchor": "st-attributes-l9",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8"
+    },
+    {
+      "anchor": "st-varyings-l19",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8"
+    },
+    {
+      "anchor": "fn-depthnormalsvertex-l33",
+      "symbolId": "sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10"
+    },
+    {
+      "anchor": "fn-depthnormalsfragment-l57",
+      "symbolId": "sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6"
+    }
+  ]
+}

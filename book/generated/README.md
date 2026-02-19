@@ -43,6 +43,7 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 - `book/generated/urp-17.3.0/xref/lit-key-symbols.md`
 - `book/generated/urp-17.3.0/code/index.md`
 - `book/generated/graph-view/index.md`
+- `book/i18n/en/generated/graph-view/index.md` (EN)
 - `book/public/generated/urp-17.3.0/viewer/manifest.json`
 
 ## 빠른 Shader Viewer
