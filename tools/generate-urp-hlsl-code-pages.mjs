@@ -13,6 +13,7 @@ import {
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
 import { getHlslFiles, tryParseFunctionDefinitionAt } from "./_lib/hlsl-parse.mjs";
+import { formatLocalDate } from "./_lib/date-format.mjs";
 
 function parseCliArgs(argv) {
   const result = {
@@ -125,7 +126,7 @@ async function main() {
   const sourceFiles = await getHlslFiles(roots);
   const rows = [];
   const generatedPaths = new Set();
-  const now = new Date().toISOString().slice(0, 10);
+  const now = formatLocalDate();
 
   for (const filePath of [...sourceFiles].sort((a, b) => a.localeCompare(b))) {
     // eslint-disable-next-line no-await-in-loop

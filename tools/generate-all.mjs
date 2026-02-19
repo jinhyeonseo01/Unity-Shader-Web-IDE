@@ -7,6 +7,7 @@ import {
   getGeneratedPipelinePackage,
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
+import { formatLocalDate } from "./_lib/date-format.mjs";
 
 function parseCliArgs(argv) {
   const result = {
@@ -187,7 +188,7 @@ async function main() {
   ]);
   runNodeScript(repoRoot, "generate-shader-viewer-index.mjs");
 
-  const now = new Date().toISOString().slice(0, 10);
+  const now = formatLocalDate();
   const graphViewDocPath = await writeShaderReferenceGraphPage({
     outputRoot: generatedRoot,
     versionDir: urpDirName,
@@ -287,4 +288,3 @@ main().catch((error) => {
   process.stderr.write(`[generate-all] error: ${String(error?.stack ?? error)}\n`);
   process.exitCode = 1;
 });
-

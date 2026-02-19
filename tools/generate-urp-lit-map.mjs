@@ -13,6 +13,7 @@ import {
   getGeneratedPipelinePackage,
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
+import { formatLocalDate } from "./_lib/date-format.mjs";
 
 function parseCliArgs(argv) {
   const result = {
@@ -288,7 +289,7 @@ async function main() {
 
   const outputPath = path.resolve(args.outputPath);
   await ensureDir(path.dirname(outputPath));
-  const now = new Date().toISOString().slice(0, 10);
+  const now = formatLocalDate();
   const md = [];
   md.push("---");
   md.push('title: "URP Lit Map"');

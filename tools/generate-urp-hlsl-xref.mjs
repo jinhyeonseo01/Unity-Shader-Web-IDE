@@ -13,6 +13,7 @@ import {
   getGeneratedPipelinePackage,
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
+import { formatLocalDate } from "./_lib/date-format.mjs";
 
 const DEFAULT_SYMBOLS = [
   "TransformObjectToHClip",
@@ -220,7 +221,7 @@ async function main() {
     path.join(coreRoot, "ShaderLibrary"),
   ];
 
-  const now = new Date().toISOString().slice(0, 10);
+  const now = formatLocalDate();
   const md = [];
   md.push("---");
   md.push('title: "URP HLSL Xref: Lit key symbols"');
@@ -342,4 +343,3 @@ main().catch((error) => {
   process.stderr.write(`[generate-urp-hlsl-xref] error: ${String(error?.stack ?? error)}\n`);
   process.exitCode = 1;
 });
-

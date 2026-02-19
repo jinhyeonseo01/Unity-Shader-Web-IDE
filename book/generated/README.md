@@ -9,7 +9,7 @@ description: "tools/ 스크립트로 생성한 URP include 맵/심볼 인덱스/
 
 ## 최신 생성 정보
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - Unity 프로젝트 루트(이번 생성): "D:\Files\_Projects\_Github IOs\Learning-Modern-Unity-Shaders"
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"

@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/�
 
 # URP HLSL Files Index
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`

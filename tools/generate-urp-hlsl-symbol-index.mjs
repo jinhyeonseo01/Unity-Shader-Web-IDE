@@ -12,6 +12,7 @@ import {
   getGeneratedPipelinePackage,
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
+import { formatLocalDate } from "./_lib/date-format.mjs";
 import {
   getHlslFiles,
   getParseLineMask,
@@ -221,7 +222,7 @@ async function main() {
     }
   }
 
-  const now = new Date().toISOString().slice(0, 10);
+  const now = formatLocalDate();
   const meta = [
     `- 생성일: ${now}`,
     `- URP 버전: "${urpVersion}"`,

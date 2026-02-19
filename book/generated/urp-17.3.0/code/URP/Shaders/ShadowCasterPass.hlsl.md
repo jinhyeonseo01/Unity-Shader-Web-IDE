@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 Shader/HLSL Code Viewer"
 
 # Shader Code Viewer: `<URP>/Shaders/ShadowCasterPass.hlsl`
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 79
