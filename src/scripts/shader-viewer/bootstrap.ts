@@ -35,10 +35,14 @@ type EditorPosition = {
 type ViewerRuntimeState = {
   root: HTMLElement;
   shellEl: HTMLElement;
+  mainEl: HTMLElement;
+  toolbarEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  refsPanelEl: HTMLElement;
   filesSplitterEl: HTMLElement;
   outlineSplitterEl: HTMLElement;
+  refsSplitterEl: HTMLElement;
   monaco: MonacoLike;
   editor: any;
   manifest: ViewerManifest;
@@ -66,10 +70,13 @@ type ViewerRuntimeState = {
   outlineListEl: HTMLElement;
   refsListEl: HTMLElement;
   statusEl: HTMLElement;
+  shortcutsEl: HTMLElement;
   navBackButtonEl: HTMLButtonElement;
   navForwardButtonEl: HTMLButtonElement;
   goDefButtonEl: HTMLButtonElement;
   findRefsButtonEl: HTMLButtonElement;
+  shareButtonEl: HTMLButtonElement;
+  shareLabelEl: HTMLElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   goDefContextKey: { set: (value: boolean) => void } | null;
@@ -80,6 +87,7 @@ type ViewerRuntimeState = {
   isOutlineCollapsed: boolean;
   filesWidth: number;
   outlineWidth: number;
+  refsHeight: number;
   filesCollapsedWidth: number;
   outlineCollapsedWidth: number;
   navBack: ViewerNavigationEntry[];
@@ -195,8 +203,11 @@ function isNavigableSymbol(symbol: ViewerSymbol | null | undefined): symbol is V
 const MIN_MAIN_WIDTH_PX = 420;
 const MIN_FILES_WIDTH_PX = 208;
 const MIN_OUTLINE_WIDTH_PX = 208;
+const MIN_REFS_HEIGHT_PX = 120;
+const MIN_EDITOR_HEIGHT_PX = 180;
 const DEFAULT_FILES_WIDTH_PX = 336;
 const DEFAULT_OUTLINE_WIDTH_PX = 272;
+const DEFAULT_REFS_HEIGHT_PX = 176;
 const FALLBACK_FILES_COLLAPSED_WIDTH_PX = 176;
 const FALLBACK_OUTLINE_COLLAPSED_WIDTH_PX = 236;
 
@@ -219,9 +230,18 @@ function getOutlineTrackWidth(state: ViewerRuntimeState): number {
   return state.isOutlineCollapsed ? state.outlineCollapsedWidth : state.outlineWidth;
 }
 
+function getEffectiveMainMinWidthPx(shellWidth: number, splitterTotal: number): number {
+  const minBound = Math.max(180, shellWidth - splitterTotal - MIN_FILES_WIDTH_PX - MIN_OUTLINE_WIDTH_PX);
+  return Math.min(MIN_MAIN_WIDTH_PX, minBound);
+}
+
 function applyPanelTrackWidths(state: ViewerRuntimeState): void {
   state.shellEl.style.setProperty("--sv-files-track", `${Math.round(getFilesTrackWidth(state))}px`);
   state.shellEl.style.setProperty("--sv-outline-track", `${Math.round(getOutlineTrackWidth(state))}px`);
+}
+
+function applyMainTrackHeights(state: ViewerRuntimeState): void {
+  state.mainEl.style.setProperty("--sv-refs-track", `${Math.round(state.refsHeight)}px`);
 }
 
 function measureTextWidthPx(referenceEl: HTMLElement, text: string): number {
@@ -266,20 +286,36 @@ function clampExpandedPanelWidths(state: ViewerRuntimeState): void {
   const shellWidth = state.shellEl.getBoundingClientRect().width;
   if (!Number.isFinite(shellWidth) || shellWidth <= 0) return;
   const splitterTotal = getSplitterWidthPx(state) * 2;
+  const effectiveMainMinWidth = getEffectiveMainMinWidthPx(shellWidth, splitterTotal);
 
   const outlineTrack = getOutlineTrackWidth(state);
   const maxFiles = Math.max(
     MIN_FILES_WIDTH_PX,
-    shellWidth - splitterTotal - outlineTrack - MIN_MAIN_WIDTH_PX,
+    shellWidth - splitterTotal - outlineTrack - effectiveMainMinWidth,
   );
   state.filesWidth = clamp(state.filesWidth, MIN_FILES_WIDTH_PX, maxFiles);
 
   const filesTrack = getFilesTrackWidth(state);
   const maxOutline = Math.max(
     MIN_OUTLINE_WIDTH_PX,
-    shellWidth - splitterTotal - filesTrack - MIN_MAIN_WIDTH_PX,
+    shellWidth - splitterTotal - filesTrack - effectiveMainMinWidth,
   );
   state.outlineWidth = clamp(state.outlineWidth, MIN_OUTLINE_WIDTH_PX, maxOutline);
+}
+
+function clampReferencesHeight(state: ViewerRuntimeState): void {
+  const mainRect = state.mainEl.getBoundingClientRect();
+  if (!Number.isFinite(mainRect.height) || mainRect.height <= 0) return;
+
+  const toolbarHeight = state.toolbarEl.getBoundingClientRect().height || 0;
+  const shortcutsHeight = state.shortcutsEl.getBoundingClientRect().height || 0;
+  const splitterHeight = state.refsSplitterEl.getBoundingClientRect().height || 6;
+  const availableHeight = Math.max(
+    MIN_REFS_HEIGHT_PX + MIN_EDITOR_HEIGHT_PX,
+    mainRect.height - toolbarHeight - shortcutsHeight - splitterHeight,
+  );
+  const maxRefsHeight = Math.max(MIN_REFS_HEIGHT_PX, availableHeight - MIN_EDITOR_HEIGHT_PX);
+  state.refsHeight = clamp(state.refsHeight, MIN_REFS_HEIGHT_PX, maxRefsHeight);
 }
 
 function syncSplittersAvailability(state: ViewerRuntimeState): void {
@@ -528,6 +564,87 @@ function updateUrl(fileId: string, range: Range, symbolId?: string, refId?: stri
   if (refId) url.searchParams.set("ref", refId);
   else url.searchParams.delete("ref");
   history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}`);
+}
+
+function resolveConfiguredSiteOrigin(): string {
+  const canonicalHref = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || "";
+  if (canonicalHref) {
+    try {
+      return new URL(canonicalHref).origin;
+    } catch {
+      // fall through
+    }
+  }
+  const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content || "";
+  if (ogUrl) {
+    try {
+      return new URL(ogUrl).origin;
+    } catch {
+      // fall through
+    }
+  }
+  return window.location.origin;
+}
+
+function buildShareUrl(state: ViewerRuntimeState): string {
+  const url = new URL(window.location.href);
+  const model = state.editor.getModel();
+  const position = state.editor.getPosition();
+  if (model && position) {
+    const fileId = getFileIdFromModel(model);
+    url.searchParams.set("file", fileId);
+    url.searchParams.set("line", String(Math.max(1, position.lineNumber)));
+    url.searchParams.set("col", String(Math.max(1, position.column)));
+    const symbol = getSymbolAtPosition(state, model, position);
+    if (isNavigableSymbol(symbol)) {
+      url.searchParams.set("symbol", symbol.symbolId);
+    } else if (state.activeSymbolId) {
+      url.searchParams.set("symbol", state.activeSymbolId);
+    } else {
+      url.searchParams.delete("symbol");
+    }
+    url.searchParams.delete("ref");
+  }
+
+  const domainOrigin = resolveConfiguredSiteOrigin();
+  const share = new URL(`${window.location.pathname}?${url.searchParams.toString()}`, domainOrigin);
+  return share.toString();
+}
+
+async function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback
+    }
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "true");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  textarea.remove();
+  return copied;
+}
+
+function showShareButtonFeedback(state: ViewerRuntimeState, copied: boolean): void {
+  state.shareButtonEl.classList.toggle("is-copied", copied);
+  state.shareLabelEl.textContent = copied ? "Copied" : "Copy Link";
+  window.setTimeout(() => {
+    state.shareButtonEl.classList.remove("is-copied");
+    state.shareLabelEl.textContent = "Copy Link";
+  }, 1400);
 }
 
 function cloneRange(range: Range): Range {
@@ -1088,13 +1205,14 @@ function registerPanelResizers(state: ViewerRuntimeState): void {
         if (shellRect.width <= 0) return;
         const splitterWidth = getSplitterWidthPx(state);
         const splitterTotal = splitterWidth * 2;
+        const effectiveMainMinWidth = getEffectiveMainMinWidthPx(shellRect.width, splitterTotal);
         const pointerX = moveEvent.clientX - shellRect.left;
 
         if (panel === "files") {
           const outlineTrack = getOutlineTrackWidth(state);
           const maxFilesWidth = Math.max(
             MIN_FILES_WIDTH_PX,
-            shellRect.width - splitterTotal - outlineTrack - MIN_MAIN_WIDTH_PX,
+            shellRect.width - splitterTotal - outlineTrack - effectiveMainMinWidth,
           );
           state.filesWidth = clamp(pointerX, MIN_FILES_WIDTH_PX, maxFilesWidth);
         } else {
@@ -1102,7 +1220,7 @@ function registerPanelResizers(state: ViewerRuntimeState): void {
           const rawOutlineWidth = pointerX - filesTrack - splitterWidth;
           const maxOutlineWidth = Math.max(
             MIN_OUTLINE_WIDTH_PX,
-            shellRect.width - splitterTotal - filesTrack - MIN_MAIN_WIDTH_PX,
+            shellRect.width - splitterTotal - filesTrack - effectiveMainMinWidth,
           );
           state.outlineWidth = clamp(rawOutlineWidth, MIN_OUTLINE_WIDTH_PX, maxOutlineWidth);
         }
@@ -1124,6 +1242,44 @@ function registerPanelResizers(state: ViewerRuntimeState): void {
 
   attachResizeHandler("files", state.filesSplitterEl);
   attachResizeHandler("outline", state.outlineSplitterEl);
+}
+
+function registerReferencesResizer(state: ViewerRuntimeState): void {
+  const splitterEl = state.refsSplitterEl;
+  splitterEl.addEventListener("pointerdown", (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    splitterEl.setPointerCapture(event.pointerId);
+    splitterEl.classList.add("is-dragging");
+    state.mainEl.classList.add("is-row-resizing");
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      const mainRect = state.mainEl.getBoundingClientRect();
+      if (!Number.isFinite(mainRect.height) || mainRect.height <= 0) return;
+      const toolbarHeight = state.toolbarEl.getBoundingClientRect().height || 0;
+      const shortcutsHeight = state.shortcutsEl.getBoundingClientRect().height || 0;
+      const splitterHeight = splitterEl.getBoundingClientRect().height || 6;
+      const availableHeight = Math.max(
+        MIN_REFS_HEIGHT_PX + MIN_EDITOR_HEIGHT_PX,
+        mainRect.height - toolbarHeight - shortcutsHeight - splitterHeight,
+      );
+      const maxRefsHeight = Math.max(MIN_REFS_HEIGHT_PX, availableHeight - MIN_EDITOR_HEIGHT_PX);
+      const pointerY = moveEvent.clientY - mainRect.top;
+      const rawRefsHeight = availableHeight + toolbarHeight - pointerY;
+      state.refsHeight = clamp(rawRefsHeight, MIN_REFS_HEIGHT_PX, maxRefsHeight);
+      applyMainTrackHeights(state);
+    };
+
+    const stopResize = () => {
+      splitterEl.classList.remove("is-dragging");
+      state.mainEl.classList.remove("is-row-resizing");
+      splitterEl.removeEventListener("pointermove", onPointerMove);
+    };
+
+    splitterEl.addEventListener("pointermove", onPointerMove);
+    splitterEl.addEventListener("pointerup", stopResize, { once: true });
+    splitterEl.addEventListener("pointercancel", stopResize, { once: true });
+  });
 }
 
 function registerLayoutControls(state: ViewerRuntimeState): void {
@@ -1149,16 +1305,29 @@ function registerLayoutControls(state: ViewerRuntimeState): void {
     setOutlineCollapsed(state, !state.isOutlineCollapsed);
   });
   registerPanelResizers(state);
+  registerReferencesResizer(state);
 
-  const onWindowResize = () => {
+  const recalcLayout = () => {
     clampExpandedPanelWidths(state);
+    clampReferencesHeight(state);
     applyPanelTrackWidths(state);
+    applyMainTrackHeights(state);
+  };
+  const onWindowResize = () => {
+    recalcLayout();
   };
   window.addEventListener("resize", onWindowResize, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      recalcLayout();
+    });
+    observer.observe(state.shellEl);
+  }
 
   // Default both side panels to collapsed while keeping their titles visible.
   setFilesCollapsed(state, true);
   setOutlineCollapsed(state, true);
+  recalcLayout();
 }
 
 async function navigateHistory(state: ViewerRuntimeState, direction: "back" | "forward"): Promise<void> {
@@ -1197,6 +1366,16 @@ async function navigateHistory(state: ViewerRuntimeState, direction: "back" | "f
 }
 
 function registerNavigationControls(state: ViewerRuntimeState): void {
+  state.shareButtonEl.addEventListener("click", () => {
+    const shareUrl = buildShareUrl(state);
+    void copyText(shareUrl).then((copied) => {
+      showShareButtonFeedback(state, copied);
+      if (!copied) {
+        setStatus(state, `Copy failed. URL: ${shareUrl}`);
+      }
+    });
+  });
+
   state.navBackButtonEl.addEventListener("click", () => {
     void navigateHistory(state, "back");
   });
@@ -1381,18 +1560,25 @@ async function openFile(
 
 function mountLayout(root: HTMLElement): {
   shellEl: HTMLElement;
+  mainEl: HTMLElement;
+  toolbarEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  refsPanelEl: HTMLElement;
   filesSplitterEl: HTMLElement;
   outlineSplitterEl: HTMLElement;
+  refsSplitterEl: HTMLElement;
   filesListEl: HTMLElement;
   outlineListEl: HTMLElement;
   refsListEl: HTMLElement;
   statusEl: HTMLElement;
+  shortcutsEl: HTMLElement;
   navBackButtonEl: HTMLButtonElement;
   navForwardButtonEl: HTMLButtonElement;
   goDefButtonEl: HTMLButtonElement;
   findRefsButtonEl: HTMLButtonElement;
+  shareButtonEl: HTMLButtonElement;
+  shareLabelEl: HTMLElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
@@ -1444,35 +1630,62 @@ function mountLayout(root: HTMLElement): {
         aria-disabled="true"
       ></div>
       <section class="shader-viewer-main">
-        <div class="shader-viewer-toolbar">
-          <span data-sv-status>Loading...</span>
+        <div class="shader-viewer-toolbar" data-sv-toolbar>
+          <div class="shader-viewer-toolbar-left">
+            <button type="button" class="shader-viewer-toolbar-btn shader-viewer-share-btn" data-sv-share title="Copy shareable URL">
+              <span class="shader-viewer-share-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                  <path d="M6.8 3.2a3 3 0 0 1 4.2 0l1.8 1.8a3 3 0 0 1 0 4.2l-2 2a3 3 0 0 1-4.2 0l-.6-.6 1.1-1.1.6.6a1.5 1.5 0 0 0 2.1 0l2-2a1.5 1.5 0 0 0 0-2.1L10 4.3a1.5 1.5 0 0 0-2.1 0l-.9.9-1.1-1.1.9-.9Zm2.4 9.6a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2l2-2a3 3 0 0 1 4.2 0l.6.6-1.1 1.1-.6-.6a1.5 1.5 0 0 0-2.1 0l-2 2a1.5 1.5 0 0 0 0 2.1L6 11.7a1.5 1.5 0 0 0 2.1 0l.9-.9 1.1 1.1-.9.9Z" fill="currentColor"></path>
+                </svg>
+              </span>
+              <span data-sv-share-label>Copy Link</span>
+            </button>
+            <span data-sv-status>Loading...</span>
+          </div>
           <div class="shader-viewer-toolbar-actions">
             <button type="button" class="shader-viewer-toolbar-btn" data-sv-nav-back title="Back">Back</button>
             <button type="button" class="shader-viewer-toolbar-btn" data-sv-nav-forward title="Forward">Forward</button>
             <button type="button" class="shader-viewer-toolbar-btn" data-sv-go-def>Go To Definition</button>
             <button type="button" class="shader-viewer-toolbar-btn" data-sv-find-refs>Find References</button>
-            <span class="shader-viewer-hint">Definition: F12 or F2 / Ctrl(Cmd)+Click / Ctrl(Cmd)+Enter</span>
           </div>
         </div>
         <div class="shader-viewer-editor" data-sv-editor></div>
-        <div class="shader-viewer-panel shader-viewer-refs"><h3>References</h3><div data-sv-refs></div></div>
+        <div
+          class="shader-viewer-refs-splitter"
+          data-sv-refs-splitter
+          role="separator"
+          aria-label="Resize references panel"
+          aria-orientation="horizontal"
+        ></div>
+        <div class="shader-viewer-panel shader-viewer-refs" data-sv-refs-panel><h3>References</h3><div data-sv-refs></div></div>
+        <div class="shader-viewer-shortcuts" data-sv-shortcuts>
+          <span class="shader-viewer-shortcut">Definition: F12 or F2 / Ctrl(Cmd)+Click / Ctrl(Cmd)+Enter</span>
+          <span class="shader-viewer-shortcut">References: Shift+F12 or Shift+F2 / Ctrl(Cmd)+Shift+Enter</span>
+        </div>
       </section>
     </div>
   `;
   return {
     shellEl: root.querySelector<HTMLElement>("[data-sv-shell]")!,
+    mainEl: root.querySelector<HTMLElement>(".shader-viewer-main")!,
+    toolbarEl: root.querySelector<HTMLElement>("[data-sv-toolbar]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-sv-files-panel]")!,
     outlinePanelEl: root.querySelector<HTMLElement>(".shader-viewer-outline")!,
+    refsPanelEl: root.querySelector<HTMLElement>("[data-sv-refs-panel]")!,
     filesSplitterEl: root.querySelector<HTMLElement>("[data-sv-files-splitter]")!,
     outlineSplitterEl: root.querySelector<HTMLElement>("[data-sv-outline-splitter]")!,
+    refsSplitterEl: root.querySelector<HTMLElement>("[data-sv-refs-splitter]")!,
     filesListEl: root.querySelector<HTMLElement>("[data-sv-files]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-sv-outline]")!,
     refsListEl: root.querySelector<HTMLElement>("[data-sv-refs]")!,
     statusEl: root.querySelector<HTMLElement>("[data-sv-status]")!,
+    shortcutsEl: root.querySelector<HTMLElement>("[data-sv-shortcuts]")!,
     navBackButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-nav-back]")!,
     navForwardButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-nav-forward]")!,
     goDefButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-go-def]")!,
     findRefsButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-find-refs]")!,
+    shareButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-share]")!,
+    shareLabelEl: root.querySelector<HTMLElement>("[data-sv-share-label]")!,
     filesToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-files-toggle]")!,
     outlineToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-outline-toggle]")!,
     editorEl: root.querySelector<HTMLElement>("[data-sv-editor]")!,
@@ -1622,6 +1835,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   const filesWidth = Math.max(DEFAULT_FILES_WIDTH_PX, ui.filesPanelEl.getBoundingClientRect().width || 0);
   const outlineWidth = Math.max(DEFAULT_OUTLINE_WIDTH_PX, ui.outlinePanelEl.getBoundingClientRect().width || 0);
+  const refsHeight = Math.max(DEFAULT_REFS_HEIGHT_PX, ui.refsPanelEl.getBoundingClientRect().height || 0);
   const filesCollapsedWidth = measureCollapsedPanelWidthPx(
     ui.filesPanelEl,
     FALLBACK_FILES_COLLAPSED_WIDTH_PX,
@@ -1634,10 +1848,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const state: ViewerRuntimeState = {
     root,
     shellEl: ui.shellEl,
+    mainEl: ui.mainEl,
+    toolbarEl: ui.toolbarEl,
     filesPanelEl: ui.filesPanelEl,
     outlinePanelEl: ui.outlinePanelEl,
+    refsPanelEl: ui.refsPanelEl,
     filesSplitterEl: ui.filesSplitterEl,
     outlineSplitterEl: ui.outlineSplitterEl,
+    refsSplitterEl: ui.refsSplitterEl,
     monaco,
     editor,
     manifest,
@@ -1665,10 +1883,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     outlineListEl: ui.outlineListEl,
     refsListEl: ui.refsListEl,
     statusEl: ui.statusEl,
+    shortcutsEl: ui.shortcutsEl,
     navBackButtonEl: ui.navBackButtonEl,
     navForwardButtonEl: ui.navForwardButtonEl,
     goDefButtonEl: ui.goDefButtonEl,
     findRefsButtonEl: ui.findRefsButtonEl,
+    shareButtonEl: ui.shareButtonEl,
+    shareLabelEl: ui.shareLabelEl,
     filesToggleButtonEl: ui.filesToggleButtonEl,
     outlineToggleButtonEl: ui.outlineToggleButtonEl,
     goDefContextKey: null,
@@ -1679,6 +1900,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     isOutlineCollapsed: true,
     filesWidth,
     outlineWidth,
+    refsHeight,
     filesCollapsedWidth,
     outlineCollapsedWidth,
     navBack: [],
