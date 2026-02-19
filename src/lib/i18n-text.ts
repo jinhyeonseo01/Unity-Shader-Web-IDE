@@ -24,6 +24,7 @@ const KO_TEXT = {
 
   "quicklink.home": "홈",
   "quicklink.viewer": "Shader Code Viewer",
+  "quicklink.graphViewer": "Graph Viewer",
   "quicklink.quickStart": "빠른 시작",
   "quicklink.roadmap": "로드맵",
 
@@ -76,6 +77,7 @@ const EN_TEXT: Record<I18nTextKey, string> = {
 
   "quicklink.home": "Home",
   "quicklink.viewer": "Shader Code Viewer",
+  "quicklink.graphViewer": "Graph Viewer",
   "quicklink.quickStart": "Quick Start",
   "quicklink.roadmap": "Roadmap",
 

@@ -320,11 +320,11 @@ function getPathGroupPriority(prefix: string, key: string): number {
     return 0;
   }
 
-  if (/^urp-/i.test(key)) {
+  if (key === "graph-view") {
     return 1;
   }
 
-  if (key === "graph-view") {
+  if (/^urp-/i.test(key)) {
     return 2;
   }
 
@@ -399,6 +399,10 @@ function groupKeyFromPath(relativePath: string, prefix: string): string {
 function formatGroupTitle(key: string, locale: Locale): string {
   if (key === "overview") {
     return t(locale, "docs.group.overview");
+  }
+
+  if (key === "graph-view") {
+    return t(locale, "quicklink.graphViewer");
   }
 
   return key

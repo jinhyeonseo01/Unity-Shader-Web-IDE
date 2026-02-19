@@ -36,7 +36,7 @@ export type TocItem = {
 const markdown = new MarkdownIt({
   html: true,
   linkify: true,
-  breaks: false,
+  breaks: true,
   highlight: (code: string, languageHint: string) => highlightFenceCode(code, languageHint),
 });
 

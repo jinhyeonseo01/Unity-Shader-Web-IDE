@@ -51,15 +51,33 @@ export type ForceStepContext = {
 
 // Shared force-system constants for pair interaction, root keep-out, and collision thresholds.
 const ZERO_OFFSET: OffsetLike = { x: 0, y: 0 };
-const MAX_REPULSION_DIST_SQ = 840 * 840;
-const MIN_REPULSION_DIST_SQ = 18 * 18;
+const MAX_REPULSION_DIST_SQ = 980 * 980;
+const MIN_REPULSION_DIST_SQ = 24 * 24;
 const ROOT_KEEP_OUT_RADIUS = 420;
 const ROOT_KEEP_OUT_RADIUS_SQ = ROOT_KEEP_OUT_RADIUS * ROOT_KEEP_OUT_RADIUS;
 const ROOT_KEEP_OUT_OUTER_RADIUS = 640;
 const ROOT_KEEP_OUT_OUTER_RADIUS_SQ = ROOT_KEEP_OUT_OUTER_RADIUS * ROOT_KEEP_OUT_OUTER_RADIUS;
-const COLLISION_MIN_CENTER_X = NODE_WIDTH * 0.92;
-const COLLISION_MIN_CENTER_Y = NODE_HEIGHT * 0.86;
+const COLLISION_MIN_CENTER_X = NODE_WIDTH * 1.04;
+const COLLISION_MIN_CENTER_Y = NODE_HEIGHT * 0.98;
 const REPULSION_RAMP_DURATION_SECONDS = 2;
+const LEAF_RADIAL_TETHER_BOOST = 1.72;
+const LEAF_MAX_TARGET_OFFSET_BASE = 132;
+const LEAF_MAX_TARGET_OFFSET_PER_DEPTH = 6;
+const LEAF_OUTLIER_VELOCITY_DAMP = 0.66;
+const LEAF_EXTRA_DAMPING = 0.8;
+const LEAF_PARENT_MAX_DISTANCE_MULTIPLIER = 1.28;
+const LEAF_PARENT_MAX_DISTANCE_PAD = 28;
+const LEAF_SOFT_LIMIT_BASE_RESPONSE = 0.22;
+const LEAF_SOFT_LIMIT_OVERFLOW_RESPONSE = 0.32;
+const SOFT_LIMIT_MAX_CORRECTION = 34;
+const SPRING_DISTANCE_MIN = 112;
+const SPRING_DISTANCE_MAX_BASE = 360;
+const SPRING_DISTANCE_MAX_DEPTH_SCALE = 34;
+const SPRING_DISTANCE_MAX_CAP = 620;
+const ORIENTATION_ANCHOR_BASE = 0.0028;
+const ORIENTATION_ANCHOR_RADIAL_SCALE = 0.0105;
+const ORIENTATION_ANCHOR_TANGENTIAL_DAMP = 0.18;
+const MAX_STEP_MOVE_PER_TICK = 18;
 
 // Convert static layout + runtime offset into current force target position.
 function resolveTargetPosition(
@@ -75,6 +93,68 @@ function resolveTargetPosition(
     y: base.y + offset.y,
     depth: base.depth,
   };
+}
+
+// Depth-aware spring-distance cap to avoid long-range outliers on deep/leaf nodes.
+function resolveSpringDistanceUpper(depthA: number, depthB: number): number {
+  const depth = Math.max(0, Math.max(depthA, depthB));
+  return clamp(
+    SPRING_DISTANCE_MAX_BASE + depth * SPRING_DISTANCE_MAX_DEPTH_SCALE,
+    SPRING_DISTANCE_MIN,
+    SPRING_DISTANCE_MAX_CAP,
+  );
+}
+
+function resolveDesiredSpringDistance(
+  baseDistance: number,
+  linkDistance: number,
+  depthA: number,
+  depthB: number,
+): number {
+  const upper = resolveSpringDistanceUpper(depthA, depthB);
+  return clamp(baseDistance * linkDistance, SPRING_DISTANCE_MIN, upper);
+}
+
+// Softly constrain distance to avoid hard snap/pop when crossing a limit.
+function applySoftDistanceLimit(
+  node: ForceNodeState,
+  anchorX: number,
+  anchorY: number,
+  maxDistance: number,
+  baseResponse: number,
+  velocityDamp: number,
+): void {
+  if (!Number.isFinite(maxDistance) || maxDistance <= 0) return;
+
+  const dx = node.x - anchorX;
+  const dy = node.y - anchorY;
+  const dist = Math.hypot(dx, dy);
+  if (dist <= maxDistance) return;
+
+  const overflowNorm = clamp((dist - maxDistance) / Math.max(1, maxDistance), 0, 1);
+  const limitedRatio = maxDistance / Math.max(1, dist);
+  const limitedX = anchorX + dx * limitedRatio;
+  const limitedY = anchorY + dy * limitedRatio;
+  const response = clamp(
+    baseResponse + overflowNorm * LEAF_SOFT_LIMIT_OVERFLOW_RESPONSE,
+    baseResponse,
+    0.92,
+  );
+
+  const correctionX = (limitedX - node.x) * response;
+  const correctionY = (limitedY - node.y) * response;
+  const correctionLength = Math.hypot(correctionX, correctionY);
+  const correctionScale =
+    correctionLength > SOFT_LIMIT_MAX_CORRECTION
+      ? SOFT_LIMIT_MAX_CORRECTION / Math.max(1e-6, correctionLength)
+      : 1;
+
+  node.x += correctionX * correctionScale;
+  node.y += correctionY * correctionScale;
+
+  const damp = 1 - overflowNorm * (1 - velocityDamp);
+  node.vx *= damp;
+  node.vy *= damp;
 }
 
 // Pairwise inverse-square repulsion with depth/root-aware scaling.
@@ -141,8 +221,8 @@ function applyCollisionPair(
   const axisLimit = axisIsX ? COLLISION_MIN_CENTER_X : COLLISION_MIN_CENTER_Y;
   const overlapRatio = clamp(axisOverlap / Math.max(1, axisLimit), 0, 1);
   // Stronger push only when nodes are very close (deep overlap).
-  const severityBoost = 1 + overlapRatio * 1.8 + overlapRatio * overlapRatio * 2.6;
-  const impulse = Math.min(24, axisOverlap * strength * stepDt * severityBoost);
+  const severityBoost = 1 + overlapRatio * 1.25 + overlapRatio * overlapRatio * 1.5;
+  const impulse = Math.min(14, axisOverlap * strength * stepDt * severityBoost);
   if (impulse <= 0) return;
 
   const dirX = dx >= 0 ? 1 : -1;
@@ -249,7 +329,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   if (ctx.traversalNodes.length === 0) return 0;
   syncNodeCollection(sim, ctx);
 
-  const stepDt = clamp(dtSeconds * 60, 0.4, 1.8);
+  const stepDt = clamp(dtSeconds * 60, 0.4, 1.35);
   const repulsionRampProgress = clamp(
     sim.repulsionRampElapsedSeconds / REPULSION_RAMP_DURATION_SECONDS,
     0,
@@ -272,12 +352,69 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     (56 + ctx.tuning.repulsion * 380) * (0.44 + alphaRelax * 0.88) * repulsionRamp;
   const collisionK = (0.042 + ctx.tuning.repulsion * 0.17) * (0.5 + alphaRelax * 0.74);
   const damping = clamp(0.89 - ctx.tuning.link * 0.014 + (1 - alpha) * 0.06, 0.88, 0.98);
-  const speedLimit = 22;
+  const speedLimit = 20;
+  const targetById = new Map<string, { x: number; y: number; depth: number }>();
+  const solidDegreeById = new Map<string, number>();
+  const solidParentByChild = new Map<string, string>();
+  const solidDesiredDistanceByChild = new Map<string, number>();
+  const solidDesiredDirByChild = new Map<string, { x: number; y: number }>();
+  let maxTraversalDepth = 0;
+
+  for (const traversedNode of ctx.traversalNodes) {
+    const target = resolveTargetPosition(ctx.layout, ctx.offsets, traversedNode.fileId);
+    if (target) {
+      targetById.set(traversedNode.fileId, target);
+    }
+    solidDegreeById.set(traversedNode.fileId, 0);
+    if (traversedNode.depth > maxTraversalDepth) {
+      maxTraversalDepth = traversedNode.depth;
+    }
+  }
+  for (const edge of ctx.traversalEdges) {
+    if (edge.isCycle) continue;
+    solidDegreeById.set(edge.source, (solidDegreeById.get(edge.source) ?? 0) + 1);
+    solidDegreeById.set(edge.target, (solidDegreeById.get(edge.target) ?? 0) + 1);
+
+    const sourceTarget = targetById.get(edge.source);
+    const targetTarget = targetById.get(edge.target);
+    if (!sourceTarget || !targetTarget) continue;
+
+    let parentId: string | null = null;
+    let childId: string | null = null;
+    let parentTarget = sourceTarget;
+    let childTarget = targetTarget;
+    if (targetTarget.depth === sourceTarget.depth + 1) {
+      parentId = edge.source;
+      childId = edge.target;
+    } else if (sourceTarget.depth === targetTarget.depth + 1) {
+      parentId = edge.target;
+      childId = edge.source;
+      parentTarget = targetTarget;
+      childTarget = sourceTarget;
+    }
+    if (!parentId || !childId || solidParentByChild.has(childId)) continue;
+
+    const baseDx = childTarget.x - parentTarget.x;
+    const baseDy = childTarget.y - parentTarget.y;
+    const baseDist = Math.hypot(baseDx, baseDy) || 1;
+    const dirLen = Math.max(1e-6, Math.hypot(baseDx, baseDy));
+    const dirX = baseDx / dirLen;
+    const dirY = baseDy / dirLen;
+    const desired = resolveDesiredSpringDistance(
+      baseDist,
+      ctx.tuning.linkDistance,
+      parentTarget.depth,
+      childTarget.depth,
+    );
+    solidParentByChild.set(childId, parentId);
+    solidDesiredDistanceByChild.set(childId, desired);
+    solidDesiredDirByChild.set(childId, { x: dirX, y: dirY });
+  }
 
   for (const traversedNode of ctx.traversalNodes) {
     const node = sim.nodes.get(traversedNode.fileId);
     if (!node) continue;
-    const target = resolveTargetPosition(ctx.layout, ctx.offsets, traversedNode.fileId);
+    const target = targetById.get(traversedNode.fileId);
     if (!target) continue;
 
     if (node.fileId === draggedId) {
@@ -288,8 +425,43 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
       continue;
     }
 
-    node.vx += (target.x - node.x) * radialK * stepDt;
-    node.vy += (target.y - node.y) * radialK * stepDt;
+    const degree = solidDegreeById.get(node.fileId) ?? 0;
+    const isLeaf = node.fileId !== rootId && degree <= 1;
+    const radialBoost = isLeaf ? LEAF_RADIAL_TETHER_BOOST : 1;
+
+    node.vx += (target.x - node.x) * radialK * radialBoost * stepDt;
+    node.vy += (target.y - node.y) * radialK * radialBoost * stepDt;
+
+    const parentId = solidParentByChild.get(node.fileId);
+    if (parentId) {
+      const parentNode = sim.nodes.get(parentId);
+      const desiredDistance = solidDesiredDistanceByChild.get(node.fileId);
+      const desiredDir = solidDesiredDirByChild.get(node.fileId);
+      if (parentNode && desiredDistance && desiredDir) {
+        const depthNorm = clamp(node.depth / Math.max(1, maxTraversalDepth), 0, 1);
+        const orientationK =
+          (ORIENTATION_ANCHOR_BASE + ctx.tuning.radial * ORIENTATION_ANCHOR_RADIAL_SCALE) *
+          (0.2 + alphaRelax * 0.9) *
+          (isLeaf ? 1.18 : 1) *
+          (1 - depthNorm * 0.28);
+        const anchorX = parentNode.x + desiredDir.x * desiredDistance;
+        const anchorY = parentNode.y + desiredDir.y * desiredDistance;
+        node.vx += (anchorX - node.x) * orientationK * stepDt;
+        node.vy += (anchorY - node.y) * orientationK * stepDt;
+
+        // Damp tangential spin around parent to reduce sudden opposite-side flips.
+        const relX = node.x - parentNode.x;
+        const relY = node.y - parentNode.y;
+        const relDist = Math.hypot(relX, relY);
+        if (relDist > 1e-6) {
+          const tx = -relY / relDist;
+          const ty = relX / relDist;
+          const tangentSpeed = node.vx * tx + node.vy * ty;
+          node.vx -= tangentSpeed * tx * ORIENTATION_ANCHOR_TANGENTIAL_DAMP;
+          node.vy -= tangentSpeed * ty * ORIENTATION_ANCHOR_TANGENTIAL_DAMP;
+        }
+      }
+    }
 
     const rootBoost = node.fileId === rootId ? 1.3 : 1;
     node.vx += -node.x * centerK * stepDt * rootBoost;
@@ -303,8 +475,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     const target = sim.nodes.get(edge.target);
     if (!source || !target) continue;
 
-    const sx = resolveTargetPosition(ctx.layout, ctx.offsets, edge.source);
-    const tx = resolveTargetPosition(ctx.layout, ctx.offsets, edge.target);
+    const sx = targetById.get(edge.source);
+    const tx = targetById.get(edge.target);
     if (!sx || !tx) continue;
 
     const dx = target.x - source.x;
@@ -314,7 +486,12 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     const baseDx = tx.x - sx.x;
     const baseDy = tx.y - sx.y;
     const baseDist = Math.hypot(baseDx, baseDy) || 1;
-    const desired = clamp(baseDist * ctx.tuning.linkDistance, 112, 760);
+    const desired = resolveDesiredSpringDistance(
+      baseDist,
+      ctx.tuning.linkDistance,
+      sx.depth,
+      tx.depth,
+    );
     const delta = dist - desired;
 
     const force = delta * springK * stepDt;
@@ -359,7 +536,10 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
         const outerProximity = clamp((ROOT_KEEP_OUT_OUTER_RADIUS - dist) / outerSpan, 0, 1);
         proximityWeight = outerProximity * outerProximity * 0.16;
       }
-      const push = keepOutStrength * proximityWeight * stepDt;
+      const degree = solidDegreeById.get(node.fileId) ?? 0;
+      const depthNorm = clamp(node.depth / Math.max(1, maxTraversalDepth), 0, 1);
+      const pushScale = clamp((1 - depthNorm * 0.26) * (degree <= 1 ? 0.78 : 1), 0.45, 1);
+      const push = keepOutStrength * proximityWeight * stepDt * pushScale;
 
       node.vx += nx * push;
       node.vy += ny * push;
@@ -370,12 +550,6 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     .map((node) => sim.nodes.get(node.fileId))
     .filter((node): node is ForceNodeState => Boolean(node));
   const count = states.length;
-  let maxTraversalDepth = 0;
-  for (const node of states) {
-    if (node.depth > maxTraversalDepth) {
-      maxTraversalDepth = node.depth;
-    }
-  }
 
   if (count <= 220) {
     for (let i = 0; i < count; i += 1) {
@@ -427,8 +601,62 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
       node.vy *= scale;
     }
 
+    const stepMoveLength = Math.hypot(node.vx * stepDt, node.vy * stepDt);
+    if (stepMoveLength > MAX_STEP_MOVE_PER_TICK) {
+      const stepScale = MAX_STEP_MOVE_PER_TICK / Math.max(1e-6, stepMoveLength);
+      node.vx *= stepScale;
+      node.vy *= stepScale;
+    }
+
     node.x += node.vx * stepDt;
     node.y += node.vy * stepDt;
+
+    const degree = solidDegreeById.get(node.fileId) ?? 0;
+    if (node.fileId !== rootId && degree <= 1) {
+      const target = targetById.get(node.fileId);
+      if (target) {
+        const maxOffset = LEAF_MAX_TARGET_OFFSET_BASE + node.depth * LEAF_MAX_TARGET_OFFSET_PER_DEPTH;
+        applySoftDistanceLimit(
+          node,
+          target.x,
+          target.y,
+          maxOffset,
+          LEAF_SOFT_LIMIT_BASE_RESPONSE,
+          LEAF_EXTRA_DAMPING,
+        );
+      }
+
+      const parentId = solidParentByChild.get(node.fileId);
+      if (parentId) {
+        const parentNode = sim.nodes.get(parentId);
+        if (parentNode) {
+          const parentDx = node.x - parentNode.x;
+          const parentDy = node.y - parentNode.y;
+          const parentDist = Math.hypot(parentDx, parentDy);
+          const desiredDistance = solidDesiredDistanceByChild.get(node.fileId) ?? 180;
+          const maxParentDistance =
+            desiredDistance * LEAF_PARENT_MAX_DISTANCE_MULTIPLIER + LEAF_PARENT_MAX_DISTANCE_PAD;
+          if (parentDist > maxParentDistance) {
+            const nx = parentDx / Math.max(1, parentDist);
+            const ny = parentDy / Math.max(1, parentDist);
+            const outwardSpeed = node.vx * nx + node.vy * ny;
+            applySoftDistanceLimit(
+              node,
+              parentNode.x,
+              parentNode.y,
+              maxParentDistance,
+              0.5,
+              LEAF_OUTLIER_VELOCITY_DAMP,
+            );
+            if (outwardSpeed > 0) {
+              node.vx -= outwardSpeed * nx * 0.58;
+              node.vy -= outwardSpeed * ny * 0.58;
+            }
+          }
+        }
+      }
+    }
+
     totalEnergy += Math.hypot(node.vx, node.vy);
   }
 

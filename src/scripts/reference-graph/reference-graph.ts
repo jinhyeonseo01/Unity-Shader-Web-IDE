@@ -447,14 +447,25 @@ function shouldClearPinnedHoverFromPointer(event: PointerEvent): boolean {
   return event.pointerType === "mouse" && event.button === 2;
 }
 
+// Keep a specific node visually on top by appending it as the last child.
+function promoteNodeToFront(state: GraphRuntimeState, fileId: string | null): void {
+  if (!fileId) return;
+  const nodeEl = state.nodeElements.get(fileId);
+  if (!nodeEl) return;
+  state.layout.nodesLayerEl.appendChild(nodeEl);
+}
+
 function clearPinnedHover(state: GraphRuntimeState): void {
   if (state.pinnedHoverFileId === null) return;
   state.pinnedHoverFileId = null;
+  promoteNodeToFront(state, state.selectedRootId);
   applyHoverState(state);
 }
 
 function pinHoverToNode(state: GraphRuntimeState, fileId: string): void {
   state.pinnedHoverFileId = fileId;
+  // Ensure click-pinned node stays above overlapping neighbors.
+  promoteNodeToFront(state, fileId);
   setHoveredNode(state, fileId);
 }
 
@@ -898,7 +909,8 @@ function refreshGraphGeometry(state: GraphRuntimeState): void {
       continue;
     }
 
-    const geometry = edgePath(sourcePos, targetPos, binding.edge.isCycle);
+    // Reverse path endpoints so arrow direction and attachment endpoint both flip.
+    const geometry = edgePath(targetPos, sourcePos, binding.edge.isCycle);
     binding.pathEl.setAttribute("d", geometry.path);
     if (binding.labelEl) {
       binding.labelEl.setAttribute("x", geometry.labelX.toFixed(2));
@@ -1097,9 +1109,6 @@ function startPan(state: GraphRuntimeState, event: PointerEvent): boolean {
     moveThresholdPx: isMiddleButton ? MIDDLE_PAN_MOVE_THRESHOLD_PX : 0,
   };
 
-  if (isMiddleButton) {
-    freezeSimulationMotion(state);
-  }
   state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
   setInteractionModeClass(state);
   markInteracting(state);
@@ -1305,7 +1314,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     nodeEl.setAttribute("tabindex", "0");
     nodeEl.setAttribute("role", "button");
     nodeEl.style.setProperty("--rg-score", relevanceScore.toFixed(3));
-    nodeEl.setAttribute("aria-label", `${meta.fileId} (set as root, relevance ${Math.round(relevanceScore * 100)})`);
+    nodeEl.setAttribute("aria-label", `${meta.fileId} (focus node, relevance ${Math.round(relevanceScore * 100)})`);
 
     const titleEl = createSvgElement("title");
     titleEl.textContent = meta.fileId;
@@ -1385,14 +1394,14 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       }
 
       pinHoverToNode(state, meta.fileId);
-      selectRootFromNodeActivation(state, meta.fileId);
+      boostInteractiveFrameRate(state);
     });
 
     nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       pinHoverToNode(state, meta.fileId);
-      selectRootFromNodeActivation(state, meta.fileId);
+      boostInteractiveFrameRate(state);
     });
 
     state.nodeElements.set(meta.fileId, nodeEl);
@@ -1400,10 +1409,9 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
   }
 
   // Keep selected root node visually on top of other nodes.
-  const rootNodeEl = state.nodeElements.get(state.selectedRootId);
-  if (rootNodeEl) {
-    state.layout.nodesLayerEl.appendChild(rootNodeEl);
-  }
+  promoteNodeToFront(state, state.selectedRootId);
+  // Click-pinned node should remain the front-most layer.
+  promoteNodeToFront(state, state.pinnedHoverFileId);
 
   const simCtx = buildForceStepContext(state);
   const previousSimulation = options.resetViewport ? null : state.simulation;
@@ -1470,15 +1478,6 @@ function selectRootFromInteraction(
   });
 }
 
-function selectRootFromNodeActivation(state: GraphRuntimeState, fileId: string): void {
-  selectRootFile(state, fileId, {
-    resetViewport: false,
-    syncUrl: true,
-    interactionBoost: true,
-    historyMode: "push",
-  });
-}
-
 function selectPreviousRootFromHistory(state: GraphRuntimeState): void {
   const previousRootFileId = popBackRootHistory(state);
   if (!previousRootFileId) {
@@ -1532,6 +1531,15 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   });
 
   canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
+    if (event.button === 2) {
+      clearPinnedHover(state);
+      setHoveredNode(state, null);
+      freezeSimulationMotion(state);
+      markInteracting(state);
+      event.preventDefault();
+      return;
+    }
+
     const target = event.target as Element | null;
     if (!target?.closest("[data-rg-node]") && shouldClearPinnedHoverFromPointer(event)) {
       clearPinnedHover(state);
