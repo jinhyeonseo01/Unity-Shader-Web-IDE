@@ -610,18 +610,43 @@ function alignAngleNear(targetAngle: number, referenceAngle: number): number {
   return aligned;
 }
 
-function circularMean(angles: number[]): number | null {
-  if (angles.length === 0) return null;
-  let sinSum = 0;
-  let cosSum = 0;
-  for (const angle of angles) {
-    sinSum += Math.sin(angle);
-    cosSum += Math.cos(angle);
-  }
-  if (Math.abs(sinSum) < 1e-9 && Math.abs(cosSum) < 1e-9) {
+function symmetricFanOffset(index: number): number {
+  if (index <= 0) return 0;
+  const step = Math.ceil(index / 2);
+  return index % 2 === 1 ? step : -step;
+}
+
+function projectHeadingToRingAngle(
+  originX: number,
+  originY: number,
+  headingAngle: number,
+  ringRadius: number,
+): number | null {
+  const dx = Math.cos(headingAngle);
+  const dy = Math.sin(headingAngle);
+
+  // Ray-circle intersection: |O + tD| = R, with t > 0.
+  const b = 2 * (originX * dx + originY * dy);
+  const c = originX * originX + originY * originY - ringRadius * ringRadius;
+  const discriminant = b * b - 4 * c;
+  if (!Number.isFinite(discriminant) || discriminant < 0) {
     return null;
   }
-  return Math.atan2(sinSum / angles.length, cosSum / angles.length);
+
+  const sqrtD = Math.sqrt(discriminant);
+  const t1 = (-b - sqrtD) / 2;
+  const t2 = (-b + sqrtD) / 2;
+  const candidateTs = [t1, t2]
+    .filter((value) => Number.isFinite(value) && value > 1e-6)
+    .sort((a, b) => b - a);
+  if (candidateTs.length === 0) {
+    return null;
+  }
+
+  const t = candidateTs[0];
+  const x = originX + dx * t;
+  const y = originY + dy * t;
+  return Math.atan2(y, x);
 }
 
 export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[] = []): GraphLayout {
@@ -641,8 +666,10 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
 
   const layerMap = new Map<number, TraversedNode[]>();
   const depthById = new Map<string, number>();
+  const nodeOrderIndex = new Map<string, number>();
   let maxDepth = 0;
-  for (const node of nodes) {
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
     const list = layerMap.get(node.depth);
     if (list) {
       list.push(node);
@@ -650,33 +677,92 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
       layerMap.set(node.depth, [node]);
     }
     depthById.set(node.fileId, node.depth);
+    nodeOrderIndex.set(node.fileId, i);
     maxDepth = Math.max(maxDepth, node.depth);
   }
 
-  const prevLayerNeighbors = new Map<string, Set<string>>();
-  const addPrevLayerNeighbor = (fileId: string, prevId: string): void => {
-    const existing = prevLayerNeighbors.get(fileId) || new Set<string>();
-    existing.add(prevId);
-    prevLayerNeighbors.set(fileId, existing);
-  };
+  const rootNodeId =
+    (layerMap.get(0) || []).slice().sort((a, b) => a.fileId.localeCompare(b.fileId))[0]?.fileId ||
+    nodes[0].fileId;
+  const solidParentByChild = new Map<string, string>();
+  const solidChildrenByParent = new Map<string, string[]>();
 
   for (const edge of edges) {
+    // Angle anchoring should follow representative (solid) relations only.
+    if (edge.isCycle) continue;
     const sourceDepth = depthById.get(edge.source);
     const targetDepth = depthById.get(edge.target);
     if (sourceDepth === undefined || targetDepth === undefined) {
       continue;
     }
 
+    let parentId: string | null = null;
+    let childId: string | null = null;
     if (targetDepth === sourceDepth + 1) {
-      addPrevLayerNeighbor(edge.target, edge.source);
+      parentId = edge.source;
+      childId = edge.target;
+    } else if (sourceDepth === targetDepth + 1) {
+      parentId = edge.target;
+      childId = edge.source;
+    }
+    if (!parentId || !childId) {
       continue;
     }
-    if (sourceDepth === targetDepth + 1) {
-      addPrevLayerNeighbor(edge.source, edge.target);
+
+    const existingParent = solidParentByChild.get(childId);
+    if (!existingParent) {
+      solidParentByChild.set(childId, parentId);
+      continue;
+    }
+
+    const existingOrder = nodeOrderIndex.get(existingParent) ?? Number.MAX_SAFE_INTEGER;
+    const nextOrder = nodeOrderIndex.get(parentId) ?? Number.MAX_SAFE_INTEGER;
+    if (nextOrder < existingOrder || (nextOrder === existingOrder && parentId < existingParent)) {
+      solidParentByChild.set(childId, parentId);
+    }
+  }
+
+  for (const [childId, parentId] of solidParentByChild.entries()) {
+    const existing = solidChildrenByParent.get(parentId);
+    if (existing) {
+      existing.push(childId);
+    } else {
+      solidChildrenByParent.set(parentId, [childId]);
+    }
+  }
+  const subtreeDescendantCountMemo = new Map<string, number>();
+  const computeSubtreeDescendantCount = (fileId: string): number => {
+    const cached = subtreeDescendantCountMemo.get(fileId);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const children = solidChildrenByParent.get(fileId) || [];
+    let descendantCount = 0;
+    for (const childId of children) {
+      descendantCount += 1 + computeSubtreeDescendantCount(childId);
+    }
+    subtreeDescendantCountMemo.set(fileId, descendantCount);
+    return descendantCount;
+  };
+
+  const childRankById = new Map<string, number>();
+  for (const children of solidChildrenByParent.values()) {
+    children.sort((a, b) => {
+      const subtreeA = computeSubtreeDescendantCount(a);
+      const subtreeB = computeSubtreeDescendantCount(b);
+      if (subtreeA !== subtreeB) return subtreeB - subtreeA;
+      const orderA = nodeOrderIndex.get(a) ?? Number.MAX_SAFE_INTEGER;
+      const orderB = nodeOrderIndex.get(b) ?? Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.localeCompare(b);
+    });
+    for (let i = 0; i < children.length; i += 1) {
+      childRankById.set(children[i], i);
     }
   }
 
   const positions = new Map<string, PositionedNode>();
+  const outwardHeadingById = new Map<string, number>();
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
@@ -690,6 +776,9 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
     maxY = Math.max(maxY, y + NODE_HEIGHT / 2);
   };
 
+  let previousLayerRadius = 0;
+  let previousLayerDepth = 0;
+
   for (let depth = 0; depth <= maxDepth; depth += 1) {
     const layer = (layerMap.get(depth) || []).slice().sort((a, b) => a.fileId.localeCompare(b.fileId));
     if (layer.length === 0) continue;
@@ -697,39 +786,53 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
     if (depth === 0) {
       const rootNode = layer[0];
       positions.set(rootNode.fileId, { x: 0, y: 0, depth: 0 });
+      // Screen-space "down" direction for first root generation.
+      outwardHeadingById.set(rootNode.fileId, Math.PI / 2);
       expandBounds(0, 0);
+      previousLayerRadius = 0;
+      previousLayerDepth = 0;
       continue;
     }
 
     const ordered = layer
       .map((node) => {
-        const prevIds = prevLayerNeighbors.get(node.fileId);
-        if (!prevIds || prevIds.size === 0) {
-          return { node, anchorAngle: null as number | null };
+        const parentId = solidParentByChild.get(node.fileId) || null;
+        if (!parentId) {
+          return {
+            node,
+            parentId,
+            sortAnchorAngle: null as number | null,
+          };
         }
 
-        const parentAngles: number[] = [];
-        for (const prevId of prevIds) {
-          const prevPos = positions.get(prevId);
-          if (!prevPos) continue;
-          parentAngles.push(Math.atan2(prevPos.y, prevPos.x));
-        }
+        const parentPos = positions.get(parentId);
         return {
           node,
-          anchorAngle: circularMean(parentAngles),
+          parentId,
+          sortAnchorAngle: parentPos ? Math.atan2(parentPos.y, parentPos.x) : null,
         };
       })
       .sort((a, b) => {
-        const aHasAnchor = a.anchorAngle !== null;
-        const bHasAnchor = b.anchorAngle !== null;
+        const aHasAnchor = a.sortAnchorAngle !== null;
+        const bHasAnchor = b.sortAnchorAngle !== null;
         if (aHasAnchor !== bHasAnchor) {
           return aHasAnchor ? -1 : 1;
         }
         if (!aHasAnchor || !bHasAnchor) {
+          if (a.parentId && b.parentId && a.parentId === b.parentId) {
+            const rankA = childRankById.get(a.node.fileId) ?? Number.MAX_SAFE_INTEGER;
+            const rankB = childRankById.get(b.node.fileId) ?? Number.MAX_SAFE_INTEGER;
+            if (rankA !== rankB) return rankA - rankB;
+          }
           return a.node.fileId.localeCompare(b.node.fileId);
         }
-        const angleDelta = normalizeAngle((a.anchorAngle as number) - (b.anchorAngle as number));
+        const angleDelta = normalizeAngle((a.sortAnchorAngle as number) - (b.sortAnchorAngle as number));
         if (Math.abs(angleDelta) > 1e-6) return angleDelta;
+        if (a.parentId && b.parentId && a.parentId === b.parentId) {
+          const rankA = childRankById.get(a.node.fileId) ?? Number.MAX_SAFE_INTEGER;
+          const rankB = childRankById.get(b.node.fileId) ?? Number.MAX_SAFE_INTEGER;
+          if (rankA !== rankB) return rankA - rankB;
+        }
         return a.node.fileId.localeCompare(b.node.fileId);
       });
 
@@ -737,34 +840,85 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
     const baseRadius = RADIAL_BASE_RADIUS + depth * RADIAL_RING_GAP;
     const requiredRadius =
       count > 1 ? Math.max(baseRadius, (count * NODE_X_SPACING) / (Math.PI * 2)) : baseRadius;
-    const radius = requiredRadius;
+    const depthDelta = Math.max(1, depth - previousLayerDepth);
+    // Enforce monotonic outward growth so deeper layers always start farther out.
+    const progressiveGap = RADIAL_RING_GAP * depthDelta * (1 + depth * 0.06);
+    const minRadiusByDepth = previousLayerRadius + progressiveGap;
+    const radius = Math.max(requiredRadius, minRadiusByDepth);
+
+    const inheritedAnchorAngles = ordered.map((entry) => {
+      if (!entry.parentId) {
+        return null as number | null;
+      }
+
+      const parentId = entry.parentId;
+      const parentPos = positions.get(parentId);
+      if (!parentPos) {
+        return null as number | null;
+      }
+
+      const siblings = solidChildrenByParent.get(parentId) || [];
+      const siblingCount = siblings.length;
+      const siblingIndex = Math.max(0, siblings.indexOf(entry.node.fileId));
+      const parentHeading = outwardHeadingById.get(parentId) ?? Math.atan2(parentPos.y, parentPos.x);
+
+      let childHeading = parentHeading;
+      if (siblingCount > 1) {
+        const fanRange =
+          parentId === rootNodeId
+            ? Math.PI * 2 - 0.24
+            : clamp(0.56 + (siblingCount - 1) * 0.21, 0.56, 2.6);
+        // First child keeps exact parent heading; others spread symmetrically.
+        const maxSlot = Math.max(1, Math.ceil((siblingCount - 1) / 2));
+        const fanStep = (fanRange * 0.5) / maxSlot;
+        const offsetSlot = symmetricFanOffset(siblingIndex);
+        childHeading = parentHeading + fanStep * offsetSlot;
+      }
+
+      const projected = projectHeadingToRingAngle(parentPos.x, parentPos.y, childHeading, radius);
+      if (projected !== null) {
+        return projected;
+      }
+      return Math.atan2(parentPos.y, parentPos.x);
+    });
+
     const angleStep = count > 1 ? (Math.PI * 2) / count : Math.PI * 2;
-    const anchoredStart = ordered.find((entry) => entry.anchorAngle !== null)?.anchorAngle;
+    const anchoredStart = inheritedAnchorAngles.find((angle) => angle !== null);
     const fallbackStartAngle =
-      anchoredStart !== undefined && anchoredStart !== null
-        ? normalizeAngle(anchoredStart - angleStep * 0.5)
-        : -Math.PI / 2 + (depth % 2 === 0 ? 0 : angleStep * 0.5);
+      depth === 1
+        ? Math.PI / 2
+        : anchoredStart !== undefined && anchoredStart !== null && depth >= 2
+          ? normalizeAngle(anchoredStart)
+          : Math.PI / 2 + (depth % 2 === 0 ? 0 : angleStep * 0.5);
 
     // Keep 1-depth as classic circular ring.
-    // For depth >= 2, bias angles toward parent anchors while keeping arc spacing.
+    // For depth >= 2, bias angles toward solid-parent directions while keeping arc spacing.
     const layerAngles: number[] = [];
     for (let i = 0; i < count; i += 1) {
       layerAngles.push(fallbackStartAngle + i * angleStep);
     }
+    if (depth >= 2) {
+      for (let i = 0; i < count; i += 1) {
+        const anchorAngle = inheritedAnchorAngles[i];
+        if (anchorAngle === null) continue;
+        layerAngles[i] = alignAngleNear(anchorAngle, layerAngles[i]);
+      }
+    }
+
     if (depth >= 2 && count > 2) {
       const minGap = Math.min(
         angleStep * 0.96,
-        Math.max(angleStep * 0.46, (NODE_X_SPACING * 0.72) / Math.max(1, radius)),
+        Math.max(angleStep * 0.42, (NODE_X_SPACING * 0.64) / Math.max(1, radius)),
       );
       const lastIndex = count - 1;
       const relaxIterations = 7;
 
       for (let iter = 0; iter < relaxIterations; iter += 1) {
         for (let i = 0; i < count; i += 1) {
-          const anchorAngle = ordered[i].anchorAngle;
+          const anchorAngle = inheritedAnchorAngles[i];
           if (anchorAngle === null) continue;
           const anchored = alignAngleNear(anchorAngle, layerAngles[i]);
-          layerAngles[i] += (anchored - layerAngles[i]) * 0.52;
+          layerAngles[i] += (anchored - layerAngles[i]) * 0.74;
         }
 
         for (let i = 1; i < count; i += 1) {
@@ -788,9 +942,25 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
       const angle = depth >= 2 ? normalizeAngle(layerAngles[i]) : layerAngles[i];
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius;
-      positions.set(ordered[i].node.fileId, { x, y, depth });
+      const nodeId = ordered[i].node.fileId;
+      positions.set(nodeId, { x, y, depth });
       expandBounds(x, y);
+
+      const parentId = ordered[i].parentId;
+      if (!parentId) {
+        outwardHeadingById.set(nodeId, Math.atan2(y, x));
+        continue;
+      }
+      const parentPos = positions.get(parentId);
+      if (!parentPos) {
+        outwardHeadingById.set(nodeId, Math.atan2(y, x));
+        continue;
+      }
+      outwardHeadingById.set(nodeId, Math.atan2(y - parentPos.y, x - parentPos.x));
     }
+
+    previousLayerRadius = radius;
+    previousLayerDepth = depth;
   }
 
   if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
