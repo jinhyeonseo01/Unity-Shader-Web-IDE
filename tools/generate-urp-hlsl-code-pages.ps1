@@ -47,8 +47,8 @@ function Convert-CodeDocPathToAlias([string]$codeRoot, [string]$docPath) {
 function Write-StaleCodeFallbackPage([string]$docPath, [string]$alias, [string]$versionDir, [string]$dateLabel) {
   $md = @()
   $md += '---'
-  $md += ('title: "(Viewer) {0} (Unavailable)"' -f $alias)
-  $md += ('description: "{0} 생성 런에서 소스가 없어 fallback으로 대체된 코드 문서"' -f $versionDir)
+  $md += ('title: "Shader Viewer - {0} (Unavailable)"' -f $alias)
+  $md += ('description: "Unity {0} 생성 런에서 소스가 없어 fallback으로 대체된 코드 문서"' -f $versionDir)
   $md += '---'
   $md += ''
   $md += ('# Shader Code Viewer: `{0}`' -f $alias)
@@ -344,8 +344,8 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
 
   $md = @()
   $md += '---'
-  $md += ('title: "(Viewer) {0}"' -f $alias)
-  $md += ('description: "{0} 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"' -f $urpDirName)
+  $md += ('title: "Shader Viewer - {0}"' -f $alias)
+  $md += ('description: "Unity {0} Shader/HLSL Code Viewer"' -f $urpDirName)
   $md += '---'
   $md += ''
   $md += ('# Shader Code Viewer: `{0}`' -f $alias)
@@ -418,11 +418,11 @@ foreach ($doc in $existingDocs) {
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) Shader Code Viewer Index"'
-$md += ('description: "{0} 기반 URP/Core HLSL + Shader 뷰어 파일 인덱스"' -f $urpDirName)
+$md += 'title: "Shader Code Viewer Index"'
+$md += ('description: "Unity {0} URP/Core HLSL + Shader Viewer 파일 인덱스."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) Shader Code Viewer Index'
+$md += '# Shader Code Viewer Index'
 $md += ''
 $md += ('- 생성일: {0}' -f $now)
 $md += ('- URP 버전: "{0}"' -f $urpVersion)

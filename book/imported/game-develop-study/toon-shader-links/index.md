@@ -7,7 +7,7 @@ description: "외부 레포(Game-Develop-Study)의 자료 링크 모음을 사�
 
 - 원본: https://github.com/jinhyeonseo01/Game-Develop-Study/tree/master/%ED%88%B0%20%EC%89%90%EC%9D%B4%EB%8D%94%20%EA%B4%80%EB%A0%A8%20%EC%9E%90%EB%A3%8C%20%EB%A7%81%ED%81%AC
 - 가져온 날짜: 2026-02-18
-- 포함 파일: 24개
+- 포함 파일: 23개
 
 ## 번역/수집 상태
 
@@ -29,7 +29,6 @@ description: "외부 레포(Game-Develop-Study)의 자료 링크 모음을 사�
 - [카툰 워터 쉐이더](./%EC%B9%B4%ED%88%B0%20%EC%9B%8C%ED%84%B0%20%EC%89%90%EC%9D%B4%EB%8D%94.md)
 - [한국어 쉐이더 테크닉 자료 모음집 1](./%ED%95%9C%EA%B5%AD%EC%96%B4%20%EC%89%90%EC%9D%B4%EB%8D%94%20%ED%85%8C%ED%81%AC%EB%8B%89%20%EC%9E%90%EB%A3%8C%20%EB%AA%A8%EC%9D%8C%EC%A7%91%201.md)
 - [From mobile to high-end PC Achieving high quality anime style rendering on Unity](./From%20mobile%20to%20high-end%20PC%20Achieving%20high%20quality%20anime%20style%20rendering%20on%20Unity.md)
-- [Nilo URP Shader](./Nilo%20URP%20Shader.md)
 - [OutLine 강의 영상](./OutLine%20%EA%B0%95%EC%9D%98%20%EC%98%81%EC%83%81.md)
 - [Real Toon](./Real%20Toon.md)
 - [Rendering pipeline 기본 설명](./Rendering%20pipeline%20%EA%B8%B0%EB%B3%B8%20%EC%84%A4%EB%AA%85.md)

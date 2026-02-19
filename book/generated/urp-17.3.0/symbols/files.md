@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) URP HLSL Files Index"
-description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/매크로) 인덱스를 자동 생성"
+title: "URP HLSL Files Index"
+description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/매크로/include) 인덱스."
 ---
 
-# (Generated) URP HLSL Files Index
+# URP HLSL Files Index
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"

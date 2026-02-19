@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) URP HLSL Functions Index"
-description: "urp-17.3.0 기반으로 URP/Core HLSL 함수 시그니처/정의 위치를 자동 추출"
+title: "URP HLSL Functions Index"
+description: "Unity urp-17.3.0 URP/Core HLSL 함수 시그니처/정의 위치 모음."
 ---
 
-# (Generated) URP HLSL Functions Index
+# URP HLSL Functions Index
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"

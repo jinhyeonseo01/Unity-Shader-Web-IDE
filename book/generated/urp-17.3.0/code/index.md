@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) Shader Code Viewer Index"
-description: "urp-17.3.0 기반 URP/Core HLSL + Shader 뷰어 파일 인덱스"
+title: "Shader Code Viewer Index"
+description: "Unity urp-17.3.0 URP/Core HLSL + Shader Viewer 파일 인덱스."
 ---
 
-# (Generated) Shader Code Viewer Index
+# Shader Code Viewer Index
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"

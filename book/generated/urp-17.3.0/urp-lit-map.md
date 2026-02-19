@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) URP Lit Map"
-description: "com.unity.render-pipelines.universal 기반으로 Lit.shader의 Pass/LightMode/#include 및 주요 함수 정의 위치를 자동 추출한 문서"
+title: "URP Lit Map"
+description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 정의 위치 모음."
 ---
 
-# (Generated) URP Lit Map
+# URP Lit Map
 
 - 생성일: 2026-02-19
 - URP 경로: `<URP>`

@@ -20,6 +20,17 @@
 }
 
 @layer base {
+  :root {
+    --docs-sidebar-width-min: 20rem;
+    --docs-sidebar-width-base: 24rem;
+    --docs-sidebar-width-max: 27.6rem;
+    --docs-sidebar-width: clamp(
+      var(--docs-sidebar-width-min),
+      calc(var(--docs-sidebar-width-base) + (100vw - 96rem) * 0.12),
+      var(--docs-sidebar-width-max)
+    );
+  }
+
   html {
     font-size: 16.5px;
     scroll-behavior: smooth;
@@ -173,23 +184,6 @@
     @apply mt-2 mb-1 text-xs text-muted;
   }
 
-  .doc-prose .generated-index-duplicates {
-    @apply rounded-lg border border-line/70 bg-white/75 p-2;
-  }
-
-  .doc-prose .generated-index-duplicates-title {
-    @apply mb-1 text-[0.78rem] font-semibold text-ink/90;
-  }
-
-  .doc-prose .generated-index-duplicates-list {
-    @apply m-0 ml-4 list-disc overflow-y-auto p-0 pr-1 text-[0.8rem] leading-6 text-ink/90;
-    max-height: calc(10 * 1.5rem);
-  }
-
-  .doc-prose .generated-index-duplicates-empty {
-    @apply m-0 text-[0.8rem] text-muted;
-  }
-
   .doc-prose table.generated-index-search-table {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -211,6 +205,43 @@
 
   .toc-link.is-active {
     @apply border-accent/30 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.16)];
+  }
+
+  .sidebar-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.85rem;
+    height: 100%;
+    transform: translateX(50%);
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 30;
+  }
+
+  .sidebar-resize-handle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: rgba(63, 115, 200, 0.35);
+    opacity: 0;
+    transition: opacity 140ms ease, background-color 140ms ease;
+  }
+
+  .sidebar-resize-handle:hover::before,
+  .is-sidebar-resizing .sidebar-resize-handle::before {
+    opacity: 1;
+    background: rgba(63, 115, 200, 0.72);
+  }
+
+  .is-sidebar-resizing {
+    user-select: none;
+    cursor: col-resize;
   }
 
   details > summary {

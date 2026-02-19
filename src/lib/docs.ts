@@ -313,6 +313,11 @@ function sortDocsInPathGroup(docs: DocEntry[], prefix: string, groupKey: string)
 }
 
 function getDocPriorityInPathGroup(relativePath: string, prefix: string, groupKey: string): number {
+  const normalizedPath = relativePath.toLowerCase();
+  if (prefix === "generated/" && groupKey === "overview" && normalizedPath === "generated/readme.md") {
+    return 999;
+  }
+
   if (prefix !== "generated/" || !/^urp-/i.test(groupKey)) {
     return 100;
   }

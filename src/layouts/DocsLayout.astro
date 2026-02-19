@@ -63,6 +63,7 @@ const techBlogButtonLabel = getTechBlogButtonLabel(locale);
 const siteCounterTodayLabel = t(locale, "site.counter.today");
 const siteCounterTotalLabel = t(locale, "site.counter.total");
 const unavailableLabel = t(locale, "layout.badge.unavailable");
+const sidebarResizeHandleLabel = t(locale, "layout.sidebarResize.handle");
 const chapterNavAriaLabel = t(locale, "layout.chapterNav.aria");
 const chapterPrevLabel = t(locale, "layout.chapterNav.prev");
 const chapterNextLabel = t(locale, "layout.chapterNav.next");
@@ -165,28 +166,29 @@ function isChapterDocRelativePath(relativePath: string): boolean {
     <div
       class:list={[
         "grid min-h-screen w-full grid-cols-1",
-        showTocPanel ? "lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]" : "lg:grid-cols-[24rem_minmax(0,1fr)]",
+        showTocPanel
+          ? "lg:grid-cols-[var(--docs-sidebar-width)_minmax(0,1fr)_21.6rem]"
+          : "lg:grid-cols-[var(--docs-sidebar-width)_minmax(0,1fr)]",
       ]}
     >
-      <aside class="order-2 border-t border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:order-none lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-6">
+      <div
+        class="relative order-2 border-t border-line/70 lg:order-none lg:sticky lg:top-0 lg:h-screen lg:border-t-0 lg:border-r"
+        data-docs-sidebar-column
+      >
+        <aside class="bg-paper/80 px-4 py-5 backdrop-blur lg:h-full lg:overflow-auto lg:px-4 lg:py-6">
         <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
           <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
             {getSiteName("en")}
           </p>
-          <div
-            class="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-line/70 bg-white/85 p-2"
+          <p
+            class="mt-3 text-sm font-semibold text-muted"
             data-site-counter
             data-counter-api="/api/site-counter"
           >
-            <div class="rounded-lg border border-line/70 bg-white/90 px-2 py-1.5">
-              <p class="text-[11px] font-semibold tracking-[0.02em] text-muted">{siteCounterTodayLabel}</p>
-              <p class="mt-0.5 text-base font-semibold leading-5 text-ink" data-site-counter-daily>-</p>
-            </div>
-            <div class="rounded-lg border border-line/70 bg-white/90 px-2 py-1.5">
-              <p class="text-[11px] font-semibold tracking-[0.02em] text-muted">{siteCounterTotalLabel}</p>
-              <p class="mt-0.5 text-base font-semibold leading-5 text-ink" data-site-counter-total>-</p>
-            </div>
-          </div>
+            {siteCounterTotalLabel} : <span class="text-ink" data-site-counter-total>-</span>
+            <span class="px-1.5 text-muted/70">/</span>
+            {siteCounterTodayLabel} : <span class="text-ink" data-site-counter-daily>-</span>
+          </p>
           <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink">
             {introLabel}
           </h1>
@@ -262,8 +264,17 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           </div>
         </div>
 
-        <SidebarNav sections={sections} currentRoute={currentRoute} locale={locale} />
-      </aside>
+          <SidebarNav sections={sections} currentRoute={currentRoute} locale={locale} />
+        </aside>
+        <div
+          class="sidebar-resize-handle hidden lg:block"
+          data-sidebar-resize-handle
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={sidebarResizeHandleLabel}
+          title={sidebarResizeHandleLabel}
+        ></div>
+      </div>
 
       <main class="order-1 min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10 lg:order-none">
         <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7">
@@ -363,6 +374,104 @@ function isChapterDocRelativePath(relativePath: string): boolean {
       };
       void mountSiteCounter();
 
+      const mountSidebarResizeHandle = () => {
+        const sidebarColumn = document.querySelector<HTMLElement>("[data-docs-sidebar-column]");
+        const resizeHandle = document.querySelector<HTMLElement>("[data-sidebar-resize-handle]");
+        if (!sidebarColumn || !resizeHandle) return;
+
+        const html = document.documentElement;
+        const style = getComputedStyle(html);
+        const minRem = Number.parseFloat(style.getPropertyValue("--docs-sidebar-width-min")) || 22;
+        const maxRem = Number.parseFloat(style.getPropertyValue("--docs-sidebar-width-max")) || 27.6;
+        const storageKey = "docs.sidebar.width.rem";
+
+        const clampRem = (value: number) => Math.min(maxRem, Math.max(minRem, value));
+        const roundRem = (value: number) => Math.round(value * 100) / 100;
+        const pxToRem = (px: number) => {
+          const rootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          return px / rootFontPx;
+        };
+
+        const readSavedWidth = (): number | null => {
+          try {
+            const raw = localStorage.getItem(storageKey);
+            if (!raw) return null;
+            const parsed = Number(raw);
+            if (!Number.isFinite(parsed)) return null;
+            return clampRem(parsed);
+          } catch {
+            return null;
+          }
+        };
+
+        const saveWidth = (value: number) => {
+          try {
+            localStorage.setItem(storageKey, String(roundRem(value)));
+          } catch {
+            // ignore storage errors in restricted contexts
+          }
+        };
+
+        const applyWidth = (value: number) => {
+          const next = roundRem(clampRem(value));
+          html.style.setProperty("--docs-sidebar-width", `${next}rem`);
+          return next;
+        };
+
+        const savedWidth = readSavedWidth();
+        if (savedWidth !== null) {
+          applyWidth(savedWidth);
+        }
+
+        let pointerId: number | null = null;
+        let startX = 0;
+        let startWidthRem = 0;
+        let currentWidthRem = savedWidth;
+
+        const stopDragging = () => {
+          if (pointerId === null) return;
+          pointerId = null;
+          html.classList.remove("is-sidebar-resizing");
+          if (typeof currentWidthRem === "number" && Number.isFinite(currentWidthRem)) {
+            saveWidth(currentWidthRem);
+          }
+        };
+
+        resizeHandle.addEventListener("pointerdown", (event: PointerEvent) => {
+          if (event.button !== 0 || pointerId !== null) return;
+          pointerId = event.pointerId;
+          startX = event.clientX;
+          startWidthRem = pxToRem(sidebarColumn.getBoundingClientRect().width);
+          currentWidthRem = startWidthRem;
+          html.classList.add("is-sidebar-resizing");
+          resizeHandle.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+
+        resizeHandle.addEventListener("pointermove", (event: PointerEvent) => {
+          if (pointerId === null || event.pointerId !== pointerId) return;
+          const deltaX = event.clientX - startX;
+          currentWidthRem = applyWidth(startWidthRem + pxToRem(deltaX));
+        });
+
+        resizeHandle.addEventListener("pointerup", (event: PointerEvent) => {
+          if (pointerId === null || event.pointerId !== pointerId) return;
+          if (resizeHandle.hasPointerCapture(event.pointerId)) {
+            resizeHandle.releasePointerCapture(event.pointerId);
+          }
+          stopDragging();
+        });
+
+        resizeHandle.addEventListener("pointercancel", (event: PointerEvent) => {
+          if (pointerId === null || event.pointerId !== pointerId) return;
+          if (resizeHandle.hasPointerCapture(event.pointerId)) {
+            resizeHandle.releasePointerCapture(event.pointerId);
+          }
+          stopDragging();
+        });
+      };
+      mountSidebarResizeHandle();
+
       const shaderViewerRoots = Array.from(
         document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
       );
@@ -403,8 +512,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
               search: "Search",
               reset: "Reset",
               result: "Result",
-              duplicates: "Duplicates",
-              duplicatesNone: "No duplicates",
             }
             : {
               label: "첫 번째 열 검색",
@@ -412,8 +519,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
               search: "검색",
               reset: "초기화",
               result: "결과",
-              duplicates: "중복 항목",
-              duplicatesNone: "중복 항목 없음",
             };
 
         const path = window.location.pathname || "";
@@ -534,23 +639,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           const status = document.createElement("p");
           status.className = "generated-index-search-status";
 
-          const duplicatesWrap = document.createElement("div");
-          duplicatesWrap.className = "generated-index-duplicates";
-
-          const duplicatesTitle = document.createElement("p");
-          duplicatesTitle.className = "generated-index-duplicates-title";
-          duplicatesWrap.appendChild(duplicatesTitle);
-
-          const duplicatesList = document.createElement("ul");
-          duplicatesList.className = "generated-index-duplicates-list";
-          duplicatesWrap.appendChild(duplicatesList);
-
-          const duplicatesEmpty = document.createElement("p");
-          duplicatesEmpty.className = "generated-index-duplicates-empty";
-          duplicatesEmpty.textContent = generatedIndexSearchUi.duplicatesNone;
-          duplicatesWrap.appendChild(duplicatesEmpty);
-
-          control.append(rowWrap, status, duplicatesWrap);
+          control.append(rowWrap, status);
           table.parentElement?.insertBefore(control, table);
 
           const applyFilter = (rawQuery: string) => {
@@ -566,11 +655,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
                 tbody.appendChild(entry.row);
               }
               status.textContent = `${generatedIndexSearchUi.result}: ${indexedRows.length} / ${indexedRows.length}`;
-              duplicatesWrap.hidden = true;
-              duplicatesTitle.textContent = `${generatedIndexSearchUi.duplicates}: 0`;
-              duplicatesList.innerHTML = "";
-              duplicatesList.hidden = true;
-              duplicatesEmpty.hidden = true;
               return;
             }
 
@@ -592,27 +676,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
             }
 
             status.textContent = `${generatedIndexSearchUi.result}: ${matches.length} / ${indexedRows.length}`;
-            duplicatesWrap.hidden = false;
-
-            const duplicateMap = new Map<string, number>();
-            for (const item of matches) {
-              const key = item.entry.key || "(empty)";
-              duplicateMap.set(key, (duplicateMap.get(key) || 0) + 1);
-            }
-
-            const duplicates = Array.from(duplicateMap.entries())
-              .filter(([, count]) => count > 1)
-              .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-            duplicatesTitle.textContent = `${generatedIndexSearchUi.duplicates}: ${duplicates.length}`;
-            duplicatesList.innerHTML = "";
-            for (const [name, count] of duplicates) {
-              const item = document.createElement("li");
-              item.textContent = `${name} × ${count}`;
-              duplicatesList.appendChild(item);
-            }
-            duplicatesList.hidden = duplicates.length === 0;
-            duplicatesEmpty.hidden = duplicates.length > 0;
           };
 
           searchButton.addEventListener("click", () => {

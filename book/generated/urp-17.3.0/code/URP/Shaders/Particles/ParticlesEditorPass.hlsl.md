@@ -1,6 +1,6 @@
 ﻿---
-title: "(Viewer) <URP>/Shaders/Particles/ParticlesEditorPass.hlsl"
-description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
+title: "Shader Viewer - <URP>/Shaders/Particles/ParticlesEditorPass.hlsl"
+description: "Unity urp-17.3.0 Shader/HLSL Code Viewer"
 ---
 
 # Shader Code Viewer: `<URP>/Shaders/Particles/ParticlesEditorPass.hlsl`

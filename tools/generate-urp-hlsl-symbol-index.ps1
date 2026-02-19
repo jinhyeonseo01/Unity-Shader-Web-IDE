@@ -354,11 +354,11 @@ $shaderFilesOut = Join-Path $outDir "shader-files.md"
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP HLSL Functions Index"'
-$md += ('description: "{0} 기반으로 URP/Core HLSL 함수 시그니처/정의 위치를 자동 추출"' -f $urpDirName)
+$md += 'title: "URP HLSL Functions Index"'
+$md += ('description: "Unity {0} URP/Core HLSL 함수 시그니처/정의 위치 모음."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP HLSL Functions Index'
+$md += '# URP HLSL Functions Index'
 $md += ''
 $md += $meta
 $md += ''
@@ -378,11 +378,11 @@ $md | Set-Content -Path $functionsOut -Encoding UTF8
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP HLSL Structs Index"'
-$md += ('description: "{0} 기반으로 URP/Core HLSL 구조체 정의/필드 목록을 자동 추출"' -f $urpDirName)
+$md += 'title: "URP HLSL Structs Index"'
+$md += ('description: "Unity {0} URP/Core HLSL 구조체 정의/필드 목록 모음."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP HLSL Structs Index'
+$md += '# URP HLSL Structs Index'
 $md += ''
 $md += $meta
 $md += ''
@@ -413,11 +413,11 @@ $md | Set-Content -Path $structsOut -Encoding UTF8
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP HLSL Macros Index"'
-$md += ('description: "{0} 기반으로 URP/Core HLSL 매크로(#define) 정의를 자동 추출"' -f $urpDirName)
+$md += 'title: "URP HLSL Macros Index"'
+$md += ('description: "Unity {0} URP/Core HLSL 매크로(#define) 정의 모음."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP HLSL Macros Index'
+$md += '# URP HLSL Macros Index'
 $md += ''
 $md += $meta
 $md += ''
@@ -434,11 +434,11 @@ $md | Set-Content -Path $macrosOut -Encoding UTF8
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP HLSL Includes Index"'
-$md += ('description: "{0} 기반으로 URP/Core HLSL include 지시문(#include/#include_with_pragmas) 정의 위치를 자동 추출"' -f $urpDirName)
+$md += 'title: "URP HLSL Includes Index"'
+$md += ('description: "Unity {0} URP/Core HLSL include 지시문(#include/#include_with_pragmas) 모음."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP HLSL Includes Index'
+$md += '# URP HLSL Includes Index'
 $md += ''
 $md += $meta
 $md += ''
@@ -476,11 +476,11 @@ $shaderOnlyFileGroups = @($sortedFileGroups | Where-Object { $_.File -match '(?i
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP HLSL Files Index"'
-$md += ('description: "{0} 기반으로 파일별 제공 심볼(함수/구조체/매크로) 인덱스를 자동 생성"' -f $urpDirName)
+$md += 'title: "URP HLSL Files Index"'
+$md += ('description: "Unity {0} URP/Core HLSL 파일별 심볼(함수/구조체/매크로/include) 인덱스."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP HLSL Files Index'
+$md += '# URP HLSL Files Index'
 $md += ''
 $md += $meta
 $md += ''
@@ -535,11 +535,11 @@ $md | Set-Content -Path $filesOut -Encoding UTF8
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP Shader Files Index"'
-$md += ('description: "{0} 기반으로 URP/Core .shader 파일별 제공 심볼(함수/구조체/매크로/include) 인덱스를 자동 생성"' -f $urpDirName)
+$md += 'title: "URP Shader Files Index"'
+$md += ('description: "Unity {0} URP/Core .shader 파일별 심볼(함수/구조체/매크로/include) 인덱스."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP Shader Files Index'
+$md += '# URP Shader Files Index'
 $md += ''
 $md += $meta
 $md += ''

@@ -1,6 +1,6 @@
 ﻿---
-title: "(Viewer) <URP>/ShaderLibrary/DeclareNormalsTexture.hlsl"
-description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
+title: "Shader Viewer - <URP>/ShaderLibrary/DeclareNormalsTexture.hlsl"
+description: "Unity urp-17.3.0 Shader/HLSL Code Viewer"
 ---
 
 # Shader Code Viewer: `<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl`

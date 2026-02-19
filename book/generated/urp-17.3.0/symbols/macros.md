@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) URP HLSL Macros Index"
-description: "urp-17.3.0 기반으로 URP/Core HLSL 매크로(#define) 정의를 자동 추출"
+title: "URP HLSL Macros Index"
+description: "Unity urp-17.3.0 URP/Core HLSL 매크로(#define) 정의 모음."
 ---
 
-# (Generated) URP HLSL Macros Index
+# URP HLSL Macros Index
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"

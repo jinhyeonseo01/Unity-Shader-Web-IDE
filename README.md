@@ -50,6 +50,7 @@ pnpm dev
 ### Cloudflare Pages + D1 방문 카운터 설정
 
 사이트 전역 방문 카운트 API는 `GET /api/site-counter` 경로의 Pages Function으로 동작합니다.
+상세 구현/운영 명세는 `tools/SITE_COUNTER_SPEC.md`를 참고하세요.
 
 1. Cloudflare Dashboard에서 D1 데이터베이스를 준비합니다.
    - 이름: `site-counter`

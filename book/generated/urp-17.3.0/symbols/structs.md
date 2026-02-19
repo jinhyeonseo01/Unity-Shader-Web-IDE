@@ -1,9 +1,9 @@
 ﻿---
-title: "(Generated) URP HLSL Structs Index"
-description: "urp-17.3.0 기반으로 URP/Core HLSL 구조체 정의/필드 목록을 자동 추출"
+title: "URP HLSL Structs Index"
+description: "Unity urp-17.3.0 URP/Core HLSL 구조체 정의/필드 목록 모음."
 ---
 
-# (Generated) URP HLSL Structs Index
+# URP HLSL Structs Index
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"

@@ -308,11 +308,11 @@ $urpId = Split-Path $urpPath -Leaf
 
 $md = @()
 $md += '---'
-$md += 'title: "(Generated) URP Lit Map"'
-$md += ('description: "{0} 기반으로 Lit.shader의 Pass/LightMode/#include 및 주요 함수 정의 위치를 자동 추출한 문서"' -f $urpId)
+$md += 'title: "URP Lit Map"'
+$md += ('description: "Unity {0} Lit.shader Pass/LightMode/#include/핵심 심볼 정의 위치 모음."' -f $urpDirName)
 $md += '---'
 $md += ''
-$md += '# (Generated) URP Lit Map'
+$md += '# URP Lit Map'
 $md += ''
 $md += ('- 생성일: {0}' -f $now)
 $md += '- URP 경로: `<URP>`'
