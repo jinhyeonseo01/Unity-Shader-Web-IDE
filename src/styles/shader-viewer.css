@@ -357,10 +357,13 @@
   }
 
   .shader-viewer-legacy-anchors {
-    position: absolute;
-    width: 0;
-    height: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
+    pointer-events: none;
   }
 
   .shader-viewer-target-range {

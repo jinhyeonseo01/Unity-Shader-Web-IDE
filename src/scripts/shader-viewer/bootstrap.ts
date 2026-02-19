@@ -1414,18 +1414,54 @@ async function navigateFromLegacyAnchor(state: ViewerRuntimeState, rawHash: stri
 }
 
 function registerLegacyAnchorBridge(state: ViewerRuntimeState): void {
+  const resolveHashAnchor = (target: EventTarget | null): HTMLAnchorElement | null => {
+    if (target instanceof HTMLAnchorElement && target.matches('a[href^="#"]')) {
+      return target;
+    }
+    if (target instanceof Element) {
+      const anchor = target.closest('a[href^="#"]');
+      return anchor instanceof HTMLAnchorElement ? anchor : null;
+    }
+    if (target instanceof Node) {
+      const anchor = target.parentElement?.closest?.('a[href^="#"]');
+      return anchor instanceof HTMLAnchorElement ? anchor : null;
+    }
+    return null;
+  };
+
   const onAnchorClick = (event: MouseEvent) => {
-    const target = event.target as HTMLElement | null;
-    const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    if (event.defaultPrevented) return;
+    if (event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const anchor = resolveHashAnchor(event.target);
     if (!anchor) return;
+    if (anchor.target && anchor.target !== "_self") return;
+
     const raw = anchor.getAttribute("href") || "";
     const hash = raw.replace(/^#/, "");
+    if (!hash) return;
     const isLegacy = state.legacyAnchorToSymbolId.has(hash) || /-l\d+$/.test(hash);
     if (!isLegacy) return;
 
+    const viewerRect = state.root.getBoundingClientRect();
+    const viewerWasVisible = viewerRect.bottom > 0 && viewerRect.top < window.innerHeight;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+
     event.preventDefault();
     event.stopPropagation();
-    void navigateFromLegacyAnchor(state, hash);
+    event.stopImmediatePropagation();
+    void navigateFromLegacyAnchor(state, hash).then((handled) => {
+      if (!handled) return;
+      window.requestAnimationFrame(() => {
+        if (viewerWasVisible) {
+          window.scrollTo(scrollX, scrollY);
+          return;
+        }
+        state.root.scrollIntoView({ block: "start", inline: "nearest", behavior: "auto" });
+      });
+    });
   };
 
   const onHashChange = () => {
