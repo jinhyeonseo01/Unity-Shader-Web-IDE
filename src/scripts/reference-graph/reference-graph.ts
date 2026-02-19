@@ -41,6 +41,7 @@ type MountedRefGraphLayout = {
   markerId: string;
   shellEl: HTMLElement;
   controlsEl: HTMLElement;
+  resetControlsButton: HTMLButtonElement;
   cornerControlsEl: HTMLElement;
   settingsPanelEl: HTMLElement;
   settingsToggleButton: HTMLButtonElement;
@@ -95,6 +96,8 @@ type NodeDragState = {
   fileId: string;
   startClientX: number;
   startClientY: number;
+  startWorldX: number;
+  startWorldY: number;
   baseOffsets: Map<string, NodeOffset>;
   influenceByFileId: Map<string, number>;
   nodeEl: SVGGElement;
@@ -162,9 +165,9 @@ const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 8;
 const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
-const DEFAULT_MAX_DEPTH = 4;
+const DEFAULT_MAX_DEPTH = 10;
 const MIN_MAX_DEPTH = 1;
-const MAX_MAX_DEPTH = 8;
+const MAX_MAX_DEPTH = 10;
 const DEFAULT_SIMULATION_ACTIVE_FPS = 20;
 const MIN_SIMULATION_ACTIVE_FPS = 5;
 const MAX_SIMULATION_ACTIVE_FPS = 45;
@@ -172,17 +175,17 @@ const SIMULATION_IDLE_FPS_RATIO = 0.45;
 const SIMULATION_MIN_IDLE_FPS = 3;
 const MIN_SIM_DT_SECONDS = 1 / 120;
 const MAX_SIM_DT_SECONDS = 1 / 20;
-const SIMULATION_IDLE_AFTER_MS = 1800;
-const SIMULATION_LOW_MOTION_ENERGY = 0.12;
-const SIMULATION_SETTLE_ENERGY = 0.036;
-const SIMULATION_SETTLE_ALPHA = 0.075;
+const SIMULATION_IDLE_AFTER_MS = 9000;
+const SIMULATION_LOW_MOTION_ENERGY = 0.16;
+const SIMULATION_SETTLE_ENERGY = 0.05;
+const SIMULATION_SETTLE_ALPHA = 0.115;
 
 const DEFAULT_FORCE_TUNING: ForceTuning = {
-  center: 0.34,
-  repulsion: 0.82,
-  link: 0.45,
-  radial: 0.5,
-  linkDistance: 1.26,
+  center: 0.24,
+  repulsion: 0.76,
+  link: 0.28,
+  radial: 0.32,
+  linkDistance: 1.34,
 };
 
 const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
@@ -313,6 +316,26 @@ function closeSettingsOverlay(state: GraphRuntimeState): void {
   syncSettingsUiState(state);
 }
 
+function resetGraphControls(state: GraphRuntimeState): void {
+  state.direction = "downstream";
+  state.showCycleReferences = true;
+  state.fileTypeFilter = "all";
+  state.maxDepth = DEFAULT_MAX_DEPTH;
+  state.simulationActiveFps = DEFAULT_SIMULATION_ACTIVE_FPS;
+  state.forceTuning = { ...DEFAULT_FORCE_TUNING };
+  state.nodeOffsets.clear();
+  state.lastInteractionAt = performance.now();
+  state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
+  clearPinnedHover(state);
+  setHoveredNode(state, null);
+
+  syncForceControlInputs(state);
+  syncTabState(state);
+  renderSearchResults(state);
+  markInteracting(state);
+  renderGraph(state, { resetViewport: true });
+}
+
 function isNodeActionTarget(target: Element | null): boolean {
   return Boolean(target?.closest("a") || target?.closest(".shader-refgraph-node-root-button"));
 }
@@ -354,6 +377,12 @@ function markInteracting(state: GraphRuntimeState): void {
     state.root.classList.remove("is-interacting");
     state.interactionTimer = null;
   }, INTERACTION_IDLE_MS);
+}
+
+function boostInteractiveFrameRate(state: GraphRuntimeState): void {
+  state.lastInteractionAt = performance.now();
+  state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
+  markInteracting(state);
 }
 
 // Build one force-step context from current traversal/layout/runtime knobs.
@@ -480,6 +509,20 @@ function syncSimulatedPositionsToTargets(state: GraphRuntimeState, fileIds: Iter
 function applyViewportTransform(state: GraphRuntimeState): void {
   const { x, y, scale } = state.viewport;
   state.layout.panZoomEl.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+}
+
+function toWorldPointFromClient(
+  state: GraphRuntimeState,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  const canvasX = clientX - rect.left;
+  const canvasY = clientY - rect.top;
+  return {
+    x: (canvasX - state.viewport.x) / state.viewport.scale,
+    y: (canvasY - state.viewport.y) / state.viewport.scale,
+  };
 }
 
 function computeVisibleBounds(state: GraphRuntimeState): {
@@ -814,11 +857,14 @@ function startNodeDrag(
   closeSearchOverlay(state);
   clearPinnedHover(state);
   const influenceByFileId = buildDragInfluenceFor(state, fileId);
+  const startWorld = toWorldPointFromClient(state, event.clientX, event.clientY);
   state.nodeDragState = {
     pointerId: event.pointerId,
     fileId,
     startClientX: event.clientX,
     startClientY: event.clientY,
+    startWorldX: startWorld.x,
+    startWorldY: startWorld.y,
     baseOffsets: buildDragBaseOffsets(state, influenceByFileId),
     influenceByFileId,
     nodeEl,
@@ -836,7 +882,7 @@ function startNodeDrag(
   return true;
 }
 
-// Threshold-gated drag with baseline rebasing and neighbor influence smoothing.
+// Threshold-gated drag with stable client->world conversion and neighbor influence smoothing.
 function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
   const drag = state.nodeDragState;
   if (!drag || event.pointerId !== drag.pointerId) {
@@ -845,27 +891,34 @@ function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean 
 
   let deltaX = event.clientX - drag.startClientX;
   let deltaY = event.clientY - drag.startClientY;
-  let startedMovingNow = false;
   if (!drag.moved) {
     if (Math.hypot(deltaX, deltaY) < NODE_DRAG_MOVE_THRESHOLD_PX) {
       event.preventDefault();
       return true;
     }
     drag.moved = true;
-    startedMovingNow = true;
     // Rebase drag baseline at threshold crossing to avoid an initial jump.
     drag.startClientX = event.clientX;
     drag.startClientY = event.clientY;
-    drag.baseOffsets = copyNodeOffsets(state.nodeOffsets);
+    const rebaseWorld = toWorldPointFromClient(state, event.clientX, event.clientY);
+    drag.startWorldX = rebaseWorld.x;
+    drag.startWorldY = rebaseWorld.y;
+    // Rebase from currently rendered node positions, not stale offset cache.
+    // This keeps drag baseline aligned with what users actually see on screen.
+    drag.baseOffsets = buildDragBaseOffsets(state, drag.influenceByFileId);
     deltaX = 0;
     deltaY = 0;
   }
 
+  const pointerWorld = toWorldPointFromClient(state, event.clientX, event.clientY);
+  const worldDeltaX = pointerWorld.x - drag.startWorldX;
+  const worldDeltaY = pointerWorld.y - drag.startWorldY;
+
   for (const [fileId, weight] of drag.influenceByFileId.entries()) {
     const base = drag.baseOffsets.get(fileId) || ZERO_OFFSET;
     const current = state.nodeOffsets.get(fileId) || base;
-    const targetX = base.x + deltaX * weight;
-    const targetY = base.y + deltaY * weight;
+    const targetX = base.x + worldDeltaX * weight;
+    const targetY = base.y + worldDeltaY * weight;
     const smoothing = fileId === drag.fileId ? 1 : 0.45;
     state.nodeOffsets.set(fileId, {
       x: current.x + (targetX - current.x) * smoothing,
@@ -873,10 +926,12 @@ function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean 
     });
   }
 
-  syncSimulatedPositionsToTargets(state, [drag.fileId]);
+  // Keep dragged neighborhood aligned to offset targets while dragging.
+  // We intentionally avoid live force-step reheating here to prevent
+  // center/radial tension snaps on far-from-center nodes.
+  syncSimulatedPositionsToTargets(state, drag.influenceByFileId.keys());
   refreshGraphGeometry(state);
   markInteracting(state);
-  reheatSimulation(state, startedMovingNow ? 0.72 : 0.52);
   event.preventDefault();
   return true;
 }
@@ -903,7 +958,7 @@ function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
   markInteracting(state);
   if (drag.moved) {
     setHoveredNode(state, null);
-    reheatSimulation(state, 0.72);
+    reheatSimulation(state, 0.32);
   } else {
     // Treat pointer up below drag threshold as a click-like activation for focus lock.
     pinHoverToNode(state, drag.fileId);
@@ -1220,10 +1275,16 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     state.layout.nodesLayerEl.appendChild(nodeEl);
   }
 
+  // Keep selected root node visually on top of other nodes.
+  const rootNodeEl = state.nodeElements.get(state.selectedRootId);
+  if (rootNodeEl) {
+    state.layout.nodesLayerEl.appendChild(rootNodeEl);
+  }
+
   const simCtx = buildForceStepContext(state);
   const previousSimulation = options.resetViewport ? null : state.simulation;
   state.simulation = simCtx ? createForceSimulation(simCtx, previousSimulation) : null;
-  setForceHeat(state.simulation, 0.94);
+  setForceHeat(state.simulation, 0.56);
 
   refreshGraphGeometry(state);
   applyHoverState(state);
@@ -1370,7 +1431,22 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     <div class="shader-refgraph-shell">
       <section class="shader-refgraph-controls">
         <div class="shader-refgraph-search-row">
-          <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+          <div class="shader-refgraph-search-head">
+            <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+            <button
+              type="button"
+              class="shader-refgraph-icon-button shader-refgraph-reset-controls"
+              data-rg-reset-controls
+              aria-label="Reset graph controls"
+              title="Reset graph controls"
+            >
+              <svg viewBox="0 0 24 24" class="shader-refgraph-reset-icon" aria-hidden="true">
+                <path
+                  d="M3.9 12a8.1 8.1 0 0 1 13.83-5.73l1.26 1.26H15.9a1 1 0 1 0 0 2h5.5a1 1 0 0 0 1-1v-5.5a1 1 0 1 0-2 0v2.05l-1.26-1.25A10.1 10.1 0 1 0 22.1 12a1 1 0 1 0-2 0A8.1 8.1 0 1 1 3.9 12Z"
+                ></path>
+              </svg>
+            </button>
+          </div>
           <input
             id="${searchInputId}"
             class="shader-refgraph-input"
@@ -1549,6 +1625,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     markerId,
     shellEl: root.querySelector<HTMLElement>(".shader-refgraph-shell")!,
     controlsEl: root.querySelector<HTMLElement>(".shader-refgraph-controls")!,
+    resetControlsButton: root.querySelector<HTMLButtonElement>("[data-rg-reset-controls]")!,
     cornerControlsEl: root.querySelector<HTMLElement>("[data-rg-corner-controls]")!,
     settingsPanelEl: root.querySelector<HTMLElement>("[data-rg-settings-panel]")!,
     settingsToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-settings]")!,
@@ -1696,14 +1773,16 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     selectRootFromInteraction(state, first.fileId);
   });
 
+  state.layout.resetControlsButton.addEventListener("click", () => {
+    resetGraphControls(state);
+  });
+
   for (const button of state.layout.directionButtons) {
     button.addEventListener("click", () => {
       const next = button.dataset.rgDirection;
       if (next !== "downstream" && next !== "upstream") return;
       if (next === state.direction) return;
-      state.lastInteractionAt = performance.now();
-      state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
-      markInteracting(state);
+      boostInteractiveFrameRate(state);
       state.direction = next;
       syncTabState(state);
       renderGraph(state, { resetViewport: true });
@@ -1741,6 +1820,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     if (nextDepth === state.maxDepth) return;
     state.maxDepth = nextDepth;
     syncForceControlText(state);
+    boostInteractiveFrameRate(state);
     renderGraph(state, { resetViewport: true });
     renderSearchResults(state);
   });
@@ -1754,37 +1834,40 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     if (nextFps === state.simulationActiveFps) return;
     state.simulationActiveFps = nextFps;
     syncForceControlText(state);
-    state.lastInteractionAt = performance.now();
-    state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
-    markInteracting(state);
-    reheatSimulation(state, 0.5);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.34);
   });
 
   state.layout.centerRangeEl.addEventListener("input", () => {
     state.forceTuning.center = readRangePercent(state.layout.centerRangeEl);
     syncForceControlText(state);
-    reheatSimulation(state, 0.84);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.52);
   });
   state.layout.repulsionRangeEl.addEventListener("input", () => {
     state.forceTuning.repulsion = readRangePercent(state.layout.repulsionRangeEl);
     syncForceControlText(state);
-    reheatSimulation(state, 0.84);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.52);
   });
   state.layout.linkRangeEl.addEventListener("input", () => {
     state.forceTuning.link = readRangePercent(state.layout.linkRangeEl);
     syncForceControlText(state);
-    reheatSimulation(state, 0.84);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.52);
   });
   state.layout.radialRangeEl.addEventListener("input", () => {
     state.forceTuning.radial = readRangePercent(state.layout.radialRangeEl);
     syncForceControlText(state);
-    reheatSimulation(state, 0.84);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.52);
   });
   state.layout.linkDistanceRangeEl.addEventListener("input", () => {
     const raw = Number.parseFloat(state.layout.linkDistanceRangeEl.value);
     state.forceTuning.linkDistance = clamp((Number.isFinite(raw) ? raw : 100) / 100, 0.6, 1.8);
     syncForceControlText(state);
-    reheatSimulation(state, 0.84);
+    boostInteractiveFrameRate(state);
+    reheatSimulation(state, 0.52);
   });
 
   window.addEventListener("resize", () => {

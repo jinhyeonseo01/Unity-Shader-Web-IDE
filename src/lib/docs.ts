@@ -300,8 +300,15 @@ function buildPathGroups(docs: DocEntry[], prefix: string, locale: Locale): Side
       id: `${prefix.replace(/\W+/g, "-")}${key}`,
       title: formatGroupTitle(key, locale),
       docs: sortDocsInPathGroup(groupedDocs, prefix, key),
-      defaultOpen: index === 0,
+      defaultOpen: isDefaultOpenPathGroup(prefix, key, index),
     }));
+}
+
+function isDefaultOpenPathGroup(prefix: string, key: string, index: number): boolean {
+  if (index === 0) {
+    return true;
+  }
+  return prefix === "generated/" && key === "graph-view";
 }
 
 function getPathGroupPriority(prefix: string, key: string): number {

@@ -84,6 +84,10 @@
 - 노드 드래그:
   - 선택 노드 + 인접 노드에 감쇠(weighted) 이동 전파
   - 전파 대상은 `buildDragInfluenceMap()` 기준
+  - 이동량은 `client` 델타를 직접 쓰지 않고 `client -> canvas -> world` 선형 변환 후
+    world delta를 사용 (zoom/pan 상태에서도 드래그 이동량 일관성 유지)
+  - 드래그 시작 임계치(`NODE_DRAG_MOVE_THRESHOLD_PX`) 판정은 화면 px 기준으로 유지
+  - 임계치 통과 시 시작 기준점을 client/world 모두 재설정(rebase)해 초기 팝(jump) 방지
 - 노드 hover/focus:
   - incoming/outgoing 방향 강조
   - 비관련 노드/엣지 dim 처리

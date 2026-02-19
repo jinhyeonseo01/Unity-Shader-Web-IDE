@@ -114,6 +114,13 @@
     @apply grid gap-1;
   }
 
+  .shader-refgraph-search-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
   .shader-refgraph-search-panel {
     display: none;
     margin-top: 0.4rem;
@@ -126,6 +133,29 @@
   .shader-refgraph-input-label {
     @apply font-mono text-[0.67rem] uppercase tracking-[0.13em];
     color: var(--srg-muted);
+  }
+
+  .shader-refgraph-icon-button {
+    @apply inline-flex items-center justify-center rounded-md border outline-none transition-colors;
+    width: 1.72rem;
+    height: 1.72rem;
+    border-color: #bfd2e7;
+    background: #ffffff;
+    color: #4e6b8c;
+    flex: 0 0 auto;
+  }
+
+  .shader-refgraph-icon-button:hover,
+  .shader-refgraph-icon-button:focus-visible {
+    border-color: #5a92d5;
+    color: #173454;
+    background: #edf4ff;
+  }
+
+  .shader-refgraph-reset-icon {
+    width: 0.94rem;
+    height: 0.94rem;
+    fill: currentColor;
   }
 
   .shader-refgraph-input {

@@ -1,5 +1,7 @@
 import {
   clamp,
+  NODE_HEIGHT,
+  NODE_WIDTH,
   type GraphLayout,
   type TraversedEdge,
   type TraversedNode,
@@ -46,6 +48,11 @@ export type ForceStepContext = {
 const ZERO_OFFSET: OffsetLike = { x: 0, y: 0 };
 const MAX_REPULSION_DIST_SQ = 840 * 840;
 const MIN_REPULSION_DIST_SQ = 18 * 18;
+const ROOT_KEEP_OUT_RADIUS = 340;
+const ROOT_KEEP_OUT_RADIUS_SQ = ROOT_KEEP_OUT_RADIUS * ROOT_KEEP_OUT_RADIUS;
+const COLLISION_MIN_CENTER_X = NODE_WIDTH * 0.92;
+const COLLISION_MIN_CENTER_Y = NODE_HEIGHT * 0.86;
+const SECONDARY_EDGE_SPRING_SCALE = 0.32;
 
 function resolveTargetPosition(
   layout: GraphLayout,
@@ -68,24 +75,87 @@ function applyRepulsionPair(
   strength: number,
   stepDt: number,
   draggedFileId: string | null,
+  maxDepth: number,
 ): void {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const distSq = clamp(dx * dx + dy * dy, MIN_REPULSION_DIST_SQ, MAX_REPULSION_DIST_SQ);
   if (distSq >= MAX_REPULSION_DIST_SQ) return;
 
+  const depthSpan = Math.max(1, maxDepth);
+  const shallowA = 1 - clamp(a.depth / depthSpan, 0, 1);
+  const shallowB = 1 - clamp(b.depth / depthSpan, 0, 1);
+  // Shallow nodes repel more strongly than deep nodes.
+  const pairBoost = 0.82 + (shallowA + shallowB) * 0.24;
+  const responseScaleA = 0.78 + shallowA * 0.62;
+  const responseScaleB = 0.78 + shallowB * 0.62;
+
   const dist = Math.sqrt(distSq) || 1;
-  const force = (strength / distSq) * stepDt;
+  const force = (strength / distSq) * stepDt * pairBoost;
   const fx = (dx / dist) * force;
   const fy = (dy / dist) * force;
 
   if (a.fileId !== draggedFileId) {
-    a.vx -= fx;
-    a.vy -= fy;
+    a.vx -= fx * responseScaleA;
+    a.vy -= fy * responseScaleA;
   }
   if (b.fileId !== draggedFileId) {
-    b.vx += fx;
-    b.vy += fy;
+    b.vx += fx * responseScaleB;
+    b.vy += fy * responseScaleB;
+  }
+}
+
+function applyCollisionPair(
+  a: ForceNodeState,
+  b: ForceNodeState,
+  strength: number,
+  stepDt: number,
+  draggedFileId: string | null,
+  rootFileId: string,
+): void {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  const overlapX = COLLISION_MIN_CENTER_X - absDx;
+  const overlapY = COLLISION_MIN_CENTER_Y - absDy;
+  if (overlapX <= 0 || overlapY <= 0) return;
+
+  const axisIsX = overlapX <= overlapY;
+  const axisOverlap = axisIsX ? overlapX : overlapY;
+  if (axisOverlap <= 0) return;
+
+  const axisLimit = axisIsX ? COLLISION_MIN_CENTER_X : COLLISION_MIN_CENTER_Y;
+  const overlapRatio = clamp(axisOverlap / Math.max(1, axisLimit), 0, 1);
+  // Stronger push only when nodes are very close (deep overlap).
+  const severityBoost = 1 + overlapRatio * 1.8 + overlapRatio * overlapRatio * 2.6;
+  const impulse = Math.min(24, axisOverlap * strength * stepDt * severityBoost);
+  if (impulse <= 0) return;
+
+  const dirX = dx >= 0 ? 1 : -1;
+  const dirY = dy >= 0 ? 1 : -1;
+  const pushX = axisIsX ? dirX * impulse : 0;
+  const pushY = axisIsX ? 0 : dirY * impulse;
+
+  const aLocked = a.fileId === draggedFileId || a.fileId === rootFileId;
+  const bLocked = b.fileId === draggedFileId || b.fileId === rootFileId;
+
+  if (!aLocked && !bLocked) {
+    a.vx -= pushX * 0.5;
+    a.vy -= pushY * 0.5;
+    b.vx += pushX * 0.5;
+    b.vy += pushY * 0.5;
+    return;
+  }
+
+  if (!aLocked) {
+    a.vx -= pushX;
+    a.vy -= pushY;
+  }
+  if (!bLocked) {
+    b.vx += pushX;
+    b.vy += pushY;
   }
 }
 
@@ -138,7 +208,7 @@ export function createForceSimulation(
 
   return {
     nodes,
-    alpha: Math.max(0.22, previous?.alpha ?? 0.92),
+    alpha: Math.max(0.16, previous?.alpha ?? 0.64),
     stepCount: previous?.stepCount ?? 0,
   };
 }
@@ -159,12 +229,14 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const rootId = ctx.rootFileId;
   const draggedId = ctx.draggedFileId;
 
-  const radialK = (0.016 + ctx.tuning.radial * 0.082) * (0.16 + alphaForce * 1.06);
-  const centerK = (0.0012 + ctx.tuning.center * 0.016) * (0.08 + alphaForce * 1.02);
-  const springK = (0.005 + ctx.tuning.link * 0.048) * (0.2 + alphaRelax * 0.98);
-  const repulsionK = (34 + ctx.tuning.repulsion * 320) * (0.4 + alphaRelax * 0.94);
-  const damping = clamp(0.82 - ctx.tuning.link * 0.03 + (1 - alpha) * 0.11, 0.78, 0.95);
-  const speedLimit = 38;
+  // Conservative force profile: weaker attraction, faster stabilization.
+  const radialK = (0.0105 + ctx.tuning.radial * 0.052) * (0.11 + alphaForce * 0.68);
+  const centerK = (0.00072 + ctx.tuning.center * 0.0105) * (0.05 + alphaForce * 0.62);
+  const springK = (0.003 + ctx.tuning.link * 0.028) * (0.13 + alphaRelax * 0.62);
+  const repulsionK = (30 + ctx.tuning.repulsion * 255) * (0.34 + alphaRelax * 0.72);
+  const collisionK = (0.03 + ctx.tuning.repulsion * 0.12) * (0.42 + alphaRelax * 0.64);
+  const damping = clamp(0.89 - ctx.tuning.link * 0.014 + (1 - alpha) * 0.06, 0.88, 0.98);
+  const speedLimit = 22;
 
   for (const traversedNode of ctx.traversalNodes) {
     const node = sim.nodes.get(traversedNode.fileId);
@@ -183,7 +255,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     node.vx += (target.x - node.x) * radialK * stepDt;
     node.vy += (target.y - node.y) * radialK * stepDt;
 
-    const rootBoost = node.fileId === rootId ? 1.7 : 1;
+    const rootBoost = node.fileId === rootId ? 1.3 : 1;
     node.vx += -node.x * centerK * stepDt * rootBoost;
     node.vy += -node.y * centerK * stepDt * rootBoost;
   }
@@ -207,7 +279,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     const desired = clamp(baseDist * ctx.tuning.linkDistance, 112, 760);
     const delta = dist - desired;
 
-    const force = delta * springK * stepDt;
+    const edgeSpringScale = edge.isCycle ? SECONDARY_EDGE_SPRING_SCALE : 1;
+    const force = delta * springK * edgeSpringScale * stepDt;
     const fx = (dx / dist) * force;
     const fy = (dy / dist) * force;
 
@@ -221,15 +294,50 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     }
   }
 
+  const rootNode = sim.nodes.get(rootId);
+  if (rootNode && rootNode.fileId !== draggedId) {
+    const keepOutStrength =
+      (0.056 + ctx.tuning.repulsion * 0.3) * (0.5 + alphaForce * 1.18);
+    for (const traversedNode of ctx.traversalNodes) {
+      const node = sim.nodes.get(traversedNode.fileId);
+      if (!node || node.fileId === rootId || node.fileId === draggedId) continue;
+
+      const dx = node.x - rootNode.x;
+      const dy = node.y - rootNode.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq >= ROOT_KEEP_OUT_RADIUS_SQ) continue;
+
+      const dist = Math.max(1, Math.sqrt(distSq));
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const proximity = clamp(1 - dist / ROOT_KEEP_OUT_RADIUS, 0, 1);
+      const proximityWeight =
+        proximity * 0.35 +
+        proximity * proximity * 1.9 +
+        proximity * proximity * proximity * 2.4;
+      const push = keepOutStrength * proximityWeight * stepDt;
+
+      node.vx += nx * push;
+      node.vy += ny * push;
+    }
+  }
+
   const states = ctx.traversalNodes
     .map((node) => sim.nodes.get(node.fileId))
     .filter((node): node is ForceNodeState => Boolean(node));
   const count = states.length;
+  let maxTraversalDepth = 0;
+  for (const node of states) {
+    if (node.depth > maxTraversalDepth) {
+      maxTraversalDepth = node.depth;
+    }
+  }
 
   if (count <= 220) {
     for (let i = 0; i < count; i += 1) {
       for (let j = i + 1; j < count; j += 1) {
-        applyRepulsionPair(states[i], states[j], repulsionK, stepDt, draggedId);
+        applyRepulsionPair(states[i], states[j], repulsionK, stepDt, draggedId, maxTraversalDepth);
+        applyCollisionPair(states[i], states[j], collisionK, stepDt, draggedId, rootId);
       }
     }
   } else {
@@ -239,7 +347,15 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
       for (let s = 1; s <= sampleCount; s += 1) {
         const j = (i * 97 + sim.stepCount * 31 + s * 53) % count;
         if (j === i) continue;
-        applyRepulsionPair(a, states[j], repulsionK * 0.52, stepDt, draggedId);
+        applyRepulsionPair(
+          a,
+          states[j],
+          repulsionK * 0.48,
+          stepDt,
+          draggedId,
+          maxTraversalDepth,
+        );
+        applyCollisionPair(a, states[j], collisionK * 0.72, stepDt, draggedId, rootId);
       }
     }
   }
@@ -264,8 +380,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   }
 
   const energyPerNode = states.length > 0 ? totalEnergy / states.length : 0;
-  const cooling = energyPerNode < 0.11 ? 0.93 : 0.96;
-  const injection = Math.min(0.014, energyPerNode * 0.008);
+  const cooling = energyPerNode < 0.11 ? 0.9 : 0.945;
+  const injection = Math.min(0.006, energyPerNode * 0.0045);
   sim.alpha = clamp(sim.alpha * cooling + injection, 0, 1);
   sim.stepCount += 1;
   return totalEnergy;

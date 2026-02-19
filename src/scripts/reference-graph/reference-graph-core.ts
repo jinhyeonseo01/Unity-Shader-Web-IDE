@@ -602,6 +602,14 @@ function normalizeAngle(angle: number): number {
   return normalized;
 }
 
+function alignAngleNear(targetAngle: number, referenceAngle: number): number {
+  const twoPi = Math.PI * 2;
+  let aligned = targetAngle;
+  while (aligned - referenceAngle > Math.PI) aligned -= twoPi;
+  while (aligned - referenceAngle < -Math.PI) aligned += twoPi;
+  return aligned;
+}
+
 function circularMean(angles: number[]): number | null {
   if (angles.length === 0) return null;
   let sinSum = 0;
@@ -732,13 +740,52 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
     const radius = requiredRadius;
     const angleStep = count > 1 ? (Math.PI * 2) / count : Math.PI * 2;
     const anchoredStart = ordered.find((entry) => entry.anchorAngle !== null)?.anchorAngle;
-    const startAngle =
+    const fallbackStartAngle =
       anchoredStart !== undefined && anchoredStart !== null
         ? normalizeAngle(anchoredStart - angleStep * 0.5)
         : -Math.PI / 2 + (depth % 2 === 0 ? 0 : angleStep * 0.5);
 
+    // Keep 1-depth as classic circular ring.
+    // For depth >= 2, bias angles toward parent anchors while keeping arc spacing.
+    const layerAngles: number[] = [];
     for (let i = 0; i < count; i += 1) {
-      const angle = startAngle + i * angleStep;
+      layerAngles.push(fallbackStartAngle + i * angleStep);
+    }
+    if (depth >= 2 && count > 2) {
+      const minGap = Math.min(
+        angleStep * 0.96,
+        Math.max(angleStep * 0.46, (NODE_X_SPACING * 0.72) / Math.max(1, radius)),
+      );
+      const lastIndex = count - 1;
+      const relaxIterations = 7;
+
+      for (let iter = 0; iter < relaxIterations; iter += 1) {
+        for (let i = 0; i < count; i += 1) {
+          const anchorAngle = ordered[i].anchorAngle;
+          if (anchorAngle === null) continue;
+          const anchored = alignAngleNear(anchorAngle, layerAngles[i]);
+          layerAngles[i] += (anchored - layerAngles[i]) * 0.52;
+        }
+
+        for (let i = 1; i < count; i += 1) {
+          const minAllowed = layerAngles[i - 1] + minGap;
+          if (layerAngles[i] < minAllowed) {
+            layerAngles[i] = minAllowed;
+          }
+        }
+
+        const maxLast = layerAngles[0] + Math.PI * 2 - minGap;
+        const overflow = layerAngles[lastIndex] - maxLast;
+        if (overflow > 0) {
+          for (let i = 1; i < count; i += 1) {
+            layerAngles[i] -= overflow * (i / lastIndex);
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < count; i += 1) {
+      const angle = depth >= 2 ? normalizeAngle(layerAngles[i]) : layerAngles[i];
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius;
       positions.set(ordered[i].node.fileId, { x, y, depth });
