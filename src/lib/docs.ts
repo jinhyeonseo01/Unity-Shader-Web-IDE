@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { normalizePathSlashes } from "./path-utils";
 import type { Locale } from "./i18n";
+import { t, type I18nTextKey } from "./i18n-text";
 import {
   isGeneratedCodeIndexDoc,
   isGeneratedCodeLeafDoc,
@@ -36,76 +37,44 @@ export type SidebarSection = {
 type SidebarBucket = "core" | "imported" | "generated";
 type ChapterBand = {
   id: string;
-  title: string;
-  description: string;
+  titleKey: I18nTextKey;
+  descriptionKey: I18nTextKey;
   start: number;
   end: number;
 };
 
 const sorter = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 const docsRoot = path.join(process.cwd(), "book");
-const coreChapterBandsByLocale: Record<Locale, ChapterBand[]> = {
-  ko: [
-    {
-      id: "foundations",
-      title: "기초 (00-09)",
-      description: "SRP/URP 기본 구조와 셰이더 작성의 기반",
-      start: 0,
-      end: 9,
-    },
-    {
-      id: "pipeline-practice",
-      title: "파이프라인 실전 (10-22)",
-      description: "실무형 패스/포스트/호환성 패턴",
-      start: 10,
-      end: 22,
-    },
-    {
-      id: "subculture-research",
-      title: "서브컬쳐 리서치 (23-34)",
-      description: "게임 사례/리서치 허브 중심 분석",
-      start: 23,
-      end: 34,
-    },
-    {
-      id: "tech-deep-dive",
-      title: "기술 심화 (35-48)",
-      description: "기술 단위별 심화(램프, SDF, OIT 등)",
-      start: 35,
-      end: 48,
-    },
-  ],
-  en: [
-    {
-      id: "foundations",
-      title: "Foundations (00-09)",
-      description: "Core SRP/URP architecture and shader authoring fundamentals.",
-      start: 0,
-      end: 9,
-    },
-    {
-      id: "pipeline-practice",
-      title: "Pipeline Practice (10-22)",
-      description: "Production-oriented pass, post-process, and compatibility patterns.",
-      start: 10,
-      end: 22,
-    },
-    {
-      id: "subculture-research",
-      title: "Subculture Research (23-34)",
-      description: "Game case studies and research-hub-driven analysis.",
-      start: 23,
-      end: 34,
-    },
-    {
-      id: "tech-deep-dive",
-      title: "Tech Deep Dive (35-48)",
-      description: "Deep dives by technique unit (ramp, SDF, OIT, etc.).",
-      start: 35,
-      end: 48,
-    },
-  ],
-};
+const coreChapterBands: ChapterBand[] = [
+  {
+    id: "foundations",
+    titleKey: "docs.band.foundations.title",
+    descriptionKey: "docs.band.foundations.description",
+    start: 0,
+    end: 9,
+  },
+  {
+    id: "pipeline-practice",
+    titleKey: "docs.band.pipeline.title",
+    descriptionKey: "docs.band.pipeline.description",
+    start: 10,
+    end: 22,
+  },
+  {
+    id: "subculture-research",
+    titleKey: "docs.band.subculture.title",
+    descriptionKey: "docs.band.subculture.description",
+    start: 23,
+    end: 34,
+  },
+  {
+    id: "tech-deep-dive",
+    titleKey: "docs.band.deepdive.title",
+    descriptionKey: "docs.band.deepdive.description",
+    start: 35,
+    end: 48,
+  },
+];
 
 let docsCache: DocEntry[] | null = null;
 
@@ -155,33 +124,24 @@ export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): Si
   if (generatedGroups.length) {
     sections.push({
       id: "generated",
-      title: "Shader Code Viewer",
-      description:
-        locale === "en"
-          ? "Auto-generated references and indices for Shader Code Viewer."
-          : "Shader Code Viewer용 자동 생성 레퍼런스와 인덱스입니다.",
+      title: t(locale, "docs.section.generated.title"),
+      description: t(locale, "docs.section.generated.description"),
       groups: generatedGroups,
     });
   }
   if (coreGroups.length) {
     sections.push({
       id: "core",
-      title: locale === "en" ? "Core Study Track" : "핵심 학습 트랙",
-      description:
-        locale === "en"
-          ? "Main chapters arranged as a structured study flow."
-          : "핵심 학습 흐름을 순서대로 구성한 메인 챕터입니다.",
+      title: t(locale, "docs.section.core.title"),
+      description: t(locale, "docs.section.core.description"),
       groups: coreGroups,
     });
   }
   if (importedGroups.length) {
     sections.push({
       id: "imported",
-      title: locale === "en" ? "Imported Notes" : "가져온 노트",
-      description:
-        locale === "en"
-          ? "Reference notes aggregated from external sources."
-          : "외부 자료를 정리한 참고 모음입니다.",
+      title: t(locale, "docs.section.imported.title"),
+      description: t(locale, "docs.section.imported.description"),
       groups: importedGroups,
     });
   }
@@ -269,11 +229,10 @@ function classifySidebarBucket(relativePath: string): SidebarBucket {
 }
 
 function buildCoreGroups(docs: DocEntry[], locale: Locale): SidebarGroup[] {
-  const coreChapterBands = coreChapterBandsByLocale[locale];
   const groups = coreChapterBands.map((band) => ({
     id: band.id,
-    title: band.title,
-    description: band.description,
+    title: t(locale, band.titleKey),
+    description: t(locale, band.descriptionKey),
     start: band.start,
     end: band.end,
     docs: [] as DocEntry[],
@@ -306,8 +265,8 @@ function buildCoreGroups(docs: DocEntry[], locale: Locale): SidebarGroup[] {
   if (uncategorized.length > 0) {
     result.push({
       id: "misc",
-      title: locale === "en" ? "Miscellaneous" : "기타",
-      description: locale === "en" ? "Documents outside the numbered tracks" : "번호 체계 밖의 문서",
+      title: t(locale, "docs.group.misc.title"),
+      description: t(locale, "docs.group.misc.description"),
       docs: uncategorized,
       defaultOpen: false,
     });
@@ -359,7 +318,7 @@ function groupKeyFromPath(relativePath: string, prefix: string): string {
 
 function formatGroupTitle(key: string, locale: Locale): string {
   if (key === "overview") {
-    return locale === "en" ? "Overview" : "개요";
+    return t(locale, "docs.group.overview");
   }
 
   return key

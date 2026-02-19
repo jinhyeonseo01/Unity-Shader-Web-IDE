@@ -2,19 +2,20 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import { getAllDocs, getDocByRelativePath } from "../../lib/docs";
 import { renderMarkdown } from "../../lib/markdown";
-import { SITE_DESCRIPTION_EN, SITE_NAME_EN } from "../../lib/site-config";
+import { getSiteDescription, getSiteName } from "../../lib/site-config";
 import { isEnglishContentAvailable } from "../../lib/i18n";
+import { t } from "../../lib/i18n-text";
 import { localizeDocForLocale } from "../../lib/generated-doc-localize";
 
 const docs = getAllDocs();
 const homeDoc = getDocByRelativePath("index.md");
 const localizedHomeDoc = homeDoc ? localizeDocForLocale(homeDoc, "en") : null;
 
-const title = localizedHomeDoc?.title ?? SITE_NAME_EN;
-const description = localizedHomeDoc?.description ?? SITE_DESCRIPTION_EN;
+const title = localizedHomeDoc?.title ?? getSiteName("en");
+const description = localizedHomeDoc?.description ?? getSiteDescription("en");
 const rendered = homeDoc
   ? renderMarkdown(localizedHomeDoc!.content, homeDoc.relativePath, "en")
-  : { html: "<p>`book/index.md`를 찾을 수 없습니다.</p>", toc: [] };
+  : { html: `<p>${t("en", "page.error.missingBookIndex")}</p>`, toc: [] };
 const localizedContentAvailable = homeDoc
   ? isEnglishContentAvailable(homeDoc.relativePath)
   : false;

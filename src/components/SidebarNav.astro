@@ -1,6 +1,7 @@
 ---
 import type { SidebarSection } from "../lib/docs";
 import { withLocalePrefix, type Locale } from "../lib/i18n";
+import { t } from "../lib/i18n-text";
 
 interface Props {
   sections: SidebarSection[];
@@ -9,7 +10,7 @@ interface Props {
 }
 
 const { sections, currentRoute, locale = "ko" } = Astro.props as Props;
-const navAriaLabel = locale === "en" ? "Documentation navigation" : "문서 내비게이션";
+const navAriaLabel = t(locale, "sidebar.nav.aria");
 
 const docHref = (doc: { routePath: string }) => withLocalePrefix(doc.routePath, locale);
 const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRoute;

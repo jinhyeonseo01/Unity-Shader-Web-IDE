@@ -9,13 +9,12 @@ import {
   withLocalePrefix,
   type Locale,
 } from "../lib/i18n";
+import { t } from "../lib/i18n-text";
 import {
   QUICK_LINKS,
-  SITE_DESCRIPTION,
-  SITE_DESCRIPTION_EN,
-  SITE_NAME,
-  SITE_NAME_EN,
-  TECH_BLOG_BUTTON_LABEL,
+  getSiteDescription,
+  getSiteName,
+  getTechBlogButtonLabel,
   TECH_BLOG_OG_PROFILE_IMAGE,
   TECH_BLOG_URL,
 } from "../lib/site-config";
@@ -51,15 +50,17 @@ const baseRoutePath = baseRoutePathProp || stripLocalePrefixFromRoute(currentRou
 const localizedContentAvailable = localizedContentAvailableProp ?? true;
 const showMissingLocaleBadge = locale === "en" && !localizedContentAvailable;
 const sections = groupDocsForSidebar(docs, locale);
-const seoTitle = title?.trim() || (locale === "en" ? SITE_NAME_EN : SITE_NAME);
-const seoDescription = description?.trim() || (locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION);
+const seoTitle = title?.trim() || getSiteName(locale);
+const seoDescription = description?.trim() || getSiteDescription(locale);
 const ogType = baseRoutePath === "/" ? "website" : "article";
 const showTocPanel = !baseRoutePath.startsWith("/generated/");
 const htmlLang = locale === "en" ? "en" : "ko";
 const ogLocale = locale === "en" ? "en_US" : "ko_KR";
-const introLabel = locale === "en" ? SITE_NAME_EN : SITE_NAME;
-const introDescription = locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION;
-const languageLabel = locale === "en" ? "Language" : "언어";
+const introLabel = getSiteName(locale);
+const introDescription = getSiteDescription(locale);
+const languageLabel = t(locale, "layout.language.label");
+const techBlogButtonLabel = getTechBlogButtonLabel(locale);
+const unavailableLabel = t(locale, "layout.badge.unavailable");
 const koUrl = withLocalePrefix(baseRoutePath, "ko");
 const enUrl = withLocalePrefix(baseRoutePath, "en");
 const relativePath =
@@ -107,7 +108,7 @@ function normalizeSeoPath(pathname: string): string {
     <link rel="alternate" hreflang="x-default" href={koCanonicalUrl} />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:site_name" content={getSiteName("ko")} />
     <meta property="og:locale" content={ogLocale} />
     {
       hasEnglishAlternate && (
@@ -143,7 +144,7 @@ function normalizeSeoPath(pathname: string): string {
       <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6">
         <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
           <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            {SITE_NAME_EN}
+            {getSiteName("en")}
           </p>
           <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink">
             {introLabel}
@@ -163,7 +164,7 @@ function normalizeSeoPath(pathname: string): string {
               decoding="async"
             />
             <span class="min-w-0">
-              <span class="block truncate text-sm font-semibold text-ink">{TECH_BLOG_BUTTON_LABEL}</span>
+              <span class="block truncate text-sm font-semibold text-ink">{techBlogButtonLabel}</span>
               <span class="block truncate text-xs text-muted">techblog.clerindev.com</span>
             </span>
           </a>
@@ -180,7 +181,7 @@ function normalizeSeoPath(pathname: string): string {
                 href={koUrl}
                 aria-current={locale === "ko" ? "page" : undefined}
               >
-                한국어
+                {t(locale, "layout.locale.ko")}
               </a>
               <a
                 class:list={[
@@ -193,10 +194,10 @@ function normalizeSeoPath(pathname: string): string {
                 aria-current={locale === "en" ? "page" : undefined}
               >
                 <span class="inline-flex items-center justify-center gap-1.5">
-                  English
+                  {t(locale, "layout.locale.en")}
                   {!hasEnglishAlternate && locale !== "en" && (
                     <span class="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold leading-3 text-amber-700">
-                      없음
+                      {unavailableLabel}
                     </span>
                   )}
                 </span>
@@ -229,7 +230,7 @@ function normalizeSeoPath(pathname: string): string {
             <p class="font-mono text-xs tracking-wide text-muted">{currentPathLabel}</p>
             {showMissingLocaleBadge && (
               <span class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-amber-700">
-                없음
+                {unavailableLabel}
               </span>
             )}
           </div>
