@@ -1,0 +1,252 @@
+# Shader Viewer `bootstrap.ts` 구조 명세 (AI 전용)
+
+이 문서는 `src/scripts/shader-viewer/bootstrap.ts`(약 1600 LOC)의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
+
+## 1. 파일 목적과 범위
+
+- 대상 파일: `src/scripts/shader-viewer/bootstrap.ts`
+- 역할: Shader Code Viewer 런타임 오케스트레이션
+- 핵심 책임:
+1. Monaco 로드 및 언어 등록
+2. 정적 인덱스(JSON) 로드
+3. 상태 인덱싱(Map 기반)
+4. 레이아웃 마운트/패널 인터랙션
+5. 정의 이동/참조 찾기/hover/outline provider 연결
+6. URL 딥링크 + legacy hash 브리지
+7. 히스토리(뒤로/앞으로) 네비게이션
+
+비고: 파서/색인 생성은 이 파일 책임이 아니다. 이 파일은 이미 생성된 산출물(`book/public/generated/**/viewer/*.json`)만 소비한다.
+
+## 2. 외부 입력 계약 (contracts)
+
+### 2.1 DOM 입력
+
+- mount 루트는 `data-shader-viewer-root`를 가지는 엘리먼트여야 한다.
+- 필수 dataset:
+1. `data-viewer-version` (`versionDir` 값, 예: `urp-17.3.0`)
+- 선택 dataset:
+1. `data-file-id` (초기 파일 강제)
+- `data-route-path`는 현재 `bootstrap.ts`에서 직접 사용하지 않는다.
+
+### 2.2 네트워크 입력
+
+- Manifest:
+1. `/generated/${versionDir}/viewer/manifest.json`
+- File payload:
+1. `/generated/${versionDir}/viewer/files/${fileKey}.json`
+- Symbol chunk:
+1. `manifest.symbolChunks[*].path` (현재는 `all` 우선)
+
+스키마 타입은 `src/scripts/shader-viewer/types.ts`를 따른다.
+
+## 3. 상태 모델 (`ViewerRuntimeState`)
+
+`ViewerRuntimeState`는 기능별 Map 캐시를 중심으로 구성된다.
+
+### 3.1 UI 핸들
+
+- `root`, `shellEl`, `filesPanelEl`, `outlinePanelEl`, splitters
+- `filesListEl`, `outlineListEl`, `refsListEl`, `statusEl`
+- 툴바 버튼: back/forward/go-def/find-refs
+- 패널 토글 버튼: files/outline
+
+### 3.2 데이터 캐시
+
+- 파일/모델:
+1. `fileEntriesById`
+2. `fileCache`, `fileLoadPromises`
+3. `modelByFileId`, `modelLoadPromises`
+- 심볼/참조:
+1. `symbolsById`
+2. `symbolsByName`, `navigableSymbolsByName`
+3. `symbolsByFileId`
+4. `referencesBySymbolId`
+5. `referencesBySymbolByFileId`
+6. `referenceById`
+7. `sortedReferencesBySymbolId`
+- include/outline:
+1. `includeSymbolsByFileLine`
+2. `includeEdgesByFileLine`
+3. `sortedOutlineByFileId`
+4. `legacyAnchorToSymbolId`
+
+### 3.3 뷰 상태
+
+- `currentFileId`, `activeSymbolId`
+- 패널 상태: `isFilesCollapsed`, `isOutlineCollapsed`
+- 패널 폭: `filesWidth`, `outlineWidth`
+- 접힘 폭: `filesCollapsedWidth`, `outlineCollapsedWidth`
+- 네비게이션 히스토리: `navBack`, `navForward`, `currentNav`
+- 데코레이션 ID: `flashDecorationIds`, `refDecorationIds`, `semanticDecorationIds`
+- 시맨틱 하이라이트: `semanticHighlightsByFileId`
+
+## 4. 초기화 순서 (`mountSingle`)
+
+`mountSingle`은 아래 순서를 유지한다.
+
+1. `data-viewer-version` 검증
+2. Monaco CDN 로드 (`loadMonacoFromCdn`)
+3. 언어 등록 (`registerShaderLanguages`)
+4. manifest 로드
+5. symbol chunk 경로 선택(`all` 우선) 후 로드
+6. 레이아웃 DOM 생성 (`mountLayout`)
+7. read-only editor 생성
+8. 런타임 state 생성
+9. chunk 인덱싱 (`indexChunkIntoState`)
+10. provider 등록 (`registerProviders`)
+11. 레이아웃/네비/인터랙션/legacy bridge 등록
+12. 초기 파일 결정:
+   - URL `file` 쿼리
+   - `data-file-id`
+   - manifest 첫 파일
+13. 파일 open (`openFile`)
+14. 초기 이동 우선순위 처리:
+   - `ref`+`symbol`
+   - `symbol`
+   - `line`/`col`
+   - `hash` legacy
+15. `currentNav` 보정
+16. 커서 변경 이벤트로 active symbol 동기화
+
+## 5. 핵심 기능 책임 분할 (현재 파일 내부)
+
+### 5.1 로딩/캐시 계층
+
+- `loadFilePayload`: 파일 JSON fetch + promise dedupe
+- `ensureModel`: Monaco model 생성/재사용 + promise dedupe
+
+### 5.2 인덱싱 계층
+
+- `indexChunkIntoState`:
+1. 이름 인덱스
+2. 파일 인덱스
+3. include line 인덱스
+4. legacy anchor 인덱스
+5. references 인덱스
+6. semantic highlight 전처리
+
+### 5.3 뷰 렌더링 계층
+
+- 파일 패널: `updateFileList`
+- 아웃라인: `updateOutline`
+- 참조 패널: `updateReferencesPanel`
+- 상태바: `setStatus`
+
+### 5.4 내비게이션 계층
+
+- 단일 이동: `navigateToRange`
+- 히스토리: `navigateHistory`, `updateNavigationButtons`
+- URL 동기화: `updateUrl`
+- legacy hash: `navigateFromLegacyAnchor`, `registerLegacyAnchorBridge`
+
+### 5.5 인터랙션 계층
+
+- 액션 가능 여부: `getActionAvailabilityAtPosition`, `updateInteractionActionAvailability`
+- 정의 이동 실행: `goToDefinitionFromPosition`
+- 참조 찾기 포커스: `focusReferencesAtPosition`
+- 입력 바인딩: `registerInteractionBindings`
+
+### 5.6 레이아웃 계층
+
+- 접힘/펼침: `setFilesCollapsed`, `setOutlineCollapsed`
+- 리사이즈 드래그: `registerPanelResizers`
+- 트랙 폭 계산/클램프: `clampExpandedPanelWidths`, `applyPanelTrackWidths`
+
+### 5.7 Monaco provider 계층
+
+- Definition provider
+- Reference provider
+- Hover provider
+- DocumentSymbol provider
+
+## 6. URL 및 딥링크 규약
+
+현재 viewer는 아래 쿼리를 사용한다.
+
+- `file`: `fileId`
+- `line`, `col`: 1-based 좌표
+- `symbol`: `symbolId`
+- `ref`: `refId`
+
+`navigateToRange(..., { updateUrl: true })`가 URL을 갱신한다.
+
+초기 로딩 우선순위는 `ref/symbol > symbol > line/col > hash`다.
+
+## 7. include 이동 규칙
+
+- 커서 위치가 include range 근처면 include 우선으로 판단
+- include target이 manifest 파일셋에 있으면 target 파일 `1:1`로 이동
+- include symbol이 있으면 symbolId를 함께 전달해 참조 패널/하이라이트 연동
+
+## 8. F12/Shift+F12 동작 규칙
+
+- 사용 가능 여부는 항상 커서 위치 기준으로 계산
+- `Go To Definition`은 아래 트리거로 실행:
+1. F12/F2/Ctrl(Cmd)+Enter 액션
+2. Ctrl(Cmd)+Click
+3. 툴바 버튼
+- `Find References`는 아래 트리거로 실행:
+1. Shift+F12/Shift+F2/Ctrl(Cmd)+Shift+Enter
+2. 툴바 버튼
+
+F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallback을 별도로 둔다.
+
+## 9. 데코레이션 계층
+
+- target flash: `shader-viewer-target-range` (약 550ms)
+- reference:
+1. definition: `shader-viewer-ref-definition`
+2. reference: `shader-viewer-ref-highlight`
+- semantic:
+1. function/macro/struct 별 definition vs usage 클래스 분리
+
+중복 데코레이션은 class+range 키로 제거한다.
+
+## 10. 불변조건 (수정 시 반드시 유지)
+
+1. 좌표는 1-based line/column
+2. `fileId`는 manifest의 canonical key와 정확히 일치
+3. include/definition/references는 반드시 실제 model URI로 resolve 후 Location 반환
+4. 파일/모델 fetch는 dedupe map을 통해 중복 요청 방지
+5. read-only 보장 (`readOnly`, `domReadOnly`)
+6. 패널 접힘 상태에서도 title 텍스트는 보이는 폭 유지
+7. history 이동은 `trackHistory: false`로 재귀 누적 방지
+
+## 11. 현재 기술 부채 포인트
+
+1. 파일 하나에 상태, UI, provider, 네비게이션이 모두 집중됨
+2. 테스트 가능한 pure 함수와 DOM 의존 함수 경계가 약함
+3. `mountSingle` 책임이 과다함
+
+## 12. 안전한 리팩터링 분해안 (권장)
+
+다음 순서로 쪼개면 리스크가 낮다.
+
+1. `state-index.ts`
+   - `indexChunkIntoState` 및 관련 Map helper
+2. `navigation.ts`
+   - `navigateToRange`, history, URL, legacy anchor
+3. `layout.ts`
+   - mountLayout, panel collapse, resizer
+4. `providers.ts`
+   - Monaco provider 등록 함수
+5. `interactions.ts`
+   - action availability, keyboard/mouse 바인딩
+6. `bootstrap.ts`
+   - orchestration만 남김
+
+## 13. AI 수정 체크리스트
+
+수정 전:
+1. `types.ts` 스키마 변경 여부 확인
+2. URL/legacy anchor 동작 영향 확인
+3. include 이동 경로 영향 확인
+
+수정 후:
+1. generated code page에서 초기 로드 정상
+2. F12/Shift+F12 동작 정상
+3. symbol 클릭 시 정확 위치 이동 정상
+4. history back/forward 정상
+5. files/outline 접힘/펼침 + 리사이즈 정상
+6. hover 대비/가독성 regression 없음
+
