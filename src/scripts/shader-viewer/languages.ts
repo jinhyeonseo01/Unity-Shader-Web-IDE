@@ -127,20 +127,33 @@ const HLSL_INTRINSICS = [
   "tex2Dlod",
 ];
 
+const HLSL_TEXCOORD_SEMANTICS = Array.from({ length: 16 }, (_, index) => `TEXCOORD${index}`);
+
 const HLSL_SEMANTICS = [
   "SV_Position",
+  "SV_POSITION",
   "SV_Target",
+  "SV_TARGET",
   "SV_Target0",
+  "SV_TARGET0",
   "SV_Target1",
+  "SV_TARGET1",
+  "SV_Target2",
+  "SV_TARGET2",
+  "SV_Target3",
+  "SV_TARGET3",
   "SV_Depth",
+  "SV_DEPTH",
   "SV_VertexID",
+  "SV_VERTEXID",
   "SV_InstanceID",
+  "SV_INSTANCEID",
   "SV_IsFrontFace",
-  "TEXCOORD0",
-  "TEXCOORD1",
-  "TEXCOORD2",
-  "TEXCOORD3",
+  "SV_ISFRONTFACE",
+  ...HLSL_TEXCOORD_SEMANTICS,
   "COLOR",
+  "COLOR0",
+  "COLOR1",
   "POSITION",
   "NORMAL",
   "TANGENT",
@@ -213,6 +226,7 @@ function createTokenProvider(config: TokenProviderConfig) {
           /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
           ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
         ],
+        [/\b(?:[A-Z][A-Z0-9_]{2,}|_+[A-Z0-9_]{2,})\b/, "identifier.macro"],
         [
           /[A-Za-z_][\w]*(?=\s*\()/,
           {
@@ -224,7 +238,6 @@ function createTokenProvider(config: TokenProviderConfig) {
             },
           },
         ],
-        [/\b(?:[A-Z][A-Z0-9_]{2,}|_+[A-Z0-9_]{2,})\b/, "identifier.macro"],
         [
           /[A-Za-z_][\w]*/,
           {

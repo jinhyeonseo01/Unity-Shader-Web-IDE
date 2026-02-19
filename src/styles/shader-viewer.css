@@ -469,15 +469,15 @@
   }
 
   .shader-viewer-semantic-function {
-    color: #ffd580 !important;
+    color: #dcdcaa !important;
     font-weight: 500;
   }
 
   .shader-viewer-semantic-function-definition {
-    color: #ffdf93 !important;
+    color: #dcdcaa !important;
     font-weight: 650;
     text-decoration: underline;
-    text-decoration-color: rgba(255, 223, 147, 0.55);
+    text-decoration-color: rgba(220, 220, 170, 0.58);
     text-underline-offset: 0.08em;
   }
 
@@ -514,6 +514,59 @@
     border-radius: 0;
     padding: 0;
     font-family: inherit;
+  }
+
+  /* Improve Monaco hover readability while preserving token colors from the editor theme. */
+  .shader-code-viewer-root .monaco-editor .monaco-hover {
+    background: #1f1f1f;
+    border: 1px solid #3c3f46;
+    color: #d4d4d4;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .hover-row,
+  .shader-code-viewer-root .monaco-editor .monaco-hover .hover-contents,
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover {
+    background: transparent;
+    color: #d4d4d4;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li, div) {
+    color: #d4d4d4;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(strong, b) {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li) > code {
+    background: #2a2d2e;
+    color: #ffd580;
+    border: 1px solid #42464f;
+    border-radius: 0.32rem;
+    padding: 0.08rem 0.34rem;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre {
+    background: #151618;
+    border: 1px solid #353942;
+    border-radius: 0.4rem;
+    padding: 0.42rem 0.56rem;
+    margin: 0.34rem 0;
+    overflow-x: auto;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    /* Do not set text color here so Monaco token highlighting remains intact. */
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover a {
+    color: #6cb5ff;
   }
 
   @keyframes shader-viewer-flash {
