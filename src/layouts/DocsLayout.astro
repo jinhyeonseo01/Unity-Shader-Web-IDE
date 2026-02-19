@@ -482,8 +482,61 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
         if (markdownBody) {
           markdownBody.classList.add("has-shader-viewer");
-          for (const root of shaderViewerRoots) {
-            markdownBody.appendChild(root);
+
+          const path = window.location.pathname || "";
+          const normalizedPath = path.endsWith("/") ? path.slice(0, -1) : path;
+          const isShaderViewerRoute = /^\/(?:en\/)?generated\/[^/]+\/code\/.+/i.test(normalizedPath);
+
+          const isCodeAnchorParagraph = (el: Element | null): el is HTMLElement => {
+            if (!(el instanceof HTMLElement)) return false;
+            if (el.tagName !== "P") return false;
+            return !!el.querySelector("a#code");
+          };
+
+          if (isShaderViewerRoute) {
+            const firstHeading = markdownBody.querySelector<HTMLElement>("h1, h2");
+            const topBlocks = document.createDocumentFragment();
+
+            for (const root of shaderViewerRoots) {
+              let headingEl: HTMLElement | null = null;
+              let cursor: Element | null = root.previousElementSibling;
+              while (cursor) {
+                if (cursor instanceof HTMLElement && /^H[1-6]$/.test(cursor.tagName)) {
+                  headingEl = cursor;
+                  break;
+                }
+                cursor = cursor.previousElementSibling;
+              }
+
+              const codeAnchorEl = isCodeAnchorParagraph(root.previousElementSibling)
+                ? root.previousElementSibling
+                : null;
+              const noteEl =
+                root.nextElementSibling instanceof HTMLElement && root.nextElementSibling.tagName === "BLOCKQUOTE"
+                  ? root.nextElementSibling
+                  : null;
+              const legacyAnchorsEl =
+                noteEl?.nextElementSibling instanceof HTMLElement &&
+                noteEl.nextElementSibling.classList.contains("shader-viewer-legacy-anchors")
+                  ? noteEl.nextElementSibling
+                  : null;
+
+              if (headingEl) topBlocks.appendChild(headingEl);
+              if (codeAnchorEl) topBlocks.appendChild(codeAnchorEl);
+              topBlocks.appendChild(root);
+              if (noteEl) topBlocks.appendChild(noteEl);
+              if (legacyAnchorsEl) topBlocks.appendChild(legacyAnchorsEl);
+            }
+
+            if (firstHeading) {
+              firstHeading.parentNode?.insertBefore(topBlocks, firstHeading.nextSibling);
+            } else {
+              markdownBody.prepend(topBlocks);
+            }
+          } else {
+            for (const root of shaderViewerRoots) {
+              markdownBody.appendChild(root);
+            }
           }
         }
 
