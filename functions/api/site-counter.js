@@ -21,7 +21,7 @@ export async function onRequest(context) {
       {
         error: "D1 binding not found",
         message:
-          "Configure one of these D1 bindings in Cloudflare Pages: CLERIN_SITE, SITE_COUNTER, or DB.",
+          "Configure one of these D1 bindings in Cloudflare Pages: CLERIN_SITE, SITE_COUNTER, DB, site_counter, or site-counter.",
       },
       500,
     );
@@ -115,7 +115,14 @@ export async function onRequest(context) {
 }
 
 function resolveDatabase(env) {
-  return env?.CLERIN_SITE ?? env?.SITE_COUNTER ?? env?.DB ?? null;
+  return (
+    env?.CLERIN_SITE ??
+    env?.SITE_COUNTER ??
+    env?.DB ??
+    env?.site_counter ??
+    env?.["site-counter"] ??
+    null
+  );
 }
 
 async function resolveSiteIdWithCache(db) {

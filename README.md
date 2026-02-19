@@ -58,7 +58,7 @@ pnpm dev
 2. Pages 프로젝트 설정에서 D1 바인딩을 추가합니다.
    - 권장 바인딩 이름: `CLERIN_SITE`
    - 대상 DB: `clerin-site`
-   - 코드 fallback 순서: `CLERIN_SITE` -> `SITE_COUNTER` -> `DB`
+   - 코드 fallback 순서: `CLERIN_SITE` -> `SITE_COUNTER` -> `DB` -> `site_counter` -> `site-counter`
 3. D1 SQL Editor에서 스키마를 적용합니다.
    - 파일: `tools/sql/cloudflare-d1-site-counter.sql`
 4. 배포 후 동작을 확인합니다.

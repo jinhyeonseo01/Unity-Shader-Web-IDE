@@ -614,12 +614,51 @@ function resolveConfiguredSiteOrigin(): string {
   return window.location.origin;
 }
 
+function normalizeRoutePath(pathname: string): string {
+  const raw = String(pathname || "").trim();
+  if (!raw) return "/";
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      return new URL(raw).pathname || "/";
+    } catch {
+      return "/";
+    }
+  }
+  return raw.startsWith("/") ? raw : `/${raw}`;
+}
+
+function localizeRoutePath(pathname: string, currentPathname: string): string {
+  const normalizedPath = normalizeRoutePath(pathname);
+  const isCurrentEn = /^\/en(?:\/|$)/.test(currentPathname);
+  const isTargetEn = /^\/en(?:\/|$)/.test(normalizedPath);
+
+  if (isCurrentEn && !isTargetEn) {
+    return normalizedPath === "/" ? "/en" : `/en${normalizedPath}`;
+  }
+  if (!isCurrentEn && isTargetEn) {
+    const stripped = normalizedPath.replace(/^\/en(?=\/|$)/, "");
+    return stripped || "/";
+  }
+  return normalizedPath;
+}
+
+function resolveSharePathForFile(state: ViewerRuntimeState, fileId: string): string {
+  const entry = state.fileEntriesById.get(fileId);
+  const manifestRoute = entry?.routePath || "";
+  const rootRoute = state.root.dataset.routePath || "";
+  const fallbackRoute = window.location.pathname;
+  const preferredRoute = manifestRoute || rootRoute || fallbackRoute;
+  return localizeRoutePath(preferredRoute, window.location.pathname);
+}
+
 function buildShareUrl(state: ViewerRuntimeState): string {
   const url = new URL(window.location.href);
   const model = state.editor.getModel();
   const position = state.editor.getPosition();
+  let shareFileId = state.currentFileId;
   if (model && position) {
     const fileId = getFileIdFromModel(model);
+    shareFileId = fileId;
     url.searchParams.set("file", fileId);
     url.searchParams.set("line", String(Math.max(1, position.lineNumber)));
     url.searchParams.set("col", String(Math.max(1, position.column)));
@@ -635,7 +674,12 @@ function buildShareUrl(state: ViewerRuntimeState): string {
   }
 
   const domainOrigin = resolveConfiguredSiteOrigin();
-  const share = new URL(`${window.location.pathname}?${url.searchParams.toString()}`, domainOrigin);
+  const sharePath = resolveSharePathForFile(state, shareFileId);
+  const share = new URL(sharePath, domainOrigin);
+  const search = url.searchParams.toString();
+  if (search) {
+    share.search = search;
+  }
   return share.toString();
 }
 

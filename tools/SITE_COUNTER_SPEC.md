@@ -52,6 +52,8 @@
   1. `CLERIN_SITE`
   2. `SITE_COUNTER`
   3. `DB`
+  4. `site_counter`
+  5. `site-counter`
 
 ### 5.2 site_id 확보
 
