@@ -11,8 +11,8 @@ interface Props {
 const { sections, currentRoute, locale = "ko" } = Astro.props as Props;
 const navAriaLabel = locale === "en" ? "Documentation navigation" : "문서 내비게이션";
 
-const docHref = (routePath: string) => withLocalePrefix(routePath, locale);
-const isDocActive = (routePath: string) => docHref(routePath) === currentRoute;
+const docHref = (doc: { routePath: string }) => withLocalePrefix(doc.routePath, locale);
+const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRoute;
 ---
 
 <nav class="mt-6 space-y-4" aria-label={navAriaLabel}>
@@ -51,12 +51,12 @@ const isDocActive = (routePath: string) => docHref(routePath) === currentRoute;
                   <a
                     class:list={[
                       "block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors",
-                      isDocActive(doc.routePath)
+                      isDocActive(doc)
                         ? "bg-accent/10 text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.2)]"
                         : "text-ink/85 hover:bg-accent-soft/80 hover:text-ink",
                     ]}
-                    href={docHref(doc.routePath)}
-                    aria-current={isDocActive(doc.routePath) ? "page" : undefined}
+                    href={docHref(doc)}
+                    aria-current={isDocActive(doc) ? "page" : undefined}
                   >
                     {doc.title}
                   </a>

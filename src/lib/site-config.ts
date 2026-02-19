@@ -9,8 +9,6 @@ export const SITE_DESCRIPTION =
 export const SITE_DESCRIPTION_EN =
   "A technical study site focused on modern Unity URP and advanced shader techniques, covering rendering architecture, ShaderLab, and practical HLSL implementations.";
 
-export const SITE_DESCRIPTION_FULL = `${SITE_DESCRIPTION} ${SITE_DESCRIPTION_EN}`;
-
 export const TECH_BLOG_URL = "https://techblog.clerindev.com/";
 export const TECH_BLOG_BUTTON_LABEL = "Clerin Tech Blog";
 export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
@@ -18,7 +16,7 @@ export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
 export const HOME_DEFAULT_TITLE = SITE_NAME;
 
 export const HOME_DEFAULT_DESCRIPTION =
-  SITE_DESCRIPTION_FULL;
+  SITE_DESCRIPTION;
 
 export type QuickLink = {
   label: Record<Locale, string>;
@@ -27,7 +25,7 @@ export type QuickLink = {
 
 export const QUICK_LINKS: QuickLink[] = [
   { label: { ko: "홈", en: "Home" }, href: "/" },
-  { label: { ko: "레퍼런스", en: "Reference" }, href: "/generated/README" },
+  { label: { ko: "Shader Code Viewer", en: "Shader Code Viewer" }, href: "/generated/README" },
   { label: { ko: "빠른 시작", en: "Quick Start" }, href: "/00-getting-started" },
   { label: { ko: "로드맵", en: "Roadmap" }, href: "/00-roadmap" },
 ];

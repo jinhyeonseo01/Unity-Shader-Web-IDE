@@ -26,6 +26,7 @@ export async function getStaticPaths() {
       const slug = routePathToSlug(doc.routePath);
       const localized = localizeDocForLocale(doc, "en");
       const rendered = renderMarkdown(localized.content, doc.relativePath, "en");
+      const localizedContentAvailable = isEnglishContentAvailable(doc.relativePath);
       return {
         params: { slug },
         props: {
@@ -35,7 +36,7 @@ export async function getStaticPaths() {
           localizedDescription: localized.description,
           html: rendered.html,
           toc: rendered.toc,
-          localizedContentAvailable: isEnglishContentAvailable(doc.relativePath),
+          localizedContentAvailable,
         } satisfies PageProps,
       };
     });

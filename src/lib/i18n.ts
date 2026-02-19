@@ -1,4 +1,6 @@
 import { trimSlashes } from "./path-utils";
+import fs from "node:fs";
+import path from "node:path";
 
 export type Locale = "ko" | "en";
 
@@ -33,8 +35,14 @@ export function stripLocalePrefixFromRoute(routePath: string): {
 }
 
 export function isEnglishContentAvailable(relativePath: string): boolean {
-  const normalized = String(relativePath || "").replace(/\\/g, "/");
-  return normalized.startsWith("generated/");
+  const normalized = String(relativePath || "").replace(/\\/g, "/").trim();
+  if (!normalized) return false;
+
+  // Generated docs currently ship with runtime localization (and may later gain overrides).
+  if (normalized.startsWith("generated/")) return true;
+
+  const overridePath = path.join(process.cwd(), "book", "i18n", "en", ...normalized.split("/"));
+  return fs.existsSync(overridePath);
 }
 
 function normalizeRoutePath(routePath: string): string {
@@ -46,4 +54,3 @@ function normalizeRoutePath(routePath: string): string {
   }
   return normalized;
 }
-

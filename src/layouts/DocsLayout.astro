@@ -3,12 +3,16 @@ import "../styles/site.css";
 import type { DocEntry } from "../lib/docs";
 import { groupDocsForSidebar } from "../lib/docs";
 import type { TocItem } from "../lib/markdown";
-import { stripLocalePrefixFromRoute, withLocalePrefix, type Locale } from "../lib/i18n";
+import {
+  isEnglishContentAvailable,
+  stripLocalePrefixFromRoute,
+  withLocalePrefix,
+  type Locale,
+} from "../lib/i18n";
 import {
   QUICK_LINKS,
   SITE_DESCRIPTION,
   SITE_DESCRIPTION_EN,
-  SITE_DESCRIPTION_FULL,
   SITE_NAME,
   SITE_NAME_EN,
   TECH_BLOG_BUTTON_LABEL,
@@ -48,10 +52,7 @@ const localizedContentAvailable = localizedContentAvailableProp ?? true;
 const showMissingLocaleBadge = locale === "en" && !localizedContentAvailable;
 const sections = groupDocsForSidebar(docs, locale);
 const seoTitle = title?.trim() || (locale === "en" ? SITE_NAME_EN : SITE_NAME);
-const seoDescription = description?.trim() || SITE_DESCRIPTION_FULL;
-const canonicalUrl = Astro.site
-  ? new URL(`${Astro.url.pathname}${Astro.url.search}`, Astro.site).toString()
-  : Astro.url.toString();
+const seoDescription = description?.trim() || (locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION);
 const ogType = baseRoutePath === "/" ? "website" : "article";
 const showTocPanel = !baseRoutePath.startsWith("/generated/");
 const htmlLang = locale === "en" ? "en" : "ko";
@@ -61,10 +62,35 @@ const introDescription = locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTIO
 const languageLabel = locale === "en" ? "Language" : "언어";
 const koUrl = withLocalePrefix(baseRoutePath, "ko");
 const enUrl = withLocalePrefix(baseRoutePath, "en");
+const relativePath =
+  currentPathLabel.startsWith("book/") ? currentPathLabel.slice("book/".length) : "";
+const hasEnglishAlternate = isEnglishContentAvailable(relativePath);
+const canonicalPath = locale === "en" && !localizedContentAvailable ? koUrl : Astro.url.pathname;
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath);
+const koCanonicalUrl = toAbsoluteSeoUrl(koUrl);
+const enCanonicalUrl = toAbsoluteSeoUrl(enUrl);
+const enHref = enUrl;
+const seoRobots =
+  locale === "en" && !localizedContentAvailable
+    ? "noindex,follow,max-image-preview:large"
+    : "index,follow,max-image-preview:large";
 const quickLinks = QUICK_LINKS.map((item) => ({
   href: withLocalePrefix(item.href, locale),
   label: item.label[locale],
 }));
+
+function toAbsoluteSeoUrl(pathname: string): string {
+  const normalizedPath = normalizeSeoPath(pathname);
+  return Astro.site
+    ? new URL(normalizedPath, Astro.site).toString()
+    : new URL(normalizedPath, Astro.url).toString();
+}
+
+function normalizeSeoPath(pathname: string): string {
+  const normalized = String(pathname || "/").trim();
+  if (!normalized || normalized === "/") return "/";
+  return `${normalized.replace(/\/+$/, "")}/`;
+}
 ---
 
 <!doctype html>
@@ -72,14 +98,22 @@ const quickLinks = QUICK_LINKS.map((item) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="robots" content={seoRobots} />
     <meta name="description" content={seoDescription} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ko" href={koCanonicalUrl} />
+    {hasEnglishAlternate && <link rel="alternate" hreflang="en" href={enCanonicalUrl} />}
+    <link rel="alternate" hreflang="x-default" href={koCanonicalUrl} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content={ogLocale} />
+    {
+      hasEnglishAlternate && (
+        <meta property="og:locale:alternate" content={locale === "en" ? "ko_KR" : "en_US"} />
+      )
+    }
     <meta property="og:title" content={seoTitle} />
     <meta property="og:description" content={seoDescription} />
     <meta property="og:url" content={canonicalUrl} />
@@ -155,10 +189,17 @@ const quickLinks = QUICK_LINKS.map((item) => ({
                     ? "border-accent/40 bg-accent/10 text-accent-ink"
                     : "border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70",
                 ]}
-                href={enUrl}
+                href={enHref}
                 aria-current={locale === "en" ? "page" : undefined}
               >
-                English
+                <span class="inline-flex items-center justify-center gap-1.5">
+                  English
+                  {!hasEnglishAlternate && locale !== "en" && (
+                    <span class="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold leading-3 text-amber-700">
+                      없음
+                    </span>
+                  )}
+                </span>
               </a>
             </div>
           </div>

@@ -5,17 +5,36 @@ import sitemap from "@astrojs/sitemap";
 const siteUrl = (process.env.SITE_URL || "https://example.com").replace(/\/+$/, "");
 const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 
+function includeInSitemap(page) {
+  const pathname = new URL(page).pathname;
+  if (!pathname.startsWith("/en")) return true;
+
+  if (pathname === "/en" || pathname === "/en/") return true;
+  if (pathname.startsWith("/en/generated/")) return true;
+
+  const match = pathname.match(/^\/en\/(\d{2})-/);
+  if (match) {
+    const chapter = Number(match[1]);
+    if (!Number.isNaN(chapter) && chapter >= 0 && chapter <= 22) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export default defineConfig({
   site: siteUrl,
   output: "static",
   publicDir: "book/public",
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: includeInSitemap })],
   vite: {
     plugins: [tailwindcss()],
     cacheDir: viteCacheDir,
     optimizeDeps: {
-      noDiscovery: true,
-      include: [],
+      // Windows 환경에서 optimizeDeps prebundle 단계가 종종 EPERM(rename)로 실패해서
+      // 정적 문서 사이트 빌드 안정성을 위해 비활성화합니다.
+      disabled: true,
     },
   },
 });

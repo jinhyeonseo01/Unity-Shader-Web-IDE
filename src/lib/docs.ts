@@ -155,11 +155,11 @@ export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): Si
   if (generatedGroups.length) {
     sections.push({
       id: "generated",
-      title: locale === "en" ? "Generated Reference" : "자동 생성 레퍼런스",
+      title: "Shader Code Viewer",
       description:
         locale === "en"
-          ? "Auto-generated references and indices."
-          : "자동 생성된 레퍼런스와 인덱스입니다.",
+          ? "Auto-generated references and indices for Shader Code Viewer."
+          : "Shader Code Viewer용 자동 생성 레퍼런스와 인덱스입니다.",
       groups: generatedGroups,
     });
   }
@@ -195,7 +195,7 @@ function collectDocs(currentDir: string, relativeDir = ""): DocEntry[] {
   entries.sort((a, b) => sorter.compare(a.name, b.name));
 
   for (const entry of entries) {
-    if (entry.name === ".vitepress") {
+    if (entry.name === ".vitepress" || entry.name === "i18n") {
       continue;
     }
 

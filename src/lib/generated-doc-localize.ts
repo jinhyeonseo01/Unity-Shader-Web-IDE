@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
 import type { DocEntry } from "./docs";
 import type { Locale } from "./i18n";
 
@@ -15,6 +18,10 @@ export function localizeDocForLocale(doc: DocEntry, locale: Locale): LocalizedDo
   };
 
   if (locale !== "en") return base;
+
+  const override = tryLoadEnglishOverride(doc.relativePath);
+  if (override) return override;
+
   if (!doc.relativePath.startsWith("generated/")) return base;
 
   return {
@@ -22,6 +29,44 @@ export function localizeDocForLocale(doc: DocEntry, locale: Locale): LocalizedDo
     description: translateGeneratedText(base.description),
     content: translateGeneratedText(base.content),
   };
+}
+
+const EN_OVERRIDE_ROOT = path.join(process.cwd(), "book", "i18n", "en");
+
+function tryLoadEnglishOverride(relativePath: string): LocalizedDocPayload | null {
+  const normalized = String(relativePath || "").replace(/\\/g, "/").trim();
+  if (!normalized) return null;
+
+  const overridePath = path.join(EN_OVERRIDE_ROOT, ...normalized.split("/"));
+  if (!fs.existsSync(overridePath)) return null;
+
+  const raw = fs.readFileSync(overridePath, "utf8");
+  const parsed = matter(raw);
+  const content = String(parsed.content || "");
+  const title = readTitle(parsed.data?.title, content, normalized);
+  const description = readDescription(parsed.data?.description);
+
+  return { title, description, content };
+}
+
+function readTitle(frontmatterTitle: unknown, markdownBody: string, relativePath: string): string {
+  if (typeof frontmatterTitle === "string" && frontmatterTitle.trim()) {
+    return frontmatterTitle.trim();
+  }
+
+  const headingMatch = String(markdownBody || "").match(/^#\s+(.+)$/m);
+  if (headingMatch && headingMatch[1].trim()) {
+    return headingMatch[1].trim();
+  }
+
+  return path.basename(relativePath, ".md");
+}
+
+function readDescription(frontmatterDescription: unknown): string {
+  if (typeof frontmatterDescription === "string") {
+    return frontmatterDescription.trim();
+  }
+  return "";
 }
 
 function translateGeneratedText(input: string): string {
@@ -65,4 +110,3 @@ function translateGeneratedText(input: string): string {
 
   return output;
 }
-

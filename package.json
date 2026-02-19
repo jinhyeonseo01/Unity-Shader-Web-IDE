@@ -5,6 +5,7 @@
   "scripts": {
     "gen:symbols-index": "node tools/generate-symbols-index-json.mjs",
     "gen:shader-viewer-index": "node tools/generate-shader-viewer-index.mjs",
+    "gen:en-core-docs": "node tools/generate-en-core-docs.mjs",
     "sync:imported-notes": "node tools/sync-imported-notes.mjs",
     "predev": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 8088",
