@@ -57,7 +57,7 @@ function Convert-CodeDocPathToAlias([string]$codeRoot, [string]$docPath) {
 function Write-StaleCodeFallbackPage([string]$docPath, [string]$alias, [string]$versionDir, [string]$dateLabel) {
   $md = @()
   $md += '---'
-  $md += ('title: "(Shader Code Viewer) {0} (Unavailable)"' -f $alias)
+  $md += ('title: "(Viewer) {0} (Unavailable)"' -f $alias)
   $md += ('description: "{0} 생성 런에서 소스가 없어 fallback으로 대체된 코드 문서"' -f $versionDir)
   $md += '---'
   $md += ''
@@ -337,7 +337,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
 
   $md = @()
   $md += '---'
-  $md += ('title: "(Shader Code Viewer) {0}"' -f $alias)
+  $md += ('title: "(Viewer) {0}"' -f $alias)
   $md += ('description: "{0} 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"' -f $urpDirName)
   $md += '---'
   $md += ''

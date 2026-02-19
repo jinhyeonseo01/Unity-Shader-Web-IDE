@@ -30,28 +30,61 @@ const HLSL_KEYWORDS = [
   "register",
 ];
 
+function createNumericTypeVariants(base: string): string[] {
+  const variants: string[] = [base];
+  for (let n = 2; n <= 4; n += 1) {
+    variants.push(`${base}${n}`);
+  }
+  for (let rows = 2; rows <= 4; rows += 1) {
+    for (let cols = 2; cols <= 4; cols += 1) {
+      variants.push(`${base}${rows}x${cols}`);
+    }
+  }
+  return variants;
+}
+
 const HLSL_TYPES = [
   "void",
-  "bool",
-  "int",
-  "uint",
-  "float",
-  "float2",
-  "float3",
-  "float4",
-  "half",
-  "half2",
-  "half3",
-  "half4",
+  ...createNumericTypeVariants("bool"),
+  ...createNumericTypeVariants("int"),
+  ...createNumericTypeVariants("uint"),
+  ...createNumericTypeVariants("half"),
+  ...createNumericTypeVariants("float"),
+  ...createNumericTypeVariants("double"),
+  ...createNumericTypeVariants("real"),
+  ...createNumericTypeVariants("min16float"),
+  ...createNumericTypeVariants("min16int"),
+  ...createNumericTypeVariants("min16uint"),
+  ...createNumericTypeVariants("min10float"),
   "SamplerState",
+  "SamplerComparisonState",
+  "Buffer",
+  "RWBuffer",
+  "ByteAddressBuffer",
+  "RWByteAddressBuffer",
+  "StructuredBuffer",
+  "RWStructuredBuffer",
+  "AppendStructuredBuffer",
+  "ConsumeStructuredBuffer",
+  "Texture1D",
+  "Texture1DArray",
   "Texture2D",
   "Texture2DArray",
+  "Texture2DMS",
+  "Texture2DMSArray",
+  "Texture3D",
   "TextureCube",
+  "TextureCubeArray",
+  "RWTexture1D",
+  "RWTexture1DArray",
   "RWTexture2D",
   "RWTexture2DArray",
-  "RWStructuredBuffer",
-  "StructuredBuffer",
-  "ByteAddressBuffer",
+  "RWTexture3D",
+  "InputPatch",
+  "OutputPatch",
+  "PointStream",
+  "LineStream",
+  "TriangleStream",
 ];
 
 const HLSL_INTRINSICS = [

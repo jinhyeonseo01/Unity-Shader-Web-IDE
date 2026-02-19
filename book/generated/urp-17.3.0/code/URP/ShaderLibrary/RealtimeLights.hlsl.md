@@ -1,5 +1,5 @@
 ﻿---
-title: "(Shader Code Viewer) <URP>/ShaderLibrary/RealtimeLights.hlsl"
+title: "(Viewer) <URP>/ShaderLibrary/RealtimeLights.hlsl"
 description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 

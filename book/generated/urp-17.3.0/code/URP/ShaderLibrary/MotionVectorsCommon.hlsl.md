@@ -1,5 +1,5 @@
 ﻿---
-title: "(Shader Code Viewer) <URP>/ShaderLibrary/MotionVectorsCommon.hlsl"
+title: "(Viewer) <URP>/ShaderLibrary/MotionVectorsCommon.hlsl"
 description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 

@@ -1,5 +1,5 @@
 ﻿---
-title: "(Shader Code Viewer) <URP>/Shaders/Nature/SpeedTree7Billboard.shader"
+title: "(Viewer) <URP>/Shaders/Nature/SpeedTree7Billboard.shader"
 description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 

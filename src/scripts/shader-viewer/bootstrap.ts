@@ -29,10 +29,13 @@ type SemanticHighlightEntry = {
 type ViewerRuntimeState = {
   root: HTMLElement;
   shellEl: HTMLElement;
+  filesPanelEl: HTMLElement;
+  outlinePanelEl: HTMLElement;
+  filesSplitterEl: HTMLElement;
+  outlineSplitterEl: HTMLElement;
   monaco: MonacoLike;
   editor: any;
   manifest: ViewerManifest;
-  chunk: ViewerSymbolsChunk;
   fileEntriesById: Map<string, ViewerFileEntry>;
   fileCache: Map<string, ViewerFilePayload>;
   modelByFileId: Map<string, any>;
@@ -49,10 +52,16 @@ type ViewerRuntimeState = {
   navForwardButtonEl: HTMLButtonElement;
   goDefButtonEl: HTMLButtonElement;
   findRefsButtonEl: HTMLButtonElement;
+  filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   currentFileId: string;
   activeSymbolId: string | null;
+  isFilesCollapsed: boolean;
   isOutlineCollapsed: boolean;
+  filesWidth: number;
+  outlineWidth: number;
+  filesCollapsedWidth: number;
+  outlineCollapsedWidth: number;
   navBack: ViewerNavigationEntry[];
   navForward: ViewerNavigationEntry[];
   currentNav: ViewerNavigationEntry | null;
@@ -110,6 +119,189 @@ function closestSymbolByName(candidates: ViewerSymbol[], fileId: string, line: n
       if (da !== db) return da - db;
       return a.symbolId.localeCompare(b.symbolId);
     })[0];
+}
+
+function addToListMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list) {
+    list.push(value);
+    return;
+  }
+  map.set(key, [value]);
+}
+
+function mergeListMap<K, V>(target: Map<K, V[]>, source: Map<K, V[]>): void {
+  for (const [key, entries] of source.entries()) {
+    const list = target.get(key);
+    if (list) {
+      list.push(...entries);
+      continue;
+    }
+    target.set(key, [...entries]);
+  }
+}
+
+function isBuiltinFileId(fileId: string): boolean {
+  return fileId === "__builtin__";
+}
+
+function isNavigableSymbol(symbol: ViewerSymbol | null | undefined): symbol is ViewerSymbol {
+  return !!symbol && !isBuiltinFileId(symbol.fileId);
+}
+
+const MIN_MAIN_WIDTH_PX = 420;
+const MIN_FILES_WIDTH_PX = 208;
+const MIN_OUTLINE_WIDTH_PX = 208;
+const DEFAULT_FILES_WIDTH_PX = 336;
+const DEFAULT_OUTLINE_WIDTH_PX = 272;
+const FALLBACK_FILES_COLLAPSED_WIDTH_PX = 176;
+const FALLBACK_OUTLINE_COLLAPSED_WIDTH_PX = 236;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getSplitterWidthPx(state: ViewerRuntimeState): number {
+  const filesSplitterWidth = state.filesSplitterEl.getBoundingClientRect().width;
+  const outlineSplitterWidth = state.outlineSplitterEl.getBoundingClientRect().width;
+  const width = Math.max(filesSplitterWidth, outlineSplitterWidth);
+  return Number.isFinite(width) && width > 0 ? width : 6;
+}
+
+function getFilesTrackWidth(state: ViewerRuntimeState): number {
+  return state.isFilesCollapsed ? state.filesCollapsedWidth : state.filesWidth;
+}
+
+function getOutlineTrackWidth(state: ViewerRuntimeState): number {
+  return state.isOutlineCollapsed ? state.outlineCollapsedWidth : state.outlineWidth;
+}
+
+function applyPanelTrackWidths(state: ViewerRuntimeState): void {
+  state.shellEl.style.setProperty("--sv-files-track", `${Math.round(getFilesTrackWidth(state))}px`);
+  state.shellEl.style.setProperty("--sv-outline-track", `${Math.round(getOutlineTrackWidth(state))}px`);
+}
+
+function measureTextWidthPx(referenceEl: HTMLElement, text: string): number {
+  if (!text) return 0;
+  const probe = document.createElement("span");
+  const style = window.getComputedStyle(referenceEl);
+  probe.textContent = text;
+  probe.style.position = "fixed";
+  probe.style.top = "-10000px";
+  probe.style.left = "-10000px";
+  probe.style.visibility = "hidden";
+  probe.style.whiteSpace = "nowrap";
+  probe.style.font = style.font;
+  probe.style.letterSpacing = style.letterSpacing;
+  probe.style.textTransform = style.textTransform;
+  document.body.appendChild(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
+function measureCollapsedPanelWidthPx(
+  panelEl: HTMLElement,
+  fallbackWidthPx: number,
+): number {
+  const head = panelEl.querySelector<HTMLElement>(".shader-viewer-panel-head");
+  const title = panelEl.querySelector<HTMLElement>(".shader-viewer-panel-title");
+  if (!head || !title) return fallbackWidthPx;
+  const style = window.getComputedStyle(head);
+  const padding =
+    (Number.parseFloat(style.paddingLeft) || 0) +
+    (Number.parseFloat(style.paddingRight) || 0);
+  const titleWidth = measureTextWidthPx(title, title.textContent?.trim() || "");
+  if (!Number.isFinite(titleWidth) || titleWidth <= 0) {
+    return fallbackWidthPx;
+  }
+  // Collapsed width follows visible label width (text + panel paddings).
+  return Math.ceil(titleWidth + padding + 2);
+}
+
+function clampExpandedPanelWidths(state: ViewerRuntimeState): void {
+  const shellWidth = state.shellEl.getBoundingClientRect().width;
+  if (!Number.isFinite(shellWidth) || shellWidth <= 0) return;
+  const splitterTotal = getSplitterWidthPx(state) * 2;
+
+  const outlineTrack = getOutlineTrackWidth(state);
+  const maxFiles = Math.max(
+    MIN_FILES_WIDTH_PX,
+    shellWidth - splitterTotal - outlineTrack - MIN_MAIN_WIDTH_PX,
+  );
+  state.filesWidth = clamp(state.filesWidth, MIN_FILES_WIDTH_PX, maxFiles);
+
+  const filesTrack = getFilesTrackWidth(state);
+  const maxOutline = Math.max(
+    MIN_OUTLINE_WIDTH_PX,
+    shellWidth - splitterTotal - filesTrack - MIN_MAIN_WIDTH_PX,
+  );
+  state.outlineWidth = clamp(state.outlineWidth, MIN_OUTLINE_WIDTH_PX, maxOutline);
+}
+
+function syncSplittersAvailability(state: ViewerRuntimeState): void {
+  const filesDisabled = state.isFilesCollapsed;
+  const outlineDisabled = state.isOutlineCollapsed;
+  state.filesSplitterEl.classList.toggle("is-disabled", filesDisabled);
+  state.outlineSplitterEl.classList.toggle("is-disabled", outlineDisabled);
+  state.filesSplitterEl.setAttribute("aria-disabled", filesDisabled ? "true" : "false");
+  state.outlineSplitterEl.setAttribute("aria-disabled", outlineDisabled ? "true" : "false");
+}
+
+function structDefinitionRange(symbol: ViewerSymbol, range: Range): Range {
+  return {
+    start: { line: range.start.line, col: range.start.col },
+    end: {
+      line: range.start.line,
+      col: range.start.col + symbol.name.length,
+    },
+  };
+}
+
+function buildSemanticHighlightsByFileId(
+  symbols: ViewerSymbol[],
+  referencesBySymbolId: Map<string, ViewerReference[]>,
+): Map<string, SemanticHighlightEntry[]> {
+  const highlightsByFileId = new Map<string, SemanticHighlightEntry[]>();
+  for (const symbol of symbols) {
+    if (symbol.kind !== "function" && symbol.kind !== "macro" && symbol.kind !== "struct") {
+      continue;
+    }
+    const refs = referencesBySymbolId.get(symbol.symbolId) || [];
+    for (const ref of refs) {
+      if (isBuiltinFileId(ref.fileId)) continue;
+      const highlightRange =
+        ref.isDefinition && symbol.kind === "struct"
+          ? structDefinitionRange(symbol, ref.range)
+          : ref.range;
+      addToListMap(highlightsByFileId, ref.fileId, {
+        kind: symbol.kind,
+        range: highlightRange,
+        isDefinition: ref.isDefinition,
+      });
+    }
+  }
+  return highlightsByFileId;
+}
+
+function indexChunkIntoState(state: ViewerRuntimeState, chunk: ViewerSymbolsChunk): void {
+  for (const symbol of chunk.symbols) {
+    addToListMap(state.symbolsByName, symbol.name, symbol);
+    addToListMap(state.symbolsByFileId, symbol.fileId, symbol);
+    if (symbol.legacyAnchor) {
+      state.legacyAnchorToSymbolId.set(symbol.legacyAnchor, symbol.symbolId);
+    }
+  }
+
+  for (const ref of chunk.references) {
+    addToListMap(state.referencesBySymbolId, ref.symbolId, ref);
+  }
+
+  const chunkHighlights = buildSemanticHighlightsByFileId(
+    chunk.symbols,
+    state.referencesBySymbolId,
+  );
+  mergeListMap(state.semanticHighlightsByFileId, chunkHighlights);
 }
 
 function renderError(root: HTMLElement, message: string): void {
@@ -178,7 +370,7 @@ function updateOutline(state: ViewerRuntimeState, payload: ViewerFilePayload): v
     button.addEventListener("click", () => {
       const symbolId = button.dataset.symbolId || "";
       const symbol = state.symbolsById.get(symbolId);
-      if (!symbol || symbol.fileId === "__builtin__") return;
+      if (!isNavigableSymbol(symbol)) return;
       void navigateToRange(state, symbol.fileId, symbol.range, { symbolId, updateUrl: true });
     });
   }
@@ -428,8 +620,7 @@ async function navigateToRange(
   state.editor.focus();
   applyTargetDecorations(state, range);
 
-  state.activeSymbolId = options.symbolId || state.activeSymbolId;
-  updateReferencesPanel(state);
+  setActiveSymbol(state, options.symbolId || state.activeSymbolId);
 
   if (options.updateUrl) {
     updateUrl(fileId, range, options.symbolId, options.refId);
@@ -454,6 +645,12 @@ function updateReferenceDecorations(state: ViewerRuntimeState): void {
     },
   }));
   state.refDecorationIds = state.editor.deltaDecorations(state.refDecorationIds, decorations);
+}
+
+function setActiveSymbol(state: ViewerRuntimeState, symbolId: string | null): void {
+  state.activeSymbolId = symbolId;
+  updateReferencesPanel(state);
+  updateReferenceDecorations(state);
 }
 
 function updateSemanticDecorations(state: ViewerRuntimeState): void {
@@ -532,6 +729,118 @@ function getSymbolAtPosition(
   return closestSymbolByName(state.symbolsByName.get(word) || [], fileId, position.lineNumber);
 }
 
+function getDefinitionSymbolsForWord(
+  state: ViewerRuntimeState,
+  word: string,
+  fileId: string,
+  line: number,
+): ViewerSymbol[] {
+  if (!word) return [];
+  const candidates = (state.symbolsByName.get(word) || []).filter(isNavigableSymbol);
+  if (candidates.length <= 1) {
+    return candidates;
+  }
+
+  const closest = closestSymbolByName(candidates, fileId, line);
+  if (!closest) return candidates;
+  const sameNameClosestFirst = [closest, ...candidates.filter((s) => s.symbolId !== closest.symbolId)];
+  return sameNameClosestFirst;
+}
+
+function escapeMarkdownCodeFence(text: string): string {
+  return text.replace(/\r\n/g, "\n").trim();
+}
+
+function toFencedCodeBlock(text: string, language: "hlsl" | "shaderlab"): string {
+  const normalized = escapeMarkdownCodeFence(text);
+  if (!normalized) return "";
+  const fence = normalized.includes("```") ? "````" : "```";
+  return `${fence}${language}\n${normalized}\n${fence}`;
+}
+
+function isLikelyCodeSnippet(text: string): boolean {
+  return /[#;{}()]/.test(text) || /\b(struct|cbuffer|Texture|Sampler|RW\w*|float|half|real)\b/.test(text);
+}
+
+function shouldShowDetailLine(kind: ViewerSymbol["kind"], detail?: string): boolean {
+  const value = (detail || "").trim();
+  if (!value) return false;
+  const genericDetail = new Set([
+    "Function",
+    "Struct",
+    "Constant buffer",
+    "#define macro",
+    "include",
+    "include_with_pragmas",
+  ]);
+  if (genericDetail.has(value)) return false;
+  if (kind === "pass" || kind === "subshader" || kind === "properties") {
+    return false;
+  }
+  return true;
+}
+
+function symbolKindLabel(kind: ViewerSymbol["kind"]): string {
+  const labels: Record<ViewerSymbol["kind"], string> = {
+    include: "include",
+    function: "function",
+    struct: "struct",
+    macro: "macro",
+    cbuffer: "cbuffer",
+    pass: "pass",
+    subshader: "subshader",
+    properties: "properties",
+    semantic: "semantic",
+    intrinsic: "intrinsic",
+  };
+  return labels[kind] || kind;
+}
+
+function getSymbolHoverLanguage(symbol: ViewerSymbol): "hlsl" | "shaderlab" {
+  return symbol.languageContext === "shaderlab" ? "shaderlab" : "hlsl";
+}
+
+function buildSymbolHoverMarkdown(symbol: ViewerSymbol): string {
+  const sections: string[] = [`**${symbolKindLabel(symbol.kind)}** \`${symbol.name}\``];
+  const signature = (symbol.signature || "").trim();
+  const hoverText = (symbol.hover || "").trim();
+  const snippet = signature || (isLikelyCodeSnippet(hoverText) ? hoverText : "");
+  if (snippet) {
+    sections.push(toFencedCodeBlock(snippet, getSymbolHoverLanguage(symbol)));
+  }
+  if (shouldShowDetailLine(symbol.kind, symbol.detail)) {
+    sections.push(symbol.detail!.trim());
+  }
+  if (hoverText && hoverText !== signature && !isLikelyCodeSnippet(hoverText)) {
+    sections.push(hoverText);
+  }
+  return sections.filter(Boolean).join("\n\n");
+}
+
+function buildBuiltinHoverMarkdown(kind: "semantic" | "intrinsic", word: string, text: string): string {
+  const sections: string[] = [`**${kind}** \`${word}\``];
+  sections.push(toFencedCodeBlock(word, "hlsl"));
+  sections.push(text.trim());
+  return sections.filter(Boolean).join("\n\n");
+}
+
+async function resolveIncludeContextAtPosition(
+  state: ViewerRuntimeState,
+  fileId: string,
+  position: { lineNumber: number; column: number },
+  payload?: ViewerFilePayload,
+): Promise<{ include: IncludeEdge; includeSymbol: ViewerSymbol | null } | null> {
+  const resolvedPayload = payload || (await loadFilePayload(state, fileId));
+  const include = findIncludeAtOrNearPosition(resolvedPayload.includes, position);
+  if (!include) {
+    return null;
+  }
+  return {
+    include,
+    includeSymbol: findIncludeSymbolAtOrNearPosition(state, fileId, position),
+  };
+}
+
 async function goToDefinitionFromPosition(
   state: ViewerRuntimeState,
   position: { lineNumber: number; column: number },
@@ -541,18 +850,17 @@ async function goToDefinitionFromPosition(
   const fileId = getFileIdFromModel(model);
 
   const payload = await loadFilePayload(state, fileId);
-  const includeAtPosition = findIncludeAtOrNearPosition(payload.includes, position);
-  if (includeAtPosition && state.fileEntriesById.has(includeAtPosition.target)) {
-    const includeSymbol = findIncludeSymbolAtOrNearPosition(state, fileId, position);
-    await navigateToRange(state, includeAtPosition.target, lineRange(1, 1), {
-      symbolId: includeSymbol?.symbolId,
+  const includeContext = await resolveIncludeContextAtPosition(state, fileId, position, payload);
+  if (includeContext && state.fileEntriesById.has(includeContext.include.target)) {
+    await navigateToRange(state, includeContext.include.target, lineRange(1, 1), {
+      symbolId: includeContext.includeSymbol?.symbolId,
       updateUrl: true,
     });
     return true;
   }
 
   const symbol = getSymbolAtPosition(state, model, position);
-  if (!symbol || symbol.fileId === "__builtin__") return false;
+  if (!isNavigableSymbol(symbol)) return false;
 
   await navigateToRange(state, symbol.fileId, symbol.range, {
     symbolId: symbol.symbolId,
@@ -569,20 +877,29 @@ function focusReferencesForCurrentSymbol(state: ViewerRuntimeState): boolean {
 
   const includeSymbol = findIncludeSymbolAtOrNearPosition(state, fileId, position);
   if (includeSymbol) {
-    state.activeSymbolId = includeSymbol.symbolId;
-    updateReferencesPanel(state);
-    updateReferenceDecorations(state);
+    setActiveSymbol(state, includeSymbol.symbolId);
     state.refsListEl.scrollTop = 0;
     return true;
   }
 
   const symbol = getSymbolAtPosition(state, model, position);
   if (!symbol) return false;
-  state.activeSymbolId = symbol.symbolId;
-  updateReferencesPanel(state);
-  updateReferenceDecorations(state);
+  setActiveSymbol(state, symbol.symbolId);
   state.refsListEl.scrollTop = 0;
   return true;
+}
+
+function setFilesCollapsed(state: ViewerRuntimeState, collapsed: boolean): void {
+  state.isFilesCollapsed = collapsed;
+  state.shellEl.classList.toggle("is-files-collapsed", collapsed);
+  state.filesToggleButtonEl.textContent = collapsed ? ">" : "<";
+  const label = collapsed ? "Expand files panel" : "Collapse files panel";
+  state.filesToggleButtonEl.setAttribute("aria-label", label);
+  state.filesToggleButtonEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  state.filesToggleButtonEl.title = label;
+  clampExpandedPanelWidths(state);
+  applyPanelTrackWidths(state);
+  syncSplittersAvailability(state);
 }
 
 function setOutlineCollapsed(state: ViewerRuntimeState, collapsed: boolean): void {
@@ -593,13 +910,98 @@ function setOutlineCollapsed(state: ViewerRuntimeState, collapsed: boolean): voi
   state.outlineToggleButtonEl.setAttribute("aria-label", label);
   state.outlineToggleButtonEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
   state.outlineToggleButtonEl.title = label;
+  clampExpandedPanelWidths(state);
+  applyPanelTrackWidths(state);
+  syncSplittersAvailability(state);
+}
+
+function registerPanelResizers(state: ViewerRuntimeState): void {
+  const attachResizeHandler = (panel: "files" | "outline", splitterEl: HTMLElement) => {
+    splitterEl.addEventListener("pointerdown", (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      if (panel === "files" && state.isFilesCollapsed) return;
+      if (panel === "outline" && state.isOutlineCollapsed) return;
+
+      event.preventDefault();
+      splitterEl.setPointerCapture(event.pointerId);
+      splitterEl.classList.add("is-dragging");
+      state.shellEl.classList.add("is-resizing");
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        const shellRect = state.shellEl.getBoundingClientRect();
+        if (shellRect.width <= 0) return;
+        const splitterWidth = getSplitterWidthPx(state);
+        const splitterTotal = splitterWidth * 2;
+        const pointerX = moveEvent.clientX - shellRect.left;
+
+        if (panel === "files") {
+          const outlineTrack = getOutlineTrackWidth(state);
+          const maxFilesWidth = Math.max(
+            MIN_FILES_WIDTH_PX,
+            shellRect.width - splitterTotal - outlineTrack - MIN_MAIN_WIDTH_PX,
+          );
+          state.filesWidth = clamp(pointerX, MIN_FILES_WIDTH_PX, maxFilesWidth);
+        } else {
+          const filesTrack = getFilesTrackWidth(state);
+          const rawOutlineWidth = pointerX - filesTrack - splitterWidth;
+          const maxOutlineWidth = Math.max(
+            MIN_OUTLINE_WIDTH_PX,
+            shellRect.width - splitterTotal - filesTrack - MIN_MAIN_WIDTH_PX,
+          );
+          state.outlineWidth = clamp(rawOutlineWidth, MIN_OUTLINE_WIDTH_PX, maxOutlineWidth);
+        }
+
+        applyPanelTrackWidths(state);
+      };
+
+      const stopResize = () => {
+        splitterEl.classList.remove("is-dragging");
+        state.shellEl.classList.remove("is-resizing");
+        splitterEl.removeEventListener("pointermove", onPointerMove);
+      };
+
+      splitterEl.addEventListener("pointermove", onPointerMove);
+      splitterEl.addEventListener("pointerup", stopResize, { once: true });
+      splitterEl.addEventListener("pointercancel", stopResize, { once: true });
+    });
+  };
+
+  attachResizeHandler("files", state.filesSplitterEl);
+  attachResizeHandler("outline", state.outlineSplitterEl);
 }
 
 function registerLayoutControls(state: ViewerRuntimeState): void {
+  const filesHeadEl = state.filesPanelEl.querySelector<HTMLElement>(".shader-viewer-panel-head");
+  const outlineHeadEl = state.outlinePanelEl.querySelector<HTMLElement>(".shader-viewer-panel-head");
+
+  filesHeadEl?.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".shader-viewer-panel-toggle")) return;
+    setFilesCollapsed(state, !state.isFilesCollapsed);
+  });
+
+  outlineHeadEl?.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".shader-viewer-panel-toggle")) return;
+    setOutlineCollapsed(state, !state.isOutlineCollapsed);
+  });
+
+  state.filesToggleButtonEl.addEventListener("click", () => {
+    setFilesCollapsed(state, !state.isFilesCollapsed);
+  });
   state.outlineToggleButtonEl.addEventListener("click", () => {
     setOutlineCollapsed(state, !state.isOutlineCollapsed);
   });
-  // Default to collapsed to maximize code viewport space.
+  registerPanelResizers(state);
+
+  const onWindowResize = () => {
+    clampExpandedPanelWidths(state);
+    applyPanelTrackWidths(state);
+  };
+  window.addEventListener("resize", onWindowResize, { passive: true });
+
+  // Default both side panels to collapsed while keeping their titles visible.
+  setFilesCollapsed(state, true);
   setOutlineCollapsed(state, true);
 }
 
@@ -655,7 +1057,7 @@ async function navigateFromLegacyAnchor(state: ViewerRuntimeState, rawHash: stri
   const symbolId = state.legacyAnchorToSymbolId.get(hash);
   if (symbolId) {
     const symbol = state.symbolsById.get(symbolId);
-    if (!symbol || symbol.fileId === "__builtin__") return false;
+    if (!isNavigableSymbol(symbol)) return false;
     await navigateToRange(state, symbol.fileId, symbol.range, {
       symbolId: symbol.symbolId,
       updateUrl: true,
@@ -799,6 +1201,10 @@ async function openFile(
 
 function mountLayout(root: HTMLElement): {
   shellEl: HTMLElement;
+  filesPanelEl: HTMLElement;
+  outlinePanelEl: HTMLElement;
+  filesSplitterEl: HTMLElement;
+  outlineSplitterEl: HTMLElement;
   filesListEl: HTMLElement;
   outlineListEl: HTMLElement;
   refsListEl: HTMLElement;
@@ -807,18 +1213,40 @@ function mountLayout(root: HTMLElement): {
   navForwardButtonEl: HTMLButtonElement;
   goDefButtonEl: HTMLButtonElement;
   findRefsButtonEl: HTMLButtonElement;
+  filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
 } {
   root.innerHTML = `
-    <div class="shader-viewer-shell is-outline-collapsed" data-sv-shell>
-      <aside class="shader-viewer-panel shader-viewer-files"><h3>Files</h3><div data-sv-files></div></aside>
-      <aside class="shader-viewer-panel shader-viewer-outline">
-        <div class="shader-viewer-outline-head">
-          <span class="shader-viewer-outline-title">Outline</span>
+    <div class="shader-viewer-shell is-files-collapsed is-outline-collapsed" data-sv-shell>
+      <aside class="shader-viewer-panel shader-viewer-files" data-sv-files-panel>
+        <div class="shader-viewer-panel-head">
+          <span class="shader-viewer-panel-title">Files</span>
           <button
             type="button"
-            class="shader-viewer-outline-toggle"
+            class="shader-viewer-panel-toggle"
+            data-sv-files-toggle
+            aria-label="Expand files panel"
+            aria-expanded="false"
+            title="Expand files panel"
+          >&gt;</button>
+        </div>
+        <div data-sv-files></div>
+      </aside>
+      <div
+        class="shader-viewer-splitter"
+        data-sv-files-splitter
+        role="separator"
+        aria-label="Resize files panel"
+        aria-orientation="vertical"
+        aria-disabled="true"
+      ></div>
+      <aside class="shader-viewer-panel shader-viewer-outline">
+        <div class="shader-viewer-panel-head shader-viewer-outline-head">
+          <span class="shader-viewer-panel-title shader-viewer-outline-title">Outline</span>
+          <button
+            type="button"
+            class="shader-viewer-panel-toggle shader-viewer-outline-toggle"
             data-sv-outline-toggle
             aria-label="Expand outline panel"
             aria-expanded="false"
@@ -827,6 +1255,14 @@ function mountLayout(root: HTMLElement): {
         </div>
         <div data-sv-outline></div>
       </aside>
+      <div
+        class="shader-viewer-splitter"
+        data-sv-outline-splitter
+        role="separator"
+        aria-label="Resize outline panel"
+        aria-orientation="vertical"
+        aria-disabled="true"
+      ></div>
       <section class="shader-viewer-main">
         <div class="shader-viewer-toolbar">
           <span data-sv-status>Loading...</span>
@@ -845,6 +1281,10 @@ function mountLayout(root: HTMLElement): {
   `;
   return {
     shellEl: root.querySelector<HTMLElement>("[data-sv-shell]")!,
+    filesPanelEl: root.querySelector<HTMLElement>("[data-sv-files-panel]")!,
+    outlinePanelEl: root.querySelector<HTMLElement>(".shader-viewer-outline")!,
+    filesSplitterEl: root.querySelector<HTMLElement>("[data-sv-files-splitter]")!,
+    outlineSplitterEl: root.querySelector<HTMLElement>("[data-sv-outline-splitter]")!,
     filesListEl: root.querySelector<HTMLElement>("[data-sv-files]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-sv-outline]")!,
     refsListEl: root.querySelector<HTMLElement>("[data-sv-refs]")!,
@@ -853,6 +1293,7 @@ function mountLayout(root: HTMLElement): {
     navForwardButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-nav-forward]")!,
     goDefButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-go-def]")!,
     findRefsButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-find-refs]")!,
+    filesToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-files-toggle]")!,
     outlineToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-outline-toggle]")!,
     editorEl: root.querySelector<HTMLElement>("[data-sv-editor]")!,
   };
@@ -863,7 +1304,19 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
   const languageIds = ["hlsl", "shaderlab"];
 
   const ensureDefinitionModels = async (symbols: ViewerSymbol[]) => {
-    await Promise.all(symbols.filter((s) => s.fileId !== "__builtin__").map((s) => ensureModel(state, s.fileId)));
+    const fileIds = new Set(symbols.filter(isNavigableSymbol).map((symbol) => symbol.fileId));
+    await Promise.all([...fileIds].map((fileId) => ensureModel(state, fileId)));
+  };
+
+  const ensureReferenceModels = async (references: ViewerReference[]) => {
+    const fileIds = new Set(references.filter((ref) => !isBuiltinFileId(ref.fileId)).map((ref) => ref.fileId));
+    await Promise.all([...fileIds].map((fileId) => ensureModel(state, fileId)));
+  };
+
+  const toLocation = (fileId: string, range: Range): any | null => {
+    const model = state.modelByFileId.get(fileId);
+    if (!model) return null;
+    return { uri: model.uri, range: toMonacoRange(monaco, range) };
   };
 
   for (const languageId of languageIds) {
@@ -871,69 +1324,65 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
       provideDefinition: async (model: any, position: any) => {
         const currentFileId = getFileIdFromModel(model);
         const payload = await loadFilePayload(state, currentFileId);
-        const includeAtPosition = findIncludeAtOrNearPosition(payload.includes, position);
-        if (includeAtPosition && state.fileEntriesById.has(includeAtPosition.target)) {
-          await ensureModel(state, includeAtPosition.target);
-          return [
-            {
-              uri: state.modelByFileId.get(includeAtPosition.target).uri,
-              range: toMonacoRange(monaco, lineRange(1, 1)),
-            },
-          ];
+        const includeContext = await resolveIncludeContextAtPosition(state, currentFileId, position, payload);
+        if (includeContext && state.fileEntriesById.has(includeContext.include.target)) {
+          await ensureModel(state, includeContext.include.target);
+          const includeLocation = toLocation(includeContext.include.target, lineRange(1, 1));
+          return includeLocation ? [includeLocation] : [];
         }
 
         const word = getWord(model, position);
         if (!word) return [];
-        const symbols = (state.symbolsByName.get(word) || []).filter((s) => s.fileId !== "__builtin__");
+        const symbols = getDefinitionSymbolsForWord(state, word, currentFileId, position.lineNumber);
         await ensureDefinitionModels(symbols);
-        return symbols.map((symbol) => ({
-          uri: state.modelByFileId.get(symbol.fileId).uri,
-          range: toMonacoRange(monaco, symbol.range),
-        }));
+        return symbols
+          .map((symbol) => toLocation(symbol.fileId, symbol.range))
+          .filter((location): location is { uri: any; range: any } => !!location);
       },
     });
 
     monaco.languages.registerReferenceProvider(languageId, {
       provideReferences: async (model: any, position: any) => {
-        const word = getWord(model, position);
-        if (!word) return [];
-        const symbol = closestSymbolByName(state.symbolsByName.get(word) || [], getFileIdFromModel(model), position.lineNumber);
+        const symbol = getSymbolAtPosition(state, model, position);
         if (!symbol) return [];
         const refs = state.referencesBySymbolId.get(symbol.symbolId) || [];
-        await Promise.all(refs.map((ref) => ensureModel(state, ref.fileId)));
-        return refs.map((ref) => ({ uri: state.modelByFileId.get(ref.fileId).uri, range: toMonacoRange(monaco, ref.range) }));
+        await ensureReferenceModels(refs);
+        return refs
+          .filter((ref) => !isBuiltinFileId(ref.fileId))
+          .map((ref) => toLocation(ref.fileId, ref.range))
+          .filter((location): location is { uri: any; range: any } => !!location);
       },
     });
 
     monaco.languages.registerHoverProvider(languageId, {
       provideHover: async (model: any, position: any) => {
         const fileId = getFileIdFromModel(model);
-        const includeSymbol = findIncludeSymbolAtOrNearPosition(state, fileId, position);
-        if (includeSymbol) {
-          const payload = await loadFilePayload(state, fileId);
-          const includeAtPosition = findIncludeAtOrNearPosition(payload.includes, position);
-          if (includeAtPosition) {
-            const status = state.fileEntriesById.has(includeAtPosition.target) ? "Indexed target" : "Unresolved target";
-            return {
-              range: toMonacoRange(monaco, includeAtPosition.range),
-              contents: [
-                { value: `**include** \`${includeAtPosition.literal}\`` },
-                { value: `**target** \`${includeAtPosition.target}\`` },
-                { value: `_${status}_` },
-              ],
-            };
-          }
+        const includeContext = await resolveIncludeContextAtPosition(state, fileId, position);
+        if (includeContext?.includeSymbol) {
+          const status = state.fileEntriesById.has(includeContext.include.target) ? "Indexed target" : "Unresolved target";
+          const includeDirective = includeContext.include.kind === "include_with_pragmas"
+            ? `#include_with_pragmas \"${includeContext.include.literal}\"`
+            : `#include \"${includeContext.include.literal}\"`;
+          return {
+            range: toMonacoRange(monaco, includeContext.include.range),
+            contents: [
+              { value: `**include**` },
+              { value: toFencedCodeBlock(includeDirective, "hlsl") },
+              { value: `**target** \`${includeContext.include.target}\`` },
+              { value: `_${status}_` },
+            ],
+          };
         }
 
         const wordInfo = model.getWordAtPosition(position);
         const word = wordInfo?.word || "";
         if (!word) return null;
-        const defs = state.symbolsByName.get(word) || [];
+        const defs = getDefinitionSymbolsForWord(state, word, fileId, position.lineNumber);
         const builtinSemantic = state.manifest.builtinDocs.semantics[word];
         const builtinIntrinsic = state.manifest.builtinDocs.intrinsics[word];
-        const parts = defs.slice(0, 4).map((s) => `**${s.kind}** \`${s.name}\`\n\n${s.signature || s.hover || s.detail || ""}`);
-        if (builtinSemantic) parts.push(`**semantic** \`${word}\`\n\n${builtinSemantic}`);
-        if (builtinIntrinsic) parts.push(`**intrinsic** \`${word}\`\n\n${builtinIntrinsic}`);
+        const parts = defs.slice(0, 4).map((symbol) => buildSymbolHoverMarkdown(symbol));
+        if (builtinSemantic) parts.push(buildBuiltinHoverMarkdown("semantic", word, builtinSemantic));
+        if (builtinIntrinsic) parts.push(buildBuiltinHoverMarkdown("intrinsic", word, builtinIntrinsic));
         if (parts.length === 0) return null;
         return {
           range: new monaco.Range(
@@ -990,14 +1439,27 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     smoothScrolling: true,
     automaticLayout: true,
   });
+  const filesWidth = Math.max(DEFAULT_FILES_WIDTH_PX, ui.filesPanelEl.getBoundingClientRect().width || 0);
+  const outlineWidth = Math.max(DEFAULT_OUTLINE_WIDTH_PX, ui.outlinePanelEl.getBoundingClientRect().width || 0);
+  const filesCollapsedWidth = measureCollapsedPanelWidthPx(
+    ui.filesPanelEl,
+    FALLBACK_FILES_COLLAPSED_WIDTH_PX,
+  );
+  const outlineCollapsedWidth = measureCollapsedPanelWidthPx(
+    ui.outlinePanelEl,
+    FALLBACK_OUTLINE_COLLAPSED_WIDTH_PX,
+  );
 
   const state: ViewerRuntimeState = {
     root,
     shellEl: ui.shellEl,
+    filesPanelEl: ui.filesPanelEl,
+    outlinePanelEl: ui.outlinePanelEl,
+    filesSplitterEl: ui.filesSplitterEl,
+    outlineSplitterEl: ui.outlineSplitterEl,
     monaco,
     editor,
     manifest,
-    chunk,
     fileEntriesById: new Map(manifest.files.map((file) => [file.fileId, file])),
     fileCache: new Map(),
     modelByFileId: new Map(),
@@ -1014,10 +1476,16 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     navForwardButtonEl: ui.navForwardButtonEl,
     goDefButtonEl: ui.goDefButtonEl,
     findRefsButtonEl: ui.findRefsButtonEl,
+    filesToggleButtonEl: ui.filesToggleButtonEl,
     outlineToggleButtonEl: ui.outlineToggleButtonEl,
     currentFileId: "",
     activeSymbolId: null,
+    isFilesCollapsed: true,
     isOutlineCollapsed: true,
+    filesWidth,
+    outlineWidth,
+    filesCollapsedWidth,
+    outlineCollapsedWidth,
     navBack: [],
     navForward: [],
     currentNav: null,
@@ -1027,44 +1495,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     semanticHighlightsByFileId: new Map(),
   };
 
-  for (const symbol of chunk.symbols) {
-    const byName = state.symbolsByName.get(symbol.name) || [];
-    byName.push(symbol);
-    state.symbolsByName.set(symbol.name, byName);
-    const byFile = state.symbolsByFileId.get(symbol.fileId) || [];
-    byFile.push(symbol);
-    state.symbolsByFileId.set(symbol.fileId, byFile);
-    if (symbol.legacyAnchor) state.legacyAnchorToSymbolId.set(symbol.legacyAnchor, symbol.symbolId);
-  }
-  for (const ref of chunk.references) {
-    const refs = state.referencesBySymbolId.get(ref.symbolId) || [];
-    refs.push(ref);
-    state.referencesBySymbolId.set(ref.symbolId, refs);
-  }
-  for (const symbol of chunk.symbols) {
-    if (symbol.kind !== "function" && symbol.kind !== "macro" && symbol.kind !== "struct") continue;
-    const refs = state.referencesBySymbolId.get(symbol.symbolId) || [];
-    for (const ref of refs) {
-      if (ref.fileId === "__builtin__") continue;
-      const highlightRange =
-        ref.isDefinition && symbol.kind === "struct"
-          ? {
-              start: { line: ref.range.start.line, col: ref.range.start.col },
-              end: {
-                line: ref.range.start.line,
-                col: ref.range.start.col + symbol.name.length,
-              },
-            }
-          : ref.range;
-      const entries = state.semanticHighlightsByFileId.get(ref.fileId) || [];
-      entries.push({
-        kind: symbol.kind,
-        range: highlightRange,
-        isDefinition: ref.isDefinition,
-      });
-      state.semanticHighlightsByFileId.set(ref.fileId, entries);
-    }
-  }
+  indexChunkIntoState(state, chunk);
 
   await registerProviders(state);
   registerLayoutControls(state);
@@ -1080,7 +1511,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   await openFile(state, initialFileId, { updateUrl: false });
   updateFileList(state);
-  updateReferencesPanel(state);
+  setActiveSymbol(state, state.activeSymbolId);
 
   const url = new URL(window.location.href);
   const qSymbol = url.searchParams.get("symbol");
@@ -1102,7 +1533,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     }
   } else if (initialSymbolId) {
     const symbol = state.symbolsById.get(initialSymbolId);
-    if (symbol && symbol.fileId !== "__builtin__") {
+    if (isNavigableSymbol(symbol)) {
       await navigateToRange(state, symbol.fileId, symbol.range, {
         symbolId: symbol.symbolId,
         updateUrl: true,
@@ -1132,10 +1563,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     if (!word) return;
     const fileId = getFileIdFromModel(model);
     const symbol = closestSymbolByName(state.symbolsByName.get(word) || [], fileId, event.position.lineNumber);
-    if (!symbol || symbol.fileId === "__builtin__") return;
-    state.activeSymbolId = symbol.symbolId;
-    updateReferencesPanel(state);
-    updateReferenceDecorations(state);
+    if (!isNavigableSymbol(symbol)) return;
+    setActiveSymbol(state, symbol.symbolId);
   });
 }
 
