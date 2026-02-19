@@ -351,6 +351,7 @@ $macrosOut = Join-Path $outDir "macros.md"
 $includesOut = Join-Path $outDir "includes.md"
 $filesOut = Join-Path $outDir "files.md"
 $shaderFilesOut = Join-Path $outDir "shader-files.md"
+$computeFilesOut = Join-Path $outDir "compute-files.md"
 
 $md = @()
 $md += '---'
@@ -473,6 +474,7 @@ foreach ($inc in $includes) {
 
 $sortedFileGroups = @($fileGroups.Values | Sort-Object File)
 $shaderOnlyFileGroups = @($sortedFileGroups | Where-Object { $_.File -match '(?i)\.shader$' })
+$computeOnlyFileGroups = @($sortedFileGroups | Where-Object { $_.File -match '(?i)\.compute$' })
 
 $md = @()
 $md += '---'
@@ -596,6 +598,69 @@ foreach ($g in $shaderOnlyFileGroups) {
 $md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
 $md | Set-Content -Path $shaderFilesOut -Encoding UTF8
 
+$md = @()
+$md += '---'
+$md += 'title: "URP Compute Files Index"'
+$md += ('description: "Unity {0} URP/Core .compute 파일별 심볼(함수/구조체/매크로/include) 인덱스."' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# URP Compute Files Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '| File | Functions | Structs | Macros | Includes |'
+$md += '|---|---:|---:|---:|---:|'
+foreach ($g in $computeOnlyFileGroups) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $computeFilesOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | {2} | {3} | {4} | {5} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count, $g.Includes.Count)
+}
+$md += ''
+$md += '## Details'
+$md += ''
+if ($computeOnlyFileGroups.Count -eq 0) {
+  $md += '_No `.compute` files indexed._'
+  $md += ''
+}
+foreach ($g in $computeOnlyFileGroups) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $computeFilesOut -versionRoot $versionRoot
+  $md += ('### [`{0}`]({1})' -f $g.File, $fileLink)
+  $md += ''
+  if ($g.Functions.Count -gt 0) {
+    $md += '**Functions**'
+    foreach ($fn in ($g.Functions | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $fn.File -fromFile $computeFilesOut -versionRoot $versionRoot -kind "fn" -name $fn.Name -line $fn.Line
+      $md += ('- [`{0} {1}(...)`]({2}) — line {3}' -f $fn.Return, $fn.Name, $symLink, $fn.Line)
+    }
+    $md += ''
+  }
+  if ($g.Structs.Count -gt 0) {
+    $md += '**Structs**'
+    foreach ($st in ($g.Structs | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $st.File -fromFile $computeFilesOut -versionRoot $versionRoot -kind "st" -name $st.Name -line $st.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $st.Name, $symLink, $st.Line)
+    }
+    $md += ''
+  }
+  if ($g.Macros.Count -gt 0) {
+    $md += '**Macros**'
+    foreach ($ma in ($g.Macros | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $ma.File -fromFile $computeFilesOut -versionRoot $versionRoot -kind "mc" -name $ma.Name -line $ma.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $ma.Name, $symLink, $ma.Line)
+    }
+    $md += ''
+  }
+  if ($g.Includes.Count -gt 0) {
+    $md += '**Includes**'
+    foreach ($inc in ($g.Includes | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $inc.File -fromFile $computeFilesOut -versionRoot $versionRoot -kind "in" -name $inc.Name -line $inc.Line
+      $md += ('- [`{0}`]({1}) — line {2} ({3})' -f $inc.Name, $symLink, $inc.Line, $inc.Kind)
+    }
+    $md += ''
+  }
+}
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $computeFilesOut -Encoding UTF8
+
 Write-Host "Wrote:"
 Write-Host " - $functionsOut"
 Write-Host " - $structsOut"
@@ -603,4 +668,5 @@ Write-Host " - $macrosOut"
 Write-Host " - $includesOut"
 Write-Host " - $filesOut"
 Write-Host " - $shaderFilesOut"
+Write-Host " - $computeFilesOut"
 

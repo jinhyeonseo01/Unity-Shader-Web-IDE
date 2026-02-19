@@ -482,17 +482,8 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
         if (markdownBody) {
           markdownBody.classList.add("has-shader-viewer");
-          const headingAnchor = markdownBody.querySelector<HTMLElement>("h1, h2");
-          if (headingAnchor) {
-            let insertAfter: HTMLElement = headingAnchor;
-            for (const root of shaderViewerRoots) {
-              insertAfter.insertAdjacentElement("afterend", root);
-              insertAfter = root;
-            }
-          } else {
-            for (let i = shaderViewerRoots.length - 1; i >= 0; i -= 1) {
-              markdownBody.prepend(shaderViewerRoots[i]);
-            }
+          for (const root of shaderViewerRoots) {
+            markdownBody.appendChild(root);
           }
         }
 

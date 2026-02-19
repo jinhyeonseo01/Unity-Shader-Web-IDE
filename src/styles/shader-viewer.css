@@ -202,7 +202,8 @@
     user-select: none;
   }
 
-  .shader-refgraph-root.is-interacting .shader-refgraph-canvas {
+  .shader-refgraph-root.is-panning .shader-refgraph-canvas,
+  .shader-refgraph-root.is-interacting:not(.is-node-dragging) .shader-refgraph-canvas {
     cursor: grabbing;
   }
 
@@ -236,7 +237,7 @@
   }
 
   .shader-refgraph-node {
-    cursor: pointer;
+    cursor: grab;
   }
 
   .shader-refgraph-node rect {
@@ -267,6 +268,16 @@
     stroke: #f6cb72;
     stroke-width: 1.9;
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.32));
+  }
+
+  .shader-refgraph-node.is-dragging {
+    cursor: grabbing;
+  }
+
+  .shader-refgraph-node.is-dragging rect {
+    stroke: #89d3ff;
+    stroke-width: 2;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.38));
   }
 
   .shader-refgraph-node-kind {

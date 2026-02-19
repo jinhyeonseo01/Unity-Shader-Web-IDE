@@ -333,6 +333,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $symbolsStructs = Join-Path $versionRoot "symbols/structs.md"
   $symbolsMacros = Join-Path $versionRoot "symbols/macros.md"
   $symbolsIncludes = Join-Path $versionRoot "symbols/includes.md"
+  $symbolsComputeFiles = Join-Path $versionRoot "symbols/compute-files.md"
   $xrefPath = Join-Path $versionRoot "xref/lit-key-symbols.md"
 
   $linkCodeIndex = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $indexPath
@@ -340,6 +341,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $linkStructs = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsStructs
   $linkMacros = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsMacros
   $linkIncludes = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsIncludes
+  $linkComputeFiles = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsComputeFiles
   $linkXref = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $xrefPath
 
   $md = @()
@@ -359,6 +361,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $md += ('- 구조체 인덱스: [symbols/structs.md]({0})' -f $linkStructs)
   $md += ('- 매크로 인덱스: [symbols/macros.md]({0})' -f $linkMacros)
   $md += ('- include 인덱스: [symbols/includes.md]({0})' -f $linkIncludes)
+  $md += ('- compute 파일 인덱스: [symbols/compute-files.md]({0})' -f $linkComputeFiles)
   $md += ('- Lit 키 심볼 xref: [xref/lit-key-symbols.md]({0})' -f $linkXref)
   $md += ''
   $md += '## Symbol Index'
@@ -437,6 +440,7 @@ $md += '- [symbols/macros.md](../symbols/macros.md)'
 $md += '- [symbols/includes.md](../symbols/includes.md)'
 $md += '- [symbols/files.md](../symbols/files.md)'
 $md += '- [symbols/shader-files.md](../symbols/shader-files.md)'
+$md += '- [symbols/compute-files.md](../symbols/compute-files.md)'
 $md += '- [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)'
 $md += '- [graph-view/index.md](../../graph-view/index.md)'
 $md += ''

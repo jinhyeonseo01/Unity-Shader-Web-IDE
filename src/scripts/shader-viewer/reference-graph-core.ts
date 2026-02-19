@@ -1,0 +1,517 @@
+import type { ViewerFileEntry, ViewerManifest } from "./types";
+
+export type GraphDirection = "downstream" | "upstream";
+export type GraphFileType = "shader" | "hlsl" | "compute";
+export type GraphFileTypeFilter = "all" | GraphFileType;
+
+export type GraphFileMeta = {
+  fileId: string;
+  fileKey: string;
+  routePath: string;
+  language: ViewerFileEntry["language"];
+  type: GraphFileType;
+  basename: string;
+  directory: string;
+  searchText: string;
+};
+
+type AggregatedIncludeEdge = {
+  source: string;
+  target: string;
+  count: number;
+};
+
+export type GraphModel = {
+  filesById: Map<string, GraphFileMeta>;
+  filesSorted: GraphFileMeta[];
+  outgoing: Map<string, AggregatedIncludeEdge[]>;
+  incoming: Map<string, AggregatedIncludeEdge[]>;
+};
+
+export type TraversedNode = {
+  fileId: string;
+  depth: number;
+};
+
+export type TraversedEdge = {
+  source: string;
+  target: string;
+  count: number;
+  isCycle: boolean;
+};
+
+export type GraphTraversalResult = {
+  nodes: TraversedNode[];
+  edges: TraversedEdge[];
+  truncated: boolean;
+};
+
+export type GraphBounds = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+};
+
+export type PositionedNode = {
+  x: number;
+  y: number;
+  depth: number;
+};
+
+export type GraphLayout = {
+  positions: Map<string, PositionedNode>;
+  bounds: GraphBounds;
+};
+
+export const MAX_GRAPH_NODES = 1000;
+export const SEARCH_RESULT_LIMIT = 120;
+export const INTERACTION_IDLE_MS = 150;
+
+export const NODE_WIDTH = 244;
+export const NODE_HEIGHT = 72;
+
+const RADIAL_BASE_RADIUS = 36;
+const RADIAL_RING_GAP = 188;
+const NODE_X_SPACING = NODE_WIDTH + 26;
+
+function splitFileId(fileId: string): { basename: string; directory: string } {
+  const normalized = fileId.replace(/\\/g, "/");
+  const idx = normalized.lastIndexOf("/");
+  if (idx < 0) {
+    return { basename: normalized, directory: "" };
+  }
+  return {
+    basename: normalized.slice(idx + 1),
+    directory: normalized.slice(0, idx),
+  };
+}
+
+function inferGraphFileType(fileId: string): GraphFileType {
+  const lower = fileId.toLowerCase();
+  if (lower.endsWith(".shader")) return "shader";
+  if (lower.endsWith(".compute")) return "compute";
+  return "hlsl";
+}
+
+function addEdgeToMap(
+  map: Map<string, AggregatedIncludeEdge[]>,
+  key: string,
+  edge: AggregatedIncludeEdge,
+): void {
+  const list = map.get(key);
+  if (list) {
+    list.push(edge);
+    return;
+  }
+  map.set(key, [edge]);
+}
+
+export function buildGraphModel(manifest: ViewerManifest): GraphModel {
+  const filesById = new Map<string, GraphFileMeta>();
+  for (const entry of manifest.files) {
+    const fileId = String(entry.fileId || "").trim();
+    if (!fileId || filesById.has(fileId)) {
+      continue;
+    }
+
+    const { basename, directory } = splitFileId(fileId);
+    filesById.set(fileId, {
+      fileId,
+      fileKey: String(entry.fileKey || ""),
+      routePath: String(entry.routePath || ""),
+      language: entry.language,
+      type: inferGraphFileType(fileId),
+      basename,
+      directory,
+      searchText: fileId.toLowerCase(),
+    });
+  }
+
+  const pairCounts = new Map<string, AggregatedIncludeEdge>();
+  for (const rawEdge of manifest.includeGraph || []) {
+    const source = String(rawEdge.sourceFileId || rawEdge.fileId || "").trim();
+    const target = String(rawEdge.target || "").trim();
+    if (!source || !target) {
+      continue;
+    }
+    if (!filesById.has(source) || !filesById.has(target)) {
+      continue;
+    }
+    const key = `${source}\u0000${target}`;
+    const existing = pairCounts.get(key);
+    if (existing) {
+      existing.count += 1;
+      continue;
+    }
+    pairCounts.set(key, {
+      source,
+      target,
+      count: 1,
+    });
+  }
+
+  const outgoing = new Map<string, AggregatedIncludeEdge[]>();
+  const incoming = new Map<string, AggregatedIncludeEdge[]>();
+  for (const edge of pairCounts.values()) {
+    addEdgeToMap(outgoing, edge.source, edge);
+    addEdgeToMap(incoming, edge.target, edge);
+  }
+
+  for (const list of outgoing.values()) {
+    list.sort((a, b) => a.target.localeCompare(b.target));
+  }
+  for (const list of incoming.values()) {
+    list.sort((a, b) => a.source.localeCompare(b.source));
+  }
+
+  const filesSorted = [...filesById.values()].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  return {
+    filesById,
+    filesSorted,
+    outgoing,
+    incoming,
+  };
+}
+
+function scoreFileMatch(file: GraphFileMeta, query: string): number {
+  if (!query) return 1;
+  const target = file.searchText;
+  if (target === query) return 1200;
+
+  const basename = file.basename.toLowerCase();
+  if (basename === query) return 1100;
+  if (basename.startsWith(query)) return 1000;
+  if (target.startsWith(query)) return 930;
+
+  const idx = target.indexOf(query);
+  if (idx >= 0) {
+    return 760 - Math.min(idx, 420) * 0.45;
+  }
+
+  const tokens = query.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1 && tokens.every((token) => target.includes(token))) {
+    return 560;
+  }
+
+  return -1;
+}
+
+function matchesFileTypeFilter(fileType: GraphFileType, filter: GraphFileTypeFilter): boolean {
+  if (filter === "all") return true;
+  return fileType === filter;
+}
+
+export function getSearchMatches(
+  model: GraphModel,
+  searchQuery: string,
+  fileTypeFilter: GraphFileTypeFilter,
+): GraphFileMeta[] {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  return model.filesSorted
+    .filter((file) => matchesFileTypeFilter(file.type, fileTypeFilter))
+    .map((file) => ({
+      file,
+      score: scoreFileMatch(file, normalizedQuery),
+    }))
+    .filter((entry) => entry.score >= 0)
+    .sort((a, b) => b.score - a.score || a.file.fileId.localeCompare(b.file.fileId))
+    .map((entry) => entry.file);
+}
+
+export function traverseGraph(
+  model: GraphModel,
+  rootFileId: string,
+  direction: GraphDirection,
+): GraphTraversalResult {
+  const visited = new Set<string>();
+  const depthById = new Map<string, number>();
+  const queue: string[] = [];
+  const edges: TraversedEdge[] = [];
+  let truncated = false;
+
+  visited.add(rootFileId);
+  depthById.set(rootFileId, 0);
+  queue.push(rootFileId);
+
+  let head = 0;
+  while (head < queue.length) {
+    const currentId = queue[head];
+    head += 1;
+
+    const depth = depthById.get(currentId) || 0;
+    const neighbors =
+      direction === "downstream"
+        ? model.outgoing.get(currentId) || []
+        : model.incoming.get(currentId) || [];
+
+    for (const edge of neighbors) {
+      const nextId = direction === "downstream" ? edge.target : edge.source;
+      if (!model.filesById.has(nextId)) {
+        continue;
+      }
+
+      const isCycle = visited.has(nextId);
+      if (!isCycle && visited.size >= MAX_GRAPH_NODES) {
+        truncated = true;
+        continue;
+      }
+
+      edges.push({
+        source: currentId,
+        target: nextId,
+        count: edge.count,
+        isCycle,
+      });
+
+      if (isCycle) {
+        continue;
+      }
+
+      visited.add(nextId);
+      depthById.set(nextId, depth + 1);
+      queue.push(nextId);
+    }
+  }
+
+  const nodes = [...depthById.entries()]
+    .map(([fileId, depth]) => ({ fileId, depth }))
+    .sort((a, b) => a.depth - b.depth || a.fileId.localeCompare(b.fileId));
+
+  edges.sort((a, b) => {
+    if (a.source !== b.source) return a.source.localeCompare(b.source);
+    if (a.target !== b.target) return a.target.localeCompare(b.target);
+    return a.count - b.count;
+  });
+
+  return {
+    nodes,
+    edges,
+    truncated,
+  };
+}
+
+export function buildRadialLayout(nodes: TraversedNode[]): GraphLayout {
+  if (nodes.length === 0) {
+    return {
+      positions: new Map(),
+      bounds: {
+        minX: 0,
+        minY: 0,
+        maxX: 0,
+        maxY: 0,
+        width: 1,
+        height: 1,
+      },
+    };
+  }
+
+  const layerMap = new Map<number, TraversedNode[]>();
+  let maxDepth = 0;
+  for (const node of nodes) {
+    const list = layerMap.get(node.depth);
+    if (list) {
+      list.push(node);
+    } else {
+      layerMap.set(node.depth, [node]);
+    }
+    maxDepth = Math.max(maxDepth, node.depth);
+  }
+
+  const positions = new Map<string, PositionedNode>();
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  const expandBounds = (x: number, y: number): void => {
+    minX = Math.min(minX, x - NODE_WIDTH / 2);
+    maxX = Math.max(maxX, x + NODE_WIDTH / 2);
+    minY = Math.min(minY, y - NODE_HEIGHT / 2);
+    maxY = Math.max(maxY, y + NODE_HEIGHT / 2);
+  };
+
+  for (let depth = 0; depth <= maxDepth; depth += 1) {
+    const layer = (layerMap.get(depth) || []).slice().sort((a, b) => a.fileId.localeCompare(b.fileId));
+    if (layer.length === 0) continue;
+
+    if (depth === 0) {
+      const rootNode = layer[0];
+      positions.set(rootNode.fileId, { x: 0, y: 0, depth: 0 });
+      expandBounds(0, 0);
+      continue;
+    }
+
+    const count = layer.length;
+    const baseRadius = RADIAL_BASE_RADIUS + depth * RADIAL_RING_GAP;
+    const requiredRadius =
+      count > 1 ? Math.max(baseRadius, (count * NODE_X_SPACING) / (Math.PI * 2)) : baseRadius;
+    const radius = requiredRadius;
+    const angleStep = count > 1 ? (Math.PI * 2) / count : Math.PI * 2;
+    const startAngle = -Math.PI / 2;
+
+    for (let i = 0; i < count; i += 1) {
+      const angle = startAngle + i * angleStep;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      positions.set(layer[i].fileId, { x, y, depth });
+      expandBounds(x, y);
+    }
+  }
+
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+    minX = 0;
+    minY = 0;
+    maxX = 1;
+    maxY = 1;
+  }
+
+  return {
+    positions,
+    bounds: {
+      minX,
+      minY,
+      maxX,
+      maxY,
+      width: Math.max(1, maxX - minX),
+      height: Math.max(1, maxY - minY),
+    },
+  };
+}
+
+function projectToNodeBoundary(from: PositionedNode, toward: PositionedNode): { x: number; y: number } {
+  const dx = toward.x - from.x;
+  const dy = toward.y - from.y;
+  if (dx === 0 && dy === 0) {
+    return { x: from.x, y: from.y };
+  }
+
+  const halfW = NODE_WIDTH / 2 - 4;
+  const halfH = NODE_HEIGHT / 2 - 4;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  if (absDx * halfH > absDy * halfW) {
+    const sign = Math.sign(dx) || 1;
+    const x = from.x + sign * halfW;
+    const y = absDx === 0 ? from.y : from.y + (dy / absDx) * halfW;
+    return { x, y };
+  }
+
+  const sign = Math.sign(dy) || 1;
+  const y = from.y + sign * halfH;
+  const x = absDy === 0 ? from.x : from.x + (dx / absDy) * halfH;
+  return { x, y };
+}
+
+export function edgePath(
+  sourcePos: PositionedNode,
+  targetPos: PositionedNode,
+  isCycle: boolean,
+): { path: string; labelX: number; labelY: number } {
+  const start = projectToNodeBoundary(sourcePos, targetPos);
+  const end = projectToNodeBoundary(targetPos, sourcePos);
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const length = Math.hypot(dx, dy) || 1;
+
+  const nx = -dy / length;
+  const ny = dx / length;
+  const curvature = isCycle
+    ? Math.min(208, 88 + length * 0.24)
+    : Math.min(124, 26 + length * 0.14);
+  const orientation = isCycle ? 1 : sourcePos.depth <= targetPos.depth ? 1 : -1;
+
+  const cx = (start.x + end.x) / 2 + nx * curvature * orientation;
+  const cy = (start.y + end.y) / 2 + ny * curvature * orientation;
+
+  const labelX = start.x * 0.25 + cx * 0.5 + end.x * 0.25;
+  const labelY = start.y * 0.25 + cy * 0.5 + end.y * 0.25;
+
+  const path = `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+  return { path, labelX, labelY };
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+export function truncateMiddle(value: string, maxLength: number): string {
+  if (value.length <= maxLength) return value;
+  const side = Math.max(1, Math.floor((maxLength - 3) / 2));
+  return `${value.slice(0, side)}...${value.slice(-side)}`;
+}
+
+export function withLocalePrefix(routePath: string): string {
+  const normalized = String(routePath || "").trim();
+  if (!normalized.startsWith("/") || normalized.startsWith("/en/")) {
+    return normalized;
+  }
+  const pathname = window.location.pathname || "/";
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    return `/en${normalized}`;
+  }
+  return normalized;
+}
+
+export function buildUndirectedAdjacency(edges: TraversedEdge[]): Map<string, string[]> {
+  const adjacency = new Map<string, Set<string>>();
+  for (const edge of edges) {
+    const sourceSet = adjacency.get(edge.source) ?? new Set<string>();
+    sourceSet.add(edge.target);
+    adjacency.set(edge.source, sourceSet);
+
+    const targetSet = adjacency.get(edge.target) ?? new Set<string>();
+    targetSet.add(edge.source);
+    adjacency.set(edge.target, targetSet);
+  }
+
+  const normalized = new Map<string, string[]>();
+  for (const [nodeId, neighbors] of adjacency.entries()) {
+    normalized.set(nodeId, [...neighbors].sort((a, b) => a.localeCompare(b)));
+  }
+  return normalized;
+}
+
+const DRAG_DEPTH_WEIGHTS = [1, 0.24, 0.12, 0.06];
+
+export function buildDragInfluenceMap(
+  adjacency: Map<string, string[]>,
+  startFileId: string,
+  maxDepth = 3,
+): Map<string, number> {
+  const influence = new Map<string, number>();
+  const visited = new Set<string>();
+  const queue: Array<{ fileId: string; depth: number }> = [{ fileId: startFileId, depth: 0 }];
+
+  influence.set(startFileId, 1);
+  visited.add(startFileId);
+
+  let head = 0;
+  while (head < queue.length) {
+    const current = queue[head];
+    head += 1;
+
+    if (current.depth >= maxDepth) {
+      continue;
+    }
+
+    const neighbors = adjacency.get(current.fileId) || [];
+    for (const neighbor of neighbors) {
+      if (visited.has(neighbor)) continue;
+      visited.add(neighbor);
+
+      const depth = current.depth + 1;
+      const weight =
+        DRAG_DEPTH_WEIGHTS[depth] ??
+        Math.max(0.03, DRAG_DEPTH_WEIGHTS[DRAG_DEPTH_WEIGHTS.length - 1] / (depth + 1));
+      influence.set(neighbor, weight);
+      queue.push({ fileId: neighbor, depth });
+    }
+  }
+
+  return influence;
+}

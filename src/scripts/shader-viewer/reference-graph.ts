@@ -1,70 +1,31 @@
-import type { ViewerFileEntry, ViewerManifest } from "./types";
+import {
+  INTERACTION_IDLE_MS,
+  MAX_GRAPH_NODES,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  SEARCH_RESULT_LIMIT,
+  buildDragInfluenceMap,
+  buildGraphModel,
+  buildRadialLayout,
+  buildUndirectedAdjacency,
+  clamp,
+  edgePath,
+  getSearchMatches,
+  traverseGraph,
+  truncateMiddle,
+  withLocalePrefix,
+  type GraphDirection,
+  type GraphFileMeta,
+  type GraphFileTypeFilter,
+  type GraphLayout,
+  type GraphModel,
+  type GraphTraversalResult,
+  type PositionedNode,
+  type TraversedEdge,
+} from "./reference-graph-core";
+import type { ViewerManifest } from "./types";
 
-type GraphDirection = "downstream" | "upstream";
-type GraphFileType = "shader" | "hlsl" | "compute";
-type GraphFileTypeFilter = "all" | GraphFileType;
-
-type GraphFileMeta = {
-  fileId: string;
-  fileKey: string;
-  routePath: string;
-  language: ViewerFileEntry["language"];
-  type: GraphFileType;
-  basename: string;
-  directory: string;
-  searchText: string;
-};
-
-type AggregatedIncludeEdge = {
-  source: string;
-  target: string;
-  count: number;
-};
-
-type GraphModel = {
-  filesById: Map<string, GraphFileMeta>;
-  filesSorted: GraphFileMeta[];
-  outgoing: Map<string, AggregatedIncludeEdge[]>;
-  incoming: Map<string, AggregatedIncludeEdge[]>;
-};
-
-type TraversedNode = {
-  fileId: string;
-  depth: number;
-};
-
-type TraversedEdge = {
-  source: string;
-  target: string;
-  count: number;
-  isCycle: boolean;
-};
-
-type GraphTraversalResult = {
-  nodes: TraversedNode[];
-  edges: TraversedEdge[];
-  truncated: boolean;
-};
-
-type GraphBounds = {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-  width: number;
-  height: number;
-};
-
-type PositionedNode = {
-  x: number;
-  y: number;
-  depth: number;
-};
-
-type LayeredLayout = {
-  positions: Map<string, PositionedNode>;
-  bounds: GraphBounds;
-};
+// Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
 
 type MountedRefGraphLayout = {
   markerId: string;
@@ -87,12 +48,34 @@ type GraphViewport = {
   scale: number;
 };
 
-type DragState = {
+type PanState = {
   pointerId: number;
   startClientX: number;
   startClientY: number;
   baseX: number;
   baseY: number;
+};
+
+type NodeOffset = {
+  x: number;
+  y: number;
+};
+
+type NodeDragState = {
+  pointerId: number;
+  fileId: string;
+  startClientX: number;
+  startClientY: number;
+  baseOffsets: Map<string, NodeOffset>;
+  influenceByFileId: Map<string, number>;
+  nodeEl: SVGGElement;
+  moved: boolean;
+};
+
+type RenderedEdgeBinding = {
+  edge: TraversedEdge;
+  pathEl: SVGPathElement;
+  labelEl: SVGTextElement | null;
 };
 
 type GraphRuntimeState = {
@@ -105,26 +88,25 @@ type GraphRuntimeState = {
   searchQuery: string;
   lastSearchResults: GraphFileMeta[];
   currentTraversal: GraphTraversalResult | null;
-  currentLayout: LayeredLayout | null;
+  currentLayout: GraphLayout | null;
   viewport: GraphViewport;
-  dragState: DragState | null;
+  panState: PanState | null;
+  nodeDragState: NodeDragState | null;
+  nodeOffsets: Map<string, NodeOffset>;
+  renderedEdges: RenderedEdgeBinding[];
+  nodeElements: Map<string, SVGGElement>;
+  lastDraggedNode: { fileId: string; timestamp: number } | null;
   interactionTimer: number | null;
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const MAX_GRAPH_NODES = 1000;
-const SEARCH_RESULT_LIMIT = 120;
-const INTERACTION_IDLE_MS = 150;
-
-const NODE_WIDTH = 244;
-const NODE_HEIGHT = 72;
-const TOP_PADDING = 46;
-const HORIZONTAL_PADDING = 56;
-const LAYER_GAP = 132;
-
 const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
+const NODE_DRAG_MOVE_THRESHOLD_PX = 3;
+const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
+
+const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
 
 function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
@@ -146,354 +128,42 @@ function renderError(root: HTMLElement, message: string): void {
   root.appendChild(error);
 }
 
-function splitFileId(fileId: string): { basename: string; directory: string } {
-  const normalized = fileId.replace(/\\/g, "/");
-  const idx = normalized.lastIndexOf("/");
-  if (idx < 0) {
-    return { basename: normalized, directory: "" };
+function copyNodeOffsets(source: Map<string, NodeOffset>): Map<string, NodeOffset> {
+  const copied = new Map<string, NodeOffset>();
+  for (const [fileId, offset] of source.entries()) {
+    copied.set(fileId, { x: offset.x, y: offset.y });
   }
+  return copied;
+}
+
+function composePosition(base: PositionedNode, offset: NodeOffset): PositionedNode {
   return {
-    basename: normalized.slice(idx + 1),
-    directory: normalized.slice(0, idx),
+    x: base.x + offset.x,
+    y: base.y + offset.y,
+    depth: base.depth,
   };
 }
 
-function inferGraphFileType(fileId: string): GraphFileType {
-  const lower = fileId.toLowerCase();
-  if (lower.endsWith(".shader")) return "shader";
-  if (lower.endsWith(".compute")) return "compute";
-  return "hlsl";
+function getNodeOffset(state: GraphRuntimeState, fileId: string): NodeOffset {
+  return state.nodeOffsets.get(fileId) || ZERO_OFFSET;
 }
 
-function addEdgeToMap(
-  map: Map<string, AggregatedIncludeEdge[]>,
-  key: string,
-  edge: AggregatedIncludeEdge,
-): void {
-  const list = map.get(key);
-  if (list) {
-    list.push(edge);
-    return;
-  }
-  map.set(key, [edge]);
+function getRenderedPosition(state: GraphRuntimeState, fileId: string): PositionedNode | null {
+  const base = state.currentLayout?.positions.get(fileId);
+  if (!base) return null;
+  return composePosition(base, getNodeOffset(state, fileId));
 }
 
-function buildGraphModel(manifest: ViewerManifest): GraphModel {
-  const filesById = new Map<string, GraphFileMeta>();
-  for (const entry of manifest.files) {
-    const fileId = String(entry.fileId || "").trim();
-    if (!fileId || filesById.has(fileId)) {
-      continue;
-    }
-
-    const { basename, directory } = splitFileId(fileId);
-    filesById.set(fileId, {
-      fileId,
-      fileKey: String(entry.fileKey || ""),
-      routePath: String(entry.routePath || ""),
-      language: entry.language,
-      type: inferGraphFileType(fileId),
-      basename,
-      directory,
-      searchText: fileId.toLowerCase(),
-    });
-  }
-
-  const pairCounts = new Map<string, AggregatedIncludeEdge>();
-  for (const rawEdge of manifest.includeGraph || []) {
-    const source = String(rawEdge.sourceFileId || rawEdge.fileId || "").trim();
-    const target = String(rawEdge.target || "").trim();
-    if (!source || !target) {
-      continue;
-    }
-    if (!filesById.has(source) || !filesById.has(target)) {
-      continue;
-    }
-    const key = `${source}\u0000${target}`;
-    const existing = pairCounts.get(key);
-    if (existing) {
-      existing.count += 1;
-      continue;
-    }
-    pairCounts.set(key, {
-      source,
-      target,
-      count: 1,
-    });
-  }
-
-  const outgoing = new Map<string, AggregatedIncludeEdge[]>();
-  const incoming = new Map<string, AggregatedIncludeEdge[]>();
-  for (const edge of pairCounts.values()) {
-    addEdgeToMap(outgoing, edge.source, edge);
-    addEdgeToMap(incoming, edge.target, edge);
-  }
-
-  for (const list of outgoing.values()) {
-    list.sort((a, b) => a.target.localeCompare(b.target));
-  }
-  for (const list of incoming.values()) {
-    list.sort((a, b) => a.source.localeCompare(b.source));
-  }
-
-  const filesSorted = [...filesById.values()].sort((a, b) => a.fileId.localeCompare(b.fileId));
-  return {
-    filesById,
-    filesSorted,
-    outgoing,
-    incoming,
-  };
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
-function withLocalePrefix(routePath: string): string {
-  const normalized = String(routePath || "").trim();
-  if (!normalized.startsWith("/") || normalized.startsWith("/en/")) {
-    return normalized;
-  }
-  const pathname = window.location.pathname || "/";
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
-    return `/en${normalized}`;
-  }
-  return normalized;
-}
-
-function scoreFileMatch(file: GraphFileMeta, query: string): number {
-  if (!query) return 1;
-  const target = file.searchText;
-  if (target === query) return 1200;
-
-  const basename = file.basename.toLowerCase();
-  if (basename === query) return 1100;
-  if (basename.startsWith(query)) return 1000;
-  if (target.startsWith(query)) return 930;
-
-  const idx = target.indexOf(query);
-  if (idx >= 0) {
-    return 760 - Math.min(idx, 420) * 0.45;
-  }
-
-  const tokens = query.split(/\s+/).filter(Boolean);
-  if (tokens.length > 1 && tokens.every((token) => target.includes(token))) {
-    return 560;
-  }
-
-  return -1;
-}
-
-function matchesFileTypeFilter(fileType: GraphFileType, filter: GraphFileTypeFilter): boolean {
-  if (filter === "all") return true;
-  return fileType === filter;
-}
-
-function getSearchMatches(state: GraphRuntimeState): GraphFileMeta[] {
-  const normalizedQuery = state.searchQuery.trim().toLowerCase();
-  const scored = state.model.filesSorted
-    .filter((file) => matchesFileTypeFilter(file.type, state.fileTypeFilter))
-    .map((file) => ({
-      file,
-      score: scoreFileMatch(file, normalizedQuery),
-    }))
-    .filter((entry) => entry.score >= 0)
-    .sort((a, b) => b.score - a.score || a.file.fileId.localeCompare(b.file.fileId))
-    .map((entry) => entry.file);
-  return scored;
-}
-
-function buildLayeredLayout(nodes: TraversedNode[]): LayeredLayout {
-  if (nodes.length === 0) {
-    return {
-      positions: new Map(),
-      bounds: {
-        minX: 0,
-        minY: 0,
-        maxX: 0,
-        maxY: 0,
-        width: 1,
-        height: 1,
-      },
-    };
-  }
-
-  const layerMap = new Map<number, TraversedNode[]>();
-  let maxDepth = 0;
-  for (const node of nodes) {
-    const list = layerMap.get(node.depth);
-    if (list) {
-      list.push(node);
-    } else {
-      layerMap.set(node.depth, [node]);
-    }
-    maxDepth = Math.max(maxDepth, node.depth);
-  }
-
-  let maxLayerCount = 1;
-  for (const list of layerMap.values()) {
-    maxLayerCount = Math.max(maxLayerCount, list.length);
-  }
-
-  const spacingX =
-    maxLayerCount <= 10 ? 242 : maxLayerCount <= 24 ? 182 : maxLayerCount <= 48 ? 136 : 102;
-  const graphWidth = Math.max(
-    920,
-    HORIZONTAL_PADDING * 2 + NODE_WIDTH + Math.max(0, maxLayerCount - 1) * spacingX,
+function applyNodeTransform(nodeEl: SVGGElement, pos: PositionedNode): void {
+  nodeEl.setAttribute(
+    "transform",
+    `translate(${(pos.x - NODE_WIDTH / 2).toFixed(2)} ${(pos.y - NODE_HEIGHT / 2).toFixed(2)})`,
   );
-  const centerX = graphWidth / 2;
-
-  const positions = new Map<string, PositionedNode>();
-
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-
-  for (let depth = 0; depth <= maxDepth; depth += 1) {
-    const layer = (layerMap.get(depth) || []).slice();
-    layer.sort((a, b) => a.fileId.localeCompare(b.fileId));
-    const span = Math.max(0, layer.length - 1) * spacingX;
-    const startX = centerX - span / 2;
-
-    for (let idx = 0; idx < layer.length; idx += 1) {
-      const node = layer[idx];
-      const x = startX + idx * spacingX;
-      const y = TOP_PADDING + depth * LAYER_GAP + NODE_HEIGHT / 2;
-      positions.set(node.fileId, { x, y, depth });
-
-      minX = Math.min(minX, x - NODE_WIDTH / 2);
-      maxX = Math.max(maxX, x + NODE_WIDTH / 2);
-      minY = Math.min(minY, y - NODE_HEIGHT / 2);
-      maxY = Math.max(maxY, y + NODE_HEIGHT / 2);
-    }
-  }
-
-  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
-    minX = 0;
-    minY = 0;
-    maxX = 1;
-    maxY = 1;
-  }
-
-  return {
-    positions,
-    bounds: {
-      minX,
-      minY,
-      maxX,
-      maxY,
-      width: Math.max(1, maxX - minX),
-      height: Math.max(1, maxY - minY),
-    },
-  };
 }
 
-function traverseGraph(
-  model: GraphModel,
-  rootFileId: string,
-  direction: GraphDirection,
-): GraphTraversalResult {
-  const visited = new Set<string>();
-  const depthById = new Map<string, number>();
-  const queue: string[] = [];
-  const edges: TraversedEdge[] = [];
-  let truncated = false;
-
-  visited.add(rootFileId);
-  depthById.set(rootFileId, 0);
-  queue.push(rootFileId);
-
-  let head = 0;
-  while (head < queue.length) {
-    const currentId = queue[head];
-    head += 1;
-
-    const depth = depthById.get(currentId) || 0;
-    const neighbors =
-      direction === "downstream"
-        ? model.outgoing.get(currentId) || []
-        : model.incoming.get(currentId) || [];
-
-    for (const edge of neighbors) {
-      const nextId = direction === "downstream" ? edge.target : edge.source;
-      if (!model.filesById.has(nextId)) {
-        continue;
-      }
-
-      const isCycle = visited.has(nextId);
-      if (!isCycle && visited.size >= MAX_GRAPH_NODES) {
-        truncated = true;
-        continue;
-      }
-
-      edges.push({
-        source: currentId,
-        target: nextId,
-        count: edge.count,
-        isCycle,
-      });
-
-      if (isCycle) {
-        continue;
-      }
-
-      visited.add(nextId);
-      depthById.set(nextId, depth + 1);
-      queue.push(nextId);
-    }
-  }
-
-  const nodes = [...depthById.entries()]
-    .map(([fileId, depth]) => ({ fileId, depth }))
-    .sort((a, b) => a.depth - b.depth || a.fileId.localeCompare(b.fileId));
-
-  edges.sort((a, b) => {
-    if (a.source !== b.source) return a.source.localeCompare(b.source);
-    if (a.target !== b.target) return a.target.localeCompare(b.target);
-    return a.count - b.count;
-  });
-
-  return {
-    nodes,
-    edges,
-    truncated,
-  };
-}
-
-function edgePath(
-  sourcePos: PositionedNode,
-  targetPos: PositionedNode,
-  isCycle: boolean,
-): { path: string; labelX: number; labelY: number } {
-  const sx = sourcePos.x;
-  const sy = sourcePos.y + NODE_HEIGHT / 2 - 4;
-  const tx = targetPos.x;
-  const ty = targetPos.y - NODE_HEIGHT / 2 + 4;
-
-  if (isCycle || ty <= sy) {
-    const bend = Math.max(108, Math.abs(tx - sx) * 0.66 + 72);
-    const path = `M ${sx} ${sy} C ${sx + bend} ${sy + 36} ${tx + bend} ${ty - 36} ${tx} ${ty}`;
-    return {
-      path,
-      labelX: (sx + tx) / 2 + bend * 0.28,
-      labelY: (sy + ty) / 2,
-    };
-  }
-
-  const lift = Math.max(42, (ty - sy) * 0.38);
-  const path = `M ${sx} ${sy} C ${sx} ${sy + lift} ${tx} ${ty - lift} ${tx} ${ty}`;
-  return {
-    path,
-    labelX: (sx + tx) / 2,
-    labelY: (sy + ty) / 2 - 6,
-  };
-}
-
-function truncateMiddle(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  const side = Math.max(1, Math.floor((maxLength - 3) / 2));
-  return `${value.slice(0, side)}...${value.slice(-side)}`;
+function setInteractionModeClass(state: GraphRuntimeState): void {
+  state.root.classList.toggle("is-panning", state.panState !== null);
+  state.root.classList.toggle("is-node-dragging", state.nodeDragState !== null);
 }
 
 function markInteracting(state: GraphRuntimeState): void {
@@ -512,8 +182,46 @@ function applyViewportTransform(state: GraphRuntimeState): void {
   state.layout.panZoomEl.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
 }
 
+function computeVisibleBounds(state: GraphRuntimeState): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+} | null {
+  const layout = state.currentLayout;
+  if (!layout) return null;
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const [fileId, basePos] of layout.positions.entries()) {
+    const pos = composePosition(basePos, getNodeOffset(state, fileId));
+    minX = Math.min(minX, pos.x - NODE_WIDTH / 2);
+    minY = Math.min(minY, pos.y - NODE_HEIGHT / 2);
+    maxX = Math.max(maxX, pos.x + NODE_WIDTH / 2);
+    maxY = Math.max(maxY, pos.y + NODE_HEIGHT / 2);
+  }
+
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+    return null;
+  }
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: Math.max(1, maxX - minX),
+    height: Math.max(1, maxY - minY),
+  };
+}
+
 function fitViewportToBounds(state: GraphRuntimeState): void {
-  const bounds = state.currentLayout?.bounds;
+  const bounds = computeVisibleBounds(state);
   if (!bounds) {
     return;
   }
@@ -565,7 +273,7 @@ function syncTabState(state: GraphRuntimeState): void {
 }
 
 function renderSearchResults(state: GraphRuntimeState): void {
-  const matches = getSearchMatches(state);
+  const matches = getSearchMatches(state.model, state.searchQuery, state.fileTypeFilter);
   state.lastSearchResults = matches.slice(0, SEARCH_RESULT_LIMIT);
 
   const total = matches.length;
@@ -614,42 +322,255 @@ function syncRootToUrl(rootFileId: string): void {
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
+function pruneNodeOffsets(state: GraphRuntimeState): void {
+  const traversal = state.currentTraversal;
+  if (!traversal) {
+    state.nodeOffsets.clear();
+    return;
+  }
+
+  const visibleFiles = new Set(traversal.nodes.map((node) => node.fileId));
+  for (const fileId of state.nodeOffsets.keys()) {
+    if (!visibleFiles.has(fileId)) {
+      state.nodeOffsets.delete(fileId);
+    }
+  }
+}
+
+function refreshGraphGeometry(state: GraphRuntimeState): void {
+  if (!state.currentLayout) return;
+
+  for (const [fileId, nodeEl] of state.nodeElements.entries()) {
+    const pos = getRenderedPosition(state, fileId);
+    if (!pos) continue;
+    applyNodeTransform(nodeEl, pos);
+  }
+
+  for (const binding of state.renderedEdges) {
+    const sourcePos = getRenderedPosition(state, binding.edge.source);
+    const targetPos = getRenderedPosition(state, binding.edge.target);
+    if (!sourcePos || !targetPos) {
+      binding.pathEl.setAttribute("d", "");
+      if (binding.labelEl) {
+        binding.labelEl.setAttribute("x", "-9999");
+        binding.labelEl.setAttribute("y", "-9999");
+      }
+      continue;
+    }
+
+    const geometry = edgePath(sourcePos, targetPos, binding.edge.isCycle);
+    binding.pathEl.setAttribute("d", geometry.path);
+    if (binding.labelEl) {
+      binding.labelEl.setAttribute("x", geometry.labelX.toFixed(2));
+      binding.labelEl.setAttribute("y", geometry.labelY.toFixed(2));
+    }
+  }
+}
+
+function buildDragInfluenceFor(state: GraphRuntimeState, fileId: string): Map<string, number> {
+  const traversal = state.currentTraversal;
+  if (!traversal) {
+    return new Map<string, number>([[fileId, 1]]);
+  }
+
+  const adjacency = buildUndirectedAdjacency(traversal.edges);
+  const influence = buildDragInfluenceMap(adjacency, fileId, 3);
+  if (!influence.has(fileId)) {
+    influence.set(fileId, 1);
+  }
+  return influence;
+}
+
+function startNodeDrag(
+  state: GraphRuntimeState,
+  event: PointerEvent,
+  nodeEl: SVGGElement,
+  fileId: string,
+): boolean {
+  if (event.button !== 0) return false;
+
+  const target = event.target as Element | null;
+  if (target?.closest("a")) {
+    return false;
+  }
+
+  if (state.nodeDragState || state.panState) {
+    return false;
+  }
+
+  state.nodeDragState = {
+    pointerId: event.pointerId,
+    fileId,
+    startClientX: event.clientX,
+    startClientY: event.clientY,
+    baseOffsets: copyNodeOffsets(state.nodeOffsets),
+    influenceByFileId: buildDragInfluenceFor(state, fileId),
+    nodeEl,
+    moved: false,
+  };
+
+  nodeEl.classList.add("is-dragging");
+  state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
+  setInteractionModeClass(state);
+  markInteracting(state);
+  event.preventDefault();
+  event.stopPropagation();
+  return true;
+}
+
+function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
+  const drag = state.nodeDragState;
+  if (!drag || event.pointerId !== drag.pointerId) {
+    return false;
+  }
+
+  const deltaX = event.clientX - drag.startClientX;
+  const deltaY = event.clientY - drag.startClientY;
+  if (!drag.moved && Math.hypot(deltaX, deltaY) >= NODE_DRAG_MOVE_THRESHOLD_PX) {
+    drag.moved = true;
+  }
+
+  for (const [fileId, weight] of drag.influenceByFileId.entries()) {
+    const base = drag.baseOffsets.get(fileId) || ZERO_OFFSET;
+    state.nodeOffsets.set(fileId, {
+      x: base.x + deltaX * weight,
+      y: base.y + deltaY * weight,
+    });
+  }
+
+  refreshGraphGeometry(state);
+  markInteracting(state);
+  event.preventDefault();
+  return true;
+}
+
+function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
+  const drag = state.nodeDragState;
+  if (!drag || event.pointerId !== drag.pointerId) {
+    return false;
+  }
+
+  if (state.layout.canvasWrapEl.hasPointerCapture(event.pointerId)) {
+    state.layout.canvasWrapEl.releasePointerCapture(event.pointerId);
+  }
+
+  if (drag.moved) {
+    state.lastDraggedNode = {
+      fileId: drag.fileId,
+      timestamp: performance.now(),
+    };
+  }
+  drag.nodeEl.classList.remove("is-dragging");
+  state.nodeDragState = null;
+  setInteractionModeClass(state);
+  markInteracting(state);
+  event.preventDefault();
+  return true;
+}
+
+function startPan(state: GraphRuntimeState, event: PointerEvent): boolean {
+  if (state.nodeDragState) {
+    return false;
+  }
+
+  const isMiddleButton = event.button === 1;
+  if (!isMiddleButton && event.button !== 0) {
+    return false;
+  }
+
+  if (!isMiddleButton) {
+    const target = event.target as Element | null;
+    if (target?.closest("[data-rg-node]")) {
+      return false;
+    }
+  }
+
+  state.panState = {
+    pointerId: event.pointerId,
+    startClientX: event.clientX,
+    startClientY: event.clientY,
+    baseX: state.viewport.x,
+    baseY: state.viewport.y,
+  };
+
+  state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
+  setInteractionModeClass(state);
+  markInteracting(state);
+  event.preventDefault();
+  return true;
+}
+
+function updatePan(state: GraphRuntimeState, event: PointerEvent): boolean {
+  const pan = state.panState;
+  if (!pan || event.pointerId !== pan.pointerId) {
+    return false;
+  }
+
+  const deltaX = event.clientX - pan.startClientX;
+  const deltaY = event.clientY - pan.startClientY;
+  state.viewport.x = pan.baseX + deltaX;
+  state.viewport.y = pan.baseY + deltaY;
+  applyViewportTransform(state);
+  markInteracting(state);
+  event.preventDefault();
+  return true;
+}
+
+function stopPan(state: GraphRuntimeState, event: PointerEvent): boolean {
+  const pan = state.panState;
+  if (!pan || event.pointerId !== pan.pointerId) {
+    return false;
+  }
+
+  if (state.layout.canvasWrapEl.hasPointerCapture(event.pointerId)) {
+    state.layout.canvasWrapEl.releasePointerCapture(event.pointerId);
+  }
+  state.panState = null;
+  setInteractionModeClass(state);
+  markInteracting(state);
+  event.preventDefault();
+  return true;
+}
+
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   state.currentTraversal = traverseGraph(state.model, state.selectedRootId, state.direction);
-  state.currentLayout = buildLayeredLayout(state.currentTraversal.nodes);
+  state.currentLayout = buildRadialLayout(state.currentTraversal.nodes);
 
+  if (options.resetViewport) {
+    state.nodeOffsets.clear();
+  }
+  pruneNodeOffsets(state);
+
+  state.renderedEdges = [];
+  state.nodeElements.clear();
   state.layout.edgesLayerEl.replaceChildren();
   state.layout.nodesLayerEl.replaceChildren();
 
   for (const edge of state.currentTraversal.edges) {
-    const sourcePos = state.currentLayout.positions.get(edge.source);
-    const targetPos = state.currentLayout.positions.get(edge.target);
-    if (!sourcePos || !targetPos) {
-      continue;
-    }
-
-    const edgeGeometry = edgePath(sourcePos, targetPos, edge.isCycle);
     const pathEl = createSvgElement("path");
-    pathEl.setAttribute("d", edgeGeometry.path);
     pathEl.setAttribute("class", edge.isCycle ? "shader-refgraph-edge is-cycle" : "shader-refgraph-edge");
     pathEl.setAttribute("marker-end", `url(#${state.layout.markerId})`);
     state.layout.edgesLayerEl.appendChild(pathEl);
 
+    let labelEl: SVGTextElement | null = null;
     if (edge.count > 1) {
-      const labelEl = createSvgElement("text");
-      labelEl.setAttribute("x", edgeGeometry.labelX.toFixed(2));
-      labelEl.setAttribute("y", edgeGeometry.labelY.toFixed(2));
+      labelEl = createSvgElement("text");
       labelEl.setAttribute("class", "shader-refgraph-edge-label");
       labelEl.setAttribute("text-anchor", "middle");
       labelEl.textContent = `x${edge.count}`;
       state.layout.edgesLayerEl.appendChild(labelEl);
     }
+
+    state.renderedEdges.push({
+      edge,
+      pathEl,
+      labelEl,
+    });
   }
 
   for (const traversedNode of state.currentTraversal.nodes) {
     const meta = state.model.filesById.get(traversedNode.fileId);
-    const pos = state.currentLayout.positions.get(traversedNode.fileId);
-    if (!meta || !pos) continue;
+    if (!meta) continue;
 
     const nodeEl = createSvgElement("g");
     const classNames = ["shader-refgraph-node", `is-${meta.type}`];
@@ -657,10 +578,6 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       classNames.push("is-root");
     }
     nodeEl.setAttribute("class", classNames.join(" "));
-    nodeEl.setAttribute(
-      "transform",
-      `translate(${(pos.x - NODE_WIDTH / 2).toFixed(2)} ${(pos.y - NODE_HEIGHT / 2).toFixed(2)})`,
-    );
     nodeEl.setAttribute("data-rg-node", "true");
     nodeEl.setAttribute("data-file-id", meta.fileId);
     nodeEl.setAttribute("tabindex", "0");
@@ -718,11 +635,25 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       nodeEl.appendChild(linkEl);
     }
 
+    nodeEl.addEventListener("pointerdown", (event: PointerEvent) => {
+      startNodeDrag(state, event, nodeEl, meta.fileId);
+    });
+
     nodeEl.addEventListener("click", (event: MouseEvent) => {
       const target = event.target as Element | null;
       if (target?.closest("a")) {
         return;
       }
+
+      const lastDraggedNode = state.lastDraggedNode;
+      if (
+        lastDraggedNode &&
+        lastDraggedNode.fileId === meta.fileId &&
+        performance.now() - lastDraggedNode.timestamp < NODE_DRAG_CLICK_SUPPRESS_MS
+      ) {
+        return;
+      }
+
       selectRootFile(state, meta.fileId, { resetViewport: true, syncUrl: true });
     });
 
@@ -732,8 +663,11 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       selectRootFile(state, meta.fileId, { resetViewport: true, syncUrl: true });
     });
 
+    state.nodeElements.set(meta.fileId, nodeEl);
     state.layout.nodesLayerEl.appendChild(nodeEl);
   }
+
+  refreshGraphGeometry(state);
 
   if (options.resetViewport) {
     fitViewportToBounds(state);
@@ -751,6 +685,7 @@ function selectRootFile(
 ): void {
   if (!state.model.filesById.has(fileId)) return;
   state.selectedRootId = fileId;
+  state.lastDraggedNode = null;
   if (options.syncUrl) {
     syncRootToUrl(fileId);
   }
@@ -761,49 +696,34 @@ function selectRootFile(
 function registerPanZoomHandlers(state: GraphRuntimeState): void {
   const canvasWrap = state.layout.canvasWrapEl;
 
-  canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
-    if (event.button !== 0) return;
-    const target = event.target as Element | null;
-    if (target?.closest("[data-rg-node]")) {
-      return;
+  canvasWrap.addEventListener("mousedown", (event: MouseEvent) => {
+    if (event.button === 1) {
+      event.preventDefault();
     }
+  });
 
-    state.dragState = {
-      pointerId: event.pointerId,
-      startClientX: event.clientX,
-      startClientY: event.clientY,
-      baseX: state.viewport.x,
-      baseY: state.viewport.y,
-    };
-    canvasWrap.setPointerCapture(event.pointerId);
-    markInteracting(state);
-    event.preventDefault();
+  canvasWrap.addEventListener("auxclick", (event: MouseEvent) => {
+    if (event.button === 1) {
+      event.preventDefault();
+    }
+  });
+
+  canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
+    startPan(state, event);
   });
 
   canvasWrap.addEventListener("pointermove", (event: PointerEvent) => {
-    const drag = state.dragState;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-
-    const deltaX = event.clientX - drag.startClientX;
-    const deltaY = event.clientY - drag.startClientY;
-    state.viewport.x = drag.baseX + deltaX;
-    state.viewport.y = drag.baseY + deltaY;
-    applyViewportTransform(state);
-    markInteracting(state);
+    if (updateNodeDrag(state, event)) return;
+    updatePan(state, event);
   });
 
-  const stopDrag = (event: PointerEvent) => {
-    const drag = state.dragState;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (canvasWrap.hasPointerCapture(event.pointerId)) {
-      canvasWrap.releasePointerCapture(event.pointerId);
-    }
-    state.dragState = null;
-    markInteracting(state);
+  const stopPointerInteraction = (event: PointerEvent) => {
+    stopNodeDrag(state, event);
+    stopPan(state, event);
   };
 
-  canvasWrap.addEventListener("pointerup", stopDrag);
-  canvasWrap.addEventListener("pointercancel", stopDrag);
+  canvasWrap.addEventListener("pointerup", stopPointerInteraction);
+  canvasWrap.addEventListener("pointercancel", stopPointerInteraction);
 
   canvasWrap.addEventListener(
     "wheel",
@@ -947,8 +867,13 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     lastSearchResults: [],
     currentTraversal: null,
     currentLayout: null,
-    viewport: { x: 28, y: 28, scale: 1 },
-    dragState: null,
+    viewport: { x: 0, y: 0, scale: 1 },
+    panState: null,
+    nodeDragState: null,
+    nodeOffsets: new Map<string, NodeOffset>(),
+    renderedEdges: [],
+    nodeElements: new Map<string, SVGGElement>(),
+    lastDraggedNode: null,
     interactionTimer: null,
   };
 }
@@ -962,16 +887,16 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   state.layout.searchInputEl.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    const firstMatch = state.lastSearchResults[0];
-    if (!firstMatch) return;
-    selectRootFile(state, firstMatch.fileId, { resetViewport: true, syncUrl: true });
+    const first = state.lastSearchResults[0];
+    if (!first) return;
+    selectRootFile(state, first.fileId, { resetViewport: true, syncUrl: true });
   });
 
   for (const button of state.layout.directionButtons) {
     button.addEventListener("click", () => {
       const next = button.dataset.rgDirection;
       if (next !== "downstream" && next !== "upstream") return;
-      if (state.direction === next) return;
+      if (next === state.direction) return;
       state.direction = next;
       syncTabState(state);
       renderGraph(state, { resetViewport: true });
@@ -982,7 +907,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     button.addEventListener("click", () => {
       const next = button.dataset.rgFileType;
       if (next !== "all" && next !== "shader" && next !== "hlsl" && next !== "compute") return;
-      if (state.fileTypeFilter === next) return;
+      if (next === state.fileTypeFilter) return;
       state.fileTypeFilter = next;
       syncTabState(state);
       renderSearchResults(state);
@@ -991,11 +916,11 @@ function registerUiHandlers(state: GraphRuntimeState): void {
 
   window.addEventListener("resize", () => {
     if (!state.currentLayout) return;
-    applyViewportTransform(state);
+    fitViewportToBounds(state);
   });
 }
 
-async function mountSingle(root: HTMLElement): Promise<void> {
+async function bootstrapRoot(root: HTMLElement): Promise<void> {
   const versionDir = String(root.dataset.viewerVersion || "").trim();
   if (!versionDir) {
     renderError(root, "Missing data-viewer-version");
@@ -1012,22 +937,22 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const layout = mountLayout(root);
   const state = createRuntimeState(root, model, layout);
 
-  const initialRootId = resolveInitialRootFileId(model, root);
-  if (!initialRootId) {
-    throw new Error("No selectable root file in manifest");
+  const initialRoot = resolveInitialRootFileId(model, root);
+  if (!initialRoot) {
+    throw new Error("Unable to resolve initial root file");
   }
-  state.selectedRootId = initialRootId;
+  state.selectedRootId = initialRoot;
 
+  syncTabState(state);
   registerUiHandlers(state);
   registerPanZoomHandlers(state);
-  syncTabState(state);
-  renderGraph(state, { resetViewport: true });
   renderSearchResults(state);
+  renderGraph(state, { resetViewport: true });
 }
 
 export function mountShaderReferenceGraphs(roots: HTMLElement[]): void {
   for (const root of roots) {
-    void mountSingle(root).catch((error: unknown) => {
+    void bootstrapRoot(root).catch((error: unknown) => {
       const reason = error instanceof Error ? error.message : String(error);
       renderError(root, `Shader reference graph bootstrap failed: ${reason}`);
       console.error("[shader-refgraph]", error);

@@ -18,6 +18,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL + Shader Viewer 파일 인덱스."
 - [symbols/includes.md](../symbols/includes.md)
 - [symbols/files.md](../symbols/files.md)
 - [symbols/shader-files.md](../symbols/shader-files.md)
+- [symbols/compute-files.md](../symbols/compute-files.md)
 - [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)
 - [graph-view/index.md](../../graph-view/index.md)
 
