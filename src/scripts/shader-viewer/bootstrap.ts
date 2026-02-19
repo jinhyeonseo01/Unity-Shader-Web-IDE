@@ -98,6 +98,9 @@ type ViewerRuntimeState = {
   findRefsButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   shareLabelEl: HTMLElement;
+  zoomOutButtonEl: HTMLButtonElement;
+  zoomInButtonEl: HTMLButtonElement;
+  zoomPercentEl: HTMLElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   goDefContextKey: { set: (value: boolean) => void } | null;
@@ -109,6 +112,7 @@ type ViewerRuntimeState = {
   filesWidth: number;
   outlineWidth: number;
   refsHeight: number;
+  codeZoomPercent: number;
   filesCollapsedWidth: number;
   outlineCollapsedWidth: number;
   navBack: ViewerNavigationEntry[];
@@ -142,6 +146,9 @@ type MountedViewerLayout = {
   findRefsButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   shareLabelEl: HTMLElement;
+  zoomOutButtonEl: HTMLButtonElement;
+  zoomInButtonEl: HTMLButtonElement;
+  zoomPercentEl: HTMLElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
@@ -257,11 +264,144 @@ const DEFAULT_OUTLINE_WIDTH_PX = 272;
 const DEFAULT_REFS_HEIGHT_PX = 176;
 const FALLBACK_FILES_COLLAPSED_WIDTH_PX = 176;
 const FALLBACK_OUTLINE_COLLAPSED_WIDTH_PX = 236;
+const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
+const MIN_EDITOR_ZOOM_PERCENT = 60;
+const MAX_EDITOR_ZOOM_PERCENT = 180;
+const EDITOR_ZOOM_STEP_PERCENT = 8;
+const DEFAULT_EDITOR_FONT_SIZE_PX = 14;
+const MIN_EDITOR_FONT_SIZE_PX = 7;
+const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer.editor.zoomPercent";
 const NAV_SNAPSHOT_QUERY_PARAM = "svnav";
 const MAX_SHARED_NAV_STACK_ENTRIES = 48;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
+}
+
+function normalizeEditorZoomPercent(raw: unknown): number {
+  const parsed = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(parsed)) {
+    return DEFAULT_EDITOR_ZOOM_PERCENT;
+  }
+  return clamp(Math.round(parsed), MIN_EDITOR_ZOOM_PERCENT, MAX_EDITOR_ZOOM_PERCENT);
+}
+
+function loadStoredEditorZoomPercent(): number {
+  if (typeof window === "undefined") return DEFAULT_EDITOR_ZOOM_PERCENT;
+  try {
+    const raw = window.localStorage.getItem(EDITOR_ZOOM_STORAGE_KEY);
+    if (!raw) return DEFAULT_EDITOR_ZOOM_PERCENT;
+    return normalizeEditorZoomPercent(raw);
+  } catch {
+    return DEFAULT_EDITOR_ZOOM_PERCENT;
+  }
+}
+
+function storeEditorZoomPercent(percent: number): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(EDITOR_ZOOM_STORAGE_KEY, String(percent));
+  } catch {
+    // Ignore storage errors (private mode or blocked storage).
+  }
+}
+
+function editorFontSizeFromZoomPercent(percent: number): number {
+  return Math.max(
+    MIN_EDITOR_FONT_SIZE_PX,
+    Math.round((DEFAULT_EDITOR_FONT_SIZE_PX * percent) / DEFAULT_EDITOR_ZOOM_PERCENT),
+  );
+}
+
+function syncEditorZoomUi(state: ViewerRuntimeState): void {
+  if (!state.zoomPercentEl.querySelector(".shader-viewer-zoom-input")) {
+    state.zoomPercentEl.textContent = `${state.codeZoomPercent}%`;
+  }
+  state.zoomOutButtonEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
+  state.zoomInButtonEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
+}
+
+function parseZoomPercentInput(raw: string): number | null {
+  const normalized = raw.trim().replaceAll("%", "");
+  if (!normalized) return null;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function startZoomPercentEditing(state: ViewerRuntimeState): void {
+  const existingInput = state.zoomPercentEl.querySelector<HTMLInputElement>(".shader-viewer-zoom-input");
+  if (existingInput) {
+    existingInput.focus();
+    existingInput.select();
+    return;
+  }
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.inputMode = "numeric";
+  input.pattern = "[0-9]*";
+  input.className = "shader-viewer-zoom-input";
+  input.value = String(state.codeZoomPercent);
+  input.setAttribute("aria-label", "Code zoom percent");
+
+  let done = false;
+  const finish = (mode: "commit" | "cancel") => {
+    if (done) return;
+    done = true;
+
+    const parsed = parseZoomPercentInput(input.value);
+    input.remove();
+    state.zoomPercentEl.classList.remove("is-editing");
+    state.zoomPercentEl.setAttribute("aria-live", "polite");
+
+    if (mode === "commit" && parsed !== null) {
+      setEditorZoomPercent(state, parsed, { persist: true });
+      return;
+    }
+    syncEditorZoomUi(state);
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finish("commit");
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      finish("cancel");
+    }
+  });
+  input.addEventListener("blur", () => {
+    finish("commit");
+  });
+
+  state.zoomPercentEl.classList.add("is-editing");
+  state.zoomPercentEl.removeAttribute("aria-live");
+  state.zoomPercentEl.textContent = "";
+  state.zoomPercentEl.appendChild(input);
+  input.focus();
+  input.select();
+}
+
+function setEditorZoomPercent(
+  state: ViewerRuntimeState,
+  nextPercent: number,
+  opts: { persist: boolean },
+): void {
+  const normalized = normalizeEditorZoomPercent(nextPercent);
+  if (normalized === state.codeZoomPercent) {
+    syncEditorZoomUi(state);
+    return;
+  }
+  state.codeZoomPercent = normalized;
+  state.editor.updateOptions({
+    fontSize: editorFontSizeFromZoomPercent(normalized),
+  });
+  if (opts.persist) {
+    storeEditorZoomPercent(normalized);
+  }
+  syncEditorZoomUi(state);
 }
 
 function getSplitterWidthPx(state: ViewerRuntimeState): number {
@@ -1612,12 +1752,33 @@ function registerNavigationControls(state: ViewerRuntimeState): void {
     });
   });
 
+  state.zoomOutButtonEl.addEventListener("click", () => {
+    setEditorZoomPercent(state, state.codeZoomPercent - EDITOR_ZOOM_STEP_PERCENT, {
+      persist: true,
+    });
+  });
+  state.zoomInButtonEl.addEventListener("click", () => {
+    setEditorZoomPercent(state, state.codeZoomPercent + EDITOR_ZOOM_STEP_PERCENT, {
+      persist: true,
+    });
+  });
+  state.zoomPercentEl.addEventListener("click", (event) => {
+    event.preventDefault();
+    startZoomPercentEditing(state);
+  });
+  state.zoomPercentEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    startZoomPercentEditing(state);
+  });
+
   state.navBackButtonEl.addEventListener("click", () => {
     void navigateHistory(state, "back");
   });
   state.navForwardButtonEl.addEventListener("click", () => {
     void navigateHistory(state, "forward");
   });
+  syncEditorZoomUi(state);
   updateNavigationButtons(state);
 }
 
@@ -1880,6 +2041,46 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
       <section class="shader-viewer-main">
         <div class="shader-viewer-toolbar" data-sv-toolbar>
           <div class="shader-viewer-toolbar-left">
+            <div class="shader-viewer-zoom-controls" role="group" aria-label="Code zoom controls">
+              <button
+                type="button"
+                class="shader-viewer-toolbar-btn shader-viewer-zoom-btn"
+                data-sv-zoom-out
+                title="Zoom out"
+                aria-label="Zoom out"
+              >
+                <span class="shader-viewer-zoom-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                    <path d="M6.5 1.5a5 5 0 1 1 0 10a5 5 0 0 1 0-10Zm0 1.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 0 0 0-7.2Z" fill="currentColor"></path>
+                    <path d="m10.6 10.6 3.1 3.1-.99.99-3.1-3.1z" fill="currentColor"></path>
+                    <path d="M4.5 6.2h4v1.2h-4z" fill="currentColor"></path>
+                  </svg>
+                </span>
+              </button>
+              <span
+                class="shader-viewer-zoom-value"
+                data-sv-zoom-value
+                aria-live="polite"
+                role="button"
+                tabindex="0"
+                title="Click to edit zoom"
+              >100%</span>
+              <button
+                type="button"
+                class="shader-viewer-toolbar-btn shader-viewer-zoom-btn"
+                data-sv-zoom-in
+                title="Zoom in"
+                aria-label="Zoom in"
+              >
+                <span class="shader-viewer-zoom-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                    <path d="M6.5 1.5a5 5 0 1 1 0 10a5 5 0 0 1 0-10Zm0 1.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 0 0 0-7.2Z" fill="currentColor"></path>
+                    <path d="m10.6 10.6 3.1 3.1-.99.99-3.1-3.1z" fill="currentColor"></path>
+                    <path d="M6 4.7h1v1.6h1.6v1H7v1.6H6V7.3H4.4v-1H6z" fill="currentColor"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
             <button type="button" class="shader-viewer-toolbar-btn shader-viewer-share-btn" data-sv-share title="Copy shareable URL">
               <span class="shader-viewer-share-icon" aria-hidden="true">
                 <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
@@ -1934,6 +2135,9 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
     findRefsButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-find-refs]")!,
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-share]")!,
     shareLabelEl: root.querySelector<HTMLElement>("[data-sv-share-label]")!,
+    zoomOutButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-zoom-out]")!,
+    zoomInButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-zoom-in]")!,
+    zoomPercentEl: root.querySelector<HTMLElement>("[data-sv-zoom-value]")!,
     filesToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-files-toggle]")!,
     outlineToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-outline-toggle]")!,
     editorEl: root.querySelector<HTMLElement>("[data-sv-editor]")!,
@@ -2061,8 +2265,9 @@ function createViewerRuntimeState(params: {
   editor: any;
   manifest: ViewerManifest;
   sortedFileEntries: ViewerFileEntry[];
+  initialZoomPercent: number;
 }): ViewerRuntimeState {
-  const { root, ui, monaco, editor, manifest, sortedFileEntries } = params;
+  const { root, ui, monaco, editor, manifest, sortedFileEntries, initialZoomPercent } = params;
   const filesWidth = Math.max(DEFAULT_FILES_WIDTH_PX, ui.filesPanelEl.getBoundingClientRect().width || 0);
   const outlineWidth = Math.max(DEFAULT_OUTLINE_WIDTH_PX, ui.outlinePanelEl.getBoundingClientRect().width || 0);
   const refsHeight = Math.max(DEFAULT_REFS_HEIGHT_PX, ui.refsPanelEl.getBoundingClientRect().height || 0);
@@ -2120,6 +2325,9 @@ function createViewerRuntimeState(params: {
     findRefsButtonEl: ui.findRefsButtonEl,
     shareButtonEl: ui.shareButtonEl,
     shareLabelEl: ui.shareLabelEl,
+    zoomOutButtonEl: ui.zoomOutButtonEl,
+    zoomInButtonEl: ui.zoomInButtonEl,
+    zoomPercentEl: ui.zoomPercentEl,
     filesToggleButtonEl: ui.filesToggleButtonEl,
     outlineToggleButtonEl: ui.outlineToggleButtonEl,
     goDefContextKey: null,
@@ -2131,6 +2339,7 @@ function createViewerRuntimeState(params: {
     filesWidth,
     outlineWidth,
     refsHeight,
+    codeZoomPercent: normalizeEditorZoomPercent(initialZoomPercent),
     filesCollapsedWidth,
     outlineCollapsedWidth,
     navBack: [],
@@ -2283,6 +2492,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   );
 
   const ui = mountLayout(root);
+  const initialZoomPercent = loadStoredEditorZoomPercent();
   const editor = monaco.editor.create(ui.editorEl, {
     readOnly: true,
     domReadOnly: true,
@@ -2292,6 +2502,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     scrollBeyondLastLine: false,
     smoothScrolling: true,
     automaticLayout: true,
+    fontSize: editorFontSizeFromZoomPercent(initialZoomPercent),
   });
   const state = createViewerRuntimeState({
     root,
@@ -2300,6 +2511,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     editor,
     manifest,
     sortedFileEntries,
+    initialZoomPercent,
   });
 
   for (const chunk of chunks) {
