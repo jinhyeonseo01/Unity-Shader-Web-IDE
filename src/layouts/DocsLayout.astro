@@ -555,7 +555,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           markdownBody.classList.add("has-shader-refgraph");
         }
 
-        import("../scripts/shader-viewer/reference-graph")
+        import("../scripts/reference-graph/reference-graph")
           .then(({ mountShaderReferenceGraphs }) => {
             mountShaderReferenceGraphs(shaderRefGraphRoots);
           })

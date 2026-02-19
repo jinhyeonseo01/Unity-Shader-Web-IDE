@@ -2496,7 +2496,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const editor = monaco.editor.create(ui.editorEl, {
     readOnly: true,
     domReadOnly: true,
-    theme: "vs-dark",
+    theme: "vs",
     minimap: { enabled: true },
     lineNumbers: "on",
     glyphMargin: false,

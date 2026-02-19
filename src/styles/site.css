@@ -2,6 +2,7 @@
 @import "highlight.js/styles/vs2015.css";
 @import "tailwindcss";
 @import "./shader-viewer.css";
+@import "./reference-graph.css";
 @plugin "@tailwindcss/typography";
 
 @theme {

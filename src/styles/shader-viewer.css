@@ -1,17 +1,17 @@
 @layer components {
   .shader-code-viewer-root {
-    --sv-bg: #1e1e1e;
-    --sv-panel: #252526;
-    --sv-panel-header: #2d2d30;
-    --sv-border: #3c3c3c;
-    --sv-text: #d4d4d4;
-    --sv-muted: #9da0a4;
-    --sv-item-hover: #2a2d2e;
-    --sv-item-active: #37373d;
-    --sv-btn: #0e639c;
-    --sv-btn-hover: #1177bb;
-    --sv-btn-disabled: #3a3d41;
-    @apply my-6 overflow-hidden rounded-2xl border shadow-[0_28px_60px_-40px_rgba(0,0,0,0.88)];
+    --sv-bg: #f8fbff;
+    --sv-panel: #ffffff;
+    --sv-panel-header: #f2f6fc;
+    --sv-border: #cfd9e6;
+    --sv-text: #172a3d;
+    --sv-muted: #5d718b;
+    --sv-item-hover: #eef4ff;
+    --sv-item-active: #dfeaff;
+    --sv-btn: #2e6fcd;
+    --sv-btn-hover: #255eb0;
+    --sv-btn-disabled: #a9b8ce;
+    @apply my-6 overflow-hidden rounded-2xl border shadow-[0_24px_60px_-46px_rgba(15,34,56,0.45)];
     background: var(--sv-bg);
     border-color: var(--sv-border);
     height: clamp(62rem, 92vh, 88rem);
@@ -21,402 +21,6 @@
 
   .markdown-body.has-shader-viewer .shader-code-viewer-root:first-of-type {
     margin-top: 0;
-  }
-
-  .shader-refgraph-root {
-    --srg-bg: #0f141b;
-    --srg-panel: #17202a;
-    --srg-border: #2a3643;
-    --srg-border-strong: #35516c;
-    --srg-text: #dde8f4;
-    --srg-muted: #9ab1c8;
-    --srg-accent: #2ea4ff;
-    --srg-accent-soft: rgba(46, 164, 255, 0.22);
-    --srg-node: #19222d;
-    --srg-node-shader: #2d2340;
-    --srg-node-compute: #20373b;
-    @apply my-6 overflow-hidden rounded-2xl border shadow-[0_28px_60px_-40px_rgba(0,0,0,0.88)];
-    background:
-      radial-gradient(circle at 8% 8%, rgba(61, 117, 186, 0.18) 0%, transparent 34%),
-      radial-gradient(circle at 100% 0%, rgba(48, 167, 152, 0.14) 0%, transparent 28%),
-      var(--srg-bg);
-    border-color: var(--srg-border);
-    color: var(--srg-text);
-  }
-
-  .markdown-body.has-shader-refgraph .shader-refgraph-root:first-of-type {
-    margin-top: 0;
-  }
-
-  .shader-refgraph-shell {
-    display: grid;
-    grid-template-rows: minmax(34rem, 72vh);
-    position: relative;
-    min-height: 34rem;
-    min-width: 0;
-  }
-
-  .shader-refgraph-controls {
-    @apply rounded-xl border p-3;
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    width: min(44rem, calc(100% - 1.5rem));
-    max-height: calc(100% - 1.5rem);
-    z-index: 8;
-    overflow: auto;
-    border-color: #39516a;
-    background: rgba(16, 24, 34, 0.84);
-    backdrop-filter: blur(10px);
-    box-shadow:
-      0 20px 40px -30px rgba(0, 0, 0, 0.78),
-      inset 0 1px 0 rgba(121, 170, 217, 0.1);
-  }
-
-  .shader-refgraph-search-row {
-    @apply grid gap-1;
-  }
-
-  .shader-refgraph-search-panel {
-    display: none;
-    margin-top: 0.65rem;
-  }
-
-  .shader-refgraph-root.is-search-active .shader-refgraph-search-panel {
-    display: block;
-  }
-
-  .shader-refgraph-input-label {
-    @apply font-mono text-[0.67rem] uppercase tracking-[0.13em];
-    color: var(--srg-muted);
-  }
-
-  .shader-refgraph-input {
-    @apply h-9 w-full rounded-lg border px-3 font-mono text-sm outline-none;
-    border-color: #385066;
-    background: #131d28;
-    color: var(--srg-text);
-  }
-
-  .shader-refgraph-input::placeholder {
-    color: #7691ac;
-  }
-
-  .shader-refgraph-input:focus-visible {
-    border-color: #52b2ff;
-    box-shadow: 0 0 0 2px rgba(82, 178, 255, 0.26);
-  }
-
-  .shader-refgraph-tab-row {
-    @apply mt-3 flex flex-wrap items-center gap-2;
-  }
-
-  .shader-refgraph-tabs {
-    @apply inline-flex flex-wrap items-center gap-1 rounded-lg border p-1;
-    border-color: #34475c;
-    background: #121c26;
-  }
-
-  .shader-refgraph-tab {
-    @apply rounded-md border px-2.5 py-1 font-mono text-[0.67rem] uppercase tracking-[0.08em] transition-colors;
-    border-color: #3a4f65;
-    color: #a2bdd8;
-    background: #1a2733;
-  }
-
-  .shader-refgraph-tab:hover,
-  .shader-refgraph-tab:focus-visible {
-    border-color: #4baef8;
-    color: #ecf5ff;
-    background: #1f3244;
-    outline: none;
-  }
-
-  .shader-refgraph-tab.is-active {
-    border-color: #57b4ff;
-    color: #f2f9ff;
-    background: #215279;
-  }
-
-  .shader-refgraph-force-grid {
-    @apply mt-2.5 grid gap-1.5 rounded-lg border p-2;
-    border-color: #34495f;
-    background: rgba(10, 18, 27, 0.74);
-    grid-template-columns: minmax(5.2rem, auto) minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .shader-refgraph-range-label {
-    @apply flex items-center justify-between gap-2 font-mono text-[0.65rem] uppercase tracking-[0.08em];
-    color: #9db6d0;
-  }
-
-  .shader-refgraph-range-label > span {
-    color: #d7e9fb;
-    font-size: 0.63rem;
-  }
-
-  .shader-refgraph-range {
-    width: 100%;
-    accent-color: #56b3ff;
-    cursor: pointer;
-  }
-
-  .shader-refgraph-search-meta {
-    @apply mt-3 font-mono text-[0.68rem];
-    color: #90adca;
-  }
-
-  .shader-refgraph-status {
-    @apply mt-1 font-mono text-[0.71rem];
-    color: #c4ddf8;
-  }
-
-  .shader-refgraph-search-results {
-    @apply mt-2 grid max-h-48 gap-1 overflow-auto rounded-lg border p-1;
-    border-color: #35495d;
-    background: rgba(12, 20, 28, 0.74);
-  }
-
-  .shader-refgraph-result-item {
-    @apply flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left font-mono text-[0.73rem] transition-colors;
-    border-color: transparent;
-    color: #d6e4f3;
-    background: #162331;
-  }
-
-  .shader-refgraph-result-item:hover,
-  .shader-refgraph-result-item:focus-visible {
-    border-color: #4da6ef;
-    background: #1c3144;
-    outline: none;
-  }
-
-  .shader-refgraph-result-item.is-active {
-    border-color: #56b2ff;
-    background: #224866;
-  }
-
-  .shader-refgraph-result-path {
-    @apply min-w-0 truncate;
-  }
-
-  .shader-refgraph-result-type {
-    @apply rounded border px-1.5 py-0.5 text-[0.62rem] tracking-[0.06em];
-    border-color: #4b6f8f;
-    color: #b9d5f0;
-    background: #132a3f;
-    flex: 0 0 auto;
-  }
-
-  .shader-refgraph-empty {
-    @apply px-2 py-2 font-mono text-xs;
-    color: var(--srg-muted);
-  }
-
-  .shader-refgraph-canvas-wrap {
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    background:
-      linear-gradient(180deg, rgba(11, 16, 22, 0.96) 0%, rgba(11, 17, 23, 0.98) 100%),
-      repeating-linear-gradient(
-        to right,
-        rgba(85, 139, 190, 0.08) 0,
-        rgba(85, 139, 190, 0.08) 1px,
-        transparent 1px,
-        transparent 44px
-      ),
-      repeating-linear-gradient(
-        to bottom,
-        rgba(85, 139, 190, 0.08) 0,
-        rgba(85, 139, 190, 0.08) 1px,
-        transparent 1px,
-        transparent 44px
-      );
-    touch-action: none;
-  }
-
-  .shader-refgraph-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-    user-select: none;
-  }
-
-  .shader-refgraph-root.is-panning .shader-refgraph-canvas,
-  .shader-refgraph-root.is-interacting:not(.is-node-dragging) .shader-refgraph-canvas {
-    cursor: grabbing;
-  }
-
-  .shader-refgraph-arrow-head {
-    fill: #7dc8ff;
-  }
-
-  .shader-refgraph-edge {
-    fill: none;
-    stroke: rgba(134, 188, 234, 0.76);
-    stroke-width: 1.4;
-    opacity: 0.88;
-    transition:
-      opacity 140ms ease,
-      stroke-width 140ms ease,
-      stroke 140ms ease;
-  }
-
-  .shader-refgraph-edge.is-cycle {
-    stroke-dasharray: 6 5;
-    stroke: rgba(250, 209, 132, 0.9);
-  }
-
-  .shader-refgraph-edge.is-hover-outgoing {
-    stroke: rgba(126, 214, 255, 0.98);
-    stroke-width: 2.1;
-    opacity: 1;
-  }
-
-  .shader-refgraph-edge.is-hover-incoming {
-    stroke: rgba(255, 208, 132, 0.98);
-    stroke-width: 2.1;
-    opacity: 1;
-  }
-
-  .shader-refgraph-edge.is-dimmed {
-    opacity: 0.14;
-  }
-
-  .shader-refgraph-edge-label {
-    @apply font-mono text-[0.6rem];
-    fill: #e9f4ff;
-    paint-order: stroke;
-    stroke: rgba(6, 12, 18, 0.86);
-    stroke-width: 3px;
-    pointer-events: none;
-    transition: opacity 140ms ease;
-  }
-
-  .shader-refgraph-edge-label.is-dimmed {
-    opacity: 0.12;
-  }
-
-  .shader-refgraph-root.is-interacting .shader-refgraph-edge-label {
-    opacity: 0;
-  }
-
-  .shader-refgraph-node {
-    cursor: grab;
-    opacity: 0.98;
-    transition: opacity 140ms ease;
-  }
-
-  .shader-refgraph-node rect {
-    fill: var(--srg-node);
-    stroke: #4a6883;
-    stroke-width: 1.25;
-    rx: 12;
-    ry: 12;
-  }
-
-  .shader-refgraph-node.is-shader rect {
-    fill: var(--srg-node-shader);
-    stroke: #7f67ab;
-  }
-
-  .shader-refgraph-node.is-compute rect {
-    fill: var(--srg-node-compute);
-    stroke: #4cb6ae;
-  }
-
-  .shader-refgraph-node:hover rect,
-  .shader-refgraph-node:focus-visible rect {
-    stroke: #7ec7ff;
-    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.34));
-  }
-
-  .shader-refgraph-node.is-root rect {
-    stroke: #f6cb72;
-    stroke-width: 1.9;
-    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.32));
-  }
-
-  .shader-refgraph-node.is-hover-root rect {
-    stroke: #ffd173;
-    stroke-width: 2.3;
-    filter: drop-shadow(0 9px 14px rgba(0, 0, 0, 0.36));
-  }
-
-  .shader-refgraph-node.is-hover-incoming rect {
-    stroke: #ffbf73;
-    stroke-width: 1.8;
-  }
-
-  .shader-refgraph-node.is-hover-outgoing rect {
-    stroke: #78d6ff;
-    stroke-width: 1.8;
-  }
-
-  .shader-refgraph-node.is-dimmed {
-    opacity: 0.22;
-  }
-
-  .shader-refgraph-node.is-dragging {
-    cursor: grabbing;
-  }
-
-  .shader-refgraph-node.is-dragging rect {
-    stroke: #89d3ff;
-    stroke-width: 2;
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.38));
-  }
-
-  .shader-refgraph-node-kind {
-    fill: #99b8d6;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 10px;
-    letter-spacing: 0.05em;
-  }
-
-  .shader-refgraph-node-name {
-    fill: #eff7ff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .shader-refgraph-node-dir {
-    fill: #a7bfd7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 10px;
-  }
-
-  .shader-refgraph-node-score {
-    fill: #f0d083;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 10px;
-    font-weight: 700;
-    opacity: 0.92;
-    pointer-events: none;
-  }
-
-  .shader-refgraph-node-link {
-    pointer-events: auto;
-  }
-
-  .shader-refgraph-node-link-icon {
-    fill: #9bd0ff;
-    font-size: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  }
-
-  .shader-refgraph-node-link:hover .shader-refgraph-node-link-icon {
-    fill: #ffffff;
-  }
-
-  .shader-refgraph-root.is-interacting .shader-refgraph-node-link {
-    opacity: 0;
-    pointer-events: none;
   }
 
   .shader-viewer-shell {
@@ -491,8 +95,8 @@
 
   .shader-viewer-panel-toggle {
     @apply inline-flex h-6 w-6 items-center justify-center rounded border text-xs transition-colors;
-    color: #f0f8ff;
-    border-color: #1177bb;
+    color: #ffffff;
+    border-color: #2e6fcd;
     background: var(--sv-btn);
     flex: 0 0 auto;
   }
@@ -500,7 +104,7 @@
   .shader-viewer-panel-toggle:hover,
   .shader-viewer-panel-toggle:focus-visible {
     background: var(--sv-btn-hover);
-    border-color: #41a5ee;
+    border-color: #2a65ba;
     outline: none;
   }
 
@@ -508,7 +112,7 @@
     position: relative;
     width: 100%;
     height: 100%;
-    background: #1f1f1f;
+    background: #eff4fb;
     border-left: 1px solid var(--sv-border);
     border-right: 1px solid var(--sv-border);
     cursor: col-resize;
@@ -524,23 +128,23 @@
     left: 50%;
     width: 2px;
     transform: translateX(-50%);
-    background: rgba(157, 160, 164, 0.74);
+    background: rgba(125, 149, 176, 0.74);
     border-radius: 999px;
   }
 
   .shader-viewer-splitter:hover,
   .shader-viewer-splitter.is-dragging {
-    background: #2a2d32;
+    background: #e3ecf8;
   }
 
   .shader-viewer-splitter:hover::before,
   .shader-viewer-splitter.is-dragging::before {
-    background: #4fc1ff;
+    background: #2f76d0;
   }
 
   .shader-viewer-splitter.is-disabled {
     cursor: default;
-    background: #1f1f1f;
+    background: #eff4fb;
   }
 
   .shader-viewer-splitter.is-disabled::before {
@@ -575,8 +179,8 @@
 
   .shader-viewer-zoom-controls {
     @apply inline-flex items-center rounded border;
-    border-color: #1177bb;
-    background: #0d5c90;
+    border-color: #9eb9da;
+    background: #ecf4ff;
     overflow: hidden;
   }
 
@@ -589,7 +193,7 @@
 
   .shader-viewer-zoom-btn:hover,
   .shader-viewer-zoom-btn:focus-visible {
-    background: rgba(79, 193, 255, 0.2);
+    background: rgba(47, 118, 208, 0.12);
     outline: none;
   }
 
@@ -603,18 +207,18 @@
     @apply inline-flex items-center justify-center px-2 text-[0.68rem];
     min-width: 3.3rem;
     height: 1.75rem;
-    color: #f0f8ff;
+    color: #1f4268;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
-    border-left: 1px solid rgba(65, 165, 238, 0.38);
-    border-right: 1px solid rgba(65, 165, 238, 0.38);
+    border-left: 1px solid rgba(119, 155, 201, 0.45);
+    border-right: 1px solid rgba(119, 155, 201, 0.45);
     user-select: none;
     cursor: pointer;
   }
 
   .shader-viewer-zoom-value:hover,
   .shader-viewer-zoom-value:focus-visible {
-    background: rgba(79, 193, 255, 0.2);
+    background: rgba(47, 118, 208, 0.12);
     outline: none;
   }
 
@@ -622,7 +226,7 @@
     padding-left: 0;
     padding-right: 0;
     cursor: text;
-    background: rgba(79, 193, 255, 0.14);
+    background: rgba(47, 118, 208, 0.08);
   }
 
   .shader-viewer-zoom-input {
@@ -636,8 +240,8 @@
     font-size: inherit;
     letter-spacing: inherit;
     text-align: center;
-    color: #f0f8ff;
-    background: #0b537f;
+    color: #1f4268;
+    background: #ffffff;
     outline: none;
     appearance: textfield;
   }
@@ -666,15 +270,15 @@
 
   .shader-viewer-toolbar-btn {
     @apply rounded border px-2 py-1 text-[0.68rem] uppercase tracking-[0.08em] transition-colors;
-    border-color: #1177bb;
-    color: #f0f8ff;
+    border-color: #2e6fcd;
+    color: #ffffff;
     background: var(--sv-btn);
   }
 
   .shader-viewer-toolbar-btn:hover,
   .shader-viewer-toolbar-btn:focus-visible {
     background: var(--sv-btn-hover);
-    border-color: #41a5ee;
+    border-color: #2a65ba;
     outline: none;
   }
 
@@ -682,7 +286,7 @@
     opacity: 0.45;
     cursor: not-allowed;
     background: var(--sv-btn-disabled);
-    border-color: #5b5d61;
+    border-color: #b4c3d7;
   }
 
   .shader-viewer-share-btn {
@@ -691,8 +295,8 @@
   }
 
   .shader-viewer-share-btn.is-copied {
-    border-color: #2ea043;
-    background: #22753a;
+    border-color: #2f9057;
+    background: #2f9057;
   }
 
   .shader-viewer-share-icon {
@@ -731,7 +335,7 @@
   .shader-viewer-refs-splitter {
     position: relative;
     width: 100%;
-    background: #1f1f1f;
+    background: #eff4fb;
     border-top: 1px solid var(--sv-border);
     border-bottom: 1px solid var(--sv-border);
     cursor: row-resize;
@@ -747,18 +351,18 @@
     top: 50%;
     height: 2px;
     transform: translateY(-50%);
-    background: rgba(157, 160, 164, 0.74);
+    background: rgba(125, 149, 176, 0.74);
     border-radius: 999px;
   }
 
   .shader-viewer-refs-splitter:hover,
   .shader-viewer-refs-splitter.is-dragging {
-    background: #2a2d32;
+    background: #e3ecf8;
   }
 
   .shader-viewer-refs-splitter:hover::before,
   .shader-viewer-refs-splitter.is-dragging::before {
-    background: #4fc1ff;
+    background: #2f76d0;
   }
 
   .shader-viewer-shortcuts {
@@ -807,20 +411,20 @@
   .shader-viewer-item {
     @apply block w-full border-b px-3 py-2 text-left font-mono text-[0.79rem] leading-5 transition-colors;
     color: var(--sv-text);
-    border-color: rgba(92, 92, 92, 0.5);
+    border-color: rgba(183, 202, 224, 0.8);
     background: transparent;
   }
 
   .shader-viewer-item:hover,
   .shader-viewer-item:focus-visible {
     background: var(--sv-item-hover);
-    color: #ffffff;
+    color: #163454;
     outline: none;
   }
 
   .shader-viewer-item.is-active {
     background: var(--sv-item-active);
-    color: #ffffff;
+    color: #143252;
   }
 
   .shader-viewer-empty {
@@ -862,42 +466,42 @@
   }
 
   .shader-viewer-semantic-function {
-    color: #dcdcaa !important;
+    color: #7a5d00 !important;
     font-weight: 500;
   }
 
   .shader-viewer-semantic-function-definition {
-    color: #f1f1b9 !important;
+    color: #6b5300 !important;
     font-weight: 650;
     text-decoration: underline;
-    text-decoration-color: rgba(220, 220, 170, 0.72);
+    text-decoration-color: rgba(122, 93, 0, 0.55);
     text-underline-offset: 0.08em;
   }
 
   .shader-viewer-semantic-macro {
-    color: #c586c0 !important;
+    color: #7a3a83 !important;
     font-weight: 600;
   }
 
   .shader-viewer-semantic-macro-definition {
-    color: #d8a4d4 !important;
+    color: #6f2c91 !important;
     font-weight: 700;
     text-decoration: underline;
     text-decoration-style: dotted;
-    text-decoration-color: rgba(197, 134, 192, 0.78);
+    text-decoration-color: rgba(122, 58, 131, 0.6);
     text-underline-offset: 0.08em;
   }
 
   .shader-viewer-semantic-struct {
-    color: #4ec9b0 !important;
+    color: #006b5e !important;
     font-weight: 550;
   }
 
   .shader-viewer-semantic-struct-definition {
-    color: #7fdbc7 !important;
+    color: #005f53 !important;
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: rgba(78, 201, 176, 0.82);
+    text-decoration-color: rgba(0, 107, 94, 0.5);
     text-underline-offset: 0.08em;
   }
 
@@ -910,37 +514,37 @@
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover {
-    background: #252526 !important;
-    border: 1px solid #454545 !important;
-    color: #d4d4d4 !important;
+    background: #ffffff !important;
+    border: 1px solid #c8d7ea !important;
+    color: #1b2d43 !important;
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover .hover-contents,
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover,
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover p {
     background: transparent !important;
-    color: #d4d4d4 !important;
+    color: #1b2d43 !important;
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(div, li) {
-    color: #d4d4d4 !important;
+    color: #1b2d43 !important;
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(strong, b) {
-    color: #ffffff !important;
+    color: #0f243d !important;
     font-weight: 700 !important;
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li) > code {
-    background: #1f1f1f !important;
-    color: #ce9178 !important;
+    background: #f2f6fc !important;
+    color: #8a4a1f !important;
     padding: 0.08rem 0.32rem !important;
     border-radius: 0.28rem !important;
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre {
-    background: #1f1f1f !important;
-    border: 1px solid #33363a !important;
+    background: #f8fbff !important;
+    border: 1px solid #d7e4f3 !important;
     border-radius: 0.38rem !important;
     padding: 0.38rem 0.5rem !important;
     margin: 0.34rem 0 !important;
@@ -955,7 +559,7 @@
   }
 
   .shader-code-viewer-root .monaco-editor .monaco-hover a {
-    color: #4fc1ff !important;
+    color: #2f76d0 !important;
   }
 
   @keyframes shader-viewer-flash {
@@ -972,10 +576,7 @@
       --sv-splitter-width: 0.32rem;
     }
 
-    .shader-refgraph-shell {
-      grid-template-rows: minmax(30rem, 68vh);
-      min-height: 30rem;
-    }
+
   }
 
   @media (max-width: 980px) {
@@ -1035,41 +636,12 @@
       @apply w-full justify-end;
     }
 
-    .shader-refgraph-shell {
-      grid-template-rows: minmax(24rem, 62vh);
-      min-height: 24rem;
-    }
 
-    .shader-refgraph-controls {
-      @apply p-2.5;
-      top: 0.6rem;
-      left: 0.6rem;
-      width: calc(100% - 1.2rem);
-      max-height: calc(100% - 1.2rem);
-    }
 
-    .shader-refgraph-tab-row {
-      @apply gap-1.5;
-    }
 
-    .shader-refgraph-tabs {
-      @apply w-full;
-    }
 
-    .shader-refgraph-force-grid {
-      grid-template-columns: 1fr;
-    }
 
-    .shader-refgraph-range-label {
-      @apply mt-0.5;
-    }
 
-    .shader-refgraph-search-results {
-      max-height: 9.8rem;
-    }
 
-    .shader-refgraph-result-item {
-      @apply text-[0.69rem];
-    }
   }
 }
