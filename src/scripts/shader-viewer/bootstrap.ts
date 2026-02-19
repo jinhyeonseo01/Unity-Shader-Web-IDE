@@ -7,6 +7,7 @@ import type {
   ViewerOutlineItem,
   ViewerReference,
   ViewerSymbol,
+  ViewerSymbolsIndex,
   ViewerSymbolsChunk,
 } from "./types";
 import { registerShaderLanguages } from "./languages";
@@ -391,6 +392,7 @@ function buildSemanticHighlightsByFileId(
 
 function indexChunkIntoState(state: ViewerRuntimeState, chunk: ViewerSymbolsChunk): void {
   for (const symbol of chunk.symbols) {
+    state.symbolsById.set(symbol.symbolId, symbol);
     addToListMap(state.symbolsByName, symbol.name, symbol);
     if (isNavigableSymbol(symbol)) {
       addToListMap(state.navigableSymbolsByName, symbol.name, symbol);
@@ -1850,10 +1852,9 @@ function createViewerRuntimeState(params: {
   monaco: MonacoLike;
   editor: any;
   manifest: ViewerManifest;
-  chunk: ViewerSymbolsChunk;
   sortedFileEntries: ViewerFileEntry[];
 }): ViewerRuntimeState {
-  const { root, ui, monaco, editor, manifest, chunk, sortedFileEntries } = params;
+  const { root, ui, monaco, editor, manifest, sortedFileEntries } = params;
   const filesWidth = Math.max(DEFAULT_FILES_WIDTH_PX, ui.filesPanelEl.getBoundingClientRect().width || 0);
   const outlineWidth = Math.max(DEFAULT_OUTLINE_WIDTH_PX, ui.outlinePanelEl.getBoundingClientRect().width || 0);
   const refsHeight = Math.max(DEFAULT_REFS_HEIGHT_PX, ui.refsPanelEl.getBoundingClientRect().height || 0);
@@ -1888,7 +1889,7 @@ function createViewerRuntimeState(params: {
     modelLoadPromises: new Map(),
     fileListInitialized: false,
     fileListButtonsById: new Map(),
-    symbolsById: new Map(chunk.symbols.map((symbol) => [symbol.symbolId, symbol])),
+    symbolsById: new Map(),
     symbolsByName: new Map(),
     navigableSymbolsByName: new Map(),
     symbolsByFileId: new Map(),
@@ -2029,9 +2030,39 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
   const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
-  const chunkPath = manifest.symbolChunks.find((chunk) => chunk.chunkKey === "all")?.path || manifest.symbolChunks[0]?.path;
-  if (!chunkPath) throw new Error("missing symbols chunk path");
-  const chunk = await fetchJson<ViewerSymbolsChunk>(chunkPath);
+  let chunkEntries = manifest.symbolChunks;
+  const symbolIndexPath =
+    manifest.symbolIndexPath || `/generated/${versionDir}/viewer/symbols/symbol-index.json`;
+  try {
+    const symbolIndex = await fetchJson<ViewerSymbolsIndex>(symbolIndexPath);
+    if (Array.isArray(symbolIndex.chunks) && symbolIndex.chunks.length > 0) {
+      chunkEntries = symbolIndex.chunks;
+    }
+  } catch (error) {
+    if (!Array.isArray(chunkEntries) || chunkEntries.length === 0) {
+      throw error;
+    }
+    console.warn(`[shader-viewer] symbol-index fallback to manifest chunks: ${String(error)}`);
+  }
+
+  if (!Array.isArray(chunkEntries) || chunkEntries.length === 0) {
+    throw new Error("missing symbols chunk entries");
+  }
+
+  const seenChunkPath = new Set<string>();
+  const uniqueChunkEntries = chunkEntries.filter((entry) => {
+    const key = String(entry.path || "");
+    if (!key || seenChunkPath.has(key)) return false;
+    seenChunkPath.add(key);
+    return true;
+  });
+  if (uniqueChunkEntries.length === 0) {
+    throw new Error("missing symbols chunk paths");
+  }
+
+  const chunks = await Promise.all(
+    uniqueChunkEntries.map((entry) => fetchJson<ViewerSymbolsChunk>(entry.path)),
+  );
 
   const ui = mountLayout(root);
   const editor = monaco.editor.create(ui.editorEl, {
@@ -2050,11 +2081,12 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     monaco,
     editor,
     manifest,
-    chunk,
     sortedFileEntries,
   });
 
-  indexChunkIntoState(state, chunk);
+  for (const chunk of chunks) {
+    indexChunkIntoState(state, chunk);
+  }
 
   await registerProviders(state);
   registerLayoutControls(state);

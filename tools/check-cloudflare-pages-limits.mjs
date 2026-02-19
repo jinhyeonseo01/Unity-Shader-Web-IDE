@@ -22,7 +22,7 @@ function parseArgs(argv) {
     plan: DEFAULT_PLAN,
     maxFiles: null,
     maxFileSizeBytes: null,
-    top: 200,
+    top: 20,
     all: false,
     help: false,
   };
@@ -141,7 +141,7 @@ function printHelp() {
   console.log("  --max-files <n>              Override max file count");
   console.log("  --max-file-size-bytes <n>    Override max single-file size in bytes");
   console.log("  --max-file-size-mib <n>      Override max single-file size in MiB");
-  console.log("  --top <n>                    Show top N files only (default: 200)");
+  console.log("  --top <n>                    Show top N files only (default: 20)");
   console.log("  --all                        Show all files");
   console.log("  -h, --help                   Show this help");
   console.log("");

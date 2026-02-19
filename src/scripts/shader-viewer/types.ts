@@ -58,12 +58,21 @@ export type ViewerManifest = {
   kind: "shader-viewer-index";
   files: ViewerFileEntry[];
   symbolChunks: ViewerSymbolChunkEntry[];
+  symbolIndexPath?: string;
   embeddedBlocks: EmbeddedBlock[];
   includeGraph: IncludeEdge[];
   builtinDocs: {
     semantics: Record<string, string>;
     intrinsics: Record<string, string>;
   };
+};
+
+export type ViewerSymbolsIndex = {
+  schemaVersion: string;
+  generatedAt: string;
+  versionDir: string;
+  kind: "shader-viewer-symbol-index";
+  chunks: ViewerSymbolChunkEntry[];
 };
 
 export type ViewerSymbolKind =

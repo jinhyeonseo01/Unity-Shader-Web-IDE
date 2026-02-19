@@ -95,6 +95,11 @@ const HLSL_QUALIFIERS = new Set([
 
 const INTRINSIC_SET = new Set(Object.keys(INTRINSIC_DOCS));
 const SEMANTIC_SET = new Set(Object.keys(SEMANTIC_DOCS));
+const DEFAULT_SYMBOLS_PER_CHUNK = 1000;
+const symbolsPerChunk = Number.isInteger(Number(process.env.SYMBOLS_PER_CHUNK))
+  && Number(process.env.SYMBOLS_PER_CHUNK) > 0
+  ? Number(process.env.SYMBOLS_PER_CHUNK)
+  : DEFAULT_SYMBOLS_PER_CHUNK;
 
 function toPosixPath(value) {
   return value.replace(/\\/g, "/");
@@ -102,6 +107,50 @@ function toPosixPath(value) {
 
 function collapseWhitespace(value) {
   return value.replace(/\s+/g, " ").trim();
+}
+
+function buildSymbolChunkPayloads(versionDir, symbols, references) {
+  if (symbols.length === 0) {
+    return [];
+  }
+
+  /** @type {Array<{schemaVersion: string, versionDir: string, chunkKey: string, symbols: any[], references: any[]}>} */
+  const payloads = [];
+  const symbolIdToChunkKey = new Map();
+
+  let chunkIndex = 0;
+  for (let start = 0; start < symbols.length; start += symbolsPerChunk) {
+    const chunkSymbols = symbols.slice(start, start + symbolsPerChunk);
+    const chunkKey = `symbol-${chunkIndex}`;
+    chunkIndex += 1;
+
+    payloads.push({
+      schemaVersion: SCHEMA_VERSION,
+      versionDir,
+      chunkKey,
+      symbols: chunkSymbols,
+      references: [],
+    });
+
+    for (const symbol of chunkSymbols) {
+      symbolIdToChunkKey.set(symbol.symbolId, chunkKey);
+    }
+  }
+
+  const payloadByKey = new Map(payloads.map((payload) => [payload.chunkKey, payload]));
+  for (const ref of references) {
+    const chunkKey = symbolIdToChunkKey.get(ref.symbolId);
+    if (!chunkKey) {
+      continue;
+    }
+    const payload = payloadByKey.get(chunkKey);
+    if (!payload) {
+      continue;
+    }
+    payload.references.push(ref);
+  }
+
+  return payloads;
 }
 
 async function exists(targetPath) {
@@ -1271,23 +1320,54 @@ async function generateForVersion({ repoRoot, versionDir, config }) {
     await writeJson(outPath, payload);
   }
 
-  const symbolChunkKey = "all";
-  const symbolChunkRelative = toPosixPath(
-    path.posix.join("generated", versionDir, VIEWER_ROOT, "symbols", `${symbolChunkKey}.json`),
-  );
-  const symbolChunkPayload = {
-    schemaVersion: SCHEMA_VERSION,
-    versionDir,
-    chunkKey: symbolChunkKey,
-    symbols,
-    references,
-  };
+  const symbolChunkPayloads = buildSymbolChunkPayloads(versionDir, symbols, references);
+  if (symbolChunkPayloads.length === 0) {
+    return {
+      versionDir,
+      ok: false,
+      reason: "no symbols generated",
+    };
+  }
 
-  await writeJson(path.join(symbolsRoot, `${symbolChunkKey}.json`), symbolChunkPayload);
+  const oldChunkFiles = await fs.readdir(symbolsRoot, { withFileTypes: true });
+  for (const entry of oldChunkFiles) {
+    if (!entry.isFile()) {
+      continue;
+    }
+    if (/^(all|symbol-index|symbol-\d+)\.json$/i.test(entry.name)) {
+      try {
+        await fs.unlink(path.join(symbolsRoot, entry.name));
+      } catch {
+        // Ignore cleanup failures (e.g., file lock on Windows) and overwrite new outputs.
+      }
+    }
+  }
+
+  for (const payload of symbolChunkPayloads) {
+    await writeJson(path.join(symbolsRoot, `${payload.chunkKey}.json`), payload);
+  }
+
+  const symbolChunks = symbolChunkPayloads.map((payload) => ({
+    chunkKey: payload.chunkKey,
+    path: `/${toPosixPath(path.posix.join("generated", versionDir, VIEWER_ROOT, "symbols", `${payload.chunkKey}.json`))}`,
+    symbolCount: payload.symbols.length,
+    referenceCount: payload.references.length,
+  }));
+
+  const generatedAt = new Date().toISOString();
+  const symbolIndexPath = `/${toPosixPath(path.posix.join("generated", versionDir, VIEWER_ROOT, "symbols", "symbol-index.json"))}`;
+  const symbolIndexPayload = {
+    schemaVersion: SCHEMA_VERSION,
+    generatedAt,
+    versionDir,
+    kind: "shader-viewer-symbol-index",
+    chunks: symbolChunks,
+  };
+  await writeJson(path.join(symbolsRoot, "symbol-index.json"), symbolIndexPayload);
 
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     versionDir,
     kind: "shader-viewer-index",
     files: filePayloads.map((filePayload) => ({
@@ -1300,14 +1380,8 @@ async function generateForVersion({ repoRoot, versionDir, config }) {
       outlineCount: filePayload.outline.length,
       includesCount: filePayload.includes.length,
     })),
-    symbolChunks: [
-      {
-        chunkKey: symbolChunkKey,
-        path: `/${symbolChunkRelative}`,
-        symbolCount: symbols.length,
-        referenceCount: references.length,
-      },
-    ],
+    symbolChunks,
+    symbolIndexPath,
     embeddedBlocks: embeddedBlocksAll,
     includeGraph: includesAll.map((inc) => ({
       sourceFileId: inc.sourceFileId,

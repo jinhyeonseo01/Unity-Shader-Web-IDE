@@ -34,8 +34,9 @@
 1. `/generated/${versionDir}/viewer/manifest.json`
 - File payload:
 1. `/generated/${versionDir}/viewer/files/${fileKey}.json`
-- Symbol chunk:
-1. `manifest.symbolChunks[*].path` (현재는 `all` 우선)
+- Symbol index + chunks:
+1. `/generated/${versionDir}/viewer/symbols/symbol-index.json` (1차)
+2. `symbol-index.json.chunks[*].path` (fallback: `manifest.symbolChunks[*].path`)
 
 스키마 타입은 `src/scripts/shader-viewer/types.ts`를 따른다.
 
@@ -88,7 +89,7 @@
 2. Monaco CDN 로드 (`loadMonacoFromCdn`)
 3. 언어 등록 (`registerShaderLanguages`)
 4. manifest 로드
-5. symbol chunk 경로 선택(`all` 우선) 후 로드
+5. symbol index 로드(`symbol-index.json` 우선, 실패 시 `manifest.symbolChunks` fallback)
 6. 레이아웃 DOM 생성 (`mountLayout`)
 7. read-only editor 생성
 8. 런타임 state 생성 (`createViewerRuntimeState`)

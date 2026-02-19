@@ -49,18 +49,43 @@ async function main() {
   assert(Array.isArray(manifest.files) && manifest.files.length > 0, "manifest.files is empty");
   assert(Array.isArray(manifest.symbolChunks) && manifest.symbolChunks.length > 0, "manifest.symbolChunks is empty");
 
-  const allChunk = manifest.symbolChunks.find((chunk) => chunk.chunkKey === "all") || manifest.symbolChunks[0];
-  const chunkPath = path.join(
+  const symbolIndexRelativePath =
+    typeof manifest.symbolIndexPath === "string" && manifest.symbolIndexPath.trim()
+      ? manifest.symbolIndexPath
+      : `/generated/${versionDir}/viewer/symbols/symbol-index.json`;
+  const symbolIndexPath = path.join(
     repoRoot,
     "book",
     "public",
-    allChunk.path.replace(/^\//, "").replace(/\//g, path.sep),
+    symbolIndexRelativePath.replace(/^\//, "").replace(/\//g, path.sep),
   );
-  assert(await exists(chunkPath), `missing symbols chunk: ${toPosixPath(chunkPath)}`);
+  assert(await exists(symbolIndexPath), `missing symbol-index: ${toPosixPath(symbolIndexPath)}`);
 
-  const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
-  assert(Array.isArray(chunk.symbols) && chunk.symbols.length > 0, "symbols chunk has no symbols");
-  assert(Array.isArray(chunk.references) && chunk.references.length > 0, "symbols chunk has no references");
+  const symbolIndex = JSON.parse(await fs.readFile(symbolIndexPath, "utf8"));
+  const chunkEntries = Array.isArray(symbolIndex.chunks) && symbolIndex.chunks.length > 0
+    ? symbolIndex.chunks
+    : manifest.symbolChunks;
+  assert(Array.isArray(chunkEntries) && chunkEntries.length > 0, "symbol chunk entries are empty");
+
+  const chunkPayloads = [];
+  for (const chunkEntry of chunkEntries) {
+    const chunkPath = path.join(
+      repoRoot,
+      "book",
+      "public",
+      String(chunkEntry.path || "").replace(/^\//, "").replace(/\//g, path.sep),
+    );
+    assert(await exists(chunkPath), `missing symbols chunk: ${toPosixPath(chunkPath)}`);
+    const chunkPayload = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+    assert(Array.isArray(chunkPayload.symbols), `invalid symbols list in chunk: ${chunkEntry.chunkKey}`);
+    assert(Array.isArray(chunkPayload.references), `invalid references list in chunk: ${chunkEntry.chunkKey}`);
+    chunkPayloads.push(chunkPayload);
+  }
+
+  const symbols = chunkPayloads.flatMap((chunkPayload) => chunkPayload.symbols || []);
+  const references = chunkPayloads.flatMap((chunkPayload) => chunkPayload.references || []);
+  assert(symbols.length > 0, "all symbol chunks combined have no symbols");
+  assert(references.length > 0, "all symbol chunks combined have no references");
 
   const shaderFile = manifest.files.find((file) => file.language === "shaderlab");
   assert(shaderFile, "no shaderlab file found in manifest");
@@ -78,7 +103,7 @@ async function main() {
   assert(Array.isArray(ssaoFilePayload.embeddedBlocks), "embeddedBlocks missing on shader file");
   assert(ssaoFilePayload.embeddedBlocks.length > 0, "expected embedded HLSL blocks in sample shader");
 
-  const targetSymbol = chunk.symbols.find(
+  const targetSymbol = symbols.find(
     (symbol) =>
       symbol.fileId === shaderFile.fileId &&
       symbol.kind === "function" &&
@@ -124,7 +149,7 @@ async function main() {
   }
 
   process.stdout.write(
-    `[verify-shader-viewer-index] ok version=${versionDir} files=${manifest.files.length} symbols=${chunk.symbols.length} refs=${chunk.references.length}\n`,
+    `[verify-shader-viewer-index] ok version=${versionDir} files=${manifest.files.length} chunks=${chunkEntries.length} symbols=${symbols.length} refs=${references.length}\n`,
   );
 }
 
