@@ -29,14 +29,18 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 pnpm dev
 ```
 
-- 기본 주소: `http://127.0.0.1:8088/`
-- 포트 변경(예시): `pnpm dev:8090`
+- 기본 주소: `http://localhost:4321/`
+- 포트 변경(예시): `pnpm dev -- --port 8090`
 - 빌드: `pnpm build`
 - 빌드 결과 미리보기: `pnpm preview`
-- 미리보기 포트 변경(예시): `pnpm preview:8090`
+- 미리보기 포트 변경(예시): `pnpm preview -- --port 8090`
 - 배포 전 수동 생성(필수):
   - `pnpm gen:symbols-index`
   - `pnpm gen:shader-viewer-index`
+- Cloudflare Pages Free 배포 전 제한 체크(권장):
+  - `pnpm check:cf-pages-limits`
+  - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`
+  - 파일 수(20,000)와 단일 파일 최대 크기(25 MiB) 기준으로 PASS/FAIL을 출력하고, 파일 용량 내림차순 목록을 보여줍니다.
 - 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://example.com`)
 - 배포 빌드 예시:
   - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`

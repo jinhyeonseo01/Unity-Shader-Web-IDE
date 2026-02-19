@@ -7,15 +7,16 @@
     "gen:shader-viewer-index": "node tools/generate-shader-viewer-index.mjs",
     "gen:en-core-docs": "node tools/generate-en-core-docs.mjs",
     "sync:imported-notes": "node tools/sync-imported-notes.mjs",
+    "astro": "node tools/show-manual-build-commands.mjs",
     "predev": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
-    "dev": "astro dev --host 127.0.0.1 --port 8088",
-    "dev:8090": "astro dev --host 127.0.0.1 --port 8090",
+    "dev": "astro dev",
     "build": "astro build",
     "prepreview": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
-    "preview": "astro preview --host 127.0.0.1 --port 8088",
-    "preview:8090": "astro preview --host 127.0.0.1 --port 8090",
+    "preview": "astro preview",
     "check": "astro check",
-    "check:shader-viewer-index": "node tools/verify-shader-viewer-index.mjs"
+    "check:shader-viewer-index": "node tools/verify-shader-viewer-index.mjs",
+    "check:cf-pages-limits": "node tools/check-cloudflare-pages-limits.mjs --dir dist --plan free",
+    "check:cf-pages-limits:all": "node tools/check-cloudflare-pages-limits.mjs --dir dist --plan free --all"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
