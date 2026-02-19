@@ -2,59 +2,94 @@
 
 ## 목적
 
-`Shader Reference Graph`는 `viewer/manifest.json`의 include 관계를 기반으로, 선택한 루트 파일의 upstream/downstream 참조를 인터랙티브하게 탐색하기 위한 클라이언트 런타임이다.
+`Shader Reference Graph`는 `viewer/manifest.json` include 관계를 루트 중심으로 탐색하는 인터랙티브 그래프 런타임이다.
+최근 개편 목표는 다음 3가지다.
 
-## 파일 구조
+- Obsidian Graph View처럼 유기적인 움직임(organic motion)
+- 루트 기준 중요도 시각화(GraphSAGE 스타일 점수)
+- 대형 파일 유지보수성을 위한 보수적 분할
+
+## 모듈 분할
 
 - `src/scripts/shader-viewer/reference-graph-core.ts`
-  - 순수 로직 전용 모듈
-  - 그래프 모델 구성, 검색 스코어링, BFS traversal, radial layout, edge geometry, drag influence 계산 포함
+  - 순수 그래프 계산
+  - 모델 구성, 검색, BFS traversal, radial layout, edge path
+  - `computeRootRelevanceScores()` 포함 (GraphSAGE-style neighborhood aggregation)
+- `src/scripts/shader-viewer/reference-graph-force.ts`
+  - 순수 물리 시뮬레이션
+  - center/link/repulsion/radial 힘 계산
+  - 노드 상태(`x/y/vx/vy`)와 alpha 기반 냉각 관리
 - `src/scripts/shader-viewer/reference-graph.ts`
-  - DOM 마운트/렌더링/입력 이벤트 처리
-  - viewport(pan/zoom), node drag, 검색 UI, URL sync 담당
-
-이번 리팩토링에서 기존 단일 파일에서 **순수 계산 로직과 런타임 UI 로직을 분리**했다.
+  - DOM/UI/이벤트 오케스트레이션
+  - controls, pan/zoom/drag, hover 하이라이트, URL sync, 시뮬레이션 루프 연결
 
 ## 데이터 흐름
 
-1. `bootstrapRoot()`가 `manifest.json`을 fetch
-2. `buildGraphModel()`로 파일 메타 + include adjacency(outgoing/incoming) 생성
-3. 루트 파일 결정(`query param > data-file-id > Lit.shader > 첫 shader`)
-4. `renderGraph()` 실행
-5. `traverseGraph()`로 노드/엣지 집합 계산
-6. `buildRadialLayout()`로 노드 좌표 계산(원형 방사형)
-7. DOM 노드/엣지 생성 후 `refreshGraphGeometry()`로 최종 좌표 반영
+1. `bootstrapRoot()`에서 manifest fetch
+2. `buildGraphModel()`로 파일/엣지 인덱스 생성
+3. 초기 루트 결정 (`query > data-file-id > Lit.shader > first shader`)
+4. `renderGraph()`:
+   - `traverseGraph(..., { maxDepth })`
+   - `buildRadialLayout()`
+   - `computeRootRelevanceScores()`
+   - SVG 노드/엣지 재생성
+   - force simulation 초기화
+5. `requestAnimationFrame` 루프에서 `stepForceSimulation()` 반복
+6. `refreshGraphGeometry()`로 DOM 좌표 반영
 
-## 레이아웃
+## 레이아웃과 시뮬레이션
 
-- 루트(depth 0)는 중심 `(0,0)`에 배치
-- depth별로 동심원 링을 사용해 노드를 배치
-- 노드 수가 많은 링은 자동으로 반지름을 확장해 겹침을 완화
-- edge는 사각 노드 경계점 기준으로 quadratic 곡선 경로 생성
+- 베이스 좌표는 radial layout(원형 방사형)
+- 최종 좌표는 force simulation 결과를 우선 사용
+- 힘 구성:
+  - `radial`: 베이스 링으로 복귀시키는 앵커
+  - `center`: 전체를 중심으로 응집
+  - `link`: 참조(edge) 기반 spring
+  - `repulsion`: 노드 간 반발
+  - `linkDistance`: spring 목표 길이 배율
+- alpha(heat) 기반으로 점진 냉각, 상호작용 시 재가열
+
+## GraphSAGE 스타일 점수
+
+- `computeRootRelevanceScores(traversal, root, steps)`를 사용
+- 구조 피처(depth/in/out/root bias) + 이웃 집계(반복) + cosine 유사도
+- 노드 카드 우하단 score(0~100)로 표시
+- 루트는 항상 100으로 고정
 
 ## 인터랙션
 
-- 좌클릭 빈 영역 드래그: pan
-- 가운데 휠 클릭(중클릭) 드래그: pan (노드 위에서도 가능)
-- 휠 스크롤: 줌 인/아웃 (커서 중심)
-- 더블클릭 빈 영역: 현재 노드 집합 기준 fit
-- 노드 좌클릭: 루트 변경
-- 노드 드래그: 해당 노드 이동 + 인접 노드에 감쇠 가중치 적용 이동
-  - depth 기반 influence(1-hop/2-hop/3-hop)로 “조금씩” 따라오게 처리
+- 좌클릭 빈 공간 드래그: pan
+- 중클릭(휠 클릭) 드래그: pan (노드 위 포함)
+- 휠 스크롤: 커서 중심 zoom
+- 빈 공간 더블클릭: fit-to-bounds
+- 노드 좌클릭/Enter/Space: 루트 변경
+- 노드 드래그:
+  - 선택 노드 + 인접 노드에 감쇠(weighted) 이동 전파
+  - 전파 대상은 `buildDragInfluenceMap()` 기준
+- 노드 hover/focus:
+  - incoming/outgoing 방향 강조
+  - 비관련 노드/엣지 dim 처리
 
-## 상태 모델 핵심
+## UI 컨트롤
 
-- `currentTraversal`: 현재 루트+방향으로 계산된 그래프 집합
-- `currentLayout`: radial base 좌표
-- `nodeOffsets`: 사용자 드래그로 추가된 오프셋
-- `viewport`: pan/zoom transform
-- `panState`, `nodeDragState`: 포인터 기반 상호작용 상태
+- Direction: downstream/upstream
+- Type filter: all/shader/hlsl/compute
+- Depth slider: BFS 최대 깊이
+- Force sliders: Center, Repel, Link, Radial, Link Dist
 
-렌더 좌표는 `base layout + node offset`으로 계산된다.
+## 상태 핵심
+
+- `currentTraversal`: 루트+방향+깊이 제한 결과
+- `currentLayout`: radial 기준 좌표
+- `nodeOffsets`: 사용자 드래그 누적 오프셋
+- `simulation`: 물리 상태(Map + alpha + stepCount)
+- `adjacencyIn/out`: hover 방향 하이라이트용
+- `rootScores`: 루트 기준 relevance 점수
+- `viewport`: pan/zoom 변환
 
 ## 확장 포인트
 
-- 레이아웃 교체: `buildRadialLayout()` 대체
-- 드래그 전파 강도 조정: `buildDragInfluenceMap()` 가중치/깊이
-- 검색 랭킹 조정: `scoreFileMatch()` 로직
-- edge 스타일/경로 조정: `edgePath()`
+- 점수 정책 교체: `reference-graph-core.ts`의 `computeRootRelevanceScores()`
+- 물리 엔진 파라미터/규칙 교체: `reference-graph-force.ts`
+- hover 강조 정책/UI 변경: `reference-graph.ts`의 `applyHoverState()`
+- edge 경로 스타일: `edgePath()`

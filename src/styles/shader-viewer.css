@@ -50,19 +50,40 @@
 
   .shader-refgraph-shell {
     display: grid;
-    grid-template-rows: auto minmax(34rem, 72vh);
-    min-height: 0;
+    grid-template-rows: minmax(34rem, 72vh);
+    position: relative;
+    min-height: 34rem;
     min-width: 0;
   }
 
   .shader-refgraph-controls {
-    @apply border-b p-3;
-    border-color: var(--srg-border);
-    background: linear-gradient(180deg, rgba(23, 32, 42, 0.98) 0%, rgba(18, 26, 35, 0.95) 100%);
+    @apply rounded-xl border p-3;
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    width: min(44rem, calc(100% - 1.5rem));
+    max-height: calc(100% - 1.5rem);
+    z-index: 8;
+    overflow: auto;
+    border-color: #39516a;
+    background: rgba(16, 24, 34, 0.84);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 20px 40px -30px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(121, 170, 217, 0.1);
   }
 
   .shader-refgraph-search-row {
     @apply grid gap-1;
+  }
+
+  .shader-refgraph-search-panel {
+    display: none;
+    margin-top: 0.65rem;
+  }
+
+  .shader-refgraph-root.is-search-active .shader-refgraph-search-panel {
+    display: block;
   }
 
   .shader-refgraph-input-label {
@@ -115,6 +136,30 @@
     border-color: #57b4ff;
     color: #f2f9ff;
     background: #215279;
+  }
+
+  .shader-refgraph-force-grid {
+    @apply mt-2.5 grid gap-1.5 rounded-lg border p-2;
+    border-color: #34495f;
+    background: rgba(10, 18, 27, 0.74);
+    grid-template-columns: minmax(5.2rem, auto) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .shader-refgraph-range-label {
+    @apply flex items-center justify-between gap-2 font-mono text-[0.65rem] uppercase tracking-[0.08em];
+    color: #9db6d0;
+  }
+
+  .shader-refgraph-range-label > span {
+    color: #d7e9fb;
+    font-size: 0.63rem;
+  }
+
+  .shader-refgraph-range {
+    width: 100%;
+    accent-color: #56b3ff;
+    cursor: pointer;
   }
 
   .shader-refgraph-search-meta {
@@ -174,7 +219,6 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    border-top: 1px solid rgba(55, 79, 101, 0.52);
     background:
       linear-gradient(180deg, rgba(11, 16, 22, 0.96) 0%, rgba(11, 17, 23, 0.98) 100%),
       repeating-linear-gradient(
@@ -216,11 +260,31 @@
     stroke: rgba(134, 188, 234, 0.76);
     stroke-width: 1.4;
     opacity: 0.88;
+    transition:
+      opacity 140ms ease,
+      stroke-width 140ms ease,
+      stroke 140ms ease;
   }
 
   .shader-refgraph-edge.is-cycle {
     stroke-dasharray: 6 5;
     stroke: rgba(250, 209, 132, 0.9);
+  }
+
+  .shader-refgraph-edge.is-hover-outgoing {
+    stroke: rgba(126, 214, 255, 0.98);
+    stroke-width: 2.1;
+    opacity: 1;
+  }
+
+  .shader-refgraph-edge.is-hover-incoming {
+    stroke: rgba(255, 208, 132, 0.98);
+    stroke-width: 2.1;
+    opacity: 1;
+  }
+
+  .shader-refgraph-edge.is-dimmed {
+    opacity: 0.14;
   }
 
   .shader-refgraph-edge-label {
@@ -230,6 +294,11 @@
     stroke: rgba(6, 12, 18, 0.86);
     stroke-width: 3px;
     pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+
+  .shader-refgraph-edge-label.is-dimmed {
+    opacity: 0.12;
   }
 
   .shader-refgraph-root.is-interacting .shader-refgraph-edge-label {
@@ -238,6 +307,8 @@
 
   .shader-refgraph-node {
     cursor: grab;
+    opacity: 0.98;
+    transition: opacity 140ms ease;
   }
 
   .shader-refgraph-node rect {
@@ -270,6 +341,26 @@
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.32));
   }
 
+  .shader-refgraph-node.is-hover-root rect {
+    stroke: #ffd173;
+    stroke-width: 2.3;
+    filter: drop-shadow(0 9px 14px rgba(0, 0, 0, 0.36));
+  }
+
+  .shader-refgraph-node.is-hover-incoming rect {
+    stroke: #ffbf73;
+    stroke-width: 1.8;
+  }
+
+  .shader-refgraph-node.is-hover-outgoing rect {
+    stroke: #78d6ff;
+    stroke-width: 1.8;
+  }
+
+  .shader-refgraph-node.is-dimmed {
+    opacity: 0.22;
+  }
+
   .shader-refgraph-node.is-dragging {
     cursor: grabbing;
   }
@@ -298,6 +389,15 @@
     fill: #a7bfd7;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 10px;
+  }
+
+  .shader-refgraph-node-score {
+    fill: #f0d083;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.92;
+    pointer-events: none;
   }
 
   .shader-refgraph-node-link {
@@ -873,7 +973,8 @@
     }
 
     .shader-refgraph-shell {
-      grid-template-rows: auto minmax(30rem, 68vh);
+      grid-template-rows: minmax(30rem, 68vh);
+      min-height: 30rem;
     }
   }
 
@@ -935,11 +1036,16 @@
     }
 
     .shader-refgraph-shell {
-      grid-template-rows: auto minmax(24rem, 62vh);
+      grid-template-rows: minmax(24rem, 62vh);
+      min-height: 24rem;
     }
 
     .shader-refgraph-controls {
       @apply p-2.5;
+      top: 0.6rem;
+      left: 0.6rem;
+      width: calc(100% - 1.2rem);
+      max-height: calc(100% - 1.2rem);
     }
 
     .shader-refgraph-tab-row {
@@ -948,6 +1054,14 @@
 
     .shader-refgraph-tabs {
       @apply w-full;
+    }
+
+    .shader-refgraph-force-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shader-refgraph-range-label {
+      @apply mt-0.5;
     }
 
     .shader-refgraph-search-results {

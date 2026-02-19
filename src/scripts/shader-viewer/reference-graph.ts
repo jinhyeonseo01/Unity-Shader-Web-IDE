@@ -9,6 +9,7 @@ import {
   buildRadialLayout,
   buildUndirectedAdjacency,
   clamp,
+  computeRootRelevanceScores,
   edgePath,
   getSearchMatches,
   traverseGraph,
@@ -21,8 +22,17 @@ import {
   type GraphModel,
   type GraphTraversalResult,
   type PositionedNode,
+  type RootRelevanceScore,
   type TraversedEdge,
 } from "./reference-graph-core";
+import {
+  createForceSimulation,
+  setForceHeat,
+  stepForceSimulation,
+  type ForceSimulation,
+  type ForceStepContext,
+  type ForceTuning,
+} from "./reference-graph-force";
 import type { ViewerManifest } from "./types";
 
 // Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
@@ -30,10 +40,23 @@ import type { ViewerManifest } from "./types";
 type MountedRefGraphLayout = {
   markerId: string;
   shellEl: HTMLElement;
+  controlsEl: HTMLElement;
   searchInputEl: HTMLInputElement;
   searchMetaEl: HTMLElement;
   statusEl: HTMLElement;
   resultsEl: HTMLElement;
+  depthRangeEl: HTMLInputElement;
+  depthValueEl: HTMLElement;
+  centerRangeEl: HTMLInputElement;
+  centerValueEl: HTMLElement;
+  repulsionRangeEl: HTMLInputElement;
+  repulsionValueEl: HTMLElement;
+  linkRangeEl: HTMLInputElement;
+  linkValueEl: HTMLElement;
+  radialRangeEl: HTMLInputElement;
+  radialValueEl: HTMLElement;
+  linkDistanceRangeEl: HTMLInputElement;
+  linkDistanceValueEl: HTMLElement;
   directionButtons: HTMLButtonElement[];
   typeButtons: HTMLButtonElement[];
   canvasWrapEl: HTMLElement;
@@ -85,14 +108,24 @@ type GraphRuntimeState = {
   selectedRootId: string;
   direction: GraphDirection;
   fileTypeFilter: GraphFileTypeFilter;
+  maxDepth: number;
+  forceTuning: ForceTuning;
   searchQuery: string;
+  searchUiFocused: boolean;
   lastSearchResults: GraphFileMeta[];
   currentTraversal: GraphTraversalResult | null;
   currentLayout: GraphLayout | null;
+  rootScores: Map<string, RootRelevanceScore>;
+  adjacencyOut: Map<string, Set<string>>;
+  adjacencyIn: Map<string, Set<string>>;
+  hoveredFileId: string | null;
   viewport: GraphViewport;
   panState: PanState | null;
   nodeDragState: NodeDragState | null;
   nodeOffsets: Map<string, NodeOffset>;
+  simulation: ForceSimulation | null;
+  simulationRaf: number | null;
+  simulationLastTime: number;
   renderedEdges: RenderedEdgeBinding[];
   nodeElements: Map<string, SVGGElement>;
   lastDraggedNode: { fileId: string; timestamp: number } | null;
@@ -105,6 +138,22 @@ const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 3;
 const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
+const DEFAULT_MAX_DEPTH = 5;
+const MIN_MAX_DEPTH = 1;
+const MAX_MAX_DEPTH = 8;
+const MIN_SIM_DT_SECONDS = 1 / 120;
+const MAX_SIM_DT_SECONDS = 1 / 20;
+const SIMULATION_FRAME_INTERVAL_MS = 26;
+const SIMULATION_SETTLE_ENERGY = 0.036;
+const SIMULATION_SETTLE_ALPHA = 0.075;
+
+const DEFAULT_FORCE_TUNING: ForceTuning = {
+  center: 0.46,
+  repulsion: 0.76,
+  link: 0.54,
+  radial: 0.6,
+  linkDistance: 1.18,
+};
 
 const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
 
@@ -148,10 +197,59 @@ function getNodeOffset(state: GraphRuntimeState, fileId: string): NodeOffset {
   return state.nodeOffsets.get(fileId) || ZERO_OFFSET;
 }
 
-function getRenderedPosition(state: GraphRuntimeState, fileId: string): PositionedNode | null {
+function getNodeTargetPosition(state: GraphRuntimeState, fileId: string): PositionedNode | null {
   const base = state.currentLayout?.positions.get(fileId);
   if (!base) return null;
   return composePosition(base, getNodeOffset(state, fileId));
+}
+
+function getRenderedPosition(state: GraphRuntimeState, fileId: string): PositionedNode | null {
+  const simulated = state.simulation?.nodes.get(fileId);
+  if (simulated) {
+    return {
+      x: simulated.x,
+      y: simulated.y,
+      depth: simulated.depth,
+    };
+  }
+  return getNodeTargetPosition(state, fileId);
+}
+
+function formatPercent(value: number): string {
+  return `${Math.round(clamp(value, 0, 1) * 100)}%`;
+}
+
+function readRangePercent(input: HTMLInputElement): number {
+  const raw = Number.parseFloat(input.value);
+  if (!Number.isFinite(raw)) return 0;
+  return clamp(raw / 100, 0, 1);
+}
+
+function writeRangePercent(input: HTMLInputElement, value: number): void {
+  input.value = String(Math.round(clamp(value, 0, 1) * 100));
+}
+
+function syncForceControlText(state: GraphRuntimeState): void {
+  state.layout.depthValueEl.textContent = String(state.maxDepth);
+  state.layout.centerValueEl.textContent = formatPercent(state.forceTuning.center);
+  state.layout.repulsionValueEl.textContent = formatPercent(state.forceTuning.repulsion);
+  state.layout.linkValueEl.textContent = formatPercent(state.forceTuning.link);
+  state.layout.radialValueEl.textContent = formatPercent(state.forceTuning.radial);
+  state.layout.linkDistanceValueEl.textContent = `${state.forceTuning.linkDistance.toFixed(2)}x`;
+}
+
+function syncForceControlInputs(state: GraphRuntimeState): void {
+  state.layout.depthRangeEl.value = String(state.maxDepth);
+  writeRangePercent(state.layout.centerRangeEl, state.forceTuning.center);
+  writeRangePercent(state.layout.repulsionRangeEl, state.forceTuning.repulsion);
+  writeRangePercent(state.layout.linkRangeEl, state.forceTuning.link);
+  writeRangePercent(state.layout.radialRangeEl, state.forceTuning.radial);
+  state.layout.linkDistanceRangeEl.value = String(Math.round(state.forceTuning.linkDistance * 100));
+  syncForceControlText(state);
+}
+
+function syncSearchUiState(state: GraphRuntimeState): void {
+  state.root.classList.toggle("is-search-active", state.searchUiFocused);
 }
 
 function applyNodeTransform(nodeEl: SVGGElement, pos: PositionedNode): void {
@@ -177,6 +275,108 @@ function markInteracting(state: GraphRuntimeState): void {
   }, INTERACTION_IDLE_MS);
 }
 
+function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | null {
+  if (!state.currentTraversal || !state.currentLayout) return null;
+  return {
+    traversalNodes: state.currentTraversal.nodes,
+    traversalEdges: state.currentTraversal.edges,
+    layout: state.currentLayout,
+    offsets: state.nodeOffsets,
+    tuning: state.forceTuning,
+    rootFileId: state.selectedRootId,
+    draggedFileId: state.nodeDragState?.fileId || null,
+  };
+}
+
+function stopSimulationLoop(state: GraphRuntimeState): void {
+  if (state.simulationRaf !== null) {
+    window.cancelAnimationFrame(state.simulationRaf);
+    state.simulationRaf = null;
+  }
+}
+
+function freezeSimulationMotion(state: GraphRuntimeState): void {
+  stopSimulationLoop(state);
+  const simulation = state.simulation;
+  if (!simulation) return;
+  simulation.alpha = 0;
+  for (const node of simulation.nodes.values()) {
+    node.vx = 0;
+    node.vy = 0;
+  }
+}
+
+function runSimulationStep(state: GraphRuntimeState, now: number): void {
+  state.simulationRaf = null;
+  const simulation = state.simulation;
+  const ctx = simulation ? buildForceStepContext(state) : null;
+  if (!simulation || !ctx) {
+    return;
+  }
+
+  if (state.simulationLastTime <= 0) {
+    state.simulationLastTime = now;
+  }
+  const elapsedMs = now - state.simulationLastTime;
+  if (elapsedMs < SIMULATION_FRAME_INTERVAL_MS) {
+    state.simulationRaf = window.requestAnimationFrame((tickNow) => {
+      runSimulationStep(state, tickNow);
+    });
+    return;
+  }
+  state.simulationLastTime = now;
+  const dtSeconds = clamp(elapsedMs / 1000, MIN_SIM_DT_SECONDS, MAX_SIM_DT_SECONDS);
+  const energy = stepForceSimulation(simulation, ctx, dtSeconds);
+  refreshGraphGeometry(state);
+
+  const keepRunning =
+    energy > SIMULATION_SETTLE_ENERGY ||
+    simulation.alpha > SIMULATION_SETTLE_ALPHA ||
+    state.nodeDragState !== null;
+  if (keepRunning) {
+    state.simulationRaf = window.requestAnimationFrame((tickNow) => {
+      runSimulationStep(state, tickNow);
+    });
+    return;
+  }
+
+  syncSimulatedPositionsToTargets(
+    state,
+    ctx.traversalNodes.map((node) => node.fileId),
+  );
+  refreshGraphGeometry(state);
+}
+
+function ensureSimulationLoop(state: GraphRuntimeState): void {
+  if (!state.simulation || state.simulationRaf !== null) {
+    return;
+  }
+  state.simulationLastTime = performance.now();
+  state.simulationRaf = window.requestAnimationFrame((now) => {
+    runSimulationStep(state, now);
+  });
+}
+
+function reheatSimulation(state: GraphRuntimeState, alpha = 0.6): void {
+  setForceHeat(state.simulation, alpha);
+  ensureSimulationLoop(state);
+}
+
+function syncSimulatedPositionsToTargets(state: GraphRuntimeState, fileIds: Iterable<string>): void {
+  const simulation = state.simulation;
+  if (!simulation) return;
+  for (const fileId of fileIds) {
+    const node = simulation.nodes.get(fileId);
+    if (!node) continue;
+    const target = getNodeTargetPosition(state, fileId);
+    if (!target) continue;
+    node.x = target.x;
+    node.y = target.y;
+    node.vx = 0;
+    node.vy = 0;
+  }
+}
+
 function applyViewportTransform(state: GraphRuntimeState): void {
   const { x, y, scale } = state.viewport;
   state.layout.panZoomEl.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
@@ -198,8 +398,9 @@ function computeVisibleBounds(state: GraphRuntimeState): {
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
 
-  for (const [fileId, basePos] of layout.positions.entries()) {
-    const pos = composePosition(basePos, getNodeOffset(state, fileId));
+  for (const fileId of layout.positions.keys()) {
+    const pos = getRenderedPosition(state, fileId);
+    if (!pos) continue;
     minX = Math.min(minX, pos.x - NODE_WIDTH / 2);
     minY = Math.min(minY, pos.y - NODE_HEIGHT / 2);
     maxX = Math.max(maxX, pos.x + NODE_WIDTH / 2);
@@ -255,8 +456,9 @@ function syncStatusText(state: GraphRuntimeState): void {
 
   const directionLabel = state.direction === "downstream" ? "Downstream" : "Upstream";
   const truncatedSuffix = traversal.truncated ? ` · truncated at ${MAX_GRAPH_NODES}` : "";
+  const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
   state.layout.statusEl.textContent =
-    `${directionLabel} · nodes ${traversal.nodes.length}/${MAX_GRAPH_NODES} · edges ${traversal.edges.length}${truncatedSuffix}`;
+    `${directionLabel} · depth ${state.maxDepth} · nodes ${traversal.nodes.length}/${MAX_GRAPH_NODES} · edges ${traversal.edges.length} · sim ${heat}%${truncatedSuffix}`;
 }
 
 function syncTabState(state: GraphRuntimeState): void {
@@ -273,15 +475,23 @@ function syncTabState(state: GraphRuntimeState): void {
 }
 
 function renderSearchResults(state: GraphRuntimeState): void {
-  const matches = getSearchMatches(state.model, state.searchQuery, state.fileTypeFilter);
+  const query = state.searchQuery.trim();
+  if (!query) {
+    state.lastSearchResults = [];
+    state.layout.searchMetaEl.textContent = `Root ${state.selectedRootId} · Type to search`;
+    state.layout.resultsEl.innerHTML = "";
+    return;
+  }
+
+  const matches = getSearchMatches(state.model, query, state.fileTypeFilter);
   state.lastSearchResults = matches.slice(0, SEARCH_RESULT_LIMIT);
 
   const total = matches.length;
   const shown = state.lastSearchResults.length;
   state.layout.searchMetaEl.textContent =
     total > shown
-      ? `Search results ${shown} / ${total} · Root ${state.selectedRootId}`
-      : `Search results ${total} · Root ${state.selectedRootId}`;
+      ? `Search results ${shown} / ${total} · Root ${state.selectedRootId} · Depth ${state.maxDepth}`
+      : `Search results ${total} · Root ${state.selectedRootId} · Depth ${state.maxDepth}`;
 
   state.layout.resultsEl.innerHTML = "";
   if (state.lastSearchResults.length === 0) {
@@ -310,7 +520,7 @@ function renderSearchResults(state: GraphRuntimeState): void {
 
     button.append(pathEl, badgeEl);
     button.addEventListener("click", () => {
-      selectRootFile(state, file.fileId, { resetViewport: true, syncUrl: true });
+      selectRootFile(state, file.fileId, { resetViewport: false, syncUrl: true });
     });
     state.layout.resultsEl.appendChild(button);
   }
@@ -335,6 +545,73 @@ function pruneNodeOffsets(state: GraphRuntimeState): void {
       state.nodeOffsets.delete(fileId);
     }
   }
+}
+
+function rebuildDirectionAdjacency(state: GraphRuntimeState): void {
+  state.adjacencyOut.clear();
+  state.adjacencyIn.clear();
+  const traversal = state.currentTraversal;
+  if (!traversal) return;
+
+  for (const edge of traversal.edges) {
+    const outSet = state.adjacencyOut.get(edge.source) || new Set<string>();
+    outSet.add(edge.target);
+    state.adjacencyOut.set(edge.source, outSet);
+
+    const inSet = state.adjacencyIn.get(edge.target) || new Set<string>();
+    inSet.add(edge.source);
+    state.adjacencyIn.set(edge.target, inSet);
+  }
+}
+
+function applyHoverState(state: GraphRuntimeState): void {
+  const hoveredFileId = state.hoveredFileId;
+  if (!hoveredFileId) {
+    for (const nodeEl of state.nodeElements.values()) {
+      nodeEl.classList.remove("is-hover-root", "is-hover-incoming", "is-hover-outgoing", "is-dimmed");
+    }
+    for (const binding of state.renderedEdges) {
+      binding.pathEl.classList.remove("is-hover-incoming", "is-hover-outgoing", "is-dimmed");
+      if (binding.labelEl) {
+        binding.labelEl.classList.remove("is-dimmed");
+      }
+    }
+    return;
+  }
+
+  const incoming = state.adjacencyIn.get(hoveredFileId) || new Set<string>();
+  const outgoing = state.adjacencyOut.get(hoveredFileId) || new Set<string>();
+
+  for (const [fileId, nodeEl] of state.nodeElements.entries()) {
+    const isRoot = fileId === hoveredFileId;
+    const isIncoming = incoming.has(fileId);
+    const isOutgoing = outgoing.has(fileId);
+    const isRelated = isRoot || isIncoming || isOutgoing;
+
+    nodeEl.classList.toggle("is-hover-root", isRoot);
+    nodeEl.classList.toggle("is-hover-incoming", isIncoming);
+    nodeEl.classList.toggle("is-hover-outgoing", isOutgoing);
+    nodeEl.classList.toggle("is-dimmed", !isRelated);
+  }
+
+  for (const binding of state.renderedEdges) {
+    const isIncoming = binding.edge.target === hoveredFileId;
+    const isOutgoing = binding.edge.source === hoveredFileId;
+    const isActive = isIncoming || isOutgoing;
+
+    binding.pathEl.classList.toggle("is-hover-incoming", isIncoming);
+    binding.pathEl.classList.toggle("is-hover-outgoing", isOutgoing);
+    binding.pathEl.classList.toggle("is-dimmed", !isActive);
+    if (binding.labelEl) {
+      binding.labelEl.classList.toggle("is-dimmed", !isActive);
+    }
+  }
+}
+
+function setHoveredNode(state: GraphRuntimeState, fileId: string | null): void {
+  if (state.hoveredFileId === fileId) return;
+  state.hoveredFileId = fileId;
+  applyHoverState(state);
 }
 
 function refreshGraphGeometry(state: GraphRuntimeState): void {
@@ -365,6 +642,8 @@ function refreshGraphGeometry(state: GraphRuntimeState): void {
       binding.labelEl.setAttribute("y", geometry.labelY.toFixed(2));
     }
   }
+
+  syncStatusText(state);
 }
 
 function buildDragInfluenceFor(state: GraphRuntimeState, fileId: string): Map<string, number> {
@@ -409,6 +688,8 @@ function startNodeDrag(
     moved: false,
   };
 
+  freezeSimulationMotion(state);
+  setHoveredNode(state, fileId);
   nodeEl.classList.add("is-dragging");
   state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
   setInteractionModeClass(state);
@@ -438,8 +719,10 @@ function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean 
     });
   }
 
+  syncSimulatedPositionsToTargets(state, drag.influenceByFileId.keys());
   refreshGraphGeometry(state);
   markInteracting(state);
+  reheatSimulation(state, 0.92);
   event.preventDefault();
   return true;
 }
@@ -462,8 +745,14 @@ function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
   }
   drag.nodeEl.classList.remove("is-dragging");
   state.nodeDragState = null;
+  setHoveredNode(state, null);
   setInteractionModeClass(state);
   markInteracting(state);
+  if (drag.moved) {
+    reheatSimulation(state, 0.72);
+  } else {
+    freezeSimulationMotion(state);
+  }
   event.preventDefault();
   return true;
 }
@@ -493,6 +782,7 @@ function startPan(state: GraphRuntimeState, event: PointerEvent): boolean {
     baseY: state.viewport.y,
   };
 
+  freezeSimulationMotion(state);
   state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
   setInteractionModeClass(state);
   markInteracting(state);
@@ -533,13 +823,19 @@ function stopPan(state: GraphRuntimeState, event: PointerEvent): boolean {
 }
 
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
-  state.currentTraversal = traverseGraph(state.model, state.selectedRootId, state.direction);
+  stopSimulationLoop(state);
+  state.currentTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
+    maxDepth: state.maxDepth,
+  });
   state.currentLayout = buildRadialLayout(state.currentTraversal.nodes);
+  state.rootScores = computeRootRelevanceScores(state.currentTraversal, state.selectedRootId, 2);
 
   if (options.resetViewport) {
     state.nodeOffsets.clear();
   }
   pruneNodeOffsets(state);
+  rebuildDirectionAdjacency(state);
+  state.hoveredFileId = null;
 
   state.renderedEdges = [];
   state.nodeElements.clear();
@@ -571,6 +867,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
   for (const traversedNode of state.currentTraversal.nodes) {
     const meta = state.model.filesById.get(traversedNode.fileId);
     if (!meta) continue;
+    const relevanceScore = state.rootScores.get(meta.fileId)?.combined ?? 0;
 
     const nodeEl = createSvgElement("g");
     const classNames = ["shader-refgraph-node", `is-${meta.type}`];
@@ -582,7 +879,8 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     nodeEl.setAttribute("data-file-id", meta.fileId);
     nodeEl.setAttribute("tabindex", "0");
     nodeEl.setAttribute("role", "button");
-    nodeEl.setAttribute("aria-label", `${meta.fileId} (set as root)`);
+    nodeEl.style.setProperty("--rg-score", relevanceScore.toFixed(3));
+    nodeEl.setAttribute("aria-label", `${meta.fileId} (set as root, relevance ${Math.round(relevanceScore * 100)})`);
 
     const titleEl = createSvgElement("title");
     titleEl.textContent = meta.fileId;
@@ -618,6 +916,14 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     dirEl.textContent = truncateMiddle(meta.directory || "(root)", 40);
     nodeEl.appendChild(dirEl);
 
+    const scoreEl = createSvgElement("text");
+    scoreEl.setAttribute("x", String(NODE_WIDTH - 10));
+    scoreEl.setAttribute("y", "57");
+    scoreEl.setAttribute("text-anchor", "end");
+    scoreEl.setAttribute("class", "shader-refgraph-node-score");
+    scoreEl.textContent = String(Math.round(relevanceScore * 100));
+    nodeEl.appendChild(scoreEl);
+
     if (meta.routePath) {
       const linkEl = createSvgElement("a");
       linkEl.setAttribute("class", "shader-refgraph-node-link");
@@ -639,6 +945,19 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       startNodeDrag(state, event, nodeEl, meta.fileId);
     });
 
+    nodeEl.addEventListener("pointerenter", () => {
+      setHoveredNode(state, meta.fileId);
+    });
+    nodeEl.addEventListener("pointerleave", () => {
+      setHoveredNode(state, null);
+    });
+    nodeEl.addEventListener("focus", () => {
+      setHoveredNode(state, meta.fileId);
+    });
+    nodeEl.addEventListener("blur", () => {
+      setHoveredNode(state, null);
+    });
+
     nodeEl.addEventListener("click", (event: MouseEvent) => {
       const target = event.target as Element | null;
       if (target?.closest("a")) {
@@ -654,20 +973,28 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
         return;
       }
 
-      selectRootFile(state, meta.fileId, { resetViewport: true, syncUrl: true });
+      freezeSimulationMotion(state);
+      selectRootFile(state, meta.fileId, { resetViewport: false, syncUrl: true });
     });
 
     nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      selectRootFile(state, meta.fileId, { resetViewport: true, syncUrl: true });
+      freezeSimulationMotion(state);
+      selectRootFile(state, meta.fileId, { resetViewport: false, syncUrl: true });
     });
 
     state.nodeElements.set(meta.fileId, nodeEl);
     state.layout.nodesLayerEl.appendChild(nodeEl);
   }
 
+  const simCtx = buildForceStepContext(state);
+  const previousSimulation = options.resetViewport ? null : state.simulation;
+  state.simulation = simCtx ? createForceSimulation(simCtx, previousSimulation) : null;
+  setForceHeat(state.simulation, 0.94);
+
   refreshGraphGeometry(state);
+  applyHoverState(state);
 
   if (options.resetViewport) {
     fitViewportToBounds(state);
@@ -676,6 +1003,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
   }
 
   syncStatusText(state);
+  ensureSimulationLoop(state);
 }
 
 function selectRootFile(
@@ -709,6 +1037,10 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   });
 
   canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
+    const target = event.target as Element | null;
+    if (!target?.closest("[data-rg-node]")) {
+      setHoveredNode(state, null);
+    }
     startPan(state, event);
   });
 
@@ -724,11 +1056,15 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
 
   canvasWrap.addEventListener("pointerup", stopPointerInteraction);
   canvasWrap.addEventListener("pointercancel", stopPointerInteraction);
+  canvasWrap.addEventListener("pointerleave", () => {
+    setHoveredNode(state, null);
+  });
 
   canvasWrap.addEventListener(
     "wheel",
     (event: WheelEvent) => {
       event.preventDefault();
+      freezeSimulationMotion(state);
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
@@ -752,6 +1088,7 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   canvasWrap.addEventListener("dblclick", (event: MouseEvent) => {
     const target = event.target as Element | null;
     if (target?.closest("[data-rg-node]")) return;
+    freezeSimulationMotion(state);
     fitViewportToBounds(state);
   });
 }
@@ -759,6 +1096,12 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
 function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const markerId = `shader-refgraph-arrow-${Math.random().toString(36).slice(2, 10)}`;
   const searchInputId = `shader-refgraph-search-${markerId}`;
+  const depthRangeId = `shader-refgraph-depth-${markerId}`;
+  const centerRangeId = `shader-refgraph-center-${markerId}`;
+  const repulsionRangeId = `shader-refgraph-repulsion-${markerId}`;
+  const linkRangeId = `shader-refgraph-link-${markerId}`;
+  const radialRangeId = `shader-refgraph-radial-${markerId}`;
+  const linkDistanceRangeId = `shader-refgraph-linkdistance-${markerId}`;
   root.innerHTML = `
     <div class="shader-refgraph-shell">
       <section class="shader-refgraph-controls">
@@ -773,6 +1116,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             placeholder="Search by file path (.shader / .hlsl / .compute)"
           />
         </div>
+        <div class="shader-refgraph-search-panel">
         <div class="shader-refgraph-tab-row">
           <div class="shader-refgraph-tabs" role="tablist" aria-label="Graph direction">
             <button type="button" class="shader-refgraph-tab is-active" data-rg-direction="downstream" aria-selected="true">Downstream</button>
@@ -785,9 +1129,95 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">Compute</button>
           </div>
         </div>
+        <div class="shader-refgraph-force-grid">
+          <label class="shader-refgraph-range-label" for="${depthRangeId}">
+            Depth <span data-rg-depth-value>5</span>
+          </label>
+          <input
+            id="${depthRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="${MIN_MAX_DEPTH}"
+            max="${MAX_MAX_DEPTH}"
+            step="1"
+            value="${DEFAULT_MAX_DEPTH}"
+            data-rg-depth-range
+          />
+
+          <label class="shader-refgraph-range-label" for="${centerRangeId}">
+            Center <span data-rg-center-value>46%</span>
+          </label>
+          <input
+            id="${centerRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="46"
+            data-rg-center-range
+          />
+
+          <label class="shader-refgraph-range-label" for="${repulsionRangeId}">
+            Repel <span data-rg-repulsion-value>76%</span>
+          </label>
+          <input
+            id="${repulsionRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="76"
+            data-rg-repulsion-range
+          />
+
+          <label class="shader-refgraph-range-label" for="${linkRangeId}">
+            Link <span data-rg-link-value>54%</span>
+          </label>
+          <input
+            id="${linkRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="54"
+            data-rg-link-range
+          />
+
+          <label class="shader-refgraph-range-label" for="${radialRangeId}">
+            Radial <span data-rg-radial-value>60%</span>
+          </label>
+          <input
+            id="${radialRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="60"
+            data-rg-radial-range
+          />
+
+          <label class="shader-refgraph-range-label" for="${linkDistanceRangeId}">
+            Link Dist <span data-rg-linkdistance-value>1.18x</span>
+          </label>
+          <input
+            id="${linkDistanceRangeId}"
+            class="shader-refgraph-range"
+            type="range"
+            min="60"
+            max="180"
+            step="1"
+            value="118"
+            data-rg-linkdistance-range
+          />
+        </div>
         <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
         <p class="shader-refgraph-status" data-rg-status></p>
         <div class="shader-refgraph-search-results" data-rg-results></div>
+        </div>
       </section>
 
       <section class="shader-refgraph-canvas-wrap" data-rg-canvas-wrap>
@@ -817,10 +1247,23 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const layout: MountedRefGraphLayout = {
     markerId,
     shellEl: root.querySelector<HTMLElement>(".shader-refgraph-shell")!,
+    controlsEl: root.querySelector<HTMLElement>(".shader-refgraph-controls")!,
     searchInputEl: root.querySelector<HTMLInputElement>(".shader-refgraph-input")!,
     searchMetaEl: root.querySelector<HTMLElement>("[data-rg-search-meta]")!,
     statusEl: root.querySelector<HTMLElement>("[data-rg-status]")!,
     resultsEl: root.querySelector<HTMLElement>("[data-rg-results]")!,
+    depthRangeEl: root.querySelector<HTMLInputElement>("[data-rg-depth-range]")!,
+    depthValueEl: root.querySelector<HTMLElement>("[data-rg-depth-value]")!,
+    centerRangeEl: root.querySelector<HTMLInputElement>("[data-rg-center-range]")!,
+    centerValueEl: root.querySelector<HTMLElement>("[data-rg-center-value]")!,
+    repulsionRangeEl: root.querySelector<HTMLInputElement>("[data-rg-repulsion-range]")!,
+    repulsionValueEl: root.querySelector<HTMLElement>("[data-rg-repulsion-value]")!,
+    linkRangeEl: root.querySelector<HTMLInputElement>("[data-rg-link-range]")!,
+    linkValueEl: root.querySelector<HTMLElement>("[data-rg-link-value]")!,
+    radialRangeEl: root.querySelector<HTMLInputElement>("[data-rg-radial-range]")!,
+    radialValueEl: root.querySelector<HTMLElement>("[data-rg-radial-value]")!,
+    linkDistanceRangeEl: root.querySelector<HTMLInputElement>("[data-rg-linkdistance-range]")!,
+    linkDistanceValueEl: root.querySelector<HTMLElement>("[data-rg-linkdistance-value]")!,
     directionButtons: Array.from(root.querySelectorAll<HTMLButtonElement>("[data-rg-direction]")),
     typeButtons: Array.from(root.querySelectorAll<HTMLButtonElement>("[data-rg-file-type]")),
     canvasWrapEl: root.querySelector<HTMLElement>("[data-rg-canvas-wrap]")!,
@@ -863,14 +1306,24 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     selectedRootId: "",
     direction: "downstream",
     fileTypeFilter: "all",
+    maxDepth: DEFAULT_MAX_DEPTH,
+    forceTuning: { ...DEFAULT_FORCE_TUNING },
     searchQuery: "",
+    searchUiFocused: false,
     lastSearchResults: [],
     currentTraversal: null,
     currentLayout: null,
+    rootScores: new Map<string, RootRelevanceScore>(),
+    adjacencyOut: new Map<string, Set<string>>(),
+    adjacencyIn: new Map<string, Set<string>>(),
+    hoveredFileId: null,
     viewport: { x: 0, y: 0, scale: 1 },
     panState: null,
     nodeDragState: null,
     nodeOffsets: new Map<string, NodeOffset>(),
+    simulation: null,
+    simulationRaf: null,
+    simulationLastTime: 0,
     renderedEdges: [],
     nodeElements: new Map<string, SVGGElement>(),
     lastDraggedNode: null,
@@ -879,17 +1332,38 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
 }
 
 function registerUiHandlers(state: GraphRuntimeState): void {
+  state.layout.controlsEl.addEventListener("focusin", () => {
+    state.searchUiFocused = true;
+    syncSearchUiState(state);
+  });
+  state.layout.controlsEl.addEventListener("focusout", (event: FocusEvent) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && state.layout.controlsEl.contains(next)) return;
+    state.searchUiFocused = false;
+    syncSearchUiState(state);
+  });
+
   state.layout.searchInputEl.addEventListener("input", () => {
     state.searchQuery = state.layout.searchInputEl.value;
     renderSearchResults(state);
+    syncSearchUiState(state);
   });
 
   state.layout.searchInputEl.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      state.searchQuery = "";
+      state.layout.searchInputEl.value = "";
+      renderSearchResults(state);
+      state.searchUiFocused = false;
+      syncSearchUiState(state);
+      state.layout.searchInputEl.blur();
+      return;
+    }
     if (event.key !== "Enter") return;
     event.preventDefault();
     const first = state.lastSearchResults[0];
     if (!first) return;
-    selectRootFile(state, first.fileId, { resetViewport: true, syncUrl: true });
+    selectRootFile(state, first.fileId, { resetViewport: false, syncUrl: true });
   });
 
   for (const button of state.layout.directionButtons) {
@@ -914,6 +1388,47 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     });
   }
 
+  state.layout.depthRangeEl.addEventListener("input", () => {
+    const parsed = Number.parseInt(state.layout.depthRangeEl.value, 10);
+    const nextDepth = clamp(
+      Number.isFinite(parsed) ? parsed : DEFAULT_MAX_DEPTH,
+      MIN_MAX_DEPTH,
+      MAX_MAX_DEPTH,
+    );
+    if (nextDepth === state.maxDepth) return;
+    state.maxDepth = nextDepth;
+    syncForceControlText(state);
+    renderGraph(state, { resetViewport: true });
+    renderSearchResults(state);
+  });
+
+  state.layout.centerRangeEl.addEventListener("input", () => {
+    state.forceTuning.center = readRangePercent(state.layout.centerRangeEl);
+    syncForceControlText(state);
+    reheatSimulation(state, 0.84);
+  });
+  state.layout.repulsionRangeEl.addEventListener("input", () => {
+    state.forceTuning.repulsion = readRangePercent(state.layout.repulsionRangeEl);
+    syncForceControlText(state);
+    reheatSimulation(state, 0.84);
+  });
+  state.layout.linkRangeEl.addEventListener("input", () => {
+    state.forceTuning.link = readRangePercent(state.layout.linkRangeEl);
+    syncForceControlText(state);
+    reheatSimulation(state, 0.84);
+  });
+  state.layout.radialRangeEl.addEventListener("input", () => {
+    state.forceTuning.radial = readRangePercent(state.layout.radialRangeEl);
+    syncForceControlText(state);
+    reheatSimulation(state, 0.84);
+  });
+  state.layout.linkDistanceRangeEl.addEventListener("input", () => {
+    const raw = Number.parseFloat(state.layout.linkDistanceRangeEl.value);
+    state.forceTuning.linkDistance = clamp((Number.isFinite(raw) ? raw : 100) / 100, 0.6, 1.5);
+    syncForceControlText(state);
+    reheatSimulation(state, 0.84);
+  });
+
   window.addEventListener("resize", () => {
     if (!state.currentLayout) return;
     fitViewportToBounds(state);
@@ -936,6 +1451,8 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
 
   const layout = mountLayout(root);
   const state = createRuntimeState(root, model, layout);
+  syncForceControlInputs(state);
+  syncSearchUiState(state);
 
   const initialRoot = resolveInitialRootFileId(model, root);
   if (!initialRoot) {

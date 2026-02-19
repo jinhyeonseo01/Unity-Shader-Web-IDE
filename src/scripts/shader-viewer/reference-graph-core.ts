@@ -46,6 +46,16 @@ export type GraphTraversalResult = {
   truncated: boolean;
 };
 
+export type TraverseGraphOptions = {
+  maxDepth?: number | null;
+};
+
+export type RootRelevanceScore = {
+  structural: number;
+  sage: number;
+  combined: number;
+};
+
 export type GraphBounds = {
   minX: number;
   minY: number;
@@ -74,8 +84,8 @@ export const NODE_WIDTH = 244;
 export const NODE_HEIGHT = 72;
 
 const RADIAL_BASE_RADIUS = 36;
-const RADIAL_RING_GAP = 188;
-const NODE_X_SPACING = NODE_WIDTH + 26;
+const RADIAL_RING_GAP = 224;
+const NODE_X_SPACING = NODE_WIDTH + 54;
 
 function splitFileId(fileId: string): { basename: string; directory: string } {
   const normalized = fileId.replace(/\\/g, "/");
@@ -225,7 +235,12 @@ export function traverseGraph(
   model: GraphModel,
   rootFileId: string,
   direction: GraphDirection,
+  options?: TraverseGraphOptions,
 ): GraphTraversalResult {
+  const maxDepth =
+    typeof options?.maxDepth === "number" && Number.isFinite(options.maxDepth)
+      ? Math.max(0, Math.floor(options.maxDepth))
+      : null;
   const visited = new Set<string>();
   const depthById = new Map<string, number>();
   const queue: string[] = [];
@@ -242,6 +257,10 @@ export function traverseGraph(
     head += 1;
 
     const depth = depthById.get(currentId) || 0;
+    if (maxDepth !== null && depth >= maxDepth) {
+      continue;
+    }
+
     const neighbors =
       direction === "downstream"
         ? model.outgoing.get(currentId) || []
@@ -249,6 +268,12 @@ export function traverseGraph(
 
     for (const edge of neighbors) {
       const nextId = direction === "downstream" ? edge.target : edge.source;
+      const edgeSource = direction === "downstream" ? currentId : nextId;
+      const edgeTarget = direction === "downstream" ? nextId : currentId;
+      const nextDepth = depth + 1;
+      if (maxDepth !== null && nextDepth > maxDepth) {
+        continue;
+      }
       if (!model.filesById.has(nextId)) {
         continue;
       }
@@ -260,8 +285,8 @@ export function traverseGraph(
       }
 
       edges.push({
-        source: currentId,
-        target: nextId,
+        source: edgeSource,
+        target: edgeTarget,
         count: edge.count,
         isCycle,
       });
@@ -271,7 +296,7 @@ export function traverseGraph(
       }
 
       visited.add(nextId);
-      depthById.set(nextId, depth + 1);
+      depthById.set(nextId, nextDepth);
       queue.push(nextId);
     }
   }
@@ -291,6 +316,129 @@ export function traverseGraph(
     edges,
     truncated,
   };
+}
+
+function normalizeVector(values: number[]): number[] {
+  const norm = Math.hypot(...values);
+  if (norm <= 1e-9) {
+    return values.map(() => 0);
+  }
+  return values.map((value) => value / norm);
+}
+
+function dotProduct(a: number[], b: number[]): number {
+  const n = Math.min(a.length, b.length);
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) {
+    sum += a[i] * b[i];
+  }
+  return sum;
+}
+
+export function computeRootRelevanceScores(
+  traversal: GraphTraversalResult,
+  rootFileId: string,
+  steps = 2,
+): Map<string, RootRelevanceScore> {
+  const scoreByFileId = new Map<string, RootRelevanceScore>();
+  if (traversal.nodes.length === 0) {
+    return scoreByFileId;
+  }
+
+  const depthById = new Map<string, number>();
+  const outCountById = new Map<string, number>();
+  const inCountById = new Map<string, number>();
+  let maxDepth = 0;
+
+  for (const node of traversal.nodes) {
+    depthById.set(node.fileId, node.depth);
+    maxDepth = Math.max(maxDepth, node.depth);
+  }
+
+  for (const edge of traversal.edges) {
+    outCountById.set(edge.source, (outCountById.get(edge.source) || 0) + edge.count);
+    inCountById.set(edge.target, (inCountById.get(edge.target) || 0) + edge.count);
+  }
+
+  let maxOut = 0;
+  let maxIn = 0;
+  for (const fileId of depthById.keys()) {
+    maxOut = Math.max(maxOut, outCountById.get(fileId) || 0);
+    maxIn = Math.max(maxIn, inCountById.get(fileId) || 0);
+  }
+
+  const adjacency = buildUndirectedAdjacency(traversal.edges);
+  const baseFeatureById = new Map<string, number[]>();
+  for (const fileId of depthById.keys()) {
+    const depth = depthById.get(fileId) || 0;
+    const depthNorm = maxDepth <= 0 ? 1 : 1 - depth / maxDepth;
+    const outNorm = maxOut <= 0 ? 0 : (outCountById.get(fileId) || 0) / maxOut;
+    const inNorm = maxIn <= 0 ? 0 : (inCountById.get(fileId) || 0) / maxIn;
+    const rootBias = fileId === rootFileId ? 1 : 0;
+    baseFeatureById.set(fileId, [depthNorm, outNorm, inNorm, rootBias]);
+  }
+
+  let embeddingById = new Map<string, number[]>();
+  for (const [fileId, features] of baseFeatureById.entries()) {
+    embeddingById.set(fileId, normalizeVector(features));
+  }
+
+  const iterSteps = Math.max(1, Math.floor(steps));
+  for (let step = 0; step < iterSteps; step += 1) {
+    const nextEmbeddings = new Map<string, number[]>();
+    for (const fileId of depthById.keys()) {
+      const self = embeddingById.get(fileId) || [0, 0, 0, 0];
+      const neighbors = adjacency.get(fileId) || [];
+
+      const neighborMean = [0, 0, 0, 0];
+      if (neighbors.length > 0) {
+        for (const neighborId of neighbors) {
+          const neighborEmb = embeddingById.get(neighborId) || [0, 0, 0, 0];
+          for (let k = 0; k < neighborMean.length; k += 1) {
+            neighborMean[k] += neighborEmb[k];
+          }
+        }
+        for (let k = 0; k < neighborMean.length; k += 1) {
+          neighborMean[k] /= neighbors.length;
+        }
+      }
+
+      const mixed = [0, 0, 0, 0];
+      for (let k = 0; k < mixed.length; k += 1) {
+        mixed[k] = self[k] * 0.58 + neighborMean[k] * 0.42;
+      }
+      if (fileId === rootFileId) {
+        mixed[3] += 0.08;
+      }
+      nextEmbeddings.set(fileId, normalizeVector(mixed));
+    }
+    embeddingById = nextEmbeddings;
+  }
+
+  const rootEmbedding = embeddingById.get(rootFileId) || [1, 0, 0, 1];
+  for (const [fileId, features] of baseFeatureById.entries()) {
+    const depthNorm = features[0];
+    const outNorm = features[1];
+    const inNorm = features[2];
+    const structural = clamp(depthNorm * 0.56 + outNorm * 0.22 + inNorm * 0.22, 0, 1);
+
+    const embedding = embeddingById.get(fileId) || [0, 0, 0, 0];
+    const cosine = dotProduct(rootEmbedding, embedding);
+    const sage = clamp((cosine + 1) * 0.5, 0, 1);
+
+    let combined = clamp(structural * 0.55 + sage * 0.45, 0, 1);
+    if (fileId === rootFileId) {
+      combined = 1;
+    }
+
+    scoreByFileId.set(fileId, {
+      structural,
+      sage,
+      combined,
+    });
+  }
+
+  return scoreByFileId;
 }
 
 export function buildRadialLayout(nodes: TraversedNode[]): GraphLayout {
