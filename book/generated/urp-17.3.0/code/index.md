@@ -5,10 +5,10 @@ description: "Unity urp-17.3.0 URP/Core HLSL + Shader Viewer 파일 인덱스."
 
 # Shader Code Viewer Index
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
-- 파일 수: 278
+- 파일 수: 279
 
 ## Links
 
@@ -19,6 +19,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL + Shader Viewer 파일 인덱스."
 - [symbols/files.md](../symbols/files.md)
 - [symbols/shader-files.md](../symbols/shader-files.md)
 - [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)
+- [graph-view/index.md](../../graph-view/index.md)
 
 ## Featured Shader Pages
 
@@ -197,6 +198,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL + Shader Viewer 파일 인덱스."
 | [`<URP>/Shaders/ComplexLit.shader`](URP/Shaders/ComplexLit.shader.md) | `.shader` | 538 | 2 | 0 | 1 | 30 |
 | [`<URP>/Shaders/Debug/DebugReplacement.shader`](URP/Shaders/Debug/DebugReplacement.shader.md) | `.shader` | 117 | 2 | 2 | 1 | 5 |
 | [`<URP>/Shaders/Debug/HDRDebugView.shader`](URP/Shaders/Debug/HDRDebugView.shader.md) | `.shader` | 263 | 11 | 0 | 4 | 8 |
+| [`<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute`](URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md) | `.compute` | 26 | 1 | 0 | 0 | 5 |
 | [`<URP>/Shaders/DepthNormalsPass.hlsl`](URP/Shaders/DepthNormalsPass.hlsl.md) | `.hlsl` | 83 | 2 | 2 | 1 | 3 |
 | [`<URP>/Shaders/DepthOnlyPass.hlsl`](URP/Shaders/DepthOnlyPass.hlsl.md) | `.hlsl` | 55 | 2 | 2 | 1 | 2 |
 | [`<URP>/Shaders/Lit.shader`](URP/Shaders/Lit.shader.md) | `.shader` | 534 | 3 | 0 | 1 | 32 |

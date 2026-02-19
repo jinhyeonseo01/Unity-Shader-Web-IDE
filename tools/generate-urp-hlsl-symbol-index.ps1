@@ -28,7 +28,7 @@ function Strip-LineComment([string]$line) {
 }
 
 function Get-HlslFiles([string[]]$roots) {
-  $exts = @(".hlsl", ".hlsli", ".cginc", ".shader")
+  $exts = @(".hlsl", ".hlsli", ".cginc", ".shader", ".compute")
   $files = @()
   foreach ($r in $roots) {
     if (-not (Test-Path $r)) { continue }

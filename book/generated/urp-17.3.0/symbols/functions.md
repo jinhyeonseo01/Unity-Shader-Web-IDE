@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 함수 시그니처/정의 위치 �
 
 # URP HLSL Functions Index
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `<URP>`
@@ -228,6 +228,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 함수 시그니처/정의 위치 �
 | [`ComputeMicroShadowing`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#fn-computemicroshadowing-l399) | `real` | `real AO, real NdotL, real opacity` | [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md) | [399](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#code) |
 | [`ComputeNormalizedDeviceCoordinates`](../code/CORE/ShaderLibrary/Common.hlsl.md#fn-computenormalizeddevicecoordinates-l1376) | `float2` | `float3 position, float4x4 clipSpaceTransform = k_identity4x4` | [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | [1376](../code/CORE/ShaderLibrary/Common.hlsl.md#code) |
 | [`ComputeNormalizedDeviceCoordinatesWithZ`](../code/CORE/ShaderLibrary/Common.hlsl.md#fn-computenormalizeddevicecoordinateswithz-l1354) | `float3` | `float3 position, float4x4 clipSpaceTransform = k_identity4x4` | [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | [1354](../code/CORE/ShaderLibrary/Common.hlsl.md#code) |
+| [`ComputePositionNormal`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#fn-computepositionnormal-l15) | `void` | `uint3 id : SV_DispatchThreadID` | [`<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md) | [15](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#code) |
 | [`ComputeScreenPos`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md#fn-computescreenpos-l9) | `float4` | `float4 positionCS` | [`<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md) | [9](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md#code) |
 | [`ComputeShadowColor`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#fn-computeshadowcolor-l406) | `real3` | `real shadow, real3 shadowTint, real penumbraFlag` | [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md) | [406](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#code) |
 | [`ComputeShadowColor`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#fn-computeshadowcolor-l422) | `real3` | `real3 shadow, real3 shadowTint, real penumbraFlag` | [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md) | [422](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md#code) |

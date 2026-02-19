@@ -64,7 +64,7 @@ function Write-StaleCodeFallbackPage([string]$docPath, [string]$alias, [string]$
 }
 
 function Get-SourceFiles([string[]]$roots) {
-  $exts = @(".hlsl", ".hlsli", ".cginc", ".shader")
+  $exts = @(".hlsl", ".hlsli", ".cginc", ".shader", ".compute")
   $files = @()
   foreach ($r in $roots) {
     if (-not (Test-Path $r)) { continue }
@@ -438,6 +438,7 @@ $md += '- [symbols/includes.md](../symbols/includes.md)'
 $md += '- [symbols/files.md](../symbols/files.md)'
 $md += '- [symbols/shader-files.md](../symbols/shader-files.md)'
 $md += '- [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)'
+$md += '- [graph-view/index.md](../../graph-view/index.md)'
 $md += ''
 $featuredShaderAliases = @($pipelineConfig.featuredShaderAliases)
 $featuredRows = @()

@@ -9,7 +9,7 @@ description: "tools/ 스크립트로 생성한 URP include 맵/심볼 인덱스/
 
 ## 최신 생성 정보
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - Unity 프로젝트 루트(이번 생성): "D:\Files\_Projects\_Github IOs\Learning-Modern-Unity-Shaders"
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
@@ -41,6 +41,7 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 - `book/generated/urp-17.3.0/symbols/shader-files.md`
 - `book/generated/urp-17.3.0/xref/lit-key-symbols.md`
 - `book/generated/urp-17.3.0/code/index.md`
+- `book/generated/graph-view/index.md`
 - `book/public/generated/urp-17.3.0/viewer/manifest.json`
 
 ## 빠른 Shader Viewer

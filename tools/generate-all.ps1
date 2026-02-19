@@ -16,6 +16,42 @@ function Ensure-Dir([string]$path) {
   if (-not (Test-Path $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
 }
 
+function Write-ShaderReferenceGraphPage {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$GeneratedRoot,
+    [Parameter(Mandatory = $true)]
+    [string]$VersionDir,
+    [Parameter(Mandatory = $true)]
+    [string]$DateLabel
+  )
+
+  $graphDir = Join-Path $GeneratedRoot "graph-view"
+  Ensure-Dir $graphDir
+  $graphPath = Join-Path $graphDir "index.md"
+
+  $md = @()
+  $md += "---"
+  $md += 'title: "Shader Reference Graph View"'
+  $md += ('description: "Unity {0} include 기반 셰이더 참조 그래프 뷰."' -f $VersionDir)
+  $md += "---"
+  $md += ""
+  $md += "# Shader Reference Graph View"
+  $md += ""
+  $md += ('- 생성일: {0}' -f $DateLabel)
+  $md += ('- 기본 대상 버전: `{0}`' -f $VersionDir)
+  $md += ('- Code Viewer Index: [../{0}/code/index.md](../{0}/code/index.md)' -f $VersionDir)
+  $md += ""
+  $md += "## Graph Viewer"
+  $md += ""
+  $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
+  $md += ""
+  $md += "> include 관계만을 사용해 하향/역방향 참조를 탐색합니다."
+
+  $md | Set-Content -Path $graphPath -Encoding UTF8
+  return $graphPath
+}
+
 if (-not (Get-Command Resolve-EmbeddedOrCachePackagePath -ErrorAction SilentlyContinue)) {
   throw "Missing tools/_lib/UnityPackageResolve.ps1 (Resolve-EmbeddedOrCachePackagePath)."
 }
@@ -68,6 +104,7 @@ $litMapVersioned = Join-Path $versionRoot "urp-lit-map.md"
 & node (Join-Path $scriptDir "generate-shader-viewer-index.mjs")
 
 $now = Get-Date -Format "yyyy-MM-dd"
+$graphViewDocPath = Write-ShaderReferenceGraphPage -GeneratedRoot $generatedRoot -VersionDir $urpDirName -DateLabel $now
 $readmePath = Join-Path $generatedRoot "README.md"
 $generatedRootLabel = $pipelineConfig.generatedRoot
 $publicGeneratedRootLabel = $pipelineConfig.publicGeneratedRoot
@@ -115,6 +152,7 @@ $md += ('- `{0}/{1}/symbols/files.md`' -f $generatedRootLabel, $urpDirName)
 $md += ('- `{0}/{1}/symbols/shader-files.md`' -f $generatedRootLabel, $urpDirName)
 $md += ('- `{0}/{1}/xref/lit-key-symbols.md`' -f $generatedRootLabel, $urpDirName)
 $md += ('- `{0}/{1}/code/index.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/graph-view/index.md`' -f $generatedRootLabel)
 $md += ('- `{0}/{1}/viewer/manifest.json`' -f $publicGeneratedRootLabel, $urpDirName)
 $md += ""
 $md += "## 빠른 Shader Viewer"
@@ -141,5 +179,6 @@ Write-Host " - $litMapVersioned"
 Write-Host " - $symbolsDir"
 Write-Host " - $xrefDir"
 Write-Host " - $codeDir"
+Write-Host " - $graphViewDocPath"
 Write-Host " - $viewerDir"
 

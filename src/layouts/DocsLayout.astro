@@ -475,6 +475,9 @@ function isChapterDocRelativePath(relativePath: string): boolean {
       const shaderViewerRoots = Array.from(
         document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
       );
+      const shaderRefGraphRoots = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-shader-refgraph-root]"),
+      );
       if (shaderViewerRoots.length > 0) {
         const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
         if (markdownBody) {
@@ -502,8 +505,23 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           });
       }
 
+      if (shaderRefGraphRoots.length > 0) {
+        const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
+        if (markdownBody) {
+          markdownBody.classList.add("has-shader-refgraph");
+        }
+
+        import("../scripts/shader-viewer/reference-graph")
+          .then(({ mountShaderReferenceGraphs }) => {
+            mountShaderReferenceGraphs(shaderRefGraphRoots);
+          })
+          .catch((error: unknown) => {
+            console.error("[shader-refgraph] bootstrap failed", error);
+          });
+      }
+
       const mountGeneratedIndexTableSearch = () => {
-        if (shaderViewerRoots.length > 0) return;
+        if (shaderViewerRoots.length > 0 || shaderRefGraphRoots.length > 0) return;
         const generatedIndexSearchUi =
           document.documentElement.lang === "en"
             ? {

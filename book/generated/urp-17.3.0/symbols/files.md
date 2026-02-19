@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/�
 
 # URP HLSL Files Index
 
-- 생성일: 2026-02-19
+- 생성일: 2026-02-20
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `<URP>`
@@ -179,6 +179,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/�
 | [`<URP>/Shaders/ComplexLit.shader`](../code/URP/Shaders/ComplexLit.shader.md) | 0 | 0 | 1 | 30 |
 | [`<URP>/Shaders/Debug/DebugReplacement.shader`](../code/URP/Shaders/Debug/DebugReplacement.shader.md) | 2 | 2 | 1 | 5 |
 | [`<URP>/Shaders/Debug/HDRDebugView.shader`](../code/URP/Shaders/Debug/HDRDebugView.shader.md) | 11 | 0 | 4 | 8 |
+| [`<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md) | 1 | 0 | 0 | 5 |
 | [`<URP>/Shaders/DepthNormalsPass.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md) | 2 | 2 | 1 | 3 |
 | [`<URP>/Shaders/DepthOnlyPass.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md) | 2 | 2 | 1 | 2 |
 | [`<URP>/Shaders/Lit.shader`](../code/URP/Shaders/Lit.shader.md) | 0 | 0 | 1 | 32 |
@@ -6221,6 +6222,18 @@ description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/�
 - [`Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl`](../code/URP/Shaders/Debug/HDRDebugView.shader.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l15) — line 15 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Debug/HDRDebugView.shader.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l11) — line 11 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl`](../code/URP/Shaders/Debug/HDRDebugView.shader.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingfullscreen-hlsl-l16) — line 16 (Include)
+
+### [`<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md)
+
+**Functions**
+- [`void ComputePositionNormal(...)`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#fn-computepositionnormal-l15) — line 15
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l3) — line 3 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-entitylighting-hlsl-l2) — line 2 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/DepthNormalsPass.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md)
 
