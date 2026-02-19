@@ -80,12 +80,12 @@ It is important to have the habit of “checking with the source” what you “
 
 If you are not used to “following by eye” the URP source, it is faster to secure an “accurate reference” first by automatically generating include/signature/xref.
 
-- One click: `tools/generate-all.ps1`
+- One click: `tools/generate-all.mjs`
 - Output: `book/generated/` (Lit Pass/Include map + function/structure/macro index + xref)
 
 Run (example):
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
+node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ```
 ## Read next (inside the book)
 
@@ -99,3 +99,4 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 - Import Frame Data: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume support custom post: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
+

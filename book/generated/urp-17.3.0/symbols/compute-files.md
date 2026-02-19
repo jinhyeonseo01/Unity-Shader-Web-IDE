@@ -1,15 +1,15 @@
-﻿---
+---
 title: "URP Compute Files Index"
 description: "Unity urp-17.3.0 URP/Core .compute 파일별 심볼(함수/구조체/매크로/include) 인덱스."
 ---
 
 # URP Compute Files Index
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
-- URP 소스: `<URP>`
-- Core 소스: `<CORE>`
+- URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`
+- Core 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.core`
 - Code Browser: `book/generated/urp-17.3.0/code/index.md`
 
 | File | Functions | Structs | Macros | Includes |

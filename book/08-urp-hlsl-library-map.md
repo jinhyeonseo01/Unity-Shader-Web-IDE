@@ -43,7 +43,7 @@ Unity 프로젝트에서 패키지 소스는 보통 두 군데 중 하나에 있
 
 이 저장소의 스크립트는 embedded를 우선하고, 없으면 cache를 찾습니다.
 
-- 경로 해석 유틸: `tools/_lib/UnityPackageResolve.ps1`
+- 경로 해석 유틸: `tools/_lib/package-resolve.mjs`
 
 Generated 문서에서는 절대 경로 대신 `<URP>`, `<CORE>`로 치환해 기록합니다(경로 노출 방지 + 재현성).
 
@@ -170,3 +170,4 @@ rg -n "UniversalFragmentPBR\\(" Packages/com.unity.render-pipelines.universal/Sh
 ## 추가 읽을거리(공식/권위 자료)
 
 - URP 셰이더 메서드(Transformations): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+

@@ -55,7 +55,7 @@ URP/HDRP는 패키지 소스가 곧 “정답”입니다.
 이 저장소는 로컬 URP/Core 소스를 스캔해 **시그니처/구조체/매크로/참조(xref)** 를 자동 생성하는 워크플로를 제공합니다.
 
 - 생성 안내: [`book/generated/README.md`](book/generated/README.md)
-- 원클릭 러너: `tools/generate-all.ps1`
+- 원클릭 러너: `tools/generate-all.mjs`
 
 이 흐름으로 “정의 위치(파일/라인)”를 먼저 고정한 뒤 소스를 읽으면, 학습/디버깅 속도가 크게 올라갑니다.
 
@@ -74,3 +74,4 @@ URP/HDRP는 패키지 소스가 곧 “정답”입니다.
 - RendererList 기반 오브젝트 드로우(특정 레이어/태그 렌더)
 - Shader Variant 스트리핑/빌드 최적화(대규모 프로젝트)
 - XR(싱글패스 인스턴싱)에서의 텍스처/좌표/모션벡터
+

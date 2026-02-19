@@ -1,15 +1,15 @@
-﻿---
+---
 title: "URP HLSL Files Index"
 description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/매크로/include) 인덱스."
 ---
 
 # URP HLSL Files Index
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
-- URP 소스: `<URP>`
-- Core 소스: `<CORE>`
+- URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`
+- Core 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.core`
 - Code Browser: `book/generated/urp-17.3.0/code/index.md`
 
 | File | Functions | Structs | Macros | Includes |
@@ -4842,11 +4842,11 @@ description: "Unity urp-17.3.0 URP/Core HLSL 파일별 심볼(함수/구조체/�
 **Includes**
 - [`Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-spacetransforms-hlsl-l237) — line 237 (Include)
 - [`Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-unityinstancing-hlsl-l229) — line 229 (Include)
+- [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) — line 6 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l15) — line 15 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderTypes.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadertypes-cs-hlsl-l14) — line 14 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unityinput-hlsl-l228) — line 228 (Include)
 - [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalDOTSInstancing.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universaldotsinstancing-hlsl-l230) — line 230 (Include)
-- [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) — line 6 (Include)
 - [`Packages/com.unity.visualeffectgraph/Shaders/VFXMatricesOverride.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-visualeffectgraph-shaders-vfxmatricesoverride-hlsl-l234) — line 234 (Include)
 
 ### [`<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md)

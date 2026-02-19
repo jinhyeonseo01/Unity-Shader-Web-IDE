@@ -19,8 +19,8 @@ Use this as the first mental model:
   - `book/generated/`: generated markdown references (versioned).
   - `book/public/generated/`: generated JSON payloads consumed at runtime.
 - `tools/`
-  - Generation scripts (PowerShell + Node) for symbol/reference/viewer metadata.
-  - AI-readable PowerShell behavior spec: `tools/PS1_SCRIPTS_SPEC.md`
+  - Generation scripts (`.mjs`) for symbol/reference/viewer metadata.
+  - AI-readable generation behavior spec: `tools/GENERATION_SCRIPTS_SPEC.md`
   - Unity package fallback policy: `tools/PACKAGE_FALLBACK_POLICY.md`
 - `PackageLoader/`
   - Local Unity loader project used to fetch/cache packages when root `Packages/` is missing required packages.
@@ -62,28 +62,28 @@ UI-specific notes:
 
 Main entrypoint:
 
-- `tools/generate-all.ps1`
-- Script-level behavior spec for all `*.ps1`: `tools/PS1_SCRIPTS_SPEC.md`
+- `tools/generate-all.mjs`
+- Script-level behavior spec for generation scripts: `tools/GENERATION_SCRIPTS_SPEC.md`
 
 What it orchestrates:
 
-- `tools/generate-urp-hlsl-code-pages.ps1`
+- `tools/generate-urp-hlsl-code-pages.mjs`
   - Builds generated code markdown pages (`book/generated/<version>/code/**`).
-- `tools/generate-urp-lit-map.ps1`
+- `tools/generate-urp-lit-map.mjs`
   - Builds lit include map docs.
-- `tools/generate-urp-hlsl-symbol-index.ps1`
+- `tools/generate-urp-hlsl-symbol-index.mjs`
   - Builds markdown symbol indices:
     - `functions.md`, `structs.md`, `macros.md`, `includes.md`, `files.md`
-- `tools/generate-urp-hlsl-xref.ps1`
+- `tools/generate-urp-hlsl-xref.mjs`
   - Builds cross-reference docs.
 - `tools/generate-shader-viewer-index.mjs`
   - Builds viewer semantic index JSON for runtime lookup.
 
 Helper libs:
 
-- `tools/_lib/UnityPackageResolve.ps1`
+- `tools/_lib/package-resolve.mjs`
   - Resolves package paths (embedded or cache-style).
-- `tools/_lib/GeneratedCodeNav.ps1`
+- `tools/_lib/generated-code-nav.mjs`
   - Alias/path/anchor conversion utilities.
 
 ## 5. Shader Viewer Data Contracts
@@ -149,14 +149,13 @@ pnpm build
 Before deployment (manual generation required):
 
 ```bash
-pnpm gen:symbols-index
-pnpm gen:shader-viewer-index
+pnpm gen:all
 ```
 
-Regenerate generated references + viewer index (PowerShell):
+Regenerate generated references + viewer index:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot .
+```bash
+node tools/generate-all.mjs --unity-project-root .
 ```
 
 Viewer index verification:
@@ -186,7 +185,8 @@ If you need to change X, start here:
   - `src/scripts/shader-viewer/languages.ts`
   - `src/styles/site.css`
 - Generation and indexing behavior:
-  - `tools/generate-all.ps1`
-  - `tools/generate-urp-hlsl-code-pages.ps1`
-  - `tools/generate-urp-hlsl-symbol-index.ps1`
+  - `tools/generate-all.mjs`
+  - `tools/generate-urp-hlsl-code-pages.mjs`
+  - `tools/generate-urp-hlsl-symbol-index.mjs`
   - `tools/generate-shader-viewer-index.mjs`
+

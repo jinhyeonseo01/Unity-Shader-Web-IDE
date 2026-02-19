@@ -259,11 +259,11 @@ InputData는 “그 표면이 씬에서 어디에 있고, 어떤 카메라/조�
 
 이 책은 “원본(패키지 소스)”을 기준으로 학습하는 것을 목표로 하므로, **include/심볼/xref를 자동 추출**해 “정확 레퍼런스”를 생성하는 워크플로를 제공합니다.
 
-- 원클릭 러너: `tools/generate-all.ps1`
+- 원클릭 러너: `tools/generate-all.mjs`
 - 출력 루트: `book/generated/` (stable) + `book/generated/urp-17.3.0/` (versioned)
 - 생성물 목록/실행법: [`book/generated/README.md`](book/generated/README.md)
 
-`tools/generate-all.ps1`는 다음을 순서대로 수행합니다.
+`tools/generate-all.mjs`는 다음을 순서대로 수행합니다.
 
 1. Lit Pass/Include 맵 생성: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
 2. 심볼 인덱스 생성(함수/구조체/매크로/파일): `book/generated/urp-17.3.0/symbols/*`
@@ -272,13 +272,13 @@ InputData는 “그 표면이 씬에서 어디에 있고, 어떤 카메라/조�
 실행(예시):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
+node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ```
 
 생성물은 절대 경로를 그대로 노출하지 않고 `<URP>`, `<CORE>`로 치환합니다.
 
 > 참고  
-> 개별 실행이 필요하면 `tools/generate-urp-lit-map.ps1` 같은 단일 스크립트도 사용할 수 있지만,  
+> 개별 실행이 필요하면 `tools/generate-urp-lit-map.mjs` 같은 단일 스크립트도 사용할 수 있지만,  
 > “문서-레퍼런스 연결”을 유지하려면 원클릭 러너를 기본 루틴으로 권장합니다.
 
 ## 16.8 다음으로 무엇을 보면 좋은가?
@@ -288,7 +288,7 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 
 ## 16.9 실습 과제(추천)
 
-1. `tools/generate-all.ps1` 실행 후 [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)를 연다.
+1. `tools/generate-all.mjs` 실행 후 [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)를 연다.
 2. `ForwardLit (UniversalForward)` 섹션에서 include 목록을 본다.
 3. [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)에서 다음을 “정의 위치 → 호출처”로 추적한다.
    - `LitPassFragment`
@@ -296,3 +296,4 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
    - `InitializeInputData`
    - `UniversalFragmentPBR`
 4. Frame Debugger로 “DepthNormals pass가 언제 호출되는지”를 실제 프레임에서 확인한다.
+

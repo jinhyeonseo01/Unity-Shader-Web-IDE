@@ -43,7 +43,7 @@ In a Unity project, package sources usually reside in one of two places:
 
 Scripts in this repository will take precedence over embedded, and if not found, will look in the cache.
 
-- Path analysis utility: `tools/_lib/UnityPackageResolve.ps1`
+- Path analysis utility: `tools/_lib/package-resolve.mjs`
 
 In the Generated document, `<URP>`, `<CORE>` is substituted for absolute paths (prevention of path exposure + reproducibility).
 
@@ -164,3 +164,4 @@ rg -n "UniversalFragmentPBR\\(" Packages/com.unity.render-pipelines.universal/Sh
 ## Further reading (official/authoritative sources)
 
 - URP Shader Method (Transformations): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+

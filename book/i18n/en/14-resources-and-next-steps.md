@@ -55,7 +55,7 @@ Diving straight into the package source can make it difficult to know “where t
 This repository provides a workflow to automatically generate **signatures/structs/macros/references (xrefs)** by scanning local URP/Core sources.
 
 - Creation instructions: [@@TOK_2_396718ca@@](book/generated/README.md)
-- One-click runner: `tools/generate-all.ps1`
+- One-click runner: `tools/generate-all.mjs`
 
 With this flow, if you first fix the “definition location (file/line)” and then read the source, learning/debugging speed increases significantly.
 
@@ -74,3 +74,4 @@ With this flow, if you first fix the “definition location (file/line)” and t
 - RendererList-based object draw (render specific layer/tag)
 - Shader Variant stripping/build optimization (large-scale projects)
 - Texture/coordinates/motion vector in XR (single pass instancing)
+

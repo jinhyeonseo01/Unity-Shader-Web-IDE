@@ -82,13 +82,13 @@ URP에는 Volume 지원 커스텀 포스트 템플릿이 있습니다.
 
 URP 소스를 “눈으로 따라가기”가 익숙하지 않다면, include/시그니처/xref를 자동 생성해 “정확 레퍼런스”를 먼저 확보하는 편이 빠릅니다.
 
-- 원클릭: `tools/generate-all.ps1`
+- 원클릭: `tools/generate-all.mjs`
 - 출력: `book/generated/` (Lit Pass/Include 맵 + 함수/구조체/매크로 인덱스 + xref)
 
 실행(예시):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
+node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ```
 
 ## 다음 읽기(책 내부)
@@ -103,3 +103,4 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 - Frame Data 가져오기: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume 지원 커스텀 포스트: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
+

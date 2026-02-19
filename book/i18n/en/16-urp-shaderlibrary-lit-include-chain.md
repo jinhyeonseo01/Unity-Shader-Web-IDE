@@ -251,11 +251,11 @@ You can quickly get your bearings.
 
 Since this book aims to learn based on the “original (package source)”, it provides a workflow that automatically extracts **include/symbols/xref** to create an “accurate reference”.
 
-- One-click runner: `tools/generate-all.ps1`
+- One-click runner: `tools/generate-all.mjs`
 - Output root: `book/generated/` (stable) + `book/generated/urp-17.3.0/` (versioned)
 - Product list/implementation method: [@@TOK_8_396718ca@@](book/generated/README.md)
 
-`tools/generate-all.ps1` does the following in order:
+`tools/generate-all.mjs` does the following in order:
 
 1. Create Lit Pass/Include map: [@@TOK_10_14164784@@](book/generated/urp-lit-map.md)
 2. Create symbol index (function/structure/macro/file): `book/generated/urp-17.3.0/symbols/*`
@@ -263,12 +263,12 @@ Since this book aims to learn based on the “original (package source)”, it p
 
 Run (example):
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
+node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ```
 The product does not expose the absolute path as is, but replaces it with `<URP>`, `<CORE>`.
 
 > Note  
-> If you need individual executions, you can also use a single script like `tools/generate-urp-lit-map.ps1`,  
+> If you need individual executions, you can also use a single script like `tools/generate-urp-lit-map.mjs`,  
 > To maintain the “document-reference link”, a one-click runner is recommended as the default routine.
 
 ## 16.8 What should we watch next?
@@ -278,7 +278,7 @@ The product does not expose the absolute path as is, but replaces it with `<URP>
 
 ## 16.9 Practice assignment (recommended)
 
-1. Run `tools/generate-all.ps1` and open [@@TOK_4_14164784@@](book/generated/urp-lit-map.md).
+1. Run `tools/generate-all.mjs` and open [@@TOK_4_14164784@@](book/generated/urp-lit-map.md).
 2. Look at the include list in the `ForwardLit (UniversalForward)` section.
 3. Trace the following from [@@TOK_6_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md) to “Definition location → Call destination”.
    - `LitPassFragment`
@@ -286,3 +286,4 @@ The product does not expose the absolute path as is, but replaces it with `<URP>
    - `InitializeInputData`
    - `UniversalFragmentPBR`
 4. Use the Frame Debugger to check “when DepthNormals pass is called” in the actual frame.
+

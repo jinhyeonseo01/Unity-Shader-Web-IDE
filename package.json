@@ -3,6 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "gen:all": "node tools/generate-all.mjs --unity-project-root .",
+    "gen:code-pages": "node tools/generate-urp-hlsl-code-pages.mjs --unity-project-root .",
+    "gen:symbols-md": "node tools/generate-urp-hlsl-symbol-index.mjs --unity-project-root .",
+    "gen:symbols-index": "node tools/generate-urp-hlsl-symbol-index.mjs --unity-project-root .",
+    "gen:xref": "node tools/generate-urp-hlsl-xref.mjs --unity-project-root .",
+    "gen:lit-map": "node tools/generate-urp-lit-map.mjs --unity-project-root .",
     "gen:shader-viewer-index": "node tools/generate-shader-viewer-index.mjs",
     "gen:en-core-docs": "node tools/generate-en-core-docs.mjs",
     "sync:imported-notes": "node tools/sync-imported-notes.mjs",

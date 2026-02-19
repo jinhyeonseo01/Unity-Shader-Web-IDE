@@ -55,9 +55,9 @@
 1. `versionDir` 같은 메타는 일부 중복될 수 있음
 2. 하지만 목적은 분리됨 (`manifest`: 전역, `symbol-index`: 심볼 도메인)
 
-### 2.2.2 생성 스크립트 역할 구분 (PS1 vs MJS)
+### 2.2.2 생성 스크립트 역할 구분 (MJS canonical)
 
-- `tools/generate-urp-hlsl-symbol-index.ps1`
+- `tools/generate-urp-hlsl-symbol-index.mjs`
 1. Markdown 심볼 문서 생성 전용
 2. 출력: `book/generated/<versionDir>/symbols/*.md`
 3. `viewer/symbols/symbol-index.json`과 `buildVersion`은 생성하지 않음
@@ -65,19 +65,19 @@
 1. Shader Viewer 런타임 JSON 생성 전용
 2. 출력: `book/public/generated/<versionDir>/viewer/**`
 3. `viewer/symbols/symbol-index.json`의 `buildVersion`을 기록
-- `tools/generate-all.ps1`
+- `tools/generate-all.mjs`
 1. 위 두 경로를 모두 호출하는 오케스트레이터
 
 ### 2.2.3 실행 경로별 `buildVersion` 갱신 규칙
 
-- `powershell -File tools/generate-urp-hlsl-symbol-index.ps1`
+- `node tools/generate-urp-hlsl-symbol-index.mjs`
 1. Markdown 심볼 문서만 갱신
 2. `viewer/symbols/symbol-index.json`의 `buildVersion`은 갱신되지 않음
 - `node tools/generate-shader-viewer-index.mjs`
 1. Viewer 런타임 JSON 재생성
 2. `viewer/symbols/symbol-index.json`의 `buildVersion` 갱신됨
-- `powershell -File tools/generate-all.ps1`
-1. PS1 계열 생성 + Node 생성을 모두 실행
+- `node tools/generate-all.mjs`
+1. 문서 생성 + viewer JSON 생성을 모두 실행
 2. 결과적으로 `buildVersion`도 함께 갱신됨
 
 ### 2.3 Symbol Table Cache 정책 (Cache API)
@@ -327,3 +327,4 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
 4. history back/forward 정상
 5. files/outline 접힘/펼침 + 리사이즈 정상
 6. hover 대비/가독성 regression 없음
+

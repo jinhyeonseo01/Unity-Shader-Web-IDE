@@ -15,7 +15,7 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 - 처음부터 따라가려면: `book/00-roadmap.md`  
 - 바로 실습하며 따라가려면: `book/00-getting-started.md`  
 - 필요한 챕터만 찾아보려면: `book/13-reference-cheatsheet.md`
-- URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `tools/generate-all.ps1` → `book/generated/`
+- URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `node tools/generate-all.mjs --unity-project-root .` → `book/generated/`
 - AI 작업용 프로젝트 구조 명세: `PROJECT_STRUCTURE.md`
 
 ## AI Spec Index
@@ -25,7 +25,7 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 - 통합 인덱스(우선 진입점): `AGENTS.md`
 - Shader Viewer 런타임 명세: `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
 - Reference Graph 런타임 명세(정본): `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
-- PowerShell 생성 스크립트 명세(정본): `tools/PS1_SCRIPTS_SPEC.md`
+- 생성 스크립트 명세(정본, mjs): `tools/GENERATION_SCRIPTS_SPEC.md`
 - 패키지 fallback 정책: `tools/PACKAGE_FALLBACK_POLICY.md`
 - Cloudflare Pages + D1 카운터 명세: `tools/SITE_COUNTER_SPEC.md`
 
@@ -50,7 +50,7 @@ pnpm dev
 - 빌드 결과 미리보기: `pnpm preview`
 - 미리보기 포트 변경(예시): `pnpm preview -- --port 8090`
 - 배포 전 수동 생성(필수):
-  - `pnpm gen:shader-viewer-index`
+  - `pnpm gen:all`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`

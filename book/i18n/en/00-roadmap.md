@@ -78,7 +78,7 @@ is recommended. Link version:
 25. [25. 중국 서브컬쳐 렌더링 기술 단위 분석](25-cn-subculture-rendering-tech-units.md)
 26. [26. 중국 서브컬쳐 렌더링 게임 단위 분석](26-cn-subculture-rendering-by-game.md)
 27. [27. 중국 서브컬쳐 렌더링 소스 노트](27-cn-subculture-rendering-source-notes.md)
-28. (Optional) Automatically generate “accurate reference” from local URP with `tools/generate-all.ps1`
+28. (Optional) Automatically generate “accurate reference” from local URP with `tools/generate-all.mjs`
 
 ## A-2. Subculture Rendering In-depth Series (28~48)
 
@@ -118,3 +118,4 @@ This is the recommended order when studying the four core games (Myeongjo, Girls
 - Do you understand “why the additional light loop behaves differently in Forward+”?
 - Have you mapped “which includes provide which global variables/functions in HLSL”?
 - Avoid “code patterns that break SRP Batcher compatibility”?
+

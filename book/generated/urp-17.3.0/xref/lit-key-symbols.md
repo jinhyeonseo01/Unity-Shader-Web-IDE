@@ -1,15 +1,15 @@
-﻿---
+---
 title: "URP HLSL Xref: Lit key symbols"
 description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모음."
 ---
 
 # URP HLSL Xref: Lit key symbols
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
-- URP 소스: `<URP>`
-- Core 소스: `<CORE>`
+- URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`
+- Core 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.core`
 - Code Browser: [code/index.md](../code/index.md)
 
 ## `TransformObjectToHClip`
@@ -74,16 +74,16 @@ description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모
 - [`<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:13`](../code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);`
 - [`<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:13`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);`
 - [`<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:25`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl:74`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:74`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl:73`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:103`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:56`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SimpleLitForwardPass.hlsl:149`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SimpleLitGBufferPass.hlsl:145`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SpatialMappingOcclusion.shader:49`](../code/URP/Shaders/SpatialMappingOcclusion.shader.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SpatialMappingWireframe.shader:54`](../code/URP/Shaders/SpatialMappingWireframe.shader.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- [`<URP>/Shaders/Terrain/TerrainDetailLit.shader:128`](../code/URP/Shaders/Terrain/TerrainDetailLit.shader.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.PositionOS.xyz);`
-- [`<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl:143`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.PositionOS.xyz);`
-- [`<URP>/Shaders/UnlitForwardPass.hlsl:70`](../code/URP/Shaders/UnlitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- [`<URP>/Shaders/UnlitGBufferPass.hlsl:53`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- [`<URP>/Shaders/Utils/StencilDeferred.hlsl:66`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(positionOS.xyz);`
 
 ## `GetVertexNormalInputs`
 

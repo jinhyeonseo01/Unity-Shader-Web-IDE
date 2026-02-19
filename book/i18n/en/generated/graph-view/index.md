@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Shader Reference Graph Viewer"
 description: "Include-based shader reference graph view for Unity urp-17.3.0."
 ---
@@ -22,6 +22,6 @@ description: "Include-based shader reference graph view for Unity urp-17.3.0."
 
 > The graph explores downstream/upstream references using include relationships only.
 
-- Generated on: 2026-02-20
+- Generated on: 2026-02-19
 - Default target version: `urp-17.3.0`
 - Code Viewer Index: [../urp-17.3.0/code/index.md](../urp-17.3.0/code/index.md)

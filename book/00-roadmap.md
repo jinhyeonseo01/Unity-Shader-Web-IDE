@@ -82,7 +82,7 @@ description: 책 전체를 공부 순서대로 안내하고, 목표 수준/체�
 25. [25. 중국 서브컬쳐 렌더링 기술 단위 분석](25-cn-subculture-rendering-tech-units.md)
 26. [26. 중국 서브컬쳐 렌더링 게임 단위 분석](26-cn-subculture-rendering-by-game.md)
 27. [27. 중국 서브컬쳐 렌더링 소스 노트](27-cn-subculture-rendering-source-notes.md)
-28. (선택) `tools/generate-all.ps1`로 로컬 URP에서 “정확 레퍼런스” 자동 생성
+28. (선택) `tools/generate-all.mjs`로 로컬 URP에서 “정확 레퍼런스” 자동 생성
 
 ## A-2. 서브컬쳐 렌더링 심화 시리즈(28~48)
 
@@ -126,3 +126,4 @@ description: 책 전체를 공부 순서대로 안내하고, 목표 수준/체�
 - “Forward+에서 추가 광원 루프가 왜 다르게 동작하는지” 이해하는가?
 - “HLSL에서 어떤 include가 어떤 전역 변수/함수를 제공하는지” 지도화했는가?
 - “SRP Batcher 호환을 깨는 코드 패턴”을 피하는가?
+

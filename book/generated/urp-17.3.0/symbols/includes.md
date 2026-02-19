@@ -1,15 +1,15 @@
-﻿---
+---
 title: "URP HLSL Includes Index"
 description: "Unity urp-17.3.0 URP/Core HLSL include 지시문(#include/#include_with_pragmas) 모음."
 ---
 
 # URP HLSL Includes Index
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
-- URP 소스: `<URP>`
-- Core 소스: `<CORE>`
+- URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`
+- Core 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.core`
 - Code Browser: `book/generated/urp-17.3.0/code/index.md`
 
 | Include | Kind | File | Line |
@@ -261,6 +261,8 @@ description: "Unity urp-17.3.0 URP/Core HLSL include 지시문(#include/#include
 | [`Packages/com.unity.render-pipelines.ps4/ShaderLibrary/API/PSSL.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-ps4-shaderlibrary-api-pssl-hlsl-l223) | `Include` | [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | 223 |
 | [`Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md#in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-foveatedrendering-pssl-hlsl-l11) | `Include` | [`<CORE>/ShaderLibrary/FoveatedRendering.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md) | 11 |
 | [`Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/PSSL.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-pssl-hlsl-l225) | `Include` | [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | 225 |
+| [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l3) | `Include` | [`<URP>/ShaderLibrary/Fog.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md) | 3 |
+| [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) | `Include` | [`<URP>/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md) | 6 |
 | [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8) | `Include` | [`<URP>/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md) | 8 |
 | [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l5) | `Include` | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 5 |
 | [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8) | `Include` | [`<URP>/ShaderLibrary/SixWayLighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md) | 8 |
@@ -934,8 +936,6 @@ description: "Unity urp-17.3.0 URP/Core HLSL include 지시문(#include/#include
 | [`Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/PostProcessing/FinalPost.shader.md#in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l185) | `Include` | [`<URP>/Shaders/PostProcessing/FinalPost.shader`](../code/URP/Shaders/PostProcessing/FinalPost.shader.md) | 185 |
 | [`Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/PostProcessing/FinalPost.shader.md#in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l218) | `Include` | [`<URP>/Shaders/PostProcessing/FinalPost.shader`](../code/URP/Shaders/PostProcessing/FinalPost.shader.md) | 218 |
 | [`Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/PostProcessing/UberPost.shader.md#in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l351) | `Include` | [`<URP>/Shaders/PostProcessing/UberPost.shader`](../code/URP/Shaders/PostProcessing/UberPost.shader.md) | 351 |
-| [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l3) | `Include` | [`<URP>/ShaderLibrary/Fog.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md) | 3 |
-| [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) | `Include` | [`<URP>/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md) | 6 |
 | [`Packages/com.unity.render-pipelines.xboxone/ShaderLibrary/API/XBoxOne.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-xboxone-shaderlibrary-api-xboxone-hlsl-l221) | `Include` | [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | 221 |
 | [`Packages/com.unity.shadergraph/ShaderGraphLibrary/Functions.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#in-packages-com-unity-shadergraph-shadergraphlibrary-functions-hlsl-l149) | `Include` | [`<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md) | 149 |
 | [`Packages/com.unity.shadergraph/ShaderGraphLibrary/Nature/SpeedTreeCommon.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-packages-com-unity-shadergraph-shadergraphlibrary-nature-speedtreecommon-hlsl-l6) | `Include` | [`<URP>/Shaders/Nature/SpeedTree8Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md) | 6 |

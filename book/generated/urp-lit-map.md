@@ -1,11 +1,11 @@
-﻿---
+---
 title: "URP Lit Map"
 description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 정의 위치 모음."
 ---
 
 # URP Lit Map
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-19
 - URP 경로: `<URP>`
 - Core 경로: `<CORE>`
 - Lit.shader: `<URP>/Shaders/Lit.shader`
@@ -108,7 +108,7 @@ description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 
 | [`LitPassVertex`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md#fn-litpassvertex-l158) | [`<URP>/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md) | 158 |
 | [`LitPassFragment`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md#fn-litpassfragment-l223) | [`<URP>/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md) | 223 |
 | [`InitializeInputData`](urp-17.3.0/code/URP/Shaders/2D/Include/InputData2D.hlsl.md#fn-initializeinputdata-l22) | [`<URP>/Shaders/2D/Include/InputData2D.hlsl`](urp-17.3.0/code/URP/Shaders/2D/Include/InputData2D.hlsl.md) | 22 |
-| [`InitializeStandardLitSurfaceData`](urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#fn-initializestandardlitsurfacedata-l125) | [`<URP>/Shaders/Terrain/TerrainLitInput.hlsl`](urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md) | 125 |
+| [`InitializeStandardLitSurfaceData`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md#fn-initializestandardlitsurfacedata-l252) | [`<URP>/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md) | 252 |
 | [`UniversalFragmentPBR`](urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl.md#fn-universalfragmentpbr-l282) | [`<URP>/ShaderLibrary/Lighting.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl.md) | 282 |
 | [`GetMainLight`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md#fn-getmainlight-l81) | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 81 |
 | [`GetAdditionalLight`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md#fn-getadditionallight-l224) | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 224 |

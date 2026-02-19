@@ -14,8 +14,8 @@ This file is the single entry point for AI/code agents to find project specs qui
    - Canonical runtime spec for Shader Code Viewer bootstrap flow, data contracts, and cache policy.
 2. `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
    - Canonical runtime/interaction spec for Reference Graph Viewer.
-3. `tools/PS1_SCRIPTS_SPEC.md`
-   - Source-of-truth behavior spec for all `tools/*.ps1` generation scripts.
+3. `tools/GENERATION_SCRIPTS_SPEC.md`
+   - Source-of-truth behavior spec for generation scripts (`tools/*.mjs`).
 4. `tools/PACKAGE_FALLBACK_POLICY.md`
    - Required package resolution/copy policy when root `Packages/` is incomplete.
 5. `tools/SITE_COUNTER_SPEC.md`
