@@ -214,6 +214,18 @@ function createTokenProvider(config: TokenProviderConfig) {
         [/^\s*#\s*\w+/, "keyword.preprocessor"],
         [/[{}()[\]]/, "@brackets"],
         [/[<>]/, "@brackets"],
+        [
+          /(:\s*)(SV_[A-Za-z0-9_]+)/,
+          ["delimiter", "identifier.semantic"],
+        ],
+        [
+          /(:\s*)(TEXCOORD\d+|COLOR\d*|POSITION|NORMAL|TANGENT|BINORMAL|VFACE|FOG|PSIZE)/,
+          ["delimiter", "identifier.semantic"],
+        ],
+        [
+          /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
+        ],
         [/[:;,.]/, "delimiter"],
         [/\/\/.*$/, "comment"],
         [/\/\*/, "comment", "@comment"],
@@ -222,10 +234,6 @@ function createTokenProvider(config: TokenProviderConfig) {
         [/\d+\.\d+([eE][\-+]?\d+)?[fFhH]?/, "number.float"],
         [/0[xX][0-9a-fA-F]+/, "number.hex"],
         [/\d+[uUlL]?/, "number"],
-        [
-          /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
-          ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
-        ],
         [/\b(?:[A-Z][A-Z0-9_]{2,}|_+[A-Z0-9_]{2,})\b/, "identifier.macro"],
         [
           /[A-Za-z_][\w]*(?=\s*\()/,
