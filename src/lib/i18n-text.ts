@@ -5,6 +5,8 @@ const KO_TEXT = {
   "site.description":
     "최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더링 아키텍처부터 ShaderLab 구조와 실전 HLSL 구현까지 다루는 기술 중심 학습 사이트입니다.",
   "site.techBlogButtonLabel": "Clerin Tech Blog",
+  "site.counter.today": "오늘",
+  "site.counter.total": "누적",
 
   "layout.language.label": "언어",
   "layout.locale.ko": "한국어",
@@ -54,6 +56,8 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "site.description":
     "A technical study site focused on modern Unity URP and advanced shader techniques, covering rendering architecture, ShaderLab, and practical HLSL implementations.",
   "site.techBlogButtonLabel": "Clerin Tech Blog",
+  "site.counter.today": "Today",
+  "site.counter.total": "Total",
 
   "layout.language.label": "Language",
   "layout.locale.ko": "Korean",

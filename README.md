@@ -47,6 +47,28 @@ pnpm dev
   - Windows PowerShell: `$env:SITE_URL="https://your-domain.example"; pnpm build`
 - 빌드 시 `sitemap`과 `robots.txt`가 자동 생성됩니다.
 
+### Cloudflare Pages + D1 방문 카운터 설정
+
+사이트 전역 방문 카운트 API는 `GET /api/site-counter` 경로의 Pages Function으로 동작합니다.
+
+1. Cloudflare Dashboard에서 D1 데이터베이스를 준비합니다.
+   - 이름: `site-counter`
+   - DB 식별: `clerin-site`
+2. Pages 프로젝트 설정에서 D1 바인딩을 추가합니다.
+   - 권장 바인딩 이름: `CLERIN_SITE`
+   - 대상 DB: `clerin-site`
+   - 코드 fallback 순서: `CLERIN_SITE` -> `SITE_COUNTER` -> `DB`
+3. D1 SQL Editor에서 스키마를 적용합니다.
+   - 파일: `tools/sql/cloudflare-d1-site-counter.sql`
+4. 배포 후 동작을 확인합니다.
+   - `https://uslearn.clerindev.com/api/site-counter` 응답 JSON 확인
+   - 사이드바 `Unity 최신 셰이더 공부` 타이틀 위에 `오늘/누적` 카운트 표시 확인
+
+카운트/조회 캐시 정책:
+- write 증가: 같은 IP 1시간 1회 (`Cache API`, edge-local)
+- read 조회: 같은 IP 10분 1회 DB 조회 (`Cache API`, edge-local)
+- `caches.default` 기반이라 colo 간 전역 완전 일치가 아닌 edge-local 일관성 모델입니다.
+
 PowerShell(`.ps1`) 기반 사이트 실행 경로는 제거되었습니다.
 
 ## 목차
