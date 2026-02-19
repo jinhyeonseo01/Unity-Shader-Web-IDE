@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+
 export const SITE_NAME = "Unity 최신 셰이더 공부";
 export const SITE_NAME_EN = "Learning Modern Unity Shaders";
 
@@ -19,12 +21,13 @@ export const HOME_DEFAULT_DESCRIPTION =
   SITE_DESCRIPTION_FULL;
 
 export type QuickLink = {
-  label: string;
+  label: Record<Locale, string>;
   href: string;
 };
 
 export const QUICK_LINKS: QuickLink[] = [
-  { label: "Home", href: "/" },
-  { label: "Quick Start", href: "/00-getting-started" },
-  { label: "Roadmap", href: "/00-roadmap" },
+  { label: { ko: "홈", en: "Home" }, href: "/" },
+  { label: { ko: "레퍼런스", en: "Reference" }, href: "/generated/README" },
+  { label: { ko: "빠른 시작", en: "Quick Start" }, href: "/00-getting-started" },
+  { label: { ko: "로드맵", en: "Roadmap" }, href: "/00-roadmap" },
 ];

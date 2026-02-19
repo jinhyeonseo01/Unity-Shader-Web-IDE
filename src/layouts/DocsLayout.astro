@@ -3,10 +3,14 @@ import "../styles/site.css";
 import type { DocEntry } from "../lib/docs";
 import { groupDocsForSidebar } from "../lib/docs";
 import type { TocItem } from "../lib/markdown";
+import { stripLocalePrefixFromRoute, withLocalePrefix, type Locale } from "../lib/i18n";
 import {
   QUICK_LINKS,
   SITE_DESCRIPTION,
+  SITE_DESCRIPTION_EN,
+  SITE_DESCRIPTION_FULL,
   SITE_NAME,
+  SITE_NAME_EN,
   TECH_BLOG_BUTTON_LABEL,
   TECH_BLOG_OG_PROFILE_IMAGE,
   TECH_BLOG_URL,
@@ -19,6 +23,9 @@ interface Props {
   description: string;
   docs: DocEntry[];
   currentRoute: string;
+  baseRoutePath?: string;
+  locale?: Locale;
+  localizedContentAvailable?: boolean;
   currentPathLabel: string;
   tocItems: TocItem[];
 }
@@ -28,22 +35,40 @@ const {
   description,
   docs,
   currentRoute,
+  baseRoutePath: baseRoutePathProp,
+  locale: localeProp,
+  localizedContentAvailable: localizedContentAvailableProp,
   currentPathLabel,
   tocItems,
 } = Astro.props as Props;
 
-const sections = groupDocsForSidebar(docs);
-const seoTitle = title?.trim() || SITE_NAME;
-const seoDescription = description?.trim() || SITE_DESCRIPTION;
+const locale: Locale = localeProp === "en" ? "en" : "ko";
+const baseRoutePath = baseRoutePathProp || stripLocalePrefixFromRoute(currentRoute).routePath;
+const localizedContentAvailable = localizedContentAvailableProp ?? true;
+const showMissingLocaleBadge = locale === "en" && !localizedContentAvailable;
+const sections = groupDocsForSidebar(docs, locale);
+const seoTitle = title?.trim() || (locale === "en" ? SITE_NAME_EN : SITE_NAME);
+const seoDescription = description?.trim() || SITE_DESCRIPTION_FULL;
 const canonicalUrl = Astro.site
   ? new URL(`${Astro.url.pathname}${Astro.url.search}`, Astro.site).toString()
   : Astro.url.toString();
-const ogType = currentRoute === "/" ? "website" : "article";
-const showTocPanel = !currentRoute.startsWith("/generated/");
+const ogType = baseRoutePath === "/" ? "website" : "article";
+const showTocPanel = !baseRoutePath.startsWith("/generated/");
+const htmlLang = locale === "en" ? "en" : "ko";
+const ogLocale = locale === "en" ? "en_US" : "ko_KR";
+const introLabel = locale === "en" ? SITE_NAME_EN : SITE_NAME;
+const introDescription = locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION;
+const languageLabel = locale === "en" ? "Language" : "언어";
+const koUrl = withLocalePrefix(baseRoutePath, "ko");
+const enUrl = withLocalePrefix(baseRoutePath, "en");
+const quickLinks = QUICK_LINKS.map((item) => ({
+  href: withLocalePrefix(item.href, locale),
+  label: item.label[locale],
+}));
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,7 +79,7 @@ const showTocPanel = !currentRoute.startsWith("/generated/");
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={seoTitle} />
     <meta property="og:description" content={seoDescription} />
     <meta property="og:url" content={canonicalUrl} />
@@ -84,12 +109,12 @@ const showTocPanel = !currentRoute.startsWith("/generated/");
       <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6">
         <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
           <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            Unity6 Shader Study Atlas
+            {SITE_NAME_EN}
           </p>
           <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink">
-            {SITE_NAME}
+            {introLabel}
           </h1>
-          <p class="mt-2 text-sm leading-6 text-muted">{SITE_DESCRIPTION}</p>
+          <p class="mt-2 text-sm leading-6 text-muted">{introDescription}</p>
           <a
             href={TECH_BLOG_URL}
             target="_blank"
@@ -108,8 +133,37 @@ const showTocPanel = !currentRoute.startsWith("/generated/");
               <span class="block truncate text-xs text-muted">techblog.clerindev.com</span>
             </span>
           </a>
+          <div class="mt-3 rounded-xl border border-line/70 bg-white/85 p-2">
+            <p class="px-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-muted">{languageLabel}</p>
+            <div class="mt-1 grid grid-cols-2 gap-2">
+              <a
+                class:list={[
+                  "rounded-lg border px-2 py-1.5 text-center text-xs font-semibold transition-colors",
+                  locale === "ko"
+                    ? "border-accent/40 bg-accent/10 text-accent-ink"
+                    : "border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70",
+                ]}
+                href={koUrl}
+                aria-current={locale === "ko" ? "page" : undefined}
+              >
+                한국어
+              </a>
+              <a
+                class:list={[
+                  "rounded-lg border px-2 py-1.5 text-center text-xs font-semibold transition-colors",
+                  locale === "en"
+                    ? "border-accent/40 bg-accent/10 text-accent-ink"
+                    : "border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70",
+                ]}
+                href={enUrl}
+                aria-current={locale === "en" ? "page" : undefined}
+              >
+                English
+              </a>
+            </div>
+          </div>
           <div class="mt-3 flex flex-wrap gap-2">
-            {QUICK_LINKS.map((item) => (
+            {quickLinks.map((item) => (
               <a
                 class:list={[
                   "rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors",
@@ -125,12 +179,19 @@ const showTocPanel = !currentRoute.startsWith("/generated/");
           </div>
         </div>
 
-        <SidebarNav sections={sections} currentRoute={currentRoute} />
+        <SidebarNav sections={sections} currentRoute={currentRoute} locale={locale} />
       </aside>
 
       <main class="min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10">
         <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7">
-          <p class="font-mono text-xs tracking-wide text-muted">{currentPathLabel}</p>
+          <div class="flex items-center gap-2">
+            <p class="font-mono text-xs tracking-wide text-muted">{currentPathLabel}</p>
+            {showMissingLocaleBadge && (
+              <span class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-amber-700">
+                없음
+              </span>
+            )}
+          </div>
           <h1 class="mt-2 font-sans text-[clamp(1.95rem,2.8vw,3.15rem)] font-semibold leading-[1.1] tracking-tight text-ink">
             {title}
           </h1>
@@ -146,7 +207,7 @@ const showTocPanel = !currentRoute.startsWith("/generated/");
         </article>
       </main>
 
-      {showTocPanel && <TocPanel tocItems={tocItems} />}
+      {showTocPanel && <TocPanel tocItems={tocItems} locale={locale} />}
     </div>
 
     <script>

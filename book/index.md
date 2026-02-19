@@ -1,11 +1,11 @@
 ---
-title: Unity 6 URP 렌더링 & 쉐이더 학습 문서
-description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메이션 스타일(Subculture) 렌더링 기법을 체계적으로 정리한 학습 및 코드 레퍼런스 아카이브입니다.
+title: Unity 최신 셰이더 공부
+description: 최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더링 아키텍처부터 ShaderLab 구조와 실전 HLSL 구현까지 다루는 기술 중심 학습 사이트입니다. A technical study site focused on modern Unity URP and advanced shader techniques, covering rendering architecture, ShaderLab, and practical HLSL implementations.
 ---
 
-# Unity 6 URP 렌더링 & 쉐이더 학습 문서
+# Unity 최신 셰이더 공부
 
-Unity 6.3(6000.3) 기준으로 SRP/URP/RenderGraph/Forward+와 HLSL 셰이더를 실전 중심으로 정리한 문서 모음입니다.
+Learning Modern Unity Shaders
 
 ## 시작 경로
 

@@ -19,7 +19,7 @@ export async function getStaticPaths() {
     .filter((doc) => doc.routePath !== "/")
     .map((doc) => {
       const slug = routePathToSlug(doc.routePath);
-      const rendered = renderMarkdown(doc.content, doc.relativePath);
+      const rendered = renderMarkdown(doc.content, doc.relativePath, "ko");
       return {
         params: { slug },
         props: {
@@ -40,6 +40,9 @@ const { docs, doc, html, toc } = Astro.props as PageProps;
   description={doc.description}
   docs={docs}
   currentRoute={doc.routePath}
+  baseRoutePath={doc.routePath}
+  locale="ko"
+  localizedContentAvailable={true}
   currentPathLabel={`book/${doc.relativePath}`}
   tocItems={toc}
 >

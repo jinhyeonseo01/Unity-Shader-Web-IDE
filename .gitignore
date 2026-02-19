@@ -7,6 +7,7 @@ book/.vitepress/dist/
 .cache/
 .astro/
 dist/
+dist-viewer-check/
 
 # Unity local-generated artifacts
 [Ll]ibrary/
@@ -28,6 +29,9 @@ Thumbs.db
 
 # Local temp artifacts
 _tmp_*
+zzz_*/
 tmp-delete-test.txt
 *.tmp
 *.log
+*.out
+*.err

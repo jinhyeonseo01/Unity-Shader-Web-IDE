@@ -1,0 +1,35 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getAllDocs, getDocByRelativePath } from "../../lib/docs";
+import { renderMarkdown } from "../../lib/markdown";
+import { HOME_DEFAULT_DESCRIPTION, HOME_DEFAULT_TITLE } from "../../lib/site-config";
+import { isEnglishContentAvailable } from "../../lib/i18n";
+import { localizeDocForLocale } from "../../lib/generated-doc-localize";
+
+const docs = getAllDocs();
+const homeDoc = getDocByRelativePath("index.md");
+const localizedHomeDoc = homeDoc ? localizeDocForLocale(homeDoc, "en") : null;
+
+const title = localizedHomeDoc?.title ?? HOME_DEFAULT_TITLE;
+const description = localizedHomeDoc?.description ?? HOME_DEFAULT_DESCRIPTION;
+const rendered = homeDoc
+  ? renderMarkdown(localizedHomeDoc!.content, homeDoc.relativePath, "en")
+  : { html: "<p>`book/index.md`를 찾을 수 없습니다.</p>", toc: [] };
+const localizedContentAvailable = homeDoc
+  ? isEnglishContentAvailable(homeDoc.relativePath)
+  : false;
+---
+
+<DocsLayout
+  title={title}
+  description={description}
+  docs={docs}
+  currentRoute="/en/"
+  baseRoutePath="/"
+  locale="en"
+  localizedContentAvailable={localizedContentAvailable}
+  currentPathLabel="book/index.md"
+  tocItems={rendered.toc}
+>
+  <div set:html={rendered.html} />
+</DocsLayout>

@@ -13,7 +13,7 @@ const homeDoc = getDocByRelativePath("index.md");
 const title = homeDoc?.title ?? HOME_DEFAULT_TITLE;
 const description = homeDoc?.description ?? HOME_DEFAULT_DESCRIPTION;
 const rendered = homeDoc
-  ? renderMarkdown(homeDoc.content, homeDoc.relativePath)
+  ? renderMarkdown(homeDoc.content, homeDoc.relativePath, "ko")
   : { html: "<p>`book/index.md`를 찾을 수 없습니다.</p>", toc: [] };
 ---
 
@@ -22,6 +22,9 @@ const rendered = homeDoc
   description={description}
   docs={docs}
   currentRoute="/"
+  baseRoutePath="/"
+  locale="ko"
+  localizedContentAvailable={true}
   currentPathLabel="book/index.md"
   tocItems={rendered.toc}
 >

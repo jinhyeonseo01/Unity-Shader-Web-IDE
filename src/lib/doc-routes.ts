@@ -1,5 +1,6 @@
 import path from "node:path";
 import { normalizePathSlashes, stripLeadingSlashes, trimSlashes } from "./path-utils";
+import { withLocalePrefix, type Locale } from "./i18n";
 
 const featuredGeneratedShaderDocPattern =
   /^generated\/[^/]+\/code\/URP\/Shaders\/(?:Lit|Unlit|ComplexLit|SimpleLit|BakedLit)\.shader\.md$/i;
@@ -34,7 +35,11 @@ export function isExternalHref(value: string): boolean {
   );
 }
 
-export function rewriteMarkdownHref(href: string, currentDocRelativePath: string): string {
+export function rewriteMarkdownHref(
+  href: string,
+  currentDocRelativePath: string,
+  locale: Locale = "ko",
+): string {
   const raw = String(href || "").trim();
   if (!raw || raw.startsWith("#") || isExternalHref(raw) || raw.startsWith("javascript:")) {
     return href;
@@ -68,11 +73,18 @@ export function rewriteMarkdownHref(href: string, currentDocRelativePath: string
   }
 
   if (candidateRelativePath.toLowerCase().endsWith(".md")) {
-    return `${toRoutePath(candidateRelativePath)}${hash}`;
+    return `${withLocalePrefix(toRoutePath(candidateRelativePath), locale)}${hash}`;
   }
 
   if (wasBookPrefixed) {
-    return `/${candidateRelativePath}${hash}`;
+    if (/\.[a-z0-9]+$/i.test(candidateRelativePath)) {
+      return `/${candidateRelativePath}${hash}`;
+    }
+    return `${withLocalePrefix(`/${candidateRelativePath}`, locale)}${hash}`;
+  }
+
+  if (pathPart.startsWith("/") && !/\.[a-z0-9]+$/i.test(candidateRelativePath)) {
+    return `${withLocalePrefix(`/${candidateRelativePath}`, locale)}${hash}`;
   }
 
   return href;

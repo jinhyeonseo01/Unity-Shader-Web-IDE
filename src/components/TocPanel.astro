@@ -1,16 +1,20 @@
 ---
 import type { TocItem } from "../lib/markdown";
+import type { Locale } from "../lib/i18n";
 
 interface Props {
   tocItems: TocItem[];
+  locale?: Locale;
 }
 
-const { tocItems } = Astro.props as Props;
+const { tocItems, locale = "ko" } = Astro.props as Props;
+const tocAriaLabel = locale === "en" ? "Table of contents" : "문서 목차";
+const emptyLabel = locale === "en" ? "No table of contents." : "표시할 목차가 없습니다.";
 ---
 
 <aside
   class="hidden border-l border-line/70 bg-paper/85 px-4 py-8 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-auto"
-  aria-label="Table of contents"
+  aria-label={tocAriaLabel}
 >
   <div class="rounded-2xl border border-line/70 bg-white/90 p-3 shadow-[0_16px_42px_-28px_rgba(14,26,36,0.5)]">
     <div class="mb-2 flex items-center justify-between border-b border-line/70 pb-2">
@@ -41,7 +45,7 @@ const { tocItems } = Astro.props as Props;
         ))}
       </ul>
     ) : (
-      <p class="text-sm text-muted">표시할 목차가 없습니다.</p>
+      <p class="text-sm text-muted">{emptyLabel}</p>
     )}
   </div>
 </aside>

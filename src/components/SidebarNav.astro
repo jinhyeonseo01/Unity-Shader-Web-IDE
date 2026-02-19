@@ -1,15 +1,21 @@
 ---
 import type { SidebarSection } from "../lib/docs";
+import { withLocalePrefix, type Locale } from "../lib/i18n";
 
 interface Props {
   sections: SidebarSection[];
   currentRoute: string;
+  locale?: Locale;
 }
 
-const { sections, currentRoute } = Astro.props as Props;
+const { sections, currentRoute, locale = "ko" } = Astro.props as Props;
+const navAriaLabel = locale === "en" ? "Documentation navigation" : "문서 내비게이션";
+
+const docHref = (routePath: string) => withLocalePrefix(routePath, locale);
+const isDocActive = (routePath: string) => docHref(routePath) === currentRoute;
 ---
 
-<nav class="mt-6 space-y-4" aria-label="문서 내비게이션">
+<nav class="mt-6 space-y-4" aria-label={navAriaLabel}>
   {sections.map((section) => (
     <section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]">
       <div class="mb-2 border-b border-line/70 pb-2">
@@ -45,12 +51,12 @@ const { sections, currentRoute } = Astro.props as Props;
                   <a
                     class:list={[
                       "block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors",
-                      doc.routePath === currentRoute
+                      isDocActive(doc.routePath)
                         ? "bg-accent/10 text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.2)]"
                         : "text-ink/85 hover:bg-accent-soft/80 hover:text-ink",
                     ]}
-                    href={doc.routePath}
-                    aria-current={doc.routePath === currentRoute ? "page" : undefined}
+                    href={docHref(doc.routePath)}
+                    aria-current={isDocActive(doc.routePath) ? "page" : undefined}
                   >
                     {doc.title}
                   </a>

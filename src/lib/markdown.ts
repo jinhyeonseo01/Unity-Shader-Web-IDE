@@ -13,6 +13,7 @@ import markdownItSup from "markdown-it-sup";
 import markdownItTaskLists from "markdown-it-task-lists";
 import markdownItTocDoneRight from "markdown-it-toc-done-right";
 import { rewriteMarkdownHref } from "./doc-routes";
+import type { Locale } from "./i18n";
 
 type MarkdownPlugin = (...args: unknown[]) => unknown;
 
@@ -101,36 +102,41 @@ markdown.renderer.rules.fence = (
 };
 
 markdown.core.ruler.push("normalize-internal-doc-links", (state: {
-  env?: { currentDocRelativePath?: string };
+  env?: { currentDocRelativePath?: string; locale?: Locale };
   tokens: LinkToken[];
 }) => {
   const currentDocRelativePath =
     typeof state.env?.currentDocRelativePath === "string"
       ? state.env.currentDocRelativePath
       : "";
+  const locale = state.env?.locale === "en" ? "en" : "ko";
 
   for (const token of state.tokens) {
-    rewriteTokenLink(token, currentDocRelativePath);
+    rewriteTokenLink(token, currentDocRelativePath, locale);
     if (Array.isArray(token.children)) {
       for (const childToken of token.children) {
-        rewriteTokenLink(childToken, currentDocRelativePath);
+        rewriteTokenLink(childToken, currentDocRelativePath, locale);
       }
     }
   }
 });
 
-export function renderMarkdown(markdownText: string, currentDocRelativePath: string): {
+export function renderMarkdown(
+  markdownText: string,
+  currentDocRelativePath: string,
+  locale: Locale = "ko",
+): {
   html: string;
   toc: TocItem[];
 } {
-  const env = { currentDocRelativePath };
+  const env = { currentDocRelativePath, locale };
   const tokens = markdown.parse(markdownText, env) as LinkToken[];
   const toc = extractToc(tokens);
   const html = markdown.renderer.render(tokens, markdown.options, env);
   return { html, toc };
 }
 
-function rewriteTokenLink(token: LinkToken, currentDocRelativePath: string): void {
+function rewriteTokenLink(token: LinkToken, currentDocRelativePath: string, locale: Locale): void {
   if (token.type !== "link_open") {
     return;
   }
@@ -140,7 +146,7 @@ function rewriteTokenLink(token: LinkToken, currentDocRelativePath: string): voi
     return;
   }
 
-  const rewritten = rewriteMarkdownHref(href, currentDocRelativePath);
+  const rewritten = rewriteMarkdownHref(href, currentDocRelativePath, locale);
   if (rewritten !== href) {
     token.attrSet("href", rewritten);
   }
