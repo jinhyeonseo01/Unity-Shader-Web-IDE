@@ -7,7 +7,6 @@ This repository uses a single shared config file for generated shader artifacts:
 The config is consumed by:
 
 - `tools/generate-shader-viewer-index.mjs`
-- `tools/generate-symbols-index-json.mjs`
 - `tools/verify-shader-viewer-index.mjs`
 - `tools/generate-urp-hlsl-code-pages.ps1`
 - `tools/generate-urp-hlsl-symbol-index.ps1`
@@ -41,4 +40,3 @@ To make version changes and project migration easier, package metadata and outpu
    - `powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<UNITY_PROJECT_ROOT>"`
 5. Validate:
    - `node tools/verify-shader-viewer-index.mjs`
-

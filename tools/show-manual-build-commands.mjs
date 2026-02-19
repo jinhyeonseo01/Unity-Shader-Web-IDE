@@ -1,5 +1,4 @@
 const manualSteps = [
-  "pnpm gen:symbols-index",
   "pnpm gen:shader-viewer-index",
   "pnpm build",
 ];

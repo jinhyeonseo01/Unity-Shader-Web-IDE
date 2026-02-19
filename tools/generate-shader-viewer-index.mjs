@@ -109,6 +109,20 @@ function collapseWhitespace(value) {
   return value.replace(/\s+/g, " ").trim();
 }
 
+function pad2(value) {
+  return String(value).padStart(2, "0");
+}
+
+// Local-time build marker truncated to minutes for cache/version checks.
+function buildLocalBuildVersion(date = new Date()) {
+  const year = date.getFullYear();
+  const month = pad2(date.getMonth() + 1);
+  const day = pad2(date.getDate());
+  const hour = pad2(date.getHours());
+  const minute = pad2(date.getMinutes());
+  return `${year}-${month}-${day}T${hour}:${minute}`;
+}
+
 function buildSymbolChunkPayloads(versionDir, symbols, references) {
   if (symbols.length === 0) {
     return [];
@@ -1355,11 +1369,13 @@ async function generateForVersion({ repoRoot, versionDir, config }) {
   }));
 
   const generatedAt = new Date().toISOString();
+  const buildVersion = buildLocalBuildVersion();
   const symbolIndexPath = `/${toPosixPath(path.posix.join("generated", versionDir, VIEWER_ROOT, "symbols", "symbol-index.json"))}`;
   const symbolIndexPayload = {
     schemaVersion: SCHEMA_VERSION,
     generatedAt,
     versionDir,
+    buildVersion,
     kind: "shader-viewer-symbol-index",
     chunks: symbolChunks,
   };

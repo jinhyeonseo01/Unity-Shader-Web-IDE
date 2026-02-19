@@ -50,7 +50,6 @@ pnpm dev
 - 빌드 결과 미리보기: `pnpm preview`
 - 미리보기 포트 변경(예시): `pnpm preview -- --port 8090`
 - 배포 전 수동 생성(필수):
-  - `pnpm gen:symbols-index`
   - `pnpm gen:shader-viewer-index`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`

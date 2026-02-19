@@ -53,6 +53,19 @@ This file is the source-of-truth for what each `*.ps1` script does, what it read
 - `tools/_lib/GeneratedPipelineConfig.ps1`
   - `tools/_lib/UnityPackageResolve.ps1`
 
+## PS1 vs Node Boundary (Important)
+
+- `tools/generate-urp-hlsl-symbol-index.ps1`
+1. Generates markdown docs under `book/generated/<versionDir>/symbols/*.md`.
+2. Does not write `book/public/generated/<versionDir>/viewer/symbols/symbol-index.json`.
+3. Does not update `buildVersion`.
+- `tools/generate-shader-viewer-index.mjs` (Node)
+1. Generates runtime viewer JSON under `book/public/generated/<versionDir>/viewer/**`.
+2. Writes `viewer/symbols/symbol-index.json` and sets `buildVersion`.
+- `tools/generate-all.ps1`
+1. Calls both PS1 generators and the Node generator.
+2. Therefore updates markdown symbol docs and `buildVersion` together.
+
 ## Specs
 
 ### `tools/generate-all.ps1`
@@ -172,6 +185,7 @@ behavior_notes:
   - parses only embedded HLSL regions in .shader files (HLSLPROGRAM/CGPROGRAM blocks)
   - classifies macros as FunctionLike/ObjectLike
   - generates deep links to code docs and symbol anchors
+  - does not update viewer runtime json or buildVersion (handled by generate-shader-viewer-index.mjs)
 failure_mode:
   - throws when URP/Core package roots are missing
   - throws when required helper libs are missing
