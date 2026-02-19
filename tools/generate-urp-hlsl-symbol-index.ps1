@@ -28,13 +28,50 @@ function Strip-LineComment([string]$line) {
 }
 
 function Get-HlslFiles([string[]]$roots) {
-  $exts = @(".hlsl", ".hlsli", ".cginc")
+  $exts = @(".hlsl", ".hlsli", ".cginc", ".shader")
   $files = @()
   foreach ($r in $roots) {
     if (-not (Test-Path $r)) { continue }
     $files += Get-ChildItem -Path $r -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLowerInvariant() }
   }
   return $files
+}
+
+function Get-ParseLineMask([string[]]$lines, [string]$extension) {
+  $mask = New-Object 'bool[]' $lines.Count
+
+  if ($extension -ne ".shader") {
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+      $mask[$i] = $true
+    }
+    return $mask
+  }
+
+  $inEmbeddedCode = $false
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $token = (Strip-LineComment $lines[$i]).Trim().ToUpperInvariant()
+
+    if (
+      $token -eq "HLSLPROGRAM" -or
+      $token -eq "CGPROGRAM" -or
+      $token -eq "HLSLINCLUDE" -or
+      $token -eq "CGINCLUDE"
+    ) {
+      $inEmbeddedCode = $true
+      $mask[$i] = $true
+      continue
+    }
+
+    if ($token -eq "ENDHLSL" -or $token -eq "ENDCG") {
+      $mask[$i] = $true
+      $inEmbeddedCode = $false
+      continue
+    }
+
+    $mask[$i] = $inEmbeddedCode
+  }
+
+  return $mask
 }
 
 function TryParse-FunctionDefinitionAt([string[]]$lines, [int]$startIndex) {
@@ -193,9 +230,12 @@ $includes = @()
 foreach ($file in $files) {
   $path = $file.FullName
   $lines = Get-Content -Path $path -Encoding UTF8
+  $extension = $file.Extension.ToLowerInvariant()
+  $parseMask = Get-ParseLineMask -lines $lines -extension $extension
   $relPath = Convert-SourcePathToAlias -Path $path -UrpRoot $urpRoot -CoreRoot $coreRoot
 
   for ($i = 0; $i -lt $lines.Count; $i++) {
+    if (-not $parseMask[$i]) { continue }
     $line = $lines[$i]
     $inc = [regex]::Match($line, '^\s*#\s*(include|include_with_pragmas)\s+"([^"]+)"')
     if ($inc.Success) {
@@ -234,6 +274,7 @@ foreach ($file in $files) {
     $trim = $line.Trim()
 
     if (-not $inStruct) {
+      if (-not $parseMask[$i]) { continue }
       $sm = [regex]::Match($trim, '^\s*struct\s+([A-Za-z_]\w*)\b')
       if (-not $sm.Success) { continue }
 
@@ -278,6 +319,7 @@ foreach ($file in $files) {
   }
 
   for ($i = 0; $i -lt $lines.Count; $i++) {
+    if (-not $parseMask[$i]) { continue }
     $parsed = TryParse-FunctionDefinitionAt -lines $lines -startIndex $i
     if (-not $parsed) { continue }
 
@@ -308,6 +350,7 @@ $structsOut = Join-Path $outDir "structs.md"
 $macrosOut = Join-Path $outDir "macros.md"
 $includesOut = Join-Path $outDir "includes.md"
 $filesOut = Join-Path $outDir "files.md"
+$shaderFilesOut = Join-Path $outDir "shader-files.md"
 
 $md = @()
 $md += '---'
@@ -428,6 +471,9 @@ foreach ($inc in $includes) {
   $fileGroups[$inc.File].Includes += $inc
 }
 
+$sortedFileGroups = @($fileGroups.Values | Sort-Object File)
+$shaderOnlyFileGroups = @($sortedFileGroups | Where-Object { $_.File -match '(?i)\.shader$' })
+
 $md = @()
 $md += '---'
 $md += 'title: "(Generated) URP HLSL Files Index"'
@@ -440,14 +486,14 @@ $md += $meta
 $md += ''
 $md += '| File | Functions | Structs | Macros | Includes |'
 $md += '|---|---:|---:|---:|---:|'
-foreach ($g in ($fileGroups.Values | Sort-Object File)) {
+foreach ($g in $sortedFileGroups) {
   $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $filesOut -versionRoot $versionRoot
   $md += ('| [`{0}`]({1}) | {2} | {3} | {4} | {5} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count, $g.Includes.Count)
 }
 $md += ''
 $md += '## Details'
 $md += ''
-foreach ($g in ($fileGroups.Values | Sort-Object File)) {
+foreach ($g in $sortedFileGroups) {
   $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $filesOut -versionRoot $versionRoot
   $md += ('### [`{0}`]({1})' -f $g.File, $fileLink)
   $md += ''
@@ -487,10 +533,74 @@ foreach ($g in ($fileGroups.Values | Sort-Object File)) {
 $md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
 $md | Set-Content -Path $filesOut -Encoding UTF8
 
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP Shader Files Index"'
+$md += ('description: "{0} 기반으로 URP/Core .shader 파일별 제공 심볼(함수/구조체/매크로/include) 인덱스를 자동 생성"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP Shader Files Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '| File | Functions | Structs | Macros | Includes |'
+$md += '|---|---:|---:|---:|---:|'
+foreach ($g in $shaderOnlyFileGroups) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $shaderFilesOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | {2} | {3} | {4} | {5} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count, $g.Includes.Count)
+}
+$md += ''
+$md += '## Details'
+$md += ''
+if ($shaderOnlyFileGroups.Count -eq 0) {
+  $md += '_No `.shader` files indexed._'
+  $md += ''
+}
+foreach ($g in $shaderOnlyFileGroups) {
+  $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $shaderFilesOut -versionRoot $versionRoot
+  $md += ('### [`{0}`]({1})' -f $g.File, $fileLink)
+  $md += ''
+  if ($g.Functions.Count -gt 0) {
+    $md += '**Functions**'
+    foreach ($fn in ($g.Functions | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $fn.File -fromFile $shaderFilesOut -versionRoot $versionRoot -kind "fn" -name $fn.Name -line $fn.Line
+      $md += ('- [`{0} {1}(...)`]({2}) — line {3}' -f $fn.Return, $fn.Name, $symLink, $fn.Line)
+    }
+    $md += ''
+  }
+  if ($g.Structs.Count -gt 0) {
+    $md += '**Structs**'
+    foreach ($st in ($g.Structs | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $st.File -fromFile $shaderFilesOut -versionRoot $versionRoot -kind "st" -name $st.Name -line $st.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $st.Name, $symLink, $st.Line)
+    }
+    $md += ''
+  }
+  if ($g.Macros.Count -gt 0) {
+    $md += '**Macros**'
+    foreach ($ma in ($g.Macros | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $ma.File -fromFile $shaderFilesOut -versionRoot $versionRoot -kind "mc" -name $ma.Name -line $ma.Line
+      $md += ('- [`{0}`]({1}) — line {2}' -f $ma.Name, $symLink, $ma.Line)
+    }
+    $md += ''
+  }
+  if ($g.Includes.Count -gt 0) {
+    $md += '**Includes**'
+    foreach ($inc in ($g.Includes | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $inc.File -fromFile $shaderFilesOut -versionRoot $versionRoot -kind "in" -name $inc.Name -line $inc.Line
+      $md += ('- [`{0}`]({1}) — line {2} ({3})' -f $inc.Name, $symLink, $inc.Line, $inc.Kind)
+    }
+    $md += ''
+  }
+}
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $shaderFilesOut -Encoding UTF8
+
 Write-Host "Wrote:"
 Write-Host " - $functionsOut"
 Write-Host " - $structsOut"
 Write-Host " - $macrosOut"
 Write-Host " - $includesOut"
 Write-Host " - $filesOut"
+Write-Host " - $shaderFilesOut"
 

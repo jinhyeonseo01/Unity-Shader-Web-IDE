@@ -1,6 +1,6 @@
 # Shader Viewer `bootstrap.ts` 구조 명세 (AI 전용)
 
-이 문서는 `src/scripts/shader-viewer/bootstrap.ts`(약 1600 LOC)의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
+이 문서는 `src/scripts/shader-viewer/bootstrap.ts`(약 1800+ LOC)의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
 
 ## 1. 파일 목적과 범위
 
@@ -91,22 +91,22 @@
 5. symbol chunk 경로 선택(`all` 우선) 후 로드
 6. 레이아웃 DOM 생성 (`mountLayout`)
 7. read-only editor 생성
-8. 런타임 state 생성
+8. 런타임 state 생성 (`createViewerRuntimeState`)
 9. chunk 인덱싱 (`indexChunkIntoState`)
 10. provider 등록 (`registerProviders`)
 11. 레이아웃/네비/인터랙션/legacy bridge 등록
-12. 초기 파일 결정:
-   - URL `file` 쿼리
-   - `data-file-id`
-   - manifest 첫 파일
+12. 초기 파일 결정 (`resolveInitialFileId`):
+   - URL `file` 쿼리(파일셋에 존재할 때만)
+   - `data-file-id`(파일셋에 존재할 때만)
+   - manifest 첫 파일 fallback
 13. 파일 open (`openFile`)
-14. 초기 이동 우선순위 처리:
+14. 초기 이동 우선순위 처리 (`applyInitialNavigation`):
    - `ref`+`symbol`
    - `symbol`
    - `line`/`col`
    - `hash` legacy
 15. `currentNav` 보정
-16. 커서 변경 이벤트로 active symbol 동기화
+16. 커서 변경 이벤트 바인딩 (`registerCursorSymbolSync`)
 
 ## 5. 핵심 기능 책임 분할 (현재 파일 내부)
 
@@ -216,9 +216,20 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
 
 1. 파일 하나에 상태, UI, provider, 네비게이션이 모두 집중됨
 2. 테스트 가능한 pure 함수와 DOM 의존 함수 경계가 약함
-3. `mountSingle` 책임이 과다함
+3. `mountSingle` 책임은 줄었지만(상태 생성/초기 이동/커서 동기화 분리), 여전히 오케스트레이션 경로가 길다.
 
-## 12. 안전한 리팩터링 분해안 (권장)
+## 12. 최근 반영 (2026-02-19)
+
+1. `createViewerRuntimeState` 도입:
+   - 대형 state object literal을 분리해 `mountSingle` 가독성 개선
+2. `resolveInitialFileId` 도입:
+   - URL/dataset 값이 파일셋에 없을 때 manifest 첫 파일로 fallback
+3. `applyInitialNavigation` 도입:
+   - 초기 딥링크 분기(`ref/symbol/line/hash`)를 별도 함수로 정리
+4. `registerCursorSymbolSync` 도입:
+   - 커서 이벤트 바인딩을 분리해 bootstrap 흐름 단순화
+
+## 13. 안전한 리팩터링 분해안 (권장)
 
 다음 순서로 쪼개면 리스크가 낮다.
 
@@ -235,7 +246,7 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
 6. `bootstrap.ts`
    - orchestration만 남김
 
-## 13. AI 수정 체크리스트
+## 14. AI 수정 체크리스트
 
 수정 전:
 1. `types.ts` 스키마 변경 여부 확인
@@ -249,4 +260,3 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
 4. history back/forward 정상
 5. files/outline 접힘/펼침 + 리사이즈 정상
 6. hover 대비/가독성 regression 없음
-

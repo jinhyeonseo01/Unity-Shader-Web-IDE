@@ -168,6 +168,7 @@ If you need to change X, start here:
   - `src/components/TocPanel.astro`
 - Shader viewer runtime features (goto/ref/hover/outline/history):
   - `src/scripts/shader-viewer/bootstrap.ts`
+  - `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
 - Viewer language/token styling:
   - `src/scripts/shader-viewer/languages.ts`
   - `src/styles/site.css`

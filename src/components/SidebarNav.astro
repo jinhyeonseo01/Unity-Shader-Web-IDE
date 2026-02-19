@@ -31,9 +31,9 @@ const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRout
           <details class="group rounded-xl border border-line/60 bg-white/80" open={group.defaultOpen}>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2">
               <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-ink">{group.title}</p>
+                <p class="text-sm font-semibold text-ink whitespace-normal break-all">{group.title}</p>
                 {group.description && (
-                  <p class="truncate text-[11px] text-muted">{group.description}</p>
+                  <p class="text-[11px] text-muted whitespace-normal break-all">{group.description}</p>
                 )}
               </div>
               <div class="flex items-center gap-2">
@@ -51,7 +51,7 @@ const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRout
                 <li>
                   <a
                     class:list={[
-                      "block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors",
+                      "block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 whitespace-normal break-all transition-colors",
                       isDocActive(doc)
                         ? "bg-accent/10 text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.2)]"
                         : "text-ink/85 hover:bg-accent-soft/80 hover:text-ink",

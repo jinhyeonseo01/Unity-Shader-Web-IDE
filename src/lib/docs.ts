@@ -293,9 +293,51 @@ function buildPathGroups(docs: DocEntry[], prefix: string, locale: Locale): Side
     .map(([key, groupedDocs], index) => ({
       id: `${prefix.replace(/\W+/g, "-")}${key}`,
       title: formatGroupTitle(key, locale),
-      docs: groupedDocs,
+      docs: sortDocsInPathGroup(groupedDocs, prefix, key),
       defaultOpen: index === 0,
     }));
+}
+
+function sortDocsInPathGroup(docs: DocEntry[], prefix: string, groupKey: string): DocEntry[] {
+  const sorted = [...docs];
+  sorted.sort((a, b) => {
+    const priorityDiff =
+      getDocPriorityInPathGroup(a.relativePath, prefix, groupKey) -
+      getDocPriorityInPathGroup(b.relativePath, prefix, groupKey);
+    if (priorityDiff !== 0) {
+      return priorityDiff;
+    }
+    return sorter.compare(a.relativePath, b.relativePath);
+  });
+  return sorted;
+}
+
+function getDocPriorityInPathGroup(relativePath: string, prefix: string, groupKey: string): number {
+  if (prefix !== "generated/" || !/^urp-/i.test(groupKey)) {
+    return 100;
+  }
+
+  const inVersionPath = stripLeading(relativePath, `generated/${groupKey}/`);
+  if (inVersionPath === "symbols/files.md") {
+    return 0;
+  }
+  if (inVersionPath === "symbols/shader-files.md") {
+    return 1;
+  }
+  if (inVersionPath === "xref/lit-key-symbols.md" || inVersionPath === "urp-lit-map.md") {
+    return 2;
+  }
+  if (inVersionPath.startsWith("symbols/")) {
+    return 3;
+  }
+  return 100;
+}
+
+function stripLeading(input: string, prefix: string): string {
+  if (input.startsWith(prefix)) {
+    return input.slice(prefix.length);
+  }
+  return input;
 }
 
 function groupKeyFromPath(relativePath: string, prefix: string): string {

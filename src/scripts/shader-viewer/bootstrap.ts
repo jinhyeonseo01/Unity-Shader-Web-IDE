@@ -100,6 +100,32 @@ type ViewerRuntimeState = {
   hasRenderedReferencesPanel: boolean;
 };
 
+type MountedViewerLayout = {
+  shellEl: HTMLElement;
+  mainEl: HTMLElement;
+  toolbarEl: HTMLElement;
+  filesPanelEl: HTMLElement;
+  outlinePanelEl: HTMLElement;
+  refsPanelEl: HTMLElement;
+  filesSplitterEl: HTMLElement;
+  outlineSplitterEl: HTMLElement;
+  refsSplitterEl: HTMLElement;
+  filesListEl: HTMLElement;
+  outlineListEl: HTMLElement;
+  refsListEl: HTMLElement;
+  statusEl: HTMLElement;
+  shortcutsEl: HTMLElement;
+  navBackButtonEl: HTMLButtonElement;
+  navForwardButtonEl: HTMLButtonElement;
+  goDefButtonEl: HTMLButtonElement;
+  findRefsButtonEl: HTMLButtonElement;
+  shareButtonEl: HTMLButtonElement;
+  shareLabelEl: HTMLElement;
+  filesToggleButtonEl: HTMLButtonElement;
+  outlineToggleButtonEl: HTMLButtonElement;
+  editorEl: HTMLElement;
+};
+
 async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { credentials: "same-origin" });
   if (!response.ok) {
@@ -1594,31 +1620,7 @@ async function openFile(
   }
 }
 
-function mountLayout(root: HTMLElement): {
-  shellEl: HTMLElement;
-  mainEl: HTMLElement;
-  toolbarEl: HTMLElement;
-  filesPanelEl: HTMLElement;
-  outlinePanelEl: HTMLElement;
-  refsPanelEl: HTMLElement;
-  filesSplitterEl: HTMLElement;
-  outlineSplitterEl: HTMLElement;
-  refsSplitterEl: HTMLElement;
-  filesListEl: HTMLElement;
-  outlineListEl: HTMLElement;
-  refsListEl: HTMLElement;
-  statusEl: HTMLElement;
-  shortcutsEl: HTMLElement;
-  navBackButtonEl: HTMLButtonElement;
-  navForwardButtonEl: HTMLButtonElement;
-  goDefButtonEl: HTMLButtonElement;
-  findRefsButtonEl: HTMLButtonElement;
-  shareButtonEl: HTMLButtonElement;
-  shareLabelEl: HTMLElement;
-  filesToggleButtonEl: HTMLButtonElement;
-  outlineToggleButtonEl: HTMLButtonElement;
-  editorEl: HTMLElement;
-} {
+function mountLayout(root: HTMLElement): MountedViewerLayout {
   root.innerHTML = `
     <div class="shader-viewer-shell is-files-collapsed is-outline-collapsed" data-sv-shell>
       <aside class="shader-viewer-panel shader-viewer-files" data-sv-files-panel>
@@ -1842,33 +1844,16 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
   }
 }
 
-async function mountSingle(root: HTMLElement): Promise<void> {
-  const versionDir = root.dataset.viewerVersion;
-  if (!versionDir) {
-    renderError(root, "Missing data-viewer-version");
-    return;
-  }
-
-  const monaco = await loadMonacoFromCdn();
-  registerShaderLanguages(monaco);
-
-  const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
-  const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
-  const chunkPath = manifest.symbolChunks.find((chunk) => chunk.chunkKey === "all")?.path || manifest.symbolChunks[0]?.path;
-  if (!chunkPath) throw new Error("missing symbols chunk path");
-  const chunk = await fetchJson<ViewerSymbolsChunk>(chunkPath);
-
-  const ui = mountLayout(root);
-  const editor = monaco.editor.create(ui.editorEl, {
-    readOnly: true,
-    domReadOnly: true,
-    minimap: { enabled: true },
-    lineNumbers: "on",
-    glyphMargin: false,
-    scrollBeyondLastLine: false,
-    smoothScrolling: true,
-    automaticLayout: true,
-  });
+function createViewerRuntimeState(params: {
+  root: HTMLElement;
+  ui: MountedViewerLayout;
+  monaco: MonacoLike;
+  editor: any;
+  manifest: ViewerManifest;
+  chunk: ViewerSymbolsChunk;
+  sortedFileEntries: ViewerFileEntry[];
+}): ViewerRuntimeState {
+  const { root, ui, monaco, editor, manifest, chunk, sortedFileEntries } = params;
   const filesWidth = Math.max(DEFAULT_FILES_WIDTH_PX, ui.filesPanelEl.getBoundingClientRect().width || 0);
   const outlineWidth = Math.max(DEFAULT_OUTLINE_WIDTH_PX, ui.outlinePanelEl.getBoundingClientRect().width || 0);
   const refsHeight = Math.max(DEFAULT_REFS_HEIGHT_PX, ui.refsPanelEl.getBoundingClientRect().height || 0);
@@ -1881,7 +1866,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     FALLBACK_OUTLINE_COLLAPSED_WIDTH_PX,
   );
 
-  const state: ViewerRuntimeState = {
+  return {
     root,
     shellEl: ui.shellEl,
     mainEl: ui.mainEl,
@@ -1948,25 +1933,24 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     semanticHighlightsByFileId: new Map(),
     hasRenderedReferencesPanel: false,
   };
+}
 
-  indexChunkIntoState(state, chunk);
+function resolveInitialFileId(state: ViewerRuntimeState): string | null {
+  const url = new URL(window.location.href);
+  const fileFromQuery = url.searchParams.get("file");
+  if (fileFromQuery && state.fileEntriesById.has(fileFromQuery)) {
+    return fileFromQuery;
+  }
 
-  await registerProviders(state);
-  registerLayoutControls(state);
-  registerNavigationControls(state);
-  registerInteractionBindings(state);
-  registerLegacyAnchorBridge(state);
+  const fileFromRoot = state.root.dataset.fileId || "";
+  if (fileFromRoot && state.fileEntriesById.has(fileFromRoot)) {
+    return fileFromRoot;
+  }
 
-  const initialFileId =
-    new URL(window.location.href).searchParams.get("file") ||
-    root.dataset.fileId ||
-    manifest.files[0]?.fileId;
-  if (!initialFileId) throw new Error("no initial file");
+  return state.manifest.files[0]?.fileId || null;
+}
 
-  await openFile(state, initialFileId, { updateUrl: false });
-  updateFileList(state);
-  setActiveSymbol(state, state.activeSymbolId);
-
+async function applyInitialNavigation(state: ViewerRuntimeState): Promise<void> {
   const url = new URL(window.location.href);
   const qSymbol = url.searchParams.get("symbol");
   const qRef = url.searchParams.get("ref");
@@ -1984,8 +1968,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
         updateUrl: true,
         trackHistory: false,
       });
+      return;
     }
-  } else if (initialSymbolId) {
+  }
+
+  if (initialSymbolId) {
     const symbol = state.symbolsById.get(initialSymbolId);
     if (isNavigableSymbol(symbol)) {
       await navigateToRange(state, symbol.fileId, symbol.range, {
@@ -1993,34 +1980,102 @@ async function mountSingle(root: HTMLElement): Promise<void> {
         updateUrl: true,
         trackHistory: false,
       });
+      return;
     }
-  } else if (qLine > 0) {
+  }
+
+  if (qLine > 0) {
     await navigateToRange(
       state,
       state.currentFileId,
       lineRange(qLine, qCol),
       { updateUrl: true, trackHistory: false },
     );
-  } else if (hash) {
+    return;
+  }
+
+  if (hash) {
     await navigateFromLegacyAnchor(state, hash);
   }
+}
+
+function registerCursorSymbolSync(state: ViewerRuntimeState): void {
+  state.editor.onDidChangeCursorPosition((event: any) => {
+    const model = state.editor.getModel();
+    if (!model) return;
+    updateInteractionActionAvailability(state);
+    const word = getWord(model, event.position);
+    if (!word) return;
+    const fileId = getFileIdFromModel(model);
+    const symbol = closestSymbolByName(
+      state.navigableSymbolsByName.get(word) || [],
+      fileId,
+      event.position.lineNumber,
+    );
+    if (!isNavigableSymbol(symbol)) return;
+    setActiveSymbol(state, symbol.symbolId);
+  });
+}
+
+async function mountSingle(root: HTMLElement): Promise<void> {
+  const versionDir = root.dataset.viewerVersion;
+  if (!versionDir) {
+    renderError(root, "Missing data-viewer-version");
+    return;
+  }
+
+  const monaco = await loadMonacoFromCdn();
+  registerShaderLanguages(monaco);
+
+  const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
+  const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  const chunkPath = manifest.symbolChunks.find((chunk) => chunk.chunkKey === "all")?.path || manifest.symbolChunks[0]?.path;
+  if (!chunkPath) throw new Error("missing symbols chunk path");
+  const chunk = await fetchJson<ViewerSymbolsChunk>(chunkPath);
+
+  const ui = mountLayout(root);
+  const editor = monaco.editor.create(ui.editorEl, {
+    readOnly: true,
+    domReadOnly: true,
+    minimap: { enabled: true },
+    lineNumbers: "on",
+    glyphMargin: false,
+    scrollBeyondLastLine: false,
+    smoothScrolling: true,
+    automaticLayout: true,
+  });
+  const state = createViewerRuntimeState({
+    root,
+    ui,
+    monaco,
+    editor,
+    manifest,
+    chunk,
+    sortedFileEntries,
+  });
+
+  indexChunkIntoState(state, chunk);
+
+  await registerProviders(state);
+  registerLayoutControls(state);
+  registerNavigationControls(state);
+  registerInteractionBindings(state);
+  registerLegacyAnchorBridge(state);
+
+  const initialFileId = resolveInitialFileId(state);
+  if (!initialFileId) throw new Error("no initial file");
+
+  await openFile(state, initialFileId, { updateUrl: false });
+  updateFileList(state);
+  setActiveSymbol(state, state.activeSymbolId);
+  await applyInitialNavigation(state);
 
   if (!state.currentNav) {
     state.currentNav = captureCurrentEditorEntry(state);
     updateNavigationButtons(state);
   }
 
-  editor.onDidChangeCursorPosition((event: any) => {
-    const model = editor.getModel();
-    if (!model) return;
-    updateInteractionActionAvailability(state);
-    const word = getWord(model, event.position);
-    if (!word) return;
-    const fileId = getFileIdFromModel(model);
-    const symbol = closestSymbolByName(state.navigableSymbolsByName.get(word) || [], fileId, event.position.lineNumber);
-    if (!isNavigableSymbol(symbol)) return;
-    setActiveSymbol(state, symbol.symbolId);
-  });
+  registerCursorSymbolSync(state);
 }
 
 export function mountShaderCodeViewers(roots: HTMLElement[]): void {

@@ -436,6 +436,7 @@ $md += '- [symbols/structs.md](../symbols/structs.md)'
 $md += '- [symbols/macros.md](../symbols/macros.md)'
 $md += '- [symbols/includes.md](../symbols/includes.md)'
 $md += '- [symbols/files.md](../symbols/files.md)'
+$md += '- [symbols/shader-files.md](../symbols/shader-files.md)'
 $md += '- [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)'
 $md += ''
 $featuredShaderAliases = @($pipelineConfig.featuredShaderAliases)

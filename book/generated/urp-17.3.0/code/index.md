@@ -17,6 +17,7 @@ description: "urp-17.3.0 기반 URP/Core HLSL + Shader 뷰어 파일 인덱스"
 - [symbols/macros.md](../symbols/macros.md)
 - [symbols/includes.md](../symbols/includes.md)
 - [symbols/files.md](../symbols/files.md)
+- [symbols/shader-files.md](../symbols/shader-files.md)
 - [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)
 
 ## Featured Shader Pages
