@@ -383,6 +383,9 @@
 
   .shader-refgraph-arrow-head {
     fill: var(--srg-edge);
+    stroke: rgba(23, 49, 79, 0.52);
+    stroke-width: 0.55;
+    opacity: 0.98;
   }
 
   .shader-refgraph-edge {
@@ -583,6 +586,16 @@
 
   .shader-refgraph-node-link {
     pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .shader-refgraph-node-link-hit {
+    fill: rgba(57, 108, 164, 0.08);
+    stroke: rgba(57, 108, 164, 0.22);
+    stroke-width: 1;
+    transition:
+      fill 130ms ease,
+      stroke 130ms ease;
   }
 
   .shader-refgraph-node-link-icon {
@@ -598,12 +611,20 @@
     color: #12487f;
   }
 
-  .shader-refgraph-root.is-interacting .shader-refgraph-node-link {
+  .shader-refgraph-node-link:hover .shader-refgraph-node-link-hit,
+  .shader-refgraph-node-link:focus-visible .shader-refgraph-node-link-hit {
+    fill: rgba(57, 108, 164, 0.2);
+    stroke: rgba(33, 84, 142, 0.62);
+  }
+
+  .shader-refgraph-root.is-panning .shader-refgraph-node-link,
+  .shader-refgraph-root.is-node-dragging .shader-refgraph-node-link {
     opacity: 0;
     pointer-events: none;
   }
 
-  .shader-refgraph-root.is-interacting .shader-refgraph-node-root-button {
+  .shader-refgraph-root.is-panning .shader-refgraph-node-root-button,
+  .shader-refgraph-root.is-node-dragging .shader-refgraph-node-root-button {
     opacity: 0;
     pointer-events: none;
   }

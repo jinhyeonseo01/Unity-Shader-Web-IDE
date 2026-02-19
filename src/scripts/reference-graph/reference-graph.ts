@@ -1181,7 +1181,7 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
     "class",
     `shader-refgraph-node-root-button${isCurrentRoot ? " is-current-root" : ""}`,
   );
-  rootButtonEl.setAttribute("transform", `translate(${NODE_WIDTH - 48} 9)`);
+  rootButtonEl.setAttribute("transform", `translate(${NODE_WIDTH - 52} 7)`);
   rootButtonEl.setAttribute("role", "button");
   rootButtonEl.setAttribute("tabindex", "0");
   rootButtonEl.setAttribute("focusable", "true");
@@ -1196,10 +1196,10 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   const rootButtonHitEl = createSvgElement("rect");
   rootButtonHitEl.setAttribute("x", "0");
   rootButtonHitEl.setAttribute("y", "0");
-  rootButtonHitEl.setAttribute("rx", "4");
-  rootButtonHitEl.setAttribute("ry", "4");
-  rootButtonHitEl.setAttribute("width", "16");
-  rootButtonHitEl.setAttribute("height", "16");
+  rootButtonHitEl.setAttribute("rx", "5");
+  rootButtonHitEl.setAttribute("ry", "5");
+  rootButtonHitEl.setAttribute("width", "20");
+  rootButtonHitEl.setAttribute("height", "20");
   rootButtonHitEl.setAttribute("class", "shader-refgraph-node-root-button-hit");
   rootButtonEl.appendChild(rootButtonHitEl);
 
@@ -1207,8 +1207,8 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
     (isCurrentRoot ? CircleDot : LocateFixed) as IconNode,
     "shader-refgraph-node-root-button-icon",
   );
-  rootButtonIconEl.setAttribute("x", "2");
-  rootButtonIconEl.setAttribute("y", "2");
+  rootButtonIconEl.setAttribute("x", "4");
+  rootButtonIconEl.setAttribute("y", "4");
   rootButtonIconEl.setAttribute("width", "12");
   rootButtonIconEl.setAttribute("height", "12");
   rootButtonEl.appendChild(rootButtonIconEl);
@@ -1247,6 +1247,16 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   linkEl.setAttribute("href", withLocalePrefix(file.routePath));
   linkEl.setAttribute("aria-label", `Open code page: ${file.fileId}`);
 
+  const hitEl = createSvgElement("rect");
+  hitEl.setAttribute("x", String(NODE_WIDTH - 28));
+  hitEl.setAttribute("y", "6");
+  hitEl.setAttribute("rx", "5");
+  hitEl.setAttribute("ry", "5");
+  hitEl.setAttribute("width", "20");
+  hitEl.setAttribute("height", "20");
+  hitEl.setAttribute("class", "shader-refgraph-node-link-hit");
+  linkEl.appendChild(hitEl);
+
   const iconEl = createLucideIcon(ArrowUpRight as IconNode, "shader-refgraph-node-link-icon");
   iconEl.setAttribute("x", String(NODE_WIDTH - 24));
   iconEl.setAttribute("y", "10");
@@ -1254,6 +1264,12 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   iconEl.setAttribute("height", "12");
 
   linkEl.appendChild(iconEl);
+  linkEl.addEventListener("pointerdown", (event: PointerEvent) => {
+    event.stopPropagation();
+  });
+  linkEl.addEventListener("click", (event: MouseEvent) => {
+    event.stopPropagation();
+  });
   nodeEl.appendChild(linkEl);
 }
 
@@ -1373,6 +1389,10 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     appendRouteLink(nodeEl, meta);
 
     nodeEl.addEventListener("pointerdown", (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (isNodeActionTarget(target)) {
+        return;
+      }
       startNodeDrag(state, event, nodeEl, meta.fileId);
     });
 
@@ -1816,14 +1836,14 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
           <defs>
             <marker
               id="${markerId}"
-              markerWidth="8"
-              markerHeight="8"
-              refX="7"
-              refY="4"
+              markerWidth="9"
+              markerHeight="9"
+              refX="8"
+              refY="4.5"
               orient="auto"
               markerUnits="strokeWidth"
             >
-              <path d="M0,0 L8,4 L0,8 Z" class="shader-refgraph-arrow-head"></path>
+              <path d="M0,0 L9,4.5 L0,9 Z" class="shader-refgraph-arrow-head"></path>
             </marker>
           </defs>
           <g data-rg-panzoom>
