@@ -289,13 +289,39 @@ function buildPathGroups(docs: DocEntry[], prefix: string, locale: Locale): Side
   }
 
   return Array.from(grouped.entries())
-    .sort(([a], [b]) => sorter.compare(a, b))
+    .sort(([a], [b]) => {
+      const priorityDiff = getPathGroupPriority(prefix, a) - getPathGroupPriority(prefix, b);
+      if (priorityDiff !== 0) {
+        return priorityDiff;
+      }
+      return sorter.compare(a, b);
+    })
     .map(([key, groupedDocs], index) => ({
       id: `${prefix.replace(/\W+/g, "-")}${key}`,
       title: formatGroupTitle(key, locale),
       docs: sortDocsInPathGroup(groupedDocs, prefix, key),
       defaultOpen: index === 0,
     }));
+}
+
+function getPathGroupPriority(prefix: string, key: string): number {
+  if (prefix !== "generated/") {
+    return 100;
+  }
+
+  if (key === "overview") {
+    return 0;
+  }
+
+  if (/^urp-/i.test(key)) {
+    return 1;
+  }
+
+  if (key === "graph-view") {
+    return 2;
+  }
+
+  return 100;
 }
 
 function sortDocsInPathGroup(docs: DocEntry[], prefix: string, groupKey: string): DocEntry[] {

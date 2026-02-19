@@ -50,6 +50,8 @@ type MountedRefGraphLayout = {
   resultsEl: HTMLElement;
   depthRangeEl: HTMLInputElement;
   depthValueEl: HTMLElement;
+  frameRateRangeEl: HTMLInputElement;
+  frameRateValueEl: HTMLElement;
   centerRangeEl: HTMLInputElement;
   centerValueEl: HTMLElement;
   repulsionRangeEl: HTMLInputElement;
@@ -113,6 +115,7 @@ type GraphRuntimeState = {
   direction: GraphDirection;
   showCycleReferences: boolean;
   settingsUiOpen: boolean;
+  simulationActiveFps: number;
   fileTypeFilter: GraphFileTypeFilter;
   maxDepth: number;
   forceTuning: ForceTuning;
@@ -162,10 +165,13 @@ const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
 const DEFAULT_MAX_DEPTH = 4;
 const MIN_MAX_DEPTH = 1;
 const MAX_MAX_DEPTH = 8;
+const DEFAULT_SIMULATION_ACTIVE_FPS = 20;
+const MIN_SIMULATION_ACTIVE_FPS = 5;
+const MAX_SIMULATION_ACTIVE_FPS = 45;
+const SIMULATION_IDLE_FPS_RATIO = 0.45;
+const SIMULATION_MIN_IDLE_FPS = 3;
 const MIN_SIM_DT_SECONDS = 1 / 120;
 const MAX_SIM_DT_SECONDS = 1 / 20;
-const SIMULATION_FRAME_INTERVAL_ACTIVE_MS = 40;
-const SIMULATION_FRAME_INTERVAL_IDLE_MS = 90;
 const SIMULATION_IDLE_AFTER_MS = 1800;
 const SIMULATION_LOW_MOTION_ENERGY = 0.12;
 const SIMULATION_SETTLE_ENERGY = 0.036;
@@ -255,6 +261,7 @@ function writeRangePercent(input: HTMLInputElement, value: number): void {
 
 function syncForceControlText(state: GraphRuntimeState): void {
   state.layout.depthValueEl.textContent = String(state.maxDepth);
+  state.layout.frameRateValueEl.textContent = `${Math.round(state.simulationActiveFps)} fps`;
   state.layout.centerValueEl.textContent = formatPercent(state.forceTuning.center);
   state.layout.repulsionValueEl.textContent = formatPercent(state.forceTuning.repulsion);
   state.layout.linkValueEl.textContent = formatPercent(state.forceTuning.link);
@@ -264,6 +271,7 @@ function syncForceControlText(state: GraphRuntimeState): void {
 
 function syncForceControlInputs(state: GraphRuntimeState): void {
   state.layout.depthRangeEl.value = String(state.maxDepth);
+  state.layout.frameRateRangeEl.value = String(Math.round(state.simulationActiveFps));
   writeRangePercent(state.layout.centerRangeEl, state.forceTuning.center);
   writeRangePercent(state.layout.repulsionRangeEl, state.forceTuning.repulsion);
   writeRangePercent(state.layout.linkRangeEl, state.forceTuning.link);
@@ -348,6 +356,7 @@ function markInteracting(state: GraphRuntimeState): void {
   }, INTERACTION_IDLE_MS);
 }
 
+// Build one force-step context from current traversal/layout/runtime knobs.
 function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | null {
   if (!state.currentTraversal || !state.currentLayout) return null;
   return {
@@ -380,6 +389,7 @@ function freezeSimulationMotion(state: GraphRuntimeState): void {
   }
 }
 
+// Adaptive simulation ticker: active cadence on interaction, idle cadence on low motion.
 function runSimulationStep(state: GraphRuntimeState, now: number): void {
   state.simulationRaf = null;
   const simulation = state.simulation;
@@ -396,7 +406,16 @@ function runSimulationStep(state: GraphRuntimeState, now: number): void {
   const useIdleRate =
     elapsedSinceInteraction >= SIMULATION_IDLE_AFTER_MS ||
     (state.simulationLastEnergy > 0 && state.simulationLastEnergy <= SIMULATION_LOW_MOTION_ENERGY);
-  const frameIntervalMs = useIdleRate ? SIMULATION_FRAME_INTERVAL_IDLE_MS : SIMULATION_FRAME_INTERVAL_ACTIVE_MS;
+  const activeFps = clamp(
+    Math.round(state.simulationActiveFps),
+    MIN_SIMULATION_ACTIVE_FPS,
+    MAX_SIMULATION_ACTIVE_FPS,
+  );
+  const idleFps = Math.max(
+    SIMULATION_MIN_IDLE_FPS,
+    Math.min(activeFps, Math.round(activeFps * SIMULATION_IDLE_FPS_RATIO)),
+  );
+  const frameIntervalMs = 1000 / (useIdleRate ? idleFps : activeFps);
 
   if (elapsedMs < frameIntervalMs) {
     state.simulationRaf = window.requestAnimationFrame((tickNow) => {
@@ -661,6 +680,7 @@ function rebuildDirectionAdjacency(state: GraphRuntimeState): void {
   }
 }
 
+// Apply relation-focused classes from pinned/hovered node to nodes and edges.
 function applyHoverState(state: GraphRuntimeState): void {
   const focusedFileId = state.pinnedHoverFileId ?? state.hoveredFileId;
   if (!focusedFileId) {
@@ -816,6 +836,7 @@ function startNodeDrag(
   return true;
 }
 
+// Threshold-gated drag with baseline rebasing and neighbor influence smoothing.
 function updateNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
   const drag = state.nodeDragState;
   if (!drag || event.pointerId !== drag.pointerId) {
@@ -1039,6 +1060,7 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   nodeEl.appendChild(linkEl);
 }
 
+// Full graph render pipeline for root/direction/depth changes.
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
   state.currentTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
@@ -1328,10 +1350,12 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   });
 }
 
+// Mount static graph-view DOM and cache typed element handles.
 function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const markerId = `shader-refgraph-arrow-${Math.random().toString(36).slice(2, 10)}`;
   const searchInputId = `shader-refgraph-search-${markerId}`;
   const depthRangeId = `shader-refgraph-depth-${markerId}`;
+  const frameRateRangeId = `shader-refgraph-framerate-${markerId}`;
   const centerRangeId = `shader-refgraph-center-${markerId}`;
   const repulsionRangeId = `shader-refgraph-repulsion-${markerId}`;
   const linkRangeId = `shader-refgraph-link-${markerId}`;
@@ -1407,6 +1431,20 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
               step="1"
               value="${DEFAULT_MAX_DEPTH}"
               data-rg-depth-range
+            />
+
+            <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
+              FPS <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
+            </label>
+            <input
+              id="${frameRateRangeId}"
+              class="shader-refgraph-range"
+              type="range"
+              min="${MIN_SIMULATION_ACTIVE_FPS}"
+              max="${MAX_SIMULATION_ACTIVE_FPS}"
+              step="1"
+              value="${DEFAULT_SIMULATION_ACTIVE_FPS}"
+              data-rg-framerate-range
             />
 
             <label class="shader-refgraph-range-label" for="${centerRangeId}">
@@ -1520,6 +1558,8 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     resultsEl: root.querySelector<HTMLElement>("[data-rg-results]")!,
     depthRangeEl: root.querySelector<HTMLInputElement>("[data-rg-depth-range]")!,
     depthValueEl: root.querySelector<HTMLElement>("[data-rg-depth-value]")!,
+    frameRateRangeEl: root.querySelector<HTMLInputElement>("[data-rg-framerate-range]")!,
+    frameRateValueEl: root.querySelector<HTMLElement>("[data-rg-framerate-value]")!,
     centerRangeEl: root.querySelector<HTMLInputElement>("[data-rg-center-range]")!,
     centerValueEl: root.querySelector<HTMLElement>("[data-rg-center-value]")!,
     repulsionRangeEl: root.querySelector<HTMLInputElement>("[data-rg-repulsion-range]")!,
@@ -1574,6 +1614,7 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     direction: "downstream",
     showCycleReferences: true,
     settingsUiOpen: false,
+    simulationActiveFps: DEFAULT_SIMULATION_ACTIVE_FPS,
     fileTypeFilter: "all",
     maxDepth: DEFAULT_MAX_DEPTH,
     forceTuning: { ...DEFAULT_FORCE_TUNING },
@@ -1603,6 +1644,7 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
   };
 }
 
+// Bind UI events for search/toggles/controls and outside-click overlay handling.
 function registerUiHandlers(state: GraphRuntimeState): void {
   document.addEventListener("pointerdown", (event: PointerEvent) => {
     const target = event.target as Node | null;
@@ -1702,6 +1744,21 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     renderGraph(state, { resetViewport: true });
     renderSearchResults(state);
   });
+  state.layout.frameRateRangeEl.addEventListener("input", () => {
+    const parsed = Number.parseInt(state.layout.frameRateRangeEl.value, 10);
+    const nextFps = clamp(
+      Number.isFinite(parsed) ? parsed : DEFAULT_SIMULATION_ACTIVE_FPS,
+      MIN_SIMULATION_ACTIVE_FPS,
+      MAX_SIMULATION_ACTIVE_FPS,
+    );
+    if (nextFps === state.simulationActiveFps) return;
+    state.simulationActiveFps = nextFps;
+    syncForceControlText(state);
+    state.lastInteractionAt = performance.now();
+    state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
+    markInteracting(state);
+    reheatSimulation(state, 0.5);
+  });
 
   state.layout.centerRangeEl.addEventListener("input", () => {
     state.forceTuning.center = readRangePercent(state.layout.centerRangeEl);
@@ -1736,6 +1793,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   });
 }
 
+// Bootstrap a single graph root: load data, initialize state, bind handlers, and render.
 async function bootstrapRoot(root: HTMLElement): Promise<void> {
   const versionDir = String(root.dataset.viewerVersion || "").trim();
   if (!versionDir) {

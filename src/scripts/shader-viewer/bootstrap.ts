@@ -526,6 +526,7 @@ function structDefinitionRange(symbol: ViewerSymbol, range: Range): Range {
   };
 }
 
+// Precompute semantic highlight ranges by file to avoid repeated scans on file open.
 function buildSemanticHighlightsByFileId(
   symbols: ViewerSymbol[],
   referencesBySymbolId: Map<string, ViewerReference[]>,
@@ -552,6 +553,7 @@ function buildSemanticHighlightsByFileId(
   return highlightsByFileId;
 }
 
+// Merge one symbols chunk into all runtime lookup indices.
 function indexChunkIntoState(state: ViewerRuntimeState, chunk: ViewerSymbolsChunk): void {
   for (const symbol of chunk.symbols) {
     state.symbolsById.set(symbol.symbolId, symbol);
@@ -799,6 +801,7 @@ function trimNavigationStack(entries: ViewerNavigationEntry[]): ViewerNavigation
     .map((entry) => makeNavigationEntry(entry.fileId, entry.range, entry.symbolId, entry.refId));
 }
 
+// Capture bounded back/forward/current navigation for URL persistence/sharing.
 function buildNavigationSnapshot(
   state: ViewerRuntimeState,
   fallbackCurrent: ViewerNavigationEntry | null = null,
@@ -831,6 +834,7 @@ function encodeNavigationSnapshot(snapshot: ViewerNavigationSnapshot): string {
   return toBase64Url(JSON.stringify(payload));
 }
 
+// Decode and validate a URL-safe navigation snapshot payload.
 function decodeNavigationSnapshot(
   state: ViewerRuntimeState,
   encoded: string,
@@ -876,6 +880,7 @@ function restoreNavigationSnapshot(state: ViewerRuntimeState, snapshot: ViewerNa
   updateNavigationButtons(state);
 }
 
+// Persist current cursor target and optional nav snapshot into query params.
 function updateUrl(
   state: ViewerRuntimeState,
   fileId: string,
@@ -936,6 +941,7 @@ function resolveShareSymbolId(
   return null;
 }
 
+// Build a share URL based on current file/cursor/active symbol and nav stack.
 function buildShareUrl(state: ViewerRuntimeState): string {
   const url = new URL(window.location.href);
   const model = state.editor.getModel();
@@ -1185,6 +1191,7 @@ function applyTargetDecorations(state: ViewerRuntimeState, range: Range): void {
   }, 550);
 }
 
+// Single navigation entry point used by definitions/references/history/deep links.
 async function navigateToRange(
   state: ViewerRuntimeState,
   fileId: string,
@@ -1347,6 +1354,7 @@ function getActionAvailabilityAtPosition(
   return { canGoToDefinition, canFindReferences };
 }
 
+// Keep toolbar button states and Monaco context keys aligned with cursor context.
 function updateInteractionActionAvailability(state: ViewerRuntimeState): void {
   const model = state.editor.getModel();
   let canGoToDefinition = false;
@@ -1564,6 +1572,7 @@ function setOutlineCollapsed(state: ViewerRuntimeState, collapsed: boolean): voi
   syncSplittersAvailability(state);
 }
 
+// Attach pointer-driven splitters for files/outline side panels.
 function registerPanelResizers(state: ViewerRuntimeState): void {
   const attachResizeHandler = (panel: "files" | "outline", splitterEl: HTMLElement) => {
     splitterEl.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -1658,6 +1667,7 @@ function registerReferencesResizer(state: ViewerRuntimeState): void {
   });
 }
 
+// Wire collapse toggles and keep panel/editor layout constraints valid on resize.
 function registerLayoutControls(state: ViewerRuntimeState): void {
   const filesHeadEl = state.filesPanelEl.querySelector<HTMLElement>(".shader-viewer-panel-head");
   const outlineHeadEl = state.outlinePanelEl.querySelector<HTMLElement>(".shader-viewer-panel-head");
@@ -1869,6 +1879,7 @@ function registerLegacyAnchorBridge(state: ViewerRuntimeState): void {
   window.addEventListener("hashchange", onHashChange);
 }
 
+// Register editor actions + keyboard/mouse fallbacks for go-to-def and find-refs.
 function registerInteractionBindings(state: ViewerRuntimeState): void {
   const { monaco, editor } = state;
   state.goDefContextKey = editor.createContextKey("shaderViewer.canGoToDefinition", false);
@@ -1968,6 +1979,7 @@ function registerInteractionBindings(state: ViewerRuntimeState): void {
   updateInteractionActionAvailability(state);
 }
 
+// File switch pipeline: load payload/model, then refresh all dependent UI state.
 async function openFile(
   state: ViewerRuntimeState,
   fileId: string,
@@ -2144,6 +2156,7 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
   };
 }
 
+// Register Monaco providers used by this viewer (definition/reference/hover/outline).
 async function registerProviders(state: ViewerRuntimeState): Promise<void> {
   const { monaco } = state;
   const languageIds = ["hlsl", "shaderlab"];
@@ -2258,6 +2271,7 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
   }
 }
 
+// Build the runtime state object and initialize all caches/index maps.
 function createViewerRuntimeState(params: {
   root: HTMLElement;
   ui: MountedViewerLayout;
@@ -2368,6 +2382,7 @@ function resolveInitialFileId(state: ViewerRuntimeState): string | null {
   return state.manifest.files[0]?.fileId || null;
 }
 
+// Resolve initial deep-link in priority order: ref > symbol > line > hash > default file.
 async function applyInitialNavigation(state: ViewerRuntimeState): Promise<void> {
   const url = new URL(window.location.href);
   const qNav = url.searchParams.get(NAV_SNAPSHOT_QUERY_PARAM);
@@ -2445,6 +2460,7 @@ function registerCursorSymbolSync(state: ViewerRuntimeState): void {
   });
 }
 
+// Bootstrap a single viewer root: load Monaco/data, index symbols, bind UI/providers.
 async function mountSingle(root: HTMLElement): Promise<void> {
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
