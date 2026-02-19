@@ -10,6 +10,9 @@ const KO_TEXT = {
   "layout.locale.ko": "한국어",
   "layout.locale.en": "English",
   "layout.badge.unavailable": "없음",
+  "layout.chapterNav.aria": "챕터 내비게이션",
+  "layout.chapterNav.prev": "이전 글",
+  "layout.chapterNav.next": "다음 글",
 
   "sidebar.nav.aria": "문서 내비게이션",
   "toc.ariaLabel": "문서 목차",
@@ -56,6 +59,9 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "layout.locale.ko": "Korean",
   "layout.locale.en": "English",
   "layout.badge.unavailable": "N/A",
+  "layout.chapterNav.aria": "Chapter navigation",
+  "layout.chapterNav.prev": "Previous",
+  "layout.chapterNav.next": "Next",
 
   "sidebar.nav.aria": "Documentation navigation",
   "toc.ariaLabel": "Table of contents",

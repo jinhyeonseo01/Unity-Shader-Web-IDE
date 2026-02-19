@@ -61,6 +61,9 @@ const introDescription = getSiteDescription(locale);
 const languageLabel = t(locale, "layout.language.label");
 const techBlogButtonLabel = getTechBlogButtonLabel(locale);
 const unavailableLabel = t(locale, "layout.badge.unavailable");
+const chapterNavAriaLabel = t(locale, "layout.chapterNav.aria");
+const chapterPrevLabel = t(locale, "layout.chapterNav.prev");
+const chapterNextLabel = t(locale, "layout.chapterNav.next");
 const koUrl = withLocalePrefix(baseRoutePath, "ko");
 const enUrl = withLocalePrefix(baseRoutePath, "en");
 const relativePath =
@@ -79,6 +82,20 @@ const quickLinks = QUICK_LINKS.map((item) => ({
   href: withLocalePrefix(item.href, locale),
   label: item.label[locale],
 }));
+const currentDocEntry = docs.find((doc) => doc.routePath === baseRoutePath) || null;
+const chapterDocs = docs.filter((doc) => isChapterDocRelativePath(doc.relativePath));
+const chapterDocIndex =
+  currentDocEntry && isChapterDocRelativePath(currentDocEntry.relativePath)
+    ? chapterDocs.findIndex((doc) => doc.relativePath === currentDocEntry.relativePath)
+    : -1;
+const prevChapterDoc = chapterDocIndex > 0 ? chapterDocs[chapterDocIndex - 1] : null;
+const nextChapterDoc =
+  chapterDocIndex >= 0 && chapterDocIndex < chapterDocs.length - 1
+    ? chapterDocs[chapterDocIndex + 1]
+    : null;
+const prevChapterHref = prevChapterDoc ? withLocalePrefix(prevChapterDoc.routePath, locale) : null;
+const nextChapterHref = nextChapterDoc ? withLocalePrefix(nextChapterDoc.routePath, locale) : null;
+const showChapterNavigation = chapterDocIndex >= 0 && (!!prevChapterDoc || !!nextChapterDoc);
 
 function toAbsoluteSeoUrl(pathname: string): string {
   const normalizedPath = normalizeSeoPath(pathname);
@@ -91,6 +108,14 @@ function normalizeSeoPath(pathname: string): string {
   const normalized = String(pathname || "/").trim();
   if (!normalized || normalized === "/") return "/";
   return `${normalized.replace(/\/+$/, "")}/`;
+}
+
+function isChapterDocRelativePath(relativePath: string): boolean {
+  if (relativePath.startsWith("generated/") || relativePath.startsWith("imported/")) {
+    return false;
+  }
+  const filename = relativePath.split("/").pop() || "";
+  return /^\d{2}-/.test(filename);
 }
 ---
 
@@ -141,7 +166,7 @@ function normalizeSeoPath(pathname: string): string {
         showTocPanel ? "lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]" : "lg:grid-cols-[24rem_minmax(0,1fr)]",
       ]}
     >
-      <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6">
+      <aside class="order-2 border-t border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:order-none lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-6">
         <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
           <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
             {getSiteName("en")}
@@ -224,7 +249,7 @@ function normalizeSeoPath(pathname: string): string {
         <SidebarNav sections={sections} currentRoute={currentRoute} locale={locale} />
       </aside>
 
-      <main class="min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10">
+      <main class="order-1 min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10 lg:order-none">
         <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7">
           <div class="flex items-center gap-2">
             <p class="font-mono text-xs tracking-wide text-muted">{currentPathLabel}</p>
@@ -247,6 +272,39 @@ function normalizeSeoPath(pathname: string): string {
         <article class="markdown-body doc-prose mt-6 rounded-2xl border border-line/70 bg-white/92 px-5 py-6 shadow-[0_24px_56px_-42px_rgba(10,20,30,0.7)] md:px-8 md:py-8">
           <slot />
         </article>
+
+        {
+          showChapterNavigation && (
+            <nav
+              class="mt-4 grid gap-3 sm:grid-cols-2"
+              aria-label={chapterNavAriaLabel}
+            >
+              {prevChapterDoc ? (
+                <a
+                  href={prevChapterHref!}
+                  class="block rounded-xl border border-line/80 bg-white/92 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-accent-soft/45"
+                >
+                  <p class="text-xs font-semibold tracking-[0.02em] text-muted">{chapterPrevLabel}</p>
+                  <p class="mt-1 line-clamp-2 text-sm font-semibold text-ink">{prevChapterDoc.title}</p>
+                </a>
+              ) : (
+                <div class="hidden sm:block" aria-hidden="true"></div>
+              )}
+
+              {nextChapterDoc ? (
+                <a
+                  href={nextChapterHref!}
+                  class="block rounded-xl border border-line/80 bg-white/92 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-accent-soft/45"
+                >
+                  <p class="text-xs font-semibold tracking-[0.02em] text-muted">{chapterNextLabel}</p>
+                  <p class="mt-1 line-clamp-2 text-sm font-semibold text-ink">{nextChapterDoc.title}</p>
+                </a>
+              ) : (
+                <div class="hidden sm:block" aria-hidden="true"></div>
+              )}
+            </nav>
+          )
+        }
       </main>
 
       {showTocPanel && <TocPanel tocItems={tocItems} locale={locale} />}
@@ -260,8 +318,17 @@ function normalizeSeoPath(pathname: string): string {
         const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
         if (markdownBody) {
           markdownBody.classList.add("has-shader-viewer");
-          for (let i = shaderViewerRoots.length - 1; i >= 0; i -= 1) {
-            markdownBody.prepend(shaderViewerRoots[i]);
+          const headingAnchor = markdownBody.querySelector<HTMLElement>("h1, h2");
+          if (headingAnchor) {
+            let insertAfter: HTMLElement = headingAnchor;
+            for (const root of shaderViewerRoots) {
+              insertAfter.insertAdjacentElement("afterend", root);
+              insertAfter = root;
+            }
+          } else {
+            for (let i = shaderViewerRoots.length - 1; i >= 0; i -= 1) {
+              markdownBody.prepend(shaderViewerRoots[i]);
+            }
           }
         }
 
@@ -273,6 +340,247 @@ function normalizeSeoPath(pathname: string): string {
             console.error("[shader-viewer] bootstrap failed", error);
           });
       }
+
+      const mountGeneratedIndexTableSearch = () => {
+        if (shaderViewerRoots.length > 0) return;
+        const generatedIndexSearchUi =
+          document.documentElement.lang === "en"
+            ? {
+              label: "Search first column",
+              placeholder: "Enter keyword",
+              search: "Search",
+              reset: "Reset",
+              result: "Result",
+              duplicates: "Duplicates",
+              duplicatesNone: "No duplicates",
+            }
+            : {
+              label: "첫 번째 열 검색",
+              placeholder: "키워드 입력",
+              search: "검색",
+              reset: "초기화",
+              result: "결과",
+              duplicates: "중복 항목",
+              duplicatesNone: "중복 항목 없음",
+            };
+
+        const path = window.location.pathname || "";
+        const normalizedPath = path.endsWith("/") ? path.slice(0, -1) : path;
+        const isGeneratedIndexRoute =
+          normalizedPath.startsWith("/generated/") || normalizedPath.startsWith("/en/generated/");
+        if (!isGeneratedIndexRoute) return;
+
+        const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
+        if (!markdownBody) return;
+
+        const tables = Array.from(markdownBody.querySelectorAll<HTMLTableElement>("table"));
+        if (tables.length === 0) return;
+
+        const normalizeCellText = (text: string) => text.replace(/\s+/g, " ").trim();
+        const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const scoreFirstColumnMatch = (haystackLower: string, queryLower: string): number => {
+          if (!queryLower) return -1;
+          if (haystackLower === queryLower) return 1200;
+
+          const slashIndex = Math.max(haystackLower.lastIndexOf("/"), haystackLower.lastIndexOf("\\"));
+          const basename = slashIndex >= 0 ? haystackLower.slice(slashIndex + 1) : haystackLower;
+          if (basename === queryLower) return 1120;
+          if (haystackLower.startsWith(queryLower)) return 1020;
+          if (basename.startsWith(queryLower)) return 980;
+
+          const wordRegex = new RegExp(`(^|[^a-z0-9])${escapeRegExp(queryLower)}([^a-z0-9]|$)`);
+          if (wordRegex.test(haystackLower)) {
+            const idx = haystackLower.indexOf(queryLower);
+            return 860 - Math.min(idx, 400) * 0.45;
+          }
+
+          const includeIdx = haystackLower.indexOf(queryLower);
+          if (includeIdx >= 0) {
+            return 730 - Math.min(includeIdx, 500) * 0.4;
+          }
+
+          const tokens = queryLower.split(/\s+/).filter(Boolean);
+          if (tokens.length > 1) {
+            let tokenScore = 0;
+            for (const token of tokens) {
+              const tokenIdx = haystackLower.indexOf(token);
+              if (tokenIdx < 0) return -1;
+              tokenScore += 90 - Math.min(tokenIdx, 220) * 0.25;
+            }
+            return 520 + tokenScore;
+          }
+
+          let qPos = 0;
+          let gaps = 0;
+          for (let i = 0; i < haystackLower.length && qPos < queryLower.length; i += 1) {
+            if (haystackLower[i] === queryLower[qPos]) {
+              qPos += 1;
+            } else if (qPos > 0) {
+              gaps += 1;
+            }
+          }
+          if (qPos === queryLower.length) {
+            return 360 - Math.min(gaps, 220) * 0.35;
+          }
+
+          return -1;
+        };
+        let controlId = 0;
+
+        for (const table of tables) {
+          const tbody = table.tBodies.item(0);
+          if (!tbody) continue;
+
+          const rows = Array.from(tbody.rows);
+          if (rows.length === 0) continue;
+
+          const indexedRows = rows.map((row, index) => {
+            const firstCell = row.cells.item(0);
+            const key = normalizeCellText(firstCell?.textContent || "");
+            return {
+              row,
+              key,
+              keyLower: key.toLowerCase(),
+              originalIndex: index,
+            };
+          });
+          if (indexedRows.every((entry) => entry.key.length === 0)) continue;
+
+          controlId += 1;
+          const control = document.createElement("section");
+          control.className = "generated-index-search";
+
+          const rowWrap = document.createElement("div");
+          rowWrap.className = "generated-index-search-row";
+
+          const label = document.createElement("label");
+          const inputId = `generated-index-search-${controlId}`;
+          label.className = "generated-index-search-label";
+          label.setAttribute("for", inputId);
+          label.textContent = generatedIndexSearchUi.label;
+
+          const input = document.createElement("input");
+          input.id = inputId;
+          input.type = "search";
+          input.className = "generated-index-search-input";
+          input.placeholder = generatedIndexSearchUi.placeholder;
+          input.autocomplete = "off";
+          input.spellcheck = false;
+
+          const searchButton = document.createElement("button");
+          searchButton.type = "button";
+          searchButton.className = "generated-index-search-btn";
+          searchButton.textContent = generatedIndexSearchUi.search;
+
+          const resetButton = document.createElement("button");
+          resetButton.type = "button";
+          resetButton.className = "generated-index-search-btn is-secondary";
+          resetButton.textContent = generatedIndexSearchUi.reset;
+
+          rowWrap.append(label, input, searchButton, resetButton);
+
+          const status = document.createElement("p");
+          status.className = "generated-index-search-status";
+
+          const duplicatesWrap = document.createElement("div");
+          duplicatesWrap.className = "generated-index-duplicates";
+
+          const duplicatesTitle = document.createElement("p");
+          duplicatesTitle.className = "generated-index-duplicates-title";
+          duplicatesWrap.appendChild(duplicatesTitle);
+
+          const duplicatesList = document.createElement("ul");
+          duplicatesList.className = "generated-index-duplicates-list";
+          duplicatesWrap.appendChild(duplicatesList);
+
+          const duplicatesEmpty = document.createElement("p");
+          duplicatesEmpty.className = "generated-index-duplicates-empty";
+          duplicatesEmpty.textContent = generatedIndexSearchUi.duplicatesNone;
+          duplicatesWrap.appendChild(duplicatesEmpty);
+
+          control.append(rowWrap, status, duplicatesWrap);
+          table.parentElement?.insertBefore(control, table);
+
+          const applyFilter = (rawQuery: string) => {
+            const query = rawQuery.trim().toLowerCase();
+            for (const entry of indexedRows) {
+              entry.row.style.display = "none";
+            }
+
+            if (!query) {
+              const sortedAll = [...indexedRows].sort((a, b) => a.originalIndex - b.originalIndex);
+              for (const entry of sortedAll) {
+                entry.row.style.display = "";
+                tbody.appendChild(entry.row);
+              }
+              status.textContent = `${generatedIndexSearchUi.result}: ${indexedRows.length} / ${indexedRows.length}`;
+              duplicatesWrap.hidden = true;
+              duplicatesTitle.textContent = `${generatedIndexSearchUi.duplicates}: 0`;
+              duplicatesList.innerHTML = "";
+              duplicatesList.hidden = true;
+              duplicatesEmpty.hidden = true;
+              return;
+            }
+
+            const matches = indexedRows
+              .map((entry) => ({
+                entry,
+                score: scoreFirstColumnMatch(entry.keyLower, query),
+              }))
+              .filter((item) => item.score >= 0)
+              .sort((a, b) => (
+                b.score - a.score ||
+                a.entry.key.localeCompare(b.entry.key) ||
+                a.entry.originalIndex - b.entry.originalIndex
+              ));
+
+            for (const item of matches) {
+              item.entry.row.style.display = "";
+              tbody.appendChild(item.entry.row);
+            }
+
+            status.textContent = `${generatedIndexSearchUi.result}: ${matches.length} / ${indexedRows.length}`;
+            duplicatesWrap.hidden = false;
+
+            const duplicateMap = new Map<string, number>();
+            for (const item of matches) {
+              const key = item.entry.key || "(empty)";
+              duplicateMap.set(key, (duplicateMap.get(key) || 0) + 1);
+            }
+
+            const duplicates = Array.from(duplicateMap.entries())
+              .filter(([, count]) => count > 1)
+              .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+            duplicatesTitle.textContent = `${generatedIndexSearchUi.duplicates}: ${duplicates.length}`;
+            duplicatesList.innerHTML = "";
+            for (const [name, count] of duplicates) {
+              const item = document.createElement("li");
+              item.textContent = `${name} × ${count}`;
+              duplicatesList.appendChild(item);
+            }
+            duplicatesList.hidden = duplicates.length === 0;
+            duplicatesEmpty.hidden = duplicates.length > 0;
+          };
+
+          searchButton.addEventListener("click", () => {
+            applyFilter(input.value);
+          });
+          resetButton.addEventListener("click", () => {
+            input.value = "";
+            applyFilter("");
+            input.focus();
+          });
+          input.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            applyFilter(input.value);
+          });
+
+          applyFilter("");
+        }
+      };
+      mountGeneratedIndexTableSearch();
 
       const mermaidNodes = document.querySelectorAll<HTMLElement>(".mermaid");
       if (mermaidNodes.length > 0) {
