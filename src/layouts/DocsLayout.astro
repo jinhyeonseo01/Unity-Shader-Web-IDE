@@ -15,8 +15,8 @@ import {
   getSiteDescription,
   getSiteName,
   getTechBlogButtonLabel,
+  getTechBlogUrl,
   TECH_BLOG_OG_PROFILE_IMAGE,
-  TECH_BLOG_URL,
 } from "../lib/site-config";
 import SidebarNav from "../components/SidebarNav.astro";
 import TocPanel from "../components/TocPanel.astro";
@@ -60,6 +60,7 @@ const introLabel = getSiteName(locale);
 const introDescription = getSiteDescription(locale);
 const languageLabel = t(locale, "layout.language.label");
 const techBlogButtonLabel = getTechBlogButtonLabel(locale);
+const techBlogUrl = getTechBlogUrl(locale);
 const siteCounterTodayLabel = t(locale, "site.counter.today");
 const siteCounterTotalLabel = t(locale, "site.counter.total");
 const unavailableLabel = t(locale, "layout.badge.unavailable");
@@ -194,7 +195,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           </h1>
           <p class="mt-2 text-sm leading-6 text-muted">{introDescription}</p>
           <a
-            href={TECH_BLOG_URL}
+            href={techBlogUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="mt-3 inline-flex w-full items-center gap-3 rounded-xl border border-line/80 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:border-accent/35 hover:bg-accent-soft/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
@@ -269,6 +270,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         <div
           class="sidebar-resize-handle hidden lg:block"
           data-sidebar-resize-handle
+          data-resize-hint={sidebarResizeHandleLabel}
           role="separator"
           aria-orientation="vertical"
           aria-label={sidebarResizeHandleLabel}
@@ -384,12 +386,37 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         const minRem = Number.parseFloat(style.getPropertyValue("--docs-sidebar-width-min")) || 22;
         const maxRem = Number.parseFloat(style.getPropertyValue("--docs-sidebar-width-max")) || 27.6;
         const storageKey = "docs.sidebar.width.rem";
+        const resizeHintDismissStorageKey = "docs.sidebar.resize.hint.dismissed";
+        const resizeHintDurationMs = 5200;
 
         const clampRem = (value: number) => Math.min(maxRem, Math.max(minRem, value));
         const roundRem = (value: number) => Math.round(value * 100) / 100;
         const pxToRem = (px: number) => {
           const rootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
           return px / rootFontPx;
+        };
+        let resizeHintTimer: number | null = null;
+
+        const hideResizeHint = (persistDismiss: boolean) => {
+          if (resizeHintTimer !== null) {
+            window.clearTimeout(resizeHintTimer);
+            resizeHintTimer = null;
+          }
+          html.classList.remove("show-sidebar-resize-hint");
+          if (!persistDismiss) return;
+          try {
+            localStorage.setItem(resizeHintDismissStorageKey, "1");
+          } catch {
+            // ignore storage errors in restricted contexts
+          }
+        };
+
+        const shouldShowResizeHint = (): boolean => {
+          try {
+            return localStorage.getItem(resizeHintDismissStorageKey) !== "1";
+          } catch {
+            return true;
+          }
         };
 
         const readSavedWidth = (): number | null => {
@@ -422,6 +449,12 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         if (savedWidth !== null) {
           applyWidth(savedWidth);
         }
+        if (shouldShowResizeHint()) {
+          html.classList.add("show-sidebar-resize-hint");
+          resizeHintTimer = window.setTimeout(() => {
+            hideResizeHint(false);
+          }, resizeHintDurationMs);
+        }
 
         let pointerId: number | null = null;
         let startX = 0;
@@ -439,6 +472,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
 
         resizeHandle.addEventListener("pointerdown", (event: PointerEvent) => {
           if (event.button !== 0 || pointerId !== null) return;
+          hideResizeHint(true);
           pointerId = event.pointerId;
           startX = event.clientX;
           startWidthRem = pxToRem(sidebarColumn.getBoundingClientRect().width);

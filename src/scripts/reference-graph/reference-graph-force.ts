@@ -34,6 +34,9 @@ export type ForceSimulation = {
   alpha: number;
   stepCount: number;
   repulsionRampElapsedSeconds: number;
+  rootFileId: string;
+  traversalNodeCount: number;
+  traversalEdgeCount: number;
 };
 
 export type ForceStepContext = {
@@ -46,6 +49,7 @@ export type ForceStepContext = {
   draggedFileId: string | null;
 };
 
+// Shared force-system constants for pair interaction, root keep-out, and collision thresholds.
 const ZERO_OFFSET: OffsetLike = { x: 0, y: 0 };
 const MAX_REPULSION_DIST_SQ = 840 * 840;
 const MIN_REPULSION_DIST_SQ = 18 * 18;
@@ -55,15 +59,9 @@ const ROOT_KEEP_OUT_OUTER_RADIUS = 640;
 const ROOT_KEEP_OUT_OUTER_RADIUS_SQ = ROOT_KEEP_OUT_OUTER_RADIUS * ROOT_KEEP_OUT_OUTER_RADIUS;
 const COLLISION_MIN_CENTER_X = NODE_WIDTH * 0.92;
 const COLLISION_MIN_CENTER_Y = NODE_HEIGHT * 0.86;
-const SECONDARY_EDGE_SPRING_SCALE = 0.32;
-const REPULSION_RAMP_START_SECONDS = 0.0;
-const REPULSION_RAMP_FULL_SECONDS = 2.0;
+const REPULSION_RAMP_DURATION_SECONDS = 2;
 
-function smoothstep01(value: number): number {
-  const x = clamp(value, 0, 1);
-  return x * x * (3 - 2 * x);
-}
-
+// Convert static layout + runtime offset into current force target position.
 function resolveTargetPosition(
   layout: GraphLayout,
   offsets: Map<string, OffsetLike>,
@@ -79,6 +77,7 @@ function resolveTargetPosition(
   };
 }
 
+// Pairwise inverse-square repulsion with depth/root-aware scaling.
 function applyRepulsionPair(
   a: ForceNodeState,
   b: ForceNodeState,
@@ -117,6 +116,7 @@ function applyRepulsionPair(
   }
 }
 
+// Axis-separated overlap resolution to keep node cards from visually intersecting.
 function applyCollisionPair(
   a: ForceNodeState,
   b: ForceNodeState,
@@ -171,6 +171,7 @@ function applyCollisionPair(
   }
 }
 
+// Keep simulation node states in sync with the current traversal set.
 function syncNodeCollection(sim: ForceSimulation, ctx: ForceStepContext): void {
   const nextIds = new Set(ctx.traversalNodes.map((node) => node.fileId));
   for (const nodeId of sim.nodes.keys()) {
@@ -198,15 +199,11 @@ function syncNodeCollection(sim: ForceSimulation, ctx: ForceStepContext): void {
   }
 }
 
+// Build or reuse simulation state, resetting repulsion ramp on topology/root changes.
 export function createForceSimulation(
   ctx: ForceStepContext,
   previous: ForceSimulation | null,
 ): ForceSimulation {
-  const canReuseRampTimer =
-    previous !== null &&
-    previous.nodes.size === ctx.traversalNodes.length &&
-    ctx.traversalNodes.every((node) => previous.nodes.has(node.fileId));
-
   const nodes = new Map<string, ForceNodeState>();
   for (const traversedNode of ctx.traversalNodes) {
     const target = resolveTargetPosition(ctx.layout, ctx.offsets, traversedNode.fileId);
@@ -223,11 +220,22 @@ export function createForceSimulation(
     });
   }
 
+  const shouldResetRepulsionRamp =
+    !previous ||
+    previous.rootFileId !== ctx.rootFileId ||
+    previous.traversalNodeCount !== ctx.traversalNodes.length ||
+    previous.traversalEdgeCount !== ctx.traversalEdges.length;
+
   return {
     nodes,
     alpha: Math.max(0.16, previous?.alpha ?? 0.64),
     stepCount: previous?.stepCount ?? 0,
-    repulsionRampElapsedSeconds: canReuseRampTimer ? previous.repulsionRampElapsedSeconds : 0,
+    repulsionRampElapsedSeconds: shouldResetRepulsionRamp
+      ? 0
+      : clamp(previous.repulsionRampElapsedSeconds, 0, REPULSION_RAMP_DURATION_SECONDS),
+    rootFileId: ctx.rootFileId,
+    traversalNodeCount: ctx.traversalNodes.length,
+    traversalEdgeCount: ctx.traversalEdges.length,
   };
 }
 
@@ -236,17 +244,20 @@ export function setForceHeat(sim: ForceSimulation | null, nextAlpha: number): vo
   sim.alpha = clamp(Math.max(sim.alpha, nextAlpha), 0, 1);
 }
 
+// One force tick: spring (solid edges), repulsion, collision, damping, and adaptive cooling.
 export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext, dtSeconds: number): number {
   if (ctx.traversalNodes.length === 0) return 0;
   syncNodeCollection(sim, ctx);
 
   const stepDt = clamp(dtSeconds * 60, 0.4, 1.8);
-  sim.repulsionRampElapsedSeconds += dtSeconds;
-  const repulsionRampSpan = Math.max(1e-3, REPULSION_RAMP_FULL_SECONDS - REPULSION_RAMP_START_SECONDS);
-  const repulsionRampProgress =
-    (sim.repulsionRampElapsedSeconds - REPULSION_RAMP_START_SECONDS) / repulsionRampSpan;
-  const repulsionRampFactor = smoothstep01(repulsionRampProgress);
-
+  const repulsionRampProgress = clamp(
+    sim.repulsionRampElapsedSeconds / REPULSION_RAMP_DURATION_SECONDS,
+    0,
+    1,
+  );
+  // Smooth 0->1 easing over the initial ramp window to prevent an initial violent repulsion kick.
+  const repulsionRamp =
+    repulsionRampProgress * repulsionRampProgress * (3 - 2 * repulsionRampProgress);
   const alpha = clamp(sim.alpha, 0, 1);
   const alphaForce = Math.pow(alpha, 1.25);
   const alphaRelax = Math.pow(alpha, 1.1);
@@ -258,9 +269,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const centerK = (0.00072 + ctx.tuning.center * 0.0105) * (0.05 + alphaForce * 0.62);
   const springK = (0.003 + ctx.tuning.link * 0.028) * (0.13 + alphaRelax * 0.62);
   const repulsionK =
-    (30 + ctx.tuning.repulsion * 255) * (0.34 + alphaRelax * 0.72) * repulsionRampFactor;
-  const collisionK =
-    (0.03 + ctx.tuning.repulsion * 0.12) * (0.42 + alphaRelax * 0.64) * repulsionRampFactor;
+    (56 + ctx.tuning.repulsion * 380) * (0.44 + alphaRelax * 0.88) * repulsionRamp;
+  const collisionK = (0.042 + ctx.tuning.repulsion * 0.17) * (0.5 + alphaRelax * 0.74);
   const damping = clamp(0.89 - ctx.tuning.link * 0.014 + (1 - alpha) * 0.06, 0.88, 0.98);
   const speedLimit = 22;
 
@@ -287,6 +297,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   }
 
   for (const edge of ctx.traversalEdges) {
+    // Dashed(secondary) edges are visual references only: no spring force.
+    if (edge.isCycle) continue;
     const source = sim.nodes.get(edge.source);
     const target = sim.nodes.get(edge.target);
     if (!source || !target) continue;
@@ -305,8 +317,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     const desired = clamp(baseDist * ctx.tuning.linkDistance, 112, 760);
     const delta = dist - desired;
 
-    const edgeSpringScale = edge.isCycle ? SECONDARY_EDGE_SPRING_SCALE : 1;
-    const force = delta * springK * edgeSpringScale * stepDt;
+    const force = delta * springK * stepDt;
     const fx = (dx / dist) * force;
     const fy = (dy / dist) * force;
 
@@ -323,7 +334,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const rootNode = sim.nodes.get(rootId);
   if (rootNode && rootNode.fileId !== draggedId) {
     const keepOutStrength =
-      (0.092 + ctx.tuning.repulsion * 0.46) * (0.62 + alphaForce * 1.42) * repulsionRampFactor;
+      (0.092 + ctx.tuning.repulsion * 0.46) * (0.62 + alphaForce * 1.42) * repulsionRamp;
     for (const traversedNode of ctx.traversalNodes) {
       const node = sim.nodes.get(traversedNode.fileId);
       if (!node || node.fileId === rootId || node.fileId === draggedId) continue;
@@ -426,5 +437,10 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const injection = Math.min(0.006, energyPerNode * 0.0045);
   sim.alpha = clamp(sim.alpha * cooling + injection, 0, 1);
   sim.stepCount += 1;
+  sim.repulsionRampElapsedSeconds = clamp(
+    sim.repulsionRampElapsedSeconds + dtSeconds,
+    0,
+    REPULSION_RAMP_DURATION_SECONDS,
+  );
   return totalEnergy;
 }

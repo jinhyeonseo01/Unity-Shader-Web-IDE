@@ -29,6 +29,13 @@ export function getTechBlogButtonLabel(locale: Locale): string {
   return locale === "en" ? TECH_BLOG_BUTTON_LABEL_EN : TECH_BLOG_BUTTON_LABEL;
 }
 
+export function getTechBlogUrl(locale: Locale): string {
+  if (locale === "en") {
+    return new URL("en/", TECH_BLOG_URL).toString();
+  }
+  return TECH_BLOG_URL;
+}
+
 type QuickLinkLabelKey = Extract<
   I18nTextKey,
   "quicklink.home" | "quicklink.viewer" | "quicklink.quickStart" | "quicklink.roadmap"

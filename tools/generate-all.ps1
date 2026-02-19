@@ -32,15 +32,17 @@ function Write-ShaderReferenceGraphPage {
 
   $md = @()
   $md += "---"
-  $md += 'title: "Shader Reference Graph View"'
+  $md += 'title: "Shader Reference Graph Viewer"'
   $md += ('description: "Unity {0} include 기반 셰이더 참조 그래프 뷰."' -f $VersionDir)
   $md += "---"
   $md += ""
-  $md += "# Shader Reference Graph View"
+  $md += "# Shader Reference Graph Viewer"
   $md += ""
   $md += "## Graph Viewer"
   $md += ""
   $md += '<div data-shader-refgraph-root data-viewer-version="' + $VersionDir + '" class="shader-refgraph-root"></div>'
+  $md += ""
+  $md += "> 조작: 휠 스크롤로 확대/축소, 휠 클릭 드래그 또는 좌클릭 드래그(빈 영역)로 화면 이동, 우클릭으로 포커스 취소, 휠 클릭으로 시뮬레이션 정지, 노드 클릭으로 포커스."
   $md += ""
   $md += "> include 관계만을 사용해 하향/역방향 참조를 탐색합니다."
   $md += ""

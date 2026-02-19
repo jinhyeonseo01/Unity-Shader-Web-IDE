@@ -33,6 +33,15 @@ import {
   type ForceStepContext,
   type ForceTuning,
 } from "./reference-graph-force";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleDot,
+  LocateFixed,
+  RefreshCw,
+  Settings2,
+} from "lucide";
 import type { ReferenceGraphManifest } from "./types";
 
 // Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
@@ -41,10 +50,13 @@ type MountedRefGraphLayout = {
   markerId: string;
   shellEl: HTMLElement;
   controlsEl: HTMLElement;
+  historyBackButton: HTMLButtonElement;
+  historyForwardButton: HTMLButtonElement;
   resetControlsButton: HTMLButtonElement;
   cornerControlsEl: HTMLElement;
   settingsPanelEl: HTMLElement;
   settingsToggleButton: HTMLButtonElement;
+  settingsToggleLabelEl: HTMLElement;
   searchInputEl: HTMLInputElement;
   searchMetaEl: HTMLElement;
   statusEl: HTMLElement;
@@ -84,6 +96,8 @@ type PanState = {
   startClientY: number;
   baseX: number;
   baseY: number;
+  moved: boolean;
+  moveThresholdPx: number;
 };
 
 type NodeOffset = {
@@ -145,12 +159,17 @@ type GraphRuntimeState = {
   nodeElements: Map<string, SVGGElement>;
   lastDraggedNode: { fileId: string; timestamp: number } | null;
   interactionTimer: number | null;
+  rootHistoryBackStack: string[];
+  rootHistoryForwardStack: string[];
 };
+
+type RootHistoryMode = "push" | "none";
 
 type SelectRootOptions = {
   resetViewport: boolean;
   syncUrl: boolean;
   interactionBoost?: boolean;
+  historyMode?: RootHistoryMode;
 };
 
 type SelectRootFromInteractionOptions = {
@@ -160,10 +179,12 @@ type SelectRootFromInteractionOptions = {
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
 
 const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 8;
+const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
 const DEFAULT_MAX_DEPTH = 10;
 const MIN_MAX_DEPTH = 1;
@@ -192,6 +213,53 @@ const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
 
 function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
+}
+
+// Render Lucide icon-node data into a namespaced SVG for both HTML and SVG UI.
+function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement {
+  const iconEl = createSvgElement("svg");
+  iconEl.setAttribute("viewBox", "0 0 24 24");
+  iconEl.setAttribute("fill", "none");
+  iconEl.setAttribute("stroke", "currentColor");
+  iconEl.setAttribute("stroke-width", "2");
+  iconEl.setAttribute("stroke-linecap", "round");
+  iconEl.setAttribute("stroke-linejoin", "round");
+  iconEl.setAttribute("aria-hidden", "true");
+  iconEl.setAttribute("class", className);
+
+  for (const [tagName, attrs] of iconNode) {
+    const child = document.createElementNS(SVG_NS, tagName);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === undefined) continue;
+      child.setAttribute(name, String(value));
+    }
+    iconEl.appendChild(child);
+  }
+  return iconEl;
+}
+
+function mountControlIcons(root: HTMLElement): void {
+  const historyBackIconHost = root.querySelector<HTMLElement>("[data-rg-history-back-icon]");
+  if (historyBackIconHost) {
+    historyBackIconHost.replaceChildren(createLucideIcon(ChevronLeft as IconNode, "shader-refgraph-control-icon"));
+  }
+
+  const historyForwardIconHost = root.querySelector<HTMLElement>("[data-rg-history-forward-icon]");
+  if (historyForwardIconHost) {
+    historyForwardIconHost.replaceChildren(
+      createLucideIcon(ChevronRight as IconNode, "shader-refgraph-control-icon"),
+    );
+  }
+
+  const resetIconHost = root.querySelector<HTMLElement>("[data-rg-reset-icon]");
+  if (resetIconHost) {
+    resetIconHost.replaceChildren(createLucideIcon(RefreshCw as IconNode, "shader-refgraph-control-icon"));
+  }
+
+  const settingsIconHost = root.querySelector<HTMLElement>("[data-rg-settings-icon]");
+  if (settingsIconHost) {
+    settingsIconHost.replaceChildren(createLucideIcon(Settings2 as IconNode, "shader-refgraph-control-icon"));
+  }
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
@@ -291,9 +359,44 @@ function syncSettingsUiState(state: GraphRuntimeState): void {
   state.root.classList.toggle("is-settings-open", state.settingsUiOpen);
   state.layout.settingsToggleButton.classList.toggle("is-active", state.settingsUiOpen);
   state.layout.settingsToggleButton.setAttribute("aria-expanded", String(state.settingsUiOpen));
-  state.layout.settingsToggleButton.textContent = state.settingsUiOpen
+  state.layout.settingsToggleLabelEl.textContent = state.settingsUiOpen
     ? "Graph Controls: On"
     : "Graph Controls: Off";
+}
+
+function syncRootHistoryUi(state: GraphRuntimeState): void {
+  const canGoBack = state.rootHistoryBackStack.length > 0;
+  const canGoForward = state.rootHistoryForwardStack.length > 0;
+
+  state.layout.historyBackButton.disabled = !canGoBack;
+  state.layout.historyBackButton.setAttribute("aria-disabled", String(!canGoBack));
+  state.layout.historyForwardButton.disabled = !canGoForward;
+  state.layout.historyForwardButton.setAttribute("aria-disabled", String(!canGoForward));
+}
+
+function pushRootHistory(state: GraphRuntimeState, nextRootFileId: string): void {
+  const currentRootFileId = state.selectedRootId;
+  if (!currentRootFileId || currentRootFileId === nextRootFileId) return;
+  state.rootHistoryBackStack.push(currentRootFileId);
+  state.rootHistoryForwardStack.length = 0;
+}
+
+function popBackRootHistory(state: GraphRuntimeState): string | null {
+  const previous = state.rootHistoryBackStack.pop();
+  if (!previous) return null;
+  if (state.selectedRootId) {
+    state.rootHistoryForwardStack.push(state.selectedRootId);
+  }
+  return previous;
+}
+
+function popForwardRootHistory(state: GraphRuntimeState): string | null {
+  const next = state.rootHistoryForwardStack.pop();
+  if (!next) return null;
+  if (state.selectedRootId) {
+    state.rootHistoryBackStack.push(state.selectedRootId);
+  }
+  return next;
 }
 
 function closeSearchOverlay(state: GraphRuntimeState): void {
@@ -341,7 +444,7 @@ function isNodeActionTarget(target: Element | null): boolean {
 }
 
 function shouldClearPinnedHoverFromPointer(event: PointerEvent): boolean {
-  return event.pointerType === "mouse" && (event.button === 0 || event.button === 2);
+  return event.pointerType === "mouse" && event.button === 2;
 }
 
 function clearPinnedHover(state: GraphRuntimeState): void {
@@ -679,7 +782,7 @@ function renderSearchResults(state: GraphRuntimeState): void {
 
     button.append(pathEl, badgeEl);
     button.addEventListener("click", () => {
-      selectRootFromInteraction(state, file.fileId);
+      selectRootFromInteraction(state, file.fileId, { resetViewport: true });
     });
     state.layout.resultsEl.appendChild(button);
   }
@@ -871,7 +974,6 @@ function startNodeDrag(
     moved: false,
   };
 
-  freezeSimulationMotion(state);
   setHoveredNode(state, fileId);
   nodeEl.classList.add("is-dragging");
   state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
@@ -962,7 +1064,6 @@ function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
   } else {
     // Treat pointer up below drag threshold as a click-like activation for focus lock.
     pinHoverToNode(state, drag.fileId);
-    freezeSimulationMotion(state);
   }
   event.preventDefault();
   return true;
@@ -992,9 +1093,13 @@ function startPan(state: GraphRuntimeState, event: PointerEvent): boolean {
     startClientY: event.clientY,
     baseX: state.viewport.x,
     baseY: state.viewport.y,
+    moved: false,
+    moveThresholdPx: isMiddleButton ? MIDDLE_PAN_MOVE_THRESHOLD_PX : 0,
   };
 
-  freezeSimulationMotion(state);
+  if (isMiddleButton) {
+    freezeSimulationMotion(state);
+  }
   state.layout.canvasWrapEl.setPointerCapture(event.pointerId);
   setInteractionModeClass(state);
   markInteracting(state);
@@ -1010,6 +1115,21 @@ function updatePan(state: GraphRuntimeState, event: PointerEvent): boolean {
 
   const deltaX = event.clientX - pan.startClientX;
   const deltaY = event.clientY - pan.startClientY;
+  if (!pan.moved && pan.moveThresholdPx > 0) {
+    if (Math.hypot(deltaX, deltaY) < pan.moveThresholdPx) {
+      event.preventDefault();
+      return true;
+    }
+    pan.moved = true;
+    // Rebase baseline at threshold crossing to avoid a visible jump.
+    pan.startClientX = event.clientX;
+    pan.startClientY = event.clientY;
+    pan.baseX = state.viewport.x;
+    pan.baseY = state.viewport.y;
+    event.preventDefault();
+    return true;
+  }
+
   state.viewport.x = pan.baseX + deltaX;
   state.viewport.y = pan.baseY + deltaY;
   applyViewportTransform(state);
@@ -1063,18 +1183,21 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   rootButtonHitEl.setAttribute("class", "shader-refgraph-node-root-button-hit");
   rootButtonEl.appendChild(rootButtonHitEl);
 
-  const rootButtonIconEl = createSvgElement("text");
-  rootButtonIconEl.setAttribute("x", "8");
-  rootButtonIconEl.setAttribute("y", "11.8");
-  rootButtonIconEl.setAttribute("text-anchor", "middle");
-  rootButtonIconEl.setAttribute("class", "shader-refgraph-node-root-button-icon");
-  rootButtonIconEl.textContent = isCurrentRoot ? "●" : "◎";
+  const rootButtonIconEl = createLucideIcon(
+    (isCurrentRoot ? CircleDot : LocateFixed) as IconNode,
+    "shader-refgraph-node-root-button-icon",
+  );
+  rootButtonIconEl.setAttribute("x", "2");
+  rootButtonIconEl.setAttribute("y", "2");
+  rootButtonIconEl.setAttribute("width", "12");
+  rootButtonIconEl.setAttribute("height", "12");
   rootButtonEl.appendChild(rootButtonIconEl);
 
   const setNodeAsRoot = () => {
     if (isCurrentRoot) return;
-    pinHoverToNode(state, fileId);
-    selectRootFromInteraction(state, fileId, { freezeMotion: true });
+    clearPinnedHover(state);
+    setHoveredNode(state, null);
+    selectRootFromInteraction(state, fileId, { resetViewport: true });
   };
 
   rootButtonEl.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -1104,12 +1227,11 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   linkEl.setAttribute("href", withLocalePrefix(file.routePath));
   linkEl.setAttribute("aria-label", `Open code page: ${file.fileId}`);
 
-  const iconEl = createSvgElement("text");
-  iconEl.setAttribute("x", String(NODE_WIDTH - 18));
-  iconEl.setAttribute("y", "19");
-  iconEl.setAttribute("text-anchor", "middle");
-  iconEl.setAttribute("class", "shader-refgraph-node-link-icon");
-  iconEl.textContent = "↗";
+  const iconEl = createLucideIcon(ArrowUpRight as IconNode, "shader-refgraph-node-link-icon");
+  iconEl.setAttribute("x", String(NODE_WIDTH - 24));
+  iconEl.setAttribute("y", "10");
+  iconEl.setAttribute("width", "12");
+  iconEl.setAttribute("height", "12");
 
   linkEl.appendChild(iconEl);
   nodeEl.appendChild(linkEl);
@@ -1126,10 +1248,12 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
 
   if (options.resetViewport) {
     state.nodeOffsets.clear();
+    // Always clear pinned focus on refresh-style rerender.
+    state.pinnedHoverFileId = null;
   }
   pruneNodeOffsets(state);
   rebuildDirectionAdjacency(state);
-  if (state.pinnedHoverFileId) {
+  if (!options.resetViewport && state.pinnedHoverFileId) {
     const hasPinned = state.currentTraversal.nodes.some((node) => node.fileId === state.pinnedHoverFileId);
     if (!hasPinned) {
       state.pinnedHoverFileId = null;
@@ -1305,6 +1429,17 @@ function selectRootFile(
   options: SelectRootOptions,
 ): void {
   if (!state.model.filesById.has(fileId)) return;
+  if ((options.historyMode ?? "none") === "push") {
+    pushRootHistory(state, fileId);
+  }
+  if (state.selectedRootId === fileId) {
+    if (options.syncUrl) {
+      syncRootToUrl(fileId);
+    }
+    syncRootHistoryUi(state);
+    renderSearchResults(state);
+    return;
+  }
   state.selectedRootId = fileId;
   state.lastDraggedNode = null;
   if (options.interactionBoost) {
@@ -1315,6 +1450,7 @@ function selectRootFile(
     syncRootToUrl(fileId);
   }
   renderGraph(state, { resetViewport: options.resetViewport });
+  syncRootHistoryUi(state);
   renderSearchResults(state);
 }
 
@@ -1330,12 +1466,49 @@ function selectRootFromInteraction(
     resetViewport: options.resetViewport ?? false,
     syncUrl: options.syncUrl ?? true,
     interactionBoost: true,
+    historyMode: "push",
   });
 }
 
 function selectRootFromNodeActivation(state: GraphRuntimeState, fileId: string): void {
-  freezeSimulationMotion(state);
-  selectRootFile(state, fileId, { resetViewport: false, syncUrl: true });
+  selectRootFile(state, fileId, {
+    resetViewport: false,
+    syncUrl: true,
+    interactionBoost: true,
+    historyMode: "push",
+  });
+}
+
+function selectPreviousRootFromHistory(state: GraphRuntimeState): void {
+  const previousRootFileId = popBackRootHistory(state);
+  if (!previousRootFileId) {
+    syncRootHistoryUi(state);
+    return;
+  }
+  clearPinnedHover(state);
+  setHoveredNode(state, null);
+  selectRootFile(state, previousRootFileId, {
+    resetViewport: true,
+    syncUrl: true,
+    interactionBoost: true,
+    historyMode: "none",
+  });
+}
+
+function selectNextRootFromHistory(state: GraphRuntimeState): void {
+  const nextRootFileId = popForwardRootHistory(state);
+  if (!nextRootFileId) {
+    syncRootHistoryUi(state);
+    return;
+  }
+  clearPinnedHover(state);
+  setHoveredNode(state, null);
+  selectRootFile(state, nextRootFileId, {
+    resetViewport: true,
+    syncUrl: true,
+    interactionBoost: true,
+    historyMode: "none",
+  });
 }
 
 function registerPanZoomHandlers(state: GraphRuntimeState): void {
@@ -1351,6 +1524,11 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
     if (event.button === 1) {
       event.preventDefault();
     }
+  });
+
+  // Disable native browser context menu inside the graph surface.
+  canvasWrap.addEventListener("contextmenu", (event: MouseEvent) => {
+    event.preventDefault();
   });
 
   canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -1382,7 +1560,6 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
     "wheel",
     (event: WheelEvent) => {
       event.preventDefault();
-      freezeSimulationMotion(state);
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
@@ -1433,19 +1610,6 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
         <div class="shader-refgraph-search-row">
           <div class="shader-refgraph-search-head">
             <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
-            <button
-              type="button"
-              class="shader-refgraph-icon-button shader-refgraph-reset-controls"
-              data-rg-reset-controls
-              aria-label="Reset graph controls"
-              title="Reset graph controls"
-            >
-              <svg viewBox="0 0 24 24" class="shader-refgraph-reset-icon" aria-hidden="true">
-                <path
-                  d="M3.9 12a8.1 8.1 0 0 1 13.83-5.73l1.26 1.26H15.9a1 1 0 1 0 0 2h5.5a1 1 0 0 0 1-1v-5.5a1 1 0 1 0-2 0v2.05l-1.26-1.25A10.1 10.1 0 1 0 22.1 12a1 1 0 1 0-2 0A8.1 8.1 0 1 1 3.9 12Z"
-                ></path>
-              </svg>
-            </button>
           </div>
           <input
             id="${searchInputId}"
@@ -1471,14 +1635,46 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
       </section>
 
       <div class="shader-refgraph-corner-controls" data-rg-corner-controls>
-        <button
-          type="button"
-          class="shader-refgraph-tab shader-refgraph-settings-toggle"
-          data-rg-toggle-settings
-          aria-expanded="false"
-        >
-          Graph Controls: Off
-        </button>
+        <div class="shader-refgraph-corner-actions">
+          <button
+            type="button"
+            class="shader-refgraph-icon-button shader-refgraph-history-button"
+            data-rg-history-back
+            aria-label="Go to previous root"
+            title="Previous root"
+            disabled
+          >
+            <span class="shader-refgraph-icon-slot" data-rg-history-back-icon></span>
+          </button>
+          <button
+            type="button"
+            class="shader-refgraph-icon-button shader-refgraph-history-button"
+            data-rg-history-forward
+            aria-label="Go to next root"
+            title="Next root"
+            disabled
+          >
+            <span class="shader-refgraph-icon-slot" data-rg-history-forward-icon></span>
+          </button>
+          <button
+            type="button"
+            class="shader-refgraph-icon-button shader-refgraph-reset-controls"
+            data-rg-reset-controls
+            aria-label="Reset graph controls"
+            title="Reset graph controls"
+          >
+            <span class="shader-refgraph-icon-slot" data-rg-reset-icon></span>
+          </button>
+          <button
+            type="button"
+            class="shader-refgraph-tab shader-refgraph-settings-toggle"
+            data-rg-toggle-settings
+            aria-expanded="false"
+          >
+            <span class="shader-refgraph-tab-icon" data-rg-settings-icon></span>
+            <span data-rg-settings-label>Graph Controls: Off</span>
+          </button>
+        </div>
         <section class="shader-refgraph-settings-panel" data-rg-settings-panel>
           <div class="shader-refgraph-tab-row">
             <div class="shader-refgraph-tabs" role="tablist" aria-label="Graph direction">
@@ -1507,20 +1703,6 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
               step="1"
               value="${DEFAULT_MAX_DEPTH}"
               data-rg-depth-range
-            />
-
-            <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
-              FPS <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
-            </label>
-            <input
-              id="${frameRateRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="${MIN_SIMULATION_ACTIVE_FPS}"
-              max="${MAX_SIMULATION_ACTIVE_FPS}"
-              step="1"
-              value="${DEFAULT_SIMULATION_ACTIVE_FPS}"
-              data-rg-framerate-range
             />
 
             <label class="shader-refgraph-range-label" for="${centerRangeId}">
@@ -1593,6 +1775,21 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
               data-rg-linkdistance-range
             />
           </div>
+          <div class="shader-refgraph-fps-block">
+            <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
+              FPS <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
+            </label>
+            <input
+              id="${frameRateRangeId}"
+              class="shader-refgraph-range"
+              type="range"
+              min="${MIN_SIMULATION_ACTIVE_FPS}"
+              max="${MAX_SIMULATION_ACTIVE_FPS}"
+              step="1"
+              value="${DEFAULT_SIMULATION_ACTIVE_FPS}"
+              data-rg-framerate-range
+            />
+          </div>
           <p class="shader-refgraph-status" data-rg-status></p>
         </section>
       </div>
@@ -1625,10 +1822,13 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     markerId,
     shellEl: root.querySelector<HTMLElement>(".shader-refgraph-shell")!,
     controlsEl: root.querySelector<HTMLElement>(".shader-refgraph-controls")!,
+    historyBackButton: root.querySelector<HTMLButtonElement>("[data-rg-history-back]")!,
+    historyForwardButton: root.querySelector<HTMLButtonElement>("[data-rg-history-forward]")!,
     resetControlsButton: root.querySelector<HTMLButtonElement>("[data-rg-reset-controls]")!,
     cornerControlsEl: root.querySelector<HTMLElement>("[data-rg-corner-controls]")!,
     settingsPanelEl: root.querySelector<HTMLElement>("[data-rg-settings-panel]")!,
     settingsToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-settings]")!,
+    settingsToggleLabelEl: root.querySelector<HTMLElement>("[data-rg-settings-label]")!,
     searchInputEl: root.querySelector<HTMLInputElement>(".shader-refgraph-input")!,
     searchMetaEl: root.querySelector<HTMLElement>("[data-rg-search-meta]")!,
     statusEl: root.querySelector<HTMLElement>("[data-rg-status]")!,
@@ -1655,6 +1855,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     edgesLayerEl: root.querySelector<SVGGElement>("[data-rg-edges]")!,
     nodesLayerEl: root.querySelector<SVGGElement>("[data-rg-nodes]")!,
   };
+  mountControlIcons(root);
   return layout;
 }
 
@@ -1718,6 +1919,8 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     nodeElements: new Map<string, SVGGElement>(),
     lastDraggedNode: null,
     interactionTimer: null,
+    rootHistoryBackStack: [],
+    rootHistoryForwardStack: [],
   };
 }
 
@@ -1775,6 +1978,12 @@ function registerUiHandlers(state: GraphRuntimeState): void {
 
   state.layout.resetControlsButton.addEventListener("click", () => {
     resetGraphControls(state);
+  });
+  state.layout.historyBackButton.addEventListener("click", () => {
+    selectPreviousRootFromHistory(state);
+  });
+  state.layout.historyForwardButton.addEventListener("click", () => {
+    selectNextRootFromHistory(state);
   });
 
   for (const button of state.layout.directionButtons) {
@@ -1896,6 +2105,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
   syncForceControlInputs(state);
   syncSearchUiState(state);
   syncSettingsUiState(state);
+  syncRootHistoryUi(state);
 
   const initialRoot = resolveInitialRootFileId(model, root);
   if (!initialRoot) {
