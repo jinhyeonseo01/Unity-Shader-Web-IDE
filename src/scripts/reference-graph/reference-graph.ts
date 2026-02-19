@@ -186,7 +186,7 @@ const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 8;
 const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
-const DEFAULT_MAX_DEPTH = 10;
+const DEFAULT_MAX_DEPTH = 7;
 const MIN_MAX_DEPTH = 1;
 const MAX_MAX_DEPTH = 10;
 const DEFAULT_SIMULATION_ACTIVE_FPS = 20;
@@ -364,6 +364,7 @@ function syncSettingsUiState(state: GraphRuntimeState): void {
     : "Graph Controls: Off";
 }
 
+// Keep root-history buttons in sync with current back/forward stack availability.
 function syncRootHistoryUi(state: GraphRuntimeState): void {
   const canGoBack = state.rootHistoryBackStack.length > 0;
   const canGoForward = state.rootHistoryForwardStack.length > 0;
@@ -399,26 +400,30 @@ function popForwardRootHistory(state: GraphRuntimeState): string | null {
   return next;
 }
 
-function closeSearchOverlay(state: GraphRuntimeState): void {
+// Blur currently focused control only when it belongs to the given overlay/container.
+function blurActiveElementInside(container: HTMLElement): void {
   const active = document.activeElement;
-  if (active instanceof HTMLElement && state.layout.controlsEl.contains(active)) {
+  if (active instanceof HTMLElement && container.contains(active)) {
     active.blur();
   }
+}
+
+function closeSearchOverlay(state: GraphRuntimeState): void {
+  blurActiveElementInside(state.layout.controlsEl);
   if (!state.searchUiFocused) return;
   state.searchUiFocused = false;
   syncSearchUiState(state);
 }
 
+// Collapse right controls overlay while safely releasing focus from inner controls.
 function closeSettingsOverlay(state: GraphRuntimeState): void {
   if (!state.settingsUiOpen) return;
-  const active = document.activeElement;
-  if (active instanceof HTMLElement && state.layout.settingsPanelEl.contains(active)) {
-    active.blur();
-  }
+  blurActiveElementInside(state.layout.settingsPanelEl);
   state.settingsUiOpen = false;
   syncSettingsUiState(state);
 }
 
+// Restore graph-view knobs to default traversal/render tuning and rerender from scratch.
 function resetGraphControls(state: GraphRuntimeState): void {
   state.direction = "downstream";
   state.showCycleReferences = true;
@@ -546,9 +551,15 @@ function runSimulationStep(state: GraphRuntimeState, now: number): void {
   }
   const elapsedMs = now - state.simulationLastTime;
   const elapsedSinceInteraction = now - state.lastInteractionAt;
-  const useIdleRate =
-    elapsedSinceInteraction >= SIMULATION_IDLE_AFTER_MS ||
-    (state.simulationLastEnergy > 0 && state.simulationLastEnergy <= SIMULATION_LOW_MOTION_ENERGY);
+  const idleByTimeout = elapsedSinceInteraction >= SIMULATION_IDLE_AFTER_MS;
+  const idleByLowMotion =
+    state.simulationLastEnergy > 0 && state.simulationLastEnergy <= SIMULATION_LOW_MOTION_ENERGY;
+  const useIdleRate = idleByTimeout || idleByLowMotion;
+  // Timeout is treated as a hard-stop guard: end simulation instead of running at idle FPS.
+  if (idleByTimeout && state.nodeDragState === null) {
+    freezeSimulationMotion(state);
+    return;
+  }
   const activeFps = clamp(
     Math.round(state.simulationActiveFps),
     MIN_SIMULATION_ACTIVE_FPS,
@@ -1462,6 +1473,7 @@ function selectRootFile(
   renderSearchResults(state);
 }
 
+// Interaction-facing root selection entry point (search results, node actions, etc.).
 function selectRootFromInteraction(
   state: GraphRuntimeState,
   fileId: string,
@@ -1478,38 +1490,35 @@ function selectRootFromInteraction(
   });
 }
 
-function selectPreviousRootFromHistory(state: GraphRuntimeState): void {
-  const previousRootFileId = popBackRootHistory(state);
-  if (!previousRootFileId) {
+// Shared history navigation handler for back/forward root transitions.
+function selectRootFromHistory(
+  state: GraphRuntimeState,
+  popHistoryTarget: (state: GraphRuntimeState) => string | null,
+): void {
+  const historyRootFileId = popHistoryTarget(state);
+  if (!historyRootFileId) {
     syncRootHistoryUi(state);
     return;
   }
   clearPinnedHover(state);
   setHoveredNode(state, null);
-  selectRootFile(state, previousRootFileId, {
+  selectRootFile(state, historyRootFileId, {
     resetViewport: true,
     syncUrl: true,
     interactionBoost: true,
     historyMode: "none",
   });
+}
+
+function selectPreviousRootFromHistory(state: GraphRuntimeState): void {
+  selectRootFromHistory(state, popBackRootHistory);
 }
 
 function selectNextRootFromHistory(state: GraphRuntimeState): void {
-  const nextRootFileId = popForwardRootHistory(state);
-  if (!nextRootFileId) {
-    syncRootHistoryUi(state);
-    return;
-  }
-  clearPinnedHover(state);
-  setHoveredNode(state, null);
-  selectRootFile(state, nextRootFileId, {
-    resetViewport: true,
-    syncUrl: true,
-    interactionBoost: true,
-    historyMode: "none",
-  });
+  selectRootFromHistory(state, popForwardRootHistory);
 }
 
+// Register pan/zoom and pointer arbitration for canvas interactions.
 function registerPanZoomHandlers(state: GraphRuntimeState): void {
   const canvasWrap = state.layout.canvasWrapEl;
 
@@ -1932,6 +1941,30 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
   };
 }
 
+function parseClampedInt(value: string, fallback: number, min: number, max: number): number {
+  const parsed = Number.parseInt(value, 10);
+  return clamp(Number.isFinite(parsed) ? parsed : fallback, min, max);
+}
+
+// Unified interaction bump for UI control changes (mark active + reheat).
+function bumpSimulationFromControlInput(state: GraphRuntimeState, alpha = 0.52): void {
+  boostInteractiveFrameRate(state);
+  reheatSimulation(state, alpha);
+}
+
+// Bind 0..100 range input into a force tuning slot with shared redraw/reheat behavior.
+function bindPercentForceControl(
+  state: GraphRuntimeState,
+  input: HTMLInputElement,
+  applyValue: (value: number) => void,
+): void {
+  input.addEventListener("input", () => {
+    applyValue(readRangePercent(input));
+    syncForceControlText(state);
+    bumpSimulationFromControlInput(state);
+  });
+}
+
 // Bind UI events for search/toggles/controls and outside-click overlay handling.
 function registerUiHandlers(state: GraphRuntimeState): void {
   document.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -2028,9 +2061,9 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   }
 
   state.layout.depthRangeEl.addEventListener("input", () => {
-    const parsed = Number.parseInt(state.layout.depthRangeEl.value, 10);
-    const nextDepth = clamp(
-      Number.isFinite(parsed) ? parsed : DEFAULT_MAX_DEPTH,
+    const nextDepth = parseClampedInt(
+      state.layout.depthRangeEl.value,
+      DEFAULT_MAX_DEPTH,
       MIN_MAX_DEPTH,
       MAX_MAX_DEPTH,
     );
@@ -2042,49 +2075,35 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     renderSearchResults(state);
   });
   state.layout.frameRateRangeEl.addEventListener("input", () => {
-    const parsed = Number.parseInt(state.layout.frameRateRangeEl.value, 10);
-    const nextFps = clamp(
-      Number.isFinite(parsed) ? parsed : DEFAULT_SIMULATION_ACTIVE_FPS,
+    const nextFps = parseClampedInt(
+      state.layout.frameRateRangeEl.value,
+      DEFAULT_SIMULATION_ACTIVE_FPS,
       MIN_SIMULATION_ACTIVE_FPS,
       MAX_SIMULATION_ACTIVE_FPS,
     );
     if (nextFps === state.simulationActiveFps) return;
     state.simulationActiveFps = nextFps;
     syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.34);
+    bumpSimulationFromControlInput(state, 0.34);
   });
 
-  state.layout.centerRangeEl.addEventListener("input", () => {
-    state.forceTuning.center = readRangePercent(state.layout.centerRangeEl);
-    syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.52);
+  bindPercentForceControl(state, state.layout.centerRangeEl, (value) => {
+    state.forceTuning.center = value;
   });
-  state.layout.repulsionRangeEl.addEventListener("input", () => {
-    state.forceTuning.repulsion = readRangePercent(state.layout.repulsionRangeEl);
-    syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.52);
+  bindPercentForceControl(state, state.layout.repulsionRangeEl, (value) => {
+    state.forceTuning.repulsion = value;
   });
-  state.layout.linkRangeEl.addEventListener("input", () => {
-    state.forceTuning.link = readRangePercent(state.layout.linkRangeEl);
-    syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.52);
+  bindPercentForceControl(state, state.layout.linkRangeEl, (value) => {
+    state.forceTuning.link = value;
   });
-  state.layout.radialRangeEl.addEventListener("input", () => {
-    state.forceTuning.radial = readRangePercent(state.layout.radialRangeEl);
-    syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.52);
+  bindPercentForceControl(state, state.layout.radialRangeEl, (value) => {
+    state.forceTuning.radial = value;
   });
   state.layout.linkDistanceRangeEl.addEventListener("input", () => {
     const raw = Number.parseFloat(state.layout.linkDistanceRangeEl.value);
     state.forceTuning.linkDistance = clamp((Number.isFinite(raw) ? raw : 100) / 100, 0.6, 1.8);
     syncForceControlText(state);
-    boostInteractiveFrameRate(state);
-    reheatSimulation(state, 0.52);
+    bumpSimulationFromControlInput(state);
   });
 
   window.addEventListener("resize", () => {

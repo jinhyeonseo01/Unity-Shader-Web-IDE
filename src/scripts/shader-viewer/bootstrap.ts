@@ -7,6 +7,7 @@ import type {
   ViewerOutlineItem,
   ViewerReference,
   ViewerSymbol,
+  ViewerSymbolChunkEntry,
   ViewerSymbolsIndex,
   ViewerSymbolsChunk,
 } from "./types";
@@ -154,12 +155,305 @@ type MountedViewerLayout = {
   editorEl: HTMLElement;
 };
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(path, { credentials: "same-origin" });
+type CachedSymbolIndexEntry = {
+  index: ViewerSymbolsIndex;
+  cachedAt: number;
+};
+
+type ResolvedSymbolChunkContext = {
+  symbolCache: Cache | null;
+  cachedSymbolIndexEntry: CachedSymbolIndexEntry | null;
+  networkSymbolIndex: ViewerSymbolsIndex | null;
+  uniqueChunkEntries: ViewerSymbolChunkEntry[];
+  activeBuildVersion: string;
+};
+
+const SYMBOL_TABLE_CACHE_NAME = "shader-viewer.symbol-table.v1";
+const SYMBOL_TABLE_CACHE_TTL_MS = 60 * 60 * 1000;
+const SYMBOL_INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/symbol-index/";
+const SYMBOL_CHUNK_CACHE_KEY_PREFIX = "https://shader-viewer.local/symbol-chunk/";
+
+function canUseCacheApi(): boolean {
+  return typeof window !== "undefined" && typeof window.caches !== "undefined";
+}
+
+function encodeCacheSegment(value: string): string {
+  return encodeURIComponent(String(value || ""));
+}
+
+function buildSymbolIndexCacheKey(symbolIndexPath: string): string {
+  return `${SYMBOL_INDEX_CACHE_KEY_PREFIX}${encodeCacheSegment(symbolIndexPath)}`;
+}
+
+function buildSymbolChunkCacheKey(buildVersion: string, chunkPath: string): string {
+  return `${SYMBOL_CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/${encodeCacheSegment(chunkPath)}`;
+}
+
+function buildSymbolChunkCachePrefix(buildVersion: string): string {
+  return `${SYMBOL_CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/`;
+}
+
+function isCacheExpired(cachedAt: number): boolean {
+  if (!Number.isFinite(cachedAt) || cachedAt <= 0) {
+    return true;
+  }
+  return Date.now() - cachedAt > SYMBOL_TABLE_CACHE_TTL_MS;
+}
+
+function resolveSymbolBuildVersion(
+  symbolIndex: ViewerSymbolsIndex | null | undefined,
+  fallbackVersionDir: string,
+): string {
+  const explicit = typeof symbolIndex?.buildVersion === "string" ? symbolIndex.buildVersion.trim() : "";
+  if (explicit) return explicit;
+  const fromIndex = typeof symbolIndex?.versionDir === "string" ? symbolIndex.versionDir.trim() : "";
+  if (fromIndex) return fromIndex;
+  return String(fallbackVersionDir || "").trim();
+}
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, { credentials: "same-origin", ...(init || {}) });
   if (!response.ok) {
     throw new Error(`failed to fetch: ${path} (${response.status})`);
   }
   return (await response.json()) as T;
+}
+
+async function readCachedSymbolIndex(
+  cache: Cache,
+  symbolIndexPath: string,
+): Promise<CachedSymbolIndexEntry | null> {
+  const cacheKey = buildSymbolIndexCacheKey(symbolIndexPath);
+  const response = await cache.match(cacheKey);
+  if (!response) return null;
+
+  const cachedAtRaw = response.headers.get("x-sv-cached-at");
+  const cachedAt = cachedAtRaw ? Number(cachedAtRaw) : Number.NaN;
+  if (!Number.isFinite(cachedAt)) return null;
+
+  try {
+    const index = (await response.json()) as ViewerSymbolsIndex;
+    if (!index || !Array.isArray(index.chunks)) return null;
+    return { index, cachedAt };
+  } catch {
+    return null;
+  }
+}
+
+async function writeCachedSymbolIndex(
+  cache: Cache,
+  symbolIndexPath: string,
+  symbolIndex: ViewerSymbolsIndex,
+): Promise<void> {
+  const cacheKey = buildSymbolIndexCacheKey(symbolIndexPath);
+  const payload = JSON.stringify(symbolIndex);
+  const response = new Response(payload, {
+    headers: {
+      "content-type": "application/json",
+      "x-sv-cached-at": String(Date.now()),
+    },
+  });
+  await cache.put(cacheKey, response);
+}
+
+async function readCachedSymbolChunk(
+  cache: Cache,
+  buildVersion: string,
+  chunkPath: string,
+): Promise<ViewerSymbolsChunk | null> {
+  const cacheKey = buildSymbolChunkCacheKey(buildVersion, chunkPath);
+  const response = await cache.match(cacheKey);
+  if (!response) return null;
+  try {
+    return (await response.json()) as ViewerSymbolsChunk;
+  } catch {
+    return null;
+  }
+}
+
+async function writeCachedSymbolChunk(
+  cache: Cache,
+  buildVersion: string,
+  chunkPath: string,
+  chunk: ViewerSymbolsChunk,
+): Promise<void> {
+  const cacheKey = buildSymbolChunkCacheKey(buildVersion, chunkPath);
+  const payload = JSON.stringify(chunk);
+  const response = new Response(payload, {
+    headers: { "content-type": "application/json" },
+  });
+  await cache.put(cacheKey, response);
+}
+
+async function purgeStaleSymbolCacheEntries(
+  cache: Cache,
+  activeBuildVersion: string,
+  activeSymbolIndexPath: string,
+): Promise<void> {
+  const keys = await cache.keys();
+  const activeIndexKey = buildSymbolIndexCacheKey(activeSymbolIndexPath);
+  const activeChunkPrefix = buildSymbolChunkCachePrefix(activeBuildVersion);
+  for (const request of keys) {
+    const key = request.url;
+    if (key === activeIndexKey) continue;
+    if (key.startsWith(activeChunkPrefix)) continue;
+    if (!key.startsWith(SYMBOL_INDEX_CACHE_KEY_PREFIX) && !key.startsWith(SYMBOL_CHUNK_CACHE_KEY_PREFIX)) {
+      continue;
+    }
+    await cache.delete(request);
+  }
+}
+
+function dedupeSymbolChunkEntries(entries: ViewerSymbolChunkEntry[]): ViewerSymbolChunkEntry[] {
+  const seenChunkPath = new Set<string>();
+  return entries.filter((entry) => {
+    const key = String(entry.path || "");
+    if (!key || seenChunkPath.has(key)) return false;
+    seenChunkPath.add(key);
+    return true;
+  });
+}
+
+function resolveSymbolChunkEntries(
+  manifest: ViewerManifest,
+  networkSymbolIndex: ViewerSymbolsIndex | null,
+  cachedSymbolIndexEntry: CachedSymbolIndexEntry | null,
+): ViewerSymbolChunkEntry[] {
+  const networkChunks = networkSymbolIndex?.chunks;
+  if (Array.isArray(networkChunks) && networkChunks.length > 0) {
+    return networkChunks;
+  }
+  const cachedChunks = cachedSymbolIndexEntry?.index?.chunks;
+  if (Array.isArray(cachedChunks) && cachedChunks.length > 0) {
+    return cachedChunks;
+  }
+  return manifest.symbolChunks;
+}
+
+async function openSymbolTableCache(): Promise<Cache | null> {
+  if (!canUseCacheApi()) return null;
+  try {
+    return await caches.open(SYMBOL_TABLE_CACHE_NAME);
+  } catch (error) {
+    console.warn(`[shader-viewer] cache api unavailable, fallback to network: ${String(error)}`);
+    return null;
+  }
+}
+
+// Resolve symbol-index from network/cache/manifest fallback and normalize chunk entries.
+async function resolveSymbolChunkContext(
+  manifest: ViewerManifest,
+  symbolIndexPath: string,
+): Promise<ResolvedSymbolChunkContext> {
+  const symbolCache = await openSymbolTableCache();
+  const cachedSymbolIndexEntry = symbolCache ? await readCachedSymbolIndex(symbolCache, symbolIndexPath) : null;
+
+  let networkSymbolIndex: ViewerSymbolsIndex | null = null;
+  try {
+    networkSymbolIndex = await fetchJson<ViewerSymbolsIndex>(symbolIndexPath, { cache: "no-store" });
+  } catch (error) {
+    const hasCachedChunks = Boolean(cachedSymbolIndexEntry?.index?.chunks?.length);
+    const hasManifestChunks = Boolean(manifest.symbolChunks?.length);
+    if (!hasCachedChunks && !hasManifestChunks) {
+      throw error;
+    }
+    if (hasCachedChunks) {
+      console.warn(`[shader-viewer] symbol-index fallback to cache: ${String(error)}`);
+    } else {
+      console.warn(`[shader-viewer] symbol-index fallback to manifest chunks: ${String(error)}`);
+    }
+  }
+
+  const chunkEntries = resolveSymbolChunkEntries(manifest, networkSymbolIndex, cachedSymbolIndexEntry);
+  if (!Array.isArray(chunkEntries) || chunkEntries.length === 0) {
+    throw new Error("missing symbols chunk entries");
+  }
+
+  const uniqueChunkEntries = dedupeSymbolChunkEntries(chunkEntries);
+  if (uniqueChunkEntries.length === 0) {
+    throw new Error("missing symbols chunk paths");
+  }
+
+  const networkBuildVersion = resolveSymbolBuildVersion(networkSymbolIndex, manifest.versionDir);
+  const cachedBuildVersion = resolveSymbolBuildVersion(cachedSymbolIndexEntry?.index, manifest.versionDir);
+  const activeBuildVersion =
+    networkBuildVersion || cachedBuildVersion || String(manifest.versionDir || "").trim() || "unknown";
+
+  return {
+    symbolCache,
+    cachedSymbolIndexEntry,
+    networkSymbolIndex,
+    uniqueChunkEntries,
+    activeBuildVersion,
+  };
+}
+
+// Load symbol chunks with Cache API policy (missing/expired/version-changed => refresh all).
+async function loadSymbolChunksWithCache(
+  manifest: ViewerManifest,
+  symbolIndexPath: string,
+  context: ResolvedSymbolChunkContext,
+): Promise<ViewerSymbolsChunk[]> {
+  const {
+    symbolCache,
+    cachedSymbolIndexEntry,
+    networkSymbolIndex,
+    uniqueChunkEntries,
+    activeBuildVersion,
+  } = context;
+  const fetchChunkFromNetwork = (path: string) =>
+    fetchJson<ViewerSymbolsChunk>(path, { cache: "no-store" });
+
+  if (!symbolCache) {
+    return Promise.all(uniqueChunkEntries.map((entry) => fetchChunkFromNetwork(entry.path)));
+  }
+
+  const cache = symbolCache;
+  const hasCachedIndex = Boolean(cachedSymbolIndexEntry);
+  const cachedExpired = cachedSymbolIndexEntry ? isCacheExpired(cachedSymbolIndexEntry.cachedAt) : true;
+  const networkBuildVersion = resolveSymbolBuildVersion(networkSymbolIndex, manifest.versionDir);
+  const cachedBuildVersion = resolveSymbolBuildVersion(cachedSymbolIndexEntry?.index, manifest.versionDir);
+  const buildVersionChanged =
+    hasCachedIndex && Boolean(networkSymbolIndex) ? cachedBuildVersion !== networkBuildVersion : false;
+  const shouldRefreshAllChunks = !hasCachedIndex || cachedExpired || buildVersionChanged;
+
+  if (shouldRefreshAllChunks) {
+    const refreshedChunks = await Promise.all(
+      uniqueChunkEntries.map(async (entry) => {
+        const chunk = await fetchChunkFromNetwork(entry.path);
+        await writeCachedSymbolChunk(cache, activeBuildVersion, entry.path, chunk);
+        return chunk;
+      }),
+    );
+    const indexForCache: ViewerSymbolsIndex =
+      networkSymbolIndex ??
+      ({
+        schemaVersion: manifest.schemaVersion || "1.0.0",
+        generatedAt: new Date().toISOString(),
+        versionDir: manifest.versionDir,
+        buildVersion: activeBuildVersion,
+        kind: "shader-viewer-symbol-index",
+        chunks: uniqueChunkEntries,
+      } satisfies ViewerSymbolsIndex);
+    await writeCachedSymbolIndex(cache, symbolIndexPath, {
+      ...indexForCache,
+      buildVersion: activeBuildVersion,
+    });
+    await purgeStaleSymbolCacheEntries(cache, activeBuildVersion, symbolIndexPath);
+    return refreshedChunks;
+  }
+
+  return Promise.all(
+    uniqueChunkEntries.map(async (entry) => {
+      const cachedChunk = await readCachedSymbolChunk(cache, activeBuildVersion, entry.path);
+      if (cachedChunk) {
+        return cachedChunk;
+      }
+      const chunk = await fetchChunkFromNetwork(entry.path);
+      await writeCachedSymbolChunk(cache, activeBuildVersion, entry.path, chunk);
+      return chunk;
+    }),
+  );
 }
 
 function toMonacoRange(monaco: MonacoLike, range: Range): any {
@@ -2473,39 +2767,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
   const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
-  let chunkEntries = manifest.symbolChunks;
   const symbolIndexPath =
     manifest.symbolIndexPath || `/generated/${versionDir}/viewer/symbols/symbol-index.json`;
-  try {
-    const symbolIndex = await fetchJson<ViewerSymbolsIndex>(symbolIndexPath);
-    if (Array.isArray(symbolIndex.chunks) && symbolIndex.chunks.length > 0) {
-      chunkEntries = symbolIndex.chunks;
-    }
-  } catch (error) {
-    if (!Array.isArray(chunkEntries) || chunkEntries.length === 0) {
-      throw error;
-    }
-    console.warn(`[shader-viewer] symbol-index fallback to manifest chunks: ${String(error)}`);
-  }
-
-  if (!Array.isArray(chunkEntries) || chunkEntries.length === 0) {
-    throw new Error("missing symbols chunk entries");
-  }
-
-  const seenChunkPath = new Set<string>();
-  const uniqueChunkEntries = chunkEntries.filter((entry) => {
-    const key = String(entry.path || "");
-    if (!key || seenChunkPath.has(key)) return false;
-    seenChunkPath.add(key);
-    return true;
-  });
-  if (uniqueChunkEntries.length === 0) {
-    throw new Error("missing symbols chunk paths");
-  }
-
-  const chunks = await Promise.all(
-    uniqueChunkEntries.map((entry) => fetchJson<ViewerSymbolsChunk>(entry.path)),
-  );
+  const chunkContext = await resolveSymbolChunkContext(manifest, symbolIndexPath);
+  const chunks = await loadSymbolChunksWithCache(manifest, symbolIndexPath, chunkContext);
 
   const ui = mountLayout(root);
   const initialZoomPercent = loadStoredEditorZoomPercent();

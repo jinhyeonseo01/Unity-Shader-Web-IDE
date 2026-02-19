@@ -324,6 +324,77 @@ export function setForceHeat(sim: ForceSimulation | null, nextAlpha: number): vo
   sim.alpha = clamp(Math.max(sim.alpha, nextAlpha), 0, 1);
 }
 
+function isLeafNode(fileId: string, degree: number, rootFileId: string): boolean {
+  return fileId !== rootFileId && degree <= 1;
+}
+
+// Keep per-tick displacement bounded to avoid sudden "teleport-like" jumps.
+function applyVelocityLimits(node: ForceNodeState, stepDt: number, speedLimit: number): void {
+  const speed = Math.hypot(node.vx, node.vy);
+  if (speed > speedLimit) {
+    const scale = speedLimit / speed;
+    node.vx *= scale;
+    node.vy *= scale;
+  }
+
+  const stepMoveLength = Math.hypot(node.vx * stepDt, node.vy * stepDt);
+  if (stepMoveLength > MAX_STEP_MOVE_PER_TICK) {
+    const stepScale = MAX_STEP_MOVE_PER_TICK / Math.max(1e-6, stepMoveLength);
+    node.vx *= stepScale;
+    node.vy *= stepScale;
+  }
+}
+
+// Pair interaction strategy: full N^2 for small sets, sampled pairs for larger traversals.
+function applyPairInteractions(
+  states: ForceNodeState[],
+  stepCount: number,
+  repulsionK: number,
+  collisionK: number,
+  stepDt: number,
+  draggedId: string | null,
+  maxTraversalDepth: number,
+  rootId: string,
+): void {
+  const count = states.length;
+  if (count <= 220) {
+    for (let i = 0; i < count; i += 1) {
+      for (let j = i + 1; j < count; j += 1) {
+        applyRepulsionPair(
+          states[i],
+          states[j],
+          repulsionK,
+          stepDt,
+          draggedId,
+          maxTraversalDepth,
+          rootId,
+        );
+        applyCollisionPair(states[i], states[j], collisionK, stepDt, draggedId, rootId);
+      }
+    }
+    return;
+  }
+
+  const sampleCount = 12;
+  for (let i = 0; i < count; i += 1) {
+    const a = states[i];
+    for (let s = 1; s <= sampleCount; s += 1) {
+      const j = (i * 97 + stepCount * 31 + s * 53) % count;
+      if (j === i) continue;
+      applyRepulsionPair(
+        a,
+        states[j],
+        repulsionK * 0.48,
+        stepDt,
+        draggedId,
+        maxTraversalDepth,
+        rootId,
+      );
+      applyCollisionPair(a, states[j], collisionK * 0.72, stepDt, draggedId, rootId);
+    }
+  }
+}
+
 // One force tick: spring (solid edges), repulsion, collision, damping, and adaptive cooling.
 export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext, dtSeconds: number): number {
   if (ctx.traversalNodes.length === 0) return 0;
@@ -426,7 +497,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     }
 
     const degree = solidDegreeById.get(node.fileId) ?? 0;
-    const isLeaf = node.fileId !== rootId && degree <= 1;
+    const isLeaf = isLeafNode(node.fileId, degree, rootId);
     const radialBoost = isLeaf ? LEAF_RADIAL_TETHER_BOOST : 1;
 
     node.vx += (target.x - node.x) * radialK * radialBoost * stepDt;
@@ -549,43 +620,16 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const states = ctx.traversalNodes
     .map((node) => sim.nodes.get(node.fileId))
     .filter((node): node is ForceNodeState => Boolean(node));
-  const count = states.length;
-
-  if (count <= 220) {
-    for (let i = 0; i < count; i += 1) {
-      for (let j = i + 1; j < count; j += 1) {
-        applyRepulsionPair(
-          states[i],
-          states[j],
-          repulsionK,
-          stepDt,
-          draggedId,
-          maxTraversalDepth,
-          rootId,
-        );
-        applyCollisionPair(states[i], states[j], collisionK, stepDt, draggedId, rootId);
-      }
-    }
-  } else {
-    const sampleCount = 12;
-    for (let i = 0; i < count; i += 1) {
-      const a = states[i];
-      for (let s = 1; s <= sampleCount; s += 1) {
-        const j = (i * 97 + sim.stepCount * 31 + s * 53) % count;
-        if (j === i) continue;
-        applyRepulsionPair(
-          a,
-          states[j],
-          repulsionK * 0.48,
-          stepDt,
-          draggedId,
-          maxTraversalDepth,
-          rootId,
-        );
-        applyCollisionPair(a, states[j], collisionK * 0.72, stepDt, draggedId, rootId);
-      }
-    }
-  }
+  applyPairInteractions(
+    states,
+    sim.stepCount,
+    repulsionK,
+    collisionK,
+    stepDt,
+    draggedId,
+    maxTraversalDepth,
+    rootId,
+  );
 
   let totalEnergy = 0;
   for (const node of states) {
@@ -593,26 +637,13 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
 
     node.vx *= damping;
     node.vy *= damping;
-
-    const speed = Math.hypot(node.vx, node.vy);
-    if (speed > speedLimit) {
-      const scale = speedLimit / speed;
-      node.vx *= scale;
-      node.vy *= scale;
-    }
-
-    const stepMoveLength = Math.hypot(node.vx * stepDt, node.vy * stepDt);
-    if (stepMoveLength > MAX_STEP_MOVE_PER_TICK) {
-      const stepScale = MAX_STEP_MOVE_PER_TICK / Math.max(1e-6, stepMoveLength);
-      node.vx *= stepScale;
-      node.vy *= stepScale;
-    }
+    applyVelocityLimits(node, stepDt, speedLimit);
 
     node.x += node.vx * stepDt;
     node.y += node.vy * stepDt;
 
     const degree = solidDegreeById.get(node.fileId) ?? 0;
-    if (node.fileId !== rootId && degree <= 1) {
+    if (isLeafNode(node.fileId, degree, rootId)) {
       const target = targetById.get(node.fileId);
       if (target) {
         const maxOffset = LEAF_MAX_TARGET_OFFSET_BASE + node.depth * LEAF_MAX_TARGET_OFFSET_PER_DEPTH;

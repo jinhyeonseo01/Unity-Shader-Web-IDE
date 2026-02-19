@@ -1,6 +1,6 @@
 # Shader Viewer `bootstrap.ts` 구조 명세 (AI 전용)
 
-이 문서는 `src/scripts/shader-viewer/bootstrap.ts`(약 1800+ LOC)의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
+이 문서는 `src/scripts/shader-viewer/bootstrap.ts`의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
 
 ## 1. 파일 목적과 범위
 
@@ -39,6 +39,34 @@
 2. `symbol-index.json.chunks[*].path` (fallback: `manifest.symbolChunks[*].path`)
 
 스키마 타입은 `src/scripts/shader-viewer/types.ts`를 따른다.
+
+### 2.2.1 `manifest.json` vs `symbol-index.json` 역할 구분
+
+- `manifest.json` (상위 인덱스)
+1. Viewer 전역 목차 역할
+2. 파일 목록(`files`) + include 관계(`includeGraph`) + symbol 위치 힌트(`symbolChunks`, `symbolIndexPath`) 제공
+3. Shader Code Viewer / Reference Graph Viewer가 공통으로 참조
+- `symbol-index.json` (심볼 전용 인덱스)
+1. 심볼 chunk 로딩 전용 목차
+2. `chunks` + `buildVersion`/`versionDir`로 캐시 검증 기준 제공
+3. Shader Code Viewer만 사용 (Reference Graph Viewer는 사용하지 않음)
+- 중복 범위:
+1. `versionDir` 같은 메타는 일부 중복될 수 있음
+2. 하지만 목적은 분리됨 (`manifest`: 전역, `symbol-index`: 심볼 도메인)
+
+### 2.3 Symbol Table Cache 정책 (Cache API)
+
+- 캐시 저장소: `shader-viewer.symbol-table.v1`
+- TTL: 1시간 (`SYMBOL_TABLE_CACHE_TTL_MS`)
+- 동작 규칙:
+1. 캐시가 없으면 네트워크 fetch
+2. 캐시가 있어도 TTL 만료면 네트워크 fetch
+3. TTL 미만이어도 `symbol-index.json`을 `cache: "no-store"`로 먼저 확인하고 buildVersion이 다르면 네트워크 fetch
+4. Cache API 미지원/실패 환경이면 네트워크 fetch
+- 핵심 헬퍼:
+1. `resolveSymbolChunkContext()`
+2. `loadSymbolChunksWithCache()`
+3. `purgeStaleSymbolCacheEntries()`
 
 ## 3. 상태 모델 (`ViewerRuntimeState`)
 
@@ -89,25 +117,28 @@
 2. Monaco CDN 로드 (`loadMonacoFromCdn`)
 3. 언어 등록 (`registerShaderLanguages`)
 4. manifest 로드
-5. symbol index 로드(`symbol-index.json` 우선, 실패 시 `manifest.symbolChunks` fallback)
-6. 레이아웃 DOM 생성 (`mountLayout`)
-7. read-only editor 생성
-8. 런타임 state 생성 (`createViewerRuntimeState`)
-9. chunk 인덱싱 (`indexChunkIntoState`)
-10. provider 등록 (`registerProviders`)
-11. 레이아웃/네비/인터랙션/legacy bridge 등록
-12. 초기 파일 결정 (`resolveInitialFileId`):
+5. symbol chunk context 결정:
+   - `resolveSymbolChunkContext()`로 `symbol-index -> cache -> manifest` 순서 fallback
+   - chunk path dedupe + active build version 계산
+6. `loadSymbolChunksWithCache()`로 chunk 로드(캐시 정책 반영)
+7. 레이아웃 DOM 생성 (`mountLayout`)
+8. read-only editor 생성
+9. 런타임 state 생성 (`createViewerRuntimeState`)
+10. chunk 인덱싱 (`indexChunkIntoState`)
+11. provider 등록 (`registerProviders`)
+12. 레이아웃/네비/인터랙션/legacy bridge 등록
+13. 초기 파일 결정 (`resolveInitialFileId`):
    - URL `file` 쿼리(파일셋에 존재할 때만)
    - `data-file-id`(파일셋에 존재할 때만)
    - manifest 첫 파일 fallback
-13. 파일 open (`openFile`)
-14. 초기 이동 우선순위 처리 (`applyInitialNavigation`):
+14. 파일 open (`openFile`)
+15. 초기 이동 우선순위 처리 (`applyInitialNavigation`):
    - `ref`+`symbol`
    - `symbol`
    - `line`/`col`
    - `hash` legacy
-15. `currentNav` 보정
-16. 커서 변경 이벤트 바인딩 (`registerCursorSymbolSync`)
+16. `currentNav` 보정
+17. 커서 변경 이벤트 바인딩 (`registerCursorSymbolSync`)
 
 ## 5. 핵심 기능 책임 분할 (현재 파일 내부)
 
@@ -115,6 +146,10 @@
 
 - `loadFilePayload`: 파일 JSON fetch + promise dedupe
 - `ensureModel`: Monaco model 생성/재사용 + promise dedupe
+- symbol table:
+1. `resolveSymbolChunkContext`: index/cache/manifest fallback + buildVersion 결정
+2. `loadSymbolChunksWithCache`: TTL + buildVersion 비교 기반 청크 로드
+3. `dedupeSymbolChunkEntries`, `openSymbolTableCache`, `resolveSymbolChunkEntries`: 보조 헬퍼
 
 ### 5.2 인덱싱 계층
 
@@ -229,6 +264,11 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
    - 초기 딥링크 분기(`ref/symbol/line/hash`)를 별도 함수로 정리
 4. `registerCursorSymbolSync` 도입:
    - 커서 이벤트 바인딩을 분리해 bootstrap 흐름 단순화
+5. symbol table 캐시 정책 반영:
+   - Cache API + TTL(1h) + buildVersion 비교 기반 재검증
+   - 미지원 환경/오류 시 네트워크 fallback 유지
+6. symbol 로딩 경로 리팩터링:
+   - `resolveSymbolChunkContext()` / `loadSymbolChunksWithCache()`로 `mountSingle` 오케스트레이션 단순화
 
 ## 13. 안전한 리팩터링 분해안 (권장)
 

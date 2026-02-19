@@ -71,6 +71,7 @@ export type ViewerSymbolsIndex = {
   schemaVersion: string;
   generatedAt: string;
   versionDir: string;
+  buildVersion?: string;
   kind: "shader-viewer-symbol-index";
   chunks: ViewerSymbolChunkEntry[];
 };

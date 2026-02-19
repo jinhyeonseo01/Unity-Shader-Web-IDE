@@ -120,6 +120,35 @@ function addEdgeToMap(
   map.set(key, [edge]);
 }
 
+// Select outgoing/incoming edge bucket by current traversal direction.
+function getTraversalNeighbors(
+  model: GraphModel,
+  currentId: string,
+  direction: GraphDirection,
+): AggregatedIncludeEdge[] {
+  return direction === "downstream" ? model.outgoing.get(currentId) || [] : model.incoming.get(currentId) || [];
+}
+
+// Normalize a directional edge into canonical {source -> target} traversal output.
+function resolveTraversalEdge(
+  currentId: string,
+  edge: AggregatedIncludeEdge,
+  direction: GraphDirection,
+): { nextId: string; edgeSource: string; edgeTarget: string } {
+  if (direction === "downstream") {
+    return {
+      nextId: edge.target,
+      edgeSource: currentId,
+      edgeTarget: edge.target,
+    };
+  }
+  return {
+    nextId: edge.source,
+    edgeSource: edge.source,
+    edgeTarget: currentId,
+  };
+}
+
 // Normalize manifest files/includes into fast lookup indexes used by traversal and layout.
 export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
   const filesById = new Map<string, GraphFileMeta>();
@@ -410,15 +439,10 @@ export function traverseGraph(
       continue;
     }
 
-    const neighbors =
-      direction === "downstream"
-        ? model.outgoing.get(currentId) || []
-        : model.incoming.get(currentId) || [];
+    const neighbors = getTraversalNeighbors(model, currentId, direction);
 
     for (const edge of neighbors) {
-      const nextId = direction === "downstream" ? edge.target : edge.source;
-      const edgeSource = direction === "downstream" ? currentId : nextId;
-      const edgeTarget = direction === "downstream" ? nextId : currentId;
+      const { nextId, edgeSource, edgeTarget } = resolveTraversalEdge(currentId, edge, direction);
       const nextDepth = depth + 1;
       if (maxDepth !== null && nextDepth > maxDepth) {
         continue;
@@ -1241,16 +1265,22 @@ export function withLocalePrefix(routePath: string): string {
   return normalized;
 }
 
+// Utility for undirected adjacency maps used by hover and drag influence BFS.
+function addUndirectedNeighbor(
+  adjacency: Map<string, Set<string>>,
+  source: string,
+  target: string,
+): void {
+  const set = adjacency.get(source) ?? new Set<string>();
+  set.add(target);
+  adjacency.set(source, set);
+}
+
 export function buildUndirectedAdjacency(edges: TraversedEdge[]): Map<string, string[]> {
   const adjacency = new Map<string, Set<string>>();
   for (const edge of edges) {
-    const sourceSet = adjacency.get(edge.source) ?? new Set<string>();
-    sourceSet.add(edge.target);
-    adjacency.set(edge.source, sourceSet);
-
-    const targetSet = adjacency.get(edge.target) ?? new Set<string>();
-    targetSet.add(edge.source);
-    adjacency.set(edge.target, targetSet);
+    addUndirectedNeighbor(adjacency, edge.source, edge.target);
+    addUndirectedNeighbor(adjacency, edge.target, edge.source);
   }
 
   const normalized = new Map<string, string[]>();

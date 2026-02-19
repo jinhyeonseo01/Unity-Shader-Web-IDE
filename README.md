@@ -18,6 +18,21 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 - URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `tools/generate-all.ps1` → `book/generated/`
 - AI 작업용 프로젝트 구조 명세: `PROJECT_STRUCTURE.md`
 
+## AI Spec Index
+
+AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인덱스를 제공합니다.
+
+- 통합 인덱스(우선 진입점): `AGENTS.md`
+- Shader Viewer 런타임 명세: `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
+- Reference Graph 런타임 명세(정본): `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
+- PowerShell 생성 스크립트 명세(정본): `tools/PS1_SCRIPTS_SPEC.md`
+- 패키지 fallback 정책: `tools/PACKAGE_FALLBACK_POLICY.md`
+- Cloudflare Pages + D1 카운터 명세: `tools/SITE_COUNTER_SPEC.md`
+
+참고:
+- `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md`는 호환용 포인터 문서입니다.
+- `book/generated/**`, `book/public/generated/**`, `dist/**`는 생성 산출물이므로 정본 명세가 아닙니다.
+
 ## 웹 뷰어로 읽기
 
 사이트는 **Astro + TypeScript + Tailwind CSS** 단일 구조로 동작합니다.

@@ -26,8 +26,9 @@
 - `src/scripts/reference-graph/reference-graph.ts`
   - DOM/UI/이벤트 오케스트레이션
   - controls, pan/zoom/drag, hover 하이라이트, URL sync, 시뮬레이션 루프 연결
-  - 루트 선택 헬퍼(`selectRootFromInteraction`, `selectRootFromNodeActivation`)와
+  - 루트 선택/히스토리 헬퍼(`selectRootFromInteraction`, `selectRootFromHistory`)와
     노드 액션 헬퍼(`isNodeActionTarget`, `createRootActionButton`) 포함
+  - 컨트롤 입력 바인딩 헬퍼(`bindPercentForceControl`, `bumpSimulationFromControlInput`) 포함
 
 ## 데이터 흐름
 
@@ -42,6 +43,17 @@
    - force simulation 초기화
 5. `requestAnimationFrame` 루프에서 `stepForceSimulation()` 반복
 6. `refreshGraphGeometry()`로 DOM 좌표 반영
+
+## `manifest.json`과 심볼 인덱스의 관계
+
+- Reference Graph Viewer는 `manifest.json`만 사용한다.
+1. 사용 필드: `files`, `includeGraph`
+2. 목적: include 기반 탐색/BFS/depth/layout/edge 스타일 계산
+- `symbol-index.json` 및 symbol chunk는 사용하지 않는다.
+1. 해당 데이터는 Shader Code Viewer의 정의 이동/참조/hover 기능 전용
+- 즉, 구조적으로 역할은 분리되어 있다.
+1. `manifest`: 전역 인덱스
+2. `symbol-index`: 심볼 도메인 인덱스
 
 ## 레이아웃과 시뮬레이션
 
@@ -80,7 +92,8 @@
 - 중클릭(휠 클릭) 드래그: pan (노드 위 포함)
 - 휠 스크롤: 커서 중심 zoom
 - 빈 공간 더블클릭: fit-to-bounds
-- 노드 좌클릭/Enter/Space: 루트 변경
+- 노드 좌클릭/Enter/Space: 포커스 고정(hover lock)
+- 노드의 `Set as root` 버튼 또는 검색 결과 선택: 루트 변경
 - 노드 드래그:
   - 선택 노드 + 인접 노드에 감쇠(weighted) 이동 전파
   - 전파 대상은 `buildDragInfluenceMap()` 기준
@@ -97,8 +110,25 @@
 - 검색/버튼 기반 선택: `selectRootFromInteraction(...)`
   - `interactionBoost`를 자동 적용
   - 필요 시 `freezeMotion` 옵션으로 모션 고정 후 전환
-- 노드 본체 클릭/키보드 선택: `selectRootFromNodeActivation(...)`
-  - 드래그/클릭 충돌 방지를 위해 모션 고정 후 루트 전환
+- 히스토리 전환(뒤로/앞으로): `selectRootFromHistory(...)`
+  - 공통 경로로 pinned hover 해제 + URL/그래프 재동기화
+
+## 최근 리팩터링 (2026-02-19)
+
+- `reference-graph.ts`
+  - 오버레이 blur 처리 공통화: `blurActiveElementInside()`
+  - 히스토리 루트 전환 공통화: `selectRootFromHistory()`
+  - force range input 공통 바인딩: `bindPercentForceControl()`
+  - 수치 입력 반응(프레임 승격 + 재가열) 공통화: `bumpSimulationFromControlInput()`
+- `reference-graph-core.ts`
+  - traversal 방향 분기 공통화: `getTraversalNeighbors()`, `resolveTraversalEdge()`
+  - 무방향 인접맵 삽입 공통화: `addUndirectedNeighbor()`
+- `reference-graph-force.ts`
+  - leaf 판정 공통화: `isLeafNode()`
+  - 속도/틱 이동 제한 공통화: `applyVelocityLimits()`
+  - pair 상호작용 루프 공통화: `applyPairInteractions()`
+
+위 변경은 동작 보존을 전제로, 가독성과 수정 안전성(변경 지점 축소)을 높이기 위한 구조 정리에 집중했다.
 
 ## UI 컨트롤
 
