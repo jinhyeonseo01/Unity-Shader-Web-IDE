@@ -17,6 +17,8 @@ description: "tools/ 스크립트로 생성되는 자동 추출 결과(URP inclu
 
 ## 생성 커맨드
 
+- 파이프라인 설정: `tools/generated-pipeline.config.json`
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"
 ```

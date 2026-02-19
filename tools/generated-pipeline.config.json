@@ -1,0 +1,31 @@
+{
+  "generatedRoot": "book/generated",
+  "publicGeneratedRoot": "book/public/generated",
+  "versionPrefix": "urp-",
+  "versionDirPattern": "^urp-[^/]+$",
+  "packages": [
+    {
+      "scope": "URP",
+      "alias": "<URP>",
+      "packageName": "com.unity.render-pipelines.universal",
+      "required": true,
+      "sourceSubdirs": ["ShaderLibrary", "Shaders"],
+      "isPrimary": true
+    },
+    {
+      "scope": "CORE",
+      "alias": "<CORE>",
+      "packageName": "com.unity.render-pipelines.core",
+      "required": false,
+      "sourceSubdirs": ["ShaderLibrary"],
+      "isPrimary": false
+    }
+  ],
+  "featuredShaderAliases": [
+    "<URP>/Shaders/Lit.shader",
+    "<URP>/Shaders/Unlit.shader",
+    "<URP>/Shaders/ComplexLit.shader",
+    "<URP>/Shaders/SimpleLit.shader",
+    "<URP>/Shaders/BakedLit.shader"
+  ]
+}

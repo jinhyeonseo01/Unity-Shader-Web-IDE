@@ -4,6 +4,7 @@ import type {
   ViewerFileEntry,
   ViewerFilePayload,
   ViewerManifest,
+  ViewerOutlineItem,
   ViewerReference,
   ViewerSymbol,
   ViewerSymbolsChunk,
@@ -26,6 +27,11 @@ type SemanticHighlightEntry = {
   isDefinition: boolean;
 };
 
+type EditorPosition = {
+  lineNumber: number;
+  column: number;
+};
+
 type ViewerRuntimeState = {
   root: HTMLElement;
   shellEl: HTMLElement;
@@ -38,11 +44,23 @@ type ViewerRuntimeState = {
   manifest: ViewerManifest;
   fileEntriesById: Map<string, ViewerFileEntry>;
   fileCache: Map<string, ViewerFilePayload>;
+  fileLoadPromises: Map<string, Promise<ViewerFilePayload>>;
   modelByFileId: Map<string, any>;
+  modelLoadPromises: Map<string, Promise<any>>;
+  sortedFileEntries: ViewerFileEntry[];
+  fileListInitialized: boolean;
+  fileListButtonsById: Map<string, HTMLButtonElement>;
   symbolsById: Map<string, ViewerSymbol>;
   symbolsByName: Map<string, ViewerSymbol[]>;
+  navigableSymbolsByName: Map<string, ViewerSymbol[]>;
   symbolsByFileId: Map<string, ViewerSymbol[]>;
+  includeSymbolsByFileLine: Map<string, Map<number, ViewerSymbol[]>>;
   referencesBySymbolId: Map<string, ViewerReference[]>;
+  referencesBySymbolByFileId: Map<string, Map<string, ViewerReference[]>>;
+  referenceById: Map<string, ViewerReference>;
+  sortedReferencesBySymbolId: Map<string, ViewerReference[]>;
+  includeEdgesByFileLine: Map<string, Map<number, IncludeEdge[]>>;
+  sortedOutlineByFileId: Map<string, ViewerOutlineItem[]>;
   legacyAnchorToSymbolId: Map<string, string>;
   filesListEl: HTMLElement;
   outlineListEl: HTMLElement;
@@ -54,6 +72,8 @@ type ViewerRuntimeState = {
   findRefsButtonEl: HTMLButtonElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
+  goDefContextKey: { set: (value: boolean) => void } | null;
+  findRefsContextKey: { set: (value: boolean) => void } | null;
   currentFileId: string;
   activeSymbolId: string | null;
   isFilesCollapsed: boolean;
@@ -69,6 +89,7 @@ type ViewerRuntimeState = {
   refDecorationIds: string[];
   semanticDecorationIds: string[];
   semanticHighlightsByFileId: Map<string, SemanticHighlightEntry[]>;
+  hasRenderedReferencesPanel: boolean;
 };
 
 async function fetchJson<T>(path: string): Promise<T> {
@@ -111,14 +132,22 @@ function closestSymbolByName(candidates: ViewerSymbol[], fileId: string, line: n
   if (!candidates || candidates.length === 0) return null;
   const sameFile = candidates.filter((symbol) => symbol.fileId === fileId);
   const pool = sameFile.length > 0 ? sameFile : candidates;
-  return pool
-    .slice()
-    .sort((a, b) => {
-      const da = Math.abs(a.range.start.line - line);
-      const db = Math.abs(b.range.start.line - line);
-      if (da !== db) return da - db;
-      return a.symbolId.localeCompare(b.symbolId);
-    })[0];
+  let best = pool[0];
+  let bestDistance = Math.abs(best.range.start.line - line);
+  for (let idx = 1; idx < pool.length; idx += 1) {
+    const candidate = pool[idx];
+    const distance = Math.abs(candidate.range.start.line - line);
+    if (distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+      continue;
+    }
+    if (distance === bestDistance && candidate.symbolId.localeCompare(best.symbolId) < 0) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 function addToListMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
@@ -128,6 +157,20 @@ function addToListMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
     return;
   }
   map.set(key, [value]);
+}
+
+function addToNestedListMap<K1, K2, V>(
+  map: Map<K1, Map<K2, V[]>>,
+  key1: K1,
+  key2: K2,
+  value: V,
+): void {
+  let nested = map.get(key1);
+  if (!nested) {
+    nested = new Map<K2, V[]>();
+    map.set(key1, nested);
+  }
+  addToListMap(nested, key2, value);
 }
 
 function mergeListMap<K, V>(target: Map<K, V[]>, source: Map<K, V[]>): void {
@@ -287,7 +330,18 @@ function buildSemanticHighlightsByFileId(
 function indexChunkIntoState(state: ViewerRuntimeState, chunk: ViewerSymbolsChunk): void {
   for (const symbol of chunk.symbols) {
     addToListMap(state.symbolsByName, symbol.name, symbol);
+    if (isNavigableSymbol(symbol)) {
+      addToListMap(state.navigableSymbolsByName, symbol.name, symbol);
+    }
     addToListMap(state.symbolsByFileId, symbol.fileId, symbol);
+    if (symbol.kind === "include" && isNavigableSymbol(symbol)) {
+      addToNestedListMap(
+        state.includeSymbolsByFileLine,
+        symbol.fileId,
+        symbol.range.start.line,
+        symbol,
+      );
+    }
     if (symbol.legacyAnchor) {
       state.legacyAnchorToSymbolId.set(symbol.legacyAnchor, symbol.symbolId);
     }
@@ -295,7 +349,10 @@ function indexChunkIntoState(state: ViewerRuntimeState, chunk: ViewerSymbolsChun
 
   for (const ref of chunk.references) {
     addToListMap(state.referencesBySymbolId, ref.symbolId, ref);
+    addToNestedListMap(state.referencesBySymbolByFileId, ref.symbolId, ref.fileId, ref);
+    state.referenceById.set(ref.refId, ref);
   }
+  state.sortedReferencesBySymbolId.clear();
 
   const chunkHighlights = buildSemanticHighlightsByFileId(
     chunk.symbols,
@@ -311,27 +368,50 @@ function renderError(root: HTMLElement, message: string): void {
 async function loadFilePayload(state: ViewerRuntimeState, fileId: string): Promise<ViewerFilePayload> {
   const cached = state.fileCache.get(fileId);
   if (cached) return cached;
+  const pending = state.fileLoadPromises.get(fileId);
+  if (pending) return pending;
 
-  const entry = state.fileEntriesById.get(fileId);
-  if (!entry) throw new Error(`file not found in manifest: ${fileId}`);
+  const promise = (async () => {
+    const entry = state.fileEntriesById.get(fileId);
+    if (!entry) throw new Error(`file not found in manifest: ${fileId}`);
 
-  const payload = await fetchJson<ViewerFilePayload>(
-    `/generated/${state.manifest.versionDir}/viewer/files/${entry.fileKey}.json`,
-  );
-  state.fileCache.set(fileId, payload);
-  return payload;
+    const payload = await fetchJson<ViewerFilePayload>(
+      `/generated/${state.manifest.versionDir}/viewer/files/${entry.fileKey}.json`,
+    );
+    state.fileCache.set(fileId, payload);
+    return payload;
+  })();
+  state.fileLoadPromises.set(fileId, promise);
+  try {
+    return await promise;
+  } finally {
+    state.fileLoadPromises.delete(fileId);
+  }
 }
 
 async function ensureModel(state: ViewerRuntimeState, fileId: string): Promise<any> {
   const existingModel = state.modelByFileId.get(fileId);
   if (existingModel) return existingModel;
+  const pendingModel = state.modelLoadPromises.get(fileId);
+  if (pendingModel) return pendingModel;
 
-  const payload = await loadFilePayload(state, fileId);
-  const uri = state.monaco.Uri.parse(`shader:///${encodeURIComponent(fileId)}`);
-  const language = payload.language === "shaderlab" ? "shaderlab" : "hlsl";
-  const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(payload.source, language, uri);
-  state.modelByFileId.set(fileId, model);
-  return model;
+  const promise = (async () => {
+    const cachedModel = state.modelByFileId.get(fileId);
+    if (cachedModel) return cachedModel;
+
+    const payload = await loadFilePayload(state, fileId);
+    const uri = state.monaco.Uri.parse(`shader:///${encodeURIComponent(fileId)}`);
+    const language = payload.language === "shaderlab" ? "shaderlab" : "hlsl";
+    const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(payload.source, language, uri);
+    state.modelByFileId.set(fileId, model);
+    return model;
+  })();
+  state.modelLoadPromises.set(fileId, promise);
+  try {
+    return await promise;
+  } finally {
+    state.modelLoadPromises.delete(fileId);
+  }
 }
 
 function setStatus(state: ViewerRuntimeState, text: string): void {
@@ -339,24 +419,36 @@ function setStatus(state: ViewerRuntimeState, text: string): void {
 }
 
 function updateFileList(state: ViewerRuntimeState): void {
-  const rows = Array.from(state.fileEntriesById.values()).sort((a, b) => a.fileId.localeCompare(b.fileId));
-  state.filesListEl.innerHTML = rows
-    .map((entry) => {
-      const active = entry.fileId === state.currentFileId ? " is-active" : "";
-      return `<button class="shader-viewer-item${active}" data-file-id="${escapeHtml(entry.fileId)}">${escapeHtml(entry.fileId)}</button>`;
-    })
-    .join("");
+  if (!state.fileListInitialized) {
+    state.filesListEl.innerHTML = state.sortedFileEntries
+      .map((entry) => {
+        const active = entry.fileId === state.currentFileId ? " is-active" : "";
+        return `<button class="shader-viewer-item${active}" data-file-id="${escapeHtml(entry.fileId)}">${escapeHtml(entry.fileId)}</button>`;
+      })
+      .join("");
 
-  for (const button of state.filesListEl.querySelectorAll<HTMLButtonElement>("[data-file-id]")) {
-    button.addEventListener("click", () => {
+    state.fileListButtonsById.clear();
+    for (const button of state.filesListEl.querySelectorAll<HTMLButtonElement>("[data-file-id]")) {
       const fileId = button.dataset.fileId || "";
-      void navigateToRange(state, fileId, lineRange(1, 1), { updateUrl: true });
-    });
+      state.fileListButtonsById.set(fileId, button);
+      button.addEventListener("click", () => {
+        void navigateToRange(state, fileId, lineRange(1, 1), { updateUrl: true });
+      });
+    }
+    state.fileListInitialized = true;
+  }
+
+  for (const [fileId, button] of state.fileListButtonsById.entries()) {
+    button.classList.toggle("is-active", fileId === state.currentFileId);
   }
 }
 
 function updateOutline(state: ViewerRuntimeState, payload: ViewerFilePayload): void {
-  const outline = [...payload.outline].sort(sortByRange);
+  let outline = state.sortedOutlineByFileId.get(payload.fileId);
+  if (!outline) {
+    outline = [...payload.outline].sort(sortByRange);
+    state.sortedOutlineByFileId.set(payload.fileId, outline);
+  }
   state.outlineListEl.innerHTML = outline
     .map(
       (entry) =>
@@ -376,6 +468,19 @@ function updateOutline(state: ViewerRuntimeState, payload: ViewerFilePayload): v
   }
 }
 
+function getSortedReferences(state: ViewerRuntimeState, symbolId: string): ViewerReference[] {
+  const cached = state.sortedReferencesBySymbolId.get(symbolId);
+  if (cached) return cached;
+  const refs = [...(state.referencesBySymbolId.get(symbolId) || [])].sort((a, b) => {
+    if (a.isDefinition !== b.isDefinition) return a.isDefinition ? -1 : 1;
+    if (a.fileId !== b.fileId) return a.fileId.localeCompare(b.fileId);
+    if (a.range.start.line !== b.range.start.line) return a.range.start.line - b.range.start.line;
+    return a.range.start.col - b.range.start.col;
+  });
+  state.sortedReferencesBySymbolId.set(symbolId, refs);
+  return refs;
+}
+
 function updateReferencesPanel(state: ViewerRuntimeState): void {
   const activeSymbolId = state.activeSymbolId;
   if (!activeSymbolId) {
@@ -383,12 +488,7 @@ function updateReferencesPanel(state: ViewerRuntimeState): void {
     return;
   }
 
-  const refs = [...(state.referencesBySymbolId.get(activeSymbolId) || [])].sort((a, b) => {
-    if (a.isDefinition !== b.isDefinition) return a.isDefinition ? -1 : 1;
-    if (a.fileId !== b.fileId) return a.fileId.localeCompare(b.fileId);
-    if (a.range.start.line !== b.range.start.line) return a.range.start.line - b.range.start.line;
-    return a.range.start.col - b.range.start.col;
-  });
+  const refs = getSortedReferences(state, activeSymbolId);
 
   if (refs.length === 0) {
     state.refsListEl.innerHTML = `<p class="shader-viewer-empty">No references.</p>`;
@@ -407,9 +507,8 @@ function updateReferencesPanel(state: ViewerRuntimeState): void {
   for (const button of state.refsListEl.querySelectorAll<HTMLButtonElement>("[data-ref-id]")) {
     button.addEventListener("click", () => {
       const refId = button.dataset.refId || "";
-      const refsForSymbol = state.referencesBySymbolId.get(activeSymbolId) || [];
-      const ref = refsForSymbol.find((entry) => entry.refId === refId);
-      if (!ref) return;
+      const ref = state.referenceById.get(refId);
+      if (!ref || ref.symbolId !== activeSymbolId) return;
       void navigateToRange(state, ref.fileId, ref.range, {
         symbolId: ref.symbolId,
         refId: ref.refId,
@@ -514,73 +613,70 @@ function rangeSpan(range: Range): number {
   return lineSpan * 10_000 + colSpan;
 }
 
-function findRangeSymbolAtPosition(
-  state: ViewerRuntimeState,
-  fileId: string,
-  position: { lineNumber: number; column: number },
-  kinds?: Set<string>,
-): ViewerSymbol | null {
-  const symbols = state.symbolsByFileId.get(fileId) || [];
-  const matches = symbols.filter((symbol) => {
-    if (kinds && !kinds.has(symbol.kind)) {
-      return false;
-    }
-    return isPositionInsideRange(position, symbol.range);
-  });
-  if (matches.length === 0) {
-    return null;
-  }
-
-  return matches
-    .slice()
-    .sort((a, b) => {
-      const spanDiff = rangeSpan(a.range) - rangeSpan(b.range);
-      if (spanDiff !== 0) {
-        return spanDiff;
-      }
-      return sortByRange(a, b);
-    })[0];
-}
-
 function findIncludeSymbolAtOrNearPosition(
   state: ViewerRuntimeState,
   fileId: string,
   position: { lineNumber: number; column: number },
 ): ViewerSymbol | null {
-  const exact = findRangeSymbolAtPosition(state, fileId, position, new Set(["include"]));
-  if (exact) {
-    return exact;
-  }
+  const lineMap = state.includeSymbolsByFileLine.get(fileId);
+  const sameLine = lineMap?.get(position.lineNumber) || [];
+  if (sameLine.length === 0) return null;
 
-  const sameLine = (state.symbolsByFileId.get(fileId) || [])
-    .filter((symbol) => symbol.kind === "include" && symbol.range.start.line === position.lineNumber)
-    .sort((a, b) => {
-      const da = Math.abs(a.range.start.col - position.column);
-      const db = Math.abs(b.range.start.col - position.column);
-      return da - db;
-    });
-  return sameLine[0] || null;
+  let best: ViewerSymbol | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let bestSpan = Number.POSITIVE_INFINITY;
+  for (const symbol of sameLine) {
+    const exact = isPositionInsideRange(position, symbol.range);
+    const distance = exact ? 0 : Math.abs(symbol.range.start.col - position.column);
+    const span = rangeSpan(symbol.range);
+    if (distance < bestDistance) {
+      best = symbol;
+      bestDistance = distance;
+      bestSpan = span;
+      continue;
+    }
+    if (distance === bestDistance && span < bestSpan) {
+      best = symbol;
+      bestDistance = distance;
+      bestSpan = span;
+    }
+  }
+  return best;
+}
+
+function getIncludeEdgesLineIndex(
+  state: ViewerRuntimeState,
+  payload: ViewerFilePayload,
+): Map<number, IncludeEdge[]> {
+  const cached = state.includeEdgesByFileLine.get(payload.fileId);
+  if (cached) return cached;
+
+  const byLine = new Map<number, IncludeEdge[]>();
+  for (const include of payload.includes) {
+    addToListMap(byLine, include.range.start.line, include);
+  }
+  state.includeEdgesByFileLine.set(payload.fileId, byLine);
+  return byLine;
 }
 
 function findIncludeAtOrNearPosition(
-  includes: IncludeEdge[],
+  includeLineIndex: Map<number, IncludeEdge[]>,
   position: { lineNumber: number; column: number },
 ): IncludeEdge | null {
-  const exact = includes.find((inc) => isPositionInsideRange(position, inc.range));
-  if (exact) {
-    return exact;
-  }
+  const sameLine = includeLineIndex.get(position.lineNumber) || [];
+  if (sameLine.length === 0) return null;
 
-  const sameLine = includes.filter((inc) => inc.range.start.line === position.lineNumber);
-  if (sameLine.length === 0) {
-    return null;
+  let best: IncludeEdge | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const include of sameLine) {
+    const exact = isPositionInsideRange(position, include.range);
+    const distance = exact ? 0 : Math.abs(include.range.start.col - position.column);
+    if (distance < bestDistance) {
+      best = include;
+      bestDistance = distance;
+    }
   }
-  sameLine.sort((a, b) => {
-    const da = Math.abs(a.range.start.col - position.column);
-    const db = Math.abs(b.range.start.col - position.column);
-    return da - db;
-  });
-  return sameLine[0];
+  return best;
 }
 
 function applyTargetDecorations(state: ViewerRuntimeState, range: Range): void {
@@ -637,7 +733,7 @@ function updateReferenceDecorations(state: ViewerRuntimeState): void {
     return;
   }
 
-  const refs = (state.referencesBySymbolId.get(symbolId) || []).filter((ref) => ref.fileId === currentFileId);
+  const refs = state.referencesBySymbolByFileId.get(symbolId)?.get(currentFileId) || [];
   const decorations = refs.map((ref) => ({
     range: toMonacoRange(state.monaco, ref.range),
     options: {
@@ -648,9 +744,13 @@ function updateReferenceDecorations(state: ViewerRuntimeState): void {
 }
 
 function setActiveSymbol(state: ViewerRuntimeState, symbolId: string | null): void {
+  if (state.activeSymbolId === symbolId && state.hasRenderedReferencesPanel) {
+    return;
+  }
   state.activeSymbolId = symbolId;
   updateReferencesPanel(state);
   updateReferenceDecorations(state);
+  state.hasRenderedReferencesPanel = true;
 }
 
 function updateSemanticDecorations(state: ViewerRuntimeState): void {
@@ -713,6 +813,67 @@ function getWord(model: any, position: { lineNumber: number; column: number }): 
   return word?.word || "";
 }
 
+function normalizeEditorPosition(position: { lineNumber: number; column: number } | null | undefined): EditorPosition | null {
+  if (!position) return null;
+  const lineNumber = Math.max(1, Number(position.lineNumber) || 1);
+  const column = Math.max(1, Number(position.column) || 1);
+  return { lineNumber, column };
+}
+
+function hasReferencesForSymbol(state: ViewerRuntimeState, symbolId: string): boolean {
+  return (state.referencesBySymbolId.get(symbolId) || []).length > 0;
+}
+
+function getActionAnchorPosition(state: ViewerRuntimeState): EditorPosition | null {
+  return normalizeEditorPosition(state.editor.getPosition());
+}
+
+function getActionAvailabilityAtPosition(
+  state: ViewerRuntimeState,
+  model: any,
+  position: EditorPosition,
+): { canGoToDefinition: boolean; canFindReferences: boolean } {
+  const fileId = getFileIdFromModel(model);
+  let canGoToDefinition = false;
+
+  const payload = state.fileCache.get(fileId);
+  if (payload) {
+    const includeLineIndex = getIncludeEdgesLineIndex(state, payload);
+    const include = findIncludeAtOrNearPosition(includeLineIndex, position);
+    if (include && state.fileEntriesById.has(include.target)) {
+      canGoToDefinition = true;
+    }
+  }
+
+  const symbol = getSymbolAtPosition(state, model, position);
+  if (isNavigableSymbol(symbol) && symbol.kind !== "include") {
+    canGoToDefinition = true;
+  }
+
+  const canFindReferences = !!symbol && hasReferencesForSymbol(state, symbol.symbolId);
+  return { canGoToDefinition, canFindReferences };
+}
+
+function updateInteractionActionAvailability(state: ViewerRuntimeState): void {
+  const model = state.editor.getModel();
+  let canGoToDefinition = false;
+  let canFindReferences = false;
+
+  if (model) {
+    const position = getActionAnchorPosition(state);
+    if (position) {
+      const availability = getActionAvailabilityAtPosition(state, model, position);
+      canGoToDefinition = availability.canGoToDefinition;
+      canFindReferences = availability.canFindReferences;
+    }
+  }
+
+  state.goDefButtonEl.disabled = !canGoToDefinition;
+  state.findRefsButtonEl.disabled = !canFindReferences;
+  state.goDefContextKey?.set(canGoToDefinition);
+  state.findRefsContextKey?.set(canFindReferences);
+}
+
 function getSymbolAtPosition(
   state: ViewerRuntimeState,
   model: any,
@@ -726,7 +887,7 @@ function getSymbolAtPosition(
 
   const word = getWord(model, position);
   if (!word) return null;
-  return closestSymbolByName(state.symbolsByName.get(word) || [], fileId, position.lineNumber);
+  return closestSymbolByName(state.navigableSymbolsByName.get(word) || [], fileId, position.lineNumber);
 }
 
 function getDefinitionSymbolsForWord(
@@ -736,7 +897,7 @@ function getDefinitionSymbolsForWord(
   line: number,
 ): ViewerSymbol[] {
   if (!word) return [];
-  const candidates = (state.symbolsByName.get(word) || []).filter(isNavigableSymbol);
+  const candidates = state.navigableSymbolsByName.get(word) || [];
   if (candidates.length <= 1) {
     return candidates;
   }
@@ -831,7 +992,8 @@ async function resolveIncludeContextAtPosition(
   payload?: ViewerFilePayload,
 ): Promise<{ include: IncludeEdge; includeSymbol: ViewerSymbol | null } | null> {
   const resolvedPayload = payload || (await loadFilePayload(state, fileId));
-  const include = findIncludeAtOrNearPosition(resolvedPayload.includes, position);
+  const includeLineIndex = getIncludeEdgesLineIndex(state, resolvedPayload);
+  const include = findIncludeAtOrNearPosition(includeLineIndex, position);
   if (!include) {
     return null;
   }
@@ -861,6 +1023,7 @@ async function goToDefinitionFromPosition(
 
   const symbol = getSymbolAtPosition(state, model, position);
   if (!isNavigableSymbol(symbol)) return false;
+  if (symbol.kind === "include") return false;
 
   await navigateToRange(state, symbol.fileId, symbol.range, {
     symbolId: symbol.symbolId,
@@ -869,21 +1032,14 @@ async function goToDefinitionFromPosition(
   return true;
 }
 
-function focusReferencesForCurrentSymbol(state: ViewerRuntimeState): boolean {
+function focusReferencesAtPosition(
+  state: ViewerRuntimeState,
+  position: { lineNumber: number; column: number },
+): boolean {
   const model = state.editor.getModel();
-  const position = state.editor.getPosition();
-  if (!model || !position) return false;
-  const fileId = getFileIdFromModel(model);
-
-  const includeSymbol = findIncludeSymbolAtOrNearPosition(state, fileId, position);
-  if (includeSymbol) {
-    setActiveSymbol(state, includeSymbol.symbolId);
-    state.refsListEl.scrollTop = 0;
-    return true;
-  }
-
+  if (!model) return false;
   const symbol = getSymbolAtPosition(state, model, position);
-  if (!symbol) return false;
+  if (!symbol || !hasReferencesForSymbol(state, symbol.symbolId)) return false;
   setActiveSymbol(state, symbol.symbolId);
   state.refsListEl.scrollTop = 0;
   return true;
@@ -1103,20 +1259,41 @@ function registerLegacyAnchorBridge(state: ViewerRuntimeState): void {
 
 function registerInteractionBindings(state: ViewerRuntimeState): void {
   const { monaco, editor } = state;
+  state.goDefContextKey = editor.createContextKey("shaderViewer.canGoToDefinition", false);
+  state.findRefsContextKey = editor.createContextKey("shaderViewer.canFindReferences", false);
+
   const runGoToDefinition = async () => {
-    const position = editor.getPosition();
-    if (!position) return;
+    const model = editor.getModel();
+    const position = getActionAnchorPosition(state);
+    if (!model || !position) return;
+    const availability = getActionAvailabilityAtPosition(state, model, position);
+    if (!availability.canGoToDefinition) return;
+    editor.setPosition(position);
+    editor.focus();
+    updateInteractionActionAvailability(state);
     await goToDefinitionFromPosition(state, position);
   };
   const runFindReferences = () => {
-    focusReferencesForCurrentSymbol(state);
+    const model = editor.getModel();
+    const position = getActionAnchorPosition(state);
+    if (!model || !position) return;
+    const availability = getActionAvailabilityAtPosition(state, model, position);
+    if (!availability.canFindReferences) return;
+    editor.setPosition(position);
+    editor.focus();
+    updateInteractionActionAvailability(state);
+    focusReferencesAtPosition(state, position);
   };
+
+  editor.onDidChangeModel(() => {
+    updateInteractionActionAvailability(state);
+  });
 
   editor.addAction({
     id: "shader-viewer.go-to-definition-fallback",
     label: "Go to Definition",
     keybindings: [monaco.KeyCode.F12, monaco.KeyCode.F2, monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
-    precondition: "editorTextFocus",
+    precondition: "editorTextFocus && shaderViewer.canGoToDefinition",
     run: runGoToDefinition,
   });
 
@@ -1128,7 +1305,7 @@ function registerInteractionBindings(state: ViewerRuntimeState): void {
       monaco.KeyMod.Shift | monaco.KeyCode.F2,
       monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
     ],
-    precondition: "editorTextFocus",
+    precondition: "editorTextFocus && shaderViewer.canFindReferences",
     run: runFindReferences,
   });
 
@@ -1175,6 +1352,8 @@ function registerInteractionBindings(state: ViewerRuntimeState): void {
     },
     true,
   );
+
+  updateInteractionActionAvailability(state);
 }
 
 async function openFile(
@@ -1193,6 +1372,7 @@ async function openFile(
   updateOutline(state, payload);
   updateSemanticDecorations(state);
   updateReferenceDecorations(state);
+  updateInteractionActionAvailability(state);
 
   if (opts.updateUrl) {
     updateUrl(fileId, { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } });
@@ -1424,6 +1604,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   registerShaderLanguages(monaco);
 
   const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
+  const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
   const chunkPath = manifest.symbolChunks.find((chunk) => chunk.chunkKey === "all")?.path || manifest.symbolChunks[0]?.path;
   if (!chunkPath) throw new Error("missing symbols chunk path");
   const chunk = await fetchJson<ViewerSymbolsChunk>(chunkPath);
@@ -1461,12 +1642,24 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     editor,
     manifest,
     fileEntriesById: new Map(manifest.files.map((file) => [file.fileId, file])),
+    sortedFileEntries,
     fileCache: new Map(),
+    fileLoadPromises: new Map(),
     modelByFileId: new Map(),
+    modelLoadPromises: new Map(),
+    fileListInitialized: false,
+    fileListButtonsById: new Map(),
     symbolsById: new Map(chunk.symbols.map((symbol) => [symbol.symbolId, symbol])),
     symbolsByName: new Map(),
+    navigableSymbolsByName: new Map(),
     symbolsByFileId: new Map(),
+    includeSymbolsByFileLine: new Map(),
     referencesBySymbolId: new Map(),
+    referencesBySymbolByFileId: new Map(),
+    referenceById: new Map(),
+    sortedReferencesBySymbolId: new Map(),
+    includeEdgesByFileLine: new Map(),
+    sortedOutlineByFileId: new Map(),
     legacyAnchorToSymbolId: new Map(),
     filesListEl: ui.filesListEl,
     outlineListEl: ui.outlineListEl,
@@ -1478,6 +1671,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     findRefsButtonEl: ui.findRefsButtonEl,
     filesToggleButtonEl: ui.filesToggleButtonEl,
     outlineToggleButtonEl: ui.outlineToggleButtonEl,
+    goDefContextKey: null,
+    findRefsContextKey: null,
     currentFileId: "",
     activeSymbolId: null,
     isFilesCollapsed: true,
@@ -1493,6 +1688,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     refDecorationIds: [],
     semanticDecorationIds: [],
     semanticHighlightsByFileId: new Map(),
+    hasRenderedReferencesPanel: false,
   };
 
   indexChunkIntoState(state, chunk);
@@ -1522,8 +1718,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const initialSymbolId = qSymbol || null;
 
   if (qRef && initialSymbolId) {
-    const ref = (state.referencesBySymbolId.get(initialSymbolId) || []).find((r) => r.refId === qRef);
-    if (ref) {
+    const ref = state.referenceById.get(qRef);
+    if (ref && ref.symbolId === initialSymbolId) {
       await navigateToRange(state, ref.fileId, ref.range, {
         symbolId: ref.symbolId,
         refId: ref.refId,
@@ -1559,10 +1755,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   editor.onDidChangeCursorPosition((event: any) => {
     const model = editor.getModel();
     if (!model) return;
+    updateInteractionActionAvailability(state);
     const word = getWord(model, event.position);
     if (!word) return;
     const fileId = getFileIdFromModel(model);
-    const symbol = closestSymbolByName(state.symbolsByName.get(word) || [], fileId, event.position.lineNumber);
+    const symbol = closestSymbolByName(state.navigableSymbolsByName.get(word) || [], fileId, event.position.lineNumber);
     if (!isNavigableSymbol(symbol)) return;
     setActiveSymbol(state, symbol.symbolId);
   });

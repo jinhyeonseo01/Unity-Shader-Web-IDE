@@ -1,10 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
-function toPosixPath(p) {
-  return p.replace(/\\/g, "/");
-}
+import {
+  getVersionDirRegex,
+  listVersionDirs,
+  loadGeneratedPipelineConfig,
+  toPosixPath,
+} from "./_lib/generated-pipeline-config.mjs";
 
 async function exists(p) {
   try {
@@ -26,7 +28,7 @@ function parseFunctionRow(line) {
   // so don't naively split by pipe. Instead, match the stable shape from both ends:
   // | [`Name`](...#fn-...-l123) | ... | [`<CORE>/...hlsl`](...) | [123](...) |
   const match = line.match(
-    /^\|\s*\[`([^`]+)`\]\(([^)]+)\)[\s\S]*\|\s*\[`(<(?:URP|CORE)>\/[^`]+)`\]\([^)]+\)\s*\|\s*\[(\d+)\]\([^)]+\)\s*\|\s*$/,
+    /^\|\s*\[`([^`]+)`\]\(([^)]+)\)[\s\S]*\|\s*\[`(<[^`>]+>\/[^`]+)`\]\([^)]+\)\s*\|\s*\[(\d+)\]\([^)]+\)\s*\|\s*$/,
   );
   if (!match) {
     return null;
@@ -45,11 +47,10 @@ function parseFunctionRow(line) {
   return { name, alias, line: lineNumber, anchor };
 }
 
-async function generateForVersion({ repoRoot, versionDir }) {
+async function generateForVersion({ repoRoot, versionDir, config }) {
   const functionsMdPath = path.join(
     repoRoot,
-    "book",
-    "generated",
+    config.generatedRoot,
     versionDir,
     "symbols",
     "functions.md",
@@ -110,7 +111,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
     functions[name] = deduped;
   }
 
-  const outDir = path.join(repoRoot, "book", "public", "generated", versionDir, "symbols");
+  const outDir = path.join(repoRoot, config.publicGeneratedRoot, versionDir, "symbols");
   await fs.mkdir(outDir, { recursive: true });
 
   const outPath = path.join(outDir, "symbols.index.json");
@@ -134,8 +135,9 @@ async function generateForVersion({ repoRoot, versionDir }) {
 async function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
+  const config = await loadGeneratedPipelineConfig(repoRoot);
 
-  const generatedRoot = path.join(repoRoot, "book", "generated");
+  const generatedRoot = path.join(repoRoot, config.generatedRoot);
   if (!(await exists(generatedRoot))) {
     // Non-fatal; repo may not have generated outputs yet.
     process.stdout.write(
@@ -144,21 +146,17 @@ async function main() {
     return;
   }
 
-  const entries = await fs.readdir(generatedRoot, { withFileTypes: true });
-  const versions = entries
-    .filter((ent) => ent.isDirectory() && /^urp-[^/]+$/.test(ent.name))
-    .map((ent) => ent.name)
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+  const versions = await listVersionDirs(generatedRoot, getVersionDirRegex(config));
 
   if (versions.length === 0) {
-    process.stdout.write("[gen-symbols-index] skip: no urp-* dirs under book/generated\n");
+    process.stdout.write("[gen-symbols-index] skip: no matching version dirs under generated root\n");
     return;
   }
 
   const results = [];
   for (const versionDir of versions) {
     // eslint-disable-next-line no-await-in-loop
-    results.push(await generateForVersion({ repoRoot, versionDir }));
+    results.push(await generateForVersion({ repoRoot, versionDir, config }));
   }
 
   const ok = results.filter((r) => r.ok);

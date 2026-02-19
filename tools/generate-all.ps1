@@ -8,19 +8,9 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $pkgResolveLib = Join-Path $scriptDir "_lib/UnityPackageResolve.ps1"
+$pipelineCfgLib = Join-Path $scriptDir "_lib/GeneratedPipelineConfig.ps1"
 if (Test-Path $pkgResolveLib) { . $pkgResolveLib }
-
-function Read-PackageJsonVersion([string]$packageRoot) {
-  $pkgJson = Join-Path $packageRoot "package.json"
-  if (-not (Test-Path $pkgJson)) { return $null }
-  try {
-    $json = Get-Content -Path $pkgJson -Raw -Encoding UTF8 | ConvertFrom-Json
-    return $json.version
-  }
-  catch {
-    return $null
-  }
-}
+if (Test-Path $pipelineCfgLib) { . $pipelineCfgLib }
 
 function Ensure-Dir([string]$path) {
   if (-not (Test-Path $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
@@ -29,26 +19,38 @@ function Ensure-Dir([string]$path) {
 if (-not (Get-Command Resolve-EmbeddedOrCachePackagePath -ErrorAction SilentlyContinue)) {
   throw "Missing tools/_lib/UnityPackageResolve.ps1 (Resolve-EmbeddedOrCachePackagePath)."
 }
+if (-not (Get-Command Get-GeneratedPipelineConfig -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Get-GeneratedPipelineConfig)."
+}
+if (-not (Get-Command Resolve-GeneratedPipelineContext -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Resolve-GeneratedPipelineContext)."
+}
+if (-not (Get-Command Get-GeneratedPipelinePackage -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Get-GeneratedPipelinePackage)."
+}
 
-$projectRoot = (Resolve-Path $UnityProjectRoot).Path
-$urpRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.universal"
-if (-not $urpRoot) { throw "URP package not found under: $projectRoot" }
+$pipelineConfig = Get-GeneratedPipelineConfig -RepoRoot $repoRoot
+$pipelineContext = Resolve-GeneratedPipelineContext -ProjectRoot $UnityProjectRoot -RepoRoot $repoRoot -Config $pipelineConfig
+$projectRoot = $pipelineContext.projectRoot
 
-$coreRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.core"
-if (-not $coreRoot) { throw "SRP Core package not found under: $projectRoot" }
+$urpPackage = Get-GeneratedPipelinePackage -Packages $pipelineContext.packages -Scope "URP"
+if (-not $urpPackage -or -not $urpPackage.root) { throw "URP package not found under: $projectRoot" }
+$corePackage = Get-GeneratedPipelinePackage -Packages $pipelineContext.packages -Scope "CORE"
+if (-not $corePackage -or -not $corePackage.root) { throw "SRP Core package not found under: $projectRoot" }
 
-$urpVersion = Read-PackageJsonVersion $urpRoot
-$coreVersion = Read-PackageJsonVersion $coreRoot
-$urpDirName = if ($urpVersion) { "urp-$urpVersion" } else { "urp-unknown" }
+$urpVersion = $urpPackage.version
+$coreVersion = $corePackage.version
+$urpDirName = $pipelineContext.versionDirName
 
-$generatedRoot = Join-Path $repoRoot "book/generated"
+$generatedRoot = Join-Path $repoRoot ($pipelineConfig.generatedRoot -replace '/', [System.IO.Path]::DirectorySeparatorChar)
 Ensure-Dir $generatedRoot
 
 $versionRoot = Join-Path $generatedRoot $urpDirName
 $symbolsDir = Join-Path $versionRoot "symbols"
 $xrefDir = Join-Path $versionRoot "xref"
 $codeDir = Join-Path $versionRoot "code"
-$viewerDir = Join-Path $repoRoot (Join-Path "book/public/generated" (Join-Path $urpDirName "viewer"))
+$publicGeneratedRoot = Join-Path $repoRoot ($pipelineConfig.publicGeneratedRoot -replace '/', [System.IO.Path]::DirectorySeparatorChar)
+$viewerDir = Join-Path $publicGeneratedRoot (Join-Path $urpDirName "viewer")
 Ensure-Dir $versionRoot
 Ensure-Dir $symbolsDir
 Ensure-Dir $xrefDir
@@ -67,6 +69,8 @@ $litMapVersioned = Join-Path $versionRoot "urp-lit-map.md"
 
 $now = Get-Date -Format "yyyy-MM-dd"
 $readmePath = Join-Path $generatedRoot "README.md"
+$generatedRootLabel = $pipelineConfig.generatedRoot
+$publicGeneratedRootLabel = $pipelineConfig.publicGeneratedRoot
 $md = @()
 $md += "---"
 $md += 'title: "Generated"'
@@ -83,9 +87,11 @@ $md += "- 생성일: $now"
 $md += ('- Unity 프로젝트 루트(이번 생성): "{0}"' -f $projectRoot)
 $md += ('- URP 버전: "{0}"' -f $urpVersion)
 $md += ('- Core 버전: "{0}"' -f $coreVersion)
-$md += ('- 출력 폴더: `book/generated/{0}/`' -f $urpDirName)
+$md += ('- 출력 폴더: `{0}/{1}/`' -f $generatedRootLabel, $urpDirName)
 $md += ""
 $md += "## 생성 커맨드"
+$md += ""
+$md += ('- 파이프라인 설정: `{0}`' -f "tools/generated-pipeline.config.json")
 $md += ""
 $md += '```powershell'
 $md += 'powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "<YOUR_UNITY_PROJECT_ROOT>"'
@@ -99,16 +105,16 @@ $md += '```'
 $md += ""
 $md += "## 주요 산출물"
 $md += ""
-$md += '- `book/generated/urp-lit-map.md` (stable path)'
-$md += ('- `book/generated/{0}/urp-lit-map.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/symbols/functions.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/symbols/structs.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/symbols/macros.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/symbols/includes.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/symbols/files.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/xref/lit-key-symbols.md`' -f $urpDirName)
-$md += ('- `book/generated/{0}/code/index.md`' -f $urpDirName)
-$md += ('- `book/public/generated/{0}/viewer/manifest.json`' -f $urpDirName)
+$md += ('- `{0}/urp-lit-map.md` (stable path)' -f $generatedRootLabel)
+$md += ('- `{0}/{1}/urp-lit-map.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/symbols/functions.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/symbols/structs.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/symbols/macros.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/symbols/includes.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/symbols/files.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/xref/lit-key-symbols.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/code/index.md`' -f $generatedRootLabel, $urpDirName)
+$md += ('- `{0}/{1}/viewer/manifest.json`' -f $publicGeneratedRootLabel, $urpDirName)
 $md += ""
 $md += "## 빠른 Shader Viewer"
 $md += ""

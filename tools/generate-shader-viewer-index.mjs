@@ -2,6 +2,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  getVersionDirRegex,
+  listVersionDirs,
+  loadGeneratedPipelineConfig,
+} from "./_lib/generated-pipeline-config.mjs";
 
 const SCHEMA_VERSION = "1.0";
 const SOURCE_CODE_ROOT = "code";
@@ -357,15 +362,30 @@ function symbolSort(a, b) {
   return a.name.localeCompare(b.name);
 }
 
-function normalizePackageInclude(includeText) {
+function normalizePackageInclude(includeText, packageAliasByPackageName) {
   const normalized = toPosixPath(includeText.trim());
-  if (normalized.startsWith("Packages/com.unity.render-pipelines.universal/")) {
-    return `<URP>/${normalized.slice("Packages/com.unity.render-pipelines.universal/".length)}`;
-  }
-  if (normalized.startsWith("Packages/com.unity.render-pipelines.core/")) {
-    return `<CORE>/${normalized.slice("Packages/com.unity.render-pipelines.core/".length)}`;
+  for (const [packageName, alias] of packageAliasByPackageName.entries()) {
+    const prefix = `Packages/${packageName}/`;
+    if (normalized.startsWith(prefix)) {
+      return `${alias}/${normalized.slice(prefix.length)}`;
+    }
   }
   return normalized;
+}
+
+function buildPackageLookupTables(packageStates) {
+  const packageByScope = new Map();
+  const packageAliasByPackageName = new Map();
+
+  for (const pkg of packageStates) {
+    packageByScope.set(pkg.scope, pkg);
+    packageAliasByPackageName.set(pkg.packageName, pkg.alias);
+  }
+
+  return {
+    packageByScope,
+    packageAliasByPackageName,
+  };
 }
 
 function extractCodeBlockFromGeneratedMarkdown(markdownText) {
@@ -488,6 +508,7 @@ function parseHlslRegion({
   fileId,
   languageContext,
   blockId,
+  packageAliasByPackageName,
   symbolSink,
   includeSink,
 }) {
@@ -510,7 +531,7 @@ function parseHlslRegion({
         languageContext,
         blockId,
         literal: includeLiteral,
-        target: normalizePackageInclude(includeLiteral),
+        target: normalizePackageInclude(includeLiteral, packageAliasByPackageName),
         kind: includeKind,
         range: makeRange(lineNo, startCol, lineNo, startCol + includeLiteral.length),
       });
@@ -637,34 +658,28 @@ function parseHlslRegion({
   }
 }
 
-function resolveIncludeTarget({ literal, sourcePath, urpRoot, coreRoot, fileIdByRealPath }) {
-  const pkgMapped = normalizePackageInclude(literal);
-  if (pkgMapped.startsWith("<URP>/") || pkgMapped.startsWith("<CORE>/")) {
-    return pkgMapped;
-  }
+function resolveIncludeTarget({
+  literal,
+  sourcePath,
+  fileIdByRealPath,
+  packageStates,
+  packageAliasByPackageName,
+}) {
+  const pkgMapped = normalizePackageInclude(literal, packageAliasByPackageName);
+  if (pkgMapped.startsWith("<")) return pkgMapped;
 
-  if (pkgMapped.startsWith("<")) {
-    return pkgMapped;
-  }
-
-  if (!sourcePath) {
-    return pkgMapped;
-  }
+  if (!sourcePath) return pkgMapped;
 
   const candidateAbsolute = toPosixPath(path.resolve(path.dirname(sourcePath), literal));
   const canonical = fileIdByRealPath.get(candidateAbsolute.toLowerCase());
-  if (canonical) {
-    return canonical;
-  }
+  if (canonical) return canonical;
 
-  const urpPrefix = toPosixPath(urpRoot);
-  const corePrefix = coreRoot ? toPosixPath(coreRoot) : "";
-
-  if (candidateAbsolute.startsWith(`${urpPrefix}/`)) {
-    return `<URP>/${candidateAbsolute.slice(urpPrefix.length + 1)}`;
-  }
-  if (corePrefix && candidateAbsolute.startsWith(`${corePrefix}/`)) {
-    return `<CORE>/${candidateAbsolute.slice(corePrefix.length + 1)}`;
+  for (const pkg of packageStates) {
+    if (!pkg.rootPath) continue;
+    const prefix = toPosixPath(pkg.rootPath);
+    if (candidateAbsolute.startsWith(`${prefix}/`)) {
+      return `${pkg.alias}/${candidateAbsolute.slice(prefix.length + 1)}`;
+    }
   }
 
   return pkgMapped;
@@ -729,7 +744,7 @@ function inferLanguageByExt(relativeSourcePath) {
   return "hlsl";
 }
 
-function mapCodeDocToSource({ relativeFromCodeRoot, urpRoot, coreRoot }) {
+function mapCodeDocToSource({ relativeFromCodeRoot, packageByScope }) {
   const normalized = toPosixPath(relativeFromCodeRoot);
   if (!normalized.endsWith(".md")) {
     return null;
@@ -745,27 +760,16 @@ function mapCodeDocToSource({ relativeFromCodeRoot, urpRoot, coreRoot }) {
     return null;
   }
 
-  if (scope === "URP") {
-    const relativeSource = rest.join("/");
-    return {
-      fileId: `<URP>/${relativeSource}`,
-      sourcePath: path.join(urpRoot, ...rest),
-      language: inferLanguageByExt(relativeSource),
-      relativeSource,
-    };
-  }
+  const packageState = packageByScope.get(scope);
+  if (!packageState) return null;
 
-  if (scope === "CORE") {
-    const relativeSource = rest.join("/");
-    return {
-      fileId: `<CORE>/${relativeSource}`,
-      sourcePath: coreRoot ? path.join(coreRoot, ...rest) : null,
-      language: inferLanguageByExt(relativeSource),
-      relativeSource,
-    };
-  }
-
-  return null;
+  const relativeSource = rest.join("/");
+  return {
+    fileId: `${packageState.alias}/${relativeSource}`,
+    sourcePath: packageState.rootPath ? path.join(packageState.rootPath, ...rest) : null,
+    language: inferLanguageByExt(relativeSource),
+    relativeSource,
+  };
 }
 
 async function listCodeDocEntries(codeRoot) {
@@ -806,8 +810,8 @@ async function writeJson(filePath, payload) {
   await fs.writeFile(filePath, `${JSON.stringify(payload)}\n`, "utf8");
 }
 
-async function generateForVersion({ repoRoot, versionDir }) {
-  const generatedVersionRoot = path.join(repoRoot, "book", "generated", versionDir);
+async function generateForVersion({ repoRoot, versionDir, config }) {
+  const generatedVersionRoot = path.join(repoRoot, config.generatedRoot, versionDir);
   const codeRoot = path.join(generatedVersionRoot, SOURCE_CODE_ROOT);
   if (!(await exists(codeRoot))) {
     return {
@@ -817,17 +821,30 @@ async function generateForVersion({ repoRoot, versionDir }) {
     };
   }
 
-  const urpRoot = path.join(repoRoot, "Packages", "com.unity.render-pipelines.universal");
-  const coreRootCandidate = path.join(repoRoot, "Packages", "com.unity.render-pipelines.core");
-  const coreRoot = (await exists(coreRootCandidate)) ? coreRootCandidate : null;
+  const packageStates = [];
+  for (const packageConfig of config.packages) {
+    const envKey = `SHADER_VIEWER_PACKAGE_ROOT_${packageConfig.scope}`;
+    const overrideRoot = process.env[envKey] ? path.resolve(process.env[envKey]) : "";
+    const candidateRoot = overrideRoot || path.join(repoRoot, "Packages", packageConfig.packageName);
+    const rootPath = (await exists(candidateRoot)) ? candidateRoot : null;
+    packageStates.push({
+      ...packageConfig,
+      rootPath,
+    });
+  }
 
-  if (!(await exists(urpRoot))) {
+  const missingRequired = packageStates
+    .filter((pkg) => pkg.required && !pkg.rootPath)
+    .map((pkg) => pkg.scope);
+  if (missingRequired.length > 0) {
     return {
       versionDir,
       ok: false,
-      reason: "missing URP package root under Packages/",
+      reason: `missing required package roots for scopes: ${missingRequired.join(", ")}`,
     };
   }
+
+  const { packageByScope, packageAliasByPackageName } = buildPackageLookupTables(packageStates);
 
   const docs = await listCodeDocEntries(codeRoot);
   const files = [];
@@ -835,8 +852,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
   for (const doc of docs) {
     const mapped = mapCodeDocToSource({
       relativeFromCodeRoot: doc.relativeFromCodeRoot,
-      urpRoot,
-      coreRoot,
+      packageByScope,
     });
     if (!mapped) {
       continue;
@@ -909,6 +925,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
         fileId: file.fileId,
         languageContext: "hlsl",
         blockId: null,
+        packageAliasByPackageName,
         symbolSink: fileSymbols,
         includeSink: fileIncludes,
       });
@@ -949,6 +966,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
             fileId: file.fileId,
             languageContext: "embedded-hlsl",
             blockId: block.blockId,
+            packageAliasByPackageName,
             symbolSink: fileSymbols,
             includeSink: fileIncludes,
           });
@@ -1207,7 +1225,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
     return a.range.start.col - b.range.start.col;
   });
 
-  const viewerRoot = path.join(repoRoot, "book", "public", "generated", versionDir, VIEWER_ROOT);
+  const viewerRoot = path.join(repoRoot, config.publicGeneratedRoot, versionDir, VIEWER_ROOT);
   const filesRoot = path.join(viewerRoot, "files");
   const symbolsRoot = path.join(viewerRoot, "symbols");
 
@@ -1220,9 +1238,9 @@ async function generateForVersion({ repoRoot, versionDir }) {
       target: resolveIncludeTarget({
         literal: inc.literal,
         sourcePath: files.find((f) => f.fileId === filePayload.fileId)?.sourcePath || "",
-        urpRoot,
-        coreRoot,
         fileIdByRealPath,
+        packageStates,
+        packageAliasByPackageName,
       }),
     }));
 
@@ -1296,9 +1314,9 @@ async function generateForVersion({ repoRoot, versionDir }) {
       target: resolveIncludeTarget({
         literal: inc.literal,
         sourcePath: files.find((f) => f.fileId === inc.fileId)?.sourcePath || "",
-        urpRoot,
-        coreRoot,
         fileIdByRealPath,
+        packageStates,
+        packageAliasByPackageName,
       }),
       kind: inc.kind,
       languageContext: inc.languageContext,
@@ -1325,28 +1343,25 @@ async function generateForVersion({ repoRoot, versionDir }) {
 async function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
-  const generatedRoot = path.join(repoRoot, "book", "generated");
+  const config = await loadGeneratedPipelineConfig(repoRoot);
+  const generatedRoot = path.join(repoRoot, config.generatedRoot);
 
   if (!(await exists(generatedRoot))) {
     process.stdout.write(`[shader-viewer-index] skip: missing ${toPosixPath(generatedRoot)}\n`);
     return;
   }
 
-  const entries = await fs.readdir(generatedRoot, { withFileTypes: true });
-  const versions = entries
-    .filter((entry) => entry.isDirectory() && /^urp-[^/]+$/.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+  const versions = await listVersionDirs(generatedRoot, getVersionDirRegex(config));
 
   if (versions.length === 0) {
-    process.stdout.write("[shader-viewer-index] skip: no urp-* directories under book/generated\n");
+    process.stdout.write("[shader-viewer-index] skip: no matching version dirs under generated root\n");
     return;
   }
 
   const results = [];
   for (const versionDir of versions) {
     // eslint-disable-next-line no-await-in-loop
-    const result = await generateForVersion({ repoRoot, versionDir });
+    const result = await generateForVersion({ repoRoot, versionDir, config });
     results.push(result);
   }
 

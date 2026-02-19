@@ -1,10 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
-function toPosixPath(value) {
-  return value.replace(/\\/g, "/");
-}
+import {
+  getVersionDirRegex,
+  listVersionDirs,
+  loadGeneratedPipelineConfig,
+  sortVersionDirNames,
+  toPosixPath,
+} from "./_lib/generated-pipeline-config.mjs";
 
 async function exists(targetPath) {
   try {
@@ -22,25 +25,20 @@ function assert(condition, message) {
 }
 
 function pickLatestVersion(versionDirs) {
-  return versionDirs
-    .slice()
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }))
-    .at(-1);
+  return sortVersionDirNames(versionDirs).at(-1);
 }
 
 async function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
-  const publicGeneratedRoot = path.join(repoRoot, "book", "public", "generated");
+  const config = await loadGeneratedPipelineConfig(repoRoot);
+  const publicGeneratedRoot = path.join(repoRoot, config.publicGeneratedRoot);
 
   assert(await exists(publicGeneratedRoot), `missing: ${toPosixPath(publicGeneratedRoot)}`);
 
-  const entries = await fs.readdir(publicGeneratedRoot, { withFileTypes: true });
-  const versions = entries
-    .filter((entry) => entry.isDirectory() && /^urp-[^/]+$/.test(entry.name))
-    .map((entry) => entry.name);
+  const versions = await listVersionDirs(publicGeneratedRoot, getVersionDirRegex(config));
 
-  assert(versions.length > 0, "no urp-* directories under book/public/generated");
+  assert(versions.length > 0, "no matching version directories under public generated root");
   const versionDir = pickLatestVersion(versions);
   assert(versionDir, "failed to select version directory");
 
@@ -64,17 +62,15 @@ async function main() {
   assert(Array.isArray(chunk.symbols) && chunk.symbols.length > 0, "symbols chunk has no symbols");
   assert(Array.isArray(chunk.references) && chunk.references.length > 0, "symbols chunk has no references");
 
-  const ssaoFile = manifest.files.find((file) =>
-    file.fileId === "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
-  );
-  assert(ssaoFile, "missing sample file: ScreenSpaceAmbientOcclusion.shader");
+  const shaderFile = manifest.files.find((file) => file.language === "shaderlab");
+  assert(shaderFile, "no shaderlab file found in manifest");
 
   const ssaoFileJsonPath = path.join(
     publicGeneratedRoot,
     versionDir,
     "viewer",
     "files",
-    `${ssaoFile.fileKey}.json`,
+    `${shaderFile.fileKey}.json`,
   );
   assert(await exists(ssaoFileJsonPath), `missing file payload: ${toPosixPath(ssaoFileJsonPath)}`);
 
@@ -84,18 +80,18 @@ async function main() {
 
   const targetSymbol = chunk.symbols.find(
     (symbol) =>
-      symbol.fileId === ssaoFile.fileId &&
+      symbol.fileId === shaderFile.fileId &&
       symbol.kind === "function" &&
-      symbol.name === "FragBilateralAfterOpaque",
+      symbol.languageContext === "embedded-hlsl",
   );
-  assert(targetSymbol, "missing sample function symbol FragBilateralAfterOpaque");
+  assert(targetSymbol, "missing embedded HLSL function symbol in shader file");
 
   const sourceLines = String(ssaoFilePayload.source || "").split("\n");
   assert(sourceLines.length > 0, "sample file payload has empty source");
   const lineText = sourceLines[targetSymbol.range.start.line - 1] || "";
   assert(
     lineText.includes(targetSymbol.name),
-    `function symbol line mismatch: line=${targetSymbol.range.start.line}`,
+    `function symbol line mismatch: ${targetSymbol.name} @ line=${targetSymbol.range.start.line}`,
   );
 
   const inEmbeddedHostRange = ssaoFilePayload.embeddedBlocks.some((block) => {
@@ -110,38 +106,18 @@ async function main() {
   assert(hasSubShader, "outline missing SubShader block");
   assert(hasPass, "outline missing Pass block");
 
-  const includeTargets = new Set((ssaoFilePayload.includes || []).map((entry) => entry.target));
-  assert(includeTargets.has("<URP>/ShaderLibrary/SSAO.hlsl"), "include target mapping failed for SSAO include");
+  const includeTargets = (ssaoFilePayload.includes || []).map((entry) => String(entry.target || ""));
+  const hasAliasIncludeTarget = includeTargets.some((target) => /^<[^>]+>\//.test(target));
+  assert(hasAliasIncludeTarget, "include target mapping failed: no alias-mapped include target found");
 
   const hasLegacyAnchor = (ssaoFilePayload.legacyAnchors || []).some(
     (entry) => entry.symbolId === targetSymbol.symbolId,
   );
   assert(hasLegacyAnchor, "legacy anchor mapping missing for sample function");
 
-  const shaderWithProperties = manifest.files.find((file) => {
-    if (file.language !== "shaderlab") return false;
-    const maybePayloadPath = path.join(
-      publicGeneratedRoot,
-      versionDir,
-      "viewer",
-      "files",
-      `${file.fileKey}.json`,
-    );
-    return maybePayloadPath;
-  });
-  assert(shaderWithProperties, "no shaderlab files found for properties check");
-
-  const propertyCheckPayloadPath = path.join(
-    publicGeneratedRoot,
-    versionDir,
-    "viewer",
-    "files",
-    `${shaderWithProperties.fileKey}.json`,
-  );
-  const propertyCheckPayload = JSON.parse(await fs.readFile(propertyCheckPayloadPath, "utf8"));
-  const hasPropertiesKeyword = /\bProperties\b/.test(propertyCheckPayload.source || "");
+  const hasPropertiesKeyword = /\bProperties\b/.test(ssaoFilePayload.source || "");
   if (hasPropertiesKeyword) {
-    const hasPropertiesOutline = (propertyCheckPayload.outline || []).some(
+    const hasPropertiesOutline = (ssaoFilePayload.outline || []).some(
       (item) => item.kind === "properties",
     );
     assert(hasPropertiesOutline, "outline missing Properties block for shader containing Properties");

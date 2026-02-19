@@ -1,16 +1,22 @@
-export const SITE_NAME = "Unity6 Shader Study";
+export const SITE_NAME = "Unity 최신 셰이더 공부";
+export const SITE_NAME_EN = "Learning Modern Unity Shaders";
 
 export const SITE_DESCRIPTION =
-  "Unity6 Shader 학습 사이트.";
+  "최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더링 아키텍처부터 ShaderLab 구조와 실전 HLSL 구현까지 다루는 기술 중심 학습 사이트입니다.";
+
+export const SITE_DESCRIPTION_EN =
+  "A technical study site focused on modern Unity URP and advanced shader techniques, covering rendering architecture, ShaderLab, and practical HLSL implementations.";
+
+export const SITE_DESCRIPTION_FULL = `${SITE_DESCRIPTION} ${SITE_DESCRIPTION_EN}`;
 
 export const TECH_BLOG_URL = "https://techblog.clerindev.com/";
 export const TECH_BLOG_BUTTON_LABEL = "Clerin Tech Blog";
 export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
 
-export const HOME_DEFAULT_TITLE = "Unity 6 URP 렌더링 & 쉐이더 학습 문서";
+export const HOME_DEFAULT_TITLE = SITE_NAME;
 
 export const HOME_DEFAULT_DESCRIPTION =
-  "Unity 6와 URP 기반 셰이더 구조를 분석하고 실전 렌더링 학습 자료를 정리한 문서 세트입니다.";
+  SITE_DESCRIPTION_FULL;
 
 export type QuickLink = {
   label: string;

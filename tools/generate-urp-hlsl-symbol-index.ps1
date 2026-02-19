@@ -11,21 +11,11 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $pkgResolveLib = Join-Path $scriptDir "_lib/UnityPackageResolve.ps1"
+$pipelineCfgLib = Join-Path $scriptDir "_lib/GeneratedPipelineConfig.ps1"
 $codeNavLib = Join-Path $scriptDir "_lib/GeneratedCodeNav.ps1"
 if (Test-Path $pkgResolveLib) { . $pkgResolveLib }
+if (Test-Path $pipelineCfgLib) { . $pipelineCfgLib }
 if (Test-Path $codeNavLib) { . $codeNavLib }
-
-function Read-PackageJsonVersion([string]$packageRoot) {
-  $pkgJson = Join-Path $packageRoot "package.json"
-  if (-not (Test-Path $pkgJson)) { return $null }
-  try {
-    $json = Get-Content -Path $pkgJson -Raw -Encoding UTF8 | ConvertFrom-Json
-    return $json.version
-  }
-  catch {
-    return $null
-  }
-}
 
 function Collapse-Whitespace([string]$s) {
   return ([regex]::Replace($s, '\s+', ' ')).Trim()
@@ -146,25 +136,38 @@ function Get-CodeSymbolLink([string]$aliasPath, [string]$fromFile, [string]$vers
   return ('{0}#{1}' -f $fileLink, $anchor)
 }
 
-$projectRoot = (Resolve-Path $UnityProjectRoot).Path
-
 if (-not (Get-Command Resolve-EmbeddedOrCachePackagePath -ErrorAction SilentlyContinue)) {
   throw "Missing tools/_lib/UnityPackageResolve.ps1 (Resolve-EmbeddedOrCachePackagePath)."
+}
+if (-not (Get-Command Get-GeneratedPipelineConfig -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Get-GeneratedPipelineConfig)."
+}
+if (-not (Get-Command Resolve-GeneratedPipelineContext -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Resolve-GeneratedPipelineContext)."
+}
+if (-not (Get-Command Get-GeneratedPipelinePackage -ErrorAction SilentlyContinue)) {
+  throw "Missing tools/_lib/GeneratedPipelineConfig.ps1 (Get-GeneratedPipelinePackage)."
 }
 if (-not (Get-Command Convert-AliasToCodeDocAbsolutePath -ErrorAction SilentlyContinue)) {
   throw "Missing tools/_lib/GeneratedCodeNav.ps1 (code-doc link helpers)."
 }
 
-$urpRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.universal"
-if (-not $urpRoot) { throw "URP package not found under: $projectRoot" }
+$pipelineConfig = Get-GeneratedPipelineConfig -RepoRoot $repoRoot
+$pipelineContext = Resolve-GeneratedPipelineContext -ProjectRoot $UnityProjectRoot -RepoRoot $repoRoot -Config $pipelineConfig
+$projectRoot = $pipelineContext.projectRoot
 
-$coreRoot = Resolve-EmbeddedOrCachePackagePath -ProjectRoot $projectRoot -PackageName "com.unity.render-pipelines.core"
-if (-not $coreRoot) { throw "SRP Core package not found under: $projectRoot" }
+$urpPackage = Get-GeneratedPipelinePackage -Packages $pipelineContext.packages -Scope "URP"
+if (-not $urpPackage -or -not $urpPackage.root) { throw "URP package not found under: $projectRoot" }
+$corePackage = Get-GeneratedPipelinePackage -Packages $pipelineContext.packages -Scope "CORE"
+if (-not $corePackage -or -not $corePackage.root) { throw "SRP Core package not found under: $projectRoot" }
 
-$urpVersion = Read-PackageJsonVersion $urpRoot
-$coreVersion = Read-PackageJsonVersion $coreRoot
-$urpDirName = if ($urpVersion) { "urp-$urpVersion" } else { "urp-unknown" }
-$versionRoot = Join-Path $repoRoot (Join-Path "book/generated" $urpDirName)
+$urpRoot = $urpPackage.root
+$coreRoot = $corePackage.root
+$urpVersion = $urpPackage.version
+$coreVersion = $corePackage.version
+$urpDirName = $pipelineContext.versionDirName
+$generatedRootRelative = $pipelineConfig.generatedRoot -replace '/', [System.IO.Path]::DirectorySeparatorChar
+$versionRoot = Join-Path $repoRoot (Join-Path $generatedRootRelative $urpDirName)
 
 $outDir = $OutputDir
 if (-not $outDir -or $outDir.Trim() -eq "") {
@@ -173,11 +176,13 @@ if (-not $outDir -or $outDir.Trim() -eq "") {
 
 if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
 
-$roots = @(
-  (Join-Path $urpRoot "ShaderLibrary"),
-  (Join-Path $urpRoot "Shaders"),
-  (Join-Path $coreRoot "ShaderLibrary")
-)
+$roots = @()
+foreach ($subdir in @($urpPackage.sourceSubdirs)) {
+  $roots += (Join-Path $urpRoot $subdir)
+}
+foreach ($subdir in @($corePackage.sourceSubdirs)) {
+  $roots += (Join-Path $coreRoot $subdir)
+}
 $files = Get-HlslFiles $roots
 
 $functions = @()
@@ -296,7 +301,7 @@ $meta += ('- URP 버전: "{0}"' -f $urpVersion)
 $meta += ('- Core 버전: "{0}"' -f $coreVersion)
 $meta += ('- URP 소스: `{0}`' -f (Convert-SourcePathToAlias -Path $urpRoot -UrpRoot $urpRoot -CoreRoot $coreRoot))
 $meta += ('- Core 소스: `{0}`' -f (Convert-SourcePathToAlias -Path $coreRoot -UrpRoot $urpRoot -CoreRoot $coreRoot))
-$meta += ('- Code Browser: `book/generated/{0}/code/index.md`' -f $urpDirName)
+$meta += ('- Code Browser: `{0}/{1}/code/index.md`' -f $pipelineConfig.generatedRoot, $urpDirName)
 
 $functionsOut = Join-Path $outDir "functions.md"
 $structsOut = Join-Path $outDir "structs.md"
