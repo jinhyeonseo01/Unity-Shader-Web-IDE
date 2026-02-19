@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
-const siteUrl = (process.env.SITE_URL || "https://example.com").replace(/\/+$/, "");
+const siteUrl = (process.env.SITE_URL || "https://uslearn.clerindev.com").replace(/\/+$/, "");
 const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 
 function includeInSitemap(page) {

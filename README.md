@@ -41,7 +41,7 @@ pnpm dev
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`
   - 파일 수(20,000)와 단일 파일 최대 크기(25 MiB) 기준으로 PASS/FAIL을 출력하고, 파일 용량 내림차순 목록을 보여줍니다.
-- 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://example.com`)
+- 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://uslearn.clerindev.com`)
 - 배포 빌드 예시:
   - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`
   - Windows PowerShell: `$env:SITE_URL="https://your-domain.example"; pnpm build`
