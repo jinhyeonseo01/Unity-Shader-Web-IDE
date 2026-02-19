@@ -37,6 +37,7 @@ export type TraversedEdge = {
   source: string;
   target: string;
   count: number;
+  // Legacy field name. In practice this now means "secondary dashed edge".
   isCycle: boolean;
 };
 
@@ -214,6 +215,151 @@ function matchesFileTypeFilter(fileType: GraphFileType, filter: GraphFileTypeFil
   return fileType === filter;
 }
 
+const FILE_TYPE_PRIORITY: Record<GraphFileType, number> = {
+  shader: 1,
+  compute: 0.82,
+  hlsl: 0.68,
+};
+
+function splitPathSegments(pathValue: string): string[] {
+  return String(pathValue || "")
+    .split("/")
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+}
+
+function directoryAffinityScore(aDirectory: string, bDirectory: string): number {
+  const aSegments = splitPathSegments(aDirectory.toLowerCase());
+  const bSegments = splitPathSegments(bDirectory.toLowerCase());
+  const maxLength = Math.max(aSegments.length, bSegments.length);
+  if (maxLength === 0) return 1;
+
+  let sharedPrefixLength = 0;
+  const compareLength = Math.min(aSegments.length, bSegments.length);
+  while (
+    sharedPrefixLength < compareLength &&
+    aSegments[sharedPrefixLength] === bSegments[sharedPrefixLength]
+  ) {
+    sharedPrefixLength += 1;
+  }
+
+  if (sharedPrefixLength <= 0) return 0;
+  const ratio = sharedPrefixLength / maxLength;
+  const sameDirBonus = aDirectory === bDirectory ? 0.25 : 0;
+  return clamp(ratio + sameDirBonus, 0, 1);
+}
+
+function countStrengthScore(count: number): number {
+  // Saturates quickly so repeated include count helps but does not dominate.
+  return clamp(Math.log1p(Math.max(0, count)) / Math.log(6), 0, 1);
+}
+
+function representativeEdgeScore(
+  model: GraphModel,
+  nodeId: string,
+  parentId: string,
+  edge: Pick<TraversedEdge, "count">,
+): number {
+  const nodeMeta = model.filesById.get(nodeId);
+  const parentMeta = model.filesById.get(parentId);
+  if (!nodeMeta || !parentMeta) {
+    return Number.NEGATIVE_INFINITY;
+  }
+
+  const directoryScore = directoryAffinityScore(nodeMeta.directory, parentMeta.directory);
+  const repeatScore = countStrengthScore(edge.count);
+  const typeAffinity = nodeMeta.type === parentMeta.type ? 1 : 0;
+  const parentTypeScore = FILE_TYPE_PRIORITY[parentMeta.type];
+  const nodeTypeScore = FILE_TYPE_PRIORITY[nodeMeta.type];
+
+  return (
+    directoryScore * 0.48 +
+    repeatScore * 0.22 +
+    typeAffinity * 0.16 +
+    parentTypeScore * 0.09 +
+    nodeTypeScore * 0.05
+  );
+}
+
+type RepresentativeCandidate = {
+  edgeIndex: number;
+  parentId: string;
+};
+
+function compareRepresentativeCandidates(
+  a: RepresentativeCandidate,
+  b: RepresentativeCandidate,
+  edges: TraversedEdge[],
+): number {
+  const edgeA = edges[a.edgeIndex];
+  const edgeB = edges[b.edgeIndex];
+  if (edgeA.count !== edgeB.count) return edgeB.count - edgeA.count;
+  if (edgeA.source !== edgeB.source) return edgeA.source.localeCompare(edgeB.source);
+  return edgeA.target.localeCompare(edgeB.target);
+}
+
+function selectPrimaryEdgeIndexes(
+  model: GraphModel,
+  rootFileId: string,
+  edges: TraversedEdge[],
+  depthById: Map<string, number>,
+): Set<number> {
+  const candidatesByNode = new Map<string, RepresentativeCandidate[]>();
+
+  const pushCandidate = (nodeId: string, parentId: string, edgeIndex: number): void => {
+    if (nodeId === rootFileId) return;
+    const list = candidatesByNode.get(nodeId);
+    if (list) {
+      list.push({ edgeIndex, parentId });
+      return;
+    }
+    candidatesByNode.set(nodeId, [{ edgeIndex, parentId }]);
+  };
+
+  for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex += 1) {
+    const edge = edges[edgeIndex];
+    const sourceDepth = depthById.get(edge.source);
+    const targetDepth = depthById.get(edge.target);
+    if (sourceDepth === undefined || targetDepth === undefined) continue;
+
+    // Candidate parent relation is based on adjacent BFS layers, independent of edge orientation.
+    if (targetDepth === sourceDepth + 1) {
+      pushCandidate(edge.target, edge.source, edgeIndex);
+      continue;
+    }
+    if (sourceDepth === targetDepth + 1) {
+      pushCandidate(edge.source, edge.target, edgeIndex);
+    }
+  }
+
+  const selected = new Set<number>();
+  for (const [nodeId, candidates] of candidatesByNode.entries()) {
+    let bestCandidate: RepresentativeCandidate | null = null;
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const candidate of candidates) {
+      const edge = edges[candidate.edgeIndex];
+      const score = representativeEdgeScore(model, nodeId, candidate.parentId, edge);
+      if (score > bestScore + 1e-9) {
+        bestCandidate = candidate;
+        bestScore = score;
+        continue;
+      }
+      if (Math.abs(score - bestScore) > 1e-9 || !bestCandidate) {
+        continue;
+      }
+      if (compareRepresentativeCandidates(candidate, bestCandidate, edges) < 0) {
+        bestCandidate = candidate;
+      }
+    }
+
+    if (bestCandidate) {
+      selected.add(bestCandidate.edgeIndex);
+    }
+  }
+
+  return selected;
+}
+
 export function getSearchMatches(
   model: GraphModel,
   searchQuery: string,
@@ -278,8 +424,8 @@ export function traverseGraph(
         continue;
       }
 
-      const isCycle = visited.has(nextId);
-      if (!isCycle && visited.size >= MAX_GRAPH_NODES) {
+      const alreadyVisited = visited.has(nextId);
+      if (!alreadyVisited && visited.size >= MAX_GRAPH_NODES) {
         truncated = true;
         continue;
       }
@@ -288,10 +434,10 @@ export function traverseGraph(
         source: edgeSource,
         target: edgeTarget,
         count: edge.count,
-        isCycle,
+        isCycle: true,
       });
 
-      if (isCycle) {
+      if (alreadyVisited) {
         continue;
       }
 
@@ -301,11 +447,18 @@ export function traverseGraph(
     }
   }
 
+  // Keep BFS for depth stability, then classify representative (solid) edges per node.
+  const primaryEdgeIndexes = selectPrimaryEdgeIndexes(model, rootFileId, edges, depthById);
+  const classifiedEdges = edges.map((edge, edgeIndex) => ({
+    ...edge,
+    isCycle: !primaryEdgeIndexes.has(edgeIndex),
+  }));
+
   const nodes = [...depthById.entries()]
     .map(([fileId, depth]) => ({ fileId, depth }))
     .sort((a, b) => a.depth - b.depth || a.fileId.localeCompare(b.fileId));
 
-  edges.sort((a, b) => {
+  classifiedEdges.sort((a, b) => {
     if (a.source !== b.source) return a.source.localeCompare(b.source);
     if (a.target !== b.target) return a.target.localeCompare(b.target);
     return a.count - b.count;
@@ -313,7 +466,7 @@ export function traverseGraph(
 
   return {
     nodes,
-    edges,
+    edges: classifiedEdges,
     truncated,
   };
 }

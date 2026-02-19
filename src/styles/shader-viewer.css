@@ -1,17 +1,17 @@
 @layer components {
   .shader-code-viewer-root {
-    --sv-bg: #f8fbff;
-    --sv-panel: #ffffff;
-    --sv-panel-header: #f2f6fc;
-    --sv-border: #cfd9e6;
-    --sv-text: #172a3d;
-    --sv-muted: #5d718b;
-    --sv-item-hover: #eef4ff;
-    --sv-item-active: #dfeaff;
-    --sv-btn: #2e6fcd;
-    --sv-btn-hover: #255eb0;
-    --sv-btn-disabled: #a9b8ce;
-    @apply my-6 overflow-hidden rounded-2xl border shadow-[0_24px_60px_-46px_rgba(15,34,56,0.45)];
+    --sv-bg: #1e1e1e;
+    --sv-panel: #252526;
+    --sv-panel-header: #2d2d30;
+    --sv-border: #3c3c3c;
+    --sv-text: #d4d4d4;
+    --sv-muted: #9da5b4;
+    --sv-item-hover: #2a2d2e;
+    --sv-item-active: #37373d;
+    --sv-btn: #0e639c;
+    --sv-btn-hover: #1177bb;
+    --sv-btn-disabled: #4a4d54;
+    @apply my-6 overflow-hidden rounded-2xl border shadow-[0_26px_66px_-46px_rgba(3,8,18,0.9)];
     background: var(--sv-bg);
     border-color: var(--sv-border);
     height: clamp(62rem, 92vh, 88rem);
@@ -96,7 +96,7 @@
   .shader-viewer-panel-toggle {
     @apply inline-flex h-6 w-6 items-center justify-center rounded border text-xs transition-colors;
     color: #ffffff;
-    border-color: #2e6fcd;
+    border-color: var(--sv-btn);
     background: var(--sv-btn);
     flex: 0 0 auto;
   }
@@ -104,7 +104,7 @@
   .shader-viewer-panel-toggle:hover,
   .shader-viewer-panel-toggle:focus-visible {
     background: var(--sv-btn-hover);
-    border-color: #2a65ba;
+    border-color: var(--sv-btn-hover);
     outline: none;
   }
 
@@ -112,7 +112,7 @@
     position: relative;
     width: 100%;
     height: 100%;
-    background: #eff4fb;
+    background: #2a2a2a;
     border-left: 1px solid var(--sv-border);
     border-right: 1px solid var(--sv-border);
     cursor: col-resize;
@@ -134,17 +134,17 @@
 
   .shader-viewer-splitter:hover,
   .shader-viewer-splitter.is-dragging {
-    background: #e3ecf8;
+    background: #343434;
   }
 
   .shader-viewer-splitter:hover::before,
   .shader-viewer-splitter.is-dragging::before {
-    background: #2f76d0;
+    background: #7f7f7f;
   }
 
   .shader-viewer-splitter.is-disabled {
     cursor: default;
-    background: #eff4fb;
+    background: #2a2a2a;
   }
 
   .shader-viewer-splitter.is-disabled::before {
@@ -179,8 +179,8 @@
 
   .shader-viewer-zoom-controls {
     @apply inline-flex items-center rounded border;
-    border-color: #9eb9da;
-    background: #ecf4ff;
+    border-color: #4b4b4b;
+    background: #232323;
     overflow: hidden;
   }
 
@@ -193,7 +193,7 @@
 
   .shader-viewer-zoom-btn:hover,
   .shader-viewer-zoom-btn:focus-visible {
-    background: rgba(47, 118, 208, 0.12);
+    background: rgba(255, 255, 255, 0.08);
     outline: none;
   }
 
@@ -207,18 +207,18 @@
     @apply inline-flex items-center justify-center px-2 text-[0.68rem];
     min-width: 3.3rem;
     height: 1.75rem;
-    color: #1f4268;
+    color: #d4d4d4;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
-    border-left: 1px solid rgba(119, 155, 201, 0.45);
-    border-right: 1px solid rgba(119, 155, 201, 0.45);
+    border-left: 1px solid rgba(148, 148, 148, 0.42);
+    border-right: 1px solid rgba(148, 148, 148, 0.42);
     user-select: none;
     cursor: pointer;
   }
 
   .shader-viewer-zoom-value:hover,
   .shader-viewer-zoom-value:focus-visible {
-    background: rgba(47, 118, 208, 0.12);
+    background: rgba(255, 255, 255, 0.08);
     outline: none;
   }
 
@@ -226,7 +226,7 @@
     padding-left: 0;
     padding-right: 0;
     cursor: text;
-    background: rgba(47, 118, 208, 0.08);
+    background: rgba(255, 255, 255, 0.08);
   }
 
   .shader-viewer-zoom-input {
@@ -240,8 +240,8 @@
     font-size: inherit;
     letter-spacing: inherit;
     text-align: center;
-    color: #1f4268;
-    background: #ffffff;
+    color: #d4d4d4;
+    background: #1f1f1f;
     outline: none;
     appearance: textfield;
   }
@@ -270,7 +270,7 @@
 
   .shader-viewer-toolbar-btn {
     @apply rounded border px-2 py-1 text-[0.68rem] uppercase tracking-[0.08em] transition-colors;
-    border-color: #2e6fcd;
+    border-color: var(--sv-btn);
     color: #ffffff;
     background: var(--sv-btn);
   }
@@ -278,7 +278,7 @@
   .shader-viewer-toolbar-btn:hover,
   .shader-viewer-toolbar-btn:focus-visible {
     background: var(--sv-btn-hover);
-    border-color: #2a65ba;
+    border-color: var(--sv-btn-hover);
     outline: none;
   }
 
@@ -286,7 +286,7 @@
     opacity: 0.45;
     cursor: not-allowed;
     background: var(--sv-btn-disabled);
-    border-color: #b4c3d7;
+    border-color: #425570;
   }
 
   .shader-viewer-share-btn {
@@ -335,7 +335,7 @@
   .shader-viewer-refs-splitter {
     position: relative;
     width: 100%;
-    background: #eff4fb;
+    background: #2a2a2a;
     border-top: 1px solid var(--sv-border);
     border-bottom: 1px solid var(--sv-border);
     cursor: row-resize;
@@ -357,12 +357,12 @@
 
   .shader-viewer-refs-splitter:hover,
   .shader-viewer-refs-splitter.is-dragging {
-    background: #e3ecf8;
+    background: #343434;
   }
 
   .shader-viewer-refs-splitter:hover::before,
   .shader-viewer-refs-splitter.is-dragging::before {
-    background: #2f76d0;
+    background: #7f7f7f;
   }
 
   .shader-viewer-shortcuts {
@@ -418,13 +418,13 @@
   .shader-viewer-item:hover,
   .shader-viewer-item:focus-visible {
     background: var(--sv-item-hover);
-    color: #163454;
+    color: #ffffff;
     outline: none;
   }
 
   .shader-viewer-item.is-active {
     background: var(--sv-item-active);
-    color: #143252;
+    color: #ffffff;
   }
 
   .shader-viewer-empty {
@@ -437,7 +437,10 @@
   }
 
   .shader-viewer-error {
-    @apply rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-800;
+    @apply rounded-xl border px-4 py-3 text-sm;
+    border-color: #6d3241;
+    background: rgba(123, 40, 57, 0.24);
+    color: #ffd6de;
   }
 
   .shader-viewer-legacy-anchors {
@@ -466,42 +469,42 @@
   }
 
   .shader-viewer-semantic-function {
-    color: #7a5d00 !important;
+    color: #ffd580 !important;
     font-weight: 500;
   }
 
   .shader-viewer-semantic-function-definition {
-    color: #6b5300 !important;
+    color: #ffdf93 !important;
     font-weight: 650;
     text-decoration: underline;
-    text-decoration-color: rgba(122, 93, 0, 0.55);
+    text-decoration-color: rgba(255, 223, 147, 0.55);
     text-underline-offset: 0.08em;
   }
 
   .shader-viewer-semantic-macro {
-    color: #7a3a83 !important;
+    color: #e1b8ff !important;
     font-weight: 600;
   }
 
   .shader-viewer-semantic-macro-definition {
-    color: #6f2c91 !important;
+    color: #efccff !important;
     font-weight: 700;
     text-decoration: underline;
     text-decoration-style: dotted;
-    text-decoration-color: rgba(122, 58, 131, 0.6);
+    text-decoration-color: rgba(225, 184, 255, 0.62);
     text-underline-offset: 0.08em;
   }
 
   .shader-viewer-semantic-struct {
-    color: #006b5e !important;
+    color: #85dbc7 !important;
     font-weight: 550;
   }
 
   .shader-viewer-semantic-struct-definition {
-    color: #005f53 !important;
+    color: #9ce8d7 !important;
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: rgba(0, 107, 94, 0.5);
+    text-decoration-color: rgba(133, 219, 199, 0.55);
     text-underline-offset: 0.08em;
   }
 
@@ -511,55 +514,6 @@
     border-radius: 0;
     padding: 0;
     font-family: inherit;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover {
-    background: #ffffff !important;
-    border: 1px solid #c8d7ea !important;
-    color: #1b2d43 !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .hover-contents,
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover,
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover p {
-    background: transparent !important;
-    color: #1b2d43 !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(div, li) {
-    color: #1b2d43 !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(strong, b) {
-    color: #0f243d !important;
-    font-weight: 700 !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li) > code {
-    background: #f2f6fc !important;
-    color: #8a4a1f !important;
-    padding: 0.08rem 0.32rem !important;
-    border-radius: 0.28rem !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre {
-    background: #f8fbff !important;
-    border: 1px solid #d7e4f3 !important;
-    border-radius: 0.38rem !important;
-    padding: 0.38rem 0.5rem !important;
-    margin: 0.34rem 0 !important;
-    overflow-x: auto;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre code {
-    background: transparent !important;
-    color: inherit !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-  }
-
-  .shader-code-viewer-root .monaco-editor .monaco-hover a {
-    color: #2f76d0 !important;
   }
 
   @keyframes shader-viewer-flash {

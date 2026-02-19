@@ -16,7 +16,8 @@
   - Shader Viewer 타입 모듈과 직접 결합되지 않도록 분리
 - `src/scripts/reference-graph/reference-graph-core.ts`
   - 순수 그래프 계산
-  - 모델 구성, 검색, BFS traversal, radial layout, edge path
+  - 모델 구성, 검색, BFS traversal(depth), radial layout, edge path
+  - 대표 간선 선정(실선) + 보조 간선(점선) 분류
   - `computeRootRelevanceScores()` 포함 (GraphSAGE-style neighborhood aggregation)
 - `src/scripts/reference-graph/reference-graph-force.ts`
   - 순수 물리 시뮬레이션
@@ -53,6 +54,18 @@
   - `repulsion`: 노드 간 반발
   - `linkDistance`: spring 목표 길이 배율
 - alpha(heat) 기반으로 점진 냉각, 상호작용 시 재가열
+
+## 실선/점선 분류 규칙
+
+- depth 계산은 BFS로 유지
+- 간선 스타일 분류는 BFS 이후 2단계 후처리
+  - 각 노드(depth > 0)에 대해 `depth-1` 인접 후보 부모 간선 수집
+  - 점수 최고 1개를 대표 간선(실선)으로 선택
+  - 나머지 간선은 보조 간선(점선) 처리
+- 대표 간선 점수는 다음 신호를 조합:
+  - 디렉터리 경로 근접도(공통 prefix)
+  - include 반복 횟수(`edge.count`)
+  - 파일 타입 affinity(`shader/compute/hlsl`)
 
 ## GraphSAGE 스타일 점수
 

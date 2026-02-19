@@ -171,7 +171,7 @@ const SHADERLAB_KEYWORDS = [
   "Name",
 ];
 
-const SHADER_VIEWER_THEME = "shader-vs-light";
+export const SHADER_VIEWER_THEME = "shader-vs-dark";
 
 type TokenProviderConfig = {
   keywords: string[];
@@ -224,7 +224,7 @@ function createTokenProvider(config: TokenProviderConfig) {
             },
           },
         ],
-        [/\b[A-Z][A-Z0-9_]{2,}\b/, "identifier.macro"],
+        [/\b(?:[A-Z][A-Z0-9_]{2,}|_+[A-Z0-9_]{2,})\b/, "identifier.macro"],
         [
           /[A-Za-z_][\w]*/,
           {
@@ -281,38 +281,21 @@ export function registerShaderLanguages(monaco: MonacoLike): void {
     }),
   );
 
+  // Keep VS dark as the base palette, but restore shader-specific token emphasis.
   monaco.editor.defineTheme(SHADER_VIEWER_THEME, {
-    base: "vs",
+    base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "comment", foreground: "6A737D" },
-      { token: "keyword", foreground: "005CC5" },
-      { token: "keyword.preprocessor", foreground: "7A3E9D" },
-      { token: "type", foreground: "116872" },
-      { token: "string", foreground: "A31515" },
-      { token: "string.include", foreground: "A31515" },
-      { token: "number", foreground: "0550AE" },
-      { token: "identifier.function", foreground: "6B5300" },
-      { token: "identifier.intrinsic", foreground: "0068B4" },
-      { token: "identifier.macro", foreground: "7A3E9D" },
-      { token: "identifier.macro.definition", foreground: "6F2C91", fontStyle: "bold" },
-      { token: "identifier.semantic", foreground: "0451A5" },
+      { token: "keyword.preprocessor", foreground: "C792EA" },
+      { token: "type", foreground: "4EC9B0" },
+      { token: "identifier.function", foreground: "DCDCAA" },
+      { token: "identifier.intrinsic", foreground: "4FC1FF" },
+      { token: "identifier.macro", foreground: "DDB6F2" },
+      { token: "identifier.macro.definition", foreground: "EEC6FF", fontStyle: "bold" },
+      { token: "identifier.semantic", foreground: "9CDCFE" },
+      { token: "string.include", foreground: "CE9178" },
     ],
-    colors: {
-      "editor.background": "#FFFFFF",
-      "editorGutter.background": "#FFFFFF",
-      "editorLineNumber.foreground": "#9AA7B4",
-      "editorLineNumber.activeForeground": "#5B6F84",
-      "editorHoverWidget.background": "#FFFFFF",
-      "editorHoverWidget.foreground": "#1F2D3D",
-      "editorHoverWidget.border": "#C8D7EA",
-      "editorWidget.background": "#FFFFFF",
-      "editorWidget.border": "#C8D7EA",
-      "editorSuggestWidget.background": "#FFFFFF",
-      "editorSuggestWidget.border": "#C8D7EA",
-      "editorSuggestWidget.foreground": "#1F2D3D",
-      "editorSuggestWidget.selectedBackground": "#E9F2FF",
-    },
+    colors: {},
   });
   monaco.editor.setTheme(SHADER_VIEWER_THEME);
 }
