@@ -31,6 +31,48 @@ function Ensure-Dir([string]$path) {
   if (-not (Test-Path $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
 }
 
+function Convert-CodeDocPathToAlias([string]$codeRoot, [string]$docPath) {
+  if (-not (Test-Path $codeRoot) -or -not (Test-Path $docPath)) { return $null }
+
+  $rootResolved = (Resolve-Path $codeRoot).Path
+  $docResolved = (Resolve-Path $docPath).Path
+  $rootUri = New-Object System.Uri(($rootResolved.TrimEnd('\') + '\'))
+  $docUri = New-Object System.Uri($docResolved)
+  $relative = [Uri]::UnescapeDataString($rootUri.MakeRelativeUri($docUri).ToString())
+  $relative = $relative.Replace('\', '/')
+
+  if ($relative.ToLowerInvariant().EndsWith(".md")) {
+    $relative = $relative.Substring(0, $relative.Length - 3)
+  }
+
+  if ($relative.StartsWith("URP/")) {
+    return "<URP>/{0}" -f $relative.Substring(4)
+  }
+  if ($relative.StartsWith("CORE/")) {
+    return "<CORE>/{0}" -f $relative.Substring(5)
+  }
+  return $relative
+}
+
+function Write-StaleCodeFallbackPage([string]$docPath, [string]$alias, [string]$versionDir, [string]$dateLabel) {
+  $md = @()
+  $md += '---'
+  $md += ('title: "(Shader Code Viewer) {0} (Unavailable)"' -f $alias)
+  $md += ('description: "{0} 생성 런에서 소스가 없어 fallback으로 대체된 코드 문서"' -f $versionDir)
+  $md += '---'
+  $md += ''
+  $md += ('# Shader Code Viewer: `{0}`' -f $alias)
+  $md += ''
+  $md += ('- 생성일: {0}' -f $dateLabel)
+  $md += ('- 상태: Unavailable in current generate run')
+  $md += ''
+  $md += '> 현재 환경에서는 이 파일의 소스 패키지를 찾지 못해 시맨틱 인덱스/뷰어 메타데이터를 생성하지 못했습니다.'
+  $md += ''
+  $md += '> 구 코드블록 잔존을 방지하기 위해 fallback 페이지로 교체되었습니다.'
+
+  $md | Set-Content -Path $docPath -Encoding UTF8
+}
+
 function Get-SourceFiles([string[]]$roots) {
   $exts = @(".hlsl", ".hlsli", ".cginc", ".shader")
   $files = @()
@@ -167,6 +209,7 @@ if ($coreRoot) {
 
 $sourceFiles = Get-SourceFiles -roots $roots
 $rows = @()
+$generatedPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $now = Get-Date -Format "yyyy-MM-dd"
 
 foreach ($file in ($sourceFiles | Sort-Object FullName)) {
@@ -180,9 +223,21 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $functions = @()
   $structs = @()
   $macros = @()
+  $includes = @()
 
   for ($i = 0; $i -lt $lines.Count; $i++) {
     $line = $lines[$i]
+    $im = [regex]::Match($line, '^\s*#\s*include(?:_with_pragmas)?\s+"([^"]+)"')
+    if ($im.Success) {
+      $includePath = $im.Groups[1].Value
+      $includes += [pscustomobject]@{
+        Kind = "in"
+        Name = $includePath
+        Line = ($i + 1)
+        Snippet = $line.Trim()
+      }
+    }
+
     $mm = [regex]::Match($line, '^\s*#\s*define\s+([A-Za-z_]\w*)\b')
     if ($mm.Success) {
       $macros += [pscustomobject]@{
@@ -248,6 +303,16 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
       Anchor = New-SymbolAnchorId -Kind "mc" -Name $mc.Name -Line $mc.Line
     }
   }
+  foreach ($inc in $includes) {
+    $allSymbols += [pscustomobject]@{
+      Kind = "in"
+      Name = $inc.Name
+      Line = $inc.Line
+      Label = "Include"
+      Snippet = $inc.Snippet
+      Anchor = New-SymbolAnchorId -Kind "in" -Name $inc.Name -Line $inc.Line
+    }
+  }
   $allSymbols = $allSymbols | Sort-Object Line, Kind, Name
 
   $routePath = ("/generated/{0}/{1}" -f $urpDirName, ($codeRelative -replace '\.md$', ''))
@@ -260,12 +325,14 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $symbolsFunctions = Join-Path $versionRoot "symbols/functions.md"
   $symbolsStructs = Join-Path $versionRoot "symbols/structs.md"
   $symbolsMacros = Join-Path $versionRoot "symbols/macros.md"
+  $symbolsIncludes = Join-Path $versionRoot "symbols/includes.md"
   $xrefPath = Join-Path $versionRoot "xref/lit-key-symbols.md"
 
   $linkCodeIndex = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $indexPath
   $linkFunctions = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsFunctions
   $linkStructs = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsStructs
   $linkMacros = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsMacros
+  $linkIncludes = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $symbolsIncludes
   $linkXref = Get-RelativePathForMarkdownLink -FromFile $codeOutPath -ToFile $xrefPath
 
   $md = @()
@@ -284,12 +351,13 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $md += ('- 함수 인덱스: [symbols/functions.md]({0})' -f $linkFunctions)
   $md += ('- 구조체 인덱스: [symbols/structs.md]({0})' -f $linkStructs)
   $md += ('- 매크로 인덱스: [symbols/macros.md]({0})' -f $linkMacros)
+  $md += ('- include 인덱스: [symbols/includes.md]({0})' -f $linkIncludes)
   $md += ('- Lit 키 심볼 xref: [xref/lit-key-symbols.md]({0})' -f $linkXref)
   $md += ''
   $md += '## Symbol Index'
   $md += ''
   if ($allSymbols.Count -eq 0) {
-    $md += '- (추출된 함수/구조체/매크로 없음)'
+    $md += '- (추출된 함수/구조체/매크로/include 없음)'
   }
   else {
     $md += '| Kind | Name | Line | Jump |'
@@ -313,6 +381,7 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
   $md += '</div>'
 
   $md | Set-Content -Path $codeOutPath -Encoding UTF8
+  [void]$generatedPaths.Add((Resolve-Path $codeOutPath).Path)
 
   $rows += [pscustomobject]@{
     Alias = $alias
@@ -322,10 +391,24 @@ foreach ($file in ($sourceFiles | Sort-Object FullName)) {
     Functions = $functions.Count
     Structs = $structs.Count
     Macros = $macros.Count
+    Includes = $includes.Count
   }
 }
 
 $indexOut = Join-Path $codeRoot "index.md"
+$staleRewritten = 0
+$existingDocs = Get-ChildItem -Path $codeRoot -Recurse -File -Filter "*.md" -ErrorAction SilentlyContinue
+foreach ($doc in $existingDocs) {
+  if ($doc.FullName -ieq $indexOut) { continue }
+  if ($generatedPaths.Contains($doc.FullName)) { continue }
+
+  $staleAlias = Convert-CodeDocPathToAlias -codeRoot $codeRoot -docPath $doc.FullName
+  if ($null -eq $staleAlias -or $staleAlias.Trim() -eq "") { continue }
+
+  Write-StaleCodeFallbackPage -docPath $doc.FullName -alias $staleAlias -versionDir $urpDirName -dateLabel $now
+  $staleRewritten++
+}
+
 $md = @()
 $md += '---'
 $md += 'title: "(Generated) Shader Code Viewer Index"'
@@ -344,16 +427,38 @@ $md += ''
 $md += '- [symbols/functions.md](../symbols/functions.md)'
 $md += '- [symbols/structs.md](../symbols/structs.md)'
 $md += '- [symbols/macros.md](../symbols/macros.md)'
+$md += '- [symbols/includes.md](../symbols/includes.md)'
 $md += '- [symbols/files.md](../symbols/files.md)'
 $md += '- [xref/lit-key-symbols.md](../xref/lit-key-symbols.md)'
 $md += ''
+$featuredShaderAliases = @(
+  "<URP>/Shaders/Lit.shader",
+  "<URP>/Shaders/Unlit.shader",
+  "<URP>/Shaders/ComplexLit.shader",
+  "<URP>/Shaders/SimpleLit.shader",
+  "<URP>/Shaders/BakedLit.shader"
+)
+$featuredRows = @()
+foreach ($alias in $featuredShaderAliases) {
+  $found = $rows | Where-Object { $_.Alias -eq $alias } | Select-Object -First 1
+  if ($found) { $featuredRows += $found }
+}
+if ($featuredRows.Count -gt 0) {
+  $md += '## Featured Shader Pages'
+  $md += ''
+  foreach ($row in $featuredRows) {
+    $link = Get-RelativePathForMarkdownLink -FromFile $indexOut -ToFile $row.OutPath
+    $md += ('- [`{0}`]({1})' -f $row.Alias, $link)
+  }
+  $md += ''
+}
 $md += '## Files'
 $md += ''
-$md += '| File | Type | Lines | Functions | Structs | Macros |'
-$md += '|---|---|---:|---:|---:|---:|'
+$md += '| File | Type | Lines | Functions | Structs | Macros | Includes |'
+$md += '|---|---|---:|---:|---:|---:|---:|'
 foreach ($row in ($rows | Sort-Object Alias)) {
   $link = Get-RelativePathForMarkdownLink -FromFile $indexOut -ToFile $row.OutPath
-  $md += ('| [`{0}`]({1}) | `{2}` | {3} | {4} | {5} | {6} |' -f $row.Alias, $link, $row.Type, $row.Lines, $row.Functions, $row.Structs, $row.Macros)
+  $md += ('| [`{0}`]({1}) | `{2}` | {3} | {4} | {5} | {6} | {7} |' -f $row.Alias, $link, $row.Type, $row.Lines, $row.Functions, $row.Structs, $row.Macros, $row.Includes)
 }
 
 $md | Set-Content -Path $indexOut -Encoding UTF8
@@ -361,5 +466,6 @@ $md | Set-Content -Path $indexOut -Encoding UTF8
 Write-Host "Wrote code pages:"
 Write-Host " - $indexOut"
 Write-Host (" - file pages: {0}" -f $rows.Count)
+Write-Host (" - stale fallback pages: {0}" -f $staleRewritten)
 
 

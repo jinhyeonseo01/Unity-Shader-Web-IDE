@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 138
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE` | 2 | [go](#mc-universal-postprocessing-smaa-bridge-l2) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6) |
 | Macro | `SMAA_HLSL_4_1` | 8 | [go](#mc-smaa-hlsl-4-1-l8) |
 | Macro | `SMAA_PRESET_LOW` | 11 | [go](#mc-smaa-preset-low-l11) |
 | Macro | `SMAA_PRESET_MEDIUM` | 13 | [go](#mc-smaa-preset-medium-l13) |
@@ -31,6 +35,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `PointSampler` | 28 | [go](#mc-pointsampler-l28) |
 | Macro | `GAMMA_FOR_EDGE_DETECTION` | 31 | [go](#mc-gamma-for-edge-detection-l31) |
 | Macro | `GAMMA_FOR_EDGE_DETECTION` | 33 | [go](#mc-gamma-for-edge-detection-l33) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl` | 36 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-subpixelmorphologicalantialiasing-hlsl-l36) |
 | Struct | `VaryingsEdge` | 41 | [go](#st-varyingsedge-l41) |
 | Function | `VertEdge` | 49 | [go](#fn-vertedge-l49) |
 | Function | `FragEdge` | 65 | [go](#fn-fragedge-l65) |
@@ -50,6 +55,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-postprocessing-smaa-bridge-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6"></a>
 <a id="mc-smaa-hlsl-4-1-l8"></a>
 <a id="mc-smaa-preset-low-l11"></a>
 <a id="mc-smaa-preset-medium-l13"></a>
@@ -61,6 +69,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-pointsampler-l28"></a>
 <a id="mc-gamma-for-edge-detection-l31"></a>
 <a id="mc-gamma-for-edge-detection-l33"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-subpixelmorphologicalantialiasing-hlsl-l36"></a>
 <a id="st-varyingsedge-l41"></a>
 <a id="fn-vertedge-l49"></a>
 <a id="fn-fragedge-l65"></a>

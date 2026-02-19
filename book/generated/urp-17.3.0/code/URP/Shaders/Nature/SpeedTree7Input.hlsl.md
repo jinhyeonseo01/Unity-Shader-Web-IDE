@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 29
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -23,6 +24,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `SPEEDTREE_Y_UP` | 4 | [go](#mc-speedtree-y-up-l4) |
 | Macro | `GEOM_TYPE_BRANCH` | 7 | [go](#mc-geom-type-branch-l7) |
 | Macro | `SPEEDTREE_ALPHATEST` | 12 | [go](#mc-speedtree-alphatest-l12) |
+| Include | `SpeedTree7CommonInput.hlsl` | 21 | [go](#in-speedtree7commoninput-hlsl-l21) |
 | Macro | `_Surface` | 27 | [go](#mc-surface-l27) |
 
 ## Shader Code Viewer
@@ -37,5 +39,6 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-speedtree-y-up-l4"></a>
 <a id="mc-geom-type-branch-l7"></a>
 <a id="mc-speedtree-alphatest-l12"></a>
+<a id="in-speedtree7commoninput-hlsl-l21"></a>
 <a id="mc-surface-l27"></a>
 </div>

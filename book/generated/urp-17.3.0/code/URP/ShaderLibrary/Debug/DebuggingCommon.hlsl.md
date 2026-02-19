@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 300
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,10 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_DEBUGGING_COMMON_INCLUDED` | 3 | [go](#mc-universal-debugging-common-included-l3) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugviewenums-cs-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl` | 9 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl` | 10 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreaming-hlsl-l10) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl` | 11 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l11) |
 | Macro | `UNDO_TRANSFORM_TEX` | 57 | [go](#mc-undo-transform-tex-l57) |
 | Function | `GetDebugColor` | 59 | [go](#fn-getdebugcolor-l59) |
 | Function | `TryGetDebugColorInvalidMode` | 65 | [go](#fn-trygetdebugcolorinvalidmode-l65) |
@@ -48,6 +53,10 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-debugging-common-included-l3"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugviewenums-cs-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreaming-hlsl-l10"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l11"></a>
 <a id="mc-undo-transform-tex-l57"></a>
 <a id="fn-getdebugcolor-l59"></a>
 <a id="fn-trygetdebugcolorinvalidmode-l65"></a>

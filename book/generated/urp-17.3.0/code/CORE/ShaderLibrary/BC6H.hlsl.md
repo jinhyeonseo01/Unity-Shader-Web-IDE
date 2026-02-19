@@ -1,11 +1,11 @@
 ﻿---
-title: "(Generated Code) <CORE>/ShaderLibrary/BC6H.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <CORE>/ShaderLibrary/BC6H.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<CORE>/ShaderLibrary/BC6H.hlsl`
+# Shader Code Viewer: `<CORE>/ShaderLibrary/BC6H.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 187
@@ -13,9 +13,10 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -32,268 +33,24 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Function | `FinishUnquantize` | 67 | [go](#fn-finishunquantize-l67) |
 | Function | `EncodeMode11` | 74 | [go](#fn-encodemode11-l74) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;CORE&gt;/ShaderLibrary/BC6H.hlsl" data-route-path="/generated/urp-17.3.0/code/CORE/ShaderLibrary/BC6H.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="fn-calcmsle-l5"></a>
-### Function: `CalcMSLE`
-
-- line: 5
-- snippet: `float CalcMSLE(float3 a, float3 b)`
-
 <a id="fn-quantize7-l13"></a>
-### Function: `Quantize7`
-
-- line: 13
-- snippet: `float3 Quantize7(float3 x)`
-
 <a id="fn-quantize9-l18"></a>
-### Function: `Quantize9`
-
-- line: 18
-- snippet: `float3 Quantize9(float3 x)`
-
 <a id="fn-quantize10-l23"></a>
-### Function: `Quantize10`
-
-- line: 23
-- snippet: `float3 Quantize10(float3 x)`
-
 <a id="fn-unquantize7-l28"></a>
-### Function: `Unquantize7`
-
-- line: 28
-- snippet: `float3 Unquantize7(float3 x)`
-
 <a id="fn-unquantize9-l33"></a>
-### Function: `Unquantize9`
-
-- line: 33
-- snippet: `float3 Unquantize9(float3 x)`
-
 <a id="fn-unquantize10-l38"></a>
-### Function: `Unquantize10`
-
-- line: 38
-- snippet: `float3 Unquantize10(float3 x)`
-
 <a id="fn-computeindex3-l45"></a>
-### Function: `ComputeIndex3`
-
-- line: 45
-- snippet: `uint ComputeIndex3(float texelPos, float endPoint0Pos, float endPoint1Pos )`
-
 <a id="fn-computeindex4-l51"></a>
-### Function: `ComputeIndex4`
-
-- line: 51
-- snippet: `uint ComputeIndex4(float texelPos, float endPoint0Pos, float endPoint1Pos )`
-
 <a id="fn-signextend-l57"></a>
-### Function: `SignExtend`
-
-- line: 57
-- snippet: `void SignExtend(inout float3 v1, uint mask, uint signFlag )`
-
 <a id="fn-finishunquantize-l67"></a>
-### Function: `FinishUnquantize`
-
-- line: 67
-- snippet: `float3 FinishUnquantize( float3 endpoint0Unq, float3 endpoint1Unq, float weight )`
-
 <a id="fn-encodemode11-l74"></a>
-### Function: `EncodeMode11`
-
-- line: 74
-- snippet: `void EncodeMode11( inout uint4 block, inout float blockMSLE, float3 texels[ 16 ] )`
-
-## Code
-
-```hlsl
-// Ref: https://github.com/knarkowicz/GPURealTimeBC6H/blob/master/bin/compress.hlsl
-// Doc: https://msdn.microsoft.com/en-us/library/windows/desktop/hh308952(v=vs.85).aspx
-
-// Measure compression error
-float CalcMSLE(float3 a, float3 b)
-{
-    float3 err = log2(( b + 1.0) / (a + 1.0 ));
-    err = err * err;
-    return err.x + err.y + err.z;
-}
-
-// Quantification Helpers
-float3 Quantize7(float3 x)
-{
-    return (f32tof16(x) * 128.0) / (0x7bff + 1.0);
-}
-
-float3 Quantize9(float3 x)
-{
-    return (f32tof16(x) * 512.0) / (0x7bff + 1.0);
-}
-
-float3 Quantize10(float3 x)
-{
-    return (f32tof16(x) * 1024.0) / (0x7bff + 1.0);
-}
-
-float3 Unquantize7(float3 x)
-{
-    return (x * 65536.0 + 0x8000) / 128.0;
-}
-
-float3 Unquantize9(float3 x)
-{
-    return (x * 65536.0 + 0x8000) / 512.0;
-}
-
-float3 Unquantize10(float3 x)
-{
-    return (x * 65536.0 + 0x8000) / 1024.0;
-}
-
-// BC6H Helpers
-// Compute index of a texel projected against endpoints
-uint ComputeIndex3(float texelPos, float endPoint0Pos, float endPoint1Pos )
-{
-    float r = ( texelPos - endPoint0Pos ) / ( endPoint1Pos - endPoint0Pos );
-    return (uint) clamp( r * 6.98182f + 0.00909f + 0.5f, 0.0, 7.0 );
-}
-
-uint ComputeIndex4(float texelPos, float endPoint0Pos, float endPoint1Pos )
-{
-    float r = ( texelPos - endPoint0Pos ) / ( endPoint1Pos - endPoint0Pos );
-    return (uint) clamp( r * 14.93333f + 0.03333f + 0.5f, 0.0, 15.0 );
-}
-
-void SignExtend(inout float3 v1, uint mask, uint signFlag )
-{
-    int3 v = (int3) v1;
-    v.x = ( v.x & mask ) | ( v.x < 0 ? signFlag : 0 );
-    v.y = ( v.y & mask ) | ( v.y < 0 ? signFlag : 0 );
-    v.z = ( v.z & mask ) | ( v.z < 0 ? signFlag : 0 );
-    v1 = v;
-}
-
-// 2nd step for unquantize
-float3 FinishUnquantize( float3 endpoint0Unq, float3 endpoint1Unq, float weight )
-{
-    float3 comp = ( endpoint0Unq * ( 64.0 - weight ) + endpoint1Unq * weight + 32.0 ) * ( 31.0 / 4096.0 );
-    return f16tof32( uint3( comp ) );
-}
-
-// BC6H Modes
-void EncodeMode11( inout uint4 block, inout float blockMSLE, float3 texels[ 16 ] )
-{
-    // compute endpoints (min/max RGB bbox)
-    float3 blockMin = texels[ 0 ];
-    float3 blockMax = texels[ 0 ];
-    uint i;
-    for (i = 1; i < 16; ++i )
-    {
-        blockMin = min( blockMin, texels[ i ] );
-        blockMax = max( blockMax, texels[ i ] );
-    }
-
-    // refine endpoints in log2 RGB space - find the second mix and max value
-    float3 refinedBlockMin = blockMax;
-    float3 refinedBlockMax = blockMin;
-    for (i = 0; i < 16; ++i )
-    {
-        float3 minTexel = float3(
-            (texels[i].x == blockMin.x) ? refinedBlockMin.x : texels[i].x,
-            (texels[i].y == blockMin.y) ? refinedBlockMin.y : texels[i].y,
-            (texels[i].z == blockMin.z) ? refinedBlockMin.z : texels[i].z
-            );
-
-        float3 maxTexel = float3(
-            (texels[i].x == blockMax.x) ? refinedBlockMax.x : texels[i].x,
-            (texels[i].y == blockMax.y) ? refinedBlockMax.y : texels[i].y,
-            (texels[i].z == blockMax.z) ? refinedBlockMax.z : texels[i].z
-            );
-
-        refinedBlockMin = min(refinedBlockMin, minTexel);
-        refinedBlockMax = max(refinedBlockMax, maxTexel);
-    }
-
-    float3 logBlockMax          = log2( blockMax + 1.0 );
-    float3 logBlockMin          = log2( blockMin + 1.0 );
-    float3 logRefinedBlockMax   = log2( refinedBlockMax + 1.0 );
-    float3 logRefinedBlockMin   = log2( refinedBlockMin + 1.0 );
-    float3 logBlockMaxExt       = ( logBlockMax - logBlockMin ) * ( 1.0 / 32.0 );
-    logBlockMin += min( logRefinedBlockMin - logBlockMin, logBlockMaxExt );
-    logBlockMax -= min( logBlockMax - logRefinedBlockMax, logBlockMaxExt );
-    blockMin = exp2( logBlockMin ) - 1.0;
-    blockMax = exp2( logBlockMax ) - 1.0;
-
-    float3 blockDir = blockMax - blockMin;
-    blockDir = blockDir / ( blockDir.x + blockDir.y + blockDir.z );
-
-    float3 endpoint0    = Quantize10( blockMin );
-    float3 endpoint1    = Quantize10( blockMax );
-    float endPoint0Pos  = f32tof16( dot( blockMin, blockDir ) );
-    float endPoint1Pos  = f32tof16( dot( blockMax, blockDir ) );
-
-
-    // check if endpoint swap is required
-    float fixupTexelPos = f32tof16( dot( texels[ 0 ], blockDir ) );
-    uint fixupIndex = ComputeIndex4( fixupTexelPos, endPoint0Pos, endPoint1Pos );
-    if ( fixupIndex > 7 )
-    {
-        Swap( endPoint0Pos, endPoint1Pos );
-        Swap( endpoint0, endpoint1 );
-    }
-
-    // compute indices
-    uint indices[ 16 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    for (i = 0; i < 16; ++i )
-    {
-        float texelPos = f32tof16( dot( texels[ i ], blockDir ) );
-        indices[ i ] = ComputeIndex4( texelPos, endPoint0Pos, endPoint1Pos );
-    }
-
-    // compute compression error (MSLE)
-    float3 endpoint0Unq = Unquantize10( endpoint0 );
-    float3 endpoint1Unq = Unquantize10( endpoint1 );
-    float msle = 0.0;
-    for (i = 0; i < 16; ++i )
-    {
-        float weight = floor( ( indices[ i ] * 64.0 ) / 15.0 + 0.5);
-        float3 texelUnc = FinishUnquantize( endpoint0Unq, endpoint1Unq, weight );
-
-        msle += CalcMSLE( texels[ i ], texelUnc );
-    }
-
-
-    // encode block for mode 11
-    blockMSLE = msle;
-    block.x = 0x03;
-
-    // endpoints
-    block.x |= (uint) endpoint0.x << 5;
-    block.x |= (uint) endpoint0.y << 15;
-    block.x |= (uint) endpoint0.z << 25;
-    block.y |= (uint) endpoint0.z >> 7;
-    block.y |= (uint) endpoint1.x << 3;
-    block.y |= (uint) endpoint1.y << 13;
-    block.y |= (uint) endpoint1.z << 23;
-    block.z |= (uint) endpoint1.z >> 9;
-
-    // indices
-    block.z |= indices[ 0 ] << 1;
-    block.z |= indices[ 1 ] << 4;
-    block.z |= indices[ 2 ] << 8;
-    block.z |= indices[ 3 ] << 12;
-    block.z |= indices[ 4 ] << 16;
-    block.z |= indices[ 5 ] << 20;
-    block.z |= indices[ 6 ] << 24;
-    block.z |= indices[ 7 ] << 28;
-    block.w |= indices[ 8 ] << 0;
-    block.w |= indices[ 9 ] << 4;
-    block.w |= indices[ 10 ] << 8;
-    block.w |= indices[ 11 ] << 12;
-    block.w |= indices[ 12 ] << 16;
-    block.w |= indices[ 13 ] << 20;
-    block.w |= indices[ 14 ] << 24;
-    block.w |= indices[ 15 ] << 28;
-}
-```
+</div>

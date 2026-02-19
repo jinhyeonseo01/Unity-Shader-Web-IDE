@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 108
 - 파일 인덱스: [code/index.md](../../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,11 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `INPUT_CORE_2D_INCLUDED` | 2 | [go](#mc-input-core-2d-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/InputData2D.hlsl` | 7 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-inputdata2d-hlsl-l7) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SurfaceData2D.hlsl` | 8 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-surfacedata2d-hlsl-l8) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging2D.hlsl` | 10 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging2d-hlsl-l10) |
 | Macro | `COMMON_2D_LIT_OUTPUTS` | 14 | [go](#mc-common-2d-lit-outputs-l14) |
 | Macro | `COMMON_2D_INPUTS` | 19 | [go](#mc-common-2d-inputs-l19) |
 | Macro | `COMMON_2D_OUTPUTS_SHARED` | 25 | [go](#mc-common-2d-outputs-shared-l25) |
@@ -46,6 +52,11 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-input-core-2d-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-2d-include-inputdata2d-hlsl-l7"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-2d-include-surfacedata2d-hlsl-l8"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging2d-hlsl-l10"></a>
 <a id="mc-common-2d-lit-outputs-l14"></a>
 <a id="mc-common-2d-inputs-l19"></a>
 <a id="mc-common-2d-outputs-shared-l25"></a>

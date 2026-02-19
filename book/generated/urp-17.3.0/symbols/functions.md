@@ -5,7 +5,7 @@ description: "urp-17.3.0 기반으로 URP/Core HLSL 함수 시그니처/정의 �
 
 # (Generated) URP HLSL Functions Index
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `<URP>`

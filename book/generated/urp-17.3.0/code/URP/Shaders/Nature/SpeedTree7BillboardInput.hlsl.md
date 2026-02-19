@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 27
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -22,6 +23,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED` | 2 | [go](#mc-universal-speedtree7billboard-input-included-l2) |
 | Macro | `SPEEDTREE_PI` | 4 | [go](#mc-speedtree-pi-l4) |
 | Macro | `SPEEDTREE_ALPHATEST` | 6 | [go](#mc-speedtree-alphatest-l6) |
+| Include | `SpeedTree7CommonInput.hlsl` | 9 | [go](#in-speedtree7commoninput-hlsl-l9) |
 | Macro | `unity_BillboardCameraPosition` | 15 | [go](#mc-unity-billboardcameraposition-l15) |
 | Macro | `unity_BillboardCameraXZAngle` | 16 | [go](#mc-unity-billboardcameraxzangle-l16) |
 | Macro | `_Surface` | 25 | [go](#mc-surface-l25) |
@@ -37,6 +39,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-universal-speedtree7billboard-input-included-l2"></a>
 <a id="mc-speedtree-pi-l4"></a>
 <a id="mc-speedtree-alphatest-l6"></a>
+<a id="in-speedtree7commoninput-hlsl-l9"></a>
 <a id="mc-unity-billboardcameraposition-l15"></a>
 <a id="mc-unity-billboardcameraxzangle-l16"></a>
 <a id="mc-surface-l25"></a>

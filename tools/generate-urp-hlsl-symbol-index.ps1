@@ -183,6 +183,7 @@ $files = Get-HlslFiles $roots
 $functions = @()
 $structs = @()
 $macros = @()
+$includes = @()
 
 foreach ($file in $files) {
   $path = $file.FullName
@@ -191,6 +192,18 @@ foreach ($file in $files) {
 
   for ($i = 0; $i -lt $lines.Count; $i++) {
     $line = $lines[$i]
+    $inc = [regex]::Match($line, '^\s*#\s*(include|include_with_pragmas)\s+"([^"]+)"')
+    if ($inc.Success) {
+      $kindToken = $inc.Groups[1].Value
+      $literal = $inc.Groups[2].Value
+      $includes += [pscustomobject]@{
+        Name = $literal
+        Kind = if ($kindToken -eq "include_with_pragmas") { "IncludeWithPragmas" } else { "Include" }
+        File = $relPath
+        Line = ($i + 1)
+      }
+    }
+
     $m = [regex]::Match($line, '^\s*#\s*define\s+([A-Za-z_]\w*)\b(.*)$')
     if ($m.Success) {
       $name = $m.Groups[1].Value
@@ -288,6 +301,7 @@ $meta += ('- Code Browser: `book/generated/{0}/code/index.md`' -f $urpDirName)
 $functionsOut = Join-Path $outDir "functions.md"
 $structsOut = Join-Path $outDir "structs.md"
 $macrosOut = Join-Path $outDir "macros.md"
+$includesOut = Join-Path $outDir "includes.md"
 $filesOut = Join-Path $outDir "files.md"
 
 $md = @()
@@ -370,18 +384,43 @@ $md += ''
 $md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
 $md | Set-Content -Path $macrosOut -Encoding UTF8
 
+$md = @()
+$md += '---'
+$md += 'title: "(Generated) URP HLSL Includes Index"'
+$md += ('description: "{0} 기반으로 URP/Core HLSL include 지시문(#include/#include_with_pragmas) 정의 위치를 자동 추출"' -f $urpDirName)
+$md += '---'
+$md += ''
+$md += '# (Generated) URP HLSL Includes Index'
+$md += ''
+$md += $meta
+$md += ''
+$md += '| Include | Kind | File | Line |'
+$md += '|---|---|---|---:|'
+foreach ($inc in ($includes | Sort-Object Name, File, Line)) {
+  $nameLink = Get-CodeSymbolLink -aliasPath $inc.File -fromFile $includesOut -versionRoot $versionRoot -kind "in" -name $inc.Name -line $inc.Line
+  $fileLink = Get-CodeFileLink -aliasPath $inc.File -fromFile $includesOut -versionRoot $versionRoot
+  $md += ('| [`{0}`]({1}) | `{2}` | [`{3}`]({4}) | {5} |' -f $inc.Name, $nameLink, $inc.Kind, $inc.File, $fileLink, $inc.Line)
+}
+$md += ''
+$md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
+$md | Set-Content -Path $includesOut -Encoding UTF8
+
 $fileGroups = @{}
 foreach ($f in $functions) {
-  if (-not $fileGroups.ContainsKey($f.File)) { $fileGroups[$f.File] = [pscustomobject]@{ File = $f.File; Functions = @(); Structs = @(); Macros = @() } }
+  if (-not $fileGroups.ContainsKey($f.File)) { $fileGroups[$f.File] = [pscustomobject]@{ File = $f.File; Functions = @(); Structs = @(); Macros = @(); Includes = @() } }
   $fileGroups[$f.File].Functions += $f
 }
 foreach ($s in $structs) {
-  if (-not $fileGroups.ContainsKey($s.File)) { $fileGroups[$s.File] = [pscustomobject]@{ File = $s.File; Functions = @(); Structs = @(); Macros = @() } }
+  if (-not $fileGroups.ContainsKey($s.File)) { $fileGroups[$s.File] = [pscustomobject]@{ File = $s.File; Functions = @(); Structs = @(); Macros = @(); Includes = @() } }
   $fileGroups[$s.File].Structs += $s
 }
 foreach ($m in $macros) {
-  if (-not $fileGroups.ContainsKey($m.File)) { $fileGroups[$m.File] = [pscustomobject]@{ File = $m.File; Functions = @(); Structs = @(); Macros = @() } }
+  if (-not $fileGroups.ContainsKey($m.File)) { $fileGroups[$m.File] = [pscustomobject]@{ File = $m.File; Functions = @(); Structs = @(); Macros = @(); Includes = @() } }
   $fileGroups[$m.File].Macros += $m
+}
+foreach ($inc in $includes) {
+  if (-not $fileGroups.ContainsKey($inc.File)) { $fileGroups[$inc.File] = [pscustomobject]@{ File = $inc.File; Functions = @(); Structs = @(); Macros = @(); Includes = @() } }
+  $fileGroups[$inc.File].Includes += $inc
 }
 
 $md = @()
@@ -394,11 +433,11 @@ $md += '# (Generated) URP HLSL Files Index'
 $md += ''
 $md += $meta
 $md += ''
-$md += '| File | Functions | Structs | Macros |'
-$md += '|---|---:|---:|---:|'
+$md += '| File | Functions | Structs | Macros | Includes |'
+$md += '|---|---:|---:|---:|---:|'
 foreach ($g in ($fileGroups.Values | Sort-Object File)) {
   $fileLink = Get-CodeFileLink -aliasPath $g.File -fromFile $filesOut -versionRoot $versionRoot
-  $md += ('| [`{0}`]({1}) | {2} | {3} | {4} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count)
+  $md += ('| [`{0}`]({1}) | {2} | {3} | {4} | {5} |' -f $g.File, $fileLink, $g.Functions.Count, $g.Structs.Count, $g.Macros.Count, $g.Includes.Count)
 }
 $md += ''
 $md += '## Details'
@@ -431,6 +470,14 @@ foreach ($g in ($fileGroups.Values | Sort-Object File)) {
     }
     $md += ''
   }
+  if ($g.Includes.Count -gt 0) {
+    $md += '**Includes**'
+    foreach ($inc in ($g.Includes | Sort-Object Name, Line)) {
+      $symLink = Get-CodeSymbolLink -aliasPath $inc.File -fromFile $filesOut -versionRoot $versionRoot -kind "in" -name $inc.Name -line $inc.Line
+      $md += ('- [`{0}`]({1}) — line {2} ({3})' -f $inc.Name, $symLink, $inc.Line, $inc.Kind)
+    }
+    $md += ''
+  }
 }
 $md += "> NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요."
 $md | Set-Content -Path $filesOut -Encoding UTF8
@@ -439,5 +486,6 @@ Write-Host "Wrote:"
 Write-Host " - $functionsOut"
 Write-Host " - $structsOut"
 Write-Host " - $macrosOut"
+Write-Host " - $includesOut"
 Write-Host " - $filesOut"
 

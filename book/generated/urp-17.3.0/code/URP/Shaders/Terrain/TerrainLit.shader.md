@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 304
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -36,14 +37,35 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Function | `_TerrainHolesTexture` | 38 | [go](#fn-terrainholestexture-l38) |
 | Macro | `_METALLICSPECGLOSSMAP` | 63 | [go](#mc-metallicspecglossmap-l63) |
 | Macro | `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A` | 64 | [go](#mc-smoothness-texture-albedo-channel-a-l64) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl` | 83 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l83) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl` | 84 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l84) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` | 85 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l85) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl` | 93 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l93) |
 | Macro | `SKIP_SHADOWS_LIGHT_INDEX_CHECK` | 106 | [go](#mc-skip-shadows-light-index-check-l106) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 109 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l109) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl` | 110 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l110) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 137 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l137) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl` | 138 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l138) |
 | Macro | `_METALLICSPECGLOSSMAP` | 157 | [go](#mc-metallicspecglossmap-l157) |
 | Macro | `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A` | 158 | [go](#mc-smoothness-texture-albedo-channel-a-l158) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` | 171 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l171) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl` | 183 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l183) |
 | Macro | `TERRAIN_GBUFFER` | 194 | [go](#mc-terrain-gbuffer-l194) |
 | Macro | `SKIP_SHADOWS_LIGHT_INDEX_CHECK` | 197 | [go](#mc-skip-shadows-light-index-check-l197) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 200 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l200) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl` | 201 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l201) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 222 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l222) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl` | 223 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l223) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` | 241 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l241) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 246 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l246) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl` | 247 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitdepthnormalspass-hlsl-l247) |
 | Macro | `SCENESELECTIONPASS` | 265 | [go](#mc-sceneselectionpass-l265) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 266 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l266) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl` | 267 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l267) |
 | Macro | `_METALLICSPECGLOSSMAP` | 286 | [go](#mc-metallicspecglossmap-l286) |
 | Macro | `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A` | 287 | [go](#mc-smoothness-texture-albedo-channel-a-l287) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl` | 289 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l289) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitMetaPass.hlsl` | 290 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitmetapass-hlsl-l290) |
 
 ## Shader Code Viewer
 
@@ -70,12 +92,33 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="fn-terrainholestexture-l38"></a>
 <a id="mc-metallicspecglossmap-l63"></a>
 <a id="mc-smoothness-texture-albedo-channel-a-l64"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l83"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-fog-hlsl-l84"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l85"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l93"></a>
 <a id="mc-skip-shadows-light-index-check-l106"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l109"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l110"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l137"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l138"></a>
 <a id="mc-metallicspecglossmap-l157"></a>
 <a id="mc-smoothness-texture-albedo-channel-a-l158"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l171"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-probevolumevariants-hlsl-l183"></a>
 <a id="mc-terrain-gbuffer-l194"></a>
 <a id="mc-skip-shadows-light-index-check-l197"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l200"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l201"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l222"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l223"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-renderinglayers-hlsl-l241"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l246"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitdepthnormalspass-hlsl-l247"></a>
 <a id="mc-sceneselectionpass-l265"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l266"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l267"></a>
 <a id="mc-metallicspecglossmap-l286"></a>
 <a id="mc-smoothness-texture-albedo-channel-a-l287"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitinput-hlsl-l289"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitmetapass-hlsl-l290"></a>
 </div>

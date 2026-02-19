@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { normalizePathSlashes } from "./path-utils";
-import { isGeneratedCodeLeafDoc, toRoutePath } from "./doc-routes";
+import {
+  isGeneratedCodeIndexDoc,
+  isGeneratedCodeLeafDoc,
+  isGeneratedFeaturedShaderDoc,
+  toRoutePath,
+} from "./doc-routes";
 
 export type DocEntry = {
   relativePath: string;
@@ -99,7 +104,10 @@ export function groupDocsForSidebar(docs: DocEntry[]): SidebarSection[] {
   };
 
   for (const doc of docs) {
-    if (doc.routePath === "/" || isGeneratedCodeLeafDoc(doc.relativePath)) {
+    if (
+      doc.routePath === "/" ||
+      (isGeneratedCodeLeafDoc(doc.relativePath) && !isGeneratedFeaturedShaderDoc(doc.relativePath))
+    ) {
       continue;
     }
 
@@ -111,6 +119,14 @@ export function groupDocsForSidebar(docs: DocEntry[]): SidebarSection[] {
   const importedGroups = buildPathGroups(buckets.imported, "imported/");
   const generatedGroups = buildPathGroups(buckets.generated, "generated/");
 
+  if (generatedGroups.length) {
+    sections.push({
+      id: "generated",
+      title: "Generated Reference",
+      description: "자동 생성된 레퍼런스와 인덱스입니다.",
+      groups: generatedGroups,
+    });
+  }
   if (coreGroups.length) {
     sections.push({
       id: "core",
@@ -125,14 +141,6 @@ export function groupDocsForSidebar(docs: DocEntry[]): SidebarSection[] {
       title: "Imported Notes",
       description: "외부 자료를 정리한 참고 모음입니다.",
       groups: importedGroups,
-    });
-  }
-  if (generatedGroups.length) {
-    sections.push({
-      id: "generated",
-      title: "Generated Reference",
-      description: "자동 생성된 레퍼런스와 인덱스입니다.",
-      groups: generatedGroups,
     });
   }
 
@@ -289,6 +297,13 @@ function buildPathGroups(docs: DocEntry[], prefix: string): SidebarGroup[] {
 }
 
 function groupKeyFromPath(relativePath: string, prefix: string): string {
+  if (
+    prefix === "generated/" &&
+    (isGeneratedCodeIndexDoc(relativePath) || isGeneratedFeaturedShaderDoc(relativePath))
+  ) {
+    return "overview";
+  }
+
   const stripped = relativePath.startsWith(prefix)
     ? relativePath.slice(prefix.length)
     : relativePath;

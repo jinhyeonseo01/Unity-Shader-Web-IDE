@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 396
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_DEBUGGING3D_INCLUDED` | 3 | [go](#mc-universal-debugging3d-included-l3) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l6) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl` | 10 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l10) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.hlsl` | 11 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l11) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl` | 12 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l12) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl` | 13 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l13) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl` | 14 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l14) |
 | Macro | `TERRAIN_STREAM_INFO` | 16 | [go](#mc-terrain-stream-info-l16) |
 | Macro | `SETUP_DEBUG_TEXTURE_DATA` | 17 | [go](#mc-setup-debug-texture-data-l17) |
 | Macro | `SETUP_DEBUG_TEXTURE_DATA_NO_UV` | 18 | [go](#mc-setup-debug-texture-data-no-uv-l18) |
@@ -62,6 +69,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-debugging3d-included-l3"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l6"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l10"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l11"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l12"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l13"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l14"></a>
 <a id="mc-terrain-stream-info-l16"></a>
 <a id="mc-setup-debug-texture-data-l17"></a>
 <a id="mc-setup-debug-texture-data-no-uv-l18"></a>

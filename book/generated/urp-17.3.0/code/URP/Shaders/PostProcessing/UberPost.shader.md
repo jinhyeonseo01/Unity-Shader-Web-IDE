@@ -7,19 +7,31 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 359
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl` | 13 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l13) |
 | Macro | `HDR_INPUT` | 21 | [go](#mc-hdr-input-l21) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` | 24 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl` | 25 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l25) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl` | 26 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-screencoordoverride-hlsl-l26) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl` | 28 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l28) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl` | 29 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l29) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl` | 32 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l32) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl` | 33 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l33) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl` | 34 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingfullscreen-hlsl-l34) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl` | 35 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l35) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl` | 36 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l36) |
 | Macro | `BLOOM` | 40 | [go](#mc-bloom-l40) |
 | Macro | `BLOOM_DIRT` | 42 | [go](#mc-bloom-dirt-l42) |
 | Macro | `DistCenter` | 75 | [go](#mc-distcenter-l75) |
@@ -61,6 +73,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Function | `FragUberPost` | 149 | [go](#fn-fraguberpost-l149) |
 | Function | `if` | 189 | [go](#fn-if-l189) |
 | Function | `if` | 280 | [go](#fn-if-l280) |
+| Include | `Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl` | 351 | [go](#in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l351) |
 
 ## Shader Code Viewer
 
@@ -70,7 +83,18 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 > JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l13"></a>
 <a id="mc-hdr-input-l21"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l25"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-screencoordoverride-hlsl-l26"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l28"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l29"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l32"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l33"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingfullscreen-hlsl-l34"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l35"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l36"></a>
 <a id="mc-bloom-l40"></a>
 <a id="mc-bloom-dirt-l42"></a>
 <a id="mc-distcenter-l75"></a>
@@ -112,4 +136,5 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="fn-fraguberpost-l149"></a>
 <a id="fn-if-l189"></a>
 <a id="fn-if-l280"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaders-xr-xrvisibilitymeshhelper-hlsl-l351"></a>
 </div>

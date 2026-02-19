@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 151
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -32,6 +33,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `SHADERGRAPH_MAIN_LIGHT_DIRECTION` | 13 | [go](#mc-shadergraph-main-light-direction-l13) |
 | Macro | `SHADERGRAPH_RENDERER_BOUNDS_MIN` | 14 | [go](#mc-shadergraph-renderer-bounds-min-l14) |
 | Macro | `SHADERGRAPH_RENDERER_BOUNDS_MAX` | 15 | [go](#mc-shadergraph-renderer-bounds-max-l15) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl` | 18 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l18) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl` | 22 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declareopaquetexture-hlsl-l22) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl` | 26 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l26) |
 | Function | `shadergraph_LWSampleSceneDepth` | 29 | [go](#fn-shadergraph-lwsamplescenedepth-l29) |
 | Function | `shadergraph_LWSampleSceneColor` | 38 | [go](#fn-shadergraph-lwsamplescenecolor-l38) |
 | Function | `shadergraph_LWSampleSceneNormals` | 47 | [go](#fn-shadergraph-lwsamplescenenormals-l47) |
@@ -42,6 +46,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Function | `shadergraph_URPMainLightDirection` | 132 | [go](#fn-shadergraph-urpmainlightdirection-l132) |
 | Function | `shadergraph_RendererBoundsWS_Min` | 137 | [go](#fn-shadergraph-rendererboundsws-min-l137) |
 | Function | `shadergraph_RendererBoundsWS_Max` | 142 | [go](#fn-shadergraph-rendererboundsws-max-l142) |
+| Include | `Packages/com.unity.shadergraph/ShaderGraphLibrary/Functions.hlsl` | 149 | [go](#in-packages-com-unity-shadergraph-shadergraphlibrary-functions-hlsl-l149) |
 
 ## Shader Code Viewer
 
@@ -64,6 +69,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-shadergraph-main-light-direction-l13"></a>
 <a id="mc-shadergraph-renderer-bounds-min-l14"></a>
 <a id="mc-shadergraph-renderer-bounds-max-l15"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l18"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-declareopaquetexture-hlsl-l22"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l26"></a>
 <a id="fn-shadergraph-lwsamplescenedepth-l29"></a>
 <a id="fn-shadergraph-lwsamplescenecolor-l38"></a>
 <a id="fn-shadergraph-lwsamplescenenormals-l47"></a>
@@ -74,4 +82,5 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="fn-shadergraph-urpmainlightdirection-l132"></a>
 <a id="fn-shadergraph-rendererboundsws-min-l137"></a>
 <a id="fn-shadergraph-rendererboundsws-max-l142"></a>
+<a id="in-packages-com-unity-shadergraph-shadergraphlibrary-functions-hlsl-l149"></a>
 </div>

@@ -115,6 +115,7 @@ function sanitizeSymbolName(name) {
 
 function toLegacyAnchor(kind, name, line) {
   const kindMap = {
+    include: "in",
     function: "fn",
     struct: "st",
     macro: "mc",
@@ -176,6 +177,19 @@ function getIdentifierRanges(line) {
     });
   }
   return result;
+}
+
+function isMacroLikeIdentifier(name) {
+  return /^[A-Z][A-Z0-9_]{2,}$/.test(name);
+}
+
+function isTypeLikeIdentifier(name) {
+  return /^[A-Z][A-Za-z0-9_]*$/.test(name);
+}
+
+function isFunctionLikeOccurrence(line, endCol) {
+  const after = line.slice(Math.max(0, endCol - 1));
+  return /^\s*\(/.test(after);
 }
 
 function tryParseFunctionDefinition(lines, startLine, endLine) {
@@ -490,14 +504,28 @@ function parseHlslRegion({
     if (includeMatch) {
       const includeLiteral = includeMatch[1];
       const startCol = lineNoComment.indexOf(includeLiteral) + 1;
+      const includeKind = /include_with_pragmas/.test(lineNoComment) ? "include_with_pragmas" : "include";
       includeSink.push({
         fileId,
         languageContext,
         blockId,
         literal: includeLiteral,
         target: normalizePackageInclude(includeLiteral),
-        kind: /include_with_pragmas/.test(lineNoComment) ? "include_with_pragmas" : "include",
+        kind: includeKind,
         range: makeRange(lineNo, startCol, lineNo, startCol + includeLiteral.length),
+      });
+
+      symbolSink.push({
+        symbolId: buildSymbolId("include", includeLiteral, fileId, lineNo, startCol),
+        kind: "include",
+        name: includeLiteral,
+        fileId,
+        languageContext,
+        blockId,
+        range: makeRange(lineNo, startCol, lineNo, startCol + includeLiteral.length),
+        detail: includeKind,
+        hover: collapseWhitespace(lineNoComment.trim()),
+        legacyAnchor: toLegacyAnchor("include", includeLiteral, lineNo),
       });
     }
 
@@ -937,21 +965,8 @@ async function generateForVersion({ repoRoot, versionDir }) {
 
     fileSymbols.sort(symbolSort);
 
-    const definitionSymbols = fileSymbols.filter((symbol) =>
-      ["function", "struct", "macro", "cbuffer", "pass", "subshader", "properties"].includes(
-        symbol.kind,
-      ),
-    );
-
     for (const symbol of fileSymbols) {
       symbols.push(symbol);
-    }
-
-    const namesToSymbols = new Map();
-    for (const symbol of definitionSymbols) {
-      const list = namesToSymbols.get(symbol.name) || [];
-      list.push(symbol);
-      namesToSymbols.set(symbol.name, list);
     }
 
     const semanticSeen = new Set();
@@ -980,6 +995,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
               languageContext: ctx.languageContext,
               blockId: ctx.blockId,
               range: makeRange(lineNo, startCol, lineNo, startCol + name.length),
+              hint: "semantic",
             });
           }
         }
@@ -987,7 +1003,16 @@ async function generateForVersion({ repoRoot, versionDir }) {
         const ids = getIdentifierRanges(line);
         for (const id of ids) {
           const name = id.name;
-          if (!namesToSymbols.has(name) && !INTRINSIC_SET.has(name) && !SEMANTIC_SET.has(name)) {
+          const functionLike = isFunctionLikeOccurrence(line, id.endCol);
+          const macroLike = isMacroLikeIdentifier(name);
+          const typeLike = isTypeLikeIdentifier(name);
+          const builtinLike = INTRINSIC_SET.has(name) || SEMANTIC_SET.has(name);
+
+          if (!functionLike && !macroLike && !typeLike && !builtinLike) {
+            continue;
+          }
+
+          if (FUNCTION_SKIP_KEYWORDS.has(name)) {
             continue;
           }
 
@@ -999,12 +1024,29 @@ async function generateForVersion({ repoRoot, versionDir }) {
             intrinsicSeen.add(intrinsicKey);
           }
 
+          if (SEMANTIC_SET.has(name)) {
+            const semanticKey = `${name}@${lineNo}@${id.startCol}`;
+            if (semanticSeen.has(semanticKey)) {
+              continue;
+            }
+            semanticSeen.add(semanticKey);
+          }
+
           localTokenOccurrences.push({
             name,
             fileId: file.fileId,
             languageContext: ctx.languageContext,
             blockId: ctx.blockId,
             range: makeRange(lineNo, id.startCol, lineNo, id.endCol),
+            hint: INTRINSIC_SET.has(name)
+              ? "intrinsic"
+              : SEMANTIC_SET.has(name)
+                ? "semantic"
+                : functionLike
+                  ? "function"
+                  : macroLike
+                    ? "macro"
+                    : "type",
           });
         }
       }
@@ -1013,7 +1055,7 @@ async function generateForVersion({ repoRoot, versionDir }) {
     fileOutline.push(
       ...fileSymbols
         .filter((symbol) =>
-          ["function", "struct", "cbuffer", "pass", "subshader", "properties", "macro"].includes(
+          ["include", "function", "struct", "cbuffer", "pass", "subshader", "properties", "macro"].includes(
             symbol.kind,
           ),
         )
@@ -1105,7 +1147,20 @@ async function generateForVersion({ repoRoot, versionDir }) {
       }
 
       if (!resolvedSymbol) {
-        resolvedSymbol = closestSymbolByName(candidates, occurrence.fileId, occurrence.range.start.line);
+        let preferred = candidates;
+        if (occurrence.hint === "function") {
+          preferred = candidates.filter((c) => c.kind === "function" || c.kind === "macro");
+        } else if (occurrence.hint === "macro") {
+          preferred = candidates.filter((c) => c.kind === "macro");
+        } else if (occurrence.hint === "type") {
+          preferred = candidates.filter(
+            (c) => c.kind === "struct" || c.kind === "cbuffer" || c.kind === "macro",
+          );
+        }
+        if (preferred.length === 0) {
+          preferred = candidates;
+        }
+        resolvedSymbol = closestSymbolByName(preferred, occurrence.fileId, occurrence.range.start.line);
       }
 
       if (!resolvedSymbol) {

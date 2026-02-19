@@ -3,7 +3,14 @@ import "../styles/site.css";
 import type { DocEntry } from "../lib/docs";
 import { groupDocsForSidebar } from "../lib/docs";
 import type { TocItem } from "../lib/markdown";
-import { QUICK_LINKS, SITE_DESCRIPTION, SITE_NAME } from "../lib/site-config";
+import {
+  QUICK_LINKS,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  TECH_BLOG_BUTTON_LABEL,
+  TECH_BLOG_OG_PROFILE_IMAGE,
+  TECH_BLOG_URL,
+} from "../lib/site-config";
 import SidebarNav from "../components/SidebarNav.astro";
 import TocPanel from "../components/TocPanel.astro";
 
@@ -32,6 +39,7 @@ const canonicalUrl = Astro.site
   ? new URL(`${Astro.url.pathname}${Astro.url.search}`, Astro.site).toString()
   : Astro.url.toString();
 const ogType = currentRoute === "/" ? "website" : "article";
+const showTocPanel = !currentRoute.startsWith("/generated/");
 ---
 
 <!doctype html>
@@ -41,6 +49,7 @@ const ogType = currentRoute === "/" ? "website" : "article";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="description" content={seoDescription} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
 
     <meta property="og:type" content={ogType} />
@@ -66,16 +75,39 @@ const ogType = currentRoute === "/" ? "website" : "article";
       aria-hidden="true"
     />
 
-    <div class="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]">
+    <div
+      class:list={[
+        "grid min-h-screen w-full grid-cols-1",
+        showTocPanel ? "lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]" : "lg:grid-cols-[24rem_minmax(0,1fr)]",
+      ]}
+    >
       <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6">
         <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
           <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            Shader Study Atlas
+            Unity6 Shader Study Atlas
           </p>
           <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink">
             {SITE_NAME}
           </h1>
           <p class="mt-2 text-sm leading-6 text-muted">{SITE_DESCRIPTION}</p>
+          <a
+            href={TECH_BLOG_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-3 inline-flex w-full items-center gap-3 rounded-xl border border-line/80 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:border-accent/35 hover:bg-accent-soft/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          >
+            <img
+              src={TECH_BLOG_OG_PROFILE_IMAGE}
+              alt="Clerin Tech Blog profile"
+              class="h-9 w-9 shrink-0 rounded-full border border-line/80 object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold text-ink">{TECH_BLOG_BUTTON_LABEL}</span>
+              <span class="block truncate text-xs text-muted">techblog.clerindev.com</span>
+            </span>
+          </a>
           <div class="mt-3 flex flex-wrap gap-2">
             {QUICK_LINKS.map((item) => (
               <a
@@ -114,7 +146,7 @@ const ogType = currentRoute === "/" ? "website" : "article";
         </article>
       </main>
 
-      <TocPanel tocItems={tocItems} />
+      {showTocPanel && <TocPanel tocItems={tocItems} />}
     </div>
 
     <script>
@@ -122,6 +154,14 @@ const ogType = currentRoute === "/" ? "website" : "article";
         document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
       );
       if (shaderViewerRoots.length > 0) {
+        const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
+        if (markdownBody) {
+          markdownBody.classList.add("has-shader-viewer");
+          for (let i = shaderViewerRoots.length - 1; i >= 0; i -= 1) {
+            markdownBody.prepend(shaderViewerRoots[i]);
+          }
+        }
+
         import("../scripts/shader-viewer/bootstrap")
           .then(({ mountShaderCodeViewers }) => {
             mountShaderCodeViewers(shaderViewerRoots);

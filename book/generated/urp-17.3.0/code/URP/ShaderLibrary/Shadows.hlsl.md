@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 629
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_SHADOWS_INCLUDED` | 2 | [go](#mc-universal-shadows-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-shadow-shadowsamplingtent-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l6) |
+| Include | `Core.hlsl` | 7 | [go](#in-core-hlsl-l7) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl` | 8 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l8) |
+| Include | `Shadows.deprecated.hlsl` | 9 | [go](#in-shadows-deprecated-hlsl-l9) |
 | Macro | `MAX_SHADOW_CASCADES` | 11 | [go](#mc-max-shadow-cascades-l11) |
 | Macro | `MAIN_LIGHT_CALCULATE_SHADOWS` | 15 | [go](#mc-main-light-calculate-shadows-l15) |
 | Macro | `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR` | 18 | [go](#mc-requires-vertex-shadow-coord-interpolator-l18) |
@@ -89,6 +96,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-shadows-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-shadow-shadowsamplingtent-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l6"></a>
+<a id="in-core-hlsl-l7"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l8"></a>
+<a id="in-shadows-deprecated-hlsl-l9"></a>
 <a id="mc-max-shadow-cascades-l11"></a>
 <a id="mc-main-light-calculate-shadows-l15"></a>
 <a id="mc-requires-vertex-shadow-coord-interpolator-l18"></a>

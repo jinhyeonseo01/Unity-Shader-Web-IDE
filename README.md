@@ -16,6 +16,7 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 - 바로 실습하며 따라가려면: `book/00-getting-started.md`  
 - 필요한 챕터만 찾아보려면: `book/13-reference-cheatsheet.md`
 - URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `tools/generate-all.ps1` → `book/generated/`
+- AI 작업용 프로젝트 구조 명세: `PROJECT_STRUCTURE.md`
 
 ## 웹 뷰어로 읽기
 

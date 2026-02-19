@@ -1,11 +1,11 @@
 ﻿---
-title: "(Generated Code) <CORE>/ShaderLibrary/SDF2D.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <CORE>/ShaderLibrary/SDF2D.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<CORE>/ShaderLibrary/SDF2D.hlsl`
+# Shader Code Viewer: `<CORE>/ShaderLibrary/SDF2D.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 28
@@ -13,9 +13,10 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -24,61 +25,16 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Function | `RectangleSDF` | 11 | [go](#fn-rectanglesdf-l11) |
 | Function | `EllipseSDF` | 17 | [go](#fn-ellipsesdf-l17) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;CORE&gt;/ShaderLibrary/SDF2D.hlsl" data-route-path="/generated/urp-17.3.0/code/CORE/ShaderLibrary/SDF2D.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-unity-sdf2d-included-l2"></a>
-### Macro: `UNITY_SDF2D_INCLUDED`
-
-- line: 2
-- snippet: `#define UNITY_SDF2D_INCLUDED`
-
 <a id="fn-circlesdf-l6"></a>
-### Function: `CircleSDF`
-
-- line: 6
-- snippet: `float CircleSDF(float2 position, float radius)`
-
 <a id="fn-rectanglesdf-l11"></a>
-### Function: `RectangleSDF`
-
-- line: 11
-- snippet: `float RectangleSDF(float2 position, float2 bound)`
-
 <a id="fn-ellipsesdf-l17"></a>
-### Function: `EllipseSDF`
-
-- line: 17
-- snippet: `float EllipseSDF(float2 position, float2 r)`
-
-## Code
-
-```hlsl
-#ifndef UNITY_SDF2D_INCLUDED
-#define UNITY_SDF2D_INCLUDED
-
-// Ref: https://www.iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm
-
-float CircleSDF(float2 position, float radius)
-{
-    return length(position) - radius;
-}
-
-float RectangleSDF(float2 position, float2 bound)
-{
-    float2 d = abs(position) - bound;
-    return length(max(d, float2(0, 0))) + min(max(d.x, d.y), 0.0);
-}
-
-float EllipseSDF(float2 position, float2 r)
-{
-    float2 p  = position;
-    float2 r2 = r*r;
-
-    float  k0 = length(p/r);
-    float  k1 = length(p/r2);
-
-    return k0*(k0 - 1.0)/k1;
-}
-
-#endif // UNITY_SDF2D_INCLUDED
-```
+</div>

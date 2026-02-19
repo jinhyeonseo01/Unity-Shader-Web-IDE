@@ -1,11 +1,11 @@
 ﻿---
-title: "(Generated Code) <CORE>/ShaderLibrary/CommonShadow.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <CORE>/ShaderLibrary/CommonShadow.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<CORE>/ShaderLibrary/CommonShadow.hlsl`
+# Shader Code Viewer: `<CORE>/ShaderLibrary/CommonShadow.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 14
@@ -13,44 +13,24 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNITY_COMMON_SHADOW_INCLUDED` | 2 | [go](#mc-unity-common-shadow-included-l2) |
 | Function | `GetShadowPosOffset` | 6 | [go](#fn-getshadowposoffset-l6) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;CORE&gt;/ShaderLibrary/CommonShadow.hlsl" data-route-path="/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonShadow.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-unity-common-shadow-included-l2"></a>
-### Macro: `UNITY_COMMON_SHADOW_INCLUDED`
-
-- line: 2
-- snippet: `#define UNITY_COMMON_SHADOW_INCLUDED`
-
 <a id="fn-getshadowposoffset-l6"></a>
-### Function: `GetShadowPosOffset`
-
-- line: 6
-- snippet: `real3 GetShadowPosOffset(real NdotL, real3 normalWS, real2 invShadowMapSize)`
-
-## Code
-
-```hlsl
-#ifndef UNITY_COMMON_SHADOW_INCLUDED
-#define UNITY_COMMON_SHADOW_INCLUDED
-
-// Ref: https://mynameismjp.wordpress.com/2015/02/18/shadow-sample-update/
-// Calculates the offset to use for sampling the shadow map, based on the surface normal
-real3 GetShadowPosOffset(real NdotL, real3 normalWS, real2 invShadowMapSize)
-{
-    real texelSize = 2.0 * invShadowMapSize.x;
-    real offsetScaleNormalize = saturate(1.0 - NdotL);
-    // return texelSize * OffsetScale * offsetScaleNormalize * normalWS;
-    return texelSize * offsetScaleNormalize * normalWS;
-}
-
-#endif // UNITY_COMMON_SHADOW_INCLUDED
-```
+</div>

@@ -5,220 +5,223 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 # (Generated) URP HLSL Files Index
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `<URP>`
 - Core 소스: `<CORE>`
 - Code Browser: `book/generated/urp-17.3.0/code/index.md`
 
-| File | Functions | Structs | Macros |
-|---|---:|---:|---:|
-| [`<CORE>/ShaderLibrary/ACES.hlsl`](../code/CORE/ShaderLibrary/ACES.hlsl.md) | 51 | 1 | 3 |
-| [`<CORE>/ShaderLibrary/AmbientProbe.hlsl`](../code/CORE/ShaderLibrary/AmbientProbe.hlsl.md) | 6 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/API/D3D11.hlsl`](../code/CORE/ShaderLibrary/API/D3D11.hlsl.md) | 0 | 0 | 126 |
-| [`<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl`](../code/CORE/ShaderLibrary/API/FoveatedRendering_Metal.hlsl.md) | 7 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/API/GLCore.hlsl`](../code/CORE/ShaderLibrary/API/GLCore.hlsl.md) | 0 | 0 | 135 |
-| [`<CORE>/ShaderLibrary/API/GLES3.hlsl`](../code/CORE/ShaderLibrary/API/GLES3.hlsl.md) | 0 | 0 | 140 |
-| [`<CORE>/ShaderLibrary/API/Metal.hlsl`](../code/CORE/ShaderLibrary/API/Metal.hlsl.md) | 0 | 0 | 124 |
-| [`<CORE>/ShaderLibrary/API/Switch.hlsl`](../code/CORE/ShaderLibrary/API/Switch.hlsl.md) | 0 | 0 | 123 |
-| [`<CORE>/ShaderLibrary/API/Switch2.hlsl`](../code/CORE/ShaderLibrary/API/Switch2.hlsl.md) | 0 | 0 | 123 |
-| [`<CORE>/ShaderLibrary/API/Validate.hlsl`](../code/CORE/ShaderLibrary/API/Validate.hlsl.md) | 0 | 0 | 6 |
-| [`<CORE>/ShaderLibrary/API/Vulkan.hlsl`](../code/CORE/ShaderLibrary/API/Vulkan.hlsl.md) | 1 | 0 | 130 |
-| [`<CORE>/ShaderLibrary/API/WebGPU.hlsl`](../code/CORE/ShaderLibrary/API/WebGPU.hlsl.md) | 0 | 0 | 124 |
-| [`<CORE>/ShaderLibrary/AreaLighting.hlsl`](../code/CORE/ShaderLibrary/AreaLighting.hlsl.md) | 8 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/BC6H.hlsl`](../code/CORE/ShaderLibrary/BC6H.hlsl.md) | 12 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/BSDF.hlsl`](../code/CORE/ShaderLibrary/BSDF.hlsl.md) | 53 | 1 | 1 |
-| [`<CORE>/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/Color.hlsl.md) | 74 | 1 | 6 |
-| [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | 120 | 5 | 151 |
-| [`<CORE>/ShaderLibrary/CommonDeprecated.hlsl`](../code/CORE/ShaderLibrary/CommonDeprecated.hlsl.md) | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md) | 38 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/CommonMaterial.hlsl`](../code/CORE/ShaderLibrary/CommonMaterial.hlsl.md) | 37 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/CommonShadow.hlsl`](../code/CORE/ShaderLibrary/CommonShadow.hlsl.md) | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Coverage.hlsl`](../code/CORE/ShaderLibrary/Coverage.hlsl.md) | 15 | 2 | 1 |
-| [`<CORE>/ShaderLibrary/Debug.hlsl`](../code/CORE/ShaderLibrary/Debug.hlsl.md) | 29 | 0 | 29 |
-| [`<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md) | 40 | 0 | 58 |
-| [`<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl.md) | 0 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/DynamicScaling.hlsl`](../code/CORE/ShaderLibrary/DynamicScaling.hlsl.md) | 2 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl`](../code/CORE/ShaderLibrary/DynamicScalingClamping.hlsl.md) | 9 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/EntityLighting.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md) | 17 | 0 | 31 |
-| [`<CORE>/ShaderLibrary/Filtering.hlsl`](../code/CORE/ShaderLibrary/Filtering.hlsl.md) | 14 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/FoveatedRendering.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md) | 36 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](../code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md) | 0 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/GeometricTools.hlsl`](../code/CORE/ShaderLibrary/GeometricTools.hlsl.md) | 20 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/GlobalSamplers.hlsl`](../code/CORE/ShaderLibrary/GlobalSamplers.hlsl.md) | 0 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl`](../code/CORE/ShaderLibrary/GraniteShaderLibBase.hlsl.md) | 40 | 9 | 93 |
-| [`<CORE>/ShaderLibrary/Hashes.hlsl`](../code/CORE/ShaderLibrary/Hashes.hlsl.md) | 23 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/HDROutput.hlsl`](../code/CORE/ShaderLibrary/HDROutput.hlsl.md) | 78 | 0 | 17 |
-| [`<CORE>/ShaderLibrary/ImageBasedLighting.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md) | 22 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/Macros.hlsl`](../code/CORE/ShaderLibrary/Macros.hlsl.md) | 95 | 0 | 57 |
-| [`<CORE>/ShaderLibrary/MetaPass.hlsl`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md) | 10 | 1 | 8 |
-| [`<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl`](../code/CORE/ShaderLibrary/MostRepresentativePoint.hlsl.md) | 6 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl`](../code/CORE/ShaderLibrary/NormalSurfaceGradient.hlsl.md) | 11 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Packing.hlsl`](../code/CORE/ShaderLibrary/Packing.hlsl.md) | 58 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ParallaxMapping.hlsl`](../code/CORE/ShaderLibrary/ParallaxMapping.hlsl.md) | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl`](../code/CORE/ShaderLibrary/PerPixelDisplacement.hlsl.md) | 0 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/PhysicalCamera.hlsl`](../code/CORE/ShaderLibrary/PhysicalCamera.hlsl.md) | 7 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Random.hlsl`](../code/CORE/ShaderLibrary/Random.hlsl.md) | 14 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Refraction.hlsl`](../code/CORE/ShaderLibrary/Refraction.hlsl.md) | 2 | 1 | 1 |
-| [`<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl`](../code/CORE/ShaderLibrary/Sampling/Fibonacci.hlsl.md) | 7 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl`](../code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl.md) | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md) | 0 | 1 | 22 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md) | 1 | 0 | 13 |
-| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl.md) | 2 | 0 | 0 |
-| [`<CORE>/ShaderLibrary/Sampling/Sampling.hlsl`](../code/CORE/ShaderLibrary/Sampling/Sampling.hlsl.md) | 20 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`](../code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl.md) | 2 | 0 | 7 |
-| [`<CORE>/ShaderLibrary/SDF2D.hlsl`](../code/CORE/ShaderLibrary/SDF2D.hlsl.md) | 3 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl`](../code/CORE/ShaderLibrary/ShaderDebugPrint.hlsl.md) | 4 | 0 | 9 |
-| [`<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl`](../code/CORE/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl.md) | 8 | 0 | 3 |
-| [`<CORE>/ShaderLibrary/SixWayLighting.hlsl`](../code/CORE/ShaderLibrary/SixWayLighting.hlsl.md) | 4 | 0 | 2 |
-| [`<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl`](../code/CORE/ShaderLibrary/SpaceFillingCurves.hlsl.md) | 10 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/SpaceTransforms.hlsl`](../code/CORE/ShaderLibrary/SpaceTransforms.hlsl.md) | 34 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/SphericalHarmonics.hlsl`](../code/CORE/ShaderLibrary/SphericalHarmonics.hlsl.md) | 11 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/Tessellation.hlsl`](../code/CORE/ShaderLibrary/Tessellation.hlsl.md) | 4 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/Texture.hlsl`](../code/CORE/ShaderLibrary/Texture.hlsl.md) | 7 | 5 | 9 |
-| [`<CORE>/ShaderLibrary/TextureStack.hlsl`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md) | 11 | 7 | 43 |
-| [`<CORE>/ShaderLibrary/TextureXR.hlsl`](../code/CORE/ShaderLibrary/TextureXR.hlsl.md) | 0 | 0 | 95 |
-| [`<CORE>/ShaderLibrary/Threading.hlsl`](../code/CORE/ShaderLibrary/Threading.hlsl.md) | 3 | 3 | 6 |
-| [`<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl`](../code/CORE/ShaderLibrary/ThreadingEmuImpl.hlsl.md) | 0 | 0 | 10 |
-| [`<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl`](../code/CORE/ShaderLibrary/ThreadingSM6Impl.hlsl.md) | 0 | 0 | 6 |
-| [`<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl`](../code/CORE/ShaderLibrary/UnityDOTSInstancing.hlsl.md) | 61 | 1 | 97 |
-| [`<CORE>/ShaderLibrary/UnityInstancing.hlsl`](../code/CORE/ShaderLibrary/UnityInstancing.hlsl.md) | 1 | 0 | 146 |
-| [`<CORE>/ShaderLibrary/Version.hlsl`](../code/CORE/ShaderLibrary/Version.hlsl.md) | 0 | 0 | 5 |
-| [`<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl`](../code/CORE/ShaderLibrary/VertexCubeSlicing.hlsl.md) | 1 | 0 | 1 |
-| [`<CORE>/ShaderLibrary/VirtualTexturing.hlsl`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md) | 6 | 1 | 12 |
-| [`<CORE>/ShaderLibrary/VolumeRendering.hlsl`](../code/CORE/ShaderLibrary/VolumeRendering.hlsl.md) | 37 | 0 | 1 |
-| [`<URP>/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md) | 4 | 1 | 2 |
-| [`<URP>/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md) | 17 | 1 | 2 |
-| [`<URP>/ShaderLibrary/Clustering.hlsl`](../code/URP/ShaderLibrary/Clustering.hlsl.md) | 4 | 1 | 4 |
-| [`<URP>/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md) | 0 | 2 | 98 |
-| [`<URP>/ShaderLibrary/DBuffer.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md) | 6 | 0 | 20 |
-| [`<URP>/ShaderLibrary/Debug/Debugging2D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md) | 12 | 0 | 6 |
-| [`<URP>/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md) | 23 | 0 | 10 |
-| [`<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md) | 16 | 0 | 3 |
-| [`<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md) | 12 | 0 | 1 |
-| [`<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl`](../code/URP/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl.md) | 0 | 0 | 85 |
-| [`<URP>/ShaderLibrary/DecalInput.hlsl`](../code/URP/ShaderLibrary/DecalInput.hlsl.md) | 0 | 1 | 1 |
-| [`<URP>/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md) | 3 | 0 | 2 |
-| [`<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md) | 3 | 0 | 2 |
-| [`<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl`](../code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Deprecated.hlsl.md) | 0 | 0 | 2 |
-| [`<URP>/ShaderLibrary/DOTS.hlsl`](../code/URP/ShaderLibrary/DOTS.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`](../code/URP/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl.md) | 0 | 0 | 4 |
-| [`<URP>/ShaderLibrary/GBufferCommon.hlsl`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md) | 6 | 1 | 30 |
-| [`<URP>/ShaderLibrary/GBufferInput.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md) | 5 | 0 | 2 |
-| [`<URP>/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md) | 2 | 1 | 3 |
-| [`<URP>/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md) | 30 | 0 | 20 |
-| [`<URP>/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md) | 0 | 1 | 42 |
-| [`<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md) | 6 | 0 | 2 |
-| [`<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md) | 11 | 0 | 1 |
-| [`<URP>/ShaderLibrary/LightCookie/LightCookieTypes.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md) | 0 | 0 | 5 |
-| [`<URP>/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md) | 23 | 1 | 10 |
-| [`<URP>/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/ShaderLibrary/LODCrossFade.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/ShaderLibrary/MetaInput.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md) | 1 | 0 | 3 |
-| [`<URP>/ShaderLibrary/MotionVectorsCommon.hlsl`](../code/URP/ShaderLibrary/MotionVectorsCommon.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/ShaderLibrary/NormalReconstruction.hlsl`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md) | 11 | 0 | 3 |
-| [`<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/ShaderLibrary/Particles.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md) | 12 | 1 | 6 |
-| [`<URP>/ShaderLibrary/ParticlesInstancing.hlsl`](../code/URP/ShaderLibrary/ParticlesInstancing.hlsl.md) | 3 | 1 | 3 |
-| [`<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl`](../code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 15 | 1 | 7 |
-| [`<URP>/ShaderLibrary/RenderingLayers.hlsl`](../code/URP/ShaderLibrary/RenderingLayers.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md) | 10 | 0 | 13 |
-| [`<URP>/ShaderLibrary/ShaderTypes.cs.hlsl`](../code/URP/ShaderLibrary/ShaderTypes.cs.hlsl.md) | 0 | 1 | 1 |
-| [`<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md) | 46 | 0 | 5 |
-| [`<URP>/ShaderLibrary/Shadows.deprecated.hlsl`](../code/URP/ShaderLibrary/Shadows.deprecated.hlsl.md) | 0 | 0 | 4 |
-| [`<URP>/ShaderLibrary/Shadows.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md) | 36 | 1 | 23 |
-| [`<URP>/ShaderLibrary/SixWayLighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md) | 6 | 1 | 1 |
-| [`<URP>/ShaderLibrary/SSAO.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md) | 28 | 0 | 14 |
-| [`<URP>/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/SurfaceData.hlsl.md) | 0 | 1 | 1 |
-| [`<URP>/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md) | 9 | 1 | 6 |
-| [`<URP>/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/UnityInput.hlsl.md) | 1 | 0 | 22 |
-| [`<URP>/ShaderLibrary/UnityTypes.hlsl`](../code/URP/ShaderLibrary/UnityTypes.hlsl.md) | 0 | 0 | 12 |
-| [`<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl`](../code/URP/ShaderLibrary/UniversalDOTSInstancing.hlsl.md) | 0 | 0 | 26 |
-| [`<URP>/ShaderLibrary/UniversalMetaPass.hlsl`](../code/URP/ShaderLibrary/UniversalMetaPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/ShaderLibrary/Unlit.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/ShaderLibrary/VisualEffectVertex.hlsl`](../code/URP/ShaderLibrary/VisualEffectVertex.hlsl.md) | 1 | 0 | 0 |
-| [`<URP>/Shaders/2D/Include/2DCommon.hlsl`](../code/URP/Shaders/2D/Include/2DCommon.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/Core2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md) | 3 | 0 | 14 |
-| [`<URP>/Shaders/2D/Include/InputData2D.hlsl`](../code/URP/Shaders/2D/Include/InputData2D.hlsl.md) | 2 | 1 | 1 |
-| [`<URP>/Shaders/2D/Include/LightingUtility.hlsl`](../code/URP/Shaders/2D/Include/LightingUtility.hlsl.md) | 2 | 2 | 43 |
-| [`<URP>/Shaders/2D/Include/Lit2DCommon.hlsl`](../code/URP/Shaders/2D/Include/Lit2DCommon.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/Normals2DCommon.hlsl`](../code/URP/Shaders/2D/Include/Normals2DCommon.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl`](../code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl`](../code/URP/Shaders/2D/Include/ShadowProjectVertex.hlsl.md) | 6 | 2 | 4 |
-| [`<URP>/Shaders/2D/Include/ShapeLightShared.hlsl`](../code/URP/Shaders/2D/Include/ShapeLightShared.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl`](../code/URP/Shaders/2D/Include/ShapeLightVariables.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl`](../code/URP/Shaders/2D/Include/SpriteMaskShared.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/2D/Include/SurfaceData2D.hlsl`](../code/URP/Shaders/2D/Include/SurfaceData2D.hlsl.md) | 3 | 1 | 1 |
-| [`<URP>/Shaders/BakedLitDepthNormalsPass.hlsl`](../code/URP/Shaders/BakedLitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/BakedLitForwardPass.hlsl`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md) | 4 | 2 | 0 |
-| [`<URP>/Shaders/BakedLitInput.hlsl`](../code/URP/Shaders/BakedLitInput.hlsl.md) | 1 | 0 | 7 |
-| [`<URP>/Shaders/BakedLitMetaPass.hlsl`](../code/URP/Shaders/BakedLitMetaPass.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/Shaders/DepthNormalsPass.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/DepthOnlyPass.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/LitDepthNormalsPass.hlsl`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md) | 2 | 2 | 5 |
-| [`<URP>/Shaders/LitForwardPass.hlsl`](../code/URP/Shaders/LitForwardPass.hlsl.md) | 4 | 2 | 3 |
-| [`<URP>/Shaders/LitGBufferPass.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md) | 4 | 2 | 3 |
-| [`<URP>/Shaders/LitInput.hlsl`](../code/URP/Shaders/LitInput.hlsl.md) | 9 | 0 | 19 |
-| [`<URP>/Shaders/LitMetaPass.hlsl`](../code/URP/Shaders/LitMetaPass.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md) | 0 | 0 | 6 |
-| [`<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md) | 5 | 0 | 1 |
-| [`<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md) | 0 | 0 | 10 |
-| [`<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md) | 3 | 4 | 1 |
-| [`<URP>/Shaders/Nature/SpeedTree7Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md) | 0 | 0 | 5 |
-| [`<URP>/Shaders/Nature/SpeedTree7Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/Shaders/Nature/SpeedTree8Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md) | 0 | 0 | 10 |
-| [`<URP>/Shaders/Nature/SpeedTree8Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md) | 7 | 6 | 1 |
-| [`<URP>/Shaders/Nature/SpeedTreeUtility.hlsl`](../code/URP/Shaders/Nature/SpeedTreeUtility.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md) | 2 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesEditorPass.hlsl`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesInput.hlsl.md) | 0 | 6 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md) | 3 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md) | 3 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md) | 4 | 0 | 7 |
-| [`<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md) | 3 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md) | 3 | 0 | 6 |
-| [`<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md) | 4 | 0 | 1 |
-| [`<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md) | 2 | 0 | 6 |
-| [`<URP>/Shaders/PostProcessing/Common.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md) | 11 | 0 | 8 |
-| [`<URP>/Shaders/PostProcessing/FXAA3_11.hlsl`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md) | 7 | 2 | 226 |
-| [`<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl.md) | 29 | 0 | 90 |
-| [`<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md) | 6 | 3 | 12 |
-| [`<URP>/Shaders/PostProcessing/TemporalAA.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md) | 20 | 0 | 5 |
-| [`<URP>/Shaders/ShadowCasterPass.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md) | 3 | 2 | 1 |
-| [`<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md) | 2 | 2 | 2 |
-| [`<URP>/Shaders/SimpleLitForwardPass.hlsl`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md) | 4 | 2 | 1 |
-| [`<URP>/Shaders/SimpleLitGBufferPass.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md) | 4 | 2 | 1 |
-| [`<URP>/Shaders/SimpleLitInput.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md) | 3 | 0 | 7 |
-| [`<URP>/Shaders/SimpleLitMetaPass.hlsl`](../code/URP/Shaders/SimpleLitMetaPass.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md) | 7 | 2 | 0 |
-| [`<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/Terrain/TerrainLitInput.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md) | 7 | 0 | 8 |
-| [`<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md) | 2 | 0 | 2 |
-| [`<URP>/Shaders/Terrain/TerrainLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md) | 13 | 4 | 1 |
-| [`<URP>/Shaders/Terrain/TerrainTextureNode.hlsl`](../code/URP/Shaders/Terrain/TerrainTextureNode.hlsl.md) | 0 | 0 | 1 |
-| [`<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl`](../code/URP/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl.md) | 3 | 2 | 1 |
-| [`<URP>/Shaders/Terrain/WavingGrassInput.hlsl`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md) | 3 | 0 | 2 |
-| [`<URP>/Shaders/Terrain/WavingGrassPasses.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md) | 9 | 4 | 1 |
-| [`<URP>/Shaders/UnlitDepthNormalsPass.hlsl`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/UnlitForwardPass.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md) | 3 | 2 | 1 |
-| [`<URP>/Shaders/UnlitGBufferPass.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md) | 3 | 2 | 1 |
-| [`<URP>/Shaders/UnlitInput.hlsl`](../code/URP/Shaders/UnlitInput.hlsl.md) | 1 | 0 | 5 |
-| [`<URP>/Shaders/UnlitMetaPass.hlsl`](../code/URP/Shaders/UnlitMetaPass.hlsl.md) | 1 | 0 | 1 |
-| [`<URP>/Shaders/Utils/ClusterDeferred.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md) | 9 | 2 | 1 |
-| [`<URP>/Shaders/Utils/CopyDepthPass.hlsl`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md) | 1 | 0 | 17 |
-| [`<URP>/Shaders/Utils/FogDeferred.hlsl`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/Utils/StencilDeferred.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md) | 10 | 3 | 1 |
-| [`<URP>/Shaders/Utils/Universal2D.hlsl`](../code/URP/Shaders/Utils/Universal2D.hlsl.md) | 2 | 2 | 1 |
-| [`<URP>/Shaders/XR/XRMirrorView.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md) | 3 | 2 | 0 |
-| [`<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md) | 1 | 1 | 0 |
+| File | Functions | Structs | Macros | Includes |
+|---|---:|---:|---:|---:|
+| [`<CORE>/ShaderLibrary/ACES.hlsl`](../code/CORE/ShaderLibrary/ACES.hlsl.md) | 51 | 1 | 3 | 1 |
+| [`<CORE>/ShaderLibrary/AmbientProbe.hlsl`](../code/CORE/ShaderLibrary/AmbientProbe.hlsl.md) | 6 | 0 | 1 | 1 |
+| [`<CORE>/ShaderLibrary/API/D3D11.hlsl`](../code/CORE/ShaderLibrary/API/D3D11.hlsl.md) | 0 | 0 | 126 | 0 |
+| [`<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl`](../code/CORE/ShaderLibrary/API/FoveatedRendering_Metal.hlsl.md) | 7 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/API/GLCore.hlsl`](../code/CORE/ShaderLibrary/API/GLCore.hlsl.md) | 0 | 0 | 135 | 0 |
+| [`<CORE>/ShaderLibrary/API/GLES3.hlsl`](../code/CORE/ShaderLibrary/API/GLES3.hlsl.md) | 0 | 0 | 140 | 0 |
+| [`<CORE>/ShaderLibrary/API/Metal.hlsl`](../code/CORE/ShaderLibrary/API/Metal.hlsl.md) | 0 | 0 | 124 | 0 |
+| [`<CORE>/ShaderLibrary/API/Switch.hlsl`](../code/CORE/ShaderLibrary/API/Switch.hlsl.md) | 0 | 0 | 123 | 0 |
+| [`<CORE>/ShaderLibrary/API/Switch2.hlsl`](../code/CORE/ShaderLibrary/API/Switch2.hlsl.md) | 0 | 0 | 123 | 0 |
+| [`<CORE>/ShaderLibrary/API/Validate.hlsl`](../code/CORE/ShaderLibrary/API/Validate.hlsl.md) | 0 | 0 | 6 | 0 |
+| [`<CORE>/ShaderLibrary/API/Vulkan.hlsl`](../code/CORE/ShaderLibrary/API/Vulkan.hlsl.md) | 1 | 0 | 130 | 0 |
+| [`<CORE>/ShaderLibrary/API/WebGPU.hlsl`](../code/CORE/ShaderLibrary/API/WebGPU.hlsl.md) | 0 | 0 | 124 | 0 |
+| [`<CORE>/ShaderLibrary/AreaLighting.hlsl`](../code/CORE/ShaderLibrary/AreaLighting.hlsl.md) | 8 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/BC6H.hlsl`](../code/CORE/ShaderLibrary/BC6H.hlsl.md) | 12 | 0 | 0 | 0 |
+| [`<CORE>/ShaderLibrary/BSDF.hlsl`](../code/CORE/ShaderLibrary/BSDF.hlsl.md) | 53 | 1 | 1 | 1 |
+| [`<CORE>/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/Color.hlsl.md) | 74 | 1 | 6 | 1 |
+| [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md) | 120 | 5 | 151 | 16 |
+| [`<CORE>/ShaderLibrary/CommonDeprecated.hlsl`](../code/CORE/ShaderLibrary/CommonDeprecated.hlsl.md) | 1 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/CommonLighting.hlsl.md) | 38 | 0 | 2 | 0 |
+| [`<CORE>/ShaderLibrary/CommonMaterial.hlsl`](../code/CORE/ShaderLibrary/CommonMaterial.hlsl.md) | 37 | 0 | 10 | 0 |
+| [`<CORE>/ShaderLibrary/CommonShadow.hlsl`](../code/CORE/ShaderLibrary/CommonShadow.hlsl.md) | 1 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Coverage.hlsl`](../code/CORE/ShaderLibrary/Coverage.hlsl.md) | 15 | 2 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Debug.hlsl`](../code/CORE/ShaderLibrary/Debug.hlsl.md) | 29 | 0 | 29 | 2 |
+| [`<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md) | 40 | 0 | 58 | 1 |
+| [`<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl.md) | 0 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/DynamicScaling.hlsl`](../code/CORE/ShaderLibrary/DynamicScaling.hlsl.md) | 2 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl`](../code/CORE/ShaderLibrary/DynamicScalingClamping.hlsl.md) | 9 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/EntityLighting.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md) | 17 | 0 | 31 | 4 |
+| [`<CORE>/ShaderLibrary/Filtering.hlsl`](../code/CORE/ShaderLibrary/Filtering.hlsl.md) | 14 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/FoveatedRendering.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md) | 36 | 0 | 2 | 2 |
+| [`<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](../code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md) | 0 | 0 | 2 | 0 |
+| [`<CORE>/ShaderLibrary/GeometricTools.hlsl`](../code/CORE/ShaderLibrary/GeometricTools.hlsl.md) | 20 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/GlobalSamplers.hlsl`](../code/CORE/ShaderLibrary/GlobalSamplers.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl`](../code/CORE/ShaderLibrary/GraniteShaderLibBase.hlsl.md) | 40 | 9 | 93 | 0 |
+| [`<CORE>/ShaderLibrary/Hashes.hlsl`](../code/CORE/ShaderLibrary/Hashes.hlsl.md) | 23 | 0 | 0 | 0 |
+| [`<CORE>/ShaderLibrary/HDROutput.hlsl`](../code/CORE/ShaderLibrary/HDROutput.hlsl.md) | 78 | 0 | 17 | 1 |
+| [`<CORE>/ShaderLibrary/ImageBasedLighting.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md) | 22 | 0 | 2 | 5 |
+| [`<CORE>/ShaderLibrary/Macros.hlsl`](../code/CORE/ShaderLibrary/Macros.hlsl.md) | 95 | 0 | 57 | 0 |
+| [`<CORE>/ShaderLibrary/MetaPass.hlsl`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md) | 10 | 1 | 8 | 2 |
+| [`<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl`](../code/CORE/ShaderLibrary/MostRepresentativePoint.hlsl.md) | 6 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl`](../code/CORE/ShaderLibrary/NormalSurfaceGradient.hlsl.md) | 11 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Packing.hlsl`](../code/CORE/ShaderLibrary/Packing.hlsl.md) | 58 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/ParallaxMapping.hlsl`](../code/CORE/ShaderLibrary/ParallaxMapping.hlsl.md) | 4 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl`](../code/CORE/ShaderLibrary/PerPixelDisplacement.hlsl.md) | 0 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/PhysicalCamera.hlsl`](../code/CORE/ShaderLibrary/PhysicalCamera.hlsl.md) | 7 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Random.hlsl`](../code/CORE/ShaderLibrary/Random.hlsl.md) | 14 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Refraction.hlsl`](../code/CORE/ShaderLibrary/Refraction.hlsl.md) | 2 | 1 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl`](../code/CORE/ShaderLibrary/Sampling/Fibonacci.hlsl.md) | 7 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl`](../code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl.md) | 4 | 0 | 1 | 1 |
+| [`<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md) | 0 | 1 | 22 | 4 |
+| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md) | 1 | 0 | 13 | 3 |
+| [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl.md) | 2 | 0 | 0 | 0 |
+| [`<CORE>/ShaderLibrary/Sampling/Sampling.hlsl`](../code/CORE/ShaderLibrary/Sampling/Sampling.hlsl.md) | 20 | 0 | 1 | 2 |
+| [`<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`](../code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl.md) | 2 | 0 | 7 | 0 |
+| [`<CORE>/ShaderLibrary/SDF2D.hlsl`](../code/CORE/ShaderLibrary/SDF2D.hlsl.md) | 3 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl`](../code/CORE/ShaderLibrary/ShaderDebugPrint.hlsl.md) | 4 | 0 | 9 | 0 |
+| [`<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl`](../code/CORE/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl.md) | 8 | 0 | 3 | 0 |
+| [`<CORE>/ShaderLibrary/SixWayLighting.hlsl`](../code/CORE/ShaderLibrary/SixWayLighting.hlsl.md) | 4 | 0 | 2 | 0 |
+| [`<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl`](../code/CORE/ShaderLibrary/SpaceFillingCurves.hlsl.md) | 10 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/SpaceTransforms.hlsl`](../code/CORE/ShaderLibrary/SpaceTransforms.hlsl.md) | 34 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/SphericalHarmonics.hlsl`](../code/CORE/ShaderLibrary/SphericalHarmonics.hlsl.md) | 11 | 0 | 10 | 1 |
+| [`<CORE>/ShaderLibrary/Tessellation.hlsl`](../code/CORE/ShaderLibrary/Tessellation.hlsl.md) | 4 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/Texture.hlsl`](../code/CORE/ShaderLibrary/Texture.hlsl.md) | 7 | 5 | 9 | 0 |
+| [`<CORE>/ShaderLibrary/TextureStack.hlsl`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md) | 11 | 7 | 43 | 2 |
+| [`<CORE>/ShaderLibrary/TextureXR.hlsl`](../code/CORE/ShaderLibrary/TextureXR.hlsl.md) | 0 | 0 | 95 | 0 |
+| [`<CORE>/ShaderLibrary/Threading.hlsl`](../code/CORE/ShaderLibrary/Threading.hlsl.md) | 3 | 3 | 6 | 3 |
+| [`<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl`](../code/CORE/ShaderLibrary/ThreadingEmuImpl.hlsl.md) | 0 | 0 | 10 | 0 |
+| [`<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl`](../code/CORE/ShaderLibrary/ThreadingSM6Impl.hlsl.md) | 0 | 0 | 6 | 0 |
+| [`<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl`](../code/CORE/ShaderLibrary/UnityDOTSInstancing.hlsl.md) | 61 | 1 | 97 | 0 |
+| [`<CORE>/ShaderLibrary/UnityInstancing.hlsl`](../code/CORE/ShaderLibrary/UnityInstancing.hlsl.md) | 1 | 0 | 146 | 1 |
+| [`<CORE>/ShaderLibrary/Version.hlsl`](../code/CORE/ShaderLibrary/Version.hlsl.md) | 0 | 0 | 5 | 0 |
+| [`<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl`](../code/CORE/ShaderLibrary/VertexCubeSlicing.hlsl.md) | 1 | 0 | 1 | 0 |
+| [`<CORE>/ShaderLibrary/VirtualTexturing.hlsl`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md) | 6 | 1 | 12 | 1 |
+| [`<CORE>/ShaderLibrary/VolumeRendering.hlsl`](../code/CORE/ShaderLibrary/VolumeRendering.hlsl.md) | 37 | 0 | 1 | 1 |
+| [`<URP>/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md) | 4 | 1 | 2 | 2 |
+| [`<URP>/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md) | 17 | 1 | 2 | 4 |
+| [`<URP>/ShaderLibrary/Clustering.hlsl`](../code/URP/ShaderLibrary/Clustering.hlsl.md) | 4 | 1 | 4 | 2 |
+| [`<URP>/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md) | 0 | 2 | 98 | 8 |
+| [`<URP>/ShaderLibrary/DBuffer.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md) | 6 | 0 | 20 | 4 |
+| [`<URP>/ShaderLibrary/Debug/Debugging2D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md) | 12 | 0 | 6 | 3 |
+| [`<URP>/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md) | 23 | 0 | 10 | 6 |
+| [`<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md) | 16 | 0 | 3 | 4 |
+| [`<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md) | 12 | 0 | 1 | 2 |
+| [`<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl`](../code/URP/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl.md) | 0 | 0 | 85 | 0 |
+| [`<URP>/ShaderLibrary/DecalInput.hlsl`](../code/URP/ShaderLibrary/DecalInput.hlsl.md) | 0 | 1 | 1 | 0 |
+| [`<URP>/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md) | 3 | 0 | 2 | 2 |
+| [`<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md) | 3 | 0 | 2 | 2 |
+| [`<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md) | 2 | 0 | 1 | 2 |
+| [`<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl`](../code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl.md) | 1 | 0 | 1 | 1 |
+| [`<URP>/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Deprecated.hlsl.md) | 0 | 0 | 2 | 0 |
+| [`<URP>/ShaderLibrary/DOTS.hlsl`](../code/URP/ShaderLibrary/DOTS.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/ShaderLibrary/Fog.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md) | 0 | 0 | 0 | 1 |
+| [`<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`](../code/URP/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl.md) | 0 | 0 | 4 | 0 |
+| [`<URP>/ShaderLibrary/GBufferCommon.hlsl`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md) | 6 | 1 | 30 | 2 |
+| [`<URP>/ShaderLibrary/GBufferInput.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md) | 5 | 0 | 2 | 4 |
+| [`<URP>/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md) | 2 | 1 | 3 | 3 |
+| [`<URP>/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md) | 30 | 0 | 20 | 6 |
+| [`<URP>/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md) | 0 | 1 | 42 | 8 |
+| [`<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md) | 6 | 0 | 2 | 3 |
+| [`<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md) | 11 | 0 | 1 | 2 |
+| [`<URP>/ShaderLibrary/LightCookie/LightCookieTypes.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md) | 0 | 0 | 5 | 1 |
+| [`<URP>/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md) | 23 | 1 | 10 | 6 |
+| [`<URP>/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/ShaderLibrary/LODCrossFade.hlsl.md) | 2 | 0 | 1 | 1 |
+| [`<URP>/ShaderLibrary/MetaInput.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md) | 1 | 0 | 3 | 3 |
+| [`<URP>/ShaderLibrary/MotionVectorsCommon.hlsl`](../code/URP/ShaderLibrary/MotionVectorsCommon.hlsl.md) | 4 | 0 | 1 | 1 |
+| [`<URP>/ShaderLibrary/NormalReconstruction.hlsl`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md) | 11 | 0 | 3 | 1 |
+| [`<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md) | 2 | 2 | 1 | 6 |
+| [`<URP>/ShaderLibrary/Particles.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md) | 12 | 1 | 6 | 8 |
+| [`<URP>/ShaderLibrary/ParticlesInstancing.hlsl`](../code/URP/ShaderLibrary/ParticlesInstancing.hlsl.md) | 3 | 1 | 3 | 0 |
+| [`<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl`](../code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 15 | 1 | 7 | 5 |
+| [`<URP>/ShaderLibrary/RenderingLayers.hlsl`](../code/URP/ShaderLibrary/RenderingLayers.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md) | 10 | 0 | 13 | 4 |
+| [`<URP>/ShaderLibrary/ShaderTypes.cs.hlsl`](../code/URP/ShaderLibrary/ShaderTypes.cs.hlsl.md) | 0 | 1 | 1 | 0 |
+| [`<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md) | 1 | 0 | 1 | 1 |
+| [`<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md) | 46 | 0 | 5 | 2 |
+| [`<URP>/ShaderLibrary/Shadows.deprecated.hlsl`](../code/URP/ShaderLibrary/Shadows.deprecated.hlsl.md) | 0 | 0 | 4 | 0 |
+| [`<URP>/ShaderLibrary/Shadows.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md) | 36 | 1 | 23 | 6 |
+| [`<URP>/ShaderLibrary/SixWayLighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md) | 6 | 1 | 1 | 7 |
+| [`<URP>/ShaderLibrary/SSAO.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md) | 28 | 0 | 14 | 5 |
+| [`<URP>/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/SurfaceData.hlsl.md) | 0 | 1 | 1 | 0 |
+| [`<URP>/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md) | 4 | 0 | 1 | 5 |
+| [`<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md) | 9 | 1 | 6 | 1 |
+| [`<URP>/ShaderLibrary/UnityGBuffer.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.hlsl.md) | 0 | 0 | 0 | 1 |
+| [`<URP>/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/UnityInput.hlsl.md) | 1 | 0 | 22 | 0 |
+| [`<URP>/ShaderLibrary/UnityTypes.hlsl`](../code/URP/ShaderLibrary/UnityTypes.hlsl.md) | 0 | 0 | 12 | 0 |
+| [`<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl`](../code/URP/ShaderLibrary/UniversalDOTSInstancing.hlsl.md) | 0 | 0 | 26 | 0 |
+| [`<URP>/ShaderLibrary/UniversalMetaPass.hlsl`](../code/URP/ShaderLibrary/UniversalMetaPass.hlsl.md) | 2 | 2 | 1 | 1 |
+| [`<URP>/ShaderLibrary/Unlit.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md) | 2 | 0 | 1 | 3 |
+| [`<URP>/ShaderLibrary/VisualEffectVertex.hlsl`](../code/URP/ShaderLibrary/VisualEffectVertex.hlsl.md) | 1 | 0 | 0 | 0 |
+| [`<URP>/Shaders/2D/Include/2DCommon.hlsl`](../code/URP/Shaders/2D/Include/2DCommon.hlsl.md) | 2 | 0 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md) | 1 | 0 | 1 | 3 |
+| [`<URP>/Shaders/2D/Include/Core2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md) | 3 | 0 | 14 | 5 |
+| [`<URP>/Shaders/2D/Include/InputData2D.hlsl`](../code/URP/Shaders/2D/Include/InputData2D.hlsl.md) | 2 | 1 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/LightingUtility.hlsl`](../code/URP/Shaders/2D/Include/LightingUtility.hlsl.md) | 2 | 2 | 43 | 0 |
+| [`<URP>/Shaders/2D/Include/Lit2DCommon.hlsl`](../code/URP/Shaders/2D/Include/Lit2DCommon.hlsl.md) | 2 | 0 | 1 | 1 |
+| [`<URP>/Shaders/2D/Include/Normals2DCommon.hlsl`](../code/URP/Shaders/2D/Include/Normals2DCommon.hlsl.md) | 2 | 0 | 1 | 1 |
+| [`<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl`](../code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl.md) | 1 | 0 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl`](../code/URP/Shaders/2D/Include/ShadowProjectVertex.hlsl.md) | 6 | 2 | 4 | 0 |
+| [`<URP>/Shaders/2D/Include/ShapeLightShared.hlsl`](../code/URP/Shaders/2D/Include/ShapeLightShared.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl`](../code/URP/Shaders/2D/Include/ShapeLightVariables.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl`](../code/URP/Shaders/2D/Include/SpriteMaskShared.hlsl.md) | 2 | 2 | 1 | 0 |
+| [`<URP>/Shaders/2D/Include/SurfaceData2D.hlsl`](../code/URP/Shaders/2D/Include/SurfaceData2D.hlsl.md) | 3 | 1 | 1 | 0 |
+| [`<URP>/Shaders/BakedLitDepthNormalsPass.hlsl`](../code/URP/Shaders/BakedLitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 | 2 |
+| [`<URP>/Shaders/BakedLitForwardPass.hlsl`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md) | 4 | 2 | 0 | 2 |
+| [`<URP>/Shaders/BakedLitInput.hlsl`](../code/URP/Shaders/BakedLitInput.hlsl.md) | 1 | 0 | 7 | 2 |
+| [`<URP>/Shaders/BakedLitMetaPass.hlsl`](../code/URP/Shaders/BakedLitMetaPass.hlsl.md) | 0 | 0 | 1 | 1 |
+| [`<URP>/Shaders/DepthNormalsPass.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md) | 2 | 2 | 1 | 3 |
+| [`<URP>/Shaders/DepthOnlyPass.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md) | 2 | 2 | 1 | 2 |
+| [`<URP>/Shaders/LitDepthNormalsPass.hlsl`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md) | 2 | 2 | 5 | 2 |
+| [`<URP>/Shaders/LitForwardPass.hlsl`](../code/URP/Shaders/LitForwardPass.hlsl.md) | 4 | 2 | 3 | 2 |
+| [`<URP>/Shaders/LitGBufferPass.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md) | 4 | 2 | 3 | 3 |
+| [`<URP>/Shaders/LitInput.hlsl`](../code/URP/Shaders/LitInput.hlsl.md) | 9 | 0 | 19 | 6 |
+| [`<URP>/Shaders/LitMetaPass.hlsl`](../code/URP/Shaders/LitMetaPass.hlsl.md) | 1 | 0 | 1 | 1 |
+| [`<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md) | 0 | 0 | 6 | 1 |
+| [`<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md) | 5 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md) | 0 | 0 | 10 | 4 |
+| [`<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md) | 3 | 4 | 1 | 5 |
+| [`<URP>/Shaders/Nature/SpeedTree7Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md) | 0 | 0 | 5 | 1 |
+| [`<URP>/Shaders/Nature/SpeedTree7Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md) | 4 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Nature/SpeedTree8Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md) | 0 | 0 | 10 | 4 |
+| [`<URP>/Shaders/Nature/SpeedTree8Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md) | 7 | 6 | 1 | 5 |
+| [`<URP>/Shaders/Nature/SpeedTreeUtility.hlsl`](../code/URP/Shaders/Nature/SpeedTreeUtility.hlsl.md) | 1 | 0 | 1 | 0 |
+| [`<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl.md) | 2 | 0 | 1 | 1 |
+| [`<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md) | 2 | 0 | 1 | 1 |
+| [`<URP>/Shaders/Particles/ParticlesEditorPass.hlsl`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md) | 4 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesInput.hlsl.md) | 0 | 6 | 1 | 1 |
+| [`<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md) | 3 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md) | 3 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Particles/ParticlesLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md) | 4 | 0 | 7 | 3 |
+| [`<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md) | 3 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md) | 4 | 0 | 1 | 3 |
+| [`<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md) | 3 | 0 | 6 | 3 |
+| [`<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md) | 4 | 0 | 1 | 2 |
+| [`<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md) | 2 | 0 | 6 | 3 |
+| [`<URP>/Shaders/PostProcessing/Common.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md) | 11 | 0 | 8 | 3 |
+| [`<URP>/Shaders/PostProcessing/FXAA3_11.hlsl`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md) | 7 | 2 | 226 | 1 |
+| [`<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl.md) | 29 | 0 | 90 | 0 |
+| [`<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md) | 6 | 3 | 12 | 4 |
+| [`<URP>/Shaders/PostProcessing/TemporalAA.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md) | 20 | 0 | 5 | 4 |
+| [`<URP>/Shaders/ShadowCasterPass.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md) | 3 | 2 | 1 | 3 |
+| [`<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md) | 2 | 2 | 2 | 2 |
+| [`<URP>/Shaders/SimpleLitForwardPass.hlsl`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md) | 4 | 2 | 1 | 2 |
+| [`<URP>/Shaders/SimpleLitGBufferPass.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md) | 4 | 2 | 1 | 3 |
+| [`<URP>/Shaders/SimpleLitInput.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md) | 3 | 0 | 7 | 3 |
+| [`<URP>/Shaders/SimpleLitMetaPass.hlsl`](../code/URP/Shaders/SimpleLitMetaPass.hlsl.md) | 1 | 0 | 1 | 1 |
+| [`<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl.md) | 0 | 0 | 0 | 1 |
+| [`<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md) | 7 | 2 | 0 | 4 |
+| [`<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 | 1 |
+| [`<URP>/Shaders/Terrain/TerrainLitInput.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md) | 7 | 0 | 8 | 4 |
+| [`<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md) | 2 | 0 | 2 | 1 |
+| [`<URP>/Shaders/Terrain/TerrainLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md) | 13 | 4 | 1 | 3 |
+| [`<URP>/Shaders/Terrain/TerrainTextureNode.hlsl`](../code/URP/Shaders/Terrain/TerrainTextureNode.hlsl.md) | 0 | 0 | 1 | 0 |
+| [`<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl`](../code/URP/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl.md) | 3 | 2 | 1 | 0 |
+| [`<URP>/Shaders/Terrain/WavingGrassInput.hlsl`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md) | 3 | 0 | 2 | 3 |
+| [`<URP>/Shaders/Terrain/WavingGrassPasses.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md) | 9 | 4 | 1 | 3 |
+| [`<URP>/Shaders/UnlitDepthNormalsPass.hlsl`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md) | 2 | 2 | 1 | 2 |
+| [`<URP>/Shaders/UnlitForwardPass.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md) | 3 | 2 | 1 | 3 |
+| [`<URP>/Shaders/UnlitGBufferPass.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md) | 3 | 2 | 1 | 3 |
+| [`<URP>/Shaders/UnlitInput.hlsl`](../code/URP/Shaders/UnlitInput.hlsl.md) | 1 | 0 | 5 | 2 |
+| [`<URP>/Shaders/UnlitMetaPass.hlsl`](../code/URP/Shaders/UnlitMetaPass.hlsl.md) | 1 | 0 | 1 | 1 |
+| [`<URP>/Shaders/Utils/ClusterDeferred.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md) | 9 | 2 | 1 | 6 |
+| [`<URP>/Shaders/Utils/CopyDepthPass.hlsl`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md) | 1 | 0 | 17 | 2 |
+| [`<URP>/Shaders/Utils/FogDeferred.hlsl`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md) | 2 | 2 | 1 | 2 |
+| [`<URP>/Shaders/Utils/StencilDeferred.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md) | 10 | 3 | 1 | 5 |
+| [`<URP>/Shaders/Utils/Universal2D.hlsl`](../code/URP/Shaders/Utils/Universal2D.hlsl.md) | 2 | 2 | 1 | 0 |
+| [`<URP>/Shaders/XR/XRMirrorView.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md) | 3 | 2 | 0 | 4 |
+| [`<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md) | 1 | 1 | 0 | 2 |
 
 ## Details
 
@@ -285,6 +288,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`ACEScc_MAX`](../code/CORE/ShaderLibrary/ACES.hlsl.md#mc-acescc-max-l63) — line 63
 - [`ACEScc_MIDGRAY`](../code/CORE/ShaderLibrary/ACES.hlsl.md#mc-acescc-midgray-l64) — line 64
 
+**Includes**
+- [`Common.hlsl`](../code/CORE/ShaderLibrary/ACES.hlsl.md#in-common-hlsl-l61) — line 61 (Include)
+
 ### [`<CORE>/ShaderLibrary/AmbientProbe.hlsl`](../code/CORE/ShaderLibrary/AmbientProbe.hlsl.md)
 
 **Functions**
@@ -297,6 +303,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`__AMBIENTPROBE_HLSL__`](../code/CORE/ShaderLibrary/AmbientProbe.hlsl.md#mc-ambientprobe-hlsl-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl`](../code/CORE/ShaderLibrary/AmbientProbe.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sphericalharmonics-hlsl-l4) — line 4 (Include)
 
 ### [`<CORE>/ShaderLibrary/API/D3D11.hlsl`](../code/CORE/ShaderLibrary/API/D3D11.hlsl.md)
 
@@ -1478,6 +1487,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNITY_BSDF_INCLUDED`](../code/CORE/ShaderLibrary/BSDF.hlsl.md#mc-unity-bsdf-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/BSDF.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l8) — line 8 (Include)
+
 ### [`<CORE>/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/Color.hlsl.md)
 
 **Functions**
@@ -1566,6 +1578,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_COLOR_INCLUDED`](../code/CORE/ShaderLibrary/Color.hlsl.md#mc-unity-color-included-l2) — line 2
 - [`USE_PRECISE_LOGC`](../code/CORE/ShaderLibrary/Color.hlsl.md#mc-use-precise-logc-l341) — line 341
 - [`YCOCG_CHROMA_BIAS`](../code/CORE/ShaderLibrary/Color.hlsl.md#mc-ycocg-chroma-bias-l213) — line 213
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/ACES.hlsl`](../code/CORE/ShaderLibrary/Color.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-aces-hlsl-l8) — line 8 (Include)
 
 ### [`<CORE>/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md)
 
@@ -1851,6 +1866,24 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`WaveIsFirstLane`](../code/CORE/ShaderLibrary/Common.hlsl.md#mc-waveisfirstlane-l425) — line 425
 - [`WaveIsHelperLane`](../code/CORE/ShaderLibrary/Common.hlsl.md#mc-waveishelperlane-l434) — line 434
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/D3D11.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-d3d11-hlsl-l227) — line 227 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/GLCore.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-glcore-hlsl-l237) — line 237 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/GLES3.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-gles3-hlsl-l239) — line 239 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/Metal.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-metal-hlsl-l229) — line 229 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/Switch.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-switch-hlsl-l233) — line 233 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/Switch2.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-switch2-hlsl-l235) — line 235 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/Validate.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-validate-hlsl-l245) — line 245 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/Vulkan.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-vulkan-hlsl-l231) — line 231 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/WebGPU.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-webgpu-hlsl-l241) — line 241 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonDeprecated.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commondeprecated-hlsl-l443) — line 443 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Macros.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-macros-hlsl-l247) — line 247 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-random-hlsl-l248) — line 248 (Include)
+- [`Packages/com.unity.render-pipelines.gamecore/ShaderLibrary/API/GameCore.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-gamecore-shaderlibrary-api-gamecore-hlsl-l219) — line 219 (Include)
+- [`Packages/com.unity.render-pipelines.ps4/ShaderLibrary/API/PSSL.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-ps4-shaderlibrary-api-pssl-hlsl-l223) — line 223 (Include)
+- [`Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/PSSL.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-pssl-hlsl-l225) — line 225 (Include)
+- [`Packages/com.unity.render-pipelines.xboxone/ShaderLibrary/API/XBoxOne.hlsl`](../code/CORE/ShaderLibrary/Common.hlsl.md#in-packages-com-unity-render-pipelines-xboxone-shaderlibrary-api-xboxone-hlsl-l221) — line 221 (Include)
+
 ### [`<CORE>/ShaderLibrary/CommonDeprecated.hlsl`](../code/CORE/ShaderLibrary/CommonDeprecated.hlsl.md)
 
 **Functions**
@@ -2056,6 +2089,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_DEBUG_INCLUDED`](../code/CORE/ShaderLibrary/Debug.hlsl.md#mc-unity-debug-included-l2) — line 2
 - [`x`](../code/CORE/ShaderLibrary/Debug.hlsl.md#mc-x-l81) — line 81
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/Debug.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl`](../code/CORE/ShaderLibrary/Debug.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l5) — line 5 (Include)
+
 ### [`<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md)
 
 **Functions**
@@ -2160,6 +2197,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`kMipmapDebugTooManyMips`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md#mc-kmipmapdebugtoomanymips-l170) — line 170
 - [`UNITY_DEBUG_MIPMAP_STREAMING_INCLUDED`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md#mc-unity-debug-mipmap-streaming-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l4) — line 4 (Include)
+
 ### [`<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl.md)
 
 **Macros**
@@ -2248,6 +2288,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`TEXTURE2D_LIGHTMAP_PARAM`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#mc-texture2d-lightmap-param-l237) — line 237
 - [`UNITY_ENTITY_LIGHTING_INCLUDED`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#mc-unity-entity-lighting-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-filtering-hlsl-l11) — line 11 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl`](../code/CORE/ShaderLibrary/EntityLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sphericalharmonics-hlsl-l10) — line 10 (Include)
+
 ### [`<CORE>/ShaderLibrary/Filtering.hlsl`](../code/CORE/ShaderLibrary/Filtering.hlsl.md)
 
 **Functions**
@@ -2312,6 +2358,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`FOVEATED_FLIP_Y`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md#mc-foveated-flip-y-l19) — line 19
 - [`UNITY_FOVEATED_RENDERING_INCLUDED`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md#mc-unity-foveated-rendering-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-api-foveatedrendering-metal-hlsl-l15) — line 15 (Include)
+- [`Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl`](../code/CORE/ShaderLibrary/FoveatedRendering.hlsl.md#in-packages-com-unity-render-pipelines-ps5-shaderlibrary-api-foveatedrendering-pssl-hlsl-l11) — line 11 (Include)
 
 ### [`<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](../code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md)
 
@@ -2629,6 +2679,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SDR_REF_WHITE`](../code/CORE/ShaderLibrary/HDROutput.hlsl.md#mc-sdr-ref-white-l453) — line 453
 - [`SDR_REF_WHITE`](../code/CORE/ShaderLibrary/HDROutput.hlsl.md#mc-sdr-ref-white-l455) — line 455
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/HDROutputDefines.cs.hlsl`](../code/CORE/ShaderLibrary/HDROutput.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-postprocessing-hdroutputdefines-cs-hlsl-l5) — line 5 (Include)
+
 ### [`<CORE>/ShaderLibrary/ImageBasedLighting.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md)
 
 **Functions**
@@ -2658,6 +2711,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNITY_IMAGE_BASED_LIGHTING_HLSL_INCLUDED`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#mc-unity-image-based-lighting-hlsl-included-l2) — line 2
 - [`UNITY_SPECCUBE_LOD_STEPS`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#mc-unity-speccube-lod-steps-l16) — line 16
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/BSDF.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-bsdf-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonlighting-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-random-hlsl-l11) — line 11 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/Sampling.hlsl`](../code/CORE/ShaderLibrary/ImageBasedLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampling-hlsl-l12) — line 12 (Include)
 
 ### [`<CORE>/ShaderLibrary/Macros.hlsl`](../code/CORE/ShaderLibrary/Macros.hlsl.md)
 
@@ -2843,6 +2903,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`unity_EditorViz_Color`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md#mc-unity-editorviz-color-l51) — line 51
 - [`unity_EditorViz_LightType`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md#mc-unity-editorviz-lighttype-l52) — line 52
 - [`UNITY_META_PASS_INCLUDED`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md#mc-unity-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl`](../code/CORE/ShaderLibrary/MetaPass.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-entitylighting-hlsl-l5) — line 5 (Include)
 
 ### [`<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl`](../code/CORE/ShaderLibrary/MostRepresentativePoint.hlsl.md)
 
@@ -3032,6 +3096,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNITY_HAMMERSLEY_INCLUDED`](../code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl.md#mc-unity-hammersley-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/ShaderLibrary/Sampling/Hammersley.cs.hlsl`](../code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-shaderlibrary-sampling-hammersley-cs-hlsl-l34) — line 34 (Include)
+
 ### [`<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md)
 
 **Structs**
@@ -3061,6 +3128,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UV_MAPPING_TRIPLANAR`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#mc-uv-mapping-triplanar-l11) — line 11
 - [`UV_MAPPING_UVSET`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#mc-uv-mapping-uvset-l9) — line 9
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/NormalSurfaceGradient.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-normalsurfacegradient-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappinginternal-hlsl-l40) — line 40 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappinginternal-hlsl-l47) — line 47 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappinginternal-hlsl-l54) — line 54 (Include)
+
 ### [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md)
 
 **Functions**
@@ -3080,6 +3153,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNPACK_NORMAL_FUNC`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#mc-unpack-normal-func-l40) — line 40
 - [`UNPACK_NORMAL_FUNC`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#mc-unpack-normal-func-l50) — line 50
 - [`UNPACK_NORMAL_FUNC`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#mc-unpack-normal-func-l59) — line 59
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappingnormalinternal-hlsl-l43) — line 43 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappingnormalinternal-hlsl-l52) — line 52 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-sampleuvmappingnormalinternal-hlsl-l61) — line 61 (Include)
 
 ### [`<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl`](../code/CORE/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl.md)
 
@@ -3113,6 +3191,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNITY_SAMPLING_INCLUDED`](../code/CORE/ShaderLibrary/Sampling/Sampling.hlsl.md#mc-unity-sampling-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/Fibonacci.hlsl`](../code/CORE/ShaderLibrary/Sampling/Sampling.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-fibonacci-hlsl-l12) — line 12 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/Hammersley.hlsl`](../code/CORE/ShaderLibrary/Sampling/Sampling.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sampling-hammersley-hlsl-l13) — line 13 (Include)
 
 ### [`<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`](../code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl.md)
 
@@ -3272,6 +3354,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`kSHBasis4`](../code/CORE/ShaderLibrary/SphericalHarmonics.hlsl.md#mc-kshbasis4-l13) — line 13
 - [`UNITY_SPHERICAL_HARMONICS_INCLUDED`](../code/CORE/ShaderLibrary/SphericalHarmonics.hlsl.md#mc-unity-spherical-harmonics-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/CORE/ShaderLibrary/SphericalHarmonics.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l5) — line 5 (Include)
+
 ### [`<CORE>/ShaderLibrary/Tessellation.hlsl`](../code/CORE/ShaderLibrary/Tessellation.hlsl.md)
 
 **Functions**
@@ -3380,6 +3465,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`TEXTURETYPE_NORMALTANGENTSPACE`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md#mc-texturetype-normaltangentspace-l429) — line 429
 - [`VIRTUAL_TEXTURING_SHADER_ENABLED`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md#mc-virtual-texturing-shader-enabled-l303) — line 303
 - [`VT_CACHE_SAMPLER`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md#mc-vt-cache-sampler-l154) — line 154
+
+**Includes**
+- [`Packing.hlsl`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md#in-packing-hlsl-l12) — line 12 (Include)
+- [`VirtualTexturing.hlsl`](../code/CORE/ShaderLibrary/TextureStack.hlsl.md#in-virtualtexturing-hlsl-l11) — line 11 (Include)
 
 ### [`<CORE>/ShaderLibrary/TextureXR.hlsl`](../code/CORE/ShaderLibrary/TextureXR.hlsl.md)
 
@@ -3499,6 +3588,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`DECLARE_API_FOR_TYPE`](../code/CORE/ShaderLibrary/Threading.hlsl.md#mc-declare-api-for-type-l63) — line 63
 - [`DECLARE_API_FOR_TYPE_GROUP`](../code/CORE/ShaderLibrary/Threading.hlsl.md#mc-declare-api-for-type-group-l160) — line 160
 - [`THREADING`](../code/CORE/ShaderLibrary/Threading.hlsl.md#mc-threading-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/CORE/ShaderLibrary/Threading.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l31) — line 31 (Include)
+- [`ThreadingEmuImpl.hlsl`](../code/CORE/ShaderLibrary/Threading.hlsl.md#in-threadingemuimpl-hlsl-l195) — line 195 (Include)
+- [`ThreadingSM6Impl.hlsl`](../code/CORE/ShaderLibrary/Threading.hlsl.md#in-threadingsm6impl-hlsl-l197) — line 197 (Include)
 
 ### [`<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl`](../code/CORE/ShaderLibrary/ThreadingEmuImpl.hlsl.md)
 
@@ -3844,6 +3938,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_WORLDTOOBJECTARRAY_CB`](../code/CORE/ShaderLibrary/UnityInstancing.hlsl.md#mc-unity-worldtoobjectarray-cb-l319) — line 319
 - [`UNITY_WORLDTOOBJECTARRAY_CB`](../code/CORE/ShaderLibrary/UnityInstancing.hlsl.md#mc-unity-worldtoobjectarray-cb-l321) — line 321
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityDOTSInstancing.hlsl`](../code/CORE/ShaderLibrary/UnityInstancing.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-unitydotsinstancing-hlsl-l278) — line 278 (Include)
+
 ### [`<CORE>/ShaderLibrary/Version.hlsl`](../code/CORE/ShaderLibrary/Version.hlsl.md)
 
 **Macros**
@@ -3887,6 +3984,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`VtSampleQuality_Low`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md#mc-vtsamplequality-low-l17) — line 17
 - [`VtUvSpace_PreTransformed`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md#mc-vtuvspace-pretransformed-l15) — line 15
 - [`VtUvSpace_Regular`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md#mc-vtuvspace-regular-l14) — line 14
+
+**Includes**
+- [`GraniteShaderLibBase.hlsl`](../code/CORE/ShaderLibrary/VirtualTexturing.hlsl.md#in-graniteshaderlibbase-hlsl-l1) — line 1 (Include)
 
 ### [`<CORE>/ShaderLibrary/VolumeRendering.hlsl`](../code/CORE/ShaderLibrary/VolumeRendering.hlsl.md)
 
@@ -3932,6 +4032,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNITY_VOLUME_RENDERING_INCLUDED`](../code/CORE/ShaderLibrary/VolumeRendering.hlsl.md#mc-unity-volume-rendering-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonLighting.hlsl`](../code/CORE/ShaderLibrary/VolumeRendering.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonlighting-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md)
 
 **Functions**
@@ -3946,6 +4049,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`AMBIENT_OCCLUSION_INCLUDED`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md#mc-ambient-occlusion-included-l2) — line 2
 - [`sampler_ScreenSpaceOcclusionTexture`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md#mc-sampler-screenspaceocclusiontexture-l11) — line 11
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/AmbientOcclusion.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md)
 
@@ -3975,6 +4082,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`kDielectricSpec`](../code/URP/ShaderLibrary/BRDF.hlsl.md#mc-kdielectricspec-l9) — line 9
 - [`UNIVERSAL_BRDF_INCLUDED`](../code/URP/ShaderLibrary/BRDF.hlsl.md#mc-universal-brdf-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/BSDF.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-bsdf-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/BRDF.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/ShaderLibrary/Clustering.hlsl`](../code/URP/ShaderLibrary/Clustering.hlsl.md)
 
 **Functions**
@@ -3991,6 +4104,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNIVERSAL_CLUSTERING_INCLUDED`](../code/URP/ShaderLibrary/Clustering.hlsl.md#mc-universal-clustering-included-l2) — line 2
 - [`URP_FP_DISABLE_TILING`](../code/URP/ShaderLibrary/Clustering.hlsl.md#mc-urp-fp-disable-tiling-l13) — line 13
 - [`URP_FP_DISABLE_ZBINNING`](../code/URP/ShaderLibrary/Clustering.hlsl.md#mc-urp-fp-disable-zbinning-l12) — line 12
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl`](../code/URP/ShaderLibrary/Clustering.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Clustering.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md)
 
@@ -4098,6 +4215,16 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`USE_CLUSTER_LIGHT_LOOP`](../code/URP/ShaderLibrary/Core.hlsl.md#mc-use-cluster-light-loop-l16) — line 16
 - [`VT_GLOBAL_MIP_BIAS_MULTIPLIER`](../code/URP/ShaderLibrary/Core.hlsl.md#mc-vt-global-mip-bias-multiplier-l256) — line 256
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24) — line 24 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l27) — line 27 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l25) — line 25 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-version-hlsl-l26) — line 26 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l275) — line 275 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-forwardpluskeyword-deprecated-hlsl-l11) — line 11 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l28) — line 28 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/ShaderLibrary/Core.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l274) — line 274 (Include)
+
 ### [`<URP>/ShaderLibrary/DBuffer.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md)
 
 **Functions**
@@ -4130,6 +4257,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`OUTPUT_DBUFFER`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#mc-output-dbuffer-l58) — line 58
 - [`UNIVERSAL_DBUFFER_INCLUDED`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#mc-universal-dbuffer-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DecalInput.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-decalinput-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/DBuffer.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/ShaderLibrary/Debug/Debugging2D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md)
 
 **Functions**
@@ -4153,6 +4286,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#mc-setup-debug-texture-data-2d-no-ts-l11) — line 11
 - [`SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#mc-setup-debug-texture-data-2d-no-ts-l158) — line 158
 - [`UNIVERSAL_DEBUGGING2D_INCLUDED`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#mc-universal-debugging2d-included-l3) — line 3
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/InputData2D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-inputdata2d-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SurfaceData2D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-surfacedata2d-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md)
 
@@ -4193,6 +4331,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`TERRAIN_STREAM_INFO`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#mc-terrain-stream-info-l16) — line 16
 - [`UNIVERSAL_DEBUGGING3D_INCLUDED`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#mc-universal-debugging3d-included-l3) — line 3
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l11) — line 11 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l12) — line 12 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l13) — line 13 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/Debug/Debugging3D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l14) — line 14 (Include)
+
 ### [`<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md)
 
 **Functions**
@@ -4218,6 +4364,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNDO_TRANSFORM_TEX`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#mc-undo-transform-tex-l253) — line 253
 - [`UNIVERSAL_DEBUGGING_COMMON_INCLUDED`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#mc-universal-debugging-common-included-l3) — line 3
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l11) — line 11 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreaming.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreaming-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugviewenums-cs-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md)
 
 **Functions**
@@ -4236,6 +4388,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`sampler_DebugTexture`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md#mc-sampler-debugtexture-l16) — line 16
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debug-hlsl-l3) — line 3 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l2) — line 2 (Include)
 
 ### [`<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl`](../code/URP/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl.md)
 
@@ -4345,6 +4501,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`sampler_CameraDepthTexture`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md#mc-sampler-cameradepthtexture-l10) — line 10
 - [`UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md#mc-unity-declare-depth-texture-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/DeclareDepthTexture.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
+
 ### [`<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md)
 
 **Functions**
@@ -4356,6 +4516,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`sampler_CameraNormalsTexture`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md#mc-sampler-cameranormalstexture-l10) — line 10
 - [`UNITY_DECLARE_NORMALS_TEXTURE_INCLUDED`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md#mc-unity-declare-normals-texture-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
+
 ### [`<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md)
 
 **Functions**
@@ -4365,6 +4529,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md#mc-unity-declare-opaque-texture-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscalingclamping-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
+
 ### [`<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl`](../code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl.md)
 
 **Functions**
@@ -4372,6 +4540,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNITY_DECLARE_RENDERING_LAYER_TEXTURE_INCLUDED`](../code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl.md#mc-unity-declare-rendering-layer-texture-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
 
 ### [`<URP>/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Deprecated.hlsl.md)
 
@@ -4383,6 +4554,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_DOTS_PRAGMAS_INCLUDED`](../code/URP/ShaderLibrary/DOTS.hlsl.md#mc-universal-dots-pragmas-included-l2) — line 2
+
+### [`<URP>/ShaderLibrary/Fog.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md)
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Fog.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l3) — line 3 (Include)
 
 ### [`<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`](../code/URP/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl.md)
 
@@ -4437,6 +4613,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`kMaterialFlagSubtractiveMixedLighting`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md#mc-kmaterialflagsubtractivemixedlighting-l13) — line 13
 - [`UNIVERSAL_GBUFFERCOMMON_INCLUDED`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md#mc-universal-gbuffercommon-included-l4) — line 4
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/GBufferCommon.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/ShaderLibrary/GBufferInput.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md)
 
 **Functions**
@@ -4449,6 +4629,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`GBUFFER_TEX2D_NAME`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#mc-gbuffer-tex2d-name-l36) — line 36
 - [`UNIVERSAL_GBUFFERINPUT_INCLUDED`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#mc-universal-gbufferinput-included-l4) — line 4
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferCommon.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbuffercommon-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/GBufferInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l8) — line 8 (Include)
 
 ### [`<URP>/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md)
 
@@ -4463,6 +4649,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`DECL_OPT_GBUFFER_TARGET`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#mc-decl-opt-gbuffer-target-l11) — line 11
 - [`DECL_SV_TARGET`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#mc-decl-sv-target-l10) — line 10
 - [`UNIVERSAL_GBUFFEROUTPUT_INCLUDED`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#mc-universal-gbufferoutput-included-l4) — line 4
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferCommon.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbuffercommon-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/GBufferOutput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md)
 
@@ -4520,6 +4711,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SAMPLE_GI`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#mc-sample-gi-l226) — line 226
 - [`UNIVERSAL_GLOBAL_ILLUMINATION_INCLUDED`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#mc-universal-global-illumination-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/Lighting/ProbeVolume/ProbeVolume.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-lighting-probevolume-probevolume-hlsl-l12) — line 12 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/AmbientProbe.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-ambientprobe-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-entitylighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/ImageBasedLighting.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-imagebasedlighting-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l15) — line 15 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/GlobalIllumination.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md)
 
 **Structs**
@@ -4569,6 +4768,16 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`URP_FP_ZBIN_SCALE`](../code/URP/ShaderLibrary/Input.hlsl.md#mc-urp-fp-zbin-scale-l143) — line 143
 - [`USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA`](../code/URP/ShaderLibrary/Input.hlsl.md#mc-use-structured-buffer-for-light-data-l12) — line 12
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-spacetransforms-hlsl-l237) — line 237 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-unityinstancing-hlsl-l229) — line 229 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l15) — line 15 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderTypes.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadertypes-cs-hlsl-l14) — line 14 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unityinput-hlsl-l228) — line 228 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalDOTSInstancing.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universaldotsinstancing-hlsl-l230) — line 230 (Include)
+- [`Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.visualeffectgraph/Shaders/VFXMatricesOverride.hlsl`](../code/URP/ShaderLibrary/Input.hlsl.md#in-packages-com-unity-visualeffectgraph-shaders-vfxmatricesoverride-hlsl-l234) — line 234 (Include)
+
 ### [`<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md)
 
 **Functions**
@@ -4582,6 +4791,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`REQUIRES_WORLD_SPACE_POS_INTERPOLATOR`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md#mc-requires-world-space-pos-interpolator-l11) — line 11
 - [`UNIVERSAL_LIGHT_COOKIE_INCLUDED`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md#mc-universal-light-cookie-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieInput.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lightcookie-lightcookieinput-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md)
 
@@ -4601,6 +4815,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md#mc-universal-light-cookie-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieTypes.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lightcookie-lightcookietypes-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/ShaderLibrary/LightCookie/LightCookieTypes.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md)
 
 **Macros**
@@ -4609,6 +4827,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`URP_LIGHT_COOKIE_FORMAT_NONE`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md#mc-urp-light-cookie-format-none-l8) — line 8
 - [`URP_LIGHT_COOKIE_FORMAT_RED`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md#mc-urp-light-cookie-format-red-l11) — line 11
 - [`URP_LIGHT_COOKIE_FORMAT_RGB`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md#mc-urp-light-cookie-format-rgb-l9) — line 9
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityTypes.hlsl`](../code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unitytypes-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md)
 
@@ -4652,6 +4873,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`OUTPUT_SH4`](../code/URP/ShaderLibrary/Lighting.hlsl.md#mc-output-sh4-l22) — line 22
 - [`UNIVERSAL_LIGHTING_INCLUDED`](../code/URP/ShaderLibrary/Lighting.hlsl.md#mc-universal-lighting-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/Lighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/ShaderLibrary/LODCrossFade.hlsl.md)
 
 **Functions**
@@ -4660,6 +4889,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED`](../code/URP/ShaderLibrary/LODCrossFade.hlsl.md#mc-universal-pipeline-lodcrossfade-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl`](../code/URP/ShaderLibrary/LODCrossFade.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/MetaInput.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md)
 
@@ -4671,6 +4903,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`MetaInput`](../code/URP/ShaderLibrary/MetaInput.hlsl.md#mc-metainput-l8) — line 8
 - [`UNIVERSAL_META_INPUT_INCLUDED`](../code/URP/ShaderLibrary/MetaInput.hlsl.md#mc-universal-meta-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/MetaPass.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-metapass-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/MetaInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/ShaderLibrary/MotionVectorsCommon.hlsl`](../code/URP/ShaderLibrary/MotionVectorsCommon.hlsl.md)
 
 **Functions**
@@ -4681,6 +4918,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED`](../code/URP/ShaderLibrary/MotionVectorsCommon.hlsl.md#mc-universal-pipeline-motionvectorscommon-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl`](../code/URP/ShaderLibrary/MotionVectorsCommon.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/NormalReconstruction.hlsl`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md)
 
@@ -4702,6 +4942,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`unity_eyeIndex`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md#mc-unity-eyeindex-l9) — line 9
 - [`UNIVERSAL_NORMAL_RECONSTRUCTION`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md#mc-universal-normal-reconstruction-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/NormalReconstruction.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md)
 
 **Functions**
@@ -4714,6 +4957,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_OBJECT_MOTION_VECTORS_INCLUDED`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#mc-universal-object-motion-vectors-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l16) — line 16 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l20) — line 20 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-dots-hlsl-l12) — line 12 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l24) — line 24 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-motionvectorscommon-hlsl-l27) — line 27 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unityinput-hlsl-l21) — line 21 (Include)
 
 ### [`<URP>/ShaderLibrary/Particles.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md)
 
@@ -4741,6 +4992,16 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SOFT_PARTICLE_MUL_ALBEDO`](../code/URP/ShaderLibrary/Particles.hlsl.md#mc-soft-particle-mul-albedo-l57) — line 57
 - [`SOFT_PARTICLE_MUL_ALBEDO`](../code/URP/ShaderLibrary/Particles.hlsl.md#mc-soft-particle-mul-albedo-l59) — line 59
 - [`UNIVERSAL_PARTICLES_INCLUDED`](../code/URP/ShaderLibrary/Particles.hlsl.md#mc-universal-particles-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrenderingkeywords-hlsl-l9) — line 9 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declareopaquetexture-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ParticlesInstancing.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particlesinstancing-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/ShaderLibrary/Particles.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/ShaderLibrary/ParticlesInstancing.hlsl`](../code/URP/ShaderLibrary/ParticlesInstancing.hlsl.md)
 
@@ -4793,6 +5054,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`LIGHT_LOOP_END`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#mc-light-loop-end-l38) — line 38
 - [`UNIVERSAL_REALTIME_LIGHTS_INCLUDED`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#mc-universal-realtime-lights-included-l3) — line 3
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Clustering.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-clustering-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookie.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lightcookie-lightcookie-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl`](../code/URP/ShaderLibrary/RealtimeLights.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/ShaderLibrary/RenderingLayers.hlsl`](../code/URP/ShaderLibrary/RenderingLayers.hlsl.md)
 
 **Macros**
@@ -4827,6 +5095,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SHADERGRAPH_SAMPLE_SCENE_NORMAL`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#mc-shadergraph-sample-scene-normal-l6) — line 6
 - [`UNITY_GRAPHFUNCTIONS_LW_INCLUDED`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#mc-unity-graphfunctions-lw-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l18) — line 18 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l26) — line 26 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declareopaquetexture-hlsl-l22) — line 22 (Include)
+- [`Packages/com.unity.shadergraph/ShaderGraphLibrary/Functions.hlsl`](../code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl.md#in-packages-com-unity-shadergraph-shadergraphlibrary-functions-hlsl-l149) — line 149 (Include)
+
 ### [`<URP>/ShaderLibrary/ShaderTypes.cs.hlsl`](../code/URP/ShaderLibrary/ShaderTypes.cs.hlsl.md)
 
 **Structs**
@@ -4842,6 +5116,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNITY_SHADER_VARIABLES_FUNCTIONS_DEPRECATED_INCLUDED`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md#mc-unity-shader-variables-functions-deprecated-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md)
 
@@ -4899,6 +5176,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`FIRST_BIT_LOW`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md#mc-first-bit-low-l602) — line 602
 - [`UNITY_SHADER_VARIABLES_FUNCTIONS_INCLUDED`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md#mc-unity-shader-variables-functions-included-l2) — line 2
 - [`UnityStereoTransformScreenSpaceTex`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md#mc-unitystereotransformscreenspacetex-l605) — line 605
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debuggingcommon-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl`](../code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-deprecated-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/ShaderLibrary/Shadows.deprecated.hlsl`](../code/URP/ShaderLibrary/Shadows.deprecated.hlsl.md)
 
@@ -4976,6 +5257,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SOFT_SHADOW_QUALITY_OFF`](../code/URP/ShaderLibrary/Shadows.hlsl.md#mc-soft-shadow-quality-off-l138) — line 138
 - [`UNIVERSAL_SHADOWS_INCLUDED`](../code/URP/ShaderLibrary/Shadows.hlsl.md#mc-universal-shadows-included-l2) — line 2
 
+**Includes**
+- [`Core.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-core-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-shadow-shadowsamplingtent-hlsl-l5) — line 5 (Include)
+- [`Shadows.deprecated.hlsl`](../code/URP/ShaderLibrary/Shadows.hlsl.md#in-shadows-deprecated-hlsl-l9) — line 9 (Include)
+
 ### [`<URP>/ShaderLibrary/SixWayLighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md)
 
 **Functions**
@@ -4991,6 +5280,15 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`SIXWAY_LIGHTING_INCLUDED`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#mc-sixway-lighting-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/SixWayLighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-sixwaylighting-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/ShaderLibrary/SixWayLighting.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/ShaderLibrary/SSAO.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md)
 
@@ -5040,6 +5338,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`unity_eyeIndex`](../code/URP/ShaderLibrary/SSAO.hlsl.md#mc-unity-eyeindex-l138) — line 138
 - [`UNIVERSAL_SSAO_INCLUDED`](../code/URP/ShaderLibrary/SSAO.hlsl.md#mc-universal-ssao-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/ShaderLibrary/SSAO.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/SurfaceData.hlsl.md)
 
 **Structs**
@@ -5058,6 +5363,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_INPUT_SURFACE_INCLUDED`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#mc-universal-input-surface-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/SurfaceInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md)
 
@@ -5082,6 +5394,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`kLightingLit`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md#mc-klightinglit-l11) — line 11
 - [`kLightingSimpleLit`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md#mc-klightingsimplelit-l14) — line 14
 - [`UNIVERSAL_GBUFFERUTIL_INCLUDED`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md#mc-universal-gbufferutil-included-l3) — line 3
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+
+### [`<URP>/ShaderLibrary/UnityGBuffer.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.hlsl.md)
+
+**Includes**
+- [`UnityGBuffer.deprecated.hlsl`](../code/URP/ShaderLibrary/UnityGBuffer.hlsl.md#in-unitygbuffer-deprecated-hlsl-l2) — line 2 (Include)
 
 ### [`<URP>/ShaderLibrary/UnityInput.hlsl`](../code/URP/ShaderLibrary/UnityInput.hlsl.md)
 
@@ -5171,6 +5491,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_META_PASS_INCLUDED`](../code/URP/ShaderLibrary/UniversalMetaPass.hlsl.md#mc-universal-meta-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl`](../code/URP/ShaderLibrary/UniversalMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-metainput-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/ShaderLibrary/Unlit.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md)
 
 **Functions**
@@ -5179,6 +5502,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNLIT_INCLUDED`](../code/URP/ShaderLibrary/Unlit.hlsl.md#mc-unlit-included-l3) — line 3
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl`](../code/URP/ShaderLibrary/Unlit.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfacedata-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/ShaderLibrary/VisualEffectVertex.hlsl`](../code/URP/ShaderLibrary/VisualEffectVertex.hlsl.md)
 
@@ -5202,6 +5530,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`COMBINED_SHAPE_LIGHT_PASS`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md#mc-combined-shape-light-pass-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging2D.hlsl`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging2d-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-lightingutility-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightVariables.hlsl`](../code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-shapelightvariables-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/2D/Include/Core2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md)
 
 **Functions**
@@ -5224,6 +5557,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_SKINNED_VERTEX_INPUTS`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#mc-unity-skinned-vertex-inputs-l58) — line 58
 - [`unity_SpriteColor`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#mc-unity-spritecolor-l97) — line 97
 - [`unity_SpriteFlip`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#mc-unity-spriteflip-l98) — line 98
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging2d-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/InputData2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-inputdata2d-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SurfaceData2D.hlsl`](../code/URP/Shaders/2D/Include/Core2D.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-surfacedata2d-hlsl-l8) — line 8 (Include)
 
 ### [`<URP>/Shaders/2D/Include/InputData2D.hlsl`](../code/URP/Shaders/2D/Include/InputData2D.hlsl.md)
 
@@ -5301,6 +5641,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`_LIT_2D_COMMON`](../code/URP/Shaders/2D/Include/Lit2DCommon.hlsl.md#mc-lit-2d-common-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl`](../code/URP/Shaders/2D/Include/Lit2DCommon.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-combinedshapelightshared-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/2D/Include/Normals2DCommon.hlsl`](../code/URP/Shaders/2D/Include/Normals2DCommon.hlsl.md)
 
 **Functions**
@@ -5309,6 +5652,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`_NORMALS_2D_COMMON`](../code/URP/Shaders/2D/Include/Normals2DCommon.hlsl.md#mc-normals-2d-common-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl`](../code/URP/Shaders/2D/Include/Normals2DCommon.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-2d-include-normalsrenderingshared-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl`](../code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl.md)
 
@@ -5387,6 +5733,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/BakedLitDepthNormalsPass.hlsl.md#mc-universal-bakedlit-depth-normals-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/BakedLitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/BakedLitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/BakedLitForwardPass.hlsl`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md)
 
 **Functions**
@@ -5398,6 +5748,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Structs**
 - [`Attributes`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md#st-attributes-l7) — line 7
 - [`Varyings`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md#st-varyings-l18) — line 18
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l2) — line 2 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/BakedLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/BakedLitInput.hlsl`](../code/URP/Shaders/BakedLitInput.hlsl.md)
 
@@ -5413,10 +5767,17 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES`](../code/URP/Shaders/BakedLitInput.hlsl.md#mc-unity-setup-dots-material-property-caches-l44) — line 44
 - [`UNIVERSAL_BAKEDLIT_INPUT_INCLUDED`](../code/URP/Shaders/BakedLitInput.hlsl.md#mc-universal-bakedlit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/BakedLitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/BakedLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/BakedLitMetaPass.hlsl`](../code/URP/Shaders/BakedLitMetaPass.hlsl.md)
 
 **Macros**
 - [`UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED`](../code/URP/Shaders/BakedLitMetaPass.hlsl.md#mc-universal-bakedlit-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl`](../code/URP/Shaders/BakedLitMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-unlitmetapass-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/DepthNormalsPass.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md)
 
@@ -5431,6 +5792,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/DepthNormalsPass.hlsl.md#mc-universal-depth-normals-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/Shaders/DepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l8) — line 8 (Include)
+
 ### [`<URP>/Shaders/DepthOnlyPass.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md)
 
 **Functions**
@@ -5443,6 +5809,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED`](../code/URP/Shaders/DepthOnlyPass.hlsl.md#mc-universal-depth-only-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/DepthOnlyPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/LitDepthNormalsPass.hlsl`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md)
 
@@ -5461,6 +5831,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md#mc-requires-world-space-tangent-interpolator-l18) — line 18
 - [`UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md#mc-universal-forward-lit-depth-normals-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/LitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/LitForwardPass.hlsl`](../code/URP/Shaders/LitForwardPass.hlsl.md)
 
 **Functions**
@@ -5478,6 +5852,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR`](../code/URP/Shaders/LitForwardPass.hlsl.md#mc-requires-world-space-tangent-interpolator-l15) — line 15
 - [`UNIVERSAL_FORWARD_LIT_PASS_INCLUDED`](../code/URP/Shaders/LitForwardPass.hlsl.md#mc-universal-forward-lit-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/LitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/LitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/Shaders/LitGBufferPass.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md)
 
 **Functions**
@@ -5494,6 +5872,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR`](../code/URP/Shaders/LitGBufferPass.hlsl.md#mc-requires-tangent-space-view-dir-interpolator-l15) — line 15
 - [`REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR`](../code/URP/Shaders/LitGBufferPass.hlsl.md#mc-requires-world-space-tangent-interpolator-l19) — line 19
 - [`UNIVERSAL_LIT_GBUFFER_PASS_INCLUDED`](../code/URP/Shaders/LitGBufferPass.hlsl.md#mc-universal-lit-gbuffer-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/LitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/Shaders/LitInput.hlsl`](../code/URP/Shaders/LitInput.hlsl.md)
 
@@ -5529,6 +5912,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES`](../code/URP/Shaders/LitInput.hlsl.md#mc-unity-setup-dots-material-property-caches-l103) — line 103
 - [`UNIVERSAL_LIT_INPUT_INCLUDED`](../code/URP/Shaders/LitInput.hlsl.md#mc-universal-lit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-parallaxmapping-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/LitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/LitMetaPass.hlsl`](../code/URP/Shaders/LitMetaPass.hlsl.md)
 
 **Functions**
@@ -5536,6 +5927,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_LIT_META_PASS_INCLUDED`](../code/URP/Shaders/LitMetaPass.hlsl.md#mc-universal-lit-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl`](../code/URP/Shaders/LitMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universalmetapass-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md)
 
@@ -5546,6 +5940,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`unity_BillboardCameraPosition`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md#mc-unity-billboardcameraposition-l15) — line 15
 - [`unity_BillboardCameraXZAngle`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md#mc-unity-billboardcameraxzangle-l16) — line 16
 - [`UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md#mc-universal-speedtree7billboard-input-included-l2) — line 2
+
+**Includes**
+- [`SpeedTree7CommonInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl.md#in-speedtree7commoninput-hlsl-l9) — line 9 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md)
 
@@ -5558,6 +5955,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_SPEEDTREE7BILLBOARD_PASSES_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md#mc-universal-speedtree7billboard-passes-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`SpeedTree7CommonPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl.md#in-speedtree7commonpasses-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md)
 
@@ -5572,6 +5973,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`WIND_QUALITY_FASTEST`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#mc-wind-quality-fastest-l18) — line 18
 - [`WIND_QUALITY_NONE`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#mc-wind-quality-none-l17) — line 17
 - [`WIND_QUALITY_PALM`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#mc-wind-quality-palm-l22) — line 22
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l14) — line 14 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l12) — line 12 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l13) — line 13 (Include)
+- [`SpeedTreeWind.cginc`](../code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl.md#in-speedtreewind-cginc-l27) — line 27 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md)
 
@@ -5589,6 +5996,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_SPEEDTREE7COMMON_PASSES_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#mc-universal-speedtree7common-passes-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6) — line 6 (Include)
+- [`SpeedTreeUtility.hlsl`](../code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl.md#in-speedtreeutility-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/Shaders/Nature/SpeedTree7Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md)
 
 **Macros**
@@ -5597,6 +6011,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SPEEDTREE_ALPHATEST`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md#mc-speedtree-alphatest-l12) — line 12
 - [`SPEEDTREE_Y_UP`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md#mc-speedtree-y-up-l4) — line 4
 - [`UNIVERSAL_SPEEDTREE7_INPUT_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md#mc-universal-speedtree7-input-included-l2) — line 2
+
+**Includes**
+- [`SpeedTree7CommonInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Input.hlsl.md#in-speedtree7commoninput-hlsl-l21) — line 21 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree7Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md)
 
@@ -5608,6 +6025,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_SPEEDTREE7_PASSES_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md#mc-universal-speedtree7-passes-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`SpeedTree7CommonPasses.hlsl`](../code/URP/Shaders/Nature/SpeedTree7Passes.hlsl.md#in-speedtree7commonpasses-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree8Input.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md)
 
@@ -5622,6 +6043,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SPEEDTREE_8_WIND`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#mc-speedtree-8-wind-l16) — line 16
 - [`SPEEDTREE_Y_UP`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#mc-speedtree-y-up-l15) — line 15
 - [`UNIVERSAL_SPEEDTREE8_INPUT_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#mc-universal-speedtree8-input-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l12) — line 12 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l10) — line 10 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l11) — line 11 (Include)
+- [`SpeedTreeWind.cginc`](../code/URP/Shaders/Nature/SpeedTree8Input.hlsl.md#in-speedtreewind-cginc-l17) — line 17 (Include)
 
 ### [`<URP>/Shaders/Nature/SpeedTree8Passes.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md)
 
@@ -5645,6 +6072,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_SPEEDTREE8_PASSES_INCLUDED`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#mc-universal-speedtree8-passes-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.shadergraph/ShaderGraphLibrary/Nature/SpeedTreeCommon.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-packages-com-unity-shadergraph-shadergraphlibrary-nature-speedtreecommon-hlsl-l6) — line 6 (Include)
+- [`SpeedTreeUtility.hlsl`](../code/URP/Shaders/Nature/SpeedTree8Passes.hlsl.md#in-speedtreeutility-hlsl-l7) — line 7 (Include)
+
 ### [`<URP>/Shaders/Nature/SpeedTreeUtility.hlsl`](../code/URP/Shaders/Nature/SpeedTreeUtility.hlsl.md)
 
 **Functions**
@@ -5662,6 +6096,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl.md#mc-universal-particles-lit-depth-normals-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md)
 
 **Functions**
@@ -5670,6 +6107,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md#mc-universal-particles-lit-depth-only-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Particles/ParticlesEditorPass.hlsl`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md)
 
@@ -5681,6 +6121,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_EDITOR_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md#mc-universal-particles-editor-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l5) — line 5 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesEditorPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesinput-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesInput.hlsl.md)
 
@@ -5695,6 +6139,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_PARTICLES_INPUT_INCLUDED`](../code/URP/Shaders/Particles/ParticlesInput.hlsl.md#mc-universal-particles-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Particles/ParticlesInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md)
 
 **Functions**
@@ -5705,6 +6152,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_PARTICLES_FORWARD_LIT_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md#mc-universal-particles-forward-lit-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md)
 
 **Functions**
@@ -5714,6 +6165,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md#mc-universal-particles-gbuffer-lit-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Particles/ParticlesLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md)
 
@@ -5732,6 +6187,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SOFT_PARTICLE_NEAR_FADE`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md#mc-soft-particle-near-fade-l29) — line 29
 - [`UNIVERSAL_PARTICLES_LIT_INPUT_INCLUDED`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md#mc-universal-particles-lit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l25) — line 25 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesinput-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md)
 
 **Functions**
@@ -5741,6 +6201,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_FORWARD_SIMPLE_LIT_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md#mc-universal-particles-forward-simple-lit-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l5) — line 5 (IncludeWithPragmas)
 
 ### [`<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md)
 
@@ -5752,6 +6216,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_GBUFFER_SIMPLE_LIT_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md#mc-universal-particles-gbuffer-simple-lit-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l6) — line 6 (IncludeWithPragmas)
 
 ### [`<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md)
 
@@ -5768,6 +6237,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SOFT_PARTICLE_NEAR_FADE`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md#mc-soft-particle-near-fade-l28) — line 28
 - [`UNIVERSAL_PARTICLES_SIMPLE_LIT_INPUT_INCLUDED`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md#mc-universal-particles-simple-lit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l24) — line 24 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesinput-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md)
 
 **Functions**
@@ -5778,6 +6252,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_PARTICLES_UNLIT_FORWARD_PASS_INCLUDED`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md#mc-universal-particles-unlit-forward-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l5) — line 5 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Unlit.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unlit-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md)
 
@@ -5792,6 +6270,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SOFT_PARTICLE_INV_FADE_DISTANCE`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#mc-soft-particle-inv-fade-distance-l25) — line 25
 - [`SOFT_PARTICLE_NEAR_FADE`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#mc-soft-particle-near-fade-l24) — line 24
 - [`UNIVERSAL_PARTICLES_UNLIT_INPUT_INCLUDED`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#mc-universal-particles-unlit-input-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-particles-hlsl-l22) — line 22 (IncludeWithPragmas)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesInput.hlsl`](../code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-particles-particlesinput-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/Shaders/PostProcessing/Common.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md)
 
@@ -5817,6 +6300,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`FXAA_PC_CONSOLE`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#mc-fxaa-pc-console-l34) — line 34
 - [`FXAA_QUALITY__PRESET`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#mc-fxaa-quality-preset-l29) — line 29
 - [`UNIVERSAL_POSTPROCESSING_COMMON_INCLUDED`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#mc-universal-postprocessing-common-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-utilities-blit-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/FXAA3_11.hlsl`](../code/URP/Shaders/PostProcessing/Common.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-fxaa3-11-hlsl-l36) — line 36 (Include)
 
 ### [`<URP>/Shaders/PostProcessing/FXAA3_11.hlsl`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md)
 
@@ -6061,6 +6549,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`lumaSE`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md#mc-lumase-l962) — line 962
 - [`lumaW`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md#mc-lumaw-l965) — line 965
 
+**Includes**
+- [`Fxaa3_11.h`](../code/URP/Shaders/PostProcessing/FXAA3_11.hlsl.md#in-fxaa3-11-h-l78) — line 78 (Include)
+
 ### [`<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl.md)
 
 **Functions**
@@ -6215,6 +6706,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SMAA_SEARCHTEX_SELECT`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#mc-smaa-searchtex-select-l26) — line 26
 - [`UNIVERSAL_POSTPROCESSING_SMAA_BRIDGE`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#mc-universal-postprocessing-smaa-bridge-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl`](../code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-subpixelmorphologicalantialiasing-hlsl-l36) — line 36 (Include)
+
 ### [`<URP>/Shaders/PostProcessing/TemporalAA.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md)
 
 **Functions**
@@ -6246,6 +6743,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`TAA_YCOCG`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#mc-taa-ycocg-l10) — line 10
 - [`UNIVERSAL_TEMPORAL_AA`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#mc-universal-temporal-aa-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl`](../code/URP/Shaders/PostProcessing/TemporalAA.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-postprocessing-common-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/ShadowCasterPass.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md)
 
 **Functions**
@@ -6260,6 +6763,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED`](../code/URP/Shaders/ShadowCasterPass.hlsl.md#mc-universal-shadow-caster-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl`](../code/URP/Shaders/ShadowCasterPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md)
 
 **Functions**
@@ -6273,6 +6781,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`REQUIRES_UV_INTERPOLATOR`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#mc-requires-uv-interpolator-l10) — line 10
 - [`UNIVERSAL_SIMPLE_LIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#mc-universal-simple-lit-depth-normals-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/SimpleLitForwardPass.hlsl`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md)
 
@@ -6289,6 +6801,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_SIMPLE_LIT_PASS_INCLUDED`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md#mc-universal-simple-lit-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/SimpleLitGBufferPass.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md)
 
 **Functions**
@@ -6303,6 +6819,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_SIMPLELIT_GBUFFER_PASS_INCLUDED`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#mc-universal-simplelit-gbuffer-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7) — line 7 (Include)
 
 ### [`<URP>/Shaders/SimpleLitInput.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md)
 
@@ -6320,6 +6841,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES`](../code/URP/Shaders/SimpleLitInput.hlsl.md#mc-unity-setup-dots-material-property-caches-l44) — line 44
 - [`UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED`](../code/URP/Shaders/SimpleLitInput.hlsl.md#mc-universal-simple-lit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/SimpleLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/SimpleLitMetaPass.hlsl`](../code/URP/Shaders/SimpleLitMetaPass.hlsl.md)
 
 **Functions**
@@ -6327,6 +6853,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED`](../code/URP/Shaders/SimpleLitMetaPass.hlsl.md#mc-universal-simple-lit-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl`](../code/URP/Shaders/SimpleLitMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universalmetapass-hlsl-l4) — line 4 (Include)
+
+### [`<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl.md)
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l2) — line 2 (Include)
 
 ### [`<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md)
 
@@ -6343,6 +6877,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`Attributes`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#st-attributes-l7) — line 7
 - [`Varyings`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#st-varyings-l17) — line 17
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l2) — line 2 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l3) — line 3 (Include)
+
 ### [`<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl.md)
 
 **Functions**
@@ -6355,6 +6895,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl.md#mc-universal-forward-lit-depth-normals-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-terrain-terrainlitpasses-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Terrain/TerrainLitInput.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md)
 
@@ -6377,6 +6920,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SampleLayerNormal`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#mc-samplelayernormal-l108) — line 108
 - [`UNIVERSAL_TERRAIN_LIT_INPUT_INCLUDED`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#mc-universal-terrain-lit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-commonmaterial-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/Terrain/TerrainLitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md)
 
 **Functions**
@@ -6386,6 +6935,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`_BaseMap_ST`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md#mc-basemap-st-l3) — line 3
 - [`TERRAIN_LIT_META_PASS_INCLUDED`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md#mc-terrain-lit-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl`](../code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaders-litmetapass-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Terrain/TerrainLitPasses.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md)
 
@@ -6412,6 +6964,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_TERRAIN_LIT_PASSES_INCLUDED`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md#mc-universal-terrain-lit-passes-included-l3) — line 3
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Terrain/TerrainLitPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l5) — line 5 (Include)
 
 ### [`<URP>/Shaders/Terrain/TerrainTextureNode.hlsl`](../code/URP/Shaders/Terrain/TerrainTextureNode.hlsl.md)
 
@@ -6443,6 +7000,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`_Surface`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md#mc-surface-l17) — line 17
 - [`UNIVERSAL_WAVING_GRASS_INPUT_INCLUDED`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md#mc-universal-waving-grass-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/Terrain/WavingGrassInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/Terrain/WavingGrassPasses.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md)
 
 **Functions**
@@ -6465,6 +7027,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`UNIVERSAL_WAVING_GRASS_PASSES_INCLUDED`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md#mc-universal-waving-grass-passes-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl`](../code/URP/Shaders/Terrain/WavingGrassPasses.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6) — line 6 (Include)
+
 ### [`<URP>/Shaders/UnlitDepthNormalsPass.hlsl`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md)
 
 **Functions**
@@ -6477,6 +7044,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_UNLIT_DEPTH_NORMALS_PASS_INCLUDED`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md#mc-universal-unlit-depth-normals-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/UnlitDepthNormalsPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/UnlitForwardPass.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md)
 
@@ -6492,6 +7063,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`URP_UNLIT_FORWARD_PASS_INCLUDED`](../code/URP/Shaders/UnlitForwardPass.hlsl.md#mc-urp-unlit-forward-pass-included-l3) — line 3
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l6) — line 6 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Unlit.hlsl`](../code/URP/Shaders/UnlitForwardPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unlit-hlsl-l5) — line 5 (Include)
+
 ### [`<URP>/Shaders/UnlitGBufferPass.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md)
 
 **Functions**
@@ -6506,6 +7082,11 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 **Macros**
 - [`URP_UNLIT_GBUFFER_PASS_INCLUDED`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#mc-urp-unlit-gbuffer-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferoutput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lodcrossfade-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Unlit.hlsl`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unlit-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/UnlitInput.hlsl`](../code/URP/Shaders/UnlitInput.hlsl.md)
 
 **Functions**
@@ -6518,6 +7099,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES`](../code/URP/Shaders/UnlitInput.hlsl.md#mc-unity-setup-dots-material-property-caches-l35) — line 35
 - [`UNIVERSAL_UNLIT_INPUT_INCLUDED`](../code/URP/Shaders/UnlitInput.hlsl.md#mc-universal-unlit-input-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl`](../code/URP/Shaders/UnlitInput.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl`](../code/URP/Shaders/UnlitInput.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/UnlitMetaPass.hlsl`](../code/URP/Shaders/UnlitMetaPass.hlsl.md)
 
 **Functions**
@@ -6525,6 +7110,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_UNLIT_META_PASS_INCLUDED`](../code/URP/Shaders/UnlitMetaPass.hlsl.md#mc-universal-unlit-meta-pass-included-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl`](../code/URP/Shaders/UnlitMetaPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universalmetapass-hlsl-l4) — line 4 (Include)
 
 ### [`<URP>/Shaders/Utils/ClusterDeferred.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md)
 
@@ -6545,6 +7133,14 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_CLUSTER_DEFERRED`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#mc-universal-cluster-deferred-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScaling.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscaling-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferinput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l9) — line 9 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl`](../code/URP/Shaders/Utils/ClusterDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/Utils/CopyDepthPass.hlsl`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md)
 
@@ -6570,6 +7166,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`SAMPLE`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md#mc-sample-l26) — line 26
 - [`UNIVERSAL_COPY_DEPTH_PASS_INCLUDED`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md#mc-universal-copy-depth-pass-included-l2) — line 2
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-utilities-blit-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Utils/CopyDepthPass.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+
 ### [`<URP>/Shaders/Utils/FogDeferred.hlsl`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md)
 
 **Functions**
@@ -6582,6 +7182,10 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_FOG_DEFERRED`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md#mc-universal-fog-deferred-l4) — line 4
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl`](../code/URP/Shaders/Utils/FogDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferinput-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/Utils/StencilDeferred.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md)
 
@@ -6604,6 +7208,13 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Macros**
 - [`UNIVERSAL_STENCIL_DEFERRED`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#mc-universal-stencil-deferred-l2) — line 2
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScaling.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-dynamicscaling-hlsl-l8) — line 8 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-gbufferinput-hlsl-l5) — line 5 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lighting-hlsl-l7) — line 7 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl`](../code/URP/Shaders/Utils/StencilDeferred.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadows-hlsl-l6) — line 6 (Include)
 
 ### [`<URP>/Shaders/Utils/Universal2D.hlsl`](../code/URP/Shaders/Utils/Universal2D.hlsl.md)
 
@@ -6629,6 +7240,12 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 - [`Attributes`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#st-attributes-l21) — line 21
 - [`Varyings`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#st-varyings-l26) — line 26
 
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-color-hlsl-l2) — line 2 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l3) — line 3 (Include)
+- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#in-packages-com-unity-render-pipelines-core-shaderlibrary-hdroutput-hlsl-l4) — line 4 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/XR/XRMirrorView.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l1) — line 1 (Include)
+
 ### [`<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md)
 
 **Functions**
@@ -6636,5 +7253,9 @@ description: "urp-17.3.0 기반으로 파일별 제공 심볼(함수/구조체/�
 
 **Structs**
 - [`AttributesXR`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md#st-attributesxr-l5) — line 5
+
+**Includes**
+- [`Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md#in-packages-com-unity-render-pipelines-core-runtime-utilities-blit-hlsl-l2) — line 2 (Include)
+- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`](../code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl.md#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l3) — line 3 (Include)
 
 > NOTE: 자동 생성 파일입니다. 최종 판단은 로컬 URP/Core 소스를 기준으로 하세요.

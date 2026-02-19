@@ -5,7 +5,7 @@ description: "urp-17.3.0 기반으로 URP/Core HLSL 구조체 정의/필드 목�
 
 # (Generated) URP HLSL Structs Index
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `<URP>`

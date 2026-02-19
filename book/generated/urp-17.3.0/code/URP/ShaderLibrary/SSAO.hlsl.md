@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 655
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,11 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_SSAO_INCLUDED` | 2 | [go](#mc-universal-ssao-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl` | 7 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l7) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl` | 8 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l8) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl` | 9 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l9) |
 | Macro | `INTENSITY` | 30 | [go](#mc-intensity-l30) |
 | Macro | `RADIUS` | 31 | [go](#mc-radius-l31) |
 | Macro | `DOWNSAMPLE` | 32 | [go](#mc-downsample-l32) |
@@ -71,6 +77,11 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-ssao-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l6"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-declaredepthtexture-hlsl-l7"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-declarenormalstexture-hlsl-l8"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-foveatedrendering-hlsl-l9"></a>
 <a id="mc-intensity-l30"></a>
 <a id="mc-radius-l31"></a>
 <a id="mc-downsample-l32"></a>

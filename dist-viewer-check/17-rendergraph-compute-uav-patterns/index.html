@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="URP RenderGraph에서 AddComputePass/ComputeGraphContext로 컴퓨트 패스를 구성하고, UAV(RandomWrite) 텍스처/버퍼를 안전하게 읽고/쓰는 설계 패턴을 정리한다"><link rel="canonical" href="https://example.com/17-rendergraph-compute-uav-patterns/"><meta property="og:type" content="article"><meta property="og:site_name" content="Unity Shader Study"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류)"><meta property="og:description" content="URP RenderGraph에서 AddComputePass/ComputeGraphContext로 컴퓨트 패스를 구성하고, UAV(RandomWrite) 텍스처/버퍼를 안전하게 읽고/쓰는 설계 패턴을 정리한다"><meta property="og:url" content="https://example.com/17-rendergraph-compute-uav-patterns/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류)"><meta name="twitter:description" content="URP RenderGraph에서 AddComputePass/ComputeGraphContext로 컴퓨트 패스를 구성하고, UAV(RandomWrite) 텍스처/버퍼를 안전하게 읽고/쓰는 설계 패턴을 정리한다"><title>17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류)</title><link rel="stylesheet" href="/_astro/_slug_.X8ad67Gc.css"></head> <body class="min-h-screen bg-shell text-ink antialiased selection:bg-accent-soft selection:text-ink"> <div class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_8%_0%,#eaf1ff_0%,transparent_35%),radial-gradient(circle_at_100%_20%,#eef6ff_0%,transparent_30%),linear-gradient(to_bottom,#f9fbff,#f3f7ff)]" aria-hidden="true"></div> <div class="pointer-events-none fixed inset-0 -z-10 opacity-60 [background-image:linear-gradient(to_right,rgba(63,115,200,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(63,115,200,0.04)_1px,transparent_1px)] [background-size:26px_26px]" aria-hidden="true"></div> <div class="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]"> <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6"> <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]"> <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+Shader Study Atlas
+</p> <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink"> Unity Shader Study </h1> <p class="mt-2 text-sm leading-6 text-muted">Astro + TypeScript 단일 구조로 문서를 탐색합니다.</p> <div class="mt-3 flex flex-wrap gap-2"> <a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/"> Home </a><a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/00-getting-started"> Quick Start </a><a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/00-roadmap"> Roadmap </a> </div> </div> <nav class="mt-6 space-y-4" aria-label="문서 내비게이션"> <section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Generated Reference </h2> <p class="mt-1 text-xs leading-5 text-muted">자동 생성된 레퍼런스와 인덱스입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Overview</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 2 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/README"> Generated </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-lit-map"> (Generated) URP Lit Map </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">URP 17.3.0</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 7 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/code/"> (Generated) Shader Code Viewer Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/files"> (Generated) URP HLSL Files Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/functions"> (Generated) URP HLSL Functions Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/macros"> (Generated) URP HLSL Macros Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/structs"> (Generated) URP HLSL Structs Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/urp-lit-map"> (Generated) URP Lit Map </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/xref/lit-key-symbols"> (Generated) URP HLSL Xref: Lit key symbols </a> </li> </ul> </details> </div> </section><section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Core Study Track </h2> <p class="mt-1 text-xs leading-5 text-muted">핵심 학습 흐름을 순서대로 구성한 메인 챕터입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Foundations (00-09)</p> <p class="truncate text-[11px] text-muted">SRP/URP 기본 구조와 셰이더 작성의 기반</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 11 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/00-getting-started"> 00. 빠른 시작(Quick Start) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/00-roadmap"> 00. 학습 로드맵 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/01-introduction"> 01. 큰그림: 유니티 렌더링 파이프라인과 SRP </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/02-srp-frame-loop-and-dataflow"> 02. SRP 프레임 루프와 데이터 흐름(CPU↔GPU) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/03-urp-architecture"> 03. URP 아키텍처: Asset / Renderer / Feature / Pass </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/04-render-graph-fundamentals"> 04. RenderGraph 핵심 개념과 API (URP 기준) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/05-texture-resource-and-ids"> 05. 텍스처 자원과 ID 구조 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/06-command-buffer-and-context"> 06. CommandBuffer와 ScriptableRenderContext </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/07-forward-forwardplus-and-lights"> 07. Forward / Forward+ / Lights </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/08-urp-hlsl-library-map"> 08. URP HLSL 라이브러리 구조 지도 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/09-writing-urp-compatible-shaders"> 09. URP 기준 완전 호환 셰이더 작성 가이드 </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Pipeline Practice (10-22)</p> <p class="truncate text-[11px] text-muted">실무형 패스/포스트/호환성 패턴</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 13 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/10-post-processing-and-fullscreen"> 10. 포스트프로세싱과 Fullscreen Pass </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/11-renderer-feature-patterns"> 11. Renderer Feature/Pass 실전 패턴 모음 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/12-troubleshooting-faq"> 12. 트러블슈팅 / FAQ </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/13-reference-cheatsheet"> 13. 레퍼런스(치트시트) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/14-resources-and-next-steps"> 14. 관련 리소스 / 다음 단계(Next Steps) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/15-glossary"> 15. 용어집(Glossary) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/16-urp-shaderlibrary-lit-include-chain"> 16. URP ShaderLibrary 실제 맵: Lit 기준 include 체인 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors bg-accent/10 text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.2)]" href="/17-rendergraph-compute-uav-patterns" aria-current="page"> 17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/18-urp-lit-compatible-pass-template"> 18. URP 완전 호환 ShaderLab Pass 세트 템플릿 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/19-urp-shader-methods-reference"> 19. URP Shader Methods Reference </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/20-urp-pass-tags-and-lightmode-contract"> 20. URP Pass Tags &amp; LightMode Contract </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/21-urp-hlsl-structs-dataflow"> 21. URP HLSL Structs &amp; Dataflow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/22-urp-lit-callflow-and-edit-points"> 22. URP Lit Call Flow &amp; Edit Points </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Subculture Research (23-34)</p> <p class="truncate text-[11px] text-muted">게임 사례/리서치 허브 중심 분석</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 12 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/23-cn-subculture-shader-rendering-deep-dive"> 23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/24-debugging-playbook-unity6-urp"> 24. Debugging Playbook (Unity 6 / URP) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/25-cn-subculture-rendering-tech-units"> 25. 중국 서브컬쳐 렌더링 기술 단위 분석 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/26-cn-subculture-rendering-by-game"> 26. 중국 서브컬쳐 렌더링 게임 단위 분석 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/27-cn-subculture-rendering-source-notes"> 27. 중국 서브컬쳐 렌더링 소스 노트 (Zhihu/CSDN/Baidu) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/28-subculture-rendering-series-hub"> 28. 서브컬쳐 렌더링 심화 시리즈 허브 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/29-subculture-research-protocol"> 29. 서브컬쳐 렌더링 리서치 프로토콜 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/30-subculture-technology-taxonomy"> 30. 서브컬쳐 렌더링 기술 택소노미 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/31-game-wuthering-waves-deep-dive"> 31. 게임 심화: 명조(Wuthering Waves) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/32-game-girls-frontline2-exilium-deep-dive"> 32. 게임 심화: 소녀전선2: 추방 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/33-game-arknights-endfield-deep-dive"> 33. 게임 심화: 명일방주 엔드필드 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/34-game-zenless-zone-zero-deep-dive"> 34. 게임 심화: 젠레스 존 제로(ZZZ) </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Tech Deep Dive (35-48)</p> <p class="truncate text-[11px] text-muted">기술 단위별 심화(램프, SDF, OIT 등)</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 14 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/35-tech-ramp-and-material-id-segmentation"> 35. 기술 심화: Ramp + Material ID Segmentation </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/36-tech-face-sdf-and-head-space-control"> 36. 기술 심화(실전): Face SDF + Head Space Control </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/37-tech-hair-spec-lobe-and-flow-control"> 37. 기술 심화: Hair Spec Lobe + Flow Control </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/38-tech-multicolor-outline-and-line-width"> 38. 기술 심화(실전): Multi-Color Outline + Line Width </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/39-tech-eye-shading-parallax-refraction"> 39. 기술 심화: Eye Shading + Parallax/Refraction </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/40-tech-bangs-shadow-and-stencil-layering"> 40. 기술 심화: Bangs Shadow + Stencil Layering </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/41-tech-character-local-lighting-and-selective-grading"> 41. 기술 심화(실전): Character Local Lighting + Selective Grading </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/42-tech-depth-rim-and-screen-space-edge"> 42. 기술: Depth Rim + Screen-Space Edge </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/43-tech-temporal-stability-taa-velocity"> 43. 기술 심화(실전): Temporal Stability (TAA + Velocity) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/44-tech-oit-and-transparent-accessories"> 44. 기술: OIT와 투명 액세서리 렌더링 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/45-tech-hybrid-forward-deferred-architecture"> 45. 기술: Hybrid Forward/Deferred 아키텍처 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/46-tech-material-lut-and-parameter-packing"> 46. 기술: Material LUT와 파라미터 패킹 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/47-crossgame-pattern-transfer-matrix"> 47. 교차 게임 패턴 전이 매트릭스 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/48-subculture-source-ledger-2026"> 48. 서브컬쳐 소스 레저 2026 </a> </li> </ul> </details> </div> </section><section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Imported Notes </h2> <p class="mt-1 text-xs leading-5 text-muted">외부 자료를 정리한 참고 모음입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">GAME Develop Study</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 25 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/From mobile to high-end PC Achieving high quality anime style rendering on Unity"> From mobile to high-end PC: Achieving high quality anime style rendering on Unity </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/"> (Imported) 툰 쉐이더 관련 자료 링크 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Nilo URP Shader"> Nilo URP Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/OutLine 강의 영상"> OutLine 강의 영상 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Real Toon"> Real Toon </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Rendering pipeline 기본 설명"> Rendering pipeline 기본 설명 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow 2"> SDF Face Shadow 2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow 3"> SDF Face Shadow 3 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow more deep"> SDF Face Shadow more deep </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow Video Course 2"> SDF Face Shadow Video Course 2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow Video Course"> SDF Face Shadow Video Course </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow"> SDF Face Shadow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Toon Shader Graph Custom Shadow"> Toon Shader Graph Custom Shadow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/UniToon"> UniToon </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/반실사 카툰 렌더링 통찰1 개요"> 반실사 카툰 렌더링 통찰1 개요 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/반실사 카툰 렌더링의 통찰2 피부 SSS"> 반실사 카툰 렌더링의 통찰2 피부 SSS </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/실사풍 Hair Shader"> 실사풍 Hair Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/아웃 라인 처리 방식 모음"> 아웃 라인 처리 방식 모음 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 렌더링 디테일 종합"> 카툰 렌더링 디테일 종합 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 렌더링 디테일 종합2"> 카툰 렌더링 디테일 종합2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Face Hair Shadow 1단계"> 카툰 쉐이더 Face Hair Shadow 1단계 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Face Hair Shadow 2단계 스텐실 기반 ZTest 상급"> 카툰 쉐이더 Face Hair Shadow 2단계 스텐실 기반 ZTest 상급 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Smoothing Normal Outline Shader"> 카툰 쉐이더 Smoothing Normal Outline Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 워터 쉐이더"> 카툰 워터 쉐이더 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/한국어 쉐이더 테크닉 자료 모음집 1"> 한국어 쉐이더 테크닉 자료 모음집 1 </a> </li> </ul> </details> </div> </section> </nav> </aside> <main class="min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10"> <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7"> <p class="font-mono text-xs tracking-wide text-muted">book/17-rendergraph-compute-uav-patterns.md</p> <h1 class="mt-2 font-sans text-[clamp(1.95rem,2.8vw,3.15rem)] font-semibold leading-[1.1] tracking-tight text-ink"> 17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류) </h1> <p class="mt-3 max-w-4xl text-[1.04rem] leading-8 text-muted"> URP RenderGraph에서 AddComputePass/ComputeGraphContext로 컴퓨트 패스를 구성하고, UAV(RandomWrite) 텍스처/버퍼를 안전하게 읽고/쓰는 설계 패턴을 정리한다 </p> </header> <article class="markdown-body doc-prose mt-6 rounded-2xl border border-line/70 bg-white/92 px-5 py-6 shadow-[0_24px_56px_-42px_rgba(10,20,30,0.7)] md:px-8 md:py-8">  <div><h1>17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류)</h1>
+<p>이 챕터는 URP RenderGraph에서 <strong>컴퓨트 패스(Compute Pass)</strong> 를 “실전 패턴”으로 익히는 것을 목표로 합니다.</p>
+<ul>
+<li>SSAO처럼 “화면 기반 데이터(Depth/Normals) → 출력 텍스처” 구조</li>
+<li>SSR처럼 “시간(History) + 모션/깊이/노말/컬러”를 결합하는 구조</li>
+</ul>
+<p>선행:</p>
+<ul>
+<li><a href="/04-render-graph-fundamentals">04. RenderGraph</a></li>
+<li><a href="/05-texture-resource-and-ids">05. 텍스처/ID/핸들</a></li>
+<li><a href="/06-command-buffer-and-context">06. CommandBuffer/Context</a></li>
+</ul>
+<h2 id="17.1-raster-vs-compute%3A-%EC%96%B8%EC%A0%9C-%EC%BB%B4%ED%93%A8%ED%8A%B8%EA%B0%80-%EC%9C%A0%EB%A6%AC%ED%95%9C%EA%B0%80">17.1 Raster vs Compute: 언제 컴퓨트가 유리한가</h2>
+<p>컴퓨트가 유리해지는 대표 케이스:</p>
+<ul>
+<li><strong>UAV(RandomWrite)</strong> 가 필요할 때(예: 히스토그램/리덕션/타일 분류)</li>
+<li>화면을 타일/클러스터로 쪼개는 전처리(Forward+ 라이트 목록, SSR 타일 등)</li>
+<li>다중 출력/비정형 메모리 접근(예: 버퍼에 스캐터/리스트 작성)</li>
+</ul>
+<p>반대로 Raster(풀스크린 패스)가 유리한 케이스:</p>
+<ul>
+<li>단순한 per-pixel 필터(블러/색 보정)처럼 텍스처 샘플링 중심</li>
+<li>타일 기반 GPU에서 로드/스토어를 최소화할 수 있는 경우</li>
+</ul>
+<blockquote>
+<p>실무 결론<br>
+“Compute를 쓴다”는 건 대개 <strong>리소스 설계(버퍼/UAV/배리어)</strong> 를 복잡하게 만드는 대가를 지불하는 선택입니다.<br>
+따라서 <strong>정말 compute가 필요한 이유</strong>를 먼저 명확히 하세요.</p>
+</blockquote>
+<h2 id="17.2-rendergraph%EC%97%90%EC%84%9C-compute-pass%EC%9D%98-%EA%B8%B0%EB%B3%B8-%EB%BC%88%EB%8C%80">17.2 RenderGraph에서 Compute Pass의 기본 뼈대</h2>
+<p>URP 문서 흐름 기준으로, Compute Pass는 다음이 핵심입니다.</p>
+<ul>
+<li><code>AddRasterRenderPass</code> 대신 <strong><code>AddComputePass</code></strong></li>
+<li><code>RasterGraphContext</code> 대신 <strong><code>ComputeGraphContext</code></strong></li>
+</ul>
+<p>개념 코드:</p>
+<pre><code class="language-csharp">public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+{
+    using (var builder = renderGraph.AddComputePass&lt;PassData&gt;(&quot;MyComputePass&quot;, out var passData))
+    {
+        builder.SetRenderFunc((PassData data, ComputeGraphContext ctx) =&gt;
+        {
+            // ctx.cmd로 compute 커맨드 기록
+        });
+    }
+}
+</code></pre>
+<blockquote>
+<p>중요한 차이<br>
+Raster에서는 <code>SetRenderAttachment</code>로 “렌더 타겟”을 설정하지만,<br>
+Compute에서는 보통 <code>SetComputeTextureParam</code>/<code>SetComputeBufferParam</code>으로 <strong>UAV/리소스 바인딩</strong>이 중심이 됩니다.</p>
+</blockquote>
+<h3 id="17.2.1-compute-%ED%8C%A8%EC%8A%A4%EB%8F%84-%E2%80%9C%EA%B3%84%EC%95%BD(contract)%E2%80%9D%EC%9D%B4%EB%8B%A4">17.2.1 Compute 패스도 “계약(Contract)”이다</h3>
+<p>Raster와 마찬가지로 Compute도 RenderGraph의 규칙을 따라야 합니다.</p>
+<ul>
+<li>읽을 텍스처/버퍼는 <strong>Read로 선언</strong></li>
+<li>쓸 텍스처/버퍼는 <strong>Write로 선언</strong></li>
+</ul>
+<p>이 선언을 기반으로 RenderGraph는:</p>
+<ul>
+<li>리소스 수명(언제 만들고/버릴지)</li>
+<li>배리어(동기화)</li>
+<li>실행 순서</li>
+</ul>
+<p>를 구성합니다.</p>
+<p>실무에서 compute가 자주 깨지는 이유는, compute는 “렌더 타겟 바인딩 실수” 대신
+“UAV 선언/바인딩 실수”가 더 흔하기 때문입니다.</p>
+<h2 id="17.3-uav(randomwrite)-%ED%85%8D%EC%8A%A4%EC%B2%98-%EC%84%A4%EA%B3%84%3A-enablerandomwrite">17.3 UAV(RandomWrite) 텍스처 설계: enableRandomWrite</h2>
+<p>Compute에서 텍스처를 “쓰기 대상(UAV)”로 쓰려면, 텍스처 생성 단계에서 RandomWrite를 허용해야 합니다.</p>
+<p>RenderGraph 텍스처 desc(개념):</p>
+<ul>
+<li><code>desc.enableRandomWrite = true</code></li>
+</ul>
+<p>또한 UAV로 쓸 텍스처는 포맷 제약(플랫폼별 지원)이 있으므로,
+가급적 URP/플랫폼에서 검증된 포맷을 선택하세요.</p>
+<p>실무 패턴:</p>
+<ul>
+<li>SSAO: <code>R8</code>, <code>R16</code>, <code>RHalf</code>류(정밀도/대역폭 균형)</li>
+<li>SSR: <code>RGBAHalf</code>류(중간 결과/히스토리)</li>
+</ul>
+<h2 id="17.4-bufferhandle-%2F-graphicsbuffer%3A-%EC%9E%85%EB%A0%A5%C2%B7%EC%B6%9C%EB%A0%A5-%EB%B2%84%ED%8D%BC-%ED%8C%A8%ED%84%B4">17.4 BufferHandle / GraphicsBuffer: 입력·출력 버퍼 패턴</h2>
+<p>URP 문서의 예시처럼, compute는 종종 “버퍼에 출력”하고 CPU로 읽어오거나,
+다른 패스가 그 버퍼를 소비합니다.</p>
+<h3 id="17.4.1-%EC%B6%9C%EB%A0%A5-%EB%B2%84%ED%8D%BC(structured-buffer)-%EB%A7%8C%EB%93%A4%EA%B8%B0">17.4.1 출력 버퍼(Structured Buffer) 만들기</h3>
+<p>개념:</p>
+<ol>
+<li><code>GraphicsBuffer</code>를 생성한다(Structured)</li>
+<li>RenderGraph 패스 데이터에 <code>BufferHandle</code>로 들고 간다</li>
+<li>패스에서 compute로 write</li>
+</ol>
+<blockquote>
+<p>주의<br>
+CPU로 읽어오려면 <code>AsyncGPUReadback</code> 같은 경로를 고려해야 하고, 동기 readback은 스톨을 유발합니다.</p>
+</blockquote>
+<h3 id="17.4.2-%EB%B2%84%ED%8D%BC%EB%A5%BC-%EC%93%B8-%EB%95%8C%EC%9D%98-%EC%84%A4%EA%B3%84-%EC%A7%88%EB%AC%B8-5%EA%B0%9C">17.4.2 버퍼를 쓸 때의 설계 질문 5개</h3>
+<ol>
+<li>이 버퍼는 “프레임 단위 임시”인가, “카메라 히스토리”인가?</li>
+<li>요소 수는 고정인가? (SSR 타일 리스트처럼 가변이면 카운터/프리픽스 합이 필요)</li>
+<li>Structured/Raw/Append/Consume 중 무엇이 필요한가?</li>
+<li>CPU가 읽어야 하는가? (읽어야 한다면 읽기 타이밍/주기/지연을 설계)</li>
+<li>XR(눈별)과 멀티카메라에서 버퍼를 분리해야 하는가?</li>
+</ol>
+<h2 id="17.5-%ED%8C%A8%ED%84%B4-1%3A-ssao(%EB%B0%98%ED%95%B4%EC%83%81%EB%8F%84)-compute-%EC%84%A4%EA%B3%84-%EC%8A%A4%ED%85%9D">17.5 패턴 1: SSAO(반해상도) Compute 설계 스텝</h2>
+<p>SSAO를 “RenderGraph Compute”로 구현할 때, 최소 설계는 보통 이렇습니다.</p>
+<h3 id="%EC%9E%85%EB%A0%A5(%ED%95%84%EC%88%98)">입력(필수)</h3>
+<ul>
+<li>Depth(씬 뎁스)</li>
+<li>Normals(또는 노말 재구성)</li>
+<li>랜덤/노이즈(블루노이즈/회전 벡터)</li>
+<li>카메라 파라미터(프로젝션/근평면 등)</li>
+</ul>
+<h3 id="%EC%B6%9C%EB%A0%A5">출력</h3>
+<ul>
+<li>AO 텍스처(반해상도)</li>
+<li>필요 시 업샘플 결과(전해상도) 또는 블러 결과</li>
+</ul>
+<h3 id="rendergraph-%ED%8C%A8%EC%8A%A4-%EA%B5%AC%EC%84%B1(%EC%B6%94%EC%B2%9C)">RenderGraph 패스 구성(추천)</h3>
+<ol>
+<li>AO 생성(Compute, half-res UAV write)</li>
+<li>AO 블러(Compute 또는 Raster)</li>
+<li>업샘플+합성(보통 Raster)</li>
+</ol>
+<blockquote>
+<p>실무 팁<br>
+AO 생성까지 compute로 가고, 블러/합성은 풀스크린(raster)로 처리하는 하이브리드가 자주 쓰입니다.</p>
+</blockquote>
+<h2 id="17.6-%ED%8C%A8%ED%84%B4-2%3A-ssr(%EC%8B%9C%EA%B0%84%2F%ED%9E%88%EC%8A%A4%ED%86%A0%EB%A6%AC-%ED%8F%AC%ED%95%A8)-compute-%EC%84%A4%EA%B3%84-%EC%8A%A4%ED%85%9D">17.6 패턴 2: SSR(시간/히스토리 포함) Compute 설계 스텝</h2>
+<p>SSR(스크린 스페이스 반사)은 “기하학적 제약 + 시간 누적” 때문에 리소스 요구가 급격히 커집니다.</p>
+<h3 id="%EC%9E%85%EB%A0%A5(%EB%8C%80%ED%91%9C)">입력(대표)</h3>
+<ul>
+<li>Color(현재 프레임)</li>
+<li>Depth</li>
+<li>Normals</li>
+<li>Roughness/Metallic(재질 파라미터)</li>
+<li>Motion Vectors</li>
+<li>History Color(이전 프레임)</li>
+</ul>
+<h3 id="%EC%B6%9C%EB%A0%A5(%EB%8C%80%ED%91%9C)">출력(대표)</h3>
+<ul>
+<li>Reflection Color(현재)</li>
+<li>Temporal Accumulation 결과(History 갱신)</li>
+</ul>
+<h3 id="rendergraph-%EC%84%A4%EA%B3%84-%ED%8F%AC%EC%9D%B8%ED%8A%B8">RenderGraph 설계 포인트</h3>
+<ul>
+<li>히스토리 텍스처는 카메라별이며, 컷/해상도 변경에 대한 리셋이 필요합니다.<br>
+관련: <a href="/04-render-graph-fundamentals#-48-history-render-textures">04.8 History Render Textures</a></li>
+</ul>
+<h3 id="17.6.1-ssr%EC%9D%98-%E2%80%9C%EC%B5%9C%EC%86%8C-%ED%8C%A8%EC%8A%A4-%EB%B6%84%ED%95%B4%E2%80%9D(%EC%8B%A4%EB%AC%B4-%EA%B4%80%EC%A0%90)">17.6.1 SSR의 “최소 패스 분해”(실무 관점)</h3>
+<p>SSR류는 보통 다음 중 일부를 조합합니다.</p>
+<ol>
+<li><strong>Ray march(또는 Hierarchical Z)</strong>: 후보 히트 포인트 탐색(Compute)</li>
+<li><strong>Resolve</strong>: 히트 포인트에서 컬러 샘플링/페이드(Compute 또는 Raster)</li>
+<li><strong>Temporal Accumulation</strong>: 히스토리 누적(Compute)</li>
+<li><strong>Denoise/Blur</strong>: 노이즈 제거(Compute 또는 Raster)</li>
+</ol>
+<p>이 중 (3) 때문에 History 텍스처/모션 벡터 설계가 필수가 됩니다.</p>
+<h2 id="17.7-%EC%8B%A4%EC%A0%84-%EC%BD%94%EB%93%9C-%EC%8A%A4%EC%BC%88%EB%A0%88%ED%86%A4%3A-urp-rendererfeature-%2B-compute-pass">17.7 실전 코드 스켈레톤: URP RendererFeature + Compute Pass</h2>
+<blockquote>
+<p>이 코드는 “구조”를 보여주는 스켈레톤입니다. 실제 API 시그니처는 URP/RenderGraph 버전에 따라 다를 수 있으니,<br>
+반드시 Unity 6.3 프로젝트에서 컴파일로 확인하고 조정하세요.</p>
+</blockquote>
+<pre><code class="language-csharp">using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Rendering.RenderGraphModule;
+
+public sealed class ComputeAoFeature : ScriptableRendererFeature
+{
+    [System.Serializable]
+    public sealed class Settings
+    {
+        public ComputeShader computeShader;
+        public int kernelIndex = 0;
+    }
+
+    public Settings settings = new();
+
+    sealed class ComputeAoPass : ScriptableRenderPass
+    {
+        readonly ComputeShader _cs;
+        readonly int _kernel;
+
+        class PassData
+        {
+            public ComputeShader cs;
+            public int kernel;
+            public TextureHandle depth;
+            public TextureHandle normals;
+            public TextureHandle aoUav;
+            public Vector4 dispatch; // (gx, gy, gz, unused)
+        }
+
+        public ComputeAoPass(ComputeShader cs, int kernel)
+        {
+            _cs = cs;
+            _kernel = kernel;
+        }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            var resources = frameData.Get&lt;UniversalResourceData&gt;();
+
+            // 입력(프로젝트/설정에 따라 존재 여부가 달라질 수 있음)
+            TextureHandle depth = resources.activeDepthTexture;
+            TextureHandle normals = resources.cameraNormalsTexture;
+
+            // 출력 UAV 텍스처(desc는 카메라 컬러 기반으로 잡는 것을 권장)
+            var aoDesc = renderGraph.GetTextureDesc(resources.activeColorTexture);
+            aoDesc.name = &quot;AO_UAV&quot;;
+            aoDesc.enableRandomWrite = true;
+            aoDesc.width /= 2;
+            aoDesc.height /= 2;
+            var ao = renderGraph.CreateTexture(aoDesc);
+
+            using (var builder = renderGraph.AddComputePass&lt;PassData&gt;(&quot;Compute AO&quot;, out var passData))
+            {
+                passData.cs = _cs;
+                passData.kernel = _kernel;
+                passData.depth = depth;
+                passData.normals = normals;
+                passData.aoUav = ao;
+                passData.dispatch = new Vector4(
+                    Mathf.CeilToInt(aoDesc.width / 8.0f),
+                    Mathf.CeilToInt(aoDesc.height / 8.0f),
+                    1, 0);
+
+                builder.UseTexture(passData.depth, AccessFlags.Read);
+                builder.UseTexture(passData.normals, AccessFlags.Read);
+                builder.UseTexture(passData.aoUav, AccessFlags.Write);
+
+                builder.SetRenderFunc((PassData data, ComputeGraphContext ctx) =&gt;
+                {
+                    var cmd = ctx.cmd;
+                    cmd.SetComputeTextureParam(data.cs, data.kernel, &quot;_CameraDepthTexture&quot;, data.depth);
+                    cmd.SetComputeTextureParam(data.cs, data.kernel, &quot;_CameraNormalsTexture&quot;, data.normals);
+                    cmd.SetComputeTextureParam(data.cs, data.kernel, &quot;_AOTexture&quot;, data.aoUav);
+                    cmd.DispatchCompute(data.cs, data.kernel, (int)data.dispatch.x, (int)data.dispatch.y, (int)data.dispatch.z);
+                });
+            }
+
+            // 다음 패스가 접근할 수 있도록 전역 슬롯으로 노출(선택)
+            // (프로젝트 사정에 따라 필요)
+            // resources.xyz = ao; 또는 cmd.SetGlobalTexture(...)
+        }
+    }
+
+    ComputeAoPass _pass;
+
+    public override void Create()
+    {
+        if (settings.computeShader != null)
+            _pass = new ComputeAoPass(settings.computeShader, settings.kernelIndex);
+    }
+
+    public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
+    {
+        if (_pass == null)
+            return;
+        renderer.EnqueuePass(_pass);
+    }
+}
+</code></pre>
+<h3 id="17.7.1-uav-%ED%85%8D%EC%8A%A4%EC%B2%98%EB%A5%BC-%EC%85%B0%EC%9D%B4%EB%8D%94%EC%97%90%EC%84%9C-%EC%93%B0%EB%8A%94-hlsl(compute)-%EC%98%88%EC%8B%9C">17.7.1 UAV 텍스처를 셰이더에서 쓰는 HLSL(Compute) 예시</h3>
+<pre><code class="language-hlsl">// Compute shader snippet
+RWTexture2D&lt;float&gt; _AOTexture;
+Texture2D&lt;float&gt; _CameraDepthTexture;
+
+[numthreads(8,8,1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    float d = _CameraDepthTexture[id.xy];
+    _AOTexture[id.xy] = saturate(d); // 예시: depth를 그대로 써보기
+}
+</code></pre>
+<h2 id="17.8-%EC%84%B1%EB%8A%A5-%EC%84%A4%EA%B3%84-%ED%8F%AC%EC%9D%B8%ED%8A%B8(compute)">17.8 성능 설계 포인트(Compute)</h2>
+<h3 id="17.8.1-%ED%83%80%EC%9D%BC%2F%EC%8A%A4%EB%A0%88%EB%93%9C-%EA%B7%B8%EB%A3%B9-%ED%81%AC%EA%B8%B0">17.8.1 타일/스레드 그룹 크기</h3>
+<ul>
+<li><code>numthreads(8,8,1)</code>은 흔한 기본값이지만 정답이 아닙니다.</li>
+<li>메모리 접근(연속성), 캐시, 공유 메모리 사용 여부에 따라 최적점이 달라집니다.</li>
+</ul>
+<p>실무 루틴:</p>
+<ol>
+<li>먼저 8x8로 동작/정확도 확보</li>
+<li>16x16 등으로 바꿔 성능 측정(플랫폼별)</li>
+<li>대역폭 병목인지, ALU 병목인지(Profiler/GPU capture) 확인</li>
+</ol>
+<h3 id="17.8.2-%EB%8C%80%EC%97%AD%ED%8F%AD(%ED%85%8D%EC%8A%A4%EC%B2%98-read%2Fwrite)-%EC%A4%84%EC%9D%B4%EA%B8%B0">17.8.2 대역폭(텍스처 read/write) 줄이기</h3>
+<p>Compute는 잘못 설계하면 “읽고 쓰는 텍스처”가 많아져 대역폭 병목이 생깁니다.</p>
+<ul>
+<li>half-res를 적극 활용(SSAO/블러/일부 SSR 중간 결과)</li>
+<li>포맷을 줄이기(가능한 경우 R8/R16 등)</li>
+<li>불필요한 중간 텍스처를 줄이기(RenderGraph가 재사용할 수 있게 desc를 통일)</li>
+</ul>
+<p>관련: <a href="/04-render-graph-fundamentals#-49-blitcopy%EB%8A%94-rendergraph%EC%97%90%EC%84%9C-%EB%AA%85%EC%8B%9C%EC%A0%81%EC%9C%BC%EB%A1%9C-%EB%8B%A4%EB%A4%84%EB%9D%BC">04.9 Blit 최적화</a></p>
+<h2 id="17.8-%EB%94%94%EB%B2%84%EA%B9%85-%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8(compute)">17.8 디버깅 체크리스트(Compute)</h2>
+<ul>
+<li>텍스처 desc에 <code>enableRandomWrite=true</code>가 되어 있는가?</li>
+<li>builder에서 write 선언을 했는가? (<code>UseTexture(..., Write)</code>)</li>
+<li>Dispatch 그룹 크기(numthreads)와 dispatch 계산이 일치하는가?</li>
+<li>입력 텍스처가 실제로 존재하는가? (Requirements/RenderGraph Viewer로 확인)</li>
+<li>플랫폼이 compute를 지원하는가? (<code>SystemInfo.supportsComputeShaders</code>)</li>
+</ul>
+<h2 id="17.9-%EA%B3%B5%EC%8B%9D-%EB%AC%B8%EC%84%9C(%EA%B6%8C%EC%9E%A5)">17.9 공식 문서(권장)</h2>
+<ul>
+<li>Compute shader를 Render Pass에서 실행(URP, RenderGraph): <a href="https://docs.unity3d.com/Manual/urp/render-graph-compute-shader-run.html">https://docs.unity3d.com/Manual/urp/render-graph-compute-shader-run.html</a></li>
+</ul>
+<h2 id="17.9-%EB%8B%A4%EC%9D%8C-%EC%9D%BD%EA%B8%B0">17.9 다음 읽기</h2>
+<ul>
+<li>Lit include 체인/함수 지도: <a href="/16-urp-shaderlibrary-lit-include-chain">16. URP Lit 실제 맵</a></li>
+<li>“완전 호환” Pass 템플릿: <a href="/18-urp-lit-compatible-pass-template">18. URP Lit 호환 Pass 템플릿</a></li>
+</ul>
+</div>  </article> </main> <aside class="hidden border-l border-line/70 bg-paper/85 px-4 py-8 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-auto" aria-label="Table of contents"> <div class="rounded-2xl border border-line/70 bg-white/90 p-3 shadow-[0_16px_42px_-28px_rgba(14,26,36,0.5)]"> <div class="mb-2 flex items-center justify-between border-b border-line/70 pb-2"> <h2 class="font-display text-base font-semibold text-ink">TOC</h2> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 24 </span> </div> <ul class="space-y-1"> <li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.1-raster-vs-compute%3A-%EC%96%B8%EC%A0%9C-%EC%BB%B4%ED%93%A8%ED%8A%B8%EA%B0%80-%EC%9C%A0%EB%A6%AC%ED%95%9C%EA%B0%80" data-toc-link data-level="2"> 17.1 Raster vs Compute: 언제 컴퓨트가 유리한가 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.2-rendergraph%EC%97%90%EC%84%9C-compute-pass%EC%9D%98-%EA%B8%B0%EB%B3%B8-%EB%BC%88%EB%8C%80" data-toc-link data-level="2"> 17.2 RenderGraph에서 Compute Pass의 기본 뼈대 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.2.1-compute-%ED%8C%A8%EC%8A%A4%EB%8F%84-%E2%80%9C%EA%B3%84%EC%95%BD(contract)%E2%80%9D%EC%9D%B4%EB%8B%A4" data-toc-link data-level="3"> 17.2.1 Compute 패스도 “계약(Contract)”이다 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.3-uav(randomwrite)-%ED%85%8D%EC%8A%A4%EC%B2%98-%EC%84%A4%EA%B3%84%3A-enablerandomwrite" data-toc-link data-level="2"> 17.3 UAV(RandomWrite) 텍스처 설계: enableRandomWrite </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.4-bufferhandle-%2F-graphicsbuffer%3A-%EC%9E%85%EB%A0%A5%C2%B7%EC%B6%9C%EB%A0%A5-%EB%B2%84%ED%8D%BC-%ED%8C%A8%ED%84%B4" data-toc-link data-level="2"> 17.4 BufferHandle / GraphicsBuffer: 입력·출력 버퍼 패턴 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.4.1-%EC%B6%9C%EB%A0%A5-%EB%B2%84%ED%8D%BC(structured-buffer)-%EB%A7%8C%EB%93%A4%EA%B8%B0" data-toc-link data-level="3"> 17.4.1 출력 버퍼(Structured Buffer) 만들기 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.4.2-%EB%B2%84%ED%8D%BC%EB%A5%BC-%EC%93%B8-%EB%95%8C%EC%9D%98-%EC%84%A4%EA%B3%84-%EC%A7%88%EB%AC%B8-5%EA%B0%9C" data-toc-link data-level="3"> 17.4.2 버퍼를 쓸 때의 설계 질문 5개 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.5-%ED%8C%A8%ED%84%B4-1%3A-ssao(%EB%B0%98%ED%95%B4%EC%83%81%EB%8F%84)-compute-%EC%84%A4%EA%B3%84-%EC%8A%A4%ED%85%9D" data-toc-link data-level="2"> 17.5 패턴 1: SSAO(반해상도) Compute 설계 스텝 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#%EC%9E%85%EB%A0%A5(%ED%95%84%EC%88%98)" data-toc-link data-level="3"> 입력(필수) </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#%EC%B6%9C%EB%A0%A5" data-toc-link data-level="3"> 출력 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#rendergraph-%ED%8C%A8%EC%8A%A4-%EA%B5%AC%EC%84%B1(%EC%B6%94%EC%B2%9C)" data-toc-link data-level="3"> RenderGraph 패스 구성(추천) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.6-%ED%8C%A8%ED%84%B4-2%3A-ssr(%EC%8B%9C%EA%B0%84%2F%ED%9E%88%EC%8A%A4%ED%86%A0%EB%A6%AC-%ED%8F%AC%ED%95%A8)-compute-%EC%84%A4%EA%B3%84-%EC%8A%A4%ED%85%9D" data-toc-link data-level="2"> 17.6 패턴 2: SSR(시간/히스토리 포함) Compute 설계 스텝 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#%EC%9E%85%EB%A0%A5(%EB%8C%80%ED%91%9C)" data-toc-link data-level="3"> 입력(대표) </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#%EC%B6%9C%EB%A0%A5(%EB%8C%80%ED%91%9C)" data-toc-link data-level="3"> 출력(대표) </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#rendergraph-%EC%84%A4%EA%B3%84-%ED%8F%AC%EC%9D%B8%ED%8A%B8" data-toc-link data-level="3"> RenderGraph 설계 포인트 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.6.1-ssr%EC%9D%98-%E2%80%9C%EC%B5%9C%EC%86%8C-%ED%8C%A8%EC%8A%A4-%EB%B6%84%ED%95%B4%E2%80%9D(%EC%8B%A4%EB%AC%B4-%EA%B4%80%EC%A0%90)" data-toc-link data-level="3"> 17.6.1 SSR의 “최소 패스 분해”(실무 관점) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.7-%EC%8B%A4%EC%A0%84-%EC%BD%94%EB%93%9C-%EC%8A%A4%EC%BC%88%EB%A0%88%ED%86%A4%3A-urp-rendererfeature-%2B-compute-pass" data-toc-link data-level="2"> 17.7 실전 코드 스켈레톤: URP RendererFeature + Compute Pass </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.7.1-uav-%ED%85%8D%EC%8A%A4%EC%B2%98%EB%A5%BC-%EC%85%B0%EC%9D%B4%EB%8D%94%EC%97%90%EC%84%9C-%EC%93%B0%EB%8A%94-hlsl(compute)-%EC%98%88%EC%8B%9C" data-toc-link data-level="3"> 17.7.1 UAV 텍스처를 셰이더에서 쓰는 HLSL(Compute) 예시 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.8-%EC%84%B1%EB%8A%A5-%EC%84%A4%EA%B3%84-%ED%8F%AC%EC%9D%B8%ED%8A%B8(compute)" data-toc-link data-level="2"> 17.8 성능 설계 포인트(Compute) </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.8.1-%ED%83%80%EC%9D%BC%2F%EC%8A%A4%EB%A0%88%EB%93%9C-%EA%B7%B8%EB%A3%B9-%ED%81%AC%EA%B8%B0" data-toc-link data-level="3"> 17.8.1 타일/스레드 그룹 크기 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.8.2-%EB%8C%80%EC%97%AD%ED%8F%AD(%ED%85%8D%EC%8A%A4%EC%B2%98-read%2Fwrite)-%EC%A4%84%EC%9D%B4%EA%B8%B0" data-toc-link data-level="3"> 17.8.2 대역폭(텍스처 read/write) 줄이기 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.8-%EB%94%94%EB%B2%84%EA%B9%85-%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8(compute)" data-toc-link data-level="2"> 17.8 디버깅 체크리스트(Compute) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.9-%EA%B3%B5%EC%8B%9D-%EB%AC%B8%EC%84%9C(%EA%B6%8C%EC%9E%A5)" data-toc-link data-level="2"> 17.9 공식 문서(권장) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#17.9-%EB%8B%A4%EC%9D%8C-%EC%9D%BD%EA%B8%B0" data-toc-link data-level="2"> 17.9 다음 읽기 </a> </li> </ul> </div> </aside> </div> <script type="module" src="/_astro/DocsLayout.astro_astro_type_script_index_0_lang.D9DJBT56.js"></script> </body> </html>

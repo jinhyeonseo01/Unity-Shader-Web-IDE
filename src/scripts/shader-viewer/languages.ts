@@ -13,27 +13,6 @@ type MonacoLike = {
 const HLSL_KEYWORDS = [
   "cbuffer",
   "struct",
-  "SamplerState",
-  "Texture2D",
-  "Texture2DArray",
-  "TextureCube",
-  "RWTexture2D",
-  "RWTexture2DArray",
-  "RWStructuredBuffer",
-  "StructuredBuffer",
-  "ByteAddressBuffer",
-  "float",
-  "float2",
-  "float3",
-  "float4",
-  "half",
-  "half2",
-  "half3",
-  "half4",
-  "int",
-  "uint",
-  "bool",
-  "void",
   "return",
   "if",
   "else",
@@ -49,6 +28,89 @@ const HLSL_KEYWORDS = [
   "static",
   "const",
   "register",
+];
+
+const HLSL_TYPES = [
+  "void",
+  "bool",
+  "int",
+  "uint",
+  "float",
+  "float2",
+  "float3",
+  "float4",
+  "half",
+  "half2",
+  "half3",
+  "half4",
+  "SamplerState",
+  "Texture2D",
+  "Texture2DArray",
+  "TextureCube",
+  "RWTexture2D",
+  "RWTexture2DArray",
+  "RWStructuredBuffer",
+  "StructuredBuffer",
+  "ByteAddressBuffer",
+];
+
+const HLSL_INTRINSICS = [
+  "abs",
+  "acos",
+  "all",
+  "any",
+  "asin",
+  "atan",
+  "ceil",
+  "clamp",
+  "cos",
+  "cross",
+  "ddx",
+  "ddy",
+  "distance",
+  "dot",
+  "exp",
+  "floor",
+  "frac",
+  "fwidth",
+  "lerp",
+  "log",
+  "max",
+  "min",
+  "mul",
+  "normalize",
+  "pow",
+  "reflect",
+  "refract",
+  "rsqrt",
+  "saturate",
+  "sign",
+  "sin",
+  "smoothstep",
+  "sqrt",
+  "step",
+  "tan",
+  "tex2D",
+  "tex2Dlod",
+];
+
+const HLSL_SEMANTICS = [
+  "SV_Position",
+  "SV_Target",
+  "SV_Target0",
+  "SV_Target1",
+  "SV_Depth",
+  "SV_VertexID",
+  "SV_InstanceID",
+  "SV_IsFrontFace",
+  "TEXCOORD0",
+  "TEXCOORD1",
+  "TEXCOORD2",
+  "TEXCOORD3",
+  "COLOR",
+  "POSITION",
+  "NORMAL",
+  "TANGENT",
 ];
 
 const SHADERLAB_KEYWORDS = [
@@ -76,16 +138,36 @@ const SHADERLAB_KEYWORDS = [
   "Name",
 ];
 
-function createTokenProvider(keywords: string[]) {
+const SHADER_VIEWER_THEME = "shader-vs-dark";
+
+type TokenProviderConfig = {
+  keywords: string[];
+  types: string[];
+  intrinsics: string[];
+  semantics: string[];
+};
+
+function createTokenProvider(config: TokenProviderConfig) {
   return {
     defaultToken: "",
     tokenPostfix: ".shader",
-    keywords,
+    keywords: config.keywords,
+    types: config.types,
+    intrinsics: config.intrinsics,
+    semantics: config.semantics,
     tokenizer: {
       root: [
+        [
+          /^(\s*#\s*define)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["keyword.preprocessor", "white", "identifier.macro.definition"],
+        ],
+        [
+          /^(\s*#\s*include(?:_with_pragmas)?)(\s+)(\"[^\"]+\")/,
+          ["keyword.preprocessor", "white", "string.include"],
+        ],
         [/^\s*#\s*\w+/, "keyword.preprocessor"],
         [/[{}()[\]]/, "@brackets"],
-        [/[<>](?!@symbols)/, "@brackets"],
+        [/[<>]/, "@brackets"],
         [/[:;,.]/, "delimiter"],
         [/\/\/.*$/, "comment"],
         [/\/\*/, "comment", "@comment"],
@@ -94,7 +176,33 @@ function createTokenProvider(keywords: string[]) {
         [/\d+\.\d+([eE][\-+]?\d+)?[fFhH]?/, "number.float"],
         [/0[xX][0-9a-fA-F]+/, "number.hex"],
         [/\d+[uUlL]?/, "number"],
-        [/[A-Za-z_][\w]*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
+        [
+          /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
+        ],
+        [
+          /[A-Za-z_][\w]*(?=\s*\()/,
+          {
+            cases: {
+              "@keywords": "keyword",
+              "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
+              "@default": "identifier.function",
+            },
+          },
+        ],
+        [/\b[A-Z][A-Z0-9_]{2,}\b/, "identifier.macro"],
+        [
+          /[A-Za-z_][\w]*/,
+          {
+            cases: {
+              "@keywords": "keyword",
+              "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
+              "@default": "identifier",
+            },
+          },
+        ],
       ],
       comment: [
         [/[^/*]+/, "comment"],
@@ -121,34 +229,57 @@ export function registerShaderLanguages(monaco: MonacoLike): void {
   ensureLanguage(monaco, "hlsl");
   ensureLanguage(monaco, "shaderlab");
 
-  monaco.languages.setMonarchTokensProvider("hlsl", createTokenProvider(HLSL_KEYWORDS));
+  monaco.languages.setMonarchTokensProvider(
+    "hlsl",
+    createTokenProvider({
+      keywords: HLSL_KEYWORDS,
+      types: HLSL_TYPES,
+      intrinsics: HLSL_INTRINSICS,
+      semantics: HLSL_SEMANTICS,
+    }),
+  );
   monaco.languages.setMonarchTokensProvider(
     "shaderlab",
-    createTokenProvider([...SHADERLAB_KEYWORDS, ...HLSL_KEYWORDS]),
+    createTokenProvider({
+      keywords: [...SHADERLAB_KEYWORDS, ...HLSL_KEYWORDS],
+      types: HLSL_TYPES,
+      intrinsics: HLSL_INTRINSICS,
+      semantics: HLSL_SEMANTICS,
+    }),
   );
 
-  monaco.editor.defineTheme("shader-viewer-theme", {
+  monaco.editor.defineTheme(SHADER_VIEWER_THEME, {
     base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "keyword", foreground: "79C0FF" },
-      { token: "keyword.preprocessor", foreground: "F2CC60" },
-      { token: "identifier", foreground: "D7E2F2" },
-      { token: "comment", foreground: "6E7F99" },
-      { token: "string", foreground: "A5D6A7" },
-      { token: "number", foreground: "FFCC80" },
-      { token: "number.float", foreground: "FFCC80" },
+      { token: "comment", foreground: "6A9955" },
+      { token: "keyword", foreground: "569CD6" },
+      { token: "keyword.preprocessor", foreground: "C586C0" },
+      { token: "type", foreground: "4EC9B0" },
+      { token: "string", foreground: "CE9178" },
+      { token: "string.include", foreground: "CE9178" },
+      { token: "number", foreground: "B5CEA8" },
+      { token: "identifier.function", foreground: "DCDCAA" },
+      { token: "identifier.intrinsic", foreground: "4FC1FF" },
+      { token: "identifier.macro", foreground: "C586C0" },
+      { token: "identifier.macro.definition", foreground: "D8A4D4", fontStyle: "bold" },
+      { token: "identifier.semantic", foreground: "9CDCFE" },
     ],
     colors: {
-      "editor.background": "#0E1728",
-      "editor.foreground": "#D7E2F2",
-      "editorLineNumber.foreground": "#4B5C78",
-      "editorLineNumber.activeForeground": "#9FB0CC",
-      "editor.selectionBackground": "#335C9A66",
-      "editor.inactiveSelectionBackground": "#274A8066",
-      "editor.lineHighlightBackground": "#18243B",
-      "editorCursor.foreground": "#84C4FF",
+      "editor.background": "#1e1e1e",
+      "editorGutter.background": "#1e1e1e",
+      "editorLineNumber.foreground": "#858585",
+      "editorLineNumber.activeForeground": "#c6c6c6",
+      "editorHoverWidget.background": "#252526",
+      "editorHoverWidget.foreground": "#d4d4d4",
+      "editorHoverWidget.border": "#454545",
+      "editorWidget.background": "#252526",
+      "editorWidget.border": "#454545",
+      "editorSuggestWidget.background": "#252526",
+      "editorSuggestWidget.border": "#454545",
+      "editorSuggestWidget.foreground": "#d4d4d4",
+      "editorSuggestWidget.selectedBackground": "#094771",
     },
   });
-  monaco.editor.setTheme("shader-viewer-theme");
+  monaco.editor.setTheme(SHADER_VIEWER_THEME);
 }

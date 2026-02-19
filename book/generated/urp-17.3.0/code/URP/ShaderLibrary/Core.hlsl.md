@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 277
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -21,9 +22,15 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 |---|---|---:|---|
 | Macro | `UNIVERSAL_PIPELINE_CORE_INCLUDED` | 2 | [go](#mc-universal-pipeline-core-included-l2) |
 | Macro | `FORCE_VIRTUAL_TEXTURING_OFF` | 6 | [go](#mc-force-virtual-texturing-off-l6) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl` | 11 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-forwardpluskeyword-deprecated-hlsl-l11) |
 | Macro | `USE_CLUSTER_LIGHT_LOOP` | 14 | [go](#mc-use-cluster-light-loop-l14) |
 | Macro | `USE_CLUSTER_LIGHT_LOOP` | 16 | [go](#mc-use-cluster-light-loop-l16) |
 | Macro | `_ADDITIONAL_LIGHTS` | 20 | [go](#mc-additional-lights-l20) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` | 24 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl` | 25 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l25) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Version.hlsl` | 26 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-version-hlsl-l26) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl` | 27 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l27) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl` | 28 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l28) |
 | Macro | `UNITY_Z_0_FAR_FROM_CLIPSPACE` | 34 | [go](#mc-unity-z-0-far-from-clipspace-l34) |
 | Macro | `UNITY_Z_0_FAR_FROM_CLIPSPACE` | 38 | [go](#mc-unity-z-0-far-from-clipspace-l38) |
 | Macro | `UNITY_Z_0_FAR_FROM_CLIPSPACE` | 42 | [go](#mc-unity-z-0-far-from-clipspace-l42) |
@@ -119,6 +126,8 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `VT_GLOBAL_MIP_BIAS_MULTIPLIER` | 256 | [go](#mc-vt-global-mip-bias-multiplier-l256) |
 | Struct | `VertexPositionInputs` | 259 | [go](#st-vertexpositioninputs-l259) |
 | Struct | `VertexNormalInputs` | 267 | [go](#st-vertexnormalinputs-l267) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl` | 274 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l274) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl` | 275 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l275) |
 
 ## Shader Code Viewer
 
@@ -130,9 +139,15 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-pipeline-core-included-l2"></a>
 <a id="mc-force-virtual-texturing-off-l6"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-forwardpluskeyword-deprecated-hlsl-l11"></a>
 <a id="mc-use-cluster-light-loop-l14"></a>
 <a id="mc-use-cluster-light-loop-l16"></a>
 <a id="mc-additional-lights-l20"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-common-hlsl-l24"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l25"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-version-hlsl-l26"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l27"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-input-hlsl-l28"></a>
 <a id="mc-unity-z-0-far-from-clipspace-l34"></a>
 <a id="mc-unity-z-0-far-from-clipspace-l38"></a>
 <a id="mc-unity-z-0-far-from-clipspace-l42"></a>
@@ -228,4 +243,6 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-vt-global-mip-bias-multiplier-l256"></a>
 <a id="st-vertexpositioninputs-l259"></a>
 <a id="st-vertexnormalinputs-l267"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadervariablesfunctions-hlsl-l274"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l275"></a>
 </div>

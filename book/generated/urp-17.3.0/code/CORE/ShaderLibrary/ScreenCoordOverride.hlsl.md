@@ -1,11 +1,11 @@
 ﻿---
-title: "(Generated Code) <CORE>/ShaderLibrary/ScreenCoordOverride.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <CORE>/ShaderLibrary/ScreenCoordOverride.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`
+# Shader Code Viewer: `<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 25
@@ -13,9 +13,10 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -29,88 +30,21 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Macro | `SCREEN_COORD_REMOVE_SCALEBIAS` | 21 | [go](#mc-screen-coord-remove-scalebias-l21) |
 | Macro | `SCREEN_SIZE_OVERRIDE` | 22 | [go](#mc-screen-size-override-l22) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;CORE&gt;/ShaderLibrary/ScreenCoordOverride.hlsl" data-route-path="/generated/urp-17.3.0/code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-unity-screen-coord-override-included-l2"></a>
-### Macro: `UNITY_SCREEN_COORD_OVERRIDE_INCLUDED`
-
-- line: 2
-- snippet: `#define UNITY_SCREEN_COORD_OVERRIDE_INCLUDED`
-
 <a id="fn-screencoordapplyscalebias-l4"></a>
-### Function: `ScreenCoordApplyScaleBias`
-
-- line: 4
-- snippet: `float2 ScreenCoordApplyScaleBias(float2 xy, float4 screenCoordScaleBias)`
-
 <a id="fn-screencoordremovescalebias-l9"></a>
-### Function: `ScreenCoordRemoveScaleBias`
-
-- line: 9
-- snippet: `float2 ScreenCoordRemoveScaleBias(float2 xy, float4 screenCoordScaleBias)`
-
 <a id="mc-screen-coord-apply-scalebias-l16"></a>
-### Macro: `SCREEN_COORD_APPLY_SCALEBIAS`
-
-- line: 16
-- snippet: `#define SCREEN_COORD_APPLY_SCALEBIAS(xy)          ScreenCoordApplyScaleBias(xy, _ScreenCoordScaleBias)`
-
 <a id="mc-screen-coord-remove-scalebias-l17"></a>
-### Macro: `SCREEN_COORD_REMOVE_SCALEBIAS`
-
-- line: 17
-- snippet: `#define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         ScreenCoordRemoveScaleBias(xy, _ScreenCoordScaleBias)`
-
 <a id="mc-screen-size-override-l18"></a>
-### Macro: `SCREEN_SIZE_OVERRIDE`
-
-- line: 18
-- snippet: `#define SCREEN_SIZE_OVERRIDE                     _ScreenSizeOverride`
-
 <a id="mc-screen-coord-apply-scalebias-l20"></a>
-### Macro: `SCREEN_COORD_APPLY_SCALEBIAS`
-
-- line: 20
-- snippet: `#define SCREEN_COORD_APPLY_SCALEBIAS(xy)          xy`
-
 <a id="mc-screen-coord-remove-scalebias-l21"></a>
-### Macro: `SCREEN_COORD_REMOVE_SCALEBIAS`
-
-- line: 21
-- snippet: `#define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         xy`
-
 <a id="mc-screen-size-override-l22"></a>
-### Macro: `SCREEN_SIZE_OVERRIDE`
-
-- line: 22
-- snippet: `#define SCREEN_SIZE_OVERRIDE                     _ScreenSize`
-
-## Code
-
-```hlsl
-#ifndef UNITY_SCREEN_COORD_OVERRIDE_INCLUDED
-#define UNITY_SCREEN_COORD_OVERRIDE_INCLUDED
-
-float2 ScreenCoordApplyScaleBias(float2 xy, float4 screenCoordScaleBias)
-{
-    return screenCoordScaleBias.zw + xy * screenCoordScaleBias.xy;
-}
-
-float2 ScreenCoordRemoveScaleBias(float2 xy, float4 screenCoordScaleBias)
-{
-    return (xy - screenCoordScaleBias.zw) / screenCoordScaleBias.xy;
-}
-
-// Note that SCREEN_SIZE_OVERRIDE will be redefined in HDRP to use _PostProcessScreenSize.
-#if defined(SCREEN_COORD_OVERRIDE)
-    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          ScreenCoordApplyScaleBias(xy, _ScreenCoordScaleBias)
-    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         ScreenCoordRemoveScaleBias(xy, _ScreenCoordScaleBias)
-    #define SCREEN_SIZE_OVERRIDE                     _ScreenSizeOverride
-#else
-    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          xy
-    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         xy
-    #define SCREEN_SIZE_OVERRIDE                     _ScreenSize
-#endif
-
-#endif // UNITY_SCREEN_COORD_OVERRIDE_INCLUDED
-```
+</div>

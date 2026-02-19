@@ -1,7 +1,11 @@
-export const SITE_NAME = "Unity Shader Study";
+export const SITE_NAME = "Unity6 Shader Study";
 
 export const SITE_DESCRIPTION =
-  "Astro + TypeScript 단일 구조로 문서를 탐색합니다.";
+  "Unity6 Shader 학습 사이트.";
+
+export const TECH_BLOG_URL = "https://techblog.clerindev.com/";
+export const TECH_BLOG_BUTTON_LABEL = "Clerin Tech Blog";
+export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
 
 export const HOME_DEFAULT_TITLE = "Unity 6 URP 렌더링 & 쉐이더 학습 문서";
 

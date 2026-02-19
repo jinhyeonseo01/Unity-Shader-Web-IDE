@@ -9,8 +9,8 @@ description: "tools/ 스크립트로 생성되는 자동 추출 결과(URP inclu
 
 ## 최신 생성 정보
 
-- 생성일: 2026-02-18
-- Unity 프로젝트 루트(이번 생성): "D:\Files\_Projects\_Unity Projects\shader rider test"
+- 생성일: 2026-02-19
+- Unity 프로젝트 루트(이번 생성): "D:\Files\_Projects\_Github IOs\unity6-shader-study-site"
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 출력 폴더: `book/generated/urp-17.3.0/`
@@ -24,7 +24,7 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 이번 생성에 사용한 커맨드:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "D:\Files\_Projects\_Unity Projects\shader rider test"
+powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoot "D:\Files\_Projects\_Github IOs\unity6-shader-study-site"
 ```
 
 ## 주요 산출물
@@ -34,9 +34,21 @@ powershell -ExecutionPolicy Bypass -File tools/generate-all.ps1 -UnityProjectRoo
 - `book/generated/urp-17.3.0/symbols/functions.md`
 - `book/generated/urp-17.3.0/symbols/structs.md`
 - `book/generated/urp-17.3.0/symbols/macros.md`
+- `book/generated/urp-17.3.0/symbols/includes.md`
 - `book/generated/urp-17.3.0/symbols/files.md`
 - `book/generated/urp-17.3.0/xref/lit-key-symbols.md`
 - `book/generated/urp-17.3.0/code/index.md`
+- `book/public/generated/urp-17.3.0/viewer/manifest.json`
+
+## 빠른 Shader Viewer
+
+기본 .shader 파일 바로가기:
+
+- [`Lit.shader`](./urp-17.3.0/code/URP/Shaders/Lit.shader)
+- [`Unlit.shader`](./urp-17.3.0/code/URP/Shaders/Unlit.shader)
+- [`ComplexLit.shader`](./urp-17.3.0/code/URP/Shaders/ComplexLit.shader)
+- [`SimpleLit.shader`](./urp-17.3.0/code/URP/Shaders/SimpleLit.shader)
+- [`BakedLit.shader`](./urp-17.3.0/code/URP/Shaders/BakedLit.shader)
 
 ## 운영 원칙
 

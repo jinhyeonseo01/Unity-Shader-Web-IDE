@@ -1,4 +1,5 @@
 import MarkdownIt from "markdown-it";
+import hljs from "highlight.js";
 import markdownItAnchor from "markdown-it-anchor";
 import markdownItAbbr from "markdown-it-abbr";
 import markdownItAttrs from "markdown-it-attrs";
@@ -35,6 +36,7 @@ const markdown = new MarkdownIt({
   html: true,
   linkify: true,
   breaks: false,
+  highlight: (code: string, languageHint: string) => highlightFenceCode(code, languageHint),
 });
 
 markdown.use(markdownItMultimdTable, {
@@ -65,6 +67,38 @@ markdown.use(markdownItTocDoneRight, {
   containerClass: "markdown-toc",
 });
 markdown.use(resolveMarkdownPlugin(markdownItMermaid, "markdown-it-mermaid"));
+
+const defaultFenceRenderer = markdown.renderer.rules.fence?.bind(markdown.renderer.rules);
+markdown.renderer.rules.fence = (
+  tokens: any[],
+  index: number,
+  options: any,
+  env: any,
+  self: any,
+) => {
+  const token = tokens[index];
+  const info = (token.info || "").trim();
+  const rawLanguage = info ? info.split(/\s+/u)[0].toLowerCase() : "";
+  const normalizedLanguage = normalizeFenceLanguage(rawLanguage);
+
+  const renderedFence = defaultFenceRenderer
+    ? defaultFenceRenderer(tokens, index, options, env, self)
+    : self.renderToken(tokens, index, options);
+
+  if (!normalizedLanguage || normalizedLanguage === "mermaid") {
+    return renderedFence;
+  }
+
+  const fenceWithHighlightClass = ensureHljsClassOnFenceHtml(renderedFence);
+  const label = escapeHtml(formatFenceLanguageLabel(normalizedLanguage));
+  const languageClass = escapeHtml(normalizedLanguage);
+  return (
+    `<div class="md-code-block md-code-block--${languageClass}" data-code-lang="${languageClass}">` +
+    `<div class="md-code-block__lang">${label}</div>` +
+    fenceWithHighlightClass +
+    "</div>"
+  );
+};
 
 markdown.core.ruler.push("normalize-internal-doc-links", (state: {
   env?: { currentDocRelativePath?: string };
@@ -163,4 +197,105 @@ function resolveMarkdownPlugin(moduleLike: unknown, moduleName: string): Markdow
   }
 
   throw new Error(`${moduleName} 플러그인을 함수로 로드하지 못했습니다.`);
+}
+
+function highlightFenceCode(code: string, languageHint: string): string {
+  const language = resolveHighlightLanguage(languageHint);
+  if (!language) {
+    return escapeHtml(code);
+  }
+
+  try {
+    return hljs.highlight(code, { language, ignoreIllegals: true }).value;
+  } catch {
+    return escapeHtml(code);
+  }
+}
+
+function resolveHighlightLanguage(languageHint: string): string {
+  const rawLanguage = (languageHint || "").trim().split(/\s+/u)[0].toLowerCase();
+  const normalized = normalizeFenceLanguage(rawLanguage);
+  const candidates: string[] = [];
+
+  const pushCandidate = (value: string): void => {
+    if (!value || candidates.includes(value)) {
+      return;
+    }
+    candidates.push(value);
+  };
+
+  if (normalized) {
+    pushCandidate(normalized);
+  }
+  if (rawLanguage) {
+    pushCandidate(rawLanguage);
+  }
+  if (normalized === "shaderlab") {
+    pushCandidate("hlsl");
+    pushCandidate("cpp");
+    pushCandidate("glsl");
+  }
+  if (normalized === "hlsl") {
+    pushCandidate("hlsl");
+    pushCandidate("cpp");
+    pushCandidate("glsl");
+  }
+  if (normalized === "csharp") {
+    pushCandidate("csharp");
+    pushCandidate("cs");
+  }
+
+  return candidates.find((candidate) => !!hljs.getLanguage(candidate)) || "";
+}
+
+function ensureHljsClassOnFenceHtml(html: string): string {
+  if (!html.includes("<code")) {
+    return html;
+  }
+
+  if (/<code[^>]*class="/u.test(html)) {
+    return html.replace(/<code([^>]*?)class="([^"]*)"/u, (_match, before: string, classNames: string) => {
+      const tokens = classNames.split(/\s+/u).filter(Boolean);
+      if (!tokens.includes("hljs")) {
+        tokens.unshift("hljs");
+      }
+      return `<code${before}class="${tokens.join(" ")}"`;
+    });
+  }
+
+  return html.replace(/<code/u, '<code class="hljs"');
+}
+
+function normalizeFenceLanguage(language: string): string {
+  const normalized = (language || "").trim().toLowerCase();
+  if (!normalized) {
+    return "";
+  }
+
+  if (normalized === "c#" || normalized === "cs" || normalized === "csharp") {
+    return "csharp";
+  }
+  if (normalized === "shader" || normalized === "shaderlab") {
+    return "shaderlab";
+  }
+  return normalized;
+}
+
+function formatFenceLanguageLabel(language: string): string {
+  if (language === "csharp") {
+    return "C#";
+  }
+  if (language === "shaderlab") {
+    return "ShaderLab";
+  }
+  return language.toUpperCase();
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }

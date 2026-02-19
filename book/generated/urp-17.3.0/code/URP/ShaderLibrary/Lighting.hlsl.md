@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 525
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_LIGHTING_INCLUDED` | 2 | [go](#mc-universal-lighting-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l6) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl` | 7 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l7) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl` | 8 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl` | 9 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l9) |
 | Macro | `DECLARE_LIGHTMAP_OR_SH` | 12 | [go](#mc-declare-lightmap-or-sh-l12) |
 | Macro | `OUTPUT_LIGHTMAP_UV` | 13 | [go](#mc-output-lightmap-uv-l13) |
 | Macro | `OUTPUT_SH4` | 14 | [go](#mc-output-sh4-l14) |
@@ -63,6 +70,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-lighting-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-brdf-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-debug-debugging3d-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-globalillumination-hlsl-l6"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l7"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-ambientocclusion-hlsl-l8"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-dbuffer-hlsl-l9"></a>
 <a id="mc-declare-lightmap-or-sh-l12"></a>
 <a id="mc-output-lightmap-uv-l13"></a>
 <a id="mc-output-sh4-l14"></a>

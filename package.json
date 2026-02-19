@@ -5,6 +5,7 @@
   "scripts": {
     "gen:symbols-index": "node tools/generate-symbols-index-json.mjs",
     "gen:shader-viewer-index": "node tools/generate-shader-viewer-index.mjs",
+    "sync:imported-notes": "node tools/sync-imported-notes.mjs",
     "predev": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 8088",
     "dev:8090": "astro dev --host 127.0.0.1 --port 8090",
@@ -18,6 +19,7 @@
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
+    "highlight.js": "^11.11.1",
     "markdown-it": "^14.1.0",
     "markdown-it-abbr": "^2.0.0",
     "markdown-it-anchor": "^9.2.0",

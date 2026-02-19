@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 207
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -31,6 +32,8 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `_METALLICSPECGLOSSMAP` | 35 | [go](#mc-metallicspecglossmap-l35) |
 | Macro | `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A` | 36 | [go](#mc-smoothness-texture-albedo-channel-a-l36) |
 | Macro | `_TERRAIN_BASEMAP_GEN` | 37 | [go](#mc-terrain-basemap-gen-l37) |
+| Include | `TerrainLitInput.hlsl` | 42 | [go](#in-terrainlitinput-hlsl-l42) |
+| Include | `TerrainLitPasses.hlsl` | 43 | [go](#in-terrainlitpasses-hlsl-l43) |
 | Function | `Vert` | 63 | [go](#fn-vert-l63) |
 | Function | `Frag` | 81 | [go](#fn-frag-l81) |
 | Function | `Vert` | 145 | [go](#fn-vert-l145) |
@@ -56,6 +59,8 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-metallicspecglossmap-l35"></a>
 <a id="mc-smoothness-texture-albedo-channel-a-l36"></a>
 <a id="mc-terrain-basemap-gen-l37"></a>
+<a id="in-terrainlitinput-hlsl-l42"></a>
+<a id="in-terrainlitpasses-hlsl-l43"></a>
 <a id="fn-vert-l63"></a>
 <a id="fn-frag-l81"></a>
 <a id="fn-vert-l145"></a>

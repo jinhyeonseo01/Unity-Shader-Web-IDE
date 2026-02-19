@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 126
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,6 +21,8 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED` | 2 | [go](#mc-universal-light-cookie-input-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieTypes.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-lightcookie-lightcookietypes-hlsl-l5) |
 | Function | `GetLightCookieWorldToLightMatrix` | 40 | [go](#fn-getlightcookieworldtolightmatrix-l40) |
 | Function | `GetLightCookieAtlasUVRect` | 49 | [go](#fn-getlightcookieatlasuvrect-l49) |
 | Function | `GetLightCookieLightType` | 58 | [go](#fn-getlightcookielighttype-l58) |
@@ -41,6 +44,8 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-light-cookie-input-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-globalsamplers-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-lightcookie-lightcookietypes-hlsl-l5"></a>
 <a id="fn-getlightcookieworldtolightmatrix-l40"></a>
 <a id="fn-getlightcookieatlasuvrect-l49"></a>
 <a id="fn-getlightcookielighttype-l58"></a>

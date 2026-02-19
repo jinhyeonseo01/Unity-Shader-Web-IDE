@@ -67,6 +67,7 @@ export type ViewerManifest = {
 };
 
 export type ViewerSymbolKind =
+  | "include"
   | "function"
   | "struct"
   | "macro"

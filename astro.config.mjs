@@ -8,6 +8,7 @@ const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 export default defineConfig({
   site: siteUrl,
   output: "static",
+  publicDir: "book/public",
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],

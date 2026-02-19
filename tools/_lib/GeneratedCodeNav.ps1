@@ -66,7 +66,7 @@ function Get-RelativePathForMarkdownLink {
 function New-SymbolAnchorId {
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("fn", "st", "mc")]
+    [ValidateSet("fn", "st", "mc", "in")]
     [string]$Kind,
     [Parameter(Mandatory = $true)]
     [string]$Name,

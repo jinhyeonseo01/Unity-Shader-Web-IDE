@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 48
 - 파일 인덱스: [code/index.md](../../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -22,6 +23,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED` | 2 | [go](#mc-universal-speedtree7common-input-included-l2) |
 | Macro | `_ALPHATEST_ON` | 5 | [go](#mc-alphatest-on-l5) |
 | Macro | `_NORMALMAP` | 9 | [go](#mc-normalmap-l9) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl` | 12 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l12) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl` | 13 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l13) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl` | 14 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l14) |
 | Macro | `WIND_QUALITY_NONE` | 17 | [go](#mc-wind-quality-none-l17) |
 | Macro | `WIND_QUALITY_FASTEST` | 18 | [go](#mc-wind-quality-fastest-l18) |
 | Macro | `WIND_QUALITY_FAST` | 19 | [go](#mc-wind-quality-fast-l19) |
@@ -29,6 +33,7 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `WIND_QUALITY_BEST` | 21 | [go](#mc-wind-quality-best-l21) |
 | Macro | `WIND_QUALITY_PALM` | 22 | [go](#mc-wind-quality-palm-l22) |
 | Macro | `SPEEDTREE_8_WIND` | 26 | [go](#mc-speedtree-8-wind-l26) |
+| Include | `SpeedTreeWind.cginc` | 27 | [go](#in-speedtreewind-cginc-l27) |
 
 ## Shader Code Viewer
 
@@ -41,6 +46,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-universal-speedtree7common-input-included-l2"></a>
 <a id="mc-alphatest-on-l5"></a>
 <a id="mc-normalmap-l9"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-core-hlsl-l12"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-surfaceinput-hlsl-l13"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-debugmipmapstreamingmacros-hlsl-l14"></a>
 <a id="mc-wind-quality-none-l17"></a>
 <a id="mc-wind-quality-fastest-l18"></a>
 <a id="mc-wind-quality-fast-l19"></a>
@@ -48,4 +56,5 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-wind-quality-best-l21"></a>
 <a id="mc-wind-quality-palm-l22"></a>
 <a id="mc-speedtree-8-wind-l26"></a>
+<a id="in-speedtreewind-cginc-l27"></a>
 </div>

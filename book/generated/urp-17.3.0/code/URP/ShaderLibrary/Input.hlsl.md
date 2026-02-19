@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 239
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,9 +21,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_INPUT_INCLUDED` | 2 | [go](#mc-universal-input-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6) |
 | Macro | `MAX_VISIBLE_LIGHTS_UBO` | 8 | [go](#mc-max-visible-lights-ubo-l8) |
 | Macro | `MAX_VISIBLE_LIGHTS_SSBO` | 9 | [go](#mc-max-visible-lights-ssbo-l9) |
 | Macro | `USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA` | 12 | [go](#mc-use-structured-buffer-for-light-data-l12) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderTypes.cs.hlsl` | 14 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadertypes-cs-hlsl-l14) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl` | 15 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l15) |
 | Macro | `MAX_VISIBLE_LIGHTS` | 19 | [go](#mc-max-visible-lights-l19) |
 | Macro | `MAX_VISIBLE_LIGHTS` | 22 | [go](#mc-max-visible-lights-l22) |
 | Macro | `MAX_VISIBLE_LIGHTS` | 24 | [go](#mc-max-visible-lights-l24) |
@@ -62,6 +66,11 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Macro | `UNITY_MATRIX_MVP` | 220 | [go](#mc-unity-matrix-mvp-l220) |
 | Macro | `UNITY_PREV_MATRIX_M` | 221 | [go](#mc-unity-prev-matrix-m-l221) |
 | Macro | `UNITY_PREV_MATRIX_I_M` | 222 | [go](#mc-unity-prev-matrix-i-m-l222) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl` | 228 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-unityinput-hlsl-l228) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl` | 229 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-unityinstancing-hlsl-l229) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalDOTSInstancing.hlsl` | 230 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-universaldotsinstancing-hlsl-l230) |
+| Include | `Packages/com.unity.visualeffectgraph/Shaders/VFXMatricesOverride.hlsl` | 234 | [go](#in-packages-com-unity-visualeffectgraph-shaders-vfxmatricesoverride-hlsl-l234) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl` | 237 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-spacetransforms-hlsl-l237) |
 
 ## Shader Code Viewer
 
@@ -72,9 +81,12 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-input-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-config-runtime-shaderconfig-cs-hlsl-l6"></a>
 <a id="mc-max-visible-lights-ubo-l8"></a>
 <a id="mc-max-visible-lights-ssbo-l9"></a>
 <a id="mc-use-structured-buffer-for-light-data-l12"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-shadertypes-cs-hlsl-l14"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-deprecated-hlsl-l15"></a>
 <a id="mc-max-visible-lights-l19"></a>
 <a id="mc-max-visible-lights-l22"></a>
 <a id="mc-max-visible-lights-l24"></a>
@@ -114,4 +126,9 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 <a id="mc-unity-matrix-mvp-l220"></a>
 <a id="mc-unity-prev-matrix-m-l221"></a>
 <a id="mc-unity-prev-matrix-i-m-l222"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-unityinput-hlsl-l228"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-unityinstancing-hlsl-l229"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-universaldotsinstancing-hlsl-l230"></a>
+<a id="in-packages-com-unity-visualeffectgraph-shaders-vfxmatricesoverride-hlsl-l234"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-spacetransforms-hlsl-l237"></a>
 </div>

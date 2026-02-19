@@ -7,12 +7,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 - 생성일: 2026-02-19
 - URP 버전: "17.3.0"
-- Core 버전: ""
+- Core 버전: "17.3.0"
 - 라인 수: 615
 - 파일 인덱스: [code/index.md](../../index.md)
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
 ## Symbol Index
@@ -20,7 +21,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
 | Macro | `UNIVERSAL_GLOBAL_ILLUMINATION_INCLUDED` | 2 | [go](#mc-universal-global-illumination-included-l2) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl` | 4 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-entitylighting-hlsl-l4) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/ImageBasedLighting.hlsl` | 5 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-imagebasedlighting-hlsl-l5) |
+| Include | `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl` | 6 | [go](#in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l6) |
 | Macro | `AMBIENT_PROBE_BUFFER` | 8 | [go](#mc-ambient-probe-buffer-l8) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/AmbientProbe.hlsl` | 9 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-ambientprobe-hlsl-l9) |
+| Include | `Packages/com.unity.render-pipelines.core/Runtime/Lighting/ProbeVolume/ProbeVolume.hlsl` | 12 | [go](#in-packages-com-unity-render-pipelines-core-runtime-lighting-probevolume-probevolume-hlsl-l12) |
+| Include | `Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl` | 15 | [go](#in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l15) |
 | Function | `SampleScreenSpaceGI` | 21 | [go](#fn-samplescreenspacegi-l21) |
 | Macro | `_MIXED_LIGHTING_SUBTRACTIVE` | 31 | [go](#mc-mixed-lighting-subtractive-l31) |
 | Macro | `_REFLECTION_PROBE_BLENDING` | 35 | [go](#mc-reflection-probe-blending-l35) |
@@ -79,7 +86,13 @@ description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱�
 
 <div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-universal-global-illumination-included-l2"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-entitylighting-hlsl-l4"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-imagebasedlighting-hlsl-l5"></a>
+<a id="in-packages-com-unity-render-pipelines-universal-shaderlibrary-realtimelights-hlsl-l6"></a>
 <a id="mc-ambient-probe-buffer-l8"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-ambientprobe-hlsl-l9"></a>
+<a id="in-packages-com-unity-render-pipelines-core-runtime-lighting-probevolume-probevolume-hlsl-l12"></a>
+<a id="in-packages-com-unity-render-pipelines-core-shaderlibrary-packing-hlsl-l15"></a>
 <a id="fn-samplescreenspacegi-l21"></a>
 <a id="mc-mixed-lighting-subtractive-l31"></a>
 <a id="mc-reflection-probe-blending-l35"></a>

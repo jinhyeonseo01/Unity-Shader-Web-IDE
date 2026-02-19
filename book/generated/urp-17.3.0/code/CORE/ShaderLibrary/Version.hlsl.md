@@ -1,11 +1,11 @@
 ﻿---
-title: "(Generated Code) <CORE>/ShaderLibrary/Version.hlsl"
-description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
+title: "(Shader Code Viewer) <CORE>/ShaderLibrary/Version.hlsl"
+description: "urp-17.3.0 기반 읽기 전용 Shader Code Viewer (정적 인덱스)"
 ---
 
-# (Generated Code) `<CORE>/ShaderLibrary/Version.hlsl`
+# Shader Code Viewer: `<CORE>/ShaderLibrary/Version.hlsl`
 
-- 생성일: 2026-02-18
+- 생성일: 2026-02-19
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - 라인 수: 9
@@ -13,9 +13,10 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 - 함수 인덱스: [symbols/functions.md](../../../symbols/functions.md)
 - 구조체 인덱스: [symbols/structs.md](../../../symbols/structs.md)
 - 매크로 인덱스: [symbols/macros.md](../../../symbols/macros.md)
+- include 인덱스: [symbols/includes.md](../../../symbols/includes.md)
 - Lit 키 심볼 xref: [xref/lit-key-symbols.md](../../../xref/lit-key-symbols.md)
 
-## Symbol Anchors
+## Symbol Index
 
 | Kind | Name | Line | Jump |
 |---|---|---:|---|
@@ -25,48 +26,17 @@ description: "urp-17.3.0 코드 스냅샷(HLSL/Shader) + 심볼 앵커"
 | Macro | `VERSION_LOWER` | 8 | [go](#mc-version-lower-l8) |
 | Macro | `VERSION_EQUAL` | 9 | [go](#mc-version-equal-l9) |
 
-## Definitions
+## Shader Code Viewer
 
+<a id="code"></a>
+<div data-shader-viewer-root data-viewer-version="urp-17.3.0" data-file-id="&lt;CORE&gt;/ShaderLibrary/Version.hlsl" data-route-path="/generated/urp-17.3.0/code/CORE/ShaderLibrary/Version.hlsl" class="shader-code-viewer-root"></div>
+
+> JavaScript가 비활성화된 경우 인터랙션 기능(정의 이동/참조/hover/outline)은 동작하지 않습니다.
+
+<div class="shader-viewer-legacy-anchors" aria-hidden="true">
 <a id="mc-shader-library-version-major-l4"></a>
-### Macro: `SHADER_LIBRARY_VERSION_MAJOR`
-
-- line: 4
-- snippet: `#define SHADER_LIBRARY_VERSION_MAJOR 13`
-
 <a id="mc-shader-library-version-minor-l5"></a>
-### Macro: `SHADER_LIBRARY_VERSION_MINOR`
-
-- line: 5
-- snippet: `#define SHADER_LIBRARY_VERSION_MINOR 1`
-
 <a id="mc-version-greater-equal-l7"></a>
-### Macro: `VERSION_GREATER_EQUAL`
-
-- line: 7
-- snippet: `#define VERSION_GREATER_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR > major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR >= minor)))`
-
 <a id="mc-version-lower-l8"></a>
-### Macro: `VERSION_LOWER`
-
-- line: 8
-- snippet: `#define VERSION_LOWER(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR < major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR < minor)))`
-
 <a id="mc-version-equal-l9"></a>
-### Macro: `VERSION_EQUAL`
-
-- line: 9
-- snippet: `#define VERSION_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR == minor))`
-
-## Code
-
-```hlsl
-// The old version number system below is deprecated whith Graphic Packages that have move as core package of Unity.
-// User should rely on the Macro UNITY_VERSION now to detect which version of Unity is coupled to the current set of pipeline shader
-// Example of usage #if UNITY_VERSION >= 202120 to check if the version is above or equal 2021.2
-#define SHADER_LIBRARY_VERSION_MAJOR 13
-#define SHADER_LIBRARY_VERSION_MINOR 1
-
-#define VERSION_GREATER_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR > major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR >= minor)))
-#define VERSION_LOWER(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR < major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR < minor)))
-#define VERSION_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR == minor))
-```
+</div>

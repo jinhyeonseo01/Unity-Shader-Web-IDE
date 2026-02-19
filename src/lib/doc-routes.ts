@@ -1,6 +1,9 @@
 import path from "node:path";
 import { normalizePathSlashes, stripLeadingSlashes, trimSlashes } from "./path-utils";
 
+const featuredGeneratedShaderDocPattern =
+  /^generated\/[^/]+\/code\/URP\/Shaders\/(?:Lit|Unlit|ComplexLit|SimpleLit|BakedLit)\.shader\.md$/i;
+
 export function toRoutePath(relativePath: string): string {
   const normalized = normalizePathSlashes(relativePath).replace(/\.md$/i, "");
   if (normalized.toLowerCase() === "index") {
@@ -82,4 +85,14 @@ export function isGeneratedCodeLeafDoc(relativePath: string): boolean {
     normalized.includes("/code/") &&
     !normalized.endsWith("/code/index.md")
   );
+}
+
+export function isGeneratedCodeIndexDoc(relativePath: string): boolean {
+  const normalized = normalizePathSlashes(relativePath);
+  return normalized.startsWith("generated/") && normalized.endsWith("/code/index.md");
+}
+
+export function isGeneratedFeaturedShaderDoc(relativePath: string): boolean {
+  const normalized = normalizePathSlashes(relativePath);
+  return featuredGeneratedShaderDocPattern.test(normalized);
 }

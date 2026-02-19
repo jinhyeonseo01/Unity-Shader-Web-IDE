@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="공개된 기술 인터뷰/공식 공지(2024-2026)를 바탕으로 중국 최신 서브컬쳐 게임의 렌더링 패턴을 추출하고 Unity 6.3(6000.3) / URP 17.3.0에서 구현 가능한 심화 셰이더 구조로 정리한다"><link rel="canonical" href="https://example.com/23-cn-subculture-shader-rendering-deep-dive/"><meta property="og:type" content="article"><meta property="og:site_name" content="Unity Shader Study"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive"><meta property="og:description" content="공개된 기술 인터뷰/공식 공지(2024-2026)를 바탕으로 중국 최신 서브컬쳐 게임의 렌더링 패턴을 추출하고 Unity 6.3(6000.3) / URP 17.3.0에서 구현 가능한 심화 셰이더 구조로 정리한다"><meta property="og:url" content="https://example.com/23-cn-subculture-shader-rendering-deep-dive/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive"><meta name="twitter:description" content="공개된 기술 인터뷰/공식 공지(2024-2026)를 바탕으로 중국 최신 서브컬쳐 게임의 렌더링 패턴을 추출하고 Unity 6.3(6000.3) / URP 17.3.0에서 구현 가능한 심화 셰이더 구조로 정리한다"><title>23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive</title><link rel="stylesheet" href="/_astro/_slug_.X8ad67Gc.css"></head> <body class="min-h-screen bg-shell text-ink antialiased selection:bg-accent-soft selection:text-ink"> <div class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_8%_0%,#eaf1ff_0%,transparent_35%),radial-gradient(circle_at_100%_20%,#eef6ff_0%,transparent_30%),linear-gradient(to_bottom,#f9fbff,#f3f7ff)]" aria-hidden="true"></div> <div class="pointer-events-none fixed inset-0 -z-10 opacity-60 [background-image:linear-gradient(to_right,rgba(63,115,200,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(63,115,200,0.04)_1px,transparent_1px)] [background-size:26px_26px]" aria-hidden="true"></div> <div class="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[24rem_minmax(0,1fr)_21.6rem]"> <aside class="border-b border-line/70 bg-paper/80 px-4 py-5 backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:overflow-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6"> <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]"> <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+Shader Study Atlas
+</p> <h1 class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink"> Unity Shader Study </h1> <p class="mt-2 text-sm leading-6 text-muted">Astro + TypeScript 단일 구조로 문서를 탐색합니다.</p> <div class="mt-3 flex flex-wrap gap-2"> <a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/"> Home </a><a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/00-getting-started"> Quick Start </a><a class="rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70" href="/00-roadmap"> Roadmap </a> </div> </div> <nav class="mt-6 space-y-4" aria-label="문서 내비게이션"> <section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Generated Reference </h2> <p class="mt-1 text-xs leading-5 text-muted">자동 생성된 레퍼런스와 인덱스입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Overview</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 2 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/README"> Generated </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-lit-map"> (Generated) URP Lit Map </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">URP 17.3.0</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 7 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/code/"> (Generated) Shader Code Viewer Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/files"> (Generated) URP HLSL Files Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/functions"> (Generated) URP HLSL Functions Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/macros"> (Generated) URP HLSL Macros Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/symbols/structs"> (Generated) URP HLSL Structs Index </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/urp-lit-map"> (Generated) URP Lit Map </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/generated/urp-17.3.0/xref/lit-key-symbols"> (Generated) URP HLSL Xref: Lit key symbols </a> </li> </ul> </details> </div> </section><section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Core Study Track </h2> <p class="mt-1 text-xs leading-5 text-muted">핵심 학습 흐름을 순서대로 구성한 메인 챕터입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Foundations (00-09)</p> <p class="truncate text-[11px] text-muted">SRP/URP 기본 구조와 셰이더 작성의 기반</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 11 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/00-getting-started"> 00. 빠른 시작(Quick Start) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/00-roadmap"> 00. 학습 로드맵 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/01-introduction"> 01. 큰그림: 유니티 렌더링 파이프라인과 SRP </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/02-srp-frame-loop-and-dataflow"> 02. SRP 프레임 루프와 데이터 흐름(CPU↔GPU) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/03-urp-architecture"> 03. URP 아키텍처: Asset / Renderer / Feature / Pass </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/04-render-graph-fundamentals"> 04. RenderGraph 핵심 개념과 API (URP 기준) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/05-texture-resource-and-ids"> 05. 텍스처 자원과 ID 구조 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/06-command-buffer-and-context"> 06. CommandBuffer와 ScriptableRenderContext </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/07-forward-forwardplus-and-lights"> 07. Forward / Forward+ / Lights </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/08-urp-hlsl-library-map"> 08. URP HLSL 라이브러리 구조 지도 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/09-writing-urp-compatible-shaders"> 09. URP 기준 완전 호환 셰이더 작성 가이드 </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Pipeline Practice (10-22)</p> <p class="truncate text-[11px] text-muted">실무형 패스/포스트/호환성 패턴</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 13 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/10-post-processing-and-fullscreen"> 10. 포스트프로세싱과 Fullscreen Pass </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/11-renderer-feature-patterns"> 11. Renderer Feature/Pass 실전 패턴 모음 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/12-troubleshooting-faq"> 12. 트러블슈팅 / FAQ </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/13-reference-cheatsheet"> 13. 레퍼런스(치트시트) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/14-resources-and-next-steps"> 14. 관련 리소스 / 다음 단계(Next Steps) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/15-glossary"> 15. 용어집(Glossary) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/16-urp-shaderlibrary-lit-include-chain"> 16. URP ShaderLibrary 실제 맵: Lit 기준 include 체인 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/17-rendergraph-compute-uav-patterns"> 17. RenderGraph Compute/UAV 패턴 (SSAO/SSR류) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/18-urp-lit-compatible-pass-template"> 18. URP 완전 호환 ShaderLab Pass 세트 템플릿 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/19-urp-shader-methods-reference"> 19. URP Shader Methods Reference </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/20-urp-pass-tags-and-lightmode-contract"> 20. URP Pass Tags &amp; LightMode Contract </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/21-urp-hlsl-structs-dataflow"> 21. URP HLSL Structs &amp; Dataflow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/22-urp-lit-callflow-and-edit-points"> 22. URP Lit Call Flow &amp; Edit Points </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Subculture Research (23-34)</p> <p class="truncate text-[11px] text-muted">게임 사례/리서치 허브 중심 분석</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 12 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors bg-accent/10 text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.2)]" href="/23-cn-subculture-shader-rendering-deep-dive" aria-current="page"> 23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/24-debugging-playbook-unity6-urp"> 24. Debugging Playbook (Unity 6 / URP) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/25-cn-subculture-rendering-tech-units"> 25. 중국 서브컬쳐 렌더링 기술 단위 분석 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/26-cn-subculture-rendering-by-game"> 26. 중국 서브컬쳐 렌더링 게임 단위 분석 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/27-cn-subculture-rendering-source-notes"> 27. 중국 서브컬쳐 렌더링 소스 노트 (Zhihu/CSDN/Baidu) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/28-subculture-rendering-series-hub"> 28. 서브컬쳐 렌더링 심화 시리즈 허브 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/29-subculture-research-protocol"> 29. 서브컬쳐 렌더링 리서치 프로토콜 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/30-subculture-technology-taxonomy"> 30. 서브컬쳐 렌더링 기술 택소노미 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/31-game-wuthering-waves-deep-dive"> 31. 게임 심화: 명조(Wuthering Waves) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/32-game-girls-frontline2-exilium-deep-dive"> 32. 게임 심화: 소녀전선2: 추방 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/33-game-arknights-endfield-deep-dive"> 33. 게임 심화: 명일방주 엔드필드 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/34-game-zenless-zone-zero-deep-dive"> 34. 게임 심화: 젠레스 존 제로(ZZZ) </a> </li> </ul> </details><details class="group rounded-xl border border-line/60 bg-white/80"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">Tech Deep Dive (35-48)</p> <p class="truncate text-[11px] text-muted">기술 단위별 심화(램프, SDF, OIT 등)</p> </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 14 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/35-tech-ramp-and-material-id-segmentation"> 35. 기술 심화: Ramp + Material ID Segmentation </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/36-tech-face-sdf-and-head-space-control"> 36. 기술 심화(실전): Face SDF + Head Space Control </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/37-tech-hair-spec-lobe-and-flow-control"> 37. 기술 심화: Hair Spec Lobe + Flow Control </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/38-tech-multicolor-outline-and-line-width"> 38. 기술 심화(실전): Multi-Color Outline + Line Width </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/39-tech-eye-shading-parallax-refraction"> 39. 기술 심화: Eye Shading + Parallax/Refraction </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/40-tech-bangs-shadow-and-stencil-layering"> 40. 기술 심화: Bangs Shadow + Stencil Layering </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/41-tech-character-local-lighting-and-selective-grading"> 41. 기술 심화(실전): Character Local Lighting + Selective Grading </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/42-tech-depth-rim-and-screen-space-edge"> 42. 기술: Depth Rim + Screen-Space Edge </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/43-tech-temporal-stability-taa-velocity"> 43. 기술 심화(실전): Temporal Stability (TAA + Velocity) </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/44-tech-oit-and-transparent-accessories"> 44. 기술: OIT와 투명 액세서리 렌더링 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/45-tech-hybrid-forward-deferred-architecture"> 45. 기술: Hybrid Forward/Deferred 아키텍처 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/46-tech-material-lut-and-parameter-packing"> 46. 기술: Material LUT와 파라미터 패킹 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/47-crossgame-pattern-transfer-matrix"> 47. 교차 게임 패턴 전이 매트릭스 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/48-subculture-source-ledger-2026"> 48. 서브컬쳐 소스 레저 2026 </a> </li> </ul> </details> </div> </section><section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]"> <div class="mb-2 border-b border-line/70 pb-2"> <h2 class="font-display text-[1.02rem] font-semibold tracking-tight text-ink"> Imported Notes </h2> <p class="mt-1 text-xs leading-5 text-muted">외부 자료를 정리한 참고 모음입니다.</p> </div> <div class="space-y-2"> <details class="group rounded-xl border border-line/60 bg-white/80" open> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2"> <div class="min-w-0"> <p class="truncate text-sm font-semibold text-ink">GAME Develop Study</p>  </div> <div class="flex items-center gap-2"> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 25 </span> <span class="text-sm text-muted transition-transform group-open:rotate-90">
+▸
+</span> </div> </summary> <ul class="space-y-1 px-2 pb-2"> <li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/From mobile to high-end PC Achieving high quality anime style rendering on Unity"> From mobile to high-end PC: Achieving high quality anime style rendering on Unity </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/"> (Imported) 툰 쉐이더 관련 자료 링크 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Nilo URP Shader"> Nilo URP Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/OutLine 강의 영상"> OutLine 강의 영상 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Real Toon"> Real Toon </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Rendering pipeline 기본 설명"> Rendering pipeline 기본 설명 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow 2"> SDF Face Shadow 2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow 3"> SDF Face Shadow 3 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow more deep"> SDF Face Shadow more deep </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow Video Course 2"> SDF Face Shadow Video Course 2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow Video Course"> SDF Face Shadow Video Course </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/SDF Face Shadow"> SDF Face Shadow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/Toon Shader Graph Custom Shadow"> Toon Shader Graph Custom Shadow </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/UniToon"> UniToon </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/반실사 카툰 렌더링 통찰1 개요"> 반실사 카툰 렌더링 통찰1 개요 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/반실사 카툰 렌더링의 통찰2 피부 SSS"> 반실사 카툰 렌더링의 통찰2 피부 SSS </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/실사풍 Hair Shader"> 실사풍 Hair Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/아웃 라인 처리 방식 모음"> 아웃 라인 처리 방식 모음 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 렌더링 디테일 종합"> 카툰 렌더링 디테일 종합 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 렌더링 디테일 종합2"> 카툰 렌더링 디테일 종합2 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Face Hair Shadow 1단계"> 카툰 쉐이더 Face Hair Shadow 1단계 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Face Hair Shadow 2단계 스텐실 기반 ZTest 상급"> 카툰 쉐이더 Face Hair Shadow 2단계 스텐실 기반 ZTest 상급 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 쉐이더 Smoothing Normal Outline Shader"> 카툰 쉐이더 Smoothing Normal Outline Shader </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/카툰 워터 쉐이더"> 카툰 워터 쉐이더 </a> </li><li> <a class="block rounded-lg px-2.5 py-1.5 text-[0.83rem] leading-5 transition-colors text-ink/85 hover:bg-accent-soft/80 hover:text-ink" href="/imported/game-develop-study/toon-shader-links/한국어 쉐이더 테크닉 자료 모음집 1"> 한국어 쉐이더 테크닉 자료 모음집 1 </a> </li> </ul> </details> </div> </section> </nav> </aside> <main class="min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-8 xl:py-10"> <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7"> <p class="font-mono text-xs tracking-wide text-muted">book/23-cn-subculture-shader-rendering-deep-dive.md</p> <h1 class="mt-2 font-sans text-[clamp(1.95rem,2.8vw,3.15rem)] font-semibold leading-[1.1] tracking-tight text-ink"> 23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive </h1> <p class="mt-3 max-w-4xl text-[1.04rem] leading-8 text-muted"> 공개된 기술 인터뷰/공식 공지(2024-2026)를 바탕으로 중국 최신 서브컬쳐 게임의 렌더링 패턴을 추출하고 Unity 6.3(6000.3) / URP 17.3.0에서 구현 가능한 심화 셰이더 구조로 정리한다 </p> </header> <article class="markdown-body doc-prose mt-6 rounded-2xl border border-line/70 bg-white/92 px-5 py-6 shadow-[0_24px_56px_-42px_rgba(10,20,30,0.7)] md:px-8 md:py-8">  <div><h1>23. 중국 최신 서브컬쳐 게임 Shader Rendering Deep Dive (Unity 6.3 / URP 17.3.0)</h1>
+<p>이 문서는 “중국 최신 서브컬쳐 게임의 비주얼 감각”을 <strong>URP에서 구현 가능한 셰이더 아키텍처</strong>로 옮기기 위한 심화 가이드입니다.</p>
+<h2 id="%EC%8B%A0%EA%B7%9C-%EC%8B%AC%ED%99%94-%EC%8B%9C%EB%A6%AC%EC%A6%88(28~48)-%EC%95%88%EB%82%B4">신규 심화 시리즈(28~48) 안내</h2>
+<p>기존 23~27장을 유지한 상태에서, 별도 독립 시리즈로 28~48장을 추가했습니다.</p>
+<ul>
+<li>허브: <a href="/28-subculture-rendering-series-hub"><code>book/28-subculture-rendering-series-hub.md</code></a></li>
+<li>리서치 프로토콜: <a href="/29-subculture-research-protocol"><code>book/29-subculture-research-protocol.md</code></a></li>
+<li>기술 택소노미: <a href="/30-subculture-technology-taxonomy"><code>book/30-subculture-technology-taxonomy.md</code></a></li>
+<li>4게임 심화: <a href="/31-game-wuthering-waves-deep-dive"><code>book/31-game-wuthering-waves-deep-dive.md</code></a> ~ <a href="/34-game-zenless-zone-zero-deep-dive"><code>book/34-game-zenless-zone-zero-deep-dive.md</code></a></li>
+<li>기술 문서: <a href="/35-tech-ramp-and-material-id-segmentation"><code>book/35-tech-ramp-and-material-id-segmentation.md</code></a> ~ <a href="/46-tech-material-lut-and-parameter-packing"><code>book/46-tech-material-lut-and-parameter-packing.md</code></a></li>
+<li>교차 비교/소스 레저: <a href="/47-crossgame-pattern-transfer-matrix"><code>book/47-crossgame-pattern-transfer-matrix.md</code></a>, <a href="/48-subculture-source-ledger-2026"><code>book/48-subculture-source-ledger-2026.md</code></a></li>
+</ul>
+<p>분량을 분리한 확장 문서(2026-02-18 업데이트):</p>
+<ul>
+<li>기술 단위 심화: <a href="/25-cn-subculture-rendering-tech-units"><code>book/25-cn-subculture-rendering-tech-units.md</code></a></li>
+<li>게임 단위 케이스 스터디: <a href="/26-cn-subculture-rendering-by-game"><code>book/26-cn-subculture-rendering-by-game.md</code></a></li>
+<li>Zhihu/CSDN/Baidu 소스 신뢰도 노트: <a href="/27-cn-subculture-rendering-source-notes"><code>book/27-cn-subculture-rendering-source-notes.md</code></a></li>
+</ul>
+<p>핵심 원칙:</p>
+<ul>
+<li>특정 게임의 내부 코드를 역공학/복제하지 않는다.</li>
+<li>공개된 기술 발표/공식 공지에서 확인 가능한 사실만 기반으로 삼는다.</li>
+<li>구현은 URP 계약(Forward/Deferred/DepthNormals/MotionVectors)을 지키는 방식으로 설계한다.</li>
+</ul>
+<p>기준 시점: <strong>2026-02-18</strong></p>
+<h2 id="23.0-%EC%B5%9C%EC%8B%A0-%ED%83%80%EC%9D%B4%ED%8B%80-%EC%8A%A4%EB%83%85%EC%83%B7(%EA%B3%B5%EA%B0%9C-%EC%A0%95%EB%B3%B4-%EA%B8%B0%EC%A4%80)">23.0 최신 타이틀 스냅샷(공개 정보 기준)</h2>
+<table>
+<thead>
+<tr>
+<th>타이틀</th>
+<th>공개 상태(절대 날짜)</th>
+<th>공개 기술 단서(요약)</th>
+<th>이 챕터에서 가져오는 설계 포인트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wuthering Waves</td>
+<td>공식 Release Trailer 설명 기준 글로벌 런치: 2024-05-22(PT)</td>
+<td>Unreal Engine 인터뷰에서 모바일 deferred one-pass, SSR/GTAO 리프로젝션, 캐릭터 독립 조명 파이프라인, 얼굴 그림자 텍스처, 빌보드/임포스터 식생 최적화 언급</td>
+<td>캐릭터-배경 분리 조명, 리프로젝션 친화 셰이더, 대규모 필드 최적화</td>
+</tr>
+<tr>
+<td>Infinity Nikki</td>
+<td>공식 FAQ 기준 출시: 2024-12-05 10:00(UTC+8)</td>
+<td>Unreal Engine 인터뷰에서 OIT 재구성, Virtual Heightfield Mesh + VT 최적화, 주얼리 머티리얼(큐브맵/굴절), 수백만 식생 GPU-driven 최적화. Silicon Studio 발표에서 Enlighten GI 파트너십 확인</td>
+<td>투명/의상 처리, 액세서리 하이라이트, 대규모 월드에서의 GI/성능 균형</td>
+</tr>
+<tr>
+<td>Zenless Zone Zero</td>
+<td>PS5 버전 출시 공지: 2024-07-04. Xbox 버전 발표 글: 2025-06-06</td>
+<td>Xbox Wire 글에서 DXR 반사, HDR, 네이티브 4K/60FPS 언급</td>
+<td>서브컬쳐 스타일 + 하이엔드 플랫폼 반사/톤 대응</td>
+</tr>
+<tr>
+<td>Arknights: Endfield</td>
+<td>공식 공지 기준 글로벌 출시: 2026-01-22 11:00(UTC+8)</td>
+<td>테크니컬 테스트 공지에서 테스트 빌드/비주얼 변경 가능성 명시</td>
+<td>라이브 이전 단계에서 셰이더 품질축/검증 루틴을 먼저 고정</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>중요<br>
+아래 기술 설계는 “공개된 특징 + URP 실무 패턴”의 결합입니다.<br>
+특정 타이틀의 내부 파이프라인을 단정하지 않고, 재현 가능한 형태로 추상화합니다.</p>
+</blockquote>
+<h2 id="23.1-%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%EC%85%B0%EC%9D%B4%EB%8D%94-%ED%92%88%EC%A7%88%EC%B6%95(%EC%95%84%ED%8A%B8-%ED%94%BC%EB%93%9C%EB%B0%B1%EC%9D%B4-%EB%B9%A8%EB%9D%BC%EC%A7%80%EB%8A%94-%EA%B8%B0%EC%A4%80)">23.1 서브컬쳐 셰이더 품질축(아트 피드백이 빨라지는 기준)</h2>
+<p>중국 최신 서브컬쳐 타이틀을 따라갈 때, 품질은 보통 아래 8축에서 결정됩니다.</p>
+<ol>
+<li><strong>얼굴 가독성</strong>: 광원 각도 변화에서도 눈/코/입 명암이 의도대로 유지되는가</li>
+<li><strong>헤어 하이라이트 방향성</strong>: 카메라/광원 이동 시 “가닥 결”이 살아있는가</li>
+<li><strong>의상 재질 분리감</strong>: 천/가죽/금속/보석이 한 화면에서 명확히 분리되는가</li>
+<li><strong>배경 대비 캐릭터 우선순위</strong>: 복잡한 월드에서도 캐릭터가 묻히지 않는가</li>
+<li><strong>야간/네온 장면 안정성</strong>: 과포화/밴딩/플리커 없이 스타일이 유지되는가</li>
+<li><strong>반투명 안정성</strong>: 머리카락/레이스/장식의 정렬 아티팩트가 허용 가능한가</li>
+<li><strong>시간축 안정성(Temporal)</strong>: TAA/모션블러 환경에서 잔상/노이즈가 통제되는가</li>
+<li><strong>멀티플랫폼 일관성</strong>: 모바일~콘솔까지 룩이 크게 붕괴하지 않는가</li>
+</ol>
+<h2 id="23.2-urp-%EA%B8%B0%EC%A4%80-%EC%A0%84%EC%B2%B4-%EB%A0%8C%EB%8D%94%EB%A7%81-%EA%B3%84%EC%95%BD(%EC%9D%B4-%EC%B1%95%ED%84%B0%EC%9D%98-%EA%B8%B0%EB%B3%B8-%EB%BC%88%EB%8C%80)">23.2 URP 기준 전체 렌더링 계약(이 챕터의 기본 뼈대)</h2>
+<p>서브컬쳐 셰이더도 결국 URP 계약 위에서 돌아갑니다.</p>
+<ul>
+<li>Forward 기반: <code>UniversalForward</code>, <code>ShadowCaster</code>, <code>DepthOnly</code>, <code>Meta</code></li>
+<li>화면기반 효과 사용 시: <code>DepthNormals</code></li>
+<li>TAA/모션블러/리프로젝션: <code>MotionVectors</code> (+ XR이면 <code>XRMotionVectors</code>)</li>
+<li>Deferred 프로젝트: <code>UniversalGBuffer</code> 추가</li>
+</ul>
+<p>관련 상세 계약:</p>
+<ul>
+<li><a href="/20-urp-pass-tags-and-lightmode-contract"><code>book/20-urp-pass-tags-and-lightmode-contract.md</code></a></li>
+<li><a href="/18-urp-lit-compatible-pass-template"><code>book/18-urp-lit-compatible-pass-template.md</code></a></li>
+</ul>
+<h2 id="23.3-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%3A-stylized-pbr-bridge">23.3 아키텍처: Stylized-PBR Bridge</h2>
+<p>서브컬쳐 룩을 안정적으로 유지하려면 “완전 toon” 또는 “완전 PBR” 한쪽 극단보다, 아래 브리지 구조가 실무에서 유리합니다.</p>
+<pre>Parse error on line 1:
+flowchart TD  A[Mat
+^
+Expecting 'NEWLINE', 'SPACE', 'GRAPH', got 'ALPHA'</pre><p>핵심 아이디어:</p>
+<ul>
+<li>물리 기반 입력(노말, 거칠기, AO)은 유지한다.</li>
+<li>최종 라이트 전달 함수(램프, 스텝, 림, 페이스 SDF)는 아트 주도적으로 교체한다.</li>
+<li>시간축 안정성을 위해 노이즈/디더 패턴은 프레임 안정형으로 설계한다.</li>
+</ul>
+<h2 id="23.4-%ED%95%B5%EC%8B%AC-%EC%85%B0%EC%9D%B4%EB%94%A9-%ED%95%A8%EC%88%98(urp%2Fhlsl-%EC%8B%A4%EC%A0%84-%EA%B3%A8%EA%B2%A9)">23.4 핵심 셰이딩 함수(URP/HLSL 실전 골격)</h2>
+<p>아래 코드는 “서브컬쳐 하이브리드 조명”의 최소 골격입니다.</p>
+<pre><code class="language-hlsl">struct SubcultureParams
+{
+    half rampWeight;          // 0 = PBR diffuse, 1 = stylized ramp
+    half specStylizeWeight;   // 0 = GGX, 1 = hard spec
+    half rimPower;
+    half rimIntensity;
+    half shadowLift;          // 그림자 영역 들어올림
+};
+
+half EvalRamp(half ndl, TEXTURE2D_PARAM(rampTex, rampSmp))
+{
+    half2 uv = half2(saturate(ndl), 0.5h);
+    return SAMPLE_TEXTURE2D(rampTex, rampSmp, uv).r;
+}
+
+half3 EvalHybridDiffuse(half3 baseColor, half ndl, half ao, SubcultureParams p,
+                        TEXTURE2D_PARAM(rampTex, rampSmp))
+{
+    half pbr = saturate(ndl) * ao;
+    half toon = EvalRamp(ndl, TEXTURE2D_ARGS(rampTex, rampSmp));
+    half lit = lerp(pbr, toon, p.rampWeight);
+    lit = max(lit, p.shadowLift);
+    return baseColor * lit;
+}
+
+half EvalStylizedSpec(half3 N, half3 V, half3 L, half smoothness, SubcultureParams p)
+{
+    half3 H = normalize(L + V);
+    half ndh = saturate(dot(N, H));
+    half ggxLike = pow(ndh, lerp(16.0h, 128.0h, smoothness));
+    half hardSpec = smoothstep(0.75h, 0.9h, ndh);
+    return lerp(ggxLike, hardSpec, p.specStylizeWeight);
+}
+
+half3 EvalRim(half3 N, half3 V, half3 rimColor, SubcultureParams p)
+{
+    half fres = pow(1.0h - saturate(dot(N, V)), p.rimPower);
+    return rimColor * fres * p.rimIntensity;
+}
+</code></pre>
+<p>실무 팁:</p>
+<ul>
+<li><code>shadowLift</code>를 0보다 조금 올리면 얼굴/의상의 암부 뭉침이 줄어든다.</li>
+<li>스페큘러는 “강도”보다 “형태”를 먼저 잡아야 서브컬쳐 룩이 안정된다.</li>
+</ul>
+<h2 id="23.5-%EC%96%BC%EA%B5%B4-%EC%85%B0%EC%9D%B4%EB%8D%94%3A-sdf%2F%EB%A7%88%EC%8A%A4%ED%81%AC-%EA%B8%B0%EB%B0%98-%EC%A0%9C%EC%96%B4">23.5 얼굴 셰이더: SDF/마스크 기반 제어</h2>
+<p>얼굴은 일반 PBR보다 별도 계약을 두는 편이 안정적입니다.</p>
+<h3 id="23.5.1-%EC%96%BC%EA%B5%B4-%EB%AA%85%EC%95%94-%EC%B5%9C%EC%86%8C-%ED%8C%A8%ED%84%B4">23.5.1 얼굴 명암 최소 패턴</h3>
+<pre><code class="language-hlsl">// _FaceShadowTex: 좌우 비대칭을 포함한 얼굴 음영 마스크/SDF
+half EvalFaceLit(half2 faceUV, half3 headForwardWS, half3 headRightWS, half3 lightDirWS)
+{
+    half mask = SAMPLE_TEXTURE2D(_FaceShadowTex, sampler_FaceShadowTex, faceUV).r;
+
+    // 얼굴 로컬 축 기준 광원 방향성 투영
+    half front = dot(headForwardWS, lightDirWS); // 정면/역광
+    half side  = dot(headRightWS,   lightDirWS); // 좌/우 편차
+
+    // 아트 파라미터로 임계값을 제어
+    half threshold = saturate(_FaceShadowBias + front * _FaceShadowFrontScale + abs(side) * _FaceShadowSideScale);
+    return step(threshold, mask);
+}
+</code></pre>
+<h3 id="23.5.2-%ED%95%84%EC%88%98-%EC%95%88%EC%A0%95%ED%99%94">23.5.2 필수 안정화</h3>
+<ul>
+<li>헤드 로컬 축 기준으로 계산(월드 축 고정 금지)</li>
+<li>미러 UV 캐릭터는 좌우 반전 케이스를 별도 체크</li>
+<li>얼굴 전용 스무딩/노멀 보정을 헤어/의상과 분리</li>
+</ul>
+<h2 id="23.6-%ED%97%A4%EC%96%B4-%EC%85%B0%EC%9D%B4%EB%8D%94%3A-%EC%9D%B4%EC%A4%91-%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8-%2B-%EA%B0%80%EB%8B%A5-%EB%B0%A9%ED%96%A5">23.6 헤어 셰이더: 이중 하이라이트 + 가닥 방향</h2>
+<p>헤어는 “투명도”보다 “방향성 하이라이트”가 우선입니다.</p>
+<pre><code class="language-hlsl">half EvalHairLobe(half3 T, half3 V, half3 L, half shift, half power)
+{
+    half3 H = normalize(V + L);
+    half th = dot(normalize(T + shift * H), H);
+    return pow(saturate(th * 0.5h + 0.5h), power);
+}
+
+half3 EvalHairSpec(half3 tangentWS, half3 V, half3 L)
+{
+    half lobe1 = EvalHairLobe(tangentWS, V, L, _HairShift1, _HairPower1);
+    half lobe2 = EvalHairLobe(tangentWS, V, L, _HairShift2, _HairPower2);
+    return _HairSpecColor1.rgb * lobe1 + _HairSpecColor2.rgb * lobe2;
+}
+</code></pre>
+<p>권장:</p>
+<ul>
+<li>밝은 밴드 1개 + 얇은 보조 밴드 1개(이중 로브)</li>
+<li>가닥 흐름(탱전트 맵/버텍스 탱전트)을 하이라이트 계산의 1급 입력으로 사용</li>
+</ul>
+<h2 id="23.7-%EB%B0%98%ED%88%AC%EB%AA%85%2F%EC%9E%A5%EC%8B%9D-%EC%9E%AC%EC%A7%88%3A-oit%EC%99%80-%EB%B3%B4%EC%84%9D-%ED%91%9C%ED%98%84">23.7 반투명/장식 재질: OIT와 보석 표현</h2>
+<p>공개 자료에서 Infinity Nikki는 OIT 및 주얼리 재질(큐브맵/굴절) 최적화를 명시했습니다.<br>
+URP에서도 아래 방식으로 재현할 수 있습니다.</p>
+<h3 id="23.7.1-weighted-blended-oit(%EA%B0%9C%EB%85%90)">23.7.1 Weighted Blended OIT(개념)</h3>
+<pre><code class="language-hlsl">// 개념식
+accumColor += src.rgb * src.a * weight;
+accumAlpha += src.a * weight;
+final.rgb = accumColor / max(accumAlpha, 1e-4);
+final.a   = saturate(accumAlpha);
+</code></pre>
+<p>적용 순서:</p>
+<ol>
+<li>반투명 전용 누적 RT 구성(RenderGraph)</li>
+<li>반투명 오브젝트를 OIT pass로 누적</li>
+<li>합성 pass에서 카메라 컬러와 결합</li>
+</ol>
+<h3 id="23.7.2-%EB%B3%B4%EC%84%9D%2F%EC%95%A1%EC%84%B8%EC%84%9C%EB%A6%AC-%ED%91%9C%ED%98%84">23.7.2 보석/액세서리 표현</h3>
+<ul>
+<li>큐브맵 반사 + 뷰 의존 프레넬</li>
+<li>얇은 가짜 굴절(offset 샘플)로 광택 강조</li>
+<li>캐릭터 조명과 분리된 하이라이트 강도 보정 슬롯 제공</li>
+</ul>
+<h2 id="23.8-%EC%BA%90%EB%A6%AD%ED%84%B0-%EB%B0%B0%EA%B2%BD-%EB%B6%84%EB%A6%AC-%EC%A1%B0%EB%AA%85(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90%EC%97%90%EC%84%9C-%EB%A7%A4%EC%9A%B0-%EC%A4%91%EC%9A%94)">23.8 캐릭터-배경 분리 조명(서브컬쳐에서 매우 중요)</h2>
+<p>Wuthering Waves 공개 인터뷰의 “독립 캐릭터 조명 파이프라인” 단서를 URP에서 구현하면 보통 아래 구조가 됩니다.</p>
+<ol>
+<li>캐릭터를 Rendering Layer 또는 stencil로 마스킹</li>
+<li>캐릭터 전용 조명 보정(암부 리프트/림/스페큘러 스케일) 적용</li>
+<li>배경은 물리 기반을 더 유지하고 캐릭터는 스타일 보정 강도를 높임</li>
+</ol>
+<p>간단한 후처리 측 골격:</p>
+<pre><code class="language-csharp">// RendererFeature 개념 코드
+// 1) CharacterMask pass
+// 2) ColorGrade pass(scene LUT)
+// 3) CharacterSelectiveGrade pass(character LUT + mask)
+</code></pre>
+<p>이 구조를 쓰면 “월드 톤은 유지하면서 캐릭터만 읽기 좋게” 만들기 쉽습니다.</p>
+<h2 id="23.9-deferred-vs-forward-%EC%84%A0%ED%83%9D-%EB%A7%A4%ED%8A%B8%EB%A6%AD%EC%8A%A4(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%9A%A9)">23.9 Deferred vs Forward 선택 매트릭스(서브컬쳐 프로젝트용)</h2>
+<table>
+<thead>
+<tr>
+<th>프로젝트 조건</th>
+<th>권장</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>오픈월드 + 복수 화면효과(SSR/GTAO/리프로젝션) + 많은 불투명 재질</td>
+<td>Opaque는 Deferred, 투명/헤어/특수는 Forward</td>
+</tr>
+<tr>
+<td>모바일 비중 높고 재질 수 제한적</td>
+<td>Forward+ 중심 + 필요한 효과만 선택적 활성화</td>
+</tr>
+<tr>
+<td>2D/3D 혼합 서브컬쳐 UI·연출 비중 큼</td>
+<td>Forward 기반으로 단순화, 캐릭터 전용 보정 pass 강화</td>
+</tr>
+</tbody>
+</table>
+<p>결정 전에 반드시 확인:</p>
+<ul>
+<li><a href="/20-urp-pass-tags-and-lightmode-contract"><code>book/20-urp-pass-tags-and-lightmode-contract.md</code></a></li>
+<li><a href="/24-debugging-playbook-unity6-urp"><code>book/24-debugging-playbook-unity6-urp.md</code></a></li>
+</ul>
+<h2 id="23.10-%EB%B3%80%ED%98%95(variant)%EA%B3%BC-%EC%84%B1%EB%8A%A5-%EC%9A%B4%EC%98%81">23.10 변형(Variant)과 성능 운영</h2>
+<p>서브컬쳐 셰이더는 기능이 늘면서 variant 폭발이 쉽게 발생합니다.</p>
+<p>운영 규칙:</p>
+<ol>
+<li>기능을 “캐릭터 핵심/상황별/디버그” 3등급으로 분류</li>
+<li>핵심 외 키워드는 material-local(<code>shader_feature_local</code>) 우선</li>
+<li>모바일 tier에서는 얼굴/헤어/의상 중 비용 높은 항목부터 스케일 다운</li>
+<li>MotionVectors/DepthNormals는 “품질 옵션”이 아니라 “기능 계약”으로 취급</li>
+</ol>
+<h2 id="23.11-%EA%B5%AC%ED%98%84-%EC%88%9C%EC%84%9C(%EA%B6%8C%EC%9E%A5-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8)">23.11 구현 순서(권장 스프린트)</h2>
+<ol>
+<li><strong>Pass 계약 고정</strong>: Forward/Shadow/Depth/DepthNormals/MotionVectors</li>
+<li><strong>하이브리드 조명 도입</strong>: Ramp + Spec + Rim</li>
+<li><strong>얼굴 셰이더 분리</strong>: Face SDF/마스크</li>
+<li><strong>헤어 2로브 하이라이트</strong>: 탱전트 기반</li>
+<li><strong>반투명/OIT 적용</strong>: 의상/장식</li>
+<li><strong>캐릭터-배경 분리 보정</strong>: 마스크 + 선택적 LUT</li>
+<li><strong>Temporal 검증</strong>: TAA/모션블러에서 고스팅/플리커 점검</li>
+<li><strong>멀티플랫폼 튜닝</strong>: 품질 tier별 키워드/RT 비용 최적화</li>
+</ol>
+<h2 id="23.12-%EB%94%94%EB%B2%84%EA%B9%85-%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%EC%A0%84%EC%9A%A9)">23.12 디버깅 체크리스트(서브컬쳐 전용)</h2>
+<ul>
+<li>얼굴 명암이 광원 회전에 따라 튀면:
+<ul>
+<li>얼굴 로컬 축 계산, SDF 임계값, 노말 보정 순서 점검</li>
+</ul>
+</li>
+<li>헤어가 플라스틱처럼 보이면:
+<ul>
+<li>이중 로브의 폭/강도 분리, 탱전트 입력 정확도 점검</li>
+</ul>
+</li>
+<li>반투명 장식이 깜빡이면:
+<ul>
+<li>OIT 누적/합성 순서, depth write/test 상태 점검</li>
+</ul>
+</li>
+<li>TAA에서 외곽선/하이라이트가 번지면:
+<ul>
+<li>MotionVectors pass 소비 여부, 하이라이트 임계값 완화 점검</li>
+</ul>
+</li>
+<li>야간 네온에서 피부가 뜨면:
+<ul>
+<li>캐릭터 전용 LUT 강도와 shadowLift 상한점검</li>
+</ul>
+</li>
+</ul>
+<h2 id="23.13-%EA%B3%B5%EA%B0%9C-%EC%86%8C%EC%8A%A4(%EC%9E%91%EC%84%B1-%EA%B7%BC%EA%B1%B0)">23.13 공개 소스(작성 근거)</h2>
+<ul>
+<li>Wuthering Waves Unreal Engine 인터뷰: <a href="https://www.unrealengine.com/en-US/developer-interviews/how-kuro-games-is-leveraging-unreal-engine-to-expand-wuthering-waves-to-ps5-and-ensure-a-high-quality-player-experience">https://www.unrealengine.com/en-US/developer-interviews/how-kuro-games-is-leveraging-unreal-engine-to-expand-wuthering-waves-to-ps5-and-ensure-a-high-quality-player-experience</a></li>
+<li>Wuthering Waves 공식 Release Trailer(설명 기준 출시일): <a href="https://www.youtube.com/watch?v=R8htow_6tRc">https://www.youtube.com/watch?v=R8htow_6tRc</a></li>
+<li>Infinity Nikki 공식 출시 FAQ: <a href="https://infinitynikki.infoldgames.com/en/news/17">https://infinitynikki.infoldgames.com/en/news/17</a></li>
+<li>Infinity Nikki Unreal Engine 인터뷰(포르투갈어 페이지, 기술 항목 동일): <a href="https://www.unrealengine.com/pt-BR/developer-interviews/how-infiniti-engine-the-system-behind-infinity-nikki-brings-cozy-open-world-dress-up-adventure-to-life">https://www.unrealengine.com/pt-BR/developer-interviews/how-infiniti-engine-the-system-behind-infinity-nikki-brings-cozy-open-world-dress-up-adventure-to-life</a></li>
+<li>Infinity Nikki x Enlighten(GI) 발표: <a href="https://www.siliconstudio.co.jp/middleware/enlighten/en/blog/2025/20250206/">https://www.siliconstudio.co.jp/middleware/enlighten/en/blog/2025/20250206/</a></li>
+<li>ZZZ PS5 출시 공지(PlayStation Blog): <a href="https://blog.playstation.com/2024/04/11/zenless-zone-zero-launches-on-ps5-july-4-details-on-characters-combat-and-exploration/">https://blog.playstation.com/2024/04/11/zenless-zone-zero-launches-on-ps5-july-4-details-on-characters-combat-and-exploration/</a></li>
+<li>ZZZ Xbox 기술/플랫폼 공지(Xbox Wire): <a href="https://news.xbox.com/en-us/2025/06/06/zenless-zone-zero-coming-to-xbox/">https://news.xbox.com/en-us/2025/06/06/zenless-zone-zero-coming-to-xbox/</a></li>
+<li>Arknights: Endfield 공식 출시 공지: <a href="https://endfield.gryphline.com/en/news/10">https://endfield.gryphline.com/en/news/10</a></li>
+<li>Arknights: Endfield Technical Test 공지: <a href="https://endfield.gryphline.com/en/news/9">https://endfield.gryphline.com/en/news/9</a></li>
+</ul>
+</div>  </article> </main> <aside class="hidden border-l border-line/70 bg-paper/85 px-4 py-8 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-auto" aria-label="Table of contents"> <div class="rounded-2xl border border-line/70 bg-white/90 p-3 shadow-[0_16px_42px_-28px_rgba(14,26,36,0.5)]"> <div class="mb-2 flex items-center justify-between border-b border-line/70 pb-2"> <h2 class="font-display text-base font-semibold text-ink">TOC</h2> <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent"> 19 </span> </div> <ul class="space-y-1"> <li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#%EC%8B%A0%EA%B7%9C-%EC%8B%AC%ED%99%94-%EC%8B%9C%EB%A6%AC%EC%A6%88(28~48)-%EC%95%88%EB%82%B4" data-toc-link data-level="2"> 신규 심화 시리즈(28~48) 안내 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.0-%EC%B5%9C%EC%8B%A0-%ED%83%80%EC%9D%B4%ED%8B%80-%EC%8A%A4%EB%83%85%EC%83%B7(%EA%B3%B5%EA%B0%9C-%EC%A0%95%EB%B3%B4-%EA%B8%B0%EC%A4%80)" data-toc-link data-level="2"> 23.0 최신 타이틀 스냅샷(공개 정보 기준) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.1-%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%EC%85%B0%EC%9D%B4%EB%8D%94-%ED%92%88%EC%A7%88%EC%B6%95(%EC%95%84%ED%8A%B8-%ED%94%BC%EB%93%9C%EB%B0%B1%EC%9D%B4-%EB%B9%A8%EB%9D%BC%EC%A7%80%EB%8A%94-%EA%B8%B0%EC%A4%80)" data-toc-link data-level="2"> 23.1 서브컬쳐 셰이더 품질축(아트 피드백이 빨라지는 기준) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.2-urp-%EA%B8%B0%EC%A4%80-%EC%A0%84%EC%B2%B4-%EB%A0%8C%EB%8D%94%EB%A7%81-%EA%B3%84%EC%95%BD(%EC%9D%B4-%EC%B1%95%ED%84%B0%EC%9D%98-%EA%B8%B0%EB%B3%B8-%EB%BC%88%EB%8C%80)" data-toc-link data-level="2"> 23.2 URP 기준 전체 렌더링 계약(이 챕터의 기본 뼈대) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.3-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%3A-stylized-pbr-bridge" data-toc-link data-level="2"> 23.3 아키텍처: Stylized-PBR Bridge </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.4-%ED%95%B5%EC%8B%AC-%EC%85%B0%EC%9D%B4%EB%94%A9-%ED%95%A8%EC%88%98(urp%2Fhlsl-%EC%8B%A4%EC%A0%84-%EA%B3%A8%EA%B2%A9)" data-toc-link data-level="2"> 23.4 핵심 셰이딩 함수(URP/HLSL 실전 골격) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.5-%EC%96%BC%EA%B5%B4-%EC%85%B0%EC%9D%B4%EB%8D%94%3A-sdf%2F%EB%A7%88%EC%8A%A4%ED%81%AC-%EA%B8%B0%EB%B0%98-%EC%A0%9C%EC%96%B4" data-toc-link data-level="2"> 23.5 얼굴 셰이더: SDF/마스크 기반 제어 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.5.1-%EC%96%BC%EA%B5%B4-%EB%AA%85%EC%95%94-%EC%B5%9C%EC%86%8C-%ED%8C%A8%ED%84%B4" data-toc-link data-level="3"> 23.5.1 얼굴 명암 최소 패턴 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.5.2-%ED%95%84%EC%88%98-%EC%95%88%EC%A0%95%ED%99%94" data-toc-link data-level="3"> 23.5.2 필수 안정화 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.6-%ED%97%A4%EC%96%B4-%EC%85%B0%EC%9D%B4%EB%8D%94%3A-%EC%9D%B4%EC%A4%91-%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8-%2B-%EA%B0%80%EB%8B%A5-%EB%B0%A9%ED%96%A5" data-toc-link data-level="2"> 23.6 헤어 셰이더: 이중 하이라이트 + 가닥 방향 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.7-%EB%B0%98%ED%88%AC%EB%AA%85%2F%EC%9E%A5%EC%8B%9D-%EC%9E%AC%EC%A7%88%3A-oit%EC%99%80-%EB%B3%B4%EC%84%9D-%ED%91%9C%ED%98%84" data-toc-link data-level="2"> 23.7 반투명/장식 재질: OIT와 보석 표현 </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.7.1-weighted-blended-oit(%EA%B0%9C%EB%85%90)" data-toc-link data-level="3"> 23.7.1 Weighted Blended OIT(개념) </a> </li><li class="relative ml-3"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.7.2-%EB%B3%B4%EC%84%9D%2F%EC%95%A1%EC%84%B8%EC%84%9C%EB%A6%AC-%ED%91%9C%ED%98%84" data-toc-link data-level="3"> 23.7.2 보석/액세서리 표현 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.8-%EC%BA%90%EB%A6%AD%ED%84%B0-%EB%B0%B0%EA%B2%BD-%EB%B6%84%EB%A6%AC-%EC%A1%B0%EB%AA%85(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90%EC%97%90%EC%84%9C-%EB%A7%A4%EC%9A%B0-%EC%A4%91%EC%9A%94)" data-toc-link data-level="2"> 23.8 캐릭터-배경 분리 조명(서브컬쳐에서 매우 중요) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.9-deferred-vs-forward-%EC%84%A0%ED%83%9D-%EB%A7%A4%ED%8A%B8%EB%A6%AD%EC%8A%A4(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%9A%A9)" data-toc-link data-level="2"> 23.9 Deferred vs Forward 선택 매트릭스(서브컬쳐 프로젝트용) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.10-%EB%B3%80%ED%98%95(variant)%EA%B3%BC-%EC%84%B1%EB%8A%A5-%EC%9A%B4%EC%98%81" data-toc-link data-level="2"> 23.10 변형(Variant)과 성능 운영 </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.11-%EA%B5%AC%ED%98%84-%EC%88%9C%EC%84%9C(%EA%B6%8C%EC%9E%A5-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8)" data-toc-link data-level="2"> 23.11 구현 순서(권장 스프린트) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.12-%EB%94%94%EB%B2%84%EA%B9%85-%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8(%EC%84%9C%EB%B8%8C%EC%BB%AC%EC%B3%90-%EC%A0%84%EC%9A%A9)" data-toc-link data-level="2"> 23.12 디버깅 체크리스트(서브컬쳐 전용) </a> </li><li class="relative ml-0"> <a class="toc-link block rounded-lg border border-transparent px-2 py-1.5 text-sm leading-5 text-muted transition-colors hover:border-line hover:bg-accent-soft/50 hover:text-ink" href="#23.13-%EA%B3%B5%EA%B0%9C-%EC%86%8C%EC%8A%A4(%EC%9E%91%EC%84%B1-%EA%B7%BC%EA%B1%B0)" data-toc-link data-level="2"> 23.13 공개 소스(작성 근거) </a> </li> </ul> </div> </aside> </div> <script type="module" src="/_astro/DocsLayout.astro_astro_type_script_index_0_lang.D9DJBT56.js"></script> </body> </html>
