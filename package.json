@@ -10,7 +10,6 @@
     "predev": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 8088",
     "dev:8090": "astro dev --host 127.0.0.1 --port 8090",
-    "prebuild": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "build": "astro build",
     "prepreview": "node tools/generate-symbols-index-json.mjs && node tools/generate-shader-viewer-index.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 8088",

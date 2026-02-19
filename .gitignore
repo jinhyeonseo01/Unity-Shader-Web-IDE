@@ -35,3 +35,5 @@ tmp-delete-test.txt
 *.log
 *.out
 *.err
+
+PackageLoader/

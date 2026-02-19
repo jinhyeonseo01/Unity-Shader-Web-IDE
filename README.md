@@ -34,6 +34,9 @@ pnpm dev
 - 빌드: `pnpm build`
 - 빌드 결과 미리보기: `pnpm preview`
 - 미리보기 포트 변경(예시): `pnpm preview:8090`
+- 배포 전 수동 생성(필수):
+  - `pnpm gen:symbols-index`
+  - `pnpm gen:shader-viewer-index`
 - 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://example.com`)
 - 배포 빌드 예시:
   - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`

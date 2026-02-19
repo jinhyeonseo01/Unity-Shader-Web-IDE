@@ -20,6 +20,11 @@ Use this as the first mental model:
   - `book/public/generated/`: generated JSON payloads consumed at runtime.
 - `tools/`
   - Generation scripts (PowerShell + Node) for symbol/reference/viewer metadata.
+  - AI-readable PowerShell behavior spec: `tools/PS1_SCRIPTS_SPEC.md`
+  - Unity package fallback policy: `tools/PACKAGE_FALLBACK_POLICY.md`
+- `PackageLoader/`
+  - Local Unity loader project used to fetch/cache packages when root `Packages/` is missing required packages.
+  - See fallback policy: `tools/PACKAGE_FALLBACK_POLICY.md`
 - `Packages/`
   - Unity package sources used as indexing input.
   - Expected packages:
@@ -58,6 +63,7 @@ UI-specific notes:
 Main entrypoint:
 
 - `tools/generate-all.ps1`
+- Script-level behavior spec for all `*.ps1`: `tools/PS1_SCRIPTS_SPEC.md`
 
 What it orchestrates:
 
@@ -138,6 +144,13 @@ Full static build:
 
 ```bash
 pnpm build
+```
+
+Before deployment (manual generation required):
+
+```bash
+pnpm gen:symbols-index
+pnpm gen:shader-viewer-index
 ```
 
 Regenerate generated references + viewer index (PowerShell):
