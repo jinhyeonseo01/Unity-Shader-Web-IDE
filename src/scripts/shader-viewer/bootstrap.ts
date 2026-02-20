@@ -999,7 +999,14 @@ async function ensureModel(state: ViewerRuntimeState, fileId: string): Promise<a
 }
 
 function setStatus(state: ViewerRuntimeState, text: string): void {
-  state.statusEl.textContent = text;
+  const value = String(text || "");
+  state.statusEl.textContent = value;
+  // Preserve full status text in native tooltip when toolbar space truncates the label.
+  if (value) {
+    state.statusEl.setAttribute("title", value);
+  } else {
+    state.statusEl.removeAttribute("title");
+  }
 }
 
 function updateFileList(state: ViewerRuntimeState): void {
