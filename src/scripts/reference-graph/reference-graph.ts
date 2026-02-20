@@ -50,7 +50,7 @@ import type { ReferenceGraphManifest } from "./types";
 type MountedRefGraphLayout = {
   markerId: string;
   shellEl: HTMLElement;
-  controlsEl: HTMLElement;
+  searchControlsEl: HTMLElement;
   historyBackButton: HTMLButtonElement;
   historyForwardButton: HTMLButtonElement;
   resetControlsButton: HTMLButtonElement;
@@ -149,13 +149,13 @@ type GraphRuntimeState = {
   selectedRootId: string;
   direction: GraphDirection;
   showCycleReferences: boolean;
-  settingsUiOpen: boolean;
+  settingsPanelOpen: boolean;
   simulationActiveFps: number;
   fileTypeFilter: GraphFileTypeFilter;
   maxDepth: number;
   forceTuning: ForceTuning;
   searchQuery: string;
-  searchUiFocused: boolean;
+  searchPanelOpen: boolean;
   lastSearchResults: GraphFileMeta[];
   currentTraversal: GraphTraversalResult | null;
   currentLayout: GraphLayout | null;
@@ -381,10 +381,12 @@ function syncForceControlInputs(state: GraphRuntimeState): void {
 }
 
 function syncSearchUiState(state: GraphRuntimeState): void {
-  state.root.classList.toggle("is-search-active", state.searchUiFocused);
-  state.layout.searchToggleButton.classList.toggle("is-active", state.searchUiFocused);
-  state.layout.searchToggleButton.setAttribute("aria-expanded", String(state.searchUiFocused));
-  const searchToggleLabel = state.searchUiFocused ? "Close file search" : "Open file search";
+  const isOpen = state.searchPanelOpen;
+  // Scope search-open styling to the controls overlay itself to reduce cross-layout side effects.
+  state.layout.searchControlsEl.dataset.searchState = isOpen ? "open" : "closed";
+  state.layout.searchToggleButton.classList.toggle("is-active", isOpen);
+  state.layout.searchToggleButton.setAttribute("aria-expanded", String(isOpen));
+  const searchToggleLabel = isOpen ? "Close file search" : "Open file search";
   state.layout.searchToggleButton.setAttribute("aria-label", searchToggleLabel);
   state.layout.searchToggleButton.title = searchToggleLabel;
 }
@@ -395,7 +397,7 @@ function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
   panelEl.style.removeProperty("--rg-settings-panel-shift-x");
   panelEl.style.removeProperty("--rg-settings-panel-shift-y");
   panelEl.style.removeProperty("--rg-settings-panel-max-height");
-  if (!state.settingsUiOpen) return;
+  if (!state.settingsPanelOpen) return;
 
   const rootRect = state.root.getBoundingClientRect();
   if (rootRect.width <= 0 || rootRect.height <= 0) return;
@@ -435,13 +437,15 @@ function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
 }
 
 function syncSettingsUiState(state: GraphRuntimeState): void {
-  state.root.classList.toggle("is-settings-open", state.settingsUiOpen);
-  state.layout.settingsToggleButton.classList.toggle("is-active", state.settingsUiOpen);
-  state.layout.settingsToggleButton.setAttribute("aria-expanded", String(state.settingsUiOpen));
-  state.layout.settingsToggleLabelEl.textContent = state.settingsUiOpen
+  const isOpen = state.settingsPanelOpen;
+  // Keep settings-panel open/close style state local to corner controls.
+  state.layout.cornerControlsEl.dataset.settingsState = isOpen ? "open" : "closed";
+  state.layout.settingsToggleButton.classList.toggle("is-active", isOpen);
+  state.layout.settingsToggleButton.setAttribute("aria-expanded", String(isOpen));
+  state.layout.settingsToggleLabelEl.textContent = isOpen
     ? "Graph Controls: On"
     : "Graph Controls: Off";
-  if (!state.settingsUiOpen) {
+  if (!isOpen) {
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-max-height");
@@ -496,19 +500,30 @@ function blurActiveElementInside(container: HTMLElement): void {
   }
 }
 
-function closeSearchOverlay(state: GraphRuntimeState): void {
-  blurActiveElementInside(state.layout.controlsEl);
-  if (!state.searchUiFocused) return;
-  state.searchUiFocused = false;
+// Single entry point for search-overlay open/close so aria/class/data-state stay in sync.
+function setSearchOverlayOpen(state: GraphRuntimeState, nextOpen: boolean): void {
+  if (state.searchPanelOpen === nextOpen) return;
+  state.searchPanelOpen = nextOpen;
   syncSearchUiState(state);
+}
+
+function closeSearchOverlay(state: GraphRuntimeState): void {
+  blurActiveElementInside(state.layout.searchControlsEl);
+  setSearchOverlayOpen(state, false);
+}
+
+// Single entry point for settings-overlay open/close to preserve clamp lifecycle.
+function setSettingsOverlayOpen(state: GraphRuntimeState, nextOpen: boolean): void {
+  if (state.settingsPanelOpen === nextOpen) return;
+  state.settingsPanelOpen = nextOpen;
+  syncSettingsUiState(state);
 }
 
 // Collapse right controls overlay while safely releasing focus from inner controls.
 function closeSettingsOverlay(state: GraphRuntimeState): void {
-  if (!state.settingsUiOpen) return;
+  if (!state.settingsPanelOpen) return;
   blurActiveElementInside(state.layout.settingsPanelEl);
-  state.settingsUiOpen = false;
-  syncSettingsUiState(state);
+  setSettingsOverlayOpen(state, false);
 }
 
 // Restore graph-view knobs to default traversal/render tuning and rerender from scratch.
@@ -2012,48 +2027,52 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const defaultLinkDistancePct = Math.round(DEFAULT_FORCE_TUNING.linkDistance * 100);
   root.innerHTML = `
     <div class="shader-refgraph-shell">
-      <section class="shader-refgraph-controls">
-        <div class="shader-refgraph-search-row">
+      <div class="shader-refgraph-search-controls" data-rg-search-controls data-search-state="closed">
+        <div class="shader-refgraph-search-actions">
           <button
             type="button"
-            class="shader-refgraph-icon-button shader-refgraph-search-toggle"
+            class="shader-refgraph-action-button shader-refgraph-search-toggle"
             data-rg-toggle-search
             aria-label="Open file search"
             aria-expanded="false"
             title="Open file search"
           >
-            <span class="shader-refgraph-icon-slot" data-rg-search-icon></span>
+            <span class="shader-refgraph-action-icon" data-rg-search-icon></span>
             <span class="shader-refgraph-search-toggle-label">File search</span>
           </button>
-          <div class="shader-refgraph-search-body">
-            <div class="shader-refgraph-search-head">
-              <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
-            </div>
-            <input
-              id="${searchInputId}"
-              class="shader-refgraph-input"
-              type="search"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Search by file path (.shader / .hlsl / .compute)"
-            />
-          </div>
         </div>
-        <div class="shader-refgraph-search-panel">
-          <div class="shader-refgraph-tab-row">
-            <div class="shader-refgraph-tabs" role="tablist" aria-label="File type filter">
-              <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">All</button>
-              <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">Shader</button>
-              <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">HLSL</button>
-              <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">Compute</button>
+        <section class="shader-refgraph-controls">
+          <div class="shader-refgraph-search-row">
+            <div class="shader-refgraph-search-body">
+              <div class="shader-refgraph-search-head">
+                <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+              </div>
+              <input
+                id="${searchInputId}"
+                class="shader-refgraph-input"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Search by file path (.shader / .hlsl / .compute)"
+              />
             </div>
           </div>
-          <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
-          <div class="shader-refgraph-search-results" data-rg-results></div>
-        </div>
-      </section>
+          <div class="shader-refgraph-search-panel">
+            <div class="shader-refgraph-tab-row">
+              <div class="shader-refgraph-tabs" role="tablist" aria-label="File type filter">
+                <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">All</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">Shader</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">HLSL</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">Compute</button>
+              </div>
+            </div>
+            <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
+            <div class="shader-refgraph-search-results" data-rg-results></div>
+          </div>
+        </section>
+      </div>
 
-      <div class="shader-refgraph-corner-controls" data-rg-corner-controls>
+      <div class="shader-refgraph-corner-controls" data-rg-corner-controls data-settings-state="closed">
         <div class="shader-refgraph-corner-actions">
           <button
             type="button"
@@ -2086,11 +2105,11 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
           </button>
           <button
             type="button"
-            class="shader-refgraph-tab shader-refgraph-settings-toggle"
+            class="shader-refgraph-action-button shader-refgraph-settings-toggle"
             data-rg-toggle-settings
             aria-expanded="false"
           >
-            <span class="shader-refgraph-tab-icon" data-rg-settings-icon></span>
+            <span class="shader-refgraph-action-icon" data-rg-settings-icon></span>
             <span data-rg-settings-label>Graph Controls: Off</span>
           </button>
         </div>
@@ -2240,7 +2259,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const layout: MountedRefGraphLayout = {
     markerId,
     shellEl: root.querySelector<HTMLElement>(".shader-refgraph-shell")!,
-    controlsEl: root.querySelector<HTMLElement>(".shader-refgraph-controls")!,
+    searchControlsEl: root.querySelector<HTMLElement>("[data-rg-search-controls]")!,
     historyBackButton: root.querySelector<HTMLButtonElement>("[data-rg-history-back]")!,
     historyForwardButton: root.querySelector<HTMLButtonElement>("[data-rg-history-forward]")!,
     resetControlsButton: root.querySelector<HTMLButtonElement>("[data-rg-reset-controls]")!,
@@ -2311,13 +2330,13 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     selectedRootId: "",
     direction: "downstream",
     showCycleReferences: true,
-    settingsUiOpen: false,
+    settingsPanelOpen: false,
     simulationActiveFps: DEFAULT_SIMULATION_ACTIVE_FPS,
     fileTypeFilter: "all",
     maxDepth: DEFAULT_MAX_DEPTH,
     forceTuning: { ...DEFAULT_FORCE_TUNING },
     searchQuery: "",
-    searchUiFocused: false,
+    searchPanelOpen: false,
     lastSearchResults: [],
     currentTraversal: null,
     currentLayout: null,
@@ -2372,7 +2391,7 @@ function bindPercentForceControl(
 // Bind UI events for search/toggles/controls and outside-click overlay handling.
 function registerUiHandlers(state: GraphRuntimeState): void {
   const scheduleSettingsPanelClamp = () => {
-    if (!state.settingsUiOpen) return;
+    if (!state.settingsPanelOpen) return;
     window.requestAnimationFrame(() => {
       clampSettingsPanelToViewport(state);
     });
@@ -2390,7 +2409,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
       clearPinnedHover(state);
       setHoveredNode(state, null);
     }
-    if (target && state.layout.controlsEl.contains(target)) {
+    if (target && state.layout.searchControlsEl.contains(target)) {
       return;
     }
     if (target && state.layout.cornerControlsEl.contains(target)) {
@@ -2400,22 +2419,21 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     closeSettingsOverlay(state);
   });
 
-  state.layout.controlsEl.addEventListener("focusin", () => {
+  state.layout.searchControlsEl.addEventListener("focusin", () => {
     const target = document.activeElement as Element | null;
     if (target?.closest("[data-rg-toggle-search]")) return;
-    state.searchUiFocused = true;
-    syncSearchUiState(state);
+    setSearchOverlayOpen(state, true);
   });
-  state.layout.controlsEl.addEventListener("focusout", (event: FocusEvent) => {
+  state.layout.searchControlsEl.addEventListener("focusout", (event: FocusEvent) => {
     const next = event.relatedTarget as Node | null;
-    if (next && state.layout.controlsEl.contains(next)) return;
+    if (next && state.layout.searchControlsEl.contains(next)) return;
     closeSearchOverlay(state);
   });
 
   state.layout.searchInputEl.addEventListener("input", () => {
     state.searchQuery = state.layout.searchInputEl.value;
     renderSearchResults(state);
-    syncSearchUiState(state);
+    setSearchOverlayOpen(state, true);
   });
 
   state.layout.searchInputEl.addEventListener("keydown", (event: KeyboardEvent) => {
@@ -2435,14 +2453,13 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   });
 
   state.layout.searchToggleButton.addEventListener("click", () => {
-    const nextOpen = !state.searchUiFocused;
+    const nextOpen = !state.searchPanelOpen;
     if (!nextOpen) {
       closeSearchOverlay(state);
       return;
     }
-    // Open search from compact icon mode and immediately focus the input.
-    state.searchUiFocused = true;
-    syncSearchUiState(state);
+    // Open search from compact button mode and immediately focus the input.
+    setSearchOverlayOpen(state, true);
     window.requestAnimationFrame(() => {
       state.layout.searchInputEl.focus();
     });
@@ -2476,8 +2493,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     applyCycleReferenceVisibility(state);
   });
   state.layout.settingsToggleButton.addEventListener("click", () => {
-    state.settingsUiOpen = !state.settingsUiOpen;
-    syncSettingsUiState(state);
+    setSettingsOverlayOpen(state, !state.settingsPanelOpen);
   });
 
   for (const button of state.layout.typeButtons) {

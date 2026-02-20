@@ -48,14 +48,29 @@
     min-width: 0;
   }
 
-  .shader-refgraph-controls {
-    @apply rounded-xl border p-2.5;
+  .shader-refgraph-search-controls {
     position: absolute;
     top: 0.55rem;
     left: 0.55rem;
-    width: min(30rem, calc(100% - 1.1rem));
-    max-height: calc(100% - 1.5rem);
+    right: 0.55rem;
     z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.34rem;
+    pointer-events: none;
+  }
+
+  .shader-refgraph-search-actions,
+  .shader-refgraph-controls {
+    pointer-events: auto;
+  }
+
+  .shader-refgraph-controls {
+    @apply rounded-xl border p-2.5;
+    display: none;
+    width: min(30rem, 100%);
+    max-height: min(27rem, calc(100vh - 6rem));
     overflow: hidden;
     border-color: #b9cce2;
     background: var(--srg-overlay-bg);
@@ -65,10 +80,8 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.36);
   }
 
-  /* Keep the search controls compact before search is expanded. */
-  .shader-refgraph-root:not(.is-search-active) .shader-refgraph-controls {
-    width: fit-content;
-    max-width: calc(100% - 1.1rem);
+  .shader-refgraph-search-controls[data-search-state="open"] .shader-refgraph-controls {
+    display: block;
   }
 
   .shader-refgraph-corner-controls {
@@ -93,12 +106,42 @@
     @apply whitespace-nowrap;
   }
 
-  .shader-refgraph-settings-toggle {
-    @apply whitespace-nowrap;
+  .shader-refgraph-action-button {
+    @apply inline-flex items-center rounded-md border font-mono uppercase tracking-[0.08em] outline-none transition-colors;
+    min-height: var(--srg-corner-control-size);
+    gap: 0.4rem;
+    padding-left: 0.62rem;
+    padding-right: 0.72rem;
+    font-size: 0.63rem;
+    line-height: 1;
+    white-space: nowrap;
+    border-color: #bfd2e7;
+    color: #4e6b8c;
+    background: rgba(255, 255, 255, 0.84);
+  }
+
+  .shader-refgraph-action-button:hover,
+  .shader-refgraph-action-button:focus-visible {
+    border-color: #5a92d5;
+    color: #173454;
+    background: #edf4ff;
+  }
+
+  .shader-refgraph-action-button.is-active {
+    border-color: #5a92d5;
+    color: #173454;
+    background: #edf4ff;
+  }
+
+  .shader-refgraph-action-icon {
     display: inline-flex;
     align-items: center;
-    gap: 0.42rem;
-    min-height: var(--srg-corner-control-size);
+    justify-content: center;
+    line-height: 0;
+  }
+
+  .shader-refgraph-settings-toggle {
+    justify-content: center;
   }
 
   .shader-refgraph-settings-panel {
@@ -120,7 +163,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
-  .shader-refgraph-root.is-settings-open .shader-refgraph-settings-panel {
+  .shader-refgraph-corner-controls[data-settings-state="open"] .shader-refgraph-settings-panel {
     display: block;
   }
 
@@ -136,6 +179,11 @@
     margin-top: 0.45rem;
   }
 
+  .shader-refgraph-search-actions {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .shader-refgraph-search-row {
     @apply flex items-center gap-1.5;
   }
@@ -148,47 +196,34 @@
   }
 
   .shader-refgraph-search-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.38rem;
+    justify-content: flex-start;
     width: auto;
     min-width: 0;
-    padding: 0 0.58rem;
-    line-height: 1;
     flex: 0 0 auto;
+    padding-left: 0.48rem;
+    padding-right: 0.5rem;
   }
 
-  .shader-refgraph-search-toggle.is-active {
-    border-color: #5a92d5;
-    color: #173454;
-    background: #edf4ff;
+  .shader-refgraph-search-controls[data-search-state="open"] .shader-refgraph-search-toggle {
     padding: 0 0.72rem;
   }
 
   .shader-refgraph-search-toggle-label {
     @apply font-mono text-[0.63rem] uppercase tracking-[0.08em];
+    display: inline-flex;
+    align-items: center;
     white-space: nowrap;
   }
 
   .shader-refgraph-search-body {
-    display: none;
+    display: grid;
     flex: 1 1 auto;
     min-width: 0;
     gap: 0.35rem;
   }
 
-  .shader-refgraph-root.is-search-active .shader-refgraph-search-body {
-    display: grid;
-  }
-
   .shader-refgraph-search-panel {
-    display: none;
     margin-top: 0.28rem;
-  }
-
-  .shader-refgraph-root.is-search-active .shader-refgraph-search-panel {
-    display: block;
   }
 
   .shader-refgraph-input-label {
@@ -207,16 +242,11 @@
     flex: 0 0 auto;
   }
 
-  .shader-refgraph-icon-slot,
-  .shader-refgraph-tab-icon {
+  .shader-refgraph-icon-slot {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     line-height: 0;
-  }
-
-  .shader-refgraph-tab-icon {
-    margin-right: 0.05rem;
   }
 
   .shader-refgraph-icon-button:hover,
@@ -332,7 +362,7 @@
 
   .markdown-body .shader-refgraph-status {
     /* Keep the runtime summary compact so controls remain visually primary. */
-    @apply mt-0.5 font-mono text-[0.52rem];
+    @apply mt-0.5 font-mono text-[0.58rem];
     line-height: 1.15;
     color: #365473;
   }
@@ -688,7 +718,7 @@
     }
 
     .shader-refgraph-controls {
-      width: min(28rem, calc(100% - 1.1rem));
+      width: min(28rem, 100%);
     }
 
   }
@@ -699,17 +729,16 @@
       min-height: 24rem;
     }
 
-    .shader-refgraph-controls {
-      @apply p-2.5;
+    .shader-refgraph-search-controls {
       top: 0.5rem;
       left: 0.5rem;
-      width: calc(100% - 1rem);
-      max-height: calc(100% - 1.2rem);
+      right: 0.5rem;
     }
 
-    .shader-refgraph-root:not(.is-search-active) .shader-refgraph-controls {
-      width: fit-content;
-      max-width: calc(100% - 1rem);
+    .shader-refgraph-controls {
+      @apply p-2.5;
+      width: min(26rem, 100%);
+      max-height: min(23rem, calc(100vh - 5.5rem));
     }
 
     .shader-refgraph-corner-controls {

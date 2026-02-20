@@ -132,6 +132,19 @@
 
 위 변경은 동작 보존을 전제로, 가독성과 수정 안전성(변경 지점 축소)을 높이기 위한 구조 정리에 집중했다.
 
+## 최근 리팩터링 (2026-02-20)
+
+- `reference-graph.ts`
+  - 오버레이 열림 상태 필드명을 `searchPanelOpen` / `settingsPanelOpen`으로 정리했다.
+  - 오버레이 토글 진입점을 `setSearchOverlayOpen()` / `setSettingsOverlayOpen()`으로 단일화했다.
+  - search/settings 상태 동기화는 루트 전역 클래스 대신 각 오버레이 컨테이너 `data-* state`로 반영한다.
+  - `File search`는 settings와 동일하게 `토글 버튼(외부) + 패널(하단)` 구조로 분리했다.
+- `reference-graph.css`
+  - 검색/설정 오버레이 표시 조건을 `data-search-state` / `data-settings-state` 기반으로 재구성했다.
+  - `File search` / `Graph Controls` 텍스트 버튼을 공용 `shader-refgraph-action-button`으로 통합했다.
+
+위 변경은 버튼/오버레이 스타일 수정 시 파급 범위를 해당 컨테이너 내부로 제한해, 반복 수정에서 깨지기 쉬운 구조를 완화하기 위한 것이다.
+
 ## UI 컨트롤
 
 - Direction: downstream/upstream
@@ -143,9 +156,10 @@
 - 기본 스타일 기준: 오버레이 알파 0.2~0.24, blur 1px 초저강도 처리.
 - `Graph Controls` 설정 패널은 오픈 시 뷰포트/그래프 루트 경계 안으로 위치를 자동 보정한다.
 - 검색 결과 리스트는 기존 대비 1.25x 세로 공간(Desktop `13.75rem/40vh`, Mobile `11.5rem/35vh`)을 사용한다.
-- 상태 요약 문구(`Downstream · ... · sim`)는 `0.52rem` + compact line-height(`1.15`)로 유지하며, prose 기본 문단 스타일보다 우선 적용한다.
-- `File search`는 기본 상태에서 돋보기 아이콘 + `File search` 텍스트의 compact 버튼으로 노출하고, 클릭 시 입력창/검색 패널을 펼친다.
+- 상태 요약 문구(`Downstream · ... · sim`)는 `0.58rem` + compact line-height(`1.15`)로 유지하며, prose 기본 문단 스타일보다 우선 적용한다.
+- `File search`는 기본 상태에서 Lucide `Search` 아이콘 + `File search` 텍스트 버튼만 노출하고, 클릭 시 버튼 하단에 검색 패널을 펼친다.
 - `Back/Forward/Reset` 및 `File search` 아이콘 버튼 크기는 `Graph Controls` 토글 높이와 동일하게 맞춘다.
+- search/settings 오버레이 열림 상태는 루트 클래스가 아니라 각 섹션의 `data-search-state` / `data-settings-state`로 관리한다.
 
 ## 상태 핵심
 
