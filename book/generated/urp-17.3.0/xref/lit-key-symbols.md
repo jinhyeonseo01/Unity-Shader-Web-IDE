@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모
 
 # URP HLSL Xref: Lit key symbols
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-21
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`

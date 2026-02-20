@@ -67,6 +67,69 @@
   - `linkDistance`: spring 목표 길이 배율
 - alpha(heat) 기반으로 점진 냉각, 상호작용 시 재가열
 
+## V2 하이브리드 레이아웃 (Topology-first + Constrained-force)
+
+- 기본 레이아웃 버전은 `v2`이며, URL `?rg-layout=v1`로 즉시 fallback 가능하다.
+- `v2`는 다음 순서로 배치된다.
+  - Topology-first:
+    - depth 레이어 유지 + 대표 부모(anchor) 보존
+    - 섹터 블록 정렬(`sector -> parent anchor -> sibling`) 후 각도 윈도우 배정
+  - Constrained-force:
+    - force는 자유 배치가 아니라 보정 용도로만 사용
+    - target 반경 soft limit + parent-child 최대 거리 soft limit 적용
+    - depth 1~2 섹터 응집 강화, depth 3+ 감쇠
+  - Spatial pair interaction:
+    - 대규모 노드에서 샘플링 pair 대신 uniform-grid 인접 셀 기반 반발/충돌 사용
+
+### V2 런타임 순서
+
+1. `resolveLayoutVersionFromUrl()`로 `v1|v2` 결정(기본 `v2`)
+2. `resolveSectorContext()`로 traversal 단위 섹터 컨텍스트 계산
+3. `buildRadialLayout(..., options)`에 섹터 옵션 주입
+4. `layoutTransition(220ms)`로 이전 좌표 -> 신규 target 보간
+5. `stepForceSimulation()`에서 제약형 force + spatial pair 적용
+6. 통합 이후 `resolveResidualOverlaps()`로 잔여 카드 겹침 해소
+7. 전환 종료 후 일반 냉각 루프 유지 (`alpha` 감쇠)
+
+### V2 핵심 헬퍼 경로
+
+- `reference-graph.ts`
+  - `resolveSectorContext()`
+  - `resolveRadialLayoutOptions()`
+  - `buildForceStepContext()`
+- `reference-graph-core.ts`
+  - `buildLayerAnglesV2()`
+  - `buildSectorWindowGroups()`
+- `reference-graph-force.ts`
+  - `applyPairInteractions()` (spatial path 포함)
+  - `applySoftDistanceLimit()` (target/parent 제약 공통)
+  - `resolveResidualOverlaps()` (통합 이후 잔여 충돌 보정)
+
+## 섹터 컨텍스트 규칙 (V2)
+
+- `.shader` 루트
+  - depth 1: pass range 기반 섹터 할당
+  - depth 2: 부모 pass 섹터 영향 강 유지
+  - depth 3+: pass 영향 감쇠, package+dir 섹터와 혼합
+  - 다중 pass 연결 노드: `Shared Sector`
+- 비 `.shader` 루트
+  - 전 depth에서 `Package+Dir` 섹터 고정
+- pass range 소스
+  - 우선 `manifest.shaderPassRanges[fileId]`
+  - 구 데이터(미존재)에서는 include line 분포 기반 추론 fallback 사용
+
+## 레이아웃 검증 스크립트
+
+- 명령: `pnpm check:refgraph-layout`
+- 스크립트: `tools/check-reference-graph-layout.mjs`
+- 출력 지표
+  - target 이탈: `p50/p90/p95/p99/max`
+  - outlier 개수
+  - 카드 중심 겹침 비율
+  - edge 길이 분산
+  - sector assigned 비율 / shared 비율
+- 지표는 목표치(지향) 확인용이며, 하드 게이트는 런타임 안정성(붕괴/NaN/실패 없음)이다.
+
 ## 실선/점선 분류 규칙
 
 - depth 계산은 BFS로 유지
@@ -106,6 +169,10 @@
 - 노드 hover/focus:
   - incoming/outgoing 방향 강조
   - 비관련 노드/엣지 dim 처리
+- 루트/필터 전환 시 보간:
+  - 전환 보간은 `220ms` 고정
+  - 검색 Enter/검색 클릭/Set as root 모두 동일 안정화 경로를 사용
+  - 큰 오차(outlier) 노드는 전환 시 target 근처로 재초기화하여 점프를 억제
 
 ### 루트 선택 흐름
 

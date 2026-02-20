@@ -1344,6 +1344,35 @@ async function generateForVersion({ repoRoot, versionDir, config }) {
   };
   await writeJson(path.join(symbolsRoot, "symbol-index.json"), symbolIndexPayload);
 
+  // V2 hint: persist pass line ranges in manifest so reference-graph can seed pass sectors deterministically.
+  const shaderPassRanges = Object.create(null);
+  for (const filePayload of filePayloads) {
+    if (filePayload.language !== "shaderlab") {
+      continue;
+    }
+
+    const passRanges = (filePayload.outline || [])
+      .filter((entry) => entry.kind === "pass")
+      .map((entry) => {
+        const startLine = Number(entry?.range?.start?.line);
+        const endLine = Number(entry?.range?.end?.line);
+        if (!Number.isFinite(startLine) || !Number.isFinite(endLine)) {
+          return null;
+        }
+        return {
+          name: String(entry.name || `Pass ${startLine}`),
+          startLine: Math.max(1, Math.floor(startLine)),
+          endLine: Math.max(Math.floor(startLine), Math.floor(endLine)),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.startLine - b.startLine);
+
+    if (passRanges.length > 0) {
+      shaderPassRanges[filePayload.fileId] = passRanges;
+    }
+  }
+
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
     generatedAt,
@@ -1375,6 +1404,7 @@ async function generateForVersion({ repoRoot, versionDir, config }) {
       languageContext: inc.languageContext,
       range: inc.range,
     })),
+    shaderPassRanges,
     builtinDocs: {
       semantics: SEMANTIC_DOCS,
       intrinsics: INTRINSIC_DOCS,

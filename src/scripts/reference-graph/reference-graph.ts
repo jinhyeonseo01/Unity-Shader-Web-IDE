@@ -18,10 +18,12 @@ import {
   type GraphDirection,
   type GraphFileMeta,
   type GraphFileTypeFilter,
+  type BuildRadialLayoutOptions,
   type GraphLayout,
   type GraphModel,
   type GraphTraversalResult,
   type PositionedNode,
+  type RadialLayoutVersion,
   type RootRelevanceScore,
   type TraversedEdge,
 } from "./reference-graph-core";
@@ -43,7 +45,11 @@ import {
   Search,
   Settings2,
 } from "lucide";
-import type { ReferenceGraphManifest } from "./types";
+import type {
+  ReferenceGraphIncludeEdge,
+  ReferenceGraphManifest,
+  ReferenceGraphShaderPassRange,
+} from "./types";
 
 // Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
 
@@ -142,10 +148,25 @@ type RenderedEdgeBinding = {
   labelEl: SVGTextElement | null;
 };
 
+type LayoutTransitionState = {
+  startedAt: number;
+  durationMs: number;
+  fromByFileId: Map<string, { x: number; y: number }>;
+};
+
+type GraphSectorContext = {
+  sharedSectorId: string;
+  sectorByFileId: Map<string, string>;
+  sectorWeightByFileId: Map<string, number>;
+  sectorOrderById: Map<string, number>;
+};
+
 type GraphRuntimeState = {
   root: HTMLElement;
+  manifest: ReferenceGraphManifest;
   model: GraphModel;
   layout: MountedRefGraphLayout;
+  layoutVersion: RadialLayoutVersion;
   selectedRootId: string;
   direction: GraphDirection;
   showCycleReferences: boolean;
@@ -159,6 +180,8 @@ type GraphRuntimeState = {
   lastSearchResults: GraphFileMeta[];
   currentTraversal: GraphTraversalResult | null;
   currentLayout: GraphLayout | null;
+  currentSectorContext: GraphSectorContext | null;
+  layoutTransition: LayoutTransitionState | null;
   rootScores: Map<string, RootRelevanceScore>;
   adjacencyOut: Map<string, Set<string>>;
   adjacencyIn: Map<string, Set<string>>;
@@ -224,6 +247,8 @@ const SIMULATION_IDLE_AFTER_MS = 7000;
 const SIMULATION_LOW_MOTION_ENERGY = 0.16;
 const SIMULATION_SETTLE_ENERGY = 0.05;
 const SIMULATION_SETTLE_ALPHA = 0.115;
+const LAYOUT_TRANSITION_DURATION_MS = 220;
+const SHARED_SECTOR_ID = "__shared__";
 
 const DEFAULT_FORCE_TUNING: ForceTuning = {
   center: 0.24,
@@ -343,6 +368,395 @@ function getRenderedPosition(state: GraphRuntimeState, fileId: string): Position
     };
   }
   return getNodeTargetPosition(state, fileId);
+}
+
+function resolveLayoutVersionFromUrl(): RadialLayoutVersion {
+  // V2 hint: default to v2 unless caller explicitly asks for `?rg-layout=v1`.
+  const value = new URL(window.location.href).searchParams.get("rg-layout");
+  return value === "v1" ? "v1" : "v2";
+}
+
+function resolvePackageScope(fileId: string): string {
+  const normalized = String(fileId || "").replace(/\\/g, "/");
+  const firstSegment = normalized.split("/").find((segment) => segment.trim().length > 0);
+  return firstSegment ? firstSegment.trim() : "(unknown)";
+}
+
+function resolvePackageDirSectorId(state: GraphRuntimeState, fileId: string): string {
+  const meta = state.model.filesById.get(fileId);
+  const directory = (meta?.directory || "").trim() || "(root)";
+  const packageScope = resolvePackageScope(fileId);
+  return `pkg:${packageScope}::dir:${directory}`;
+}
+
+function toPassSectorId(passName: string): string {
+  return `pass:${passName}`;
+}
+
+function isPassSectorId(sectorId: string): boolean {
+  return sectorId.startsWith("pass:");
+}
+
+function resolveIncludeSourceFileId(edge: ReferenceGraphIncludeEdge): string {
+  return String(edge.sourceFileId || edge.fileId || "").trim();
+}
+
+function inferPassRangesFromRootIncludes(includes: ReferenceGraphIncludeEdge[]): ReferenceGraphShaderPassRange[] {
+  // V2 hint: compatibility fallback for old manifest data without `shaderPassRanges`.
+  const includeLines = includes
+    .map((edge) => Number(edge.range?.start?.line))
+    .filter((line) => Number.isFinite(line))
+    .map((line) => Math.max(1, Math.floor(line)))
+    .sort((a, b) => a - b);
+  if (includeLines.length === 0) {
+    return [];
+  }
+
+  const clusters: Array<{ startLine: number; endLine: number }> = [];
+  let clusterStart = includeLines[0];
+  let clusterEnd = includeLines[0];
+  for (let i = 1; i < includeLines.length; i += 1) {
+    const line = includeLines[i];
+    if (line - clusterEnd > 120) {
+      clusters.push({ startLine: clusterStart, endLine: clusterEnd });
+      clusterStart = line;
+      clusterEnd = line;
+      continue;
+    }
+    clusterEnd = line;
+  }
+  clusters.push({ startLine: clusterStart, endLine: clusterEnd });
+
+  return clusters.map((cluster, index) => ({
+    name: `Pass ${index + 1}`,
+    startLine: cluster.startLine,
+    endLine: Math.max(cluster.startLine, cluster.endLine + 60),
+  }));
+}
+
+function resolvePassRangesForRoot(
+  manifest: ReferenceGraphManifest,
+  rootFileId: string,
+  rootIncludes: ReferenceGraphIncludeEdge[],
+): ReferenceGraphShaderPassRange[] {
+  // V2 hint: prefer generated pass metadata, then fallback to include-line clustering.
+  const explicit = manifest.shaderPassRanges?.[rootFileId] || [];
+  const normalizedExplicit = explicit
+    .map((range) => ({
+      name: String(range.name || "").trim(),
+      startLine: Math.max(1, Math.floor(Number(range.startLine) || 0)),
+      endLine: Math.max(1, Math.floor(Number(range.endLine) || 0)),
+    }))
+    .filter((range) => range.name.length > 0 && range.endLine >= range.startLine)
+    .sort((a, b) => a.startLine - b.startLine);
+  if (normalizedExplicit.length > 0) {
+    return normalizedExplicit;
+  }
+
+  return inferPassRangesFromRootIncludes(rootIncludes);
+}
+
+function resolvePassNameForIncludeLine(
+  passRanges: ReferenceGraphShaderPassRange[],
+  line: number,
+): string | null {
+  const lineNo = Math.max(1, Math.floor(Number(line) || 0));
+  for (const passRange of passRanges) {
+    if (lineNo >= passRange.startLine && lineNo <= passRange.endLine) {
+      return passRange.name;
+    }
+  }
+  return null;
+}
+
+function buildTraversalDepthByFileId(traversal: GraphTraversalResult): Map<string, number> {
+  const depthByFileId = new Map<string, number>();
+  for (const node of traversal.nodes) {
+    depthByFileId.set(node.fileId, node.depth);
+  }
+  return depthByFileId;
+}
+
+function buildTraversalParentSets(
+  traversal: GraphTraversalResult,
+  depthByFileId: Map<string, number>,
+): Map<string, Set<string>> {
+  const parentSetByChild = new Map<string, Set<string>>();
+  for (const edge of traversal.edges) {
+    if (edge.isCycle) continue;
+    const sourceDepth = depthByFileId.get(edge.source);
+    const targetDepth = depthByFileId.get(edge.target);
+    if (sourceDepth === undefined || targetDepth === undefined) continue;
+
+    if (targetDepth === sourceDepth + 1) {
+      const set = parentSetByChild.get(edge.target) || new Set<string>();
+      set.add(edge.source);
+      parentSetByChild.set(edge.target, set);
+      continue;
+    }
+    if (sourceDepth === targetDepth + 1) {
+      const set = parentSetByChild.get(edge.source) || new Set<string>();
+      set.add(edge.target);
+      parentSetByChild.set(edge.source, set);
+    }
+  }
+  return parentSetByChild;
+}
+
+function createEmptySectorContext(sharedSectorId = SHARED_SECTOR_ID): GraphSectorContext {
+  return {
+    sharedSectorId,
+    sectorByFileId: new Map<string, string>(),
+    sectorWeightByFileId: new Map<string, number>(),
+    sectorOrderById: new Map<string, number>(),
+  };
+}
+
+function buildPackageDirSectorMap(
+  state: GraphRuntimeState,
+  traversal: GraphTraversalResult,
+): Map<string, string> {
+  const sectorByFileId = new Map<string, string>();
+  for (const node of traversal.nodes) {
+    sectorByFileId.set(node.fileId, resolvePackageDirSectorId(state, node.fileId));
+  }
+  return sectorByFileId;
+}
+
+function applyPackageDirSectorPolicy(
+  traversal: GraphTraversalResult,
+  packageSectorByFileId: Map<string, string>,
+  context: GraphSectorContext,
+): void {
+  const allSectors = new Set<string>();
+  for (const node of traversal.nodes) {
+    const sectorId = packageSectorByFileId.get(node.fileId) || "pkg:(unknown)::dir:(root)";
+    context.sectorByFileId.set(node.fileId, sectorId);
+    context.sectorWeightByFileId.set(node.fileId, node.depth === 0 ? 0 : node.depth <= 2 ? 0.2 : 0.12);
+    allSectors.add(sectorId);
+  }
+  [...allSectors].sort((a, b) => a.localeCompare(b)).forEach((sectorId, index) => {
+    context.sectorOrderById.set(sectorId, index);
+  });
+}
+
+function buildRootIncludeEdgeIndexByTarget(
+  includes: ReferenceGraphIncludeEdge[],
+): Map<string, ReferenceGraphIncludeEdge[]> {
+  const includesByTarget = new Map<string, ReferenceGraphIncludeEdge[]>();
+  for (const includeEdge of includes) {
+    const target = String(includeEdge.target || "").trim();
+    if (!target) continue;
+    const list = includesByTarget.get(target);
+    if (list) {
+      list.push(includeEdge);
+    } else {
+      includesByTarget.set(target, [includeEdge]);
+    }
+  }
+  return includesByTarget;
+}
+
+function resolveDepthOneShaderSector(
+  fileId: string,
+  packageSectorId: string,
+  rootIncludeEdgesByTarget: Map<string, ReferenceGraphIncludeEdge[]>,
+  passRanges: ReferenceGraphShaderPassRange[],
+  sharedSectorId: string,
+): { sectorId: string; weight: number } {
+  const candidatePassNames = new Set<string>();
+  const rootIncludesToNode = rootIncludeEdgesByTarget.get(fileId) || [];
+  for (const includeEdge of rootIncludesToNode) {
+    const includeLine = Number(includeEdge.range?.start?.line);
+    if (!Number.isFinite(includeLine)) continue;
+    const passName = resolvePassNameForIncludeLine(passRanges, includeLine);
+    if (passName) {
+      candidatePassNames.add(passName);
+    }
+  }
+
+  if (candidatePassNames.size === 1) {
+    return {
+      sectorId: toPassSectorId([...candidatePassNames][0]),
+      weight: 1,
+    };
+  }
+  if (candidatePassNames.size > 1) {
+    return {
+      sectorId: sharedSectorId,
+      weight: 0.62,
+    };
+  }
+  return {
+    sectorId: packageSectorId,
+    weight: 0.2,
+  };
+}
+
+function resolveDeepShaderSector(
+  fileId: string,
+  depth: number,
+  packageSectorId: string,
+  parentSetByChild: Map<string, Set<string>>,
+  sectorByFileId: Map<string, string>,
+  sharedSectorId: string,
+): { sectorId: string; weight: number } {
+  const parentIds = [...(parentSetByChild.get(fileId) || [])].sort((a, b) => a.localeCompare(b));
+  const passParentSectors = new Set<string>();
+  for (const parentId of parentIds) {
+    const parentSectorId = sectorByFileId.get(parentId) || "";
+    if (isPassSectorId(parentSectorId)) {
+      passParentSectors.add(parentSectorId);
+    }
+  }
+
+  if (passParentSectors.size > 1) {
+    return {
+      sectorId: sharedSectorId,
+      weight: depth <= 2 ? 0.6 : 0.34,
+    };
+  }
+  if (passParentSectors.size === 1) {
+    return {
+      sectorId: [...passParentSectors][0],
+      weight: depth <= 2 ? (depth === 2 ? 0.74 : 1) : 0.42,
+    };
+  }
+  return {
+    sectorId: packageSectorId,
+    weight: depth <= 2 ? 0.2 : 0.12,
+  };
+}
+
+function finalizeSectorOrder(
+  context: GraphSectorContext,
+  passSectorIdsInDeclaredOrder: string[],
+): void {
+  const usedSectorIds = new Set<string>(context.sectorByFileId.values());
+  let order = 0;
+  for (const passSectorId of passSectorIdsInDeclaredOrder) {
+    if (!usedSectorIds.has(passSectorId)) continue;
+    context.sectorOrderById.set(passSectorId, order);
+    order += 1;
+  }
+
+  if (usedSectorIds.has(context.sharedSectorId)) {
+    context.sectorOrderById.set(context.sharedSectorId, order);
+    order += 1;
+  }
+
+  const packageSectorIds = [...usedSectorIds]
+    .filter((sectorId) => !isPassSectorId(sectorId) && sectorId !== context.sharedSectorId)
+    .sort((a, b) => a.localeCompare(b));
+  for (const sectorId of packageSectorIds) {
+    context.sectorOrderById.set(sectorId, order);
+    order += 1;
+  }
+}
+
+// V2: topology-first sector assignment before radial scaffold build.
+function resolveSectorContext(state: GraphRuntimeState, traversal: GraphTraversalResult): GraphSectorContext {
+  const context = createEmptySectorContext();
+  if (traversal.nodes.length === 0) {
+    return context;
+  }
+
+  const rootId = state.selectedRootId;
+  const rootMeta = state.model.filesById.get(rootId);
+  const rootIsShader = rootMeta?.type === "shader";
+  const depthByFileId = buildTraversalDepthByFileId(traversal);
+  const parentSetByChild = buildTraversalParentSets(traversal, depthByFileId);
+  const packageSectorByFileId = buildPackageDirSectorMap(state, traversal);
+
+  if (!rootIsShader) {
+    // V2 hint: non-shader roots stay on package+dir sectors only.
+    applyPackageDirSectorPolicy(traversal, packageSectorByFileId, context);
+    return context;
+  }
+
+  const rootIncludes = (state.manifest.includeGraph || []).filter((edge) => {
+    return resolveIncludeSourceFileId(edge) === rootId;
+  });
+  const rootIncludeEdgesByTarget = buildRootIncludeEdgeIndexByTarget(rootIncludes);
+  const passRanges = resolvePassRangesForRoot(state.manifest, rootId, rootIncludes);
+  const passSectorIdsInDeclaredOrder = passRanges.map((range) => toPassSectorId(range.name));
+
+  const orderedNodes = traversal.nodes.slice().sort((a, b) => {
+    if (a.depth !== b.depth) return a.depth - b.depth;
+    return a.fileId.localeCompare(b.fileId);
+  });
+
+  for (const node of orderedNodes) {
+    const packageSectorId = packageSectorByFileId.get(node.fileId) || "pkg:(unknown)::dir:(root)";
+    if (node.depth === 0) {
+      context.sectorByFileId.set(node.fileId, packageSectorId);
+      context.sectorWeightByFileId.set(node.fileId, 0);
+      continue;
+    }
+
+    const resolved =
+      node.depth === 1
+        ? resolveDepthOneShaderSector(
+            node.fileId,
+            packageSectorId,
+            rootIncludeEdgesByTarget,
+            passRanges,
+            context.sharedSectorId,
+          )
+        : resolveDeepShaderSector(
+            node.fileId,
+            node.depth,
+            packageSectorId,
+            parentSetByChild,
+            context.sectorByFileId,
+            context.sharedSectorId,
+          );
+
+    context.sectorByFileId.set(node.fileId, resolved.sectorId);
+    context.sectorWeightByFileId.set(node.fileId, resolved.weight);
+  }
+
+  finalizeSectorOrder(context, passSectorIdsInDeclaredOrder);
+  return context;
+}
+
+function captureRenderedPositionsForTraversal(
+  state: GraphRuntimeState,
+  traversal: GraphTraversalResult,
+): Map<string, { x: number; y: number }> {
+  // V2 hint: capture pre-rerender positions to interpolate root/filter transitions in 220ms.
+  const fromByFileId = new Map<string, { x: number; y: number }>();
+  for (const node of traversal.nodes) {
+    const rendered = getRenderedPosition(state, node.fileId);
+    if (!rendered) continue;
+    fromByFileId.set(node.fileId, { x: rendered.x, y: rendered.y });
+  }
+  return fromByFileId;
+}
+
+function updateLayoutTransitionProgress(state: GraphRuntimeState, now = performance.now()): number {
+  const transition = state.layoutTransition;
+  if (!transition) return 1;
+  const progress = clamp((now - transition.startedAt) / Math.max(1, transition.durationMs), 0, 1);
+  if (progress >= 1) {
+    state.layoutTransition = null;
+    return 1;
+  }
+  return progress;
+}
+
+function resolveRadialLayoutOptions(state: GraphRuntimeState): BuildRadialLayoutOptions {
+  if (state.layoutVersion === "v1" || !state.currentSectorContext) {
+    return { version: "v1" };
+  }
+
+  // V2 hint: pass sector ordering/options into core radial scaffold builder.
+  return {
+    version: "v2",
+    sectorByFileId: state.currentSectorContext.sectorByFileId,
+    sectorOrderById: state.currentSectorContext.sectorOrderById,
+    sharedSectorId: state.currentSectorContext.sharedSectorId,
+  };
 }
 
 function formatPercent(value: number): string {
@@ -610,6 +1024,9 @@ function boostInteractiveFrameRate(state: GraphRuntimeState): void {
 // Build one force-step context from current traversal/layout/runtime knobs.
 function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | null {
   if (!state.currentTraversal || !state.currentLayout) return null;
+  const transitionProgress = updateLayoutTransitionProgress(state);
+  const transitionFromByFileId =
+    transitionProgress < 1 ? state.layoutTransition?.fromByFileId || null : null;
   return {
     traversalNodes: state.currentTraversal.nodes,
     traversalEdges: state.currentTraversal.edges,
@@ -618,6 +1035,14 @@ function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | nul
     tuning: state.forceTuning,
     rootFileId: state.selectedRootId,
     draggedFileId: state.nodeDragState?.fileId || null,
+    layoutVersion: state.layoutVersion,
+    sectorByFileId: state.currentSectorContext?.sectorByFileId,
+    sectorWeightByFileId: state.currentSectorContext?.sectorWeightByFileId,
+    sharedSectorId: state.currentSectorContext?.sharedSectorId || SHARED_SECTOR_ID,
+    transitionFromByFileId,
+    transitionProgress,
+    // V2 hint: re-center severe outliers when topology changes (root/depth/filter).
+    resetLargeOutliers: state.layoutVersion === "v2",
   };
 }
 
@@ -630,6 +1055,7 @@ function stopSimulationLoop(state: GraphRuntimeState): void {
 
 function freezeSimulationMotion(state: GraphRuntimeState): void {
   stopSimulationLoop(state);
+  state.layoutTransition = null;
   const simulation = state.simulation;
   if (!simulation) return;
   simulation.alpha = 0;
@@ -686,7 +1112,9 @@ function runSimulationStep(state: GraphRuntimeState, now: number): void {
   state.simulationLastEnergy = energy;
   refreshGraphGeometry(state);
 
+  const transitionInProgress = state.layoutTransition !== null;
   const keepRunning =
+    transitionInProgress ||
     energy > SIMULATION_SETTLE_ENERGY ||
     simulation.alpha > SIMULATION_SETTLE_ALPHA ||
     state.nodeDragState !== null;
@@ -1497,11 +1925,32 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
 // Full graph render pipeline for root/direction/depth changes.
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
-  state.currentTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
+  const nextTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
     maxDepth: state.maxDepth,
   });
-  state.currentLayout = buildRadialLayout(state.currentTraversal.nodes, state.currentTraversal.edges);
-  state.rootScores = computeRootRelevanceScores(state.currentTraversal, state.selectedRootId, 2);
+  const transitionFromByFileId =
+    state.layoutVersion === "v2"
+      ? captureRenderedPositionsForTraversal(state, nextTraversal)
+      : new Map<string, { x: number; y: number }>();
+
+  state.currentTraversal = nextTraversal;
+  // V2 hint: sector context is resolved once per traversal and reused by layout+force.
+  state.currentSectorContext =
+    state.layoutVersion === "v2" ? resolveSectorContext(state, nextTraversal) : null;
+  state.currentLayout = buildRadialLayout(
+    nextTraversal.nodes,
+    nextTraversal.edges,
+    resolveRadialLayoutOptions(state),
+  );
+  state.rootScores = computeRootRelevanceScores(nextTraversal, state.selectedRootId, 2);
+  state.layoutTransition =
+    state.layoutVersion === "v2" && transitionFromByFileId.size > 0
+      ? {
+          startedAt: performance.now(),
+          durationMs: LAYOUT_TRANSITION_DURATION_MS,
+          fromByFileId: transitionFromByFileId,
+        }
+      : null;
 
   if (options.resetViewport) {
     state.nodeOffsets.clear();
@@ -2322,11 +2771,19 @@ function resolveInitialRootFileId(model: GraphModel, root: HTMLElement): string 
   return model.filesSorted[0]?.fileId || null;
 }
 
-function createRuntimeState(root: HTMLElement, model: GraphModel, layout: MountedRefGraphLayout): GraphRuntimeState {
+function createRuntimeState(
+  root: HTMLElement,
+  manifest: ReferenceGraphManifest,
+  model: GraphModel,
+  layout: MountedRefGraphLayout,
+  layoutVersion: RadialLayoutVersion,
+): GraphRuntimeState {
   return {
     root,
+    manifest,
     model,
     layout,
+    layoutVersion,
     selectedRootId: "",
     direction: "downstream",
     showCycleReferences: true,
@@ -2340,6 +2797,8 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     lastSearchResults: [],
     currentTraversal: null,
     currentLayout: null,
+    currentSectorContext: null,
+    layoutTransition: null,
     rootScores: new Map<string, RootRelevanceScore>(),
     adjacencyOut: new Map<string, Set<string>>(),
     adjacencyIn: new Map<string, Set<string>>(),
@@ -2449,7 +2908,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     event.preventDefault();
     const first = state.lastSearchResults[0];
     if (!first) return;
-    selectRootFromInteraction(state, first.fileId);
+    selectRootFromInteraction(state, first.fileId, { resetViewport: true, freezeMotion: true });
   });
 
   state.layout.searchToggleButton.addEventListener("click", () => {
@@ -2575,7 +3034,8 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
   }
 
   const layout = mountLayout(root);
-  const state = createRuntimeState(root, model, layout);
+  const layoutVersion = resolveLayoutVersionFromUrl();
+  const state = createRuntimeState(root, manifest, model, layout, layoutVersion);
   syncForceControlInputs(state);
   syncSearchUiState(state);
   syncSettingsUiState(state);

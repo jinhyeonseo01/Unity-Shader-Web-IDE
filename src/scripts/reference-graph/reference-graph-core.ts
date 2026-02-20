@@ -77,6 +77,23 @@ export type GraphLayout = {
   bounds: GraphBounds;
 };
 
+export type RadialLayoutVersion = "v1" | "v2";
+
+export type BuildRadialLayoutOptions = {
+  version?: RadialLayoutVersion;
+  // V2 hint: sector mapping drives deterministic block ordering inside each depth ring.
+  sectorByFileId?: Map<string, string> | Record<string, string> | null;
+  sectorOrderById?: Map<string, number> | Record<string, number> | null;
+  sharedSectorId?: string;
+};
+
+type ResolvedRadialLayoutOptions = {
+  version: RadialLayoutVersion;
+  sectorByFileId: Map<string, string> | null;
+  sectorOrderById: Map<string, number> | null;
+  sharedSectorId: string;
+};
+
 export const MAX_GRAPH_NODES = 1000;
 export const SEARCH_RESULT_LIMIT = 120;
 export const INTERACTION_IDLE_MS = 150;
@@ -87,6 +104,8 @@ export const NODE_HEIGHT = 72;
 const RADIAL_BASE_RADIUS = 36;
 const RADIAL_RING_GAP = 224;
 const NODE_X_SPACING = NODE_WIDTH + 54;
+const SECTOR_FALLBACK_ID = "__default__";
+const SHARED_SECTOR_FALLBACK_ID = "__shared__";
 
 function splitFileId(fileId: string): { basename: string; directory: string } {
   const normalized = fileId.replace(/\\/g, "/");
@@ -118,6 +137,72 @@ function addEdgeToMap(
     return;
   }
   map.set(key, [edge]);
+}
+
+function toStringMap(
+  value: Map<string, string> | Record<string, string> | null | undefined,
+): Map<string, string> | null {
+  if (!value) return null;
+  if (value instanceof Map) return value;
+
+  const mapped = new Map<string, string>();
+  for (const [key, mapValue] of Object.entries(value)) {
+    const normalizedKey = String(key || "").trim();
+    const normalizedValue = String(mapValue || "").trim();
+    if (!normalizedKey || !normalizedValue) continue;
+    mapped.set(normalizedKey, normalizedValue);
+  }
+  return mapped.size > 0 ? mapped : null;
+}
+
+function toNumberMap(
+  value: Map<string, number> | Record<string, number> | null | undefined,
+): Map<string, number> | null {
+  if (!value) return null;
+  if (value instanceof Map) return value;
+
+  const mapped = new Map<string, number>();
+  for (const [key, mapValue] of Object.entries(value)) {
+    const normalizedKey = String(key || "").trim();
+    if (!normalizedKey) continue;
+    const normalizedValue = Number(mapValue);
+    if (!Number.isFinite(normalizedValue)) continue;
+    mapped.set(normalizedKey, normalizedValue);
+  }
+  return mapped.size > 0 ? mapped : null;
+}
+
+function resolveRadialLayoutOptions(options?: BuildRadialLayoutOptions): ResolvedRadialLayoutOptions {
+  // V2 hint: default to v2 and only drop to v1 when explicitly requested.
+  const version = options?.version === "v1" ? "v1" : "v2";
+  return {
+    version,
+    sectorByFileId: toStringMap(options?.sectorByFileId),
+    sectorOrderById: toNumberMap(options?.sectorOrderById),
+    sharedSectorId: String(options?.sharedSectorId || SHARED_SECTOR_FALLBACK_ID),
+  };
+}
+
+function resolveNodeSectorId(
+  options: ResolvedRadialLayoutOptions,
+  fileId: string,
+): string {
+  const sectorByFileId = options.sectorByFileId;
+  if (!sectorByFileId) {
+    return SECTOR_FALLBACK_ID;
+  }
+  const sector = String(sectorByFileId.get(fileId) || "").trim();
+  return sector || SECTOR_FALLBACK_ID;
+}
+
+function resolveNodeSectorRank(
+  options: ResolvedRadialLayoutOptions,
+  sectorId: string,
+): number {
+  const orderMap = options.sectorOrderById;
+  if (!orderMap) return Number.MAX_SAFE_INTEGER;
+  const rank = orderMap.get(sectorId);
+  return Number.isFinite(rank) ? Number(rank) : Number.MAX_SAFE_INTEGER;
 }
 
 // Select outgoing/incoming edge bucket by current traversal direction.
@@ -678,11 +763,16 @@ function projectHeadingToRingAngle(
 }
 
 // Main layout pipeline: build a solid-tree scaffold, then place nodes in radial layers.
-export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[] = []): GraphLayout {
+export function buildRadialLayout(
+  nodes: TraversedNode[],
+  edges: TraversedEdge[] = [],
+  options?: BuildRadialLayoutOptions,
+): GraphLayout {
   if (nodes.length === 0) {
     return createEmptyLayout();
   }
 
+  const resolvedOptions = resolveRadialLayoutOptions(options);
   const { layerMap, depthById, nodeOrderIndex, maxDepth, rootNodeId } = indexLayoutLayers(nodes);
   const { solidParentByChild, solidChildrenByParent, childRankById } = buildSolidHierarchy(
     edges,
@@ -707,7 +797,13 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
       continue;
     }
 
-    const ordered = buildOrderedLayerEntries(layer, solidParentByChild, positions, childRankById);
+    const ordered = buildOrderedLayerEntries(
+      layer,
+      solidParentByChild,
+      positions,
+      childRankById,
+      resolvedOptions,
+    );
     const radius = computeLayerRadius(depth, ordered.length, previousLayerRadius, previousLayerDepth);
     const inheritedAnchorAngles = buildInheritedAnchorAngles(
       ordered,
@@ -717,7 +813,7 @@ export function buildRadialLayout(nodes: TraversedNode[], edges: TraversedEdge[]
       rootNodeId,
       radius,
     );
-    const layerAngles = buildLayerAngles(depth, ordered.length, inheritedAnchorAngles);
+    const layerAngles = buildLayerAngles(depth, ordered, inheritedAnchorAngles, radius, resolvedOptions);
     relaxLayerAngles(depth, ordered.length, layerAngles, inheritedAnchorAngles, radius);
     placeLayerNodes(depth, ordered, layerAngles, radius, positions, outwardHeadingById, bounds);
 
@@ -732,6 +828,9 @@ type OrderedLayerEntry = {
   node: TraversedNode;
   parentId: string | null;
   sortAnchorAngle: number | null;
+  sectorId: string;
+  sectorRank: number;
+  isSharedSector: boolean;
 };
 
 type BoundsState = {
@@ -953,15 +1052,22 @@ function buildOrderedLayerEntries(
   solidParentByChild: Map<string, string>,
   positions: Map<string, PositionedNode>,
   childRankById: Map<string, number>,
+  options: ResolvedRadialLayoutOptions,
 ): OrderedLayerEntry[] {
   return layer
     .map((node) => {
       const parentId = solidParentByChild.get(node.fileId) || null;
+      const sectorId = resolveNodeSectorId(options, node.fileId);
+      const sectorRank = resolveNodeSectorRank(options, sectorId);
+      const isSharedSector = sectorId === options.sharedSectorId;
       if (!parentId) {
         return {
           node,
           parentId,
           sortAnchorAngle: null as number | null,
+          sectorId,
+          sectorRank,
+          isSharedSector,
         };
       }
 
@@ -970,16 +1076,30 @@ function buildOrderedLayerEntries(
         node,
         parentId,
         sortAnchorAngle: parentPos ? Math.atan2(parentPos.y, parentPos.x) : null,
+        sectorId,
+        sectorRank,
+        isSharedSector,
       };
     })
-    .sort((a, b) => compareLayerEntries(a, b, childRankById));
+    .sort((a, b) => compareLayerEntries(a, b, childRankById, options));
 }
 
 function compareLayerEntries(
   a: OrderedLayerEntry,
   b: OrderedLayerEntry,
   childRankById: Map<string, number>,
+  options: ResolvedRadialLayoutOptions,
 ): number {
+  if (options.version === "v2") {
+    const rankDelta = a.sectorRank - b.sectorRank;
+    if (rankDelta !== 0) return rankDelta;
+
+    if (a.sectorRank === Number.MAX_SAFE_INTEGER || b.sectorRank === Number.MAX_SAFE_INTEGER) {
+      const sectorIdDelta = a.sectorId.localeCompare(b.sectorId);
+      if (sectorIdDelta !== 0) return sectorIdDelta;
+    }
+  }
+
   const aHasAnchor = a.sortAnchorAngle !== null;
   const bHasAnchor = b.sortAnchorAngle !== null;
   if (aHasAnchor !== bHasAnchor) {
@@ -1003,6 +1123,126 @@ function compareLayerEntries(
     if (rankA !== rankB) return rankA - rankB;
   }
   return a.node.fileId.localeCompare(b.node.fileId);
+}
+
+type SectorWindowGroup = {
+  sectorId: string;
+  entryIndexes: number[];
+  weight: number;
+  isShared: boolean;
+};
+
+function buildSectorWindowGroups(
+  ordered: OrderedLayerEntry[],
+  options: ResolvedRadialLayoutOptions,
+): SectorWindowGroup[] {
+  const groups: SectorWindowGroup[] = [];
+  let active: SectorWindowGroup | null = null;
+
+  for (let i = 0; i < ordered.length; i += 1) {
+    const entry = ordered[i];
+    const sectorId = entry.sectorId || SECTOR_FALLBACK_ID;
+    if (!active || active.sectorId !== sectorId) {
+      active = {
+        sectorId,
+        entryIndexes: [i],
+        weight: 1,
+        isShared: sectorId === options.sharedSectorId,
+      };
+      groups.push(active);
+      continue;
+    }
+    active.entryIndexes.push(i);
+    active.weight += 1;
+  }
+
+  return groups;
+}
+
+function resolveLayerFallbackStartAngle(depth: number, count: number, inheritedAnchorAngles: Array<number | null>): number {
+  const angleStep = count > 1 ? (Math.PI * 2) / count : Math.PI * 2;
+  const anchoredStart = inheritedAnchorAngles.find((angle) => angle !== null);
+  if (depth === 1) {
+    return Math.PI / 2;
+  }
+  if (anchoredStart !== undefined && anchoredStart !== null && depth >= 2) {
+    return normalizeAngle(anchoredStart);
+  }
+  return Math.PI / 2 + (depth % 2 === 0 ? 0 : angleStep * 0.5);
+}
+
+function clampAngleToWindow(angle: number, start: number, end: number): number {
+  if (end <= start) return start;
+  return clamp(angle, start, end);
+}
+
+function buildLayerAnglesV2(
+  depth: number,
+  ordered: OrderedLayerEntry[],
+  inheritedAnchorAngles: Array<number | null>,
+  radius: number,
+  options: ResolvedRadialLayoutOptions,
+): number[] {
+  // V2 hint: allocate arc windows by sector blocks first, then nudge nodes toward parent anchors.
+  const count = ordered.length;
+  if (count <= 1) {
+    return [resolveLayerFallbackStartAngle(depth, count, inheritedAnchorAngles)];
+  }
+
+  const groups = buildSectorWindowGroups(ordered, options);
+  if (groups.length <= 1) {
+    return buildLayerAnglesV1(depth, count, inheritedAnchorAngles);
+  }
+
+  const fallbackStart = resolveLayerFallbackStartAngle(depth, count, inheritedAnchorAngles);
+  const baseAngleStep = (Math.PI * 2) / count;
+  const sharedGapBoost = 1.45;
+  const baseGap = clamp((NODE_X_SPACING * 0.28) / Math.max(1, radius), 0.05, 0.22);
+
+  let totalGap = 0;
+  for (let i = 0; i < groups.length; i += 1) {
+    const current = groups[i];
+    const next = groups[(i + 1) % groups.length];
+    const isSharedBoundary = current.isShared || next.isShared;
+    totalGap += baseGap * (isSharedBoundary ? sharedGapBoost : 1);
+  }
+  totalGap = clamp(totalGap, 0, Math.PI * 1.16);
+
+  const angleBudget = Math.max(Math.PI * 0.84, Math.PI * 2 - totalGap);
+  const weightSum = groups.reduce((sum, group) => sum + Math.max(1, group.weight), 0);
+  const layerAngles = new Array<number>(count);
+  let cursor = fallbackStart;
+
+  for (let i = 0; i < groups.length; i += 1) {
+    const group = groups[i];
+    const next = groups[(i + 1) % groups.length];
+    const boundaryIsShared = group.isShared || next.isShared;
+    const boundaryGap = baseGap * (boundaryIsShared ? sharedGapBoost : 1);
+
+    const groupArc = (angleBudget * Math.max(1, group.weight)) / Math.max(1, weightSum);
+    const groupStart = cursor;
+    const groupEnd = cursor + groupArc;
+    const groupCount = group.entryIndexes.length;
+    const slotStep = groupArc / Math.max(1, groupCount);
+
+    for (let slot = 0; slot < groupCount; slot += 1) {
+      const index = group.entryIndexes[slot];
+      const center = groupStart + slotStep * (slot + 0.5);
+      const anchor = inheritedAnchorAngles[index];
+      if (anchor === null) {
+        layerAngles[index] = center;
+        continue;
+      }
+      const aligned = alignAngleNear(anchor, center);
+      const minAllowed = groupStart + Math.min(slotStep * 0.1, baseAngleStep * 0.12);
+      const maxAllowed = groupEnd - Math.min(slotStep * 0.1, baseAngleStep * 0.12);
+      layerAngles[index] = clampAngleToWindow(aligned, minAllowed, maxAllowed);
+    }
+
+    cursor = groupEnd + boundaryGap;
+  }
+
+  return layerAngles;
 }
 
 function computeLayerRadius(
@@ -1083,7 +1323,7 @@ function buildInheritedAnchorAngles(
 }
 
 // Initialize per-layer angles around inherited parent headings.
-function buildLayerAngles(
+function buildLayerAnglesV1(
   depth: number,
   count: number,
   inheritedAnchorAngles: Array<number | null>,
@@ -1112,6 +1352,22 @@ function buildLayerAngles(
   }
 
   return layerAngles;
+}
+
+function buildLayerAngles(
+  depth: number,
+  ordered: OrderedLayerEntry[],
+  inheritedAnchorAngles: Array<number | null>,
+  radius: number,
+  options: ResolvedRadialLayoutOptions,
+): number[] {
+  const count = ordered.length;
+  if (count <= 0) return [];
+  // V2 hint: keep v1 path intact for URL fallback/debug parity.
+  if (options.version === "v1") {
+    return buildLayerAnglesV1(depth, count, inheritedAnchorAngles);
+  }
+  return buildLayerAnglesV2(depth, ordered, inheritedAnchorAngles, radius, options);
 }
 
 // Relax angles to preserve minimum separation while staying close to inherited anchors.

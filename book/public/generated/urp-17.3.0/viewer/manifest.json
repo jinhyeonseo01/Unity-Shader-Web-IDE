@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-02-20T17:41:42.899Z",
+  "generatedAt": "2026-02-20T19:08:10.208Z",
   "versionDir": "urp-17.3.0",
   "kind": "shader-viewer-index",
   "files": [
@@ -25233,6 +25233,1458 @@
       }
     }
   ],
+  "shaderPassRanges": {
+    "<URP>/Shaders/2D/Light2D.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 257
+      }
+    ],
+    "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 23,
+        "endLine": 27
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 68,
+        "endLine": 105
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 107,
+        "endLine": 144
+      }
+    ],
+    "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 17,
+        "endLine": 25
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 30,
+        "endLine": 43
+      }
+    ],
+    "<URP>/Shaders/2D/RenderAs2D-Flattening.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 29,
+        "endLine": 33
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 77,
+        "endLine": 136
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 138,
+        "endLine": 180
+      }
+    ],
+    "<URP>/Shaders/2D/Shadow2D-Projected.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 22,
+        "endLine": 27
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 65,
+        "endLine": 111
+      }
+    ],
+    "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 18,
+        "endLine": 52
+      }
+    ],
+    "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 20,
+        "endLine": 65
+      }
+    ],
+    "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 11,
+        "endLine": 62
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 63,
+        "endLine": 110
+      }
+    ],
+    "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 76
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 78,
+        "endLine": 141
+      }
+    ],
+    "<URP>/Shaders/2D/Sprite-Lit-Default.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 25,
+        "endLine": 79
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 81,
+        "endLine": 132
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 134,
+        "endLine": 184
+      }
+    ],
+    "<URP>/Shaders/2D/Sprite-Mask.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 31,
+        "endLine": 40
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 41,
+        "endLine": 50
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 51,
+        "endLine": 60
+      }
+    ],
+    "<URP>/Shaders/2D/Sprite-Unlit-Default.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 24,
+        "endLine": 72
+      }
+    ],
+    "<URP>/Shaders/BakedLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 49,
+        "endLine": 106
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 108,
+        "endLine": 146
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 149,
+        "endLine": 191
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 194,
+        "endLine": 240
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 243,
+        "endLine": 273
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 275,
+        "endLine": 308
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 310,
+        "endLine": 324
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 326,
+        "endLine": 350
+      }
+    ],
+    "<URP>/Shaders/BRGPicking.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 22,
+        "endLine": 78
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 80,
+        "endLine": 139
+      }
+    ],
+    "<URP>/Shaders/CameraMotionVectors.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 5,
+        "endLine": 126
+      }
+    ],
+    "<URP>/Shaders/ComplexLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 93,
+        "endLine": 183
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 185,
+        "endLine": 230
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 232,
+        "endLine": 320
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 322,
+        "endLine": 363
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 366,
+        "endLine": 414
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 417,
+        "endLine": 454
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 456,
+        "endLine": 488
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 490,
+        "endLine": 504
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 506,
+        "endLine": 530
+      }
+    ],
+    "<URP>/Shaders/Debug/DebugReplacement.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 7,
+        "endLine": 115
+      }
+    ],
+    "<URP>/Shaders/Debug/HDRDebugView.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 193,
+        "endLine": 218
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 220,
+        "endLine": 261
+      }
+    ],
+    "<URP>/Shaders/Lit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 94,
+        "endLine": 180
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 182,
+        "endLine": 230
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 232,
+        "endLine": 318
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 320,
+        "endLine": 361
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 364,
+        "endLine": 411
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 414,
+        "endLine": 451
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 453,
+        "endLine": 487
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 489,
+        "endLine": 503
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 505,
+        "endLine": 529
+      }
+    ],
+    "<URP>/Shaders/Nature/SpeedTree7.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 29,
+        "endLine": 75
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 77,
+        "endLine": 99
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 101,
+        "endLine": 134
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 136,
+        "endLine": 178
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 180,
+        "endLine": 207
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 210,
+        "endLine": 234
+      }
+    ],
+    "<URP>/Shaders/Nature/SpeedTree7Billboard.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 26,
+        "endLine": 61
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 63,
+        "endLine": 86
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 88,
+        "endLine": 122
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 124,
+        "endLine": 146
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 148,
+        "endLine": 170
+      }
+    ],
+    "<URP>/Shaders/Nature/SpeedTree8.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 44,
+        "endLine": 97
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 99,
+        "endLine": 125
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 127,
+        "endLine": 175
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 177,
+        "endLine": 210
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 212,
+        "endLine": 240
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 243,
+        "endLine": 269
+      }
+    ],
+    "<URP>/Shaders/ObjectMotionVectorFallback.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 5,
+        "endLine": 15
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 17,
+        "endLine": 36
+      }
+    ],
+    "<URP>/Shaders/Particles/ParticlesLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 91,
+        "endLine": 165
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 169,
+        "endLine": 238
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 242,
+        "endLine": 281
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 283,
+        "endLine": 322
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 325,
+        "endLine": 366
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 370,
+        "endLine": 411
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 413,
+        "endLine": 444
+      }
+    ],
+    "<URP>/Shaders/Particles/ParticlesSimpleLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 93,
+        "endLine": 169
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 173,
+        "endLine": 245
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 249,
+        "endLine": 288
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 290,
+        "endLine": 329
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 332,
+        "endLine": 373
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 377,
+        "endLine": 418
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 420,
+        "endLine": 452
+      }
+    ],
+    "<URP>/Shaders/Particles/ParticlesUnlit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 75,
+        "endLine": 128
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 132,
+        "endLine": 171
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 173,
+        "endLine": 215
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 219,
+        "endLine": 260
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 264,
+        "endLine": 305
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/Bloom.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 254,
+        "endLine": 264
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 266,
+        "endLine": 274
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 276,
+        "endLine": 284
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 286,
+        "endLine": 295
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 297,
+        "endLine": 305
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 307,
+        "endLine": 315
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 317,
+        "endLine": 325
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 240,
+        "endLine": 249
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 251,
+        "endLine": 260
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 262,
+        "endLine": 271
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 273,
+        "endLine": 282
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 284,
+        "endLine": 294
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 304,
+        "endLine": 313
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 315,
+        "endLine": 324
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 326,
+        "endLine": 335
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 337,
+        "endLine": 346
+      },
+      {
+        "name": "Pass 10",
+        "startLine": 348,
+        "endLine": 358
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 144,
+        "endLine": 156
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 158,
+        "endLine": 170
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 172,
+        "endLine": 184
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 186,
+        "endLine": 198
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 200,
+        "endLine": 212
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 214,
+        "endLine": 226
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 52,
+        "endLine": 63
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/FinalPost.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 166,
+        "endLine": 176
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 178,
+        "endLine": 191
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 199,
+        "endLine": 209
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 211,
+        "endLine": 223
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 233,
+        "endLine": 241
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 243,
+        "endLine": 253
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 255,
+        "endLine": 265
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 267,
+        "endLine": 277
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 279,
+        "endLine": 289
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/LensFlareDataDriven.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 8,
+        "endLine": 42
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 44,
+        "endLine": 79
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 81,
+        "endLine": 116
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 118,
+        "endLine": 153
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 155,
+        "endLine": 178
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 7,
+        "endLine": 35
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 37,
+        "endLine": 65
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 67,
+        "endLine": 95
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 97,
+        "endLine": 125
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 127,
+        "endLine": 156
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 251,
+        "endLine": 259
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 151,
+        "endLine": 159
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/PaniniProjection.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 120,
+        "endLine": 128
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/ScalingSetup.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 89,
+        "endLine": 97
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/StopNaN.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 31,
+        "endLine": 39
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 18,
+        "endLine": 35
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 38,
+        "endLine": 57
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 60,
+        "endLine": 69
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/TemporalAA.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 18,
+        "endLine": 33
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 35,
+        "endLine": 50
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 52,
+        "endLine": 65
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 67,
+        "endLine": 80
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 82,
+        "endLine": 102
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 104,
+        "endLine": 118
+      }
+    ],
+    "<URP>/Shaders/PostProcessing/UberPost.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 330,
+        "endLine": 342
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 344,
+        "endLine": 357
+      }
+    ],
+    "<URP>/Shaders/SimpleLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 66,
+        "endLine": 148
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 150,
+        "endLine": 195
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 197,
+        "endLine": 275
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 277,
+        "endLine": 318
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 321,
+        "endLine": 365
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 368,
+        "endLine": 400
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 402,
+        "endLine": 430
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 432,
+        "endLine": 446
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 448,
+        "endLine": 471
+      }
+    ],
+    "<URP>/Shaders/SpatialMappingOcclusion.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 63
+      }
+    ],
+    "<URP>/Shaders/SpatialMappingWireframe.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 12,
+        "endLine": 149
+      }
+    ],
+    "<URP>/Shaders/Terrain/TerrainDetailLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 15,
+        "endLine": 54
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 57,
+        "endLine": 196
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 198,
+        "endLine": 219
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 221,
+        "endLine": 240
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 242,
+        "endLine": 258
+      }
+    ],
+    "<URP>/Shaders/Terrain/TerrainLit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 53,
+        "endLine": 112
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 114,
+        "endLine": 140
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 142,
+        "endLine": 203
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 205,
+        "endLine": 225
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 228,
+        "endLine": 249
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 251,
+        "endLine": 269
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 272,
+        "endLine": 293
+      }
+    ],
+    "<URP>/Shaders/Terrain/TerrainLitAdd.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 49,
+        "endLine": 103
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 105,
+        "endLine": 170
+      }
+    ],
+    "<URP>/Shaders/Terrain/TerrainLitBase.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 24,
+        "endLine": 83
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 85,
+        "endLine": 105
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 109,
+        "endLine": 164
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 166,
+        "endLine": 186
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 188,
+        "endLine": 208
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 211,
+        "endLine": 232
+      }
+    ],
+    "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 47,
+        "endLine": 125
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 127,
+        "endLine": 205
+      }
+    ],
+    "<URP>/Shaders/Terrain/WavingGrass.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 17,
+        "endLine": 72
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 74,
+        "endLine": 125
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 127,
+        "endLine": 154
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 157,
+        "endLine": 191
+      }
+    ],
+    "<URP>/Shaders/Terrain/WavingGrassBillboard.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 17,
+        "endLine": 65
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 67,
+        "endLine": 108
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 110,
+        "endLine": 137
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 139,
+        "endLine": 165
+      }
+    ],
+    "<URP>/Shaders/Unlit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 50,
+        "endLine": 91
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 95,
+        "endLine": 143
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 145,
+        "endLine": 184
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 186,
+        "endLine": 226
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 229,
+        "endLine": 258
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 260,
+        "endLine": 274
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 276,
+        "endLine": 299
+      }
+    ],
+    "<URP>/Shaders/Utils/Blit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 8,
+        "endLine": 52
+      }
+    ],
+    "<URP>/Shaders/Utils/BlitHDROverlay.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 78,
+        "endLine": 93
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 96,
+        "endLine": 111
+      }
+    ],
+    "<URP>/Shaders/Utils/ClusterDeferred.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 18,
+        "endLine": 78
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 81,
+        "endLine": 141
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 144,
+        "endLine": 183
+      }
+    ],
+    "<URP>/Shaders/Utils/CopyDepth.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 7,
+        "endLine": 25
+      }
+    ],
+    "<URP>/Shaders/Utils/CoreBlit.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 44,
+        "endLine": 53
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 56,
+        "endLine": 65
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 68,
+        "endLine": 77
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 80,
+        "endLine": 89
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 92,
+        "endLine": 101
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 104,
+        "endLine": 113
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 116,
+        "endLine": 125
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 128,
+        "endLine": 137
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 140,
+        "endLine": 149
+      },
+      {
+        "name": "Pass 10",
+        "startLine": 153,
+        "endLine": 163
+      },
+      {
+        "name": "Pass 11",
+        "startLine": 166,
+        "endLine": 176
+      },
+      {
+        "name": "Pass 12",
+        "startLine": 179,
+        "endLine": 189
+      },
+      {
+        "name": "Pass 13",
+        "startLine": 192,
+        "endLine": 202
+      },
+      {
+        "name": "Pass 14",
+        "startLine": 205,
+        "endLine": 215
+      },
+      {
+        "name": "Pass 15",
+        "startLine": 218,
+        "endLine": 227
+      },
+      {
+        "name": "Pass 16",
+        "startLine": 230,
+        "endLine": 239
+      },
+      {
+        "name": "Pass 17",
+        "startLine": 242,
+        "endLine": 251
+      },
+      {
+        "name": "Pass 18",
+        "startLine": 254,
+        "endLine": 263
+      },
+      {
+        "name": "Pass 19",
+        "startLine": 266,
+        "endLine": 275
+      },
+      {
+        "name": "Pass 20",
+        "startLine": 278,
+        "endLine": 287
+      },
+      {
+        "name": "Pass 21",
+        "startLine": 290,
+        "endLine": 299
+      },
+      {
+        "name": "Pass 22",
+        "startLine": 302,
+        "endLine": 312
+      },
+      {
+        "name": "Pass 23",
+        "startLine": 315,
+        "endLine": 325
+      },
+      {
+        "name": "Pass 24",
+        "startLine": 328,
+        "endLine": 344
+      },
+      {
+        "name": "Pass 25",
+        "startLine": 347,
+        "endLine": 363
+      }
+    ],
+    "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 16,
+        "endLine": 25
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 28,
+        "endLine": 37
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 40,
+        "endLine": 49
+      }
+    ],
+    "<URP>/Shaders/Utils/FallbackError.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 63
+      }
+    ],
+    "<URP>/Shaders/Utils/FallbackLoading.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 64
+      }
+    ],
+    "<URP>/Shaders/Utils/MaterialError.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 5,
+        "endLine": 58
+      }
+    ],
+    "<URP>/Shaders/Utils/Sampling.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 9,
+        "endLine": 43
+      }
+    ],
+    "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 26,
+        "endLine": 45
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 52,
+        "endLine": 62
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 65,
+        "endLine": 75
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 78,
+        "endLine": 88
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 91,
+        "endLine": 115
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 122,
+        "endLine": 132
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 135,
+        "endLine": 145
+      },
+      {
+        "name": "Pass 8",
+        "startLine": 148,
+        "endLine": 172
+      },
+      {
+        "name": "Pass 9",
+        "startLine": 179,
+        "endLine": 189
+      },
+      {
+        "name": "Pass 10",
+        "startLine": 192,
+        "endLine": 216
+      }
+    ],
+    "<URP>/Shaders/Utils/ScreenSpaceShadows.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 40,
+        "endLine": 54
+      }
+    ],
+    "<URP>/Shaders/Utils/StencilDeferred.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 34,
+        "endLine": 82
+      },
+      {
+        "name": "Pass 2",
+        "startLine": 85,
+        "endLine": 146
+      },
+      {
+        "name": "Pass 3",
+        "startLine": 149,
+        "endLine": 210
+      },
+      {
+        "name": "Pass 4",
+        "startLine": 213,
+        "endLine": 276
+      },
+      {
+        "name": "Pass 5",
+        "startLine": 279,
+        "endLine": 342
+      },
+      {
+        "name": "Pass 6",
+        "startLine": 345,
+        "endLine": 384
+      },
+      {
+        "name": "Pass 7",
+        "startLine": 390,
+        "endLine": 429
+      }
+    ],
+    "<URP>/Shaders/Utils/StencilDitherMaskSeed.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 13,
+        "endLine": 59
+      }
+    ],
+    "<URP>/Shaders/XR/XRMirrorView.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 12,
+        "endLine": 30
+      }
+    ],
+    "<URP>/Shaders/XR/XRMotionVector.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 7,
+        "endLine": 100
+      }
+    ],
+    "<URP>/Shaders/XR/XROcclusionMesh.shader": [
+      {
+        "name": "Pass 1",
+        "startLine": 59,
+        "endLine": 68
+      }
+    ]
+  },
   "builtinDocs": {
     "semantics": {
       "SV_Position": "System-value semantic carrying clip-space position.",

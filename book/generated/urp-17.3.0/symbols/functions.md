@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 함수 시그니처/정의 위치 �
 
 # URP HLSL Functions Index
 
-- 생성일: 2026-02-20
+- 생성일: 2026-02-21
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`

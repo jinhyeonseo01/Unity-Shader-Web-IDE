@@ -58,6 +58,8 @@ pnpm dev
 - 미리보기 포트 변경(예시): `pnpm preview -- --port 8090`
 - 배포 전 수동 생성(필수):
   - `pnpm gen:all`
+- Reference Graph 레이아웃 비교 검증(권장):
+  - `pnpm check:refgraph-layout`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`
@@ -67,6 +69,10 @@ pnpm dev
   - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`
   - Windows PowerShell: `$env:SITE_URL="https://your-domain.example"; pnpm build`
 - 빌드 시 `sitemap`과 `robots.txt`가 자동 생성됩니다.
+- Reference Graph 레이아웃 버전 토글:
+  - 기본: `v2`
+  - fallback: URL에 `?rg-layout=v1` 추가
+  - 강제 v2: URL에 `?rg-layout=v2` 추가
 
 ### Cloudflare Pages + D1 방문 카운터 설정
 

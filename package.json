@@ -20,6 +20,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:shader-viewer-index": "node tools/verify-shader-viewer-index.mjs",
+    "check:refgraph-layout": "node tools/check-reference-graph-layout.mjs",
     "check:cf-pages-limits": "node tools/check-cloudflare-pages-limits.mjs --dir dist --plan free",
     "check:cf-pages-limits:all": "node tools/check-cloudflare-pages-limits.mjs --dir dist --plan free --all"
   },

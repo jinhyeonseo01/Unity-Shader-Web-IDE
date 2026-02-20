@@ -155,6 +155,8 @@ writes:
 notes:
   - symbol-index.json includes buildVersion (local time, minute precision)
   - manifest `builtinDocs.intrinsics`는 `tools/_lib/hlsl-intrinsics.mjs` 기준으로 생성됨
+  - manifest `shaderPassRanges[fileId]`는 shaderlab `outline.kind === "pass"` range에서 생성됨
+  - `shaderPassRanges`가 비어 있는 구 데이터는 런타임에서 include line 기반 추론 fallback 경로를 사용함
 ```
 
 ## Recommended Commands
@@ -169,6 +171,9 @@ notes:
 ## Invariants
 
 - `manifest.json` is global viewer index (files/includeGraph/symbol chunk hints).
+- `manifest.includeGraph` entries may include `kind`, `languageContext`, `range` metadata for graph/runtime context.
+- `manifest.shaderPassRanges` is optional and stores per-shader pass line ranges for V2 sector mapping.
+  - shape: `Record<fileId, Array<{ name, startLine, endLine }>>`
 - `viewer/symbols/symbol-index.json` is symbol-chunk index with `buildVersion` for cache validation.
 - Reference Graph uses `manifest.json` and includeGraph, not symbol chunks.
 - Shader Viewer symbol loading uses `symbol-index.json` + chunks with Cache API/TTL/buildVersion checks.
