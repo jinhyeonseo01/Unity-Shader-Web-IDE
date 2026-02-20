@@ -198,7 +198,9 @@
 
 - 단일 이동: `navigateToRange`
 - 히스토리: `navigateHistory`, `updateNavigationButtons`
-- URL 동기화: `updateUrl`
+- 히스토리 push 소스: `trackHistory !== false`일 때 현재 editor cursor(line/col) 우선, 없으면 `currentNav` fallback
+- back/forward 반대 스택 push도 현재 editor cursor(line/col) 우선으로 저장
+- URL 동기화: `updateUrl` (runtime URL에서는 viewer query 제거)
 - legacy hash: `navigateFromLegacyAnchor`, `registerLegacyAnchorBridge`
 
 ### 5.5 인터랙션 계층
@@ -223,14 +225,28 @@
 
 ## 6. URL 및 딥링크 규약
 
-현재 viewer는 아래 쿼리를 사용한다.
+viewer 쿼리는 공유 링크/초기 딥링크에서 사용한다.
 
 - `file`: `fileId`
 - `line`, `col`: 1-based 좌표
 - `symbol`: `symbolId`
 - `ref`: `refId`
+- `svnav`: back/forward/current snapshot (Base64URL 인코딩)
 
-`navigateToRange(..., { updateUrl: true })`가 URL을 갱신한다.
+`navigateToRange(..., { updateUrl: true })`는 runtime에서 viewer query(`file/line/col/symbol/ref/svnav`)를 URL에서 제거해
+기본 경로만 노출되게 유지한다.
+공유 링크는 `buildShareUrl`에서만 쿼리를 포함해 생성한다.
+
+`svnav` 포맷:
+- 기본 인코딩은 compact v2
+1. `v`: `2`
+2. `f`: fileId table 배열
+3. `b`: back stack (`[fileIndex,line,col,symbolId?,refId?]`)
+4. `n`: forward stack (`[fileIndex,line,col,symbolId?,refId?]`, optional)
+5. `c`: current (`[fileIndex,line,col,symbolId?,refId?]`)
+- decode는 legacy(기존 key-object 포맷)도 계속 지원한다.
+- share 링크 생성은 현재 커서를 `current` 우선으로 반영한다.
+- share 링크의 snapshot에는 `back`만 포함하고 `forward`는 포함하지 않는다.
 
 초기 로딩 우선순위는 `ref/symbol > symbol > line/col > hash`다.
 
@@ -295,6 +311,18 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
    - 미지원 환경/오류 시 네트워크 fallback 유지
 6. symbol 로딩 경로 리팩터링:
    - `resolveSymbolChunkContext()` / `loadSymbolChunksWithCache()`로 `mountSingle` 오케스트레이션 단순화
+7. history line 복귀 보정(2026-02-20):
+   - `navigateToRange`의 back stack push 시 `captureCurrentEditorEntry`를 우선 사용해 현재 커서 line/col을 저장
+   - editor 상태를 읽을 수 없을 때만 `currentNav`를 fallback으로 사용
+8. 공유 링크/히스토리 snapshot 정합성 + 압축 포맷(2026-02-20):
+   - `svnav` 인코딩을 compact v2(file table + tuple)로 변경
+   - decode에서 legacy snapshot 포맷 호환 유지
+   - share 링크의 `current`는 현재 커서 위치 우선으로 직렬화
+   - back/forward 이동 시 반대 스택 push도 cursor 우선 저장으로 통일
+9. 공유 링크 정책 보강(2026-02-20):
+   - runtime URL에는 viewer query를 남기지 않고 기본 경로만 유지
+   - 공유 링크 생성 시에만 query + `svnav`를 포함
+   - 공유 링크 `svnav`에는 `back`만 포함(`forward` 제외)
 
 ## 13. 안전한 리팩터링 분해안 (권장)
 

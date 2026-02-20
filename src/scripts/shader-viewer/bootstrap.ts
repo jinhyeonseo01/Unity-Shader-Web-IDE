@@ -48,6 +48,16 @@ type SerializedViewerNavigationSnapshot = {
   forward?: SerializedViewerNavigationEntry[];
 };
 
+type CompactSerializedViewerNavigationEntry = [number, number, number, string?, string?];
+
+type CompactSerializedViewerNavigationSnapshot = {
+  v: 2;
+  f: string[];
+  b?: CompactSerializedViewerNavigationEntry[];
+  n?: CompactSerializedViewerNavigationEntry[];
+  c?: CompactSerializedViewerNavigationEntry | null;
+};
+
 type ViewerNavigationSnapshot = {
   current: ViewerNavigationEntry | null;
   back: ViewerNavigationEntry[];
@@ -1062,17 +1072,6 @@ function fromBase64Url(value: string): string | null {
   }
 }
 
-function serializeNavigationEntry(entry: ViewerNavigationEntry): SerializedViewerNavigationEntry {
-  const serialized: SerializedViewerNavigationEntry = {
-    fileId: entry.fileId,
-    line: Math.max(1, entry.range.start.line),
-    col: Math.max(1, entry.range.start.col),
-  };
-  if (entry.symbolId) serialized.symbolId = entry.symbolId;
-  if (entry.refId) serialized.refId = entry.refId;
-  return serialized;
-}
-
 function deserializeNavigationEntry(
   state: ViewerRuntimeState,
   value: unknown,
@@ -1088,6 +1087,24 @@ function deserializeNavigationEntry(
   return makeNavigationEntry(fileId, lineRange(line, col), symbolId, refId);
 }
 
+function deserializeCompactNavigationEntry(
+  state: ViewerRuntimeState,
+  fileTable: string[],
+  value: unknown,
+): ViewerNavigationEntry | null {
+  if (!Array.isArray(value) || value.length < 3) return null;
+  const fileIndex = Number(value[0]);
+  if (!Number.isInteger(fileIndex) || fileIndex < 0 || fileIndex >= fileTable.length) return null;
+  const fileId = fileTable[fileIndex];
+  if (!fileId || !state.fileEntriesById.has(fileId)) return null;
+
+  const line = Math.max(1, Number(value[1]) || 0);
+  const col = Math.max(1, Number(value[2]) || 0);
+  const symbolId = typeof value[3] === "string" && value[3] ? value[3] : undefined;
+  const refId = typeof value[4] === "string" && value[4] ? value[4] : undefined;
+  return makeNavigationEntry(fileId, lineRange(line, col), symbolId, refId);
+}
+
 function trimNavigationStack(entries: ViewerNavigationEntry[]): ViewerNavigationEntry[] {
   const start = Math.max(0, entries.length - MAX_SHARED_NAV_STACK_ENTRIES);
   return entries
@@ -1095,17 +1112,27 @@ function trimNavigationStack(entries: ViewerNavigationEntry[]): ViewerNavigation
     .map((entry) => makeNavigationEntry(entry.fileId, entry.range, entry.symbolId, entry.refId));
 }
 
+type BuildNavigationSnapshotOptions = {
+  fallbackCurrent?: ViewerNavigationEntry | null;
+  preferFallbackCurrent?: boolean;
+  includeForward?: boolean;
+};
+
 // Capture bounded back/forward/current navigation for URL persistence/sharing.
 function buildNavigationSnapshot(
   state: ViewerRuntimeState,
-  fallbackCurrent: ViewerNavigationEntry | null = null,
+  options: BuildNavigationSnapshotOptions = {},
 ): ViewerNavigationSnapshot | null {
   const back = trimNavigationStack(state.navBack);
-  const forward = trimNavigationStack(state.navForward);
+  const includeForward = options.includeForward !== false;
+  const forward = includeForward ? trimNavigationStack(state.navForward) : [];
   if (back.length === 0 && forward.length === 0) {
     return null;
   }
-  const sourceCurrent = state.currentNav || fallbackCurrent;
+  const fallbackCurrent = options.fallbackCurrent || null;
+  const sourceCurrent = options.preferFallbackCurrent
+    ? fallbackCurrent || state.currentNav
+    : state.currentNav || fallbackCurrent;
   const current = sourceCurrent
     ? makeNavigationEntry(
       sourceCurrent.fileId,
@@ -1118,14 +1145,92 @@ function buildNavigationSnapshot(
 }
 
 function encodeNavigationSnapshot(snapshot: ViewerNavigationSnapshot): string {
-  const payload: SerializedViewerNavigationSnapshot = {
-    back: snapshot.back.map(serializeNavigationEntry),
-    forward: snapshot.forward.map(serializeNavigationEntry),
+  const fileTable: string[] = [];
+  const fileIndexById = new Map<string, number>();
+  const getFileIndex = (fileId: string): number => {
+    const existing = fileIndexById.get(fileId);
+    if (existing !== undefined) return existing;
+    const next = fileTable.length;
+    fileTable.push(fileId);
+    fileIndexById.set(fileId, next);
+    return next;
   };
+  const serializeCompactEntry = (entry: ViewerNavigationEntry): CompactSerializedViewerNavigationEntry => {
+    const serialized: CompactSerializedViewerNavigationEntry = [
+      getFileIndex(entry.fileId),
+      Math.max(1, entry.range.start.line),
+      Math.max(1, entry.range.start.col),
+    ];
+    if (entry.symbolId || entry.refId) {
+      serialized.push(entry.symbolId || "");
+    }
+    if (entry.refId) {
+      serialized.push(entry.refId);
+    }
+    return serialized;
+  };
+
+  const payload: CompactSerializedViewerNavigationSnapshot = {
+    v: 2,
+    f: fileTable,
+  };
+  if (snapshot.back.length > 0) {
+    payload.b = snapshot.back.map(serializeCompactEntry);
+  }
+  if (snapshot.forward.length > 0) {
+    payload.n = snapshot.forward.map(serializeCompactEntry);
+  }
   if (snapshot.current) {
-    payload.current = serializeNavigationEntry(snapshot.current);
+    payload.c = serializeCompactEntry(snapshot.current);
   }
   return toBase64Url(JSON.stringify(payload));
+}
+
+function decodeLegacyNavigationSnapshot(
+  state: ViewerRuntimeState,
+  raw: SerializedViewerNavigationSnapshot,
+): ViewerNavigationSnapshot | null {
+  const back = (Array.isArray(raw.back) ? raw.back : [])
+    .map((entry) => deserializeNavigationEntry(state, entry))
+    .filter((entry): entry is ViewerNavigationEntry => !!entry);
+  const forward = (Array.isArray(raw.forward) ? raw.forward : [])
+    .map((entry) => deserializeNavigationEntry(state, entry))
+    .filter((entry): entry is ViewerNavigationEntry => !!entry);
+  if (back.length === 0 && forward.length === 0) {
+    return null;
+  }
+  return {
+    current: deserializeNavigationEntry(state, raw.current ?? null),
+    back,
+    forward,
+  };
+}
+
+function decodeCompactNavigationSnapshot(
+  state: ViewerRuntimeState,
+  raw: CompactSerializedViewerNavigationSnapshot,
+): ViewerNavigationSnapshot | null {
+  if (raw.v !== 2 || !Array.isArray(raw.f) || raw.f.length === 0) {
+    return null;
+  }
+  const fileTable = raw.f;
+  if (fileTable.some((value) => typeof value !== "string" || !value)) {
+    return null;
+  }
+  const back = (Array.isArray(raw.b) ? raw.b : [])
+    .map((entry) => deserializeCompactNavigationEntry(state, fileTable, entry))
+    .filter((entry): entry is ViewerNavigationEntry => !!entry);
+  const forward = (Array.isArray(raw.n) ? raw.n : [])
+    .map((entry) => deserializeCompactNavigationEntry(state, fileTable, entry))
+    .filter((entry): entry is ViewerNavigationEntry => !!entry);
+  if (back.length === 0 && forward.length === 0) {
+    return null;
+  }
+  return {
+    current: deserializeCompactNavigationEntry(state, fileTable, raw.c ?? null),
+    back,
+    forward,
+  };
 }
 
 // Decode and validate a URL-safe navigation snapshot payload.
@@ -1136,21 +1241,11 @@ function decodeNavigationSnapshot(
   const decoded = fromBase64Url(encoded);
   if (!decoded) return null;
   try {
-    const raw = JSON.parse(decoded) as SerializedViewerNavigationSnapshot;
-    const back = (Array.isArray(raw.back) ? raw.back : [])
-      .map((entry) => deserializeNavigationEntry(state, entry))
-      .filter((entry): entry is ViewerNavigationEntry => !!entry);
-    const forward = (Array.isArray(raw.forward) ? raw.forward : [])
-      .map((entry) => deserializeNavigationEntry(state, entry))
-      .filter((entry): entry is ViewerNavigationEntry => !!entry);
-    if (back.length === 0 && forward.length === 0) {
-      return null;
+    const raw = JSON.parse(decoded) as SerializedViewerNavigationSnapshot | CompactSerializedViewerNavigationSnapshot;
+    if (raw && typeof raw === "object" && "v" in raw && raw.v === 2) {
+      return decodeCompactNavigationSnapshot(state, raw as CompactSerializedViewerNavigationSnapshot);
     }
-    return {
-      current: deserializeNavigationEntry(state, raw.current ?? null),
-      back,
-      forward,
-    };
+    return decodeLegacyNavigationSnapshot(state, raw as SerializedViewerNavigationSnapshot);
   } catch {
     return null;
   }
@@ -1176,28 +1271,26 @@ function restoreNavigationSnapshot(state: ViewerRuntimeState, snapshot: ViewerNa
 
 // Persist current cursor target and optional nav snapshot into query params.
 function updateUrl(
-  state: ViewerRuntimeState,
-  fileId: string,
-  range: Range,
-  symbolId?: string,
-  refId?: string,
+  _state: ViewerRuntimeState,
+  _fileId: string,
+  _range: Range,
+  _symbolId?: string,
+  _refId?: string,
 ): void {
   const url = new URL(window.location.href);
-  url.searchParams.set("file", fileId);
-  url.searchParams.set("line", String(range.start.line));
-  url.searchParams.set("col", String(range.start.col));
-  if (symbolId) url.searchParams.set("symbol", symbolId);
-  else url.searchParams.delete("symbol");
-  if (refId) url.searchParams.set("ref", refId);
-  else url.searchParams.delete("ref");
-  const fallbackCurrent = makeNavigationEntry(fileId, range, symbolId, refId);
-  const navSnapshot = buildNavigationSnapshot(state, fallbackCurrent);
-  if (navSnapshot) {
-    url.searchParams.set(NAV_SNAPSHOT_QUERY_PARAM, encodeNavigationSnapshot(navSnapshot));
-  } else {
-    url.searchParams.delete(NAV_SNAPSHOT_QUERY_PARAM);
+  let changed = false;
+  for (const key of ["file", "line", "col", "symbol", "ref", NAV_SNAPSHOT_QUERY_PARAM]) {
+    if (url.searchParams.has(key)) {
+      url.searchParams.delete(key);
+      changed = true;
+    }
   }
-  history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}`);
+  if (!changed) {
+    return;
+  }
+  const nextSearch = url.searchParams.toString();
+  const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ""}${url.hash || ""}`;
+  history.replaceState(null, "", nextUrl);
 }
 
 function resolveConfiguredSiteOrigin(): string {
@@ -1271,7 +1364,11 @@ function buildShareUrl(state: ViewerRuntimeState): string {
     shareCurrentEntry = captureCurrentEditorEntry(state);
   }
 
-  const navSnapshot = buildNavigationSnapshot(state, shareCurrentEntry);
+  const navSnapshot = buildNavigationSnapshot(state, {
+    fallbackCurrent: shareCurrentEntry,
+    preferFallbackCurrent: true,
+    includeForward: false,
+  });
   if (navSnapshot) {
     url.searchParams.set(NAV_SNAPSHOT_QUERY_PARAM, encodeNavigationSnapshot(navSnapshot));
   } else {
@@ -1375,6 +1472,20 @@ function captureCurrentEditorEntry(state: ViewerRuntimeState): ViewerNavigationE
       end: { line: position.lineNumber, col: col + 1 },
     },
     state.activeSymbolId || undefined,
+  );
+}
+
+function resolveHistorySourceEntry(state: ViewerRuntimeState): ViewerNavigationEntry | null {
+  const editorEntry = captureCurrentEditorEntry(state);
+  if (editorEntry) {
+    return editorEntry;
+  }
+  if (!state.currentNav) return null;
+  return makeNavigationEntry(
+    state.currentNav.fileId,
+    state.currentNav.range,
+    state.currentNav.symbolId,
+    state.currentNav.refId,
   );
 }
 
@@ -1494,8 +1605,9 @@ async function navigateToRange(
 ): Promise<void> {
   const nextNav = makeNavigationEntry(fileId, range, options.symbolId, options.refId);
   if (options.trackHistory !== false) {
-    if (state.currentNav && !isSameNavigationEntry(state.currentNav, nextNav)) {
-      state.navBack.push(state.currentNav);
+    const historySource = resolveHistorySourceEntry(state);
+    if (historySource && !isSameNavigationEntry(historySource, nextNav)) {
+      state.navBack.push(historySource);
       state.navForward = [];
     }
     state.currentNav = nextNav;
@@ -2011,13 +2123,16 @@ function registerLayoutControls(state: ViewerRuntimeState): void {
 }
 
 async function navigateHistory(state: ViewerRuntimeState, direction: "back" | "forward"): Promise<void> {
+  const currentEntry = resolveHistorySourceEntry(state);
   if (direction === "back") {
     const target = state.navBack.pop();
     if (!target) {
       updateNavigationButtons(state);
       return;
     }
-    if (state.currentNav) state.navForward.push(state.currentNav);
+    if (currentEntry && !isSameNavigationEntry(currentEntry, target)) {
+      state.navForward.push(currentEntry);
+    }
     state.currentNav = target;
     updateNavigationButtons(state);
     await navigateToRange(state, target.fileId, target.range, {
@@ -2034,7 +2149,9 @@ async function navigateHistory(state: ViewerRuntimeState, direction: "back" | "f
     updateNavigationButtons(state);
     return;
   }
-  if (state.currentNav) state.navBack.push(state.currentNav);
+  if (currentEntry && !isSameNavigationEntry(currentEntry, target)) {
+    state.navBack.push(currentEntry);
+  }
   state.currentNav = target;
   updateNavigationButtons(state);
   await navigateToRange(state, target.fileId, target.range, {
