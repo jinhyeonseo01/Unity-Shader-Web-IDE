@@ -207,6 +207,7 @@
 
 - 액션 가능 여부: `getActionAvailabilityAtPosition`, `updateInteractionActionAvailability`
 - 정의 이동 실행: `goToDefinitionFromPosition`
+- 정의 후보 선택: 동일 이름 후보에서 호출 인자 개수 휴리스틱(가능한 경우) + 파일/라인 근접도 우선
 - 참조 찾기 포커스: `focusReferencesAtPosition`
 - 입력 바인딩: `registerInteractionBindings`
 
@@ -263,6 +264,7 @@ viewer 쿼리는 공유 링크/초기 딥링크에서 사용한다.
 1. F12/F2/Ctrl(Cmd)+Enter 액션
 2. Ctrl(Cmd)+Click
 3. 툴바 버튼
+- 오버로드 함수가 여러 개면 호출부 인자 개수(휴리스틱) 기준으로 우선 후보를 정렬한다.
 - `Find References`는 아래 트리거로 실행:
 1. Shift+F12/Shift+F2/Ctrl(Cmd)+Shift+Enter
 2. 툴바 버튼
@@ -323,6 +325,10 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
    - runtime URL에는 viewer query를 남기지 않고 기본 경로만 유지
    - 공유 링크 생성 시에만 query + `svnav`를 포함
    - 공유 링크 `svnav`에는 `back`만 포함(`forward` 제외)
+10. 오버로드 정의 이동 휴리스틱(2026-02-20):
+   - 호출부에서 인자 개수를 추정해 동일 이름 함수 후보 우선순위에 반영
+   - 함수가 아닌 후보는 호출 문맥에서 후순위 처리
+   - 동점일 때 파일 일치/라인 근접도 순으로 선택
 
 ## 13. 안전한 리팩터링 분해안 (권장)
 

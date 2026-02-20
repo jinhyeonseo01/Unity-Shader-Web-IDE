@@ -577,6 +577,7 @@ const MIN_EDITOR_FONT_SIZE_PX = 7;
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer.editor.zoomPercent";
 const NAV_SNAPSHOT_QUERY_PARAM = "svnav";
 const MAX_SHARED_NAV_STACK_ENTRIES = 48;
+const CALL_ARGUMENT_SCAN_MAX_CHARS = 4096;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -1719,6 +1720,197 @@ function getWord(model: any, position: { lineNumber: number; column: number }): 
   return word?.word || "";
 }
 
+// Count comma-separated items while ignoring nested delimiters.
+function countTopLevelCommaSeparatedItems(text: string): number | null {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return 0;
+  let count = 1;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let braceDepth = 0;
+  let angleDepth = 0;
+  let quote: "\"" | "'" | null = null;
+  let escaped = false;
+  for (let idx = 0; idx < trimmed.length; idx += 1) {
+    const ch = trimmed[idx];
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") {
+      parenDepth += 1;
+      continue;
+    }
+    if (ch === ")" && parenDepth > 0) {
+      parenDepth -= 1;
+      continue;
+    }
+    if (ch === "[") {
+      bracketDepth += 1;
+      continue;
+    }
+    if (ch === "]" && bracketDepth > 0) {
+      bracketDepth -= 1;
+      continue;
+    }
+    if (ch === "{") {
+      braceDepth += 1;
+      continue;
+    }
+    if (ch === "}" && braceDepth > 0) {
+      braceDepth -= 1;
+      continue;
+    }
+    if (ch === "<") {
+      angleDepth += 1;
+      continue;
+    }
+    if (ch === ">" && angleDepth > 0) {
+      angleDepth -= 1;
+      continue;
+    }
+    if (ch === "," && parenDepth === 0 && bracketDepth === 0 && braceDepth === 0 && angleDepth === 0) {
+      count += 1;
+    }
+  }
+  if (quote || parenDepth !== 0 || bracketDepth !== 0 || braceDepth !== 0 || angleDepth !== 0) {
+    return null;
+  }
+  return count;
+}
+
+function getFunctionParameterCount(symbol: ViewerSymbol): number | null {
+  if (symbol.kind !== "function") return null;
+  const params = (symbol.params || "").trim();
+  if (!params || params === "void") return 0;
+  return countTopLevelCommaSeparatedItems(params);
+}
+
+// Heuristic parser: infer call arg count near cursor without full semantic analysis.
+function inferCallArgumentCountAtPosition(
+  model: any,
+  position: { lineNumber: number; column: number },
+  word: string,
+): number | null {
+  if (!word) return null;
+  const wordInfo = model.getWordAtPosition(position);
+  if (!wordInfo || wordInfo.word !== word) return null;
+  const source = String(model.getValue() || "");
+  if (!source) return null;
+  const offset = Number(
+    model.getOffsetAt({
+      lineNumber: position.lineNumber,
+      column: wordInfo.endColumn,
+    }),
+  );
+  if (!Number.isFinite(offset) || offset < 0 || offset >= source.length) return null;
+  const scanEnd = Math.min(source.length, offset + CALL_ARGUMENT_SCAN_MAX_CHARS);
+  let idx = offset;
+  while (idx < scanEnd && /\s/.test(source[idx])) {
+    idx += 1;
+  }
+  if (idx >= scanEnd || source[idx] !== "(") {
+    return null;
+  }
+  idx += 1;
+  const argsStart = idx;
+  let parenDepth = 1;
+  let quote: "\"" | "'" | null = null;
+  let escaped = false;
+  while (idx < scanEnd) {
+    const ch = source[idx];
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+        idx += 1;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        idx += 1;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      idx += 1;
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      quote = ch;
+      idx += 1;
+      continue;
+    }
+    if (ch === "(") {
+      parenDepth += 1;
+      idx += 1;
+      continue;
+    }
+    if (ch === ")") {
+      parenDepth -= 1;
+      if (parenDepth === 0) {
+        const argsText = source.slice(argsStart, idx);
+        return countTopLevelCommaSeparatedItems(argsText);
+      }
+      idx += 1;
+      continue;
+    }
+    idx += 1;
+  }
+  return null;
+}
+
+function overloadMismatchScore(symbol: ViewerSymbol, callArgCount: number | null): number {
+  if (callArgCount === null || callArgCount === undefined) {
+    return 0;
+  }
+  if (symbol.kind !== "function") {
+    return 100;
+  }
+  const paramCount = getFunctionParameterCount(symbol);
+  if (paramCount === null) {
+    return 50;
+  }
+  if (paramCount === callArgCount) {
+    return 0;
+  }
+  return 10 + Math.abs(paramCount - callArgCount);
+}
+
+function sortDefinitionCandidates(
+  candidates: ViewerSymbol[],
+  fileId: string,
+  line: number,
+  callArgCount: number | null,
+): ViewerSymbol[] {
+  return [...candidates].sort((a, b) => {
+    const overloadA = overloadMismatchScore(a, callArgCount);
+    const overloadB = overloadMismatchScore(b, callArgCount);
+    if (overloadA !== overloadB) return overloadA - overloadB;
+    const sameFileA = a.fileId === fileId ? 0 : 1;
+    const sameFileB = b.fileId === fileId ? 0 : 1;
+    if (sameFileA !== sameFileB) return sameFileA - sameFileB;
+    const distanceA = Math.abs(a.range.start.line - line);
+    const distanceB = Math.abs(b.range.start.line - line);
+    if (distanceA !== distanceB) return distanceA - distanceB;
+    return a.symbolId.localeCompare(b.symbolId);
+  });
+}
+
 function normalizeEditorPosition(position: { lineNumber: number; column: number } | null | undefined): EditorPosition | null {
   if (!position) return null;
   const lineNumber = Math.max(1, Number(position.lineNumber) || 1);
@@ -1802,11 +1994,15 @@ function getDefinitionSymbolsForWord(
   word: string,
   fileId: string,
   line: number,
+  callArgCount: number | null = null,
 ): ViewerSymbol[] {
   if (!word) return [];
   const candidates = state.navigableSymbolsByName.get(word) || [];
   if (candidates.length <= 1) {
     return candidates;
+  }
+  if (callArgCount !== null) {
+    return sortDefinitionCandidates(candidates, fileId, line, callArgCount);
   }
 
   const closest = closestSymbolByName(candidates, fileId, line);
@@ -1926,6 +2122,20 @@ async function goToDefinitionFromPosition(
       updateUrl: true,
     });
     return true;
+  }
+
+  const word = getWord(model, position);
+  if (word) {
+    const callArgCount = inferCallArgumentCountAtPosition(model, position, word);
+    const definitions = getDefinitionSymbolsForWord(state, word, fileId, position.lineNumber, callArgCount);
+    const topDefinition = definitions[0];
+    if (isNavigableSymbol(topDefinition) && topDefinition.kind !== "include") {
+      await navigateToRange(state, topDefinition.fileId, topDefinition.range, {
+        symbolId: topDefinition.symbolId,
+        updateUrl: true,
+      });
+      return true;
+    }
   }
 
   const symbol = getSymbolAtPosition(state, model, position);
@@ -2602,7 +2812,8 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
 
         const word = getWord(model, position);
         if (!word) return [];
-        const symbols = getDefinitionSymbolsForWord(state, word, currentFileId, position.lineNumber);
+        const callArgCount = inferCallArgumentCountAtPosition(model, position, word);
+        const symbols = getDefinitionSymbolsForWord(state, word, currentFileId, position.lineNumber, callArgCount);
         await ensureDefinitionModels(symbols);
         return symbols
           .map((symbol) => toLocation(symbol.fileId, symbol.range))
@@ -2646,7 +2857,8 @@ async function registerProviders(state: ViewerRuntimeState): Promise<void> {
         const wordInfo = model.getWordAtPosition(position);
         const word = wordInfo?.word || "";
         if (!word) return null;
-        const defs = getDefinitionSymbolsForWord(state, word, fileId, position.lineNumber);
+        const callArgCount = inferCallArgumentCountAtPosition(model, position, word);
+        const defs = getDefinitionSymbolsForWord(state, word, fileId, position.lineNumber, callArgCount);
         const builtinSemantic = state.manifest.builtinDocs.semantics[word];
         const builtinIntrinsic = state.manifest.builtinDocs.intrinsics[word];
         const parts = defs.slice(0, 4).map((symbol) => buildSymbolHoverMarkdown(symbol));
