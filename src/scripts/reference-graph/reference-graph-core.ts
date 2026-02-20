@@ -106,6 +106,14 @@ const RADIAL_RING_GAP = 224;
 const NODE_X_SPACING = NODE_WIDTH + 54;
 const SECTOR_FALLBACK_ID = "__default__";
 const SHARED_SECTOR_FALLBACK_ID = "__shared__";
+const LAYER_PLACEMENT_MIN_CENTER_X = NODE_WIDTH * 1.04;
+const LAYER_PLACEMENT_MIN_CENTER_Y = NODE_HEIGHT * 1.0;
+const LAYER_PLACEMENT_SOFT_CENTER_X = NODE_WIDTH * 1.6;
+const LAYER_PLACEMENT_SOFT_CENTER_Y = NODE_HEIGHT * 1.65;
+const LAYER_PLACEMENT_RADIAL_OFFSET = clamp(RADIAL_RING_GAP * 0.2, 28, 72);
+const RING_GAP_MIN_FACTOR = 0.64;
+const RING_GAP_DEEP_START = 3;
+const RING_GAP_DEEP_FULL = 8;
 
 function splitFileId(fileId: string): { basename: string; directory: string } {
   const normalized = fileId.replace(/\\/g, "/");
@@ -783,6 +791,7 @@ export function buildRadialLayout(
   const positions = new Map<string, PositionedNode>();
   const outwardHeadingById = new Map<string, number>();
   const bounds = createBoundsState();
+  const placedNodes: PlacedLayerNode[] = [];
   let previousLayerRadius = 0;
   let previousLayerDepth = 0;
 
@@ -791,7 +800,7 @@ export function buildRadialLayout(
     if (layer.length === 0) continue;
 
     if (depth === 0) {
-      placeRootNode(layer, positions, outwardHeadingById, bounds);
+      placeRootNode(layer, positions, outwardHeadingById, bounds, placedNodes);
       previousLayerRadius = 0;
       previousLayerDepth = 0;
       continue;
@@ -815,7 +824,16 @@ export function buildRadialLayout(
     );
     const layerAngles = buildLayerAngles(depth, ordered, inheritedAnchorAngles, radius, resolvedOptions);
     relaxLayerAngles(depth, ordered.length, layerAngles, inheritedAnchorAngles, radius);
-    placeLayerNodes(depth, ordered, layerAngles, radius, positions, outwardHeadingById, bounds);
+    placeLayerNodes(
+      depth,
+      ordered,
+      layerAngles,
+      radius,
+      positions,
+      outwardHeadingById,
+      bounds,
+      placedNodes,
+    );
 
     previousLayerRadius = radius;
     previousLayerDepth = depth;
@@ -1039,9 +1057,11 @@ function placeRootNode(
   positions: Map<string, PositionedNode>,
   outwardHeadingById: Map<string, number>,
   bounds: BoundsState,
+  placedNodes: PlacedLayerNode[],
 ): void {
   const rootNode = layer[0];
   positions.set(rootNode.fileId, { x: 0, y: 0, depth: 0 });
+  placedNodes.push({ fileId: rootNode.fileId, x: 0, y: 0, depth: 0 });
   // Screen-space "down" direction for first root generation.
   outwardHeadingById.set(rootNode.fileId, Math.PI / 2);
   expandBounds(bounds, 0, 0);
@@ -1255,8 +1275,16 @@ function computeLayerRadius(
   const requiredRadius =
     count > 1 ? Math.max(baseRadius, (count * NODE_X_SPACING) / (Math.PI * 2)) : baseRadius;
   const depthDelta = Math.max(1, depth - previousLayerDepth);
-  // Keep generation step lengths roughly uniform across depth levels.
-  const uniformGap = RADIAL_RING_GAP * depthDelta;
+  // V2 hint: deep sparse layers can stay closer when nearby angular space is available.
+  const deepProgress = clamp(
+    (depth - RING_GAP_DEEP_START) / Math.max(1, RING_GAP_DEEP_FULL - RING_GAP_DEEP_START),
+    0,
+    1,
+  );
+  const densityProgress = clamp(count / 18, 0, 1);
+  const sparseAllowance = deepProgress * (1 - densityProgress);
+  const ringGap = RADIAL_RING_GAP * (1 - sparseAllowance * (1 - RING_GAP_MIN_FACTOR));
+  const uniformGap = ringGap * depthDelta;
   const minRadiusByDepth = previousLayerRadius + uniformGap;
   return Math.max(requiredRadius, minRadiusByDepth);
 }
@@ -1413,6 +1441,90 @@ function relaxLayerAngles(
   }
 }
 
+type PlacedLayerNode = {
+  fileId: string;
+  x: number;
+  y: number;
+  depth: number;
+};
+
+type CandidatePlacement = {
+  x: number;
+  y: number;
+  angle: number;
+  radius: number;
+  score: number;
+};
+
+function scorePlacementCandidate(
+  x: number,
+  y: number,
+  angleDelta: number,
+  radiusDelta: number,
+  placedNodes: PlacedLayerNode[],
+): number {
+  let score = Math.abs(angleDelta) * 22 + Math.abs(radiusDelta) * 0.02;
+  for (const placed of placedNodes) {
+    const dx = Math.abs(x - placed.x);
+    const dy = Math.abs(y - placed.y);
+    if (dx < LAYER_PLACEMENT_MIN_CENTER_X && dy < LAYER_PLACEMENT_MIN_CENTER_Y) {
+      const overlapX = 1 - dx / LAYER_PLACEMENT_MIN_CENTER_X;
+      const overlapY = 1 - dy / LAYER_PLACEMENT_MIN_CENTER_Y;
+      score += 3200 + (overlapX + overlapY) * 1500;
+      continue;
+    }
+    if (dx < LAYER_PLACEMENT_SOFT_CENTER_X && dy < LAYER_PLACEMENT_SOFT_CENTER_Y) {
+      const proximityX = 1 - dx / LAYER_PLACEMENT_SOFT_CENTER_X;
+      const proximityY = 1 - dy / LAYER_PLACEMENT_SOFT_CENTER_Y;
+      score += proximityX * proximityY * 58;
+    }
+  }
+  return score;
+}
+
+function resolveLayerPlacement(
+  baseAngle: number,
+  baseRadius: number,
+  placedNodes: PlacedLayerNode[],
+): CandidatePlacement {
+  if (placedNodes.length <= 0) {
+    return {
+      x: Math.cos(baseAngle) * baseRadius,
+      y: Math.sin(baseAngle) * baseRadius,
+      angle: baseAngle,
+      radius: baseRadius,
+      score: 0,
+    };
+  }
+
+  const angleStep = clamp((NODE_X_SPACING * 0.64) / Math.max(1, baseRadius), 0.08, 0.34);
+  const angleOffsets = [0, angleStep, -angleStep, angleStep * 2, -angleStep * 2, angleStep * 3, -angleStep * 3];
+  const radiusOffsets = [0, -LAYER_PLACEMENT_RADIAL_OFFSET, LAYER_PLACEMENT_RADIAL_OFFSET];
+
+  let best: CandidatePlacement | null = null;
+  for (const radiusOffset of radiusOffsets) {
+    const candidateRadius = Math.max(40, baseRadius + radiusOffset);
+    for (const angleOffset of angleOffsets) {
+      const candidateAngle = baseAngle + angleOffset;
+      const x = Math.cos(candidateAngle) * candidateRadius;
+      const y = Math.sin(candidateAngle) * candidateRadius;
+      const score = scorePlacementCandidate(x, y, angleOffset, radiusOffset, placedNodes);
+      if (!best || score < best.score) {
+        best = { x, y, angle: candidateAngle, radius: candidateRadius, score };
+      }
+    }
+  }
+
+  if (best) return best;
+  return {
+    x: Math.cos(baseAngle) * baseRadius,
+    y: Math.sin(baseAngle) * baseRadius,
+    angle: baseAngle,
+    radius: baseRadius,
+    score: 0,
+  };
+}
+
 function placeLayerNodes(
   depth: number,
   ordered: OrderedLayerEntry[],
@@ -1421,14 +1533,18 @@ function placeLayerNodes(
   positions: Map<string, PositionedNode>,
   outwardHeadingById: Map<string, number>,
   bounds: BoundsState,
+  placedNodes: PlacedLayerNode[],
 ): void {
   const count = ordered.length;
   for (let i = 0; i < count; i += 1) {
-    const angle = depth >= 2 ? normalizeAngle(layerAngles[i]) : layerAngles[i];
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
+    const baseAngle = depth >= 2 ? normalizeAngle(layerAngles[i]) : layerAngles[i];
+    // V2 hint: choose the nearest low-density slot (angle + small radial offset) before force starts.
+    const placement = resolveLayerPlacement(baseAngle, radius, placedNodes);
+    const x = placement.x;
+    const y = placement.y;
     const nodeId = ordered[i].node.fileId;
     positions.set(nodeId, { x, y, depth });
+    placedNodes.push({ fileId: nodeId, x, y, depth });
     expandBounds(bounds, x, y);
 
     const parentId = ordered[i].parentId;

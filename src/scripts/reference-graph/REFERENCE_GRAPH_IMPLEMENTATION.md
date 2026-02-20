@@ -74,10 +74,14 @@
   - Topology-first:
     - depth 레이어 유지 + 대표 부모(anchor) 보존
     - 섹터 블록 정렬(`sector -> parent anchor -> sibling`) 후 각도 윈도우 배정
+    - 각 노드는 `angle + 소반경 offset` 후보를 평가해 빈 공간 점유 점수가 가장 낮은 슬롯으로 배치
+    - deep + sparse 레이어는 ring 간격을 부분 축소해 근접 빈 공간을 우선 사용
   - Constrained-force:
     - force는 자유 배치가 아니라 보정 용도로만 사용
     - target 반경 soft limit + parent-child 최대 거리 soft limit 적용
     - depth 1~2 섹터 응집 강화, depth 3+ 감쇠
+    - deep 노드의 target/parent 허용 반경을 보수적으로 제한해 장거리 outlier를 억제
+    - direct neighbor가 아닌 노드 쌍은 반발 가중치를 높여 비연결 카드 겹침을 줄임
   - Spatial pair interaction:
     - 대규모 노드에서 샘플링 pair 대신 uniform-grid 인접 셀 기반 반발/충돌 사용
 

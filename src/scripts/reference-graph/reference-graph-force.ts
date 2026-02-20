@@ -74,8 +74,8 @@ const COLLISION_RESIDUAL_STRENGTH = 0.72;
 const COLLISION_RESIDUAL_PASSES = 2;
 const REPULSION_RAMP_DURATION_SECONDS = 2;
 const LEAF_RADIAL_TETHER_BOOST = 1.72;
-const LEAF_MAX_TARGET_OFFSET_BASE = 132;
-const LEAF_MAX_TARGET_OFFSET_PER_DEPTH = 6;
+const LEAF_MAX_TARGET_OFFSET_BASE = 112;
+const LEAF_MAX_TARGET_OFFSET_PER_DEPTH = 4;
 const LEAF_OUTLIER_VELOCITY_DAMP = 0.66;
 const LEAF_EXTRA_DAMPING = 0.8;
 const LEAF_PARENT_MAX_DISTANCE_MULTIPLIER = 1.28;
@@ -85,23 +85,23 @@ const LEAF_SOFT_LIMIT_OVERFLOW_RESPONSE = 0.32;
 const SOFT_LIMIT_MAX_CORRECTION = 34;
 const SPRING_DISTANCE_MIN = 112;
 const SPRING_DISTANCE_MAX_BASE = 360;
-const SPRING_DISTANCE_MAX_DEPTH_SCALE = 34;
-const SPRING_DISTANCE_MAX_CAP = 620;
+const SPRING_DISTANCE_MAX_DEPTH_SCALE = 18;
+const SPRING_DISTANCE_MAX_CAP = 480;
 const ORIENTATION_ANCHOR_BASE = 0.0028;
 const ORIENTATION_ANCHOR_RADIAL_SCALE = 0.0105;
 const ORIENTATION_ANCHOR_TANGENTIAL_DAMP = 0.18;
 const MAX_STEP_MOVE_PER_TICK = 18;
-const TARGET_SOFT_LIMIT_BASE = 250;
-const TARGET_SOFT_LIMIT_PER_DEPTH = 24;
-const TARGET_SOFT_LIMIT_MAX = 540;
-const TARGET_SOFT_LIMIT_RESPONSE = 0.3;
-const TARGET_SOFT_LIMIT_VELOCITY_DAMP = 0.72;
-const PARENT_SOFT_LIMIT_BASE_MULTIPLIER = 1.36;
-const PARENT_SOFT_LIMIT_DEPTH_MULTIPLIER = 0.05;
-const PARENT_SOFT_LIMIT_ABS_PADDING = 42;
-const PARENT_SOFT_LIMIT_RESPONSE = 0.4;
-const PARENT_SOFT_LIMIT_VELOCITY_DAMP = 0.74;
-const LARGE_OUTLIER_RESET_DISTANCE = 560;
+const TARGET_SOFT_LIMIT_BASE = 220;
+const TARGET_SOFT_LIMIT_PER_DEPTH = 10;
+const TARGET_SOFT_LIMIT_MAX = 340;
+const TARGET_SOFT_LIMIT_RESPONSE = 0.38;
+const TARGET_SOFT_LIMIT_VELOCITY_DAMP = 0.66;
+const PARENT_SOFT_LIMIT_BASE_MULTIPLIER = 1.24;
+const PARENT_SOFT_LIMIT_DEPTH_MULTIPLIER = 0.02;
+const PARENT_SOFT_LIMIT_ABS_PADDING = 26;
+const PARENT_SOFT_LIMIT_RESPONSE = 0.46;
+const PARENT_SOFT_LIMIT_VELOCITY_DAMP = 0.68;
+const LARGE_OUTLIER_RESET_DISTANCE = 460;
 // V2 hint: switch to spatial neighbor interaction on large traversals to avoid sampled-pair instability.
 const SPATIAL_INTERACTION_THRESHOLD = 240;
 const SPATIAL_CELL_SIZE = 220;
@@ -210,6 +210,7 @@ function applyRepulsionPair(
   sectorByFileId: Map<string, string> | undefined,
   sectorWeightByFileId: Map<string, number> | undefined,
   sharedSectorId: string,
+  directNeighborsById: Map<string, Set<string>>,
 ): void {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -233,9 +234,16 @@ function applyRepulsionPair(
     : sameSector
       ? 1 - sectorMixWeight * 0.28
       : 1 + sectorMixWeight * 0.24;
+  const directNeighbors = directNeighborsById.get(a.fileId);
+  // V2 hint: unrelated pairs get extra separation to reduce non-linked card overlap.
+  const areDirectNeighbors = Boolean(directNeighbors && directNeighbors.has(b.fileId));
+  const relationRepulsionScale = areDirectNeighbors ? 0.92 : 1.24;
   // Shallow nodes repel more strongly than deep nodes.
   const pairBoost =
-    (0.82 + (shallowA + shallowB) * 0.24) * (involvesRoot ? 1.38 : 1) * sectorRepulsionScale;
+    (0.82 + (shallowA + shallowB) * 0.24) *
+    (involvesRoot ? 1.38 : 1) *
+    sectorRepulsionScale *
+    relationRepulsionScale;
   const responseScaleA = 0.78 + shallowA * 0.62;
   const responseScaleB = 0.78 + shallowB * 0.62;
 
@@ -544,6 +552,22 @@ function resolveSectorWeight(fileId: string, sectorWeightByFileId: Map<string, n
   return clamp(sectorWeightByFileId?.get(fileId) ?? 0, 0, 1);
 }
 
+function buildDirectNeighborIndex(edges: TraversedEdge[]): Map<string, Set<string>> {
+  const neighborMap = new Map<string, Set<string>>();
+  for (const edge of edges) {
+    const source = String(edge.source || "");
+    const target = String(edge.target || "");
+    if (!source || !target || source === target) continue;
+    const out = neighborMap.get(source) || new Set<string>();
+    out.add(target);
+    neighborMap.set(source, out);
+    const inc = neighborMap.get(target) || new Set<string>();
+    inc.add(source);
+    neighborMap.set(target, inc);
+  }
+  return neighborMap;
+}
+
 type SpatialCellEntry = {
   cx: number;
   cy: number;
@@ -621,6 +645,7 @@ function applyPairInteractions(
   sectorByFileId: Map<string, string> | undefined,
   sectorWeightByFileId: Map<string, number> | undefined,
   sharedSectorId: string,
+  directNeighborsById: Map<string, Set<string>>,
 ): void {
   const count = states.length;
   if (count <= SPATIAL_INTERACTION_THRESHOLD) {
@@ -637,6 +662,7 @@ function applyPairInteractions(
           sectorByFileId,
           sectorWeightByFileId,
           sharedSectorId,
+          directNeighborsById,
         );
         applyCollisionPair(states[i], states[j], collisionK, stepDt, draggedId, rootId);
       }
@@ -661,6 +687,7 @@ function applyPairInteractions(
         sectorByFileId,
         sectorWeightByFileId,
         sharedSectorId,
+        directNeighborsById,
       );
     },
   );
@@ -938,6 +965,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const states = ctx.traversalNodes
     .map((node) => sim.nodes.get(node.fileId))
     .filter((node): node is ForceNodeState => Boolean(node));
+  const directNeighborsById = buildDirectNeighborIndex(ctx.traversalEdges);
   applyPairInteractions(
     states,
     repulsionK,
@@ -949,6 +977,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     sectorByFileId,
     sectorWeightByFileId,
     sharedSectorId,
+    directNeighborsById,
   );
 
   for (const node of states) {
