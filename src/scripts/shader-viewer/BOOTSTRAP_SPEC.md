@@ -238,7 +238,10 @@ viewer 쿼리는 공유 링크/초기 딥링크에서 사용한다.
 
 `navigateToRange(..., { updateUrl: true })`는 runtime에서 viewer query(`file/line/col/symbol/ref/svnav`)를 URL에서 제거해
 기본 경로만 노출되게 유지한다.
-공유 링크는 `buildShareUrl`에서만 쿼리를 포함해 생성한다.
+공유 링크는 `buildCopyLinkUrl`에서만 쿼리를 포함해 생성한다.
+
+- `Copy Link`(기본 버튼): 현재 위치(`file/line/col/symbol`)만 포함, `svnav`는 포함하지 않음
+- `More > Copy Full Link`: 현재 위치 + `svnav`(back stack) 포함
 
 `svnav` 포맷:
 - 기본 인코딩은 compact v2
@@ -248,8 +251,8 @@ viewer 쿼리는 공유 링크/초기 딥링크에서 사용한다.
 4. `n`: forward stack (`[fileIndex,line,col,symbolId?,refId?]`, optional)
 5. `c`: current (`[fileIndex,line,col,symbolId?,refId?]`)
 - decode는 legacy(기존 key-object 포맷)도 계속 지원한다.
-- share 링크 생성은 현재 커서를 `current` 우선으로 반영한다.
-- share 링크의 snapshot에는 `back`만 포함하고 `forward`는 포함하지 않는다.
+- Full 링크 생성은 현재 커서를 `current` 우선으로 반영한다.
+- Full 링크의 snapshot에는 `back`만 포함하고 `forward`는 포함하지 않는다.
 
 초기 로딩 우선순위는 `ref/symbol > symbol > line/col > hash`다.
 
@@ -325,8 +328,9 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
    - back/forward 이동 시 반대 스택 push도 cursor 우선 저장으로 통일
 9. 공유 링크 정책 보강(2026-02-20):
    - runtime URL에는 viewer query를 남기지 않고 기본 경로만 유지
-   - 공유 링크 생성 시에만 query + `svnav`를 포함
-   - 공유 링크 `svnav`에는 `back`만 포함(`forward` 제외)
+   - 기본 `Copy Link`는 query 중 현재 위치만 포함(`svnav` 제외)
+   - `More > Copy Full Link` 생성 시에만 query + `svnav`를 포함
+   - Full 링크 `svnav`에는 `back`만 포함(`forward` 제외)
 10. 오버로드 정의 이동 휴리스틱(2026-02-20):
    - 호출부에서 인자 개수를 추정해 동일 이름 함수 후보 우선순위에 반영
    - 함수가 아닌 후보는 호출 문맥에서 후순위 처리

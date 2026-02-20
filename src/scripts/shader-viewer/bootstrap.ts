@@ -11,10 +11,14 @@ import type {
   ViewerSymbolsIndex,
   ViewerSymbolsChunk,
 } from "./types";
+import { MoreHorizontal } from "lucide";
 import { registerShaderLanguages, SHADER_VIEWER_THEME } from "./languages";
 import { loadMonacoFromCdn } from "./monaco-cdn";
 
 type MonacoLike = any;
+type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 type ViewerNavigationEntry = {
   fileId: string;
@@ -109,6 +113,11 @@ type ViewerRuntimeState = {
   findRefsButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   shareLabelEl: HTMLElement;
+  moreButtonEl: HTMLButtonElement;
+  moreOverlayEl: HTMLElement;
+  morePopoverEl: HTMLElement;
+  fullShareButtonEl: HTMLButtonElement;
+  fullShareLabelEl: HTMLElement;
   zoomOutButtonEl: HTMLButtonElement;
   zoomInButtonEl: HTMLButtonElement;
   zoomPercentEl: HTMLElement;
@@ -157,6 +166,11 @@ type MountedViewerLayout = {
   findRefsButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   shareLabelEl: HTMLElement;
+  moreButtonEl: HTMLButtonElement;
+  moreOverlayEl: HTMLElement;
+  morePopoverEl: HTMLElement;
+  fullShareButtonEl: HTMLButtonElement;
+  fullShareLabelEl: HTMLElement;
   zoomOutButtonEl: HTMLButtonElement;
   zoomInButtonEl: HTMLButtonElement;
   zoomPercentEl: HTMLElement;
@@ -556,6 +570,43 @@ function isBuiltinFileId(fileId: string): boolean {
 
 function isNavigableSymbol(symbol: ViewerSymbol | null | undefined): symbol is ViewerSymbol {
   return !!symbol && !isBuiltinFileId(symbol.fileId);
+}
+
+function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
+  return document.createElementNS(SVG_NS, tagName);
+}
+
+function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement {
+  const iconEl = createSvgElement("svg");
+  iconEl.setAttribute("viewBox", "0 0 24 24");
+  iconEl.setAttribute("fill", "none");
+  iconEl.setAttribute("stroke", "currentColor");
+  iconEl.setAttribute("stroke-width", "2");
+  iconEl.setAttribute("stroke-linecap", "round");
+  iconEl.setAttribute("stroke-linejoin", "round");
+  iconEl.setAttribute("aria-hidden", "true");
+  iconEl.setAttribute("class", className);
+  iconEl.setAttribute("focusable", "false");
+
+  for (const [tagName, attrs] of iconNode) {
+    const child = document.createElementNS(SVG_NS, tagName);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === undefined) continue;
+      child.setAttribute(name, String(value));
+    }
+    iconEl.appendChild(child);
+  }
+  return iconEl;
+}
+
+function mountToolbarIcons(root: HTMLElement): void {
+  // Keep toolbar icon rendering consistent with the project's lucide icon usage.
+  const moreIconHost = root.querySelector<HTMLElement>("[data-sv-more-icon]");
+  if (moreIconHost) {
+    moreIconHost.replaceChildren(
+      createLucideIcon(MoreHorizontal as IconNode, "shader-viewer-more-icon-svg"),
+    );
+  }
 }
 
 const MIN_MAIN_WIDTH_PX = 420;
@@ -1329,8 +1380,12 @@ function resolveShareSymbolId(
   return null;
 }
 
-// Build a share URL based on current file/cursor/active symbol and nav stack.
-function buildShareUrl(state: ViewerRuntimeState): string {
+type BuildCopyLinkOptions = {
+  includeNavSnapshot: boolean;
+};
+
+// Build a copy URL from the current cursor state; optionally include back-stack snapshot (`svnav`).
+function buildCopyLinkUrl(state: ViewerRuntimeState, options: BuildCopyLinkOptions): string {
   const url = new URL(window.location.href);
   const model = state.editor.getModel();
   const position = state.editor.getPosition();
@@ -1365,13 +1420,18 @@ function buildShareUrl(state: ViewerRuntimeState): string {
     shareCurrentEntry = captureCurrentEditorEntry(state);
   }
 
-  const navSnapshot = buildNavigationSnapshot(state, {
-    fallbackCurrent: shareCurrentEntry,
-    preferFallbackCurrent: true,
-    includeForward: false,
-  });
-  if (navSnapshot) {
-    url.searchParams.set(NAV_SNAPSHOT_QUERY_PARAM, encodeNavigationSnapshot(navSnapshot));
+  if (options.includeNavSnapshot) {
+    // Full link mode: preserve only back-stack state for reproducible navigation context.
+    const navSnapshot = buildNavigationSnapshot(state, {
+      fallbackCurrent: shareCurrentEntry,
+      preferFallbackCurrent: true,
+      includeForward: false,
+    });
+    if (navSnapshot) {
+      url.searchParams.set(NAV_SNAPSHOT_QUERY_PARAM, encodeNavigationSnapshot(navSnapshot));
+    } else {
+      url.searchParams.delete(NAV_SNAPSHOT_QUERY_PARAM);
+    }
   } else {
     url.searchParams.delete(NAV_SNAPSHOT_QUERY_PARAM);
   }
@@ -1419,6 +1479,74 @@ function showShareButtonFeedback(state: ViewerRuntimeState, copied: boolean): vo
     state.shareButtonEl.classList.remove("is-copied");
     state.shareLabelEl.textContent = "Copy Link";
   }, 1400);
+}
+
+function showFullShareButtonFeedback(state: ViewerRuntimeState, copied: boolean): void {
+  state.fullShareButtonEl.classList.toggle("is-copied", copied);
+  state.fullShareLabelEl.textContent = copied ? "Copied" : "Copy Full Link";
+  window.setTimeout(() => {
+    state.fullShareButtonEl.classList.remove("is-copied");
+    state.fullShareLabelEl.textContent = "Copy Full Link";
+  }, 1400);
+}
+
+function isMoreOverlayOpen(state: ViewerRuntimeState): boolean {
+  return !state.moreOverlayEl.hasAttribute("hidden");
+}
+
+function positionMorePopover(state: ViewerRuntimeState): void {
+  // Anchor popover coordinates to the viewer root so it stays inside the code viewer frame.
+  const rootRect = state.root.getBoundingClientRect();
+  const buttonRect = state.moreButtonEl.getBoundingClientRect();
+  const popoverEl = state.morePopoverEl;
+  const margin = 8;
+  const verticalGap = 8;
+
+  const popoverWidth = popoverEl.offsetWidth || 280;
+  const popoverHeight = popoverEl.offsetHeight || 132;
+  const containerWidth = Math.max(0, rootRect.width);
+  const containerHeight = Math.max(0, rootRect.height);
+  let left = buttonRect.right - rootRect.left - popoverWidth;
+  let top = buttonRect.bottom - rootRect.top + verticalGap;
+
+  if (left < margin) {
+    left = margin;
+  }
+  if (left + popoverWidth > containerWidth - margin) {
+    left = Math.max(margin, containerWidth - popoverWidth - margin);
+  }
+  if (top + popoverHeight > containerHeight - margin) {
+    top = Math.max(margin, buttonRect.top - rootRect.top - popoverHeight - verticalGap);
+  }
+  if (top + popoverHeight > containerHeight - margin) {
+    top = Math.max(margin, containerHeight - popoverHeight - margin);
+  }
+
+  popoverEl.style.left = `${Math.round(left)}px`;
+  popoverEl.style.top = `${Math.round(top)}px`;
+}
+
+function openMoreOverlay(state: ViewerRuntimeState): void {
+  if (isMoreOverlayOpen(state)) {
+    positionMorePopover(state);
+    return;
+  }
+  state.moreOverlayEl.removeAttribute("hidden");
+  state.moreButtonEl.classList.add("is-open");
+  state.moreButtonEl.setAttribute("aria-expanded", "true");
+  // Wait one frame so the popover has measurable dimensions before clamping.
+  window.requestAnimationFrame(() => {
+    positionMorePopover(state);
+  });
+}
+
+function closeMoreOverlay(state: ViewerRuntimeState): void {
+  if (!isMoreOverlayOpen(state)) {
+    return;
+  }
+  state.moreOverlayEl.setAttribute("hidden", "true");
+  state.moreButtonEl.classList.remove("is-open");
+  state.moreButtonEl.setAttribute("aria-expanded", "false");
 }
 
 function cloneRange(range: Range): Range {
@@ -2374,7 +2502,8 @@ async function navigateHistory(state: ViewerRuntimeState, direction: "back" | "f
 
 function registerNavigationControls(state: ViewerRuntimeState): void {
   state.shareButtonEl.addEventListener("click", () => {
-    const shareUrl = buildShareUrl(state);
+    // Default copy: current file/cursor only, no navigation stack payload.
+    const shareUrl = buildCopyLinkUrl(state, { includeNavSnapshot: false });
     void copyText(shareUrl).then((copied) => {
       showShareButtonFeedback(state, copied);
       if (!copied) {
@@ -2382,6 +2511,53 @@ function registerNavigationControls(state: ViewerRuntimeState): void {
       }
     });
   });
+  state.moreButtonEl.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isMoreOverlayOpen(state)) {
+      closeMoreOverlay(state);
+      return;
+    }
+    openMoreOverlay(state);
+  });
+  state.moreOverlayEl.addEventListener("click", (event) => {
+    if (event.target !== state.moreOverlayEl) {
+      return;
+    }
+    closeMoreOverlay(state);
+  });
+  state.morePopoverEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  state.fullShareButtonEl.addEventListener("click", () => {
+    // Full copy: include back-stack snapshot for shareable navigation context.
+    const shareUrl = buildCopyLinkUrl(state, { includeNavSnapshot: true });
+    void copyText(shareUrl).then((copied) => {
+      showFullShareButtonFeedback(state, copied);
+      if (!copied) {
+        setStatus(state, `Copy failed. URL: ${shareUrl}`);
+        return;
+      }
+      setStatus(state, "Copied full link with back-stack.");
+    });
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    closeMoreOverlay(state);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    // Dismiss the popover when clicking outside the popover/button hit areas.
+    if (!isMoreOverlayOpen(state)) return;
+    const target = event.target as Node | null;
+    if (!target) return;
+    if (state.morePopoverEl.contains(target)) return;
+    if (state.moreButtonEl.contains(target)) return;
+    closeMoreOverlay(state);
+  }, true);
+  window.addEventListener("resize", () => {
+    if (!isMoreOverlayOpen(state)) return;
+    positionMorePopover(state);
+  }, { passive: true });
 
   state.zoomOutButtonEl.addEventListener("click", () => {
     setEditorZoomPercent(state, state.codeZoomPercent - EDITOR_ZOOM_STEP_PERCENT, {
@@ -2714,14 +2890,27 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
                 </span>
               </button>
             </div>
-            <button type="button" class="shader-viewer-toolbar-btn shader-viewer-share-btn" data-sv-share title="Copy shareable URL">
-              <span class="shader-viewer-share-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
-                  <path d="M6.8 3.2a3 3 0 0 1 4.2 0l1.8 1.8a3 3 0 0 1 0 4.2l-2 2a3 3 0 0 1-4.2 0l-.6-.6 1.1-1.1.6.6a1.5 1.5 0 0 0 2.1 0l2-2a1.5 1.5 0 0 0 0-2.1L10 4.3a1.5 1.5 0 0 0-2.1 0l-.9.9-1.1-1.1.9-.9Zm2.4 9.6a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2l2-2a3 3 0 0 1 4.2 0l.6.6-1.1 1.1-.6-.6a1.5 1.5 0 0 0-2.1 0l-2 2a1.5 1.5 0 0 0 0 2.1L6 11.7a1.5 1.5 0 0 0 2.1 0l.9-.9 1.1 1.1-.9.9Z" fill="currentColor"></path>
-                </svg>
-              </span>
-              <span data-sv-share-label>Copy Link</span>
-            </button>
+            <div class="shader-viewer-share-group">
+              <button type="button" class="shader-viewer-toolbar-btn shader-viewer-share-btn" data-sv-share title="Copy current location URL">
+                <span class="shader-viewer-share-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                    <path d="M6.8 3.2a3 3 0 0 1 4.2 0l1.8 1.8a3 3 0 0 1 0 4.2l-2 2a3 3 0 0 1-4.2 0l-.6-.6 1.1-1.1.6.6a1.5 1.5 0 0 0 2.1 0l2-2a1.5 1.5 0 0 0 0-2.1L10 4.3a1.5 1.5 0 0 0-2.1 0l-.9.9-1.1-1.1.9-.9Zm2.4 9.6a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2l2-2a3 3 0 0 1 4.2 0l.6.6-1.1 1.1-.6-.6a1.5 1.5 0 0 0-2.1 0l-2 2a1.5 1.5 0 0 0 0 2.1L6 11.7a1.5 1.5 0 0 0 2.1 0l.9-.9 1.1 1.1-.9.9Z" fill="currentColor"></path>
+                  </svg>
+                </span>
+                <span data-sv-share-label>Copy Link</span>
+              </button>
+              <button
+                type="button"
+                class="shader-viewer-toolbar-btn shader-viewer-more-btn"
+                data-sv-more
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                title="More link options"
+              >
+                <span class="shader-viewer-more-icon" aria-hidden="true" data-sv-more-icon></span>
+                <span>More</span>
+              </button>
+            </div>
             <span data-sv-status>Loading...</span>
           </div>
           <div class="shader-viewer-toolbar-actions">
@@ -2746,7 +2935,26 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
         </div>
       </section>
     </div>
+    <div class="shader-viewer-more-overlay" data-sv-more-overlay hidden>
+      <div
+        class="shader-viewer-more-popover"
+        data-sv-more-popover
+        role="dialog"
+        aria-modal="false"
+        aria-label="More link options"
+      >
+        <button type="button" class="shader-viewer-toolbar-btn shader-viewer-more-copy-btn" data-sv-share-full>
+          <span class="shader-viewer-share-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+              <path d="M6.8 3.2a3 3 0 0 1 4.2 0l1.8 1.8a3 3 0 0 1 0 4.2l-2 2a3 3 0 0 1-4.2 0l-.6-.6 1.1-1.1.6.6a1.5 1.5 0 0 0 2.1 0l2-2a1.5 1.5 0 0 0 0-2.1L10 4.3a1.5 1.5 0 0 0-2.1 0l-.9.9-1.1-1.1.9-.9Zm2.4 9.6a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2l2-2a3 3 0 0 1 4.2 0l.6.6-1.1 1.1-.6-.6a1.5 1.5 0 0 0-2.1 0l-2 2a1.5 1.5 0 0 0 0 2.1L6 11.7a1.5 1.5 0 0 0 2.1 0l.9-.9 1.1 1.1-.9.9Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span data-sv-share-full-label>Copy Full Link</span>
+        </button>
+      </div>
+    </div>
   `;
+  mountToolbarIcons(root);
   return {
     shellEl: root.querySelector<HTMLElement>("[data-sv-shell]")!,
     mainEl: root.querySelector<HTMLElement>(".shader-viewer-main")!,
@@ -2768,6 +2976,11 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
     findRefsButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-find-refs]")!,
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-share]")!,
     shareLabelEl: root.querySelector<HTMLElement>("[data-sv-share-label]")!,
+    moreButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-more]")!,
+    moreOverlayEl: root.querySelector<HTMLElement>("[data-sv-more-overlay]")!,
+    morePopoverEl: root.querySelector<HTMLElement>("[data-sv-more-popover]")!,
+    fullShareButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-share-full]")!,
+    fullShareLabelEl: root.querySelector<HTMLElement>("[data-sv-share-full-label]")!,
     zoomOutButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-zoom-out]")!,
     zoomInButtonEl: root.querySelector<HTMLButtonElement>("[data-sv-zoom-in]")!,
     zoomPercentEl: root.querySelector<HTMLElement>("[data-sv-zoom-value]")!,
@@ -2962,6 +3175,11 @@ function createViewerRuntimeState(params: {
     findRefsButtonEl: ui.findRefsButtonEl,
     shareButtonEl: ui.shareButtonEl,
     shareLabelEl: ui.shareLabelEl,
+    moreButtonEl: ui.moreButtonEl,
+    moreOverlayEl: ui.moreOverlayEl,
+    morePopoverEl: ui.morePopoverEl,
+    fullShareButtonEl: ui.fullShareButtonEl,
+    fullShareLabelEl: ui.fullShareLabelEl,
     zoomOutButtonEl: ui.zoomOutButtonEl,
     zoomInButtonEl: ui.zoomInButtonEl,
     zoomPercentEl: ui.zoomPercentEl,

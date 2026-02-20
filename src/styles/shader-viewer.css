@@ -17,6 +17,8 @@
     height: clamp(62rem, 92vh, 88rem);
     min-height: 62rem;
     max-height: 88rem;
+    /* Anchor the More popover overlay inside this viewer frame. */
+    position: relative;
   }
 
   .markdown-body.has-shader-viewer .shader-code-viewer-root:first-of-type {
@@ -182,6 +184,9 @@
     border-color: #4b4b4b;
     background: #232323;
     overflow: hidden;
+    /* Prevent zoom + button clipping when toolbar width shrinks. */
+    flex: 0 0 auto;
+    min-width: max-content;
   }
 
   .shader-viewer-zoom-btn {
@@ -262,10 +267,16 @@
   }
 
   .shader-viewer-toolbar [data-sv-status] {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .shader-viewer-share-group {
+    @apply inline-flex items-center gap-1.5;
+    flex: 0 0 auto;
   }
 
   .shader-viewer-toolbar-btn {
@@ -294,9 +305,28 @@
     white-space: nowrap;
   }
 
+  .shader-viewer-more-btn {
+    @apply inline-flex items-center gap-1.5;
+    white-space: nowrap;
+  }
+
+  .shader-viewer-more-btn.is-open {
+    border-color: var(--sv-btn-hover);
+    background: var(--sv-btn-hover);
+  }
+
   .shader-viewer-share-btn.is-copied {
     border-color: #2f9057;
     background: #2f9057;
+  }
+
+  .shader-viewer-more-icon {
+    @apply inline-flex h-3.5 w-3.5 items-center justify-center;
+  }
+
+  .shader-viewer-more-icon svg {
+    width: 100%;
+    height: 100%;
   }
 
   .shader-viewer-share-icon {
@@ -306,6 +336,43 @@
   .shader-viewer-share-icon svg {
     width: 100%;
     height: 100%;
+  }
+
+  .shader-viewer-more-overlay[hidden] {
+    display: none;
+  }
+
+  .shader-viewer-more-overlay {
+    /* Viewer-local overlay; it should not escape to viewport-level fixed positioning. */
+    position: absolute;
+    inset: 0;
+    z-index: 26;
+    background: transparent;
+  }
+
+  .shader-viewer-more-popover {
+    position: absolute;
+    width: min(20rem, calc(100% - 1rem));
+    border: 1px solid var(--sv-border);
+    border-radius: 0.72rem;
+    background: #232326;
+    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.78);
+    padding: 0.55rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .shader-viewer-more-copy-btn {
+    @apply inline-flex w-full items-center justify-start gap-1.5;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .shader-viewer-more-copy-btn.is-copied {
+    border-color: #2f9057;
+    background: #2f9057;
   }
 
   .shader-viewer-hint {
