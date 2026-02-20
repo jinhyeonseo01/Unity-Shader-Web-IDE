@@ -69,6 +69,8 @@ export type TraverseGraphOptions = {
   traversalMode?: TraverseGraphMode;
   representativeHints?: RepresentativeHints;
   previousPrimaryByChild?: Map<string, string>;
+  excludedFileIds?: Set<string> | readonly string[] | null;
+  allowedFileIds?: Set<string> | readonly string[] | null;
   // V2 hint: fallback toggle for quick regression checks (`?rg-primary=legacy`).
   enableRepresentativeV2?: boolean;
 };
@@ -1032,6 +1034,21 @@ function resolveTraversalMode(options?: TraverseGraphOptions): TraverseGraphMode
   return options?.traversalMode === "dfs" ? "dfs" : "bfs";
 }
 
+// Accept either Set or array-shaped filters so runtime callers can pass lightweight snapshots.
+function normalizeFileIdFilter(
+  value: Set<string> | readonly string[] | null | undefined,
+): Set<string> | null {
+  if (!value) return null;
+  if (value instanceof Set) return value;
+  const normalized = new Set<string>();
+  for (const entry of value) {
+    const fileId = String(entry || "").trim();
+    if (!fileId) continue;
+    normalized.add(fileId);
+  }
+  return normalized.size > 0 ? normalized : null;
+}
+
 // Traverse directed includes and classify edges into solid(primary) vs dashed(secondary).
 export function traverseGraph(
   model: GraphModel,
@@ -1044,11 +1061,27 @@ export function traverseGraph(
     typeof options?.maxDepth === "number" && Number.isFinite(options.maxDepth)
       ? Math.max(0, Math.floor(options.maxDepth))
       : null;
+  const excludedFileIds = normalizeFileIdFilter(options?.excludedFileIds);
+  const allowedFileIds = normalizeFileIdFilter(options?.allowedFileIds);
+  const canVisitFile = (fileId: string): boolean => {
+    // `allowed` is an optional hard boundary; `excluded` always wins.
+    if (excludedFileIds?.has(fileId)) return false;
+    if (allowedFileIds && !allowedFileIds.has(fileId)) return false;
+    return true;
+  };
   const visited = new Set<string>();
   const depthById = new Map<string, number>();
   const frontier: string[] = [];
   const edges: TraversedEdge[] = [];
   let truncated = false;
+
+  if (!model.filesById.has(rootFileId) || !canVisitFile(rootFileId)) {
+    return {
+      nodes: [],
+      edges: [],
+      truncated: false,
+    };
+  }
 
   visited.add(rootFileId);
   depthById.set(rootFileId, 0);
@@ -1080,6 +1113,9 @@ export function traverseGraph(
         continue;
       }
       if (!model.filesById.has(nextId)) {
+        continue;
+      }
+      if (!canVisitFile(nextId)) {
         continue;
       }
 
@@ -2134,7 +2170,7 @@ function projectToNodeBoundary(from: PositionedNode, toward: PositionedNode): { 
   return { x, y };
 }
 
-// Render-friendly curved edge geometry with stronger bend for dashed(secondary) links.
+// Render-friendly curved edge geometry with distance + direction-aware bend.
 export function edgePath(
   sourcePos: PositionedNode,
   targetPos: PositionedNode,
@@ -2145,14 +2181,18 @@ export function edgePath(
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const length = Math.hypot(dx, dy) || 1;
+  const midX = (start.x + end.x) / 2;
+  const midY = (start.y + end.y) / 2;
 
   const nx = -dy / length;
   const ny = dx / length;
-  const curvature = resolveEdgeCurvature(length, isCycle);
-  const orientation = isCycle ? 1 : sourcePos.depth <= targetPos.depth ? 1 : -1;
+  const fallbackOrientation = isCycle ? 1 : sourcePos.depth <= targetPos.depth ? 1 : -1;
+  const orientation = resolveEdgeOrientation(dx, dy, length, midX, midY, fallbackOrientation);
+  const directionalScale = resolveDirectionalCurvatureScale(dx, dy, length, midX, midY, isCycle);
+  const curvature = resolveEdgeCurvature(length, isCycle) * directionalScale;
 
-  const cx = (start.x + end.x) / 2 + nx * curvature * orientation;
-  const cy = (start.y + end.y) / 2 + ny * curvature * orientation;
+  const cx = midX + nx * curvature * orientation;
+  const cy = midY + ny * curvature * orientation;
 
   const labelX = start.x * 0.25 + cx * 0.5 + end.x * 0.25;
   const labelY = start.y * 0.25 + cy * 0.5 + end.y * 0.25;
@@ -2161,28 +2201,80 @@ export function edgePath(
   return { path, labelX, labelY };
 }
 
-// Distance-aware curvature:
+// Curvature side selection:
+// - Prefer geometry-derived side from world direction (midpoint radial frame).
+// - Fall back to depth-based orientation when the signal is unstable near center/aligned edges.
+function resolveEdgeOrientation(
+  dx: number,
+  dy: number,
+  length: number,
+  midX: number,
+  midY: number,
+  fallback: number,
+): number {
+  const radialLength = Math.hypot(midX, midY);
+  if (radialLength < 1e-3 || length < 1e-3) return fallback;
+  const ex = dx / length;
+  const ey = dy / length;
+  const rx = midX / radialLength;
+  const ry = midY / radialLength;
+  const signedPerp = ex * ry - ey * rx;
+  if (!Number.isFinite(signedPerp) || Math.abs(signedPerp) < 0.12) {
+    return fallback;
+  }
+  return Math.sign(signedPerp) || fallback;
+}
+
+// Direction-aware curvature scaling:
+// - Tangential edges get a stronger bend.
+// - Radial edges stay closer to straight.
+function resolveDirectionalCurvatureScale(
+  dx: number,
+  dy: number,
+  length: number,
+  midX: number,
+  midY: number,
+  isCycle: boolean,
+): number {
+  const radialLength = Math.hypot(midX, midY);
+  if (radialLength < 1e-3 || length < 1e-3) {
+    return isCycle ? 1 : 0.9;
+  }
+
+  const ex = dx / length;
+  const ey = dy / length;
+  const rx = midX / radialLength;
+  const ry = midY / radialLength;
+  const alignment = Math.abs(ex * rx + ey * ry); // 1: radial, 0: tangential
+  const tangentiality = 1 - clamp(alignment, 0, 1);
+
+  if (isCycle) {
+    return clamp(0.78 + tangentiality * 0.72, 0.68, 1.62);
+  }
+  return clamp(0.64 + tangentiality * 0.82, 0.56, 1.52);
+}
+
+// Distance-aware base curvature:
 // - Keep nearby edges legible with a clear bend.
 // - Gradually damp bend for long edges so arrowheads do not get visually buried near nodes.
 function resolveEdgeCurvature(length: number, isCycle: boolean): number {
   const safeLength = Math.max(1, Number.isFinite(length) ? length : 1);
   if (isCycle) {
-    const base = 88 + safeLength * 0.24;
-    // Very short edges should stay close to straight even for dashed links.
-    const nearDistanceFactor = clamp((safeLength - 180) / 300, 0, 1);
-    const nearDamped = base * (0.34 + 0.66 * nearDistanceFactor);
-    const longDistanceFactor = clamp((safeLength - 340) / 760, 0, 1);
-    const damped = nearDamped * (1 - 0.3 * longDistanceFactor);
-    return clamp(damped, 72, 188);
+    const base = 34 + safeLength * 0.17;
+    const nearDistanceFactor = clamp((safeLength - 120) / 260, 0, 1);
+    const nearBoosted = base * (0.38 + 0.62 * nearDistanceFactor);
+    const longDistanceFactor = clamp((safeLength - 420) / 980, 0, 1);
+    const damped = nearBoosted * (1 - 0.22 * longDistanceFactor);
+    return clamp(damped, 52, 236);
   }
 
-  const base = 4 + safeLength * 0.04;
+  const base = 5 + safeLength * 0.048;
   // Keep close nodes almost straight, then smoothly allow more bend with distance.
-  const nearDistanceFactor = clamp((safeLength - 140) / 260, 0, 1);
-  const nearDamped = base * (0.2 + 0.8 * nearDistanceFactor);
-  const longDistanceFactor = clamp((safeLength - 260) / 620, 0, 1);
-  const damped = nearDamped * (1 - 0.46 * longDistanceFactor);
-  return clamp(damped, 2, 42);
+  const nearDistanceFactor = clamp((safeLength - 120) / 280, 0, 1);
+  const nearBoosted = base * (0.26 + 0.74 * nearDistanceFactor);
+  const longDistanceFactor = clamp((safeLength - 340) / 860, 0, 1);
+  const damped = nearBoosted * (1 - 0.34 * longDistanceFactor);
+  return clamp(damped, 2, 64);
 }
 
 export function clamp(value: number, min: number, max: number): number {

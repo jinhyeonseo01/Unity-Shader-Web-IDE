@@ -27,7 +27,7 @@
   - DOM/UI/이벤트 오케스트레이션
   - controls, pan/zoom/drag, hover 하이라이트, URL sync, 시뮬레이션 루프 연결
   - 루트 선택/히스토리 헬퍼(`selectRootFromInteraction`, `selectRootFromHistory`)와
-    노드 액션 헬퍼(`isNodeActionTarget`, `createRootActionButton`) 포함
+    노드 액션 헬퍼(`isNodeActionTarget`, `createRootActionButton`, `createNodeRemoveButton`) 포함
   - 컨트롤 입력 바인딩 헬퍼(`bindPercentForceControl`, `bumpSimulationFromControlInput`) 포함
 
 ## 데이터 흐름
@@ -36,7 +36,7 @@
 2. `buildGraphModel()`로 파일/엣지 인덱스 생성
 3. 초기 루트 결정 (`query > data-file-id > Lit.shader > first shader`)
 4. `renderGraph()`:
-   - `traverseGraph(..., { maxDepth })`
+   - `traverseGraph(..., { maxDepth, excludedFileIds, allowedFileIds })`
    - `buildRadialLayout()`
    - `computeRootRelevanceScores()`
    - SVG 노드/엣지 재생성
@@ -55,10 +55,29 @@
 1. `manifest`: 전역 인덱스
 2. `symbol-index`: 심볼 도메인 인덱스
 
+## 임시 노드 제거/도달성 필터 규칙
+
+- 노드 카드 우상단에는 `Set as root` / `Open route` / `Remove node (temporary)` 3개 아이콘 액션을 유지한다.
+  - 좌→우 슬롯 순서는 `remove` / `set-as-root` / `open-route`로 유지한다.
+- `Remove node (temporary)`는 세션 상태(`transientRemovedNodeIds`)에만 반영된다.
+  - 현재 root 노드에서는 remove 버튼이 비활성(`aria-disabled`)이다.
+- 제거 직후 `renderGraph()`는 아래 필터를 같이 적용한다.
+  - `excludedFileIds`: `transientRemovedNodeIds`
+  - `allowedFileIds`: 현재 root 기준 무방향 연결 컴포넌트(BFS/Union-Find 동등)
+- 결과적으로 root에 도달 불가능한 독립 컴포넌트는 렌더에서 제외된다.
+- 대표 간선(primary/aux-primary) 재선정은 필터 적용 후 동일 V2/legacy 로직으로 재평가된다.
+  - 삭제로 사라진 부모 후보는 남은 간선 후보에서 자동 재선정된다.
+- 복구 트리거:
+  - `Reset graph controls` 클릭 시 `transientRemovedNodeIds.clear()`
+  - 컴포넌트 재마운트(bootstrap 재실행) 시 런타임 상태 재생성으로 자동 복구
+
 ## 레이아웃과 시뮬레이션
 
 - 베이스 좌표는 radial layout(원형 방사형)
 - 최종 좌표는 force simulation 결과를 우선 사용
+- 간선 베지어 곡률은 `refreshGraphGeometry()` 시점마다 `edgePath()`로 재계산된다.
+  - 곡률 크기: 노드 간 거리 + 방향(월드 방사 방향 대비 접선성) 기반
+  - 곡률 방향: 기하 신호가 안정적일 때 방향 기반, 불안정할 때 depth 힌트 fallback
 - 힘 구성:
   - `radial`: 베이스 링으로 복귀시키는 앵커
   - `center`: 전체를 중심으로 응집
@@ -195,6 +214,7 @@
 - 빈 공간 더블클릭: fit-to-bounds
 - 노드 좌클릭/Enter/Space: 포커스 고정(hover lock)
 - 노드의 `Set as root` 버튼 또는 검색 결과 선택: 루트 변경
+- 노드의 `Remove node (temporary)` 버튼: 현재 루트가 아닌 노드를 세션에서 임시 제외
 - 노드 드래그:
   - 선택 노드 + 인접 노드에 감쇠(weighted) 이동 전파
   - 전파 대상은 `buildDragInfluenceMap()` 기준
@@ -245,9 +265,13 @@
   - 오버레이 토글 진입점을 `setSearchOverlayOpen()` / `setSettingsOverlayOpen()`으로 단일화했다.
   - search/settings 상태 동기화는 루트 전역 클래스 대신 각 오버레이 컨테이너 `data-* state`로 반영한다.
   - `File search`는 settings와 동일하게 `토글 버튼(외부) + 패널(하단)` 구조로 분리했다.
+  - `transientRemovedNodeIds` 상태를 도입해 노드 임시 제거를 런타임 세션으로 관리한다.
+  - 루트 히스토리(back/forward)는 임시 제거된 루트 후보를 자동 prune/skip한다.
+  - `renderGraph()` traversal에 `excludedFileIds` + root 무방향 컴포넌트 `allowedFileIds` 필터를 함께 적용한다.
 - `reference-graph.css`
   - 검색/설정 오버레이 표시 조건을 `data-search-state` / `data-settings-state` 기반으로 재구성했다.
   - `File search` / `Graph Controls` 텍스트 버튼을 공용 `shader-refgraph-action-button`으로 통합했다.
+  - 노드 우상단 remove(휴지통) 버튼 스타일/비활성 상태를 추가했다.
 
 위 변경은 버튼/오버레이 스타일 수정 시 파급 범위를 해당 컨테이너 내부로 제한해, 반복 수정에서 깨지기 쉬운 구조를 완화하기 위한 것이다.
 
@@ -266,6 +290,18 @@
 - `File search`는 기본 상태에서 Lucide `Search` 아이콘 + `File search` 텍스트 버튼만 노출하고, 클릭 시 버튼 하단에 검색 패널을 펼친다.
 - `Back/Forward/Reset` 및 `File search` 아이콘 버튼 크기는 `Graph Controls` 토글 높이와 동일하게 맞춘다.
 - search/settings 오버레이 열림 상태는 루트 클래스가 아니라 각 섹션의 `data-search-state` / `data-settings-state`로 관리한다.
+- 노드 연결 간선 색상 규칙:
+  - 기본 라인/화살표는 블루 톤이 섞인 청회색 실선 계열
+  - 보조(incoming/cycle) 계열은 주황 실선 계열
+- 배경 격자는 viewport 고정이 아니라 world 좌표계(SVG panzoom 그룹) 기준으로 렌더링된다.
+- world 배경 격자 규칙:
+  - 기본 minor grid는 흰 점선(`stroke-width: 1.4`, alpha `120/255`)
+  - 10칸 단위 major grid는 더 굵은 흰 점선(`stroke-width: 1.8`, alpha `175/255`)
+  - major 라인은 배경색 underlay로 겹치는 minor를 먼저 지운 뒤 렌더링해 중첩 노이즈를 줄인다.
+  - 배경은 `rgb(162,186,240)` 기준의 옅은 블루 톤
+  - `x=0`, `y=0` 축은 흰 점선(`stroke-width: 2.0`, alpha `200/255`)으로 렌더링
+  - 축선도 배경색 underlay를 먼저 그려 minor/major 중첩을 예외 처리한다.
+  - 축선/축 underlay는 `non-scaling-stroke`를 사용하지 않아 dash 간격이 world 좌표계 줌을 그대로 따른다.
 
 ## 상태 핵심
 
@@ -276,6 +312,7 @@
 - `adjacencyIn/out`: hover 방향 하이라이트용
 - `rootScores`: 루트 기준 relevance 점수
 - `viewport`: pan/zoom 변환
+- `transientRemovedNodeIds`: 세션 한정 임시 제거 노드 집합
 
 ## 호환 레이어
 

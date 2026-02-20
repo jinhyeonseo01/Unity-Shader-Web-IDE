@@ -46,6 +46,7 @@ import {
   RefreshCw,
   Search,
   Settings2,
+  Trash2,
 } from "lucide";
 import type {
   ReferenceGraphIncludeEdge,
@@ -210,6 +211,7 @@ type GraphRuntimeState = {
   rootHistoryForwardStack: string[];
   lastTouchSecondaryActionAt: number;
   previousPrimaryByChild: Map<string, string>;
+  transientRemovedNodeIds: Set<string>;
 };
 
 type RootHistoryMode = "push" | "none";
@@ -256,6 +258,13 @@ const SIMULATION_SETTLE_ENERGY = 0.05;
 const SIMULATION_SETTLE_ALPHA = 0.115;
 const LAYOUT_TRANSITION_DURATION_MS = 220;
 const SHARED_SECTOR_ID = "__shared__";
+const WORLD_GRID_EXTENT = 120000;
+const WORLD_GRID_MINOR_STEP = 55;
+const WORLD_GRID_MAJOR_STEP = WORLD_GRID_MINOR_STEP * 10;
+const NODE_ACTION_SLOT_STEP = 24;
+const NODE_ACTION_RIGHT_SLOT_X = NODE_WIDTH - 28;
+const NODE_ACTION_SLOT_Y = 7;
+const NODE_ACTION_ICON_OFFSET = 4;
 
 const DEFAULT_FORCE_TUNING: ForceTuning = {
   center: 0.24,
@@ -266,6 +275,10 @@ const DEFAULT_FORCE_TUNING: ForceTuning = {
 };
 
 const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
+
+function resolveNodeActionSlotX(slotFromRight: number): number {
+  return NODE_ACTION_RIGHT_SLOT_X - NODE_ACTION_SLOT_STEP * slotFromRight;
+}
 
 function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
@@ -919,7 +932,24 @@ function syncSettingsUiState(state: GraphRuntimeState): void {
 }
 
 // Keep root-history buttons in sync with current back/forward stack availability.
+function isRootHistoryCandidateValid(state: GraphRuntimeState, fileId: string): boolean {
+  if (!fileId) return false;
+  if (!state.model.filesById.has(fileId)) return false;
+  if (state.transientRemovedNodeIds.has(fileId)) return false;
+  return true;
+}
+
+function pruneRemovedRootsFromHistory(state: GraphRuntimeState): void {
+  state.rootHistoryBackStack = state.rootHistoryBackStack.filter((fileId) =>
+    isRootHistoryCandidateValid(state, fileId),
+  );
+  state.rootHistoryForwardStack = state.rootHistoryForwardStack.filter((fileId) =>
+    isRootHistoryCandidateValid(state, fileId),
+  );
+}
+
 function syncRootHistoryUi(state: GraphRuntimeState): void {
+  pruneRemovedRootsFromHistory(state);
   const canGoBack = state.rootHistoryBackStack.length > 0;
   const canGoForward = state.rootHistoryForwardStack.length > 0;
 
@@ -932,26 +962,115 @@ function syncRootHistoryUi(state: GraphRuntimeState): void {
 function pushRootHistory(state: GraphRuntimeState, nextRootFileId: string): void {
   const currentRootFileId = state.selectedRootId;
   if (!currentRootFileId || currentRootFileId === nextRootFileId) return;
+  if (!isRootHistoryCandidateValid(state, currentRootFileId)) return;
   state.rootHistoryBackStack.push(currentRootFileId);
   state.rootHistoryForwardStack.length = 0;
 }
 
+function popValidRootHistoryCandidate(state: GraphRuntimeState, stack: string[]): string | null {
+  // Removed nodes can remain in history after graph mutations; skip them lazily at pop time.
+  while (stack.length > 0) {
+    const fileId = stack.pop();
+    if (fileId && isRootHistoryCandidateValid(state, fileId)) {
+      return fileId;
+    }
+  }
+  return null;
+}
+
 function popBackRootHistory(state: GraphRuntimeState): string | null {
-  const previous = state.rootHistoryBackStack.pop();
+  const previous = popValidRootHistoryCandidate(state, state.rootHistoryBackStack);
   if (!previous) return null;
-  if (state.selectedRootId) {
+  if (state.selectedRootId && isRootHistoryCandidateValid(state, state.selectedRootId)) {
     state.rootHistoryForwardStack.push(state.selectedRootId);
   }
   return previous;
 }
 
 function popForwardRootHistory(state: GraphRuntimeState): string | null {
-  const next = state.rootHistoryForwardStack.pop();
+  const next = popValidRootHistoryCandidate(state, state.rootHistoryForwardStack);
   if (!next) return null;
-  if (state.selectedRootId) {
+  if (state.selectedRootId && isRootHistoryCandidateValid(state, state.selectedRootId)) {
     state.rootHistoryBackStack.push(state.selectedRootId);
   }
   return next;
+}
+
+function removeTransientNode(state: GraphRuntimeState, fileId: string): void {
+  if (!fileId || fileId === state.selectedRootId) return;
+  if (!state.model.filesById.has(fileId)) return;
+  if (state.transientRemovedNodeIds.has(fileId)) return;
+
+  state.transientRemovedNodeIds.add(fileId);
+  state.nodeOffsets.delete(fileId);
+  state.previousPrimaryByChild.clear();
+  state.lastDraggedNode = null;
+
+  if (state.hoveredFileId === fileId) {
+    setHoveredNode(state, null);
+  }
+  if (state.pinnedHoverFileId === fileId) {
+    clearPinnedHover(state);
+  }
+
+  if (state.nodeDragState?.fileId === fileId) {
+    state.nodeDragState = null;
+    setInteractionModeClass(state);
+  }
+  if (state.panState !== null) {
+    state.panState = null;
+    setInteractionModeClass(state);
+  }
+
+  pruneRemovedRootsFromHistory(state);
+  markInteracting(state);
+  renderGraph(state, { resetViewport: false });
+  syncRootHistoryUi(state);
+  renderSearchResults(state);
+}
+
+function enqueueReachableFile(
+  state: GraphRuntimeState,
+  reachable: Set<string>,
+  queue: string[],
+  fileId: string,
+): void {
+  if (!state.model.filesById.has(fileId)) return;
+  if (state.transientRemovedNodeIds.has(fileId)) return;
+  if (reachable.has(fileId)) return;
+  reachable.add(fileId);
+  queue.push(fileId);
+}
+
+function buildRootReachableFileSet(state: GraphRuntimeState): Set<string> {
+  const reachable = new Set<string>();
+  const rootFileId = state.selectedRootId;
+  if (!rootFileId) return reachable;
+  if (!state.model.filesById.has(rootFileId)) return reachable;
+  if (state.transientRemovedNodeIds.has(rootFileId)) return reachable;
+
+  const queue: string[] = [rootFileId];
+  reachable.add(rootFileId);
+
+  let head = 0;
+  while (head < queue.length) {
+    const currentFileId = queue[head];
+    head += 1;
+
+    const outgoingEdges = state.model.outgoing.get(currentFileId) || [];
+    for (const edge of outgoingEdges) {
+      // Connectivity pruning is undirected: include outgoing neighbors.
+      enqueueReachableFile(state, reachable, queue, edge.target);
+    }
+
+    const incomingEdges = state.model.incoming.get(currentFileId) || [];
+    for (const edge of incomingEdges) {
+      // Connectivity pruning is undirected: include incoming neighbors as well.
+      enqueueReachableFile(state, reachable, queue, edge.source);
+    }
+  }
+
+  return reachable;
 }
 
 // Blur currently focused control only when it belongs to the given overlay/container.
@@ -998,6 +1117,8 @@ function resetGraphControls(state: GraphRuntimeState): void {
   state.forceTuning = { ...DEFAULT_FORCE_TUNING };
   state.nodeOffsets.clear();
   state.previousPrimaryByChild.clear();
+  state.transientRemovedNodeIds.clear();
+  pruneRemovedRootsFromHistory(state);
   state.lastInteractionAt = performance.now();
   state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
   clearPinnedHover(state);
@@ -1005,13 +1126,18 @@ function resetGraphControls(state: GraphRuntimeState): void {
 
   syncForceControlInputs(state);
   syncTabState(state);
+  syncRootHistoryUi(state);
   renderSearchResults(state);
   markInteracting(state);
   renderGraph(state, { resetViewport: true });
 }
 
 function isNodeActionTarget(target: Element | null): boolean {
-  return Boolean(target?.closest("a") || target?.closest(".shader-refgraph-node-root-button"));
+  return Boolean(
+    target?.closest("a") ||
+      target?.closest(".shader-refgraph-node-root-button") ||
+      target?.closest(".shader-refgraph-node-remove-button"),
+  );
 }
 
 function shouldClearPinnedHoverFromPointer(event: PointerEvent): boolean {
@@ -1352,7 +1478,9 @@ function renderSearchResults(state: GraphRuntimeState): void {
     return;
   }
 
-  const matches = getSearchMatches(state.model, query, state.fileTypeFilter);
+  const matches = getSearchMatches(state.model, query, state.fileTypeFilter).filter(
+    (file) => !state.transientRemovedNodeIds.has(file.fileId),
+  );
   state.lastSearchResults = matches.slice(0, SEARCH_RESULT_LIMIT);
 
   const total = matches.length;
@@ -1908,7 +2036,10 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
     "class",
     `shader-refgraph-node-root-button${isCurrentRoot ? " is-current-root" : ""}`,
   );
-  rootButtonEl.setAttribute("transform", `translate(${NODE_WIDTH - 52} 7)`);
+  rootButtonEl.setAttribute(
+    "transform",
+    `translate(${resolveNodeActionSlotX(1)} ${NODE_ACTION_SLOT_Y})`,
+  );
   rootButtonEl.setAttribute("role", "button");
   rootButtonEl.setAttribute("tabindex", "0");
   rootButtonEl.setAttribute("focusable", "true");
@@ -1934,8 +2065,8 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
     (isCurrentRoot ? CircleDot : LocateFixed) as IconNode,
     "shader-refgraph-node-root-button-icon",
   );
-  rootButtonIconEl.setAttribute("x", "4");
-  rootButtonIconEl.setAttribute("y", "4");
+  rootButtonIconEl.setAttribute("x", String(NODE_ACTION_ICON_OFFSET));
+  rootButtonIconEl.setAttribute("y", String(NODE_ACTION_ICON_OFFSET));
   rootButtonIconEl.setAttribute("width", "12");
   rootButtonIconEl.setAttribute("height", "12");
   rootButtonEl.appendChild(rootButtonIconEl);
@@ -1975,8 +2106,8 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   linkEl.setAttribute("aria-label", `Open code page: ${file.fileId}`);
 
   const hitEl = createSvgElement("rect");
-  hitEl.setAttribute("x", String(NODE_WIDTH - 28));
-  hitEl.setAttribute("y", "6");
+  hitEl.setAttribute("x", String(resolveNodeActionSlotX(0)));
+  hitEl.setAttribute("y", String(NODE_ACTION_SLOT_Y));
   hitEl.setAttribute("rx", "5");
   hitEl.setAttribute("ry", "5");
   hitEl.setAttribute("width", "20");
@@ -1985,8 +2116,8 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   linkEl.appendChild(hitEl);
 
   const iconEl = createLucideIcon(ArrowUpRight as IconNode, "shader-refgraph-node-link-icon");
-  iconEl.setAttribute("x", String(NODE_WIDTH - 24));
-  iconEl.setAttribute("y", "10");
+  iconEl.setAttribute("x", String(resolveNodeActionSlotX(0) + NODE_ACTION_ICON_OFFSET));
+  iconEl.setAttribute("y", String(NODE_ACTION_SLOT_Y + NODE_ACTION_ICON_OFFSET));
   iconEl.setAttribute("width", "12");
   iconEl.setAttribute("height", "12");
 
@@ -2000,16 +2131,80 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
   nodeEl.appendChild(linkEl);
 }
 
+function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGElement {
+  const removeButtonEl = createSvgElement("g");
+  const isCurrentRoot = fileId === state.selectedRootId;
+  removeButtonEl.setAttribute(
+    "class",
+    `shader-refgraph-node-remove-button${isCurrentRoot ? " is-disabled" : ""}`,
+  );
+  removeButtonEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(2)} ${NODE_ACTION_SLOT_Y})`);
+  removeButtonEl.setAttribute("role", "button");
+  removeButtonEl.setAttribute("tabindex", "0");
+  removeButtonEl.setAttribute("focusable", "true");
+  removeButtonEl.setAttribute(
+    "aria-label",
+    isCurrentRoot ? `Current root cannot be removed: ${fileId}` : `Remove node from graph: ${fileId}`,
+  );
+  if (isCurrentRoot) {
+    removeButtonEl.setAttribute("aria-disabled", "true");
+  }
+
+  const removeHitEl = createSvgElement("rect");
+  removeHitEl.setAttribute("x", "0");
+  removeHitEl.setAttribute("y", "0");
+  removeHitEl.setAttribute("rx", "5");
+  removeHitEl.setAttribute("ry", "5");
+  removeHitEl.setAttribute("width", "20");
+  removeHitEl.setAttribute("height", "20");
+  removeHitEl.setAttribute("class", "shader-refgraph-node-remove-button-hit");
+  removeButtonEl.appendChild(removeHitEl);
+
+  const removeIconEl = createLucideIcon(Trash2 as IconNode, "shader-refgraph-node-remove-button-icon");
+  removeIconEl.setAttribute("x", String(NODE_ACTION_ICON_OFFSET));
+  removeIconEl.setAttribute("y", String(NODE_ACTION_ICON_OFFSET));
+  removeIconEl.setAttribute("width", "12");
+  removeIconEl.setAttribute("height", "12");
+  removeButtonEl.appendChild(removeIconEl);
+
+  const removeNode = () => {
+    if (isCurrentRoot) return;
+    removeTransientNode(state, fileId);
+  };
+
+  removeButtonEl.addEventListener("pointerdown", (event: PointerEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  removeButtonEl.addEventListener("click", (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    removeNode();
+  });
+  removeButtonEl.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    removeNode();
+  });
+
+  return removeButtonEl;
+}
+
 // Full graph render pipeline for root/direction/depth changes.
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
   const rootType: GraphFileType = state.model.filesById.get(state.selectedRootId)?.type || "hlsl";
   const representativeV2Enabled = state.representativeMode !== "legacy";
+  const rootReachableFileIds = buildRootReachableFileSet(state);
+  // Keep traversal confined to the alive connected component from the current root.
   const baseTraverseOptions = {
     maxDepth: state.maxDepth,
     traversalMode: state.traversalMode,
     enableRepresentativeV2: representativeV2Enabled,
     previousPrimaryByChild: state.previousPrimaryByChild,
+    excludedFileIds: state.transientRemovedNodeIds,
+    allowedFileIds: rootReachableFileIds,
     representativeHints: {
       rootType,
     },
@@ -2182,6 +2377,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
 
     nodeEl.appendChild(createRootActionButton(state, meta.fileId));
     appendRouteLink(nodeEl, meta);
+    nodeEl.appendChild(createNodeRemoveButton(state, meta.fileId));
 
     nodeEl.addEventListener("pointerdown", (event: PointerEvent) => {
       const target = event.target as Element | null;
@@ -2270,6 +2466,7 @@ function selectRootFile(
   options: SelectRootOptions,
 ): void {
   if (!state.model.filesById.has(fileId)) return;
+  if (state.transientRemovedNodeIds.has(fileId)) return;
   if ((options.historyMode ?? "none") === "push") {
     pushRootHistory(state, fileId);
   }
@@ -2587,6 +2784,8 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
 // Mount static graph-view DOM and cache typed element handles.
 function mountLayout(root: HTMLElement): MountedRefGraphLayout {
   const markerId = `shader-refgraph-arrow-${Math.random().toString(36).slice(2, 10)}`;
+  const worldGridMinorId = `shader-refgraph-world-grid-minor-${markerId}`;
+  const worldGridMajorId = `shader-refgraph-world-grid-major-${markerId}`;
   const searchInputId = `shader-refgraph-search-${markerId}`;
   const depthRangeId = `shader-refgraph-depth-${markerId}`;
   const frameRateRangeId = `shader-refgraph-framerate-${markerId}`;
@@ -2810,6 +3009,35 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
       <section class="shader-refgraph-canvas-wrap" data-rg-canvas-wrap>
         <svg class="shader-refgraph-canvas" data-rg-canvas aria-label="Shader include reference graph" role="graphics-document">
           <defs>
+            <pattern
+              id="${worldGridMinorId}"
+              width="${WORLD_GRID_MINOR_STEP}"
+              height="${WORLD_GRID_MINOR_STEP}"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M${WORLD_GRID_MINOR_STEP} 0 L0 0 0 ${WORLD_GRID_MINOR_STEP}"
+                class="shader-refgraph-world-grid-minor-stroke"
+                fill="none"
+              ></path>
+            </pattern>
+            <pattern
+              id="${worldGridMajorId}"
+              width="${WORLD_GRID_MAJOR_STEP}"
+              height="${WORLD_GRID_MAJOR_STEP}"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M${WORLD_GRID_MAJOR_STEP} 0 L0 0 0 ${WORLD_GRID_MAJOR_STEP}"
+                class="shader-refgraph-world-grid-major-underlay"
+                fill="none"
+              ></path>
+              <path
+                d="M${WORLD_GRID_MAJOR_STEP} 0 L0 0 0 ${WORLD_GRID_MAJOR_STEP}"
+                class="shader-refgraph-world-grid-major-stroke"
+                fill="none"
+              ></path>
+            </pattern>
             <marker
               id="${markerId}"
               markerWidth="9"
@@ -2823,6 +3051,52 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             </marker>
           </defs>
           <g data-rg-panzoom>
+            <g class="shader-refgraph-world-grid-layer" aria-hidden="true">
+              <rect
+                x="${-WORLD_GRID_EXTENT}"
+                y="${-WORLD_GRID_EXTENT}"
+                width="${WORLD_GRID_EXTENT * 2}"
+                height="${WORLD_GRID_EXTENT * 2}"
+                fill="url(#${worldGridMinorId})"
+                class="shader-refgraph-world-grid-minor-fill"
+              ></rect>
+              <rect
+                x="${-WORLD_GRID_EXTENT}"
+                y="${-WORLD_GRID_EXTENT}"
+                width="${WORLD_GRID_EXTENT * 2}"
+                height="${WORLD_GRID_EXTENT * 2}"
+                fill="url(#${worldGridMajorId})"
+                class="shader-refgraph-world-grid-major-fill"
+              ></rect>
+              <line
+                x1="${-WORLD_GRID_EXTENT}"
+                y1="0"
+                x2="${WORLD_GRID_EXTENT}"
+                y2="0"
+                class="shader-refgraph-world-axis-underlay-line is-x"
+              ></line>
+              <line
+                x1="0"
+                y1="${-WORLD_GRID_EXTENT}"
+                x2="0"
+                y2="${WORLD_GRID_EXTENT}"
+                class="shader-refgraph-world-axis-underlay-line is-y"
+              ></line>
+              <line
+                x1="${-WORLD_GRID_EXTENT}"
+                y1="0"
+                x2="${WORLD_GRID_EXTENT}"
+                y2="0"
+                class="shader-refgraph-world-axis-line is-x"
+              ></line>
+              <line
+                x1="0"
+                y1="${-WORLD_GRID_EXTENT}"
+                x2="0"
+                y2="${WORLD_GRID_EXTENT}"
+                class="shader-refgraph-world-axis-line is-y"
+              ></line>
+            </g>
             <g data-rg-edges></g>
             <g data-rg-nodes></g>
             <g data-rg-edge-arrows></g>
@@ -2953,6 +3227,7 @@ function createRuntimeState(
     rootHistoryForwardStack: [],
     lastTouchSecondaryActionAt: 0,
     previousPrimaryByChild: new Map<string, string>(),
+    transientRemovedNodeIds: new Set<string>(),
   };
 }
 
