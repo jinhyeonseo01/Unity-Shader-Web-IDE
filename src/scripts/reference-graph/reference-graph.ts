@@ -189,14 +189,14 @@ const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
 const DEFAULT_MAX_DEPTH = 7;
 const MIN_MAX_DEPTH = 1;
 const MAX_MAX_DEPTH = 10;
-const DEFAULT_SIMULATION_ACTIVE_FPS = 20;
+const DEFAULT_SIMULATION_ACTIVE_FPS = 30;
 const MIN_SIMULATION_ACTIVE_FPS = 5;
 const MAX_SIMULATION_ACTIVE_FPS = 45;
 const SIMULATION_IDLE_FPS_RATIO = 0.45;
 const SIMULATION_MIN_IDLE_FPS = 3;
 const MIN_SIM_DT_SECONDS = 1 / 120;
 const MAX_SIM_DT_SECONDS = 1 / 20;
-const SIMULATION_IDLE_AFTER_MS = 9000;
+const SIMULATION_IDLE_AFTER_MS = 7000;
 const SIMULATION_LOW_MOTION_ENERGY = 0.16;
 const SIMULATION_SETTLE_ENERGY = 0.05;
 const SIMULATION_SETTLE_ALPHA = 0.115;
@@ -1424,15 +1424,17 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
         return;
       }
 
+      freezeSimulationMotion(state);
       pinHoverToNode(state, meta.fileId);
-      boostInteractiveFrameRate(state);
+      markInteracting(state);
     });
 
     nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
+      freezeSimulationMotion(state);
       pinHoverToNode(state, meta.fileId);
-      boostInteractiveFrameRate(state);
+      markInteracting(state);
     });
 
     state.nodeElements.set(meta.fileId, nodeEl);
