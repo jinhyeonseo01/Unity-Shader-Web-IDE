@@ -768,7 +768,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     }
   }
   for (const edge of ctx.traversalEdges) {
-    if (edge.isCycle) continue;
+    if (edge.isCycle || edge.isAuxiliaryPrimary) continue;
     solidDegreeById.set(edge.source, (solidDegreeById.get(edge.source) ?? 0) + 1);
     solidDegreeById.set(edge.target, (solidDegreeById.get(edge.target) ?? 0) + 1);
 
@@ -886,7 +886,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
 
   for (const edge of ctx.traversalEdges) {
     // Dashed(secondary) edges are visual references only: no spring force.
-    if (edge.isCycle) continue;
+    if (edge.isCycle || edge.isAuxiliaryPrimary) continue;
     const source = sim.nodes.get(edge.source);
     const target = sim.nodes.get(edge.target);
     if (!source || !target) continue;

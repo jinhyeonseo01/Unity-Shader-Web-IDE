@@ -70,6 +70,8 @@
 ## V2 하이브리드 레이아웃 (Topology-first + Constrained-force)
 
 - 기본 레이아웃 버전은 `v2`이며, URL `?rg-layout=v1`로 즉시 fallback 가능하다.
+- 탐색 모드는 기본 `bfs`이며, 실험용으로 URL `?rg-traversal=dfs`를 지원한다.
+- 대표 간선 재평가 모드는 기본 `v2`이며, URL `?rg-primary=legacy`로 fallback 가능하다.
 - `v2`는 다음 순서로 배치된다.
   - Topology-first:
     - depth 레이어 유지 + 대표 부모(anchor) 보존
@@ -87,13 +89,15 @@
 
 ### V2 런타임 순서
 
-1. `resolveLayoutVersionFromUrl()`로 `v1|v2` 결정(기본 `v2`)
-2. `resolveSectorContext()`로 traversal 단위 섹터 컨텍스트 계산
-3. `buildRadialLayout(..., options)`에 섹터 옵션 주입
-4. `layoutTransition(220ms)`로 이전 좌표 -> 신규 target 보간
-5. `stepForceSimulation()`에서 제약형 force + spatial pair 적용
-6. 통합 이후 `resolveResidualOverlaps()`로 잔여 카드 겹침 해소
-7. 전환 종료 후 일반 냉각 루프 유지 (`alpha` 감쇠)
+1. URL 토글 파싱: `rg-layout`, `rg-traversal`, `rg-primary`
+2. Pass A traversal: 대표 간선 1차 재평가(섹터 힌트 없음)
+3. Pass A 결과로 provisional `resolveSectorContext()` 계산
+4. Pass B traversal: pass/sector 힌트 주입 후 대표 간선 최종 재평가
+5. 최종 traversal로 `resolveSectorContext()` + `buildRadialLayout(..., options)` 수행
+6. `layoutTransition(220ms)`로 이전 좌표 -> 신규 target 보간
+7. `stepForceSimulation()`에서 제약형 force + spatial pair 적용
+8. 통합 이후 `resolveResidualOverlaps()`로 잔여 카드 겹침 해소
+9. 전환 종료 후 일반 냉각 루프 유지 (`alpha` 감쇠)
 
 ### V2 핵심 헬퍼 경로
 
@@ -134,17 +138,42 @@
   - sector assigned 비율 / shared 비율
 - 지표는 목표치(지향) 확인용이며, 하드 게이트는 런타임 안정성(붕괴/NaN/실패 없음)이다.
 
+## 대표 간선 검증 스크립트
+
+- 명령: `pnpm check:refgraph-primary`
+- 스크립트: `tools/check-reference-graph-primary.mjs`
+- 출력 지표
+  - `primary churn ratio`
+  - `hub-primary ratio`
+  - `pass-consistent primary ratio`
+  - `auxiliary-primary ratio`
+
 ## 실선/점선 분류 규칙
 
 - depth 계산은 BFS로 유지
-- 간선 스타일 분류는 BFS 이후 2단계 후처리
-  - 각 노드(depth > 0)에 대해 `depth-1` 인접 후보 부모 간선 수집
-  - 점수 최고 1개를 대표 간선(실선)으로 선택
-  - 나머지 간선은 보조 간선(점선) 처리
-- 대표 간선 점수는 다음 신호를 조합:
-  - 디렉터리 경로 근접도(공통 prefix)
-  - include 반복 횟수(`edge.count`)
-  - 파일 타입 affinity(`shader/compute/hlsl`)
+- 대표 간선 V2 기본 규칙:
+  - 각 노드(depth > 0)는 `depth-1` 부모 후보만 수집
+  - `.shader` 루트에서 pass/sector 맥락 후보를 우선 선택하고, 비면 전체 후보 fallback
+  - 기본 대표 1개(primary) + near-tie 조건에서 보조 대표 1개(aux-primary, thin solid) 허용
+  - 나머지는 reference(dashed)
+- 점수식:
+  - `score = passMatch + roleCompat + dirAffinity + count + specificity + languageSignal - hubPenalty` (루트 타입별 가중치 프로파일 적용)
+  - `.shader` 루트: `passMatch`/`roleCompat` 비중 강화
+  - `.hlsl`/`.compute` 루트: `dirAffinity`/`specificity`/`count` 비중 강화
+- 컨텍스트 신호:
+  - `manifest.includeGraph`의 `kind`, `languageContext`, `range.start.line`
+  - `manifest.shaderPassRanges`
+  - 경로/파일명 기반 role 추론(`core/api/input/lighting/material/shadow/postfx/utility/entry-shader`)
+- 허브 페널티(정적 목록):
+  - `*/ShaderLibrary/API/*`
+  - `*/Core.hlsl`
+  - `*/Common.hlsl`
+- 안정화(hysteresis):
+  - 기존 primary를 기억하고, 새 1위가 기존 대비 `11%` 이상 우세할 때만 교체
+  - tie-break는 부모 `fileId` 사전순 고정
+- 보조 대표(aux-primary):
+  - 2위가 1위의 `94%` 이상이고 parent role이 다르면 1개 허용
+  - aux-primary는 얇은 실선으로 렌더링되며, force/layout의 solid hierarchy 계산에서는 제외된다.
 
 ## GraphSAGE 스타일 점수
 

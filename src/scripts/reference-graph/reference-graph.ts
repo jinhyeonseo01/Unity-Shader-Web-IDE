@@ -17,6 +17,7 @@ import {
   withLocalePrefix,
   type GraphDirection,
   type GraphFileMeta,
+  type GraphFileType,
   type GraphFileTypeFilter,
   type BuildRadialLayoutOptions,
   type GraphLayout,
@@ -25,6 +26,7 @@ import {
   type PositionedNode,
   type RadialLayoutVersion,
   type RootRelevanceScore,
+  type TraverseGraphMode,
   type TraversedEdge,
 } from "./reference-graph-core";
 import {
@@ -167,6 +169,8 @@ type GraphRuntimeState = {
   model: GraphModel;
   layout: MountedRefGraphLayout;
   layoutVersion: RadialLayoutVersion;
+  traversalMode: TraverseGraphMode;
+  representativeMode: "v2" | "legacy";
   selectedRootId: string;
   direction: GraphDirection;
   showCycleReferences: boolean;
@@ -203,6 +207,7 @@ type GraphRuntimeState = {
   rootHistoryBackStack: string[];
   rootHistoryForwardStack: string[];
   lastTouchSecondaryActionAt: number;
+  previousPrimaryByChild: Map<string, string>;
 };
 
 type RootHistoryMode = "push" | "none";
@@ -376,6 +381,18 @@ function resolveLayoutVersionFromUrl(): RadialLayoutVersion {
   return value === "v1" ? "v1" : "v2";
 }
 
+function resolveTraversalModeFromUrl(): TraverseGraphMode {
+  // Experimental toggle: `?rg-traversal=dfs` switches traversal order for one-off comparison.
+  const value = new URL(window.location.href).searchParams.get("rg-traversal");
+  return value === "dfs" ? "dfs" : "bfs";
+}
+
+function resolveRepresentativeModeFromUrl(): "v2" | "legacy" {
+  // V2 hint: keep query fallback for representative-edge experiments (`?rg-primary=legacy`).
+  const value = new URL(window.location.href).searchParams.get("rg-primary");
+  return value === "legacy" ? "legacy" : "v2";
+}
+
 function resolvePackageScope(fileId: string): string {
   const normalized = String(fileId || "").replace(/\\/g, "/");
   const firstSegment = normalized.split("/").find((segment) => segment.trim().length > 0);
@@ -483,7 +500,7 @@ function buildTraversalParentSets(
 ): Map<string, Set<string>> {
   const parentSetByChild = new Map<string, Set<string>>();
   for (const edge of traversal.edges) {
-    if (edge.isCycle) continue;
+    if (edge.isCycle || edge.isAuxiliaryPrimary) continue;
     const sourceDepth = depthByFileId.get(edge.source);
     const targetDepth = depthByFileId.get(edge.target);
     if (sourceDepth === undefined || targetDepth === undefined) continue;
@@ -501,6 +518,35 @@ function buildTraversalParentSets(
     }
   }
   return parentSetByChild;
+}
+
+function buildPrimaryParentByChild(traversal: GraphTraversalResult): Map<string, string> {
+  const depthByFileId = buildTraversalDepthByFileId(traversal);
+  const primaryParentByChild = new Map<string, string>();
+  for (const edge of traversal.edges) {
+    if (edge.isCycle || edge.isAuxiliaryPrimary) continue;
+    const sourceDepth = depthByFileId.get(edge.source);
+    const targetDepth = depthByFileId.get(edge.target);
+    if (sourceDepth === undefined || targetDepth === undefined) continue;
+
+    let childId = "";
+    let parentId = "";
+    if (targetDepth === sourceDepth + 1) {
+      childId = edge.target;
+      parentId = edge.source;
+    } else if (sourceDepth === targetDepth + 1) {
+      childId = edge.source;
+      parentId = edge.target;
+    } else {
+      continue;
+    }
+
+    const existingParent = primaryParentByChild.get(childId);
+    if (!existingParent || parentId.localeCompare(existingParent) < 0) {
+      primaryParentByChild.set(childId, parentId);
+    }
+  }
+  return primaryParentByChild;
 }
 
 function createEmptySectorContext(sharedSectorId = SHARED_SECTOR_ID): GraphSectorContext {
@@ -949,6 +995,7 @@ function resetGraphControls(state: GraphRuntimeState): void {
   state.simulationActiveFps = DEFAULT_SIMULATION_ACTIVE_FPS;
   state.forceTuning = { ...DEFAULT_FORCE_TUNING };
   state.nodeOffsets.clear();
+  state.previousPrimaryByChild.clear();
   state.lastInteractionAt = performance.now();
   state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
   clearPinnedHover(state);
@@ -1254,10 +1301,12 @@ function syncStatusText(state: GraphRuntimeState): void {
   }
 
   const directionLabel = state.direction === "downstream" ? "Downstream" : "Upstream";
+  const traversalLabel = state.traversalMode.toUpperCase();
+  const representativeLabel = state.representativeMode === "legacy" ? "legacy" : "v2";
   const truncatedSuffix = traversal.truncated ? ` · truncated at ${MAX_GRAPH_NODES}` : "";
   const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
   state.layout.statusEl.textContent =
-    `${directionLabel} · depth ${state.maxDepth} · nodes ${traversal.nodes.length}/${MAX_GRAPH_NODES} · edges ${traversal.edges.length} · sim ${heat}%${truncatedSuffix}`;
+    `${directionLabel} · ${traversalLabel} · rep ${representativeLabel} · depth ${state.maxDepth} · nodes ${traversal.nodes.length}/${MAX_GRAPH_NODES} · edges ${traversal.edges.length} · sim ${heat}%${truncatedSuffix}`;
 }
 
 function syncTabState(state: GraphRuntimeState): void {
@@ -1925,15 +1974,45 @@ function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
 // Full graph render pipeline for root/direction/depth changes.
 function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
-  const nextTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
+  const rootType: GraphFileType = state.model.filesById.get(state.selectedRootId)?.type || "hlsl";
+  const representativeV2Enabled = state.representativeMode !== "legacy";
+  const baseTraverseOptions = {
     maxDepth: state.maxDepth,
-  });
+    traversalMode: state.traversalMode,
+    enableRepresentativeV2: representativeV2Enabled,
+    previousPrimaryByChild: state.previousPrimaryByChild,
+    representativeHints: {
+      rootType,
+    },
+  };
+
+  const provisionalTraversal = traverseGraph(
+    state.model,
+    state.selectedRootId,
+    state.direction,
+    baseTraverseOptions,
+  );
+  let nextTraversal = provisionalTraversal;
+  if (state.layoutVersion === "v2" && representativeV2Enabled) {
+    // V2 hint: pass A traversal seeds sector context, pass B applies pass/sector-aware representative scoring.
+    const provisionalSectorContext = resolveSectorContext(state, provisionalTraversal);
+    nextTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
+      ...baseTraverseOptions,
+      representativeHints: {
+        rootType,
+        sectorByFileId: provisionalSectorContext.sectorByFileId,
+        sharedSectorId: provisionalSectorContext.sharedSectorId,
+      },
+    });
+  }
+
   const transitionFromByFileId =
     state.layoutVersion === "v2"
       ? captureRenderedPositionsForTraversal(state, nextTraversal)
       : new Map<string, { x: number; y: number }>();
 
   state.currentTraversal = nextTraversal;
+  state.previousPrimaryByChild = buildPrimaryParentByChild(nextTraversal);
   // V2 hint: sector context is resolved once per traversal and reused by layout+force.
   state.currentSectorContext =
     state.layoutVersion === "v2" ? resolveSectorContext(state, nextTraversal) : null;
@@ -1974,7 +2053,12 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
 
   for (const edge of state.currentTraversal.edges) {
     const pathEl = createSvgElement("path");
-    pathEl.setAttribute("class", edge.isCycle ? "shader-refgraph-edge is-cycle" : "shader-refgraph-edge");
+    const edgeClassName = edge.isAuxiliaryPrimary
+      ? "shader-refgraph-edge is-aux-primary"
+      : edge.isCycle
+        ? "shader-refgraph-edge is-cycle"
+        : "shader-refgraph-edge";
+    pathEl.setAttribute("class", edgeClassName);
     pathEl.setAttribute("marker-end", `url(#${state.layout.markerId})`);
     state.layout.edgesLayerEl.appendChild(pathEl);
 
@@ -2157,6 +2241,7 @@ function selectRootFile(
     return;
   }
   state.selectedRootId = fileId;
+  state.previousPrimaryByChild.clear();
   state.lastDraggedNode = null;
   if (options.interactionBoost) {
     state.lastInteractionAt = performance.now();
@@ -2777,6 +2862,8 @@ function createRuntimeState(
   model: GraphModel,
   layout: MountedRefGraphLayout,
   layoutVersion: RadialLayoutVersion,
+  traversalMode: TraverseGraphMode,
+  representativeMode: "v2" | "legacy",
 ): GraphRuntimeState {
   return {
     root,
@@ -2784,6 +2871,8 @@ function createRuntimeState(
     model,
     layout,
     layoutVersion,
+    traversalMode,
+    representativeMode,
     selectedRootId: "",
     direction: "downstream",
     showCycleReferences: true,
@@ -2820,6 +2909,7 @@ function createRuntimeState(
     rootHistoryBackStack: [],
     rootHistoryForwardStack: [],
     lastTouchSecondaryActionAt: 0,
+    previousPrimaryByChild: new Map<string, string>(),
   };
 }
 
@@ -2941,6 +3031,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
       if (next === state.direction) return;
       boostInteractiveFrameRate(state);
       state.direction = next;
+      state.previousPrimaryByChild.clear();
       syncTabState(state);
       renderGraph(state, { resetViewport: true });
     });
@@ -3035,7 +3126,17 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
 
   const layout = mountLayout(root);
   const layoutVersion = resolveLayoutVersionFromUrl();
-  const state = createRuntimeState(root, manifest, model, layout, layoutVersion);
+  const traversalMode = resolveTraversalModeFromUrl();
+  const representativeMode = resolveRepresentativeModeFromUrl();
+  const state = createRuntimeState(
+    root,
+    manifest,
+    model,
+    layout,
+    layoutVersion,
+    traversalMode,
+    representativeMode,
+  );
   syncForceControlInputs(state);
   syncSearchUiState(state);
   syncSettingsUiState(state);

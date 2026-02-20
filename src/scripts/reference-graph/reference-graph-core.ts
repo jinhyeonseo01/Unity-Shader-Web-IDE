@@ -19,6 +19,21 @@ type AggregatedIncludeEdge = {
   source: string;
   target: string;
   count: number;
+  // V2 hint: preserve include-context signals so representative-edge scoring can use manifest semantics.
+  kindCounts: {
+    include: number;
+    includeWithPragmas: number;
+  };
+  languageContextCounts: {
+    hlsl: number;
+    embeddedHlsl: number;
+    shaderlab: number;
+  };
+  lineStats: {
+    min: number;
+    max: number;
+    samples: number[];
+  };
 };
 
 export type GraphModel = {
@@ -39,6 +54,8 @@ export type TraversedEdge = {
   count: number;
   // Legacy field name. In practice this now means "secondary dashed edge".
   isCycle: boolean;
+  // V2 hint: near-tie secondary primary edge rendered as thin solid (not dashed reference).
+  isAuxiliaryPrimary?: boolean;
 };
 
 export type GraphTraversalResult = {
@@ -49,6 +66,19 @@ export type GraphTraversalResult = {
 
 export type TraverseGraphOptions = {
   maxDepth?: number | null;
+  traversalMode?: TraverseGraphMode;
+  representativeHints?: RepresentativeHints;
+  previousPrimaryByChild?: Map<string, string>;
+  // V2 hint: fallback toggle for quick regression checks (`?rg-primary=legacy`).
+  enableRepresentativeV2?: boolean;
+};
+
+export type TraverseGraphMode = "bfs" | "dfs";
+
+export type RepresentativeHints = {
+  sectorByFileId?: Map<string, string> | Record<string, string> | null;
+  sharedSectorId?: string;
+  rootType?: GraphFileType;
 };
 
 export type RootRelevanceScore = {
@@ -275,15 +305,48 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
       continue;
     }
     const key = `${source}\u0000${target}`;
+    const kindKey = rawEdge.kind === "include_with_pragmas" ? "includeWithPragmas" : "include";
+    const languageContextKey =
+      rawEdge.languageContext === "embedded-hlsl"
+        ? "embeddedHlsl"
+        : rawEdge.languageContext === "shaderlab"
+          ? "shaderlab"
+          : "hlsl";
+    const includeLine = Number(rawEdge.range?.start?.line);
     const existing = pairCounts.get(key);
     if (existing) {
       existing.count += 1;
+      existing.kindCounts[kindKey] += 1;
+      existing.languageContextCounts[languageContextKey] += 1;
+      if (Number.isFinite(includeLine)) {
+        const line = Math.max(1, Math.floor(includeLine));
+        existing.lineStats.min = Math.min(existing.lineStats.min, line);
+        existing.lineStats.max = Math.max(existing.lineStats.max, line);
+        if (existing.lineStats.samples.length < 8) {
+          existing.lineStats.samples.push(line);
+        }
+      }
       continue;
     }
+    const initialLine = Number.isFinite(includeLine) ? Math.max(1, Math.floor(includeLine)) : 0;
     pairCounts.set(key, {
       source,
       target,
       count: 1,
+      kindCounts: {
+        include: kindKey === "include" ? 1 : 0,
+        includeWithPragmas: kindKey === "includeWithPragmas" ? 1 : 0,
+      },
+      languageContextCounts: {
+        hlsl: languageContextKey === "hlsl" ? 1 : 0,
+        embeddedHlsl: languageContextKey === "embeddedHlsl" ? 1 : 0,
+        shaderlab: languageContextKey === "shaderlab" ? 1 : 0,
+      },
+      lineStats: {
+        min: initialLine > 0 ? initialLine : Number.POSITIVE_INFINITY,
+        max: initialLine > 0 ? initialLine : 0,
+        samples: initialLine > 0 ? [initialLine] : [],
+      },
     });
   }
 
@@ -377,7 +440,7 @@ function countStrengthScore(count: number): number {
   return clamp(Math.log1p(Math.max(0, count)) / Math.log(6), 0, 1);
 }
 
-function representativeEdgeScore(
+function representativeEdgeScoreLegacy(
   model: GraphModel,
   nodeId: string,
   parentId: string,
@@ -409,6 +472,107 @@ type RepresentativeCandidate = {
   parentId: string;
 };
 
+type RepresentativeSelection = {
+  primaryEdgeIndexes: Set<number>;
+  auxiliaryEdgeIndexes: Set<number>;
+  primaryParentByChild: Map<string, string>;
+};
+
+type GraphRole =
+  | "core"
+  | "api"
+  | "input"
+  | "lighting"
+  | "material"
+  | "shadow"
+  | "postfx"
+  | "utility"
+  | "entry-shader";
+
+type RepresentativeWeightProfile = {
+  pass: number;
+  role: number;
+  dir: number;
+  count: number;
+  specificity: number;
+  language: number;
+  hub: number;
+};
+
+type ResolvedRepresentativeHints = {
+  sectorByFileId: Map<string, string> | null;
+  sharedSectorId: string;
+  rootType: GraphFileType;
+};
+
+type ScoredRepresentativeCandidate = RepresentativeCandidate & {
+  score: number;
+  parentRole: GraphRole;
+};
+
+const REPRESENTATIVE_HYSTERESIS_MARGIN = 0.11;
+const AUXILIARY_PRIMARY_NEAR_TIE_RATIO = 0.94;
+// V2 hint: keep hub penalty static/deterministic so score changes are predictable across runs.
+const STATIC_HUB_PATTERNS: RegExp[] = [/\/shaderlibrary\/api\//i, /\/core\.hlsl$/i, /\/common\.hlsl$/i];
+
+const ROLE_PARENT_COMPATIBILITY: Record<GraphRole, Partial<Record<GraphRole, number>>> = {
+  "entry-shader": {
+    material: 1,
+    input: 0.92,
+    lighting: 0.9,
+    shadow: 0.84,
+    core: 0.8,
+    api: 0.66,
+  },
+  material: {
+    input: 0.94,
+    lighting: 0.9,
+    shadow: 0.82,
+    core: 0.78,
+    api: 0.64,
+    utility: 0.58,
+  },
+  lighting: {
+    input: 0.88,
+    core: 0.9,
+    shadow: 0.82,
+    material: 0.72,
+    api: 0.7,
+    utility: 0.52,
+  },
+  shadow: {
+    input: 0.86,
+    core: 0.88,
+    lighting: 0.8,
+    api: 0.7,
+    utility: 0.5,
+  },
+  input: {
+    core: 0.9,
+    api: 0.82,
+    utility: 0.56,
+  },
+  core: {
+    api: 0.74,
+    utility: 0.6,
+  },
+  api: {
+    core: 0.72,
+    utility: 0.58,
+  },
+  postfx: {
+    core: 0.86,
+    input: 0.78,
+    lighting: 0.68,
+    utility: 0.6,
+  },
+  utility: {
+    core: 0.62,
+    api: 0.58,
+    input: 0.54,
+  },
+};
+
 function compareRepresentativeCandidates(
   a: RepresentativeCandidate,
   b: RepresentativeCandidate,
@@ -421,8 +585,274 @@ function compareRepresentativeCandidates(
   return edgeA.target.localeCompare(edgeB.target);
 }
 
-// Second-pass solid edge selection: keep BFS depth, then pick one representative parent edge per node.
-function selectPrimaryEdgeIndexes(
+function compareScoredRepresentativeCandidates(a: ScoredRepresentativeCandidate, b: ScoredRepresentativeCandidate): number {
+  if (Math.abs(a.score - b.score) > 1e-9) return b.score - a.score;
+  if (a.parentId !== b.parentId) return a.parentId.localeCompare(b.parentId);
+  return a.edgeIndex - b.edgeIndex;
+}
+
+function isPassSectorId(sectorId: string): boolean {
+  return sectorId.startsWith("pass:");
+}
+
+function resolveRepresentativeHints(
+  model: GraphModel,
+  rootFileId: string,
+  options?: TraverseGraphOptions,
+): ResolvedRepresentativeHints {
+  const sectorByFileId = toStringMap(options?.representativeHints?.sectorByFileId);
+  const rootMeta = model.filesById.get(rootFileId);
+  return {
+    sectorByFileId,
+    sharedSectorId: String(options?.representativeHints?.sharedSectorId || SHARED_SECTOR_FALLBACK_ID),
+    rootType: options?.representativeHints?.rootType || rootMeta?.type || "hlsl",
+  };
+}
+
+function inferGraphRole(file: GraphFileMeta): GraphRole {
+  const normalizedPath = `${file.directory}/${file.basename}`.toLowerCase();
+  if (file.type === "shader") return "entry-shader";
+  if (normalizedPath.includes("/shaderlibrary/api/")) return "api";
+  if (normalizedPath.endsWith("/core.hlsl") || normalizedPath.includes("/shaderlibrary/core/")) return "core";
+  if (normalizedPath.includes("/postprocessing/") || normalizedPath.includes("postprocess")) return "postfx";
+  if (normalizedPath.includes("input")) return "input";
+  if (normalizedPath.includes("light") || normalizedPath.includes("brdf") || normalizedPath.includes("illumination")) {
+    return "lighting";
+  }
+  if (normalizedPath.includes("shadow")) return "shadow";
+  if (
+    normalizedPath.includes("material") ||
+    normalizedPath.includes("surface") ||
+    normalizedPath.endsWith("/lit.hlsl") ||
+    normalizedPath.includes("litinput")
+  ) {
+    return "material";
+  }
+  if (normalizedPath.includes("common") || normalizedPath.includes("utility")) return "utility";
+  return "utility";
+}
+
+function resolveRoleCompatibilityScore(childRole: GraphRole, parentRole: GraphRole): number {
+  if (childRole === parentRole) return 1;
+  const mapped = ROLE_PARENT_COMPATIBILITY[childRole][parentRole];
+  if (typeof mapped === "number") return mapped;
+  if (childRole === "utility" || parentRole === "utility") return 0.46;
+  return 0.24;
+}
+
+function isStaticHubFile(fileId: string): boolean {
+  const normalized = String(fileId || "").replace(/\\/g, "/").toLowerCase();
+  return STATIC_HUB_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+function resolveIncludeObservationCount(edge: AggregatedIncludeEdge): number {
+  return edge.kindCounts.include + edge.kindCounts.includeWithPragmas;
+}
+
+function resolveLanguageSignal(edge: AggregatedIncludeEdge): number {
+  const totalContextCount =
+    edge.languageContextCounts.hlsl +
+    edge.languageContextCounts.embeddedHlsl +
+    edge.languageContextCounts.shaderlab;
+  if (totalContextCount <= 0) return 0;
+  const contextScore =
+    (edge.languageContextCounts.hlsl * 0.62 +
+      edge.languageContextCounts.embeddedHlsl * 1 +
+      edge.languageContextCounts.shaderlab * 0.84) /
+    totalContextCount;
+  const pragmaRatio =
+    edge.kindCounts.includeWithPragmas / Math.max(1, resolveIncludeObservationCount(edge));
+  return clamp(contextScore * 0.72 + pragmaRatio * 0.28, 0, 1);
+}
+
+function resolvePassMatchScore(
+  childId: string,
+  parentId: string,
+  hints: ResolvedRepresentativeHints,
+): number {
+  const sectorByFileId = hints.sectorByFileId;
+  if (!sectorByFileId) return 0;
+  const childSectorId = String(sectorByFileId.get(childId) || "");
+  const parentSectorId = String(sectorByFileId.get(parentId) || "");
+  if (!childSectorId || !parentSectorId) return 0;
+  if (isPassSectorId(childSectorId)) {
+    return parentSectorId === childSectorId ? 1 : 0;
+  }
+  if (childSectorId === hints.sharedSectorId) {
+    return isPassSectorId(parentSectorId) ? 0.7 : 0;
+  }
+  return 0;
+}
+
+function resolveSpecificityScore(model: GraphModel, parentId: string): number {
+  const parentOutDegree = model.outgoing.get(parentId)?.length ?? 0;
+  return 1 / (1 + Math.log1p(Math.max(0, parentOutDegree)));
+}
+
+function resolveRepresentativeProfile(rootType: GraphFileType): RepresentativeWeightProfile {
+  if (rootType === "shader") {
+    return {
+      pass: 0.34,
+      role: 0.2,
+      dir: 0.11,
+      count: 0.1,
+      specificity: 0.09,
+      language: 0.16,
+      hub: 0.24,
+    };
+  }
+  return {
+    pass: 0.06,
+    role: 0.18,
+    dir: 0.24,
+    count: 0.18,
+    specificity: 0.2,
+    language: 0.14,
+    hub: 0.22,
+  };
+}
+
+function representativeEdgeScoreV2(
+  model: GraphModel,
+  nodeId: string,
+  parentId: string,
+  edge: AggregatedIncludeEdge,
+  hints: ResolvedRepresentativeHints,
+  roleByFileId: Map<string, GraphRole>,
+): number {
+  const nodeMeta = model.filesById.get(nodeId);
+  const parentMeta = model.filesById.get(parentId);
+  if (!nodeMeta || !parentMeta) {
+    return Number.NEGATIVE_INFINITY;
+  }
+
+  const profile = resolveRepresentativeProfile(hints.rootType);
+  const childRole = roleByFileId.get(nodeId) || inferGraphRole(nodeMeta);
+  const parentRole = roleByFileId.get(parentId) || inferGraphRole(parentMeta);
+  const passMatch = resolvePassMatchScore(nodeId, parentId, hints);
+  const roleCompat = resolveRoleCompatibilityScore(childRole, parentRole);
+  const dirAffinity = directoryAffinityScore(nodeMeta.directory, parentMeta.directory);
+  const countScore = countStrengthScore(edge.count);
+  const specificity = resolveSpecificityScore(model, parentId);
+  const languageSignal = resolveLanguageSignal(edge);
+  const hubPenalty = isStaticHubFile(parentId) ? 1 : 0;
+
+  return (
+    passMatch * profile.pass +
+    roleCompat * profile.role +
+    dirAffinity * profile.dir +
+    countScore * profile.count +
+    specificity * profile.specificity +
+    languageSignal * profile.language -
+    hubPenalty * profile.hub
+  );
+}
+
+function buildRepresentativeCandidatesByNode(
+  rootFileId: string,
+  edges: TraversedEdge[],
+  depthById: Map<string, number>,
+): Map<string, RepresentativeCandidate[]> {
+  const candidatesByNode = new Map<string, RepresentativeCandidate[]>();
+
+  const pushCandidate = (nodeId: string, parentId: string, edgeIndex: number): void => {
+    if (nodeId === rootFileId) return;
+    const list = candidatesByNode.get(nodeId);
+    if (list) {
+      list.push({ edgeIndex, parentId });
+      return;
+    }
+    candidatesByNode.set(nodeId, [{ edgeIndex, parentId }]);
+  };
+
+  for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex += 1) {
+    const edge = edges[edgeIndex];
+    const sourceDepth = depthById.get(edge.source);
+    const targetDepth = depthById.get(edge.target);
+    if (sourceDepth === undefined || targetDepth === undefined) continue;
+
+    if (targetDepth === sourceDepth + 1) {
+      pushCandidate(edge.target, edge.source, edgeIndex);
+      continue;
+    }
+    if (sourceDepth === targetDepth + 1) {
+      pushCandidate(edge.source, edge.target, edgeIndex);
+    }
+  }
+
+  return candidatesByNode;
+}
+
+function filterPassPriorityCandidates(
+  nodeId: string,
+  candidates: RepresentativeCandidate[],
+  hints: ResolvedRepresentativeHints,
+): RepresentativeCandidate[] {
+  if (hints.rootType !== "shader" || !hints.sectorByFileId || candidates.length <= 1) {
+    return candidates;
+  }
+
+  const childSectorId = String(hints.sectorByFileId.get(nodeId) || "");
+  if (!childSectorId) return candidates;
+
+  if (isPassSectorId(childSectorId)) {
+    // Depth1 shader include children should prefer exact pass-aligned parents when available.
+    const exactPassMatches = candidates.filter((candidate) => {
+      return String(hints.sectorByFileId?.get(candidate.parentId) || "") === childSectorId;
+    });
+    if (exactPassMatches.length > 0) {
+      return exactPassMatches;
+    }
+  }
+
+  if (childSectorId === hints.sharedSectorId) {
+    // Shared-sector children still prefer pass parents over package-only parents.
+    const passParents = candidates.filter((candidate) => {
+      const parentSectorId = String(hints.sectorByFileId?.get(candidate.parentId) || "");
+      return isPassSectorId(parentSectorId);
+    });
+    if (passParents.length > 0) {
+      return passParents;
+    }
+  }
+
+  return candidates;
+}
+
+function buildPrimaryParentByChildFromIndexes(
+  selectedIndexes: Set<number>,
+  edges: TraversedEdge[],
+  depthById: Map<string, number>,
+): Map<string, string> {
+  const primaryParentByChild = new Map<string, string>();
+  for (const edgeIndex of selectedIndexes) {
+    const edge = edges[edgeIndex];
+    if (!edge) continue;
+    const sourceDepth = depthById.get(edge.source);
+    const targetDepth = depthById.get(edge.target);
+    if (sourceDepth === undefined || targetDepth === undefined) continue;
+
+    let childId = "";
+    let parentId = "";
+    if (targetDepth === sourceDepth + 1) {
+      childId = edge.target;
+      parentId = edge.source;
+    } else if (sourceDepth === targetDepth + 1) {
+      childId = edge.source;
+      parentId = edge.target;
+    } else {
+      continue;
+    }
+
+    const existingParentId = primaryParentByChild.get(childId);
+    if (!existingParentId || parentId.localeCompare(existingParentId) < 0) {
+      primaryParentByChild.set(childId, parentId);
+    }
+  }
+  return primaryParentByChild;
+}
+
+function selectPrimaryEdgeIndexesLegacy(
   model: GraphModel,
   rootFileId: string,
   edges: TraversedEdge[],
@@ -462,7 +892,7 @@ function selectPrimaryEdgeIndexes(
     let bestScore = Number.NEGATIVE_INFINITY;
     for (const candidate of candidates) {
       const edge = edges[candidate.edgeIndex];
-      const score = representativeEdgeScore(model, nodeId, candidate.parentId, edge);
+      const score = representativeEdgeScoreLegacy(model, nodeId, candidate.parentId, edge);
       if (score > bestScore + 1e-9) {
         bestCandidate = candidate;
         bestScore = score;
@@ -484,6 +914,103 @@ function selectPrimaryEdgeIndexes(
   return selected;
 }
 
+function selectRepresentativeEdgeIndexesV2(
+  model: GraphModel,
+  rootFileId: string,
+  edges: TraversedEdge[],
+  depthById: Map<string, number>,
+  options?: TraverseGraphOptions,
+): RepresentativeSelection {
+  const hints = resolveRepresentativeHints(model, rootFileId, options);
+  const candidatesByNode = buildRepresentativeCandidatesByNode(rootFileId, edges, depthById);
+  const primaryEdgeIndexes = new Set<number>();
+  const auxiliaryEdgeIndexes = new Set<number>();
+  const primaryParentByChild = new Map<string, string>();
+  const roleByFileId = new Map<string, GraphRole>();
+  for (const file of model.filesSorted) {
+    roleByFileId.set(file.fileId, inferGraphRole(file));
+  }
+
+  for (const [nodeId, nodeCandidates] of candidatesByNode.entries()) {
+    const preferredCandidates = filterPassPriorityCandidates(nodeId, nodeCandidates, hints);
+    const scored: ScoredRepresentativeCandidate[] = [];
+    for (const candidate of preferredCandidates) {
+      const edge = edges[candidate.edgeIndex];
+      if (!edge) continue;
+      const aggregateEdge = model.outgoing
+        .get(edge.source)
+        ?.find((outgoingEdge) => outgoingEdge.target === edge.target);
+      if (!aggregateEdge) continue;
+      const score = representativeEdgeScoreV2(
+        model,
+        nodeId,
+        candidate.parentId,
+        aggregateEdge,
+        hints,
+        roleByFileId,
+      );
+      scored.push({
+        ...candidate,
+        score,
+        parentRole: roleByFileId.get(candidate.parentId) || "utility",
+      });
+    }
+    if (scored.length <= 0) continue;
+
+    scored.sort(compareScoredRepresentativeCandidates);
+    let primary = scored[0];
+    const previousParentId = options?.previousPrimaryByChild?.get(nodeId) || "";
+    if (previousParentId && primary.parentId !== previousParentId) {
+      const previousCandidate = scored.find((candidate) => candidate.parentId === previousParentId);
+      if (previousCandidate) {
+        // Hysteresis: avoid frequent parent flips unless newcomer is meaningfully better.
+        const replacementThreshold =
+          previousCandidate.score + Math.max(0.05, Math.abs(previousCandidate.score)) * REPRESENTATIVE_HYSTERESIS_MARGIN;
+        if (primary.score < replacementThreshold) {
+          primary = previousCandidate;
+        }
+      }
+    }
+
+    primaryEdgeIndexes.add(primary.edgeIndex);
+    primaryParentByChild.set(nodeId, primary.parentId);
+
+    const primaryBaseline = Math.max(0.01, primary.score);
+    for (const candidate of scored) {
+      if (candidate.parentId === primary.parentId) continue;
+      if (candidate.parentRole === primary.parentRole) continue;
+      // Near-tie candidate with different role becomes thin solid auxiliary-primary.
+      if (candidate.score / primaryBaseline < AUXILIARY_PRIMARY_NEAR_TIE_RATIO) continue;
+      auxiliaryEdgeIndexes.add(candidate.edgeIndex);
+      break;
+    }
+  }
+
+  return {
+    primaryEdgeIndexes,
+    auxiliaryEdgeIndexes,
+    primaryParentByChild,
+  };
+}
+
+function selectRepresentativeEdgeIndexes(
+  model: GraphModel,
+  rootFileId: string,
+  edges: TraversedEdge[],
+  depthById: Map<string, number>,
+  options?: TraverseGraphOptions,
+): RepresentativeSelection {
+  if (options?.enableRepresentativeV2 === false) {
+    const primaryEdgeIndexes = selectPrimaryEdgeIndexesLegacy(model, rootFileId, edges, depthById);
+    return {
+      primaryEdgeIndexes,
+      auxiliaryEdgeIndexes: new Set<number>(),
+      primaryParentByChild: buildPrimaryParentByChildFromIndexes(primaryEdgeIndexes, edges, depthById),
+    };
+  }
+  return selectRepresentativeEdgeIndexesV2(model, rootFileId, edges, depthById, options);
+}
+
 export function getSearchMatches(
   model: GraphModel,
   searchQuery: string,
@@ -501,31 +1028,41 @@ export function getSearchMatches(
     .map((entry) => entry.file);
 }
 
-// Traverse directed includes with BFS and classify edges into solid(primary) vs dashed(secondary).
+function resolveTraversalMode(options?: TraverseGraphOptions): TraverseGraphMode {
+  return options?.traversalMode === "dfs" ? "dfs" : "bfs";
+}
+
+// Traverse directed includes and classify edges into solid(primary) vs dashed(secondary).
 export function traverseGraph(
   model: GraphModel,
   rootFileId: string,
   direction: GraphDirection,
   options?: TraverseGraphOptions,
 ): GraphTraversalResult {
+  const traversalMode = resolveTraversalMode(options);
   const maxDepth =
     typeof options?.maxDepth === "number" && Number.isFinite(options.maxDepth)
       ? Math.max(0, Math.floor(options.maxDepth))
       : null;
   const visited = new Set<string>();
   const depthById = new Map<string, number>();
-  const queue: string[] = [];
+  const frontier: string[] = [];
   const edges: TraversedEdge[] = [];
   let truncated = false;
 
   visited.add(rootFileId);
   depthById.set(rootFileId, 0);
-  queue.push(rootFileId);
+  frontier.push(rootFileId);
 
   let head = 0;
-  while (head < queue.length) {
-    const currentId = queue[head];
-    head += 1;
+  while ((traversalMode === "bfs" && head < frontier.length) || (traversalMode === "dfs" && frontier.length > 0)) {
+    const currentId =
+      traversalMode === "bfs"
+        ? frontier[head]
+        : (frontier.pop() as string);
+    if (traversalMode === "bfs") {
+      head += 1;
+    }
 
     const depth = depthById.get(currentId) || 0;
     if (maxDepth !== null && depth >= maxDepth) {
@@ -533,8 +1070,10 @@ export function traverseGraph(
     }
 
     const neighbors = getTraversalNeighbors(model, currentId, direction);
+    // DFS should keep lexical first-neighbor bias, so stack push order is reversed.
+    const orderedNeighbors = traversalMode === "dfs" ? neighbors.slice().reverse() : neighbors;
 
-    for (const edge of neighbors) {
+    for (const edge of orderedNeighbors) {
       const { nextId, edgeSource, edgeTarget } = resolveTraversalEdge(currentId, edge, direction);
       const nextDepth = depth + 1;
       if (maxDepth !== null && nextDepth > maxDepth) {
@@ -563,15 +1102,24 @@ export function traverseGraph(
 
       visited.add(nextId);
       depthById.set(nextId, nextDepth);
-      queue.push(nextId);
+      frontier.push(nextId);
     }
   }
 
-  // Keep BFS for depth stability, then classify representative (solid) edges per node.
-  const primaryEdgeIndexes = selectPrimaryEdgeIndexes(model, rootFileId, edges, depthById);
+  // Classify representative edges with V2 context/hub/hysteresis scoring (legacy fallback optional).
+  const representativeSelection = selectRepresentativeEdgeIndexes(
+    model,
+    rootFileId,
+    edges,
+    depthById,
+    options,
+  );
   const classifiedEdges = edges.map((edge, edgeIndex) => ({
     ...edge,
-    isCycle: !primaryEdgeIndexes.has(edgeIndex),
+    isCycle:
+      !representativeSelection.primaryEdgeIndexes.has(edgeIndex) &&
+      !representativeSelection.auxiliaryEdgeIndexes.has(edgeIndex),
+    isAuxiliaryPrimary: representativeSelection.auxiliaryEdgeIndexes.has(edgeIndex) || undefined,
   }));
 
   const nodes = [...depthById.entries()]
@@ -915,7 +1463,7 @@ function resolveSolidParentChild(
   depthById: Map<string, number>,
 ): { parentId: string; childId: string } | null {
   // Angle anchoring should follow representative (solid) relations only.
-  if (edge.isCycle) return null;
+  if (edge.isCycle || edge.isAuxiliaryPrimary) return null;
 
   const sourceDepth = depthById.get(edge.source);
   const targetDepth = depthById.get(edge.target);

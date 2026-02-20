@@ -60,6 +60,8 @@ pnpm dev
   - `pnpm gen:all`
 - Reference Graph 레이아웃 비교 검증(권장):
   - `pnpm check:refgraph-layout`
+- Reference Graph 대표 간선 비교 검증(권장):
+  - `pnpm check:refgraph-primary`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`
@@ -73,6 +75,12 @@ pnpm dev
   - 기본: `v2`
   - fallback: URL에 `?rg-layout=v1` 추가
   - 강제 v2: URL에 `?rg-layout=v2` 추가
+- Reference Graph 탐색 모드 토글(실험):
+  - 기본: `bfs`
+  - 실험: URL에 `?rg-traversal=dfs` 추가
+- Reference Graph 실선 재평가 토글:
+  - 기본: `V2` (Context-aware + Hub penalty + Hysteresis)
+  - fallback: URL에 `?rg-primary=legacy` 추가
 
 ### Cloudflare Pages + D1 방문 카운터 설정
 

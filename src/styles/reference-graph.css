@@ -486,6 +486,11 @@
     stroke: var(--srg-edge-cycle);
   }
 
+  .shader-refgraph-edge.is-aux-primary {
+    stroke-width: 1.12;
+    opacity: 0.78;
+  }
+
   .shader-refgraph-edge.is-hidden,
   .shader-refgraph-edge-label.is-hidden {
     display: none;
