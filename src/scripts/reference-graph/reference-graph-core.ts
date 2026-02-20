@@ -1228,9 +1228,7 @@ export function edgePath(
 
   const nx = -dy / length;
   const ny = dx / length;
-  const curvature = isCycle
-    ? Math.min(208, 88 + length * 0.24)
-    : Math.min(48, 8 + length * 0.05);
+  const curvature = resolveEdgeCurvature(length, isCycle);
   const orientation = isCycle ? 1 : sourcePos.depth <= targetPos.depth ? 1 : -1;
 
   const cx = (start.x + end.x) / 2 + nx * curvature * orientation;
@@ -1241,6 +1239,30 @@ export function edgePath(
 
   const path = `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
   return { path, labelX, labelY };
+}
+
+// Distance-aware curvature:
+// - Keep nearby edges legible with a clear bend.
+// - Gradually damp bend for long edges so arrowheads do not get visually buried near nodes.
+function resolveEdgeCurvature(length: number, isCycle: boolean): number {
+  const safeLength = Math.max(1, Number.isFinite(length) ? length : 1);
+  if (isCycle) {
+    const base = 88 + safeLength * 0.24;
+    // Very short edges should stay close to straight even for dashed links.
+    const nearDistanceFactor = clamp((safeLength - 180) / 300, 0, 1);
+    const nearDamped = base * (0.34 + 0.66 * nearDistanceFactor);
+    const longDistanceFactor = clamp((safeLength - 340) / 760, 0, 1);
+    const damped = nearDamped * (1 - 0.3 * longDistanceFactor);
+    return clamp(damped, 72, 188);
+  }
+
+  const base = 4 + safeLength * 0.04;
+  // Keep close nodes almost straight, then smoothly allow more bend with distance.
+  const nearDistanceFactor = clamp((safeLength - 140) / 260, 0, 1);
+  const nearDamped = base * (0.2 + 0.8 * nearDistanceFactor);
+  const longDistanceFactor = clamp((safeLength - 260) / 620, 0, 1);
+  const damped = nearDamped * (1 - 0.46 * longDistanceFactor);
+  return clamp(damped, 2, 42);
 }
 
 export function clamp(value: number, min: number, max: number): number {
