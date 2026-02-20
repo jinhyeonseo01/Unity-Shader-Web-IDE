@@ -87,7 +87,7 @@ const HLSL_TYPES = [
   "TriangleStream",
 ];
 
-const HLSL_INTRINSICS = [
+const HLSL_INTRINSICS_FALLBACK = [
   "abs",
   "acos",
   "all",
@@ -126,6 +126,26 @@ const HLSL_INTRINSICS = [
   "tex2D",
   "tex2Dlod",
 ];
+
+type RegisterShaderLanguagesOptions = {
+  intrinsics?: string[];
+};
+
+function resolveIntrinsicKeywords(customIntrinsics?: string[]): string[] {
+  const source = Array.isArray(customIntrinsics) && customIntrinsics.length > 0
+    ? customIntrinsics
+    : HLSL_INTRINSICS_FALLBACK;
+
+  const unique = new Set<string>();
+  const output: string[] = [];
+  for (const raw of source) {
+    const value = typeof raw === "string" ? raw.trim() : "";
+    if (!value || unique.has(value)) continue;
+    unique.add(value);
+    output.push(value);
+  }
+  return output;
+}
 
 const HLSL_TEXCOORD_SEMANTICS = Array.from({ length: 16 }, (_, index) => `TEXCOORD${index}`);
 
@@ -279,16 +299,17 @@ function ensureLanguage(monaco: MonacoLike, id: string): void {
   }
 }
 
-export function registerShaderLanguages(monaco: MonacoLike): void {
+export function registerShaderLanguages(monaco: MonacoLike, options?: RegisterShaderLanguagesOptions): void {
   ensureLanguage(monaco, "hlsl");
   ensureLanguage(monaco, "shaderlab");
+  const intrinsicKeywords = resolveIntrinsicKeywords(options?.intrinsics);
 
   monaco.languages.setMonarchTokensProvider(
     "hlsl",
     createTokenProvider({
       keywords: HLSL_KEYWORDS,
       types: HLSL_TYPES,
-      intrinsics: HLSL_INTRINSICS,
+      intrinsics: intrinsicKeywords,
       semantics: HLSL_SEMANTICS,
     }),
   );
@@ -297,7 +318,7 @@ export function registerShaderLanguages(monaco: MonacoLike): void {
     createTokenProvider({
       keywords: [...SHADERLAB_KEYWORDS, ...HLSL_KEYWORDS],
       types: HLSL_TYPES,
-      intrinsics: HLSL_INTRINSICS,
+      intrinsics: intrinsicKeywords,
       semantics: HLSL_SEMANTICS,
     }),
   );

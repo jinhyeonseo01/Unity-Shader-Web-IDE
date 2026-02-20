@@ -33,6 +33,7 @@ Policy:
 | `tools/_lib/generated-pipeline-config.mjs` | generated pipeline config loading/helpers | library |
 | `tools/_lib/generated-pipeline-context.mjs` | package resolution context + versionDir resolution | library |
 | `tools/_lib/package-resolve.mjs` | Unity package embedded/cache resolver | library |
+| `tools/_lib/hlsl-intrinsics.mjs` | canonical HLSL intrinsic list + builtin doc seed | library |
 | `tools/_lib/generated-code-nav.mjs` | alias/path/anchor/link helpers | library |
 | `tools/_lib/hlsl-parse.mjs` | shared HLSL parsing helpers | library |
 
@@ -153,6 +154,7 @@ writes:
   - <repoRoot>/book/public/generated/<versionDir>/viewer/symbols/symbol-*.json
 notes:
   - symbol-index.json includes buildVersion (local time, minute precision)
+  - manifest `builtinDocs.intrinsics`는 `tools/_lib/hlsl-intrinsics.mjs` 기준으로 생성됨
 ```
 
 ## Recommended Commands

@@ -7,6 +7,7 @@ import {
   listVersionDirs,
   loadGeneratedPipelineConfig,
 } from "./_lib/generated-pipeline-config.mjs";
+import { buildHlslIntrinsicDocs } from "./_lib/hlsl-intrinsics.mjs";
 
 const SCHEMA_VERSION = "1.0";
 const SOURCE_CODE_ROOT = "code";
@@ -31,45 +32,7 @@ const SEMANTIC_DOCS = {
   TANGENT: "Legacy semantic for tangent input/output.",
 };
 
-const INTRINSIC_DOCS = {
-  abs: "Returns the absolute value.",
-  acos: "Returns arccosine.",
-  all: "Returns true if all components are non-zero.",
-  any: "Returns true if any component is non-zero.",
-  asin: "Returns arcsine.",
-  atan: "Returns arctangent.",
-  ceil: "Rounds up to nearest integer.",
-  clamp: "Clamps value to [min, max].",
-  cos: "Returns cosine.",
-  cross: "Returns cross product.",
-  ddx: "Returns partial derivative in x.",
-  ddy: "Returns partial derivative in y.",
-  distance: "Returns Euclidean distance.",
-  dot: "Returns dot product.",
-  exp: "Returns e^x.",
-  floor: "Rounds down to nearest integer.",
-  frac: "Returns fractional component.",
-  fwidth: "Returns |ddx| + |ddy| magnitude estimate.",
-  lerp: "Linearly interpolates between values.",
-  log: "Returns natural logarithm.",
-  max: "Returns maximum.",
-  min: "Returns minimum.",
-  mul: "Matrix/vector multiply helper.",
-  normalize: "Returns normalized vector.",
-  pow: "Returns x raised to y.",
-  reflect: "Returns reflection vector.",
-  refract: "Returns refraction vector.",
-  rsqrt: "Returns reciprocal square root.",
-  saturate: "Clamps value to [0, 1].",
-  sign: "Returns sign of value.",
-  sin: "Returns sine.",
-  smoothstep: "Returns smooth Hermite interpolation.",
-  sqrt: "Returns square root.",
-  step: "Returns step function result.",
-  tan: "Returns tangent.",
-  tex2D: "Legacy texture sampling intrinsic.",
-  tex2Dlod: "Legacy LOD texture sampling intrinsic.",
-};
+const INTRINSIC_DOCS = buildHlslIntrinsicDocs();
 
 const FUNCTION_SKIP_KEYWORDS = new Set([
   "if",

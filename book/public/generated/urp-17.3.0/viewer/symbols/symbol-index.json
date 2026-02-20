@@ -1,51 +1,51 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-02-20T13:40:32.479Z",
+  "generatedAt": "2026-02-20T14:10:16.352Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-02-20T22:40",
+  "buildVersion": "2026-02-20T23:10",
   "kind": "shader-viewer-symbol-index",
   "chunks": [
     {
       "chunkKey": "symbol-0",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-0.json",
       "symbolCount": 1000,
-      "referenceCount": 4811
+      "referenceCount": 5278
     },
     {
       "chunkKey": "symbol-1",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-1.json",
       "symbolCount": 1000,
-      "referenceCount": 3973
+      "referenceCount": 3876
     },
     {
       "chunkKey": "symbol-2",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-2.json",
       "symbolCount": 1000,
-      "referenceCount": 2827
+      "referenceCount": 2789
     },
     {
       "chunkKey": "symbol-3",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-3.json",
       "symbolCount": 1000,
-      "referenceCount": 3473
+      "referenceCount": 3388
     },
     {
       "chunkKey": "symbol-4",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-4.json",
       "symbolCount": 1000,
-      "referenceCount": 2753
+      "referenceCount": 2961
     },
     {
       "chunkKey": "symbol-5",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-5.json",
       "symbolCount": 1000,
-      "referenceCount": 3256
+      "referenceCount": 2130
     },
     {
       "chunkKey": "symbol-6",
       "path": "/generated/urp-17.3.0/viewer/symbols/symbol-6.json",
-      "symbolCount": 893,
-      "referenceCount": 1632
+      "symbolCount": 991,
+      "referenceCount": 2864
     }
   ]
 }

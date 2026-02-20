@@ -141,8 +141,10 @@
 
 1. `data-viewer-version` 검증
 2. Monaco CDN 로드 (`loadMonacoFromCdn`)
-3. 언어 등록 (`registerShaderLanguages`)
-4. manifest 로드
+3. manifest 로드
+4. 언어 등록 (`registerShaderLanguages`)
+   - `manifest.builtinDocs.intrinsics` key 목록을 토크나이저 intrinsic 키워드로 주입
+   - 토크나이저 intrinsic 목록은 생성 JSON(`manifest`)을 소스 오브 트루스로 사용
 5. symbol chunk context 결정:
    - `resolveSymbolChunkContext()`로 `symbol-index -> cache -> manifest` 순서 fallback
    - chunk path dedupe + active build version 계산

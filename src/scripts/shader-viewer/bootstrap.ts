@@ -3092,9 +3092,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   }
 
   const monaco = await loadMonacoFromCdn();
-  registerShaderLanguages(monaco);
-
   const manifest = await fetchJson<ViewerManifest>(`/generated/${versionDir}/viewer/manifest.json`);
+  // Tokenizer intrinsic keywords are driven by generated manifest builtins.
+  const intrinsicKeywords = Object.keys(manifest.builtinDocs?.intrinsics || {});
+  registerShaderLanguages(monaco, { intrinsics: intrinsicKeywords });
+
   const sortedFileEntries = [...manifest.files].sort((a, b) => a.fileId.localeCompare(b.fileId));
   const symbolIndexPath =
     manifest.symbolIndexPath || `/generated/${versionDir}/viewer/symbols/symbol-index.json`;
