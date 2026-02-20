@@ -34,3 +34,10 @@ This file is the single entry point for AI/code agents to find project specs qui
 ## Maintenance Rule
 
 When a new spec is added or an existing spec is renamed, update this file and the README "AI Spec Index" section in the same change.
+
+## Agent Working Rules
+
+1. Leave lightweight code comments as feature/intent hints where behavior is not obvious.
+2. For each behavior-changing task, update the relevant spec in the same change.
+3. Before implementation or investigation, scan the specs in the Read Order first.
+4. After reading specs, scan the code paths referenced by those specs before editing.

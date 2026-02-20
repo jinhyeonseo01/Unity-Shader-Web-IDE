@@ -91,6 +91,8 @@
 - 좌클릭 빈 공간 드래그: pan
 - 중클릭(휠 클릭) 드래그: pan (노드 위 포함)
 - 휠 스크롤: 커서 중심 zoom
+- 모바일 두 손가락(pinch + center 이동): wheel 대체 zoom + pan
+- 모바일 길게 누르기(long-press): 우클릭 동등 동작(핀 해제 + hover 해제 + 모션 freeze)
 - 빈 공간 더블클릭: fit-to-bounds
 - 노드 좌클릭/Enter/Space: 포커스 고정(hover lock)
 - 노드의 `Set as root` 버튼 또는 검색 결과 선택: 루트 변경
@@ -136,6 +138,14 @@
 - Type filter: all/shader/hlsl/compute
 - Depth slider: BFS 최대 깊이
 - Force sliders: Center, Repel, Link, Radial, Link Dist
+- Overlay `section` 패널(검색/설정)은 반투명 + blur 처리로 그래프 컨텍스트를 유지한다.
+- 오버레이 패널은 가독성을 해치지 않는 범위에서 높은 투명도/약한 blur를 우선한다.
+- 기본 스타일 기준: 오버레이 알파 0.2~0.24, blur 1px 초저강도 처리.
+- `Graph Controls` 설정 패널은 오픈 시 뷰포트/그래프 루트 경계 안으로 위치를 자동 보정한다.
+- 검색 결과 리스트는 기존 대비 1.25x 세로 공간(Desktop `13.75rem/40vh`, Mobile `11.5rem/35vh`)을 사용한다.
+- 상태 요약 문구(`Downstream · ... · sim`)는 `0.52rem` + compact line-height(`1.15`)로 유지하며, prose 기본 문단 스타일보다 우선 적용한다.
+- `File search`는 기본 상태에서 돋보기 아이콘 + `File search` 텍스트의 compact 버튼으로 노출하고, 클릭 시 입력창/검색 패널을 펼친다.
+- `Back/Forward/Reset` 및 `File search` 아이콘 버튼 크기는 `Graph Controls` 토글 높이와 동일하게 맞춘다.
 
 ## 상태 핵심
 

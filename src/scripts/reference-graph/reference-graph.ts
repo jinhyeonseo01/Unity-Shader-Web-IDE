@@ -40,6 +40,7 @@ import {
   CircleDot,
   LocateFixed,
   RefreshCw,
+  Search,
   Settings2,
 } from "lucide";
 import type { ReferenceGraphManifest } from "./types";
@@ -57,6 +58,7 @@ type MountedRefGraphLayout = {
   settingsPanelEl: HTMLElement;
   settingsToggleButton: HTMLButtonElement;
   settingsToggleLabelEl: HTMLElement;
+  searchToggleButton: HTMLButtonElement;
   searchInputEl: HTMLInputElement;
   searchMetaEl: HTMLElement;
   statusEl: HTMLElement;
@@ -118,6 +120,22 @@ type NodeDragState = {
   moved: boolean;
 };
 
+type TouchPointerState = {
+  startClientX: number;
+  startClientY: number;
+  clientX: number;
+  clientY: number;
+};
+
+type TouchPinchState = {
+  pointerAId: number;
+  pointerBId: number;
+  startDistance: number;
+  startScale: number;
+  anchorWorldX: number;
+  anchorWorldY: number;
+};
+
 type RenderedEdgeBinding = {
   edge: TraversedEdge;
   pathEl: SVGPathElement;
@@ -161,6 +179,7 @@ type GraphRuntimeState = {
   interactionTimer: number | null;
   rootHistoryBackStack: string[];
   rootHistoryForwardStack: string[];
+  lastTouchSecondaryActionAt: number;
 };
 
 type RootHistoryMode = "push" | "none";
@@ -183,9 +202,14 @@ type IconNode = Array<[tag: string, attrs: Record<string, string | number | unde
 
 const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
-const NODE_DRAG_MOVE_THRESHOLD_PX = 8;
+const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
+const TOUCH_LONG_PRESS_MS = 480;
+const TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
+const TOUCH_PINCH_MIN_DISTANCE_PX = 14;
+const TOUCH_CONTEXT_CLICK_SUPPRESS_MS = 560;
+const SETTINGS_PANEL_VIEWPORT_PADDING_PX = 8;
 const DEFAULT_MAX_DEPTH = 7;
 const MIN_MAX_DEPTH = 1;
 const MAX_MAX_DEPTH = 10;
@@ -239,6 +263,11 @@ function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement 
 }
 
 function mountControlIcons(root: HTMLElement): void {
+  const searchIconHost = root.querySelector<HTMLElement>("[data-rg-search-icon]");
+  if (searchIconHost) {
+    searchIconHost.replaceChildren(createLucideIcon(Search as IconNode, "shader-refgraph-control-icon"));
+  }
+
   const historyBackIconHost = root.querySelector<HTMLElement>("[data-rg-history-back-icon]");
   if (historyBackIconHost) {
     historyBackIconHost.replaceChildren(createLucideIcon(ChevronLeft as IconNode, "shader-refgraph-control-icon"));
@@ -353,6 +382,56 @@ function syncForceControlInputs(state: GraphRuntimeState): void {
 
 function syncSearchUiState(state: GraphRuntimeState): void {
   state.root.classList.toggle("is-search-active", state.searchUiFocused);
+  state.layout.searchToggleButton.classList.toggle("is-active", state.searchUiFocused);
+  state.layout.searchToggleButton.setAttribute("aria-expanded", String(state.searchUiFocused));
+  const searchToggleLabel = state.searchUiFocused ? "Close file search" : "Open file search";
+  state.layout.searchToggleButton.setAttribute("aria-label", searchToggleLabel);
+  state.layout.searchToggleButton.title = searchToggleLabel;
+}
+
+function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
+  const panelEl = state.layout.settingsPanelEl;
+  // Reset any prior offset before measuring the natural open position.
+  panelEl.style.removeProperty("--rg-settings-panel-shift-x");
+  panelEl.style.removeProperty("--rg-settings-panel-shift-y");
+  panelEl.style.removeProperty("--rg-settings-panel-max-height");
+  if (!state.settingsUiOpen) return;
+
+  const rootRect = state.root.getBoundingClientRect();
+  if (rootRect.width <= 0 || rootRect.height <= 0) return;
+
+  const viewportLeft = SETTINGS_PANEL_VIEWPORT_PADDING_PX;
+  const viewportTop = SETTINGS_PANEL_VIEWPORT_PADDING_PX;
+  const viewportRight = window.innerWidth - SETTINGS_PANEL_VIEWPORT_PADDING_PX;
+  const viewportBottom = window.innerHeight - SETTINGS_PANEL_VIEWPORT_PADDING_PX;
+  const containerPad = 4;
+  const allowedLeft = Math.max(viewportLeft, rootRect.left + containerPad);
+  const allowedTop = Math.max(viewportTop, rootRect.top + containerPad);
+  const allowedRight = Math.min(viewportRight, rootRect.right - containerPad);
+  const allowedBottom = Math.min(viewportBottom, rootRect.bottom - containerPad);
+  const maxHeight = Math.max(160, Math.floor(allowedBottom - allowedTop));
+  panelEl.style.setProperty("--rg-settings-panel-max-height", `${maxHeight}px`);
+
+  const panelRect = panelEl.getBoundingClientRect();
+  let shiftX = 0;
+  let shiftY = 0;
+
+  if (panelRect.right > allowedRight) {
+    shiftX -= panelRect.right - allowedRight;
+  }
+  if (panelRect.left + shiftX < allowedLeft) {
+    shiftX += allowedLeft - (panelRect.left + shiftX);
+  }
+
+  if (panelRect.bottom > allowedBottom) {
+    shiftY -= panelRect.bottom - allowedBottom;
+  }
+  if (panelRect.top + shiftY < allowedTop) {
+    shiftY += allowedTop - (panelRect.top + shiftY);
+  }
+
+  panelEl.style.setProperty("--rg-settings-panel-shift-x", `${Math.round(shiftX)}px`);
+  panelEl.style.setProperty("--rg-settings-panel-shift-y", `${Math.round(shiftY)}px`);
 }
 
 function syncSettingsUiState(state: GraphRuntimeState): void {
@@ -362,6 +441,15 @@ function syncSettingsUiState(state: GraphRuntimeState): void {
   state.layout.settingsToggleLabelEl.textContent = state.settingsUiOpen
     ? "Graph Controls: On"
     : "Graph Controls: Off";
+  if (!state.settingsUiOpen) {
+    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
+    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
+    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-max-height");
+    return;
+  }
+  window.requestAnimationFrame(() => {
+    clampSettingsPanelToViewport(state);
+  });
 }
 
 // Keep root-history buttons in sync with current back/forward stack availability.
@@ -1093,7 +1181,7 @@ function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boolean {
 }
 
 function startPan(state: GraphRuntimeState, event: PointerEvent): boolean {
-  if (state.nodeDragState) {
+  if (state.nodeDragState || state.panState) {
     return false;
   }
 
@@ -1171,6 +1259,124 @@ function stopPan(state: GraphRuntimeState, event: PointerEvent): boolean {
   setInteractionModeClass(state);
   markInteracting(state);
   event.preventDefault();
+  return true;
+}
+
+function cancelActivePointerInteractions(state: GraphRuntimeState): void {
+  const canvasWrap = state.layout.canvasWrapEl;
+
+  const drag = state.nodeDragState;
+  if (drag) {
+    if (canvasWrap.hasPointerCapture(drag.pointerId)) {
+      canvasWrap.releasePointerCapture(drag.pointerId);
+    }
+    drag.nodeEl.classList.remove("is-dragging");
+    state.nodeDragState = null;
+  }
+
+  const pan = state.panState;
+  if (pan) {
+    if (canvasWrap.hasPointerCapture(pan.pointerId)) {
+      canvasWrap.releasePointerCapture(pan.pointerId);
+    }
+    state.panState = null;
+  }
+
+  setInteractionModeClass(state);
+}
+
+function performSecondaryPointerAction(state: GraphRuntimeState): void {
+  clearPinnedHover(state);
+  setHoveredNode(state, null);
+  freezeSimulationMotion(state);
+  markInteracting(state);
+}
+
+function distanceBetweenTouchPointers(a: TouchPointerState, b: TouchPointerState): number {
+  return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+}
+
+function createTouchPinchState(
+  state: GraphRuntimeState,
+  pointerAId: number,
+  pointerBId: number,
+  activeTouches: Map<number, TouchPointerState>,
+): TouchPinchState | null {
+  const pointerA = activeTouches.get(pointerAId);
+  const pointerB = activeTouches.get(pointerBId);
+  if (!pointerA || !pointerB) {
+    return null;
+  }
+
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) {
+    return null;
+  }
+
+  const startDistance = Math.max(
+    TOUCH_PINCH_MIN_DISTANCE_PX,
+    distanceBetweenTouchPointers(pointerA, pointerB),
+  );
+  if (!Number.isFinite(startDistance) || startDistance <= 0) {
+    return null;
+  }
+
+  const centerCanvasX = (pointerA.clientX + pointerB.clientX) * 0.5 - rect.left;
+  const centerCanvasY = (pointerA.clientY + pointerB.clientY) * 0.5 - rect.top;
+  return {
+    pointerAId,
+    pointerBId,
+    startDistance,
+    startScale: state.viewport.scale,
+    anchorWorldX: (centerCanvasX - state.viewport.x) / state.viewport.scale,
+    anchorWorldY: (centerCanvasY - state.viewport.y) / state.viewport.scale,
+  };
+}
+
+function applyTouchPinch(
+  state: GraphRuntimeState,
+  pinch: TouchPinchState,
+  activeTouches: Map<number, TouchPointerState>,
+): boolean {
+  const pointerA = activeTouches.get(pinch.pointerAId);
+  const pointerB = activeTouches.get(pinch.pointerBId);
+  if (!pointerA || !pointerB) {
+    return false;
+  }
+
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) {
+    return false;
+  }
+
+  const distance = distanceBetweenTouchPointers(pointerA, pointerB);
+  if (!Number.isFinite(distance) || distance <= 0) {
+    return false;
+  }
+
+  const centerCanvasX = (pointerA.clientX + pointerB.clientX) * 0.5 - rect.left;
+  const centerCanvasY = (pointerA.clientY + pointerB.clientY) * 0.5 - rect.top;
+  const nextScale = clamp(
+    pinch.startScale * (distance / pinch.startDistance),
+    MIN_VIEW_SCALE,
+    MAX_VIEW_SCALE,
+  );
+  const nextX = centerCanvasX - pinch.anchorWorldX * nextScale;
+  const nextY = centerCanvasY - pinch.anchorWorldY * nextScale;
+
+  const changed =
+    Math.abs(nextScale - state.viewport.scale) > 0.0001 ||
+    Math.abs(nextX - state.viewport.x) > 0.01 ||
+    Math.abs(nextY - state.viewport.y) > 0.01;
+  if (!changed) {
+    return false;
+  }
+
+  state.viewport.scale = nextScale;
+  state.viewport.x = nextX;
+  state.viewport.y = nextY;
+  applyViewportTransform(state);
+  markInteracting(state);
   return true;
 }
 
@@ -1415,6 +1621,11 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
         return;
       }
 
+      if (performance.now() - state.lastTouchSecondaryActionAt < TOUCH_CONTEXT_CLICK_SUPPRESS_MS) {
+        event.preventDefault();
+        return;
+      }
+
       const lastDraggedNode = state.lastDraggedNode;
       if (
         lastDraggedNode &&
@@ -1543,6 +1754,161 @@ function selectNextRootFromHistory(state: GraphRuntimeState): void {
 // Register pan/zoom and pointer arbitration for canvas interactions.
 function registerPanZoomHandlers(state: GraphRuntimeState): void {
   const canvasWrap = state.layout.canvasWrapEl;
+  const activeTouches = new Map<number, TouchPointerState>();
+  let pinchState: TouchPinchState | null = null;
+  let longPressTimerId: number | null = null;
+  let longPressPointerId: number | null = null;
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerId !== null) {
+      window.clearTimeout(longPressTimerId);
+      longPressTimerId = null;
+    }
+    longPressPointerId = null;
+  };
+
+  const clearTouchPointer = (pointerId: number) => {
+    activeTouches.delete(pointerId);
+    if (longPressPointerId === pointerId) {
+      clearLongPressTimer();
+    }
+  };
+
+  const scheduleLongPress = (pointerId: number) => {
+    clearLongPressTimer();
+    const tracked = activeTouches.get(pointerId);
+    if (!tracked || activeTouches.size !== 1) {
+      return;
+    }
+    longPressPointerId = pointerId;
+    longPressTimerId = window.setTimeout(() => {
+      const activePointer = longPressPointerId !== null ? activeTouches.get(longPressPointerId) : null;
+      if (!activePointer || activeTouches.size !== 1) {
+        clearLongPressTimer();
+        return;
+      }
+      const movedDistance = Math.hypot(
+        activePointer.clientX - activePointer.startClientX,
+        activePointer.clientY - activePointer.startClientY,
+      );
+      if (movedDistance >= TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX) {
+        clearLongPressTimer();
+        return;
+      }
+
+      cancelActivePointerInteractions(state);
+      performSecondaryPointerAction(state);
+      state.lastTouchSecondaryActionAt = performance.now();
+      clearLongPressTimer();
+    }, TOUCH_LONG_PRESS_MS);
+  };
+
+  // Long-press dispatch can emit a follow-up click on release; swallow that click window.
+  canvasWrap.addEventListener(
+    "click",
+    (event: MouseEvent) => {
+      if (performance.now() - state.lastTouchSecondaryActionAt >= TOUCH_CONTEXT_CLICK_SUPPRESS_MS) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    { capture: true },
+  );
+
+  // Capture touch input before node-level handlers so long-press can mimic right-click without
+  // disrupting existing mouse/pen interaction paths.
+  canvasWrap.addEventListener(
+    "pointerdown",
+    (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+
+      activeTouches.set(event.pointerId, {
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+
+      if (activeTouches.size >= 2) {
+        clearLongPressTimer();
+        cancelActivePointerInteractions(state);
+        const touchIds = Array.from(activeTouches.keys());
+        pinchState = createTouchPinchState(state, touchIds[0], touchIds[1], activeTouches);
+        if (pinchState && applyTouchPinch(state, pinchState, activeTouches)) {
+          boostInteractiveFrameRate(state);
+        } else {
+          markInteracting(state);
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      pinchState = null;
+      scheduleLongPress(event.pointerId);
+    },
+    { capture: true },
+  );
+
+  canvasWrap.addEventListener(
+    "pointermove",
+    (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+
+      const tracked = activeTouches.get(event.pointerId);
+      if (!tracked) return;
+      tracked.clientX = event.clientX;
+      tracked.clientY = event.clientY;
+
+      if (longPressPointerId === event.pointerId) {
+        const movedDistance = Math.hypot(
+          tracked.clientX - tracked.startClientX,
+          tracked.clientY - tracked.startClientY,
+        );
+        if (movedDistance >= TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX) {
+          clearLongPressTimer();
+        }
+      }
+
+      if (activeTouches.size < 2) {
+        return;
+      }
+
+      clearLongPressTimer();
+      if (
+        !pinchState ||
+        !activeTouches.has(pinchState.pointerAId) ||
+        !activeTouches.has(pinchState.pointerBId)
+      ) {
+        const touchIds = Array.from(activeTouches.keys());
+        pinchState = createTouchPinchState(state, touchIds[0], touchIds[1], activeTouches);
+      }
+
+      if (pinchState && applyTouchPinch(state, pinchState, activeTouches)) {
+        boostInteractiveFrameRate(state);
+      } else {
+        markInteracting(state);
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    { capture: true },
+  );
+
+  const stopTouchCaptureInteraction = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return;
+    clearTouchPointer(event.pointerId);
+    if (activeTouches.size < 2) {
+      pinchState = null;
+    }
+    if (activeTouches.size === 0) {
+      clearLongPressTimer();
+    }
+  };
+
+  canvasWrap.addEventListener("pointerup", stopTouchCaptureInteraction, { capture: true });
+  canvasWrap.addEventListener("pointercancel", stopTouchCaptureInteraction, { capture: true });
 
   canvasWrap.addEventListener("mousedown", (event: MouseEvent) => {
     if (event.button === 1) {
@@ -1562,11 +1928,10 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   });
 
   canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
+    if (event.defaultPrevented) return;
+
     if (event.button === 2) {
-      clearPinnedHover(state);
-      setHoveredNode(state, null);
-      freezeSimulationMotion(state);
-      markInteracting(state);
+      performSecondaryPointerAction(state);
       event.preventDefault();
       return;
     }
@@ -1580,11 +1945,13 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
   });
 
   canvasWrap.addEventListener("pointermove", (event: PointerEvent) => {
+    if (event.defaultPrevented) return;
     if (updateNodeDrag(state, event)) return;
     updatePan(state, event);
   });
 
   const stopPointerInteraction = (event: PointerEvent) => {
+    if (event.defaultPrevented) return;
     stopNodeDrag(state, event);
     stopPan(state, event);
   };
@@ -1647,17 +2014,30 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     <div class="shader-refgraph-shell">
       <section class="shader-refgraph-controls">
         <div class="shader-refgraph-search-row">
-          <div class="shader-refgraph-search-head">
-            <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+          <button
+            type="button"
+            class="shader-refgraph-icon-button shader-refgraph-search-toggle"
+            data-rg-toggle-search
+            aria-label="Open file search"
+            aria-expanded="false"
+            title="Open file search"
+          >
+            <span class="shader-refgraph-icon-slot" data-rg-search-icon></span>
+            <span class="shader-refgraph-search-toggle-label">File search</span>
+          </button>
+          <div class="shader-refgraph-search-body">
+            <div class="shader-refgraph-search-head">
+              <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+            </div>
+            <input
+              id="${searchInputId}"
+              class="shader-refgraph-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search by file path (.shader / .hlsl / .compute)"
+            />
           </div>
-          <input
-            id="${searchInputId}"
-            class="shader-refgraph-input"
-            type="search"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Search by file path (.shader / .hlsl / .compute)"
-          />
         </div>
         <div class="shader-refgraph-search-panel">
           <div class="shader-refgraph-tab-row">
@@ -1868,6 +2248,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     settingsPanelEl: root.querySelector<HTMLElement>("[data-rg-settings-panel]")!,
     settingsToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-settings]")!,
     settingsToggleLabelEl: root.querySelector<HTMLElement>("[data-rg-settings-label]")!,
+    searchToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-search]")!,
     searchInputEl: root.querySelector<HTMLInputElement>(".shader-refgraph-input")!,
     searchMetaEl: root.querySelector<HTMLElement>("[data-rg-search-meta]")!,
     statusEl: root.querySelector<HTMLElement>("[data-rg-status]")!,
@@ -1960,6 +2341,7 @@ function createRuntimeState(root: HTMLElement, model: GraphModel, layout: Mounte
     interactionTimer: null,
     rootHistoryBackStack: [],
     rootHistoryForwardStack: [],
+    lastTouchSecondaryActionAt: 0,
   };
 }
 
@@ -1989,6 +2371,17 @@ function bindPercentForceControl(
 
 // Bind UI events for search/toggles/controls and outside-click overlay handling.
 function registerUiHandlers(state: GraphRuntimeState): void {
+  const scheduleSettingsPanelClamp = () => {
+    if (!state.settingsUiOpen) return;
+    window.requestAnimationFrame(() => {
+      clampSettingsPanelToViewport(state);
+    });
+  };
+
+  window.addEventListener("resize", scheduleSettingsPanelClamp, { passive: true });
+  window.visualViewport?.addEventListener("resize", scheduleSettingsPanelClamp);
+  window.visualViewport?.addEventListener("scroll", scheduleSettingsPanelClamp);
+
   document.addEventListener("pointerdown", (event: PointerEvent) => {
     const target = event.target as Node | null;
     const targetElement = target instanceof Element ? target : null;
@@ -2008,6 +2401,8 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   });
 
   state.layout.controlsEl.addEventListener("focusin", () => {
+    const target = document.activeElement as Element | null;
+    if (target?.closest("[data-rg-toggle-search]")) return;
     state.searchUiFocused = true;
     syncSearchUiState(state);
   });
@@ -2029,7 +2424,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
       state.layout.searchInputEl.value = "";
       renderSearchResults(state);
       closeSearchOverlay(state);
-      state.layout.searchInputEl.blur();
+      state.layout.searchToggleButton.focus();
       return;
     }
     if (event.key !== "Enter") return;
@@ -2037,6 +2432,20 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     const first = state.lastSearchResults[0];
     if (!first) return;
     selectRootFromInteraction(state, first.fileId);
+  });
+
+  state.layout.searchToggleButton.addEventListener("click", () => {
+    const nextOpen = !state.searchUiFocused;
+    if (!nextOpen) {
+      closeSearchOverlay(state);
+      return;
+    }
+    // Open search from compact icon mode and immediately focus the input.
+    state.searchUiFocused = true;
+    syncSearchUiState(state);
+    window.requestAnimationFrame(() => {
+      state.layout.searchInputEl.focus();
+    });
   });
 
   state.layout.resetControlsButton.addEventListener("click", () => {

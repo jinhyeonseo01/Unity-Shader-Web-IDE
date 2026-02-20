@@ -33,6 +33,13 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 - `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md`는 호환용 포인터 문서입니다.
 - `book/generated/**`, `book/public/generated/**`, `dist/**`는 생성 산출물이므로 정본 명세가 아닙니다.
 
+### Agent Working Rules
+
+1. 작업 중 동작 의도가 바로 드러나지 않는 코드는 가벼운 기능 힌트 주석을 남깁니다.
+2. 동작이 바뀌는 작업은 같은 변경에서 관련 명세도 함께 최신화합니다.
+3. 구현/조사 전에 먼저 Read Order의 명세를 한 번 스캔합니다.
+4. 명세가 가리키는 코드 경로도 편집 전에 함께 스캔합니다.
+
 ## 웹 뷰어로 읽기
 
 사이트는 **Astro + TypeScript + Tailwind CSS** 단일 구조로 동작합니다.

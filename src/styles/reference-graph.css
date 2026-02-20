@@ -21,10 +21,12 @@
     --srg-edge-outgoing: rgba(24, 118, 219, 0.98);
     --srg-edge-incoming: rgba(183, 102, 21, 0.98);
     --srg-edge-label: #17314f;
-    --srg-overlay-bg: rgba(255, 255, 255, 0.64);
-    --srg-overlay-bg-strong: rgba(252, 255, 255, 0.74);
-    --srg-overlay-surface: rgba(247, 251, 255, 0.72);
-    --srg-overlay-surface-strong: rgba(249, 252, 255, 0.78);
+    --srg-corner-control-size: 1.95rem;
+    /* Keep overlay sections translucent so the graph context remains visible underneath. */
+    --srg-overlay-bg: rgba(252, 255, 255, 0.2);
+    --srg-overlay-bg-strong: rgba(250, 254, 255, 0.24);
+    --srg-overlay-surface: rgba(247, 251, 255, 0.18);
+    --srg-overlay-surface-strong: rgba(249, 252, 255, 0.22);
   @apply my-6 overflow-hidden rounded-2xl border shadow-[0_24px_60px_-46px_rgba(15,34,56,0.45)];
     background:
       radial-gradient(circle at 8% 8%, rgba(98, 146, 206, 0.15) 0%, transparent 34%),
@@ -57,10 +59,16 @@
     overflow: hidden;
     border-color: #b9cce2;
     background: var(--srg-overlay-bg);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(1px) saturate(100%);
     box-shadow:
       0 20px 44px -34px rgba(20, 44, 72, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  /* Keep the search controls compact before search is expanded. */
+  .shader-refgraph-root:not(.is-search-active) .shader-refgraph-controls {
+    width: fit-content;
+    max-width: calc(100% - 1.1rem);
   }
 
   .shader-refgraph-corner-controls {
@@ -90,21 +98,26 @@
     display: inline-flex;
     align-items: center;
     gap: 0.42rem;
+    min-height: var(--srg-corner-control-size);
   }
 
   .shader-refgraph-settings-panel {
     display: none;
     width: min(30rem, calc(100vw - 1.1rem));
-    max-height: min(25rem, calc(100% - 5rem));
+    max-height: var(--rg-settings-panel-max-height, min(25rem, calc(100% - 5rem)));
     overflow: auto;
     border: 1px solid #c3d6ea;
     border-radius: 0.75rem;
     padding: 0.45rem;
     background: var(--srg-overlay-bg-strong);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(1px) saturate(100%);
+    transform: translate(
+      var(--rg-settings-panel-shift-x, 0px),
+      var(--rg-settings-panel-shift-y, 0px)
+    );
     box-shadow:
       0 22px 42px -34px rgba(20, 44, 72, 0.46),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
   .shader-refgraph-root.is-settings-open .shader-refgraph-settings-panel {
@@ -124,7 +137,7 @@
   }
 
   .shader-refgraph-search-row {
-    @apply grid gap-1;
+    @apply flex items-center gap-1.5;
   }
 
   .shader-refgraph-search-head {
@@ -132,6 +145,41 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.45rem;
+  }
+
+  .shader-refgraph-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    width: auto;
+    min-width: 0;
+    padding: 0 0.58rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  .shader-refgraph-search-toggle.is-active {
+    border-color: #5a92d5;
+    color: #173454;
+    background: #edf4ff;
+    padding: 0 0.72rem;
+  }
+
+  .shader-refgraph-search-toggle-label {
+    @apply font-mono text-[0.63rem] uppercase tracking-[0.08em];
+    white-space: nowrap;
+  }
+
+  .shader-refgraph-search-body {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.35rem;
+  }
+
+  .shader-refgraph-root.is-search-active .shader-refgraph-search-body {
+    display: grid;
   }
 
   .shader-refgraph-search-panel {
@@ -149,9 +197,10 @@
   }
 
   .shader-refgraph-icon-button {
+    /* Match icon-button footprint to the Graph Controls toggle for visual consistency. */
     @apply inline-flex items-center justify-center rounded-md border outline-none transition-colors;
-    width: 1.72rem;
-    height: 1.72rem;
+    width: var(--srg-corner-control-size);
+    height: var(--srg-corner-control-size);
     border-color: #bfd2e7;
     background: rgba(255, 255, 255, 0.84);
     color: #4e6b8c;
@@ -186,8 +235,8 @@
   }
 
   .shader-refgraph-control-icon {
-    width: 0.94rem;
-    height: 0.94rem;
+    width: 1.05rem;
+    height: 1.05rem;
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
@@ -281,15 +330,18 @@
     color: #6b84a0;
   }
 
-  .shader-refgraph-status {
-    @apply mt-0.5 font-mono text-[0.71rem];
+  .markdown-body .shader-refgraph-status {
+    /* Keep the runtime summary compact so controls remain visually primary. */
+    @apply mt-0.5 font-mono text-[0.52rem];
+    line-height: 1.15;
     color: #365473;
   }
 
   .shader-refgraph-search-results {
     @apply grid gap-0.5 overflow-auto rounded-lg border p-0.5;
     margin-top: 0.36rem;
-    max-height: min(11rem, 32vh);
+    /* Keep one-screen scan density higher by giving search results 1.25x more vertical room. */
+    max-height: min(13.75rem, 40vh);
     border-color: #c3d6ea;
     background: var(--srg-overlay-surface-strong);
     scrollbar-width: thin;
@@ -655,6 +707,11 @@
       max-height: calc(100% - 1.2rem);
     }
 
+    .shader-refgraph-root:not(.is-search-active) .shader-refgraph-controls {
+      width: fit-content;
+      max-width: calc(100% - 1rem);
+    }
+
     .shader-refgraph-corner-controls {
       top: 0.5rem;
       right: 0.5rem;
@@ -663,6 +720,10 @@
 
     .shader-refgraph-tab-row {
       @apply gap-1.5;
+    }
+
+    .shader-refgraph-search-row {
+      @apply gap-1;
     }
 
     .shader-refgraph-controls .shader-refgraph-tabs {
@@ -678,7 +739,7 @@
     }
 
     .shader-refgraph-search-results {
-      max-height: min(9.2rem, 28vh);
+      max-height: min(11.5rem, 35vh);
     }
 
     .shader-refgraph-result-item {
