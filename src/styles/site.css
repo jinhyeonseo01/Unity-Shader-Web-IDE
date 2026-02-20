@@ -282,4 +282,30 @@
     display: none;
   }
 
+  @media (max-width: 768px) {
+    .doc-prose {
+      @apply text-[0.95rem] leading-7;
+    }
+
+    .doc-prose :where(h2) {
+      @apply mt-10 text-[1.5rem];
+    }
+
+    .doc-prose :where(h3) {
+      @apply mt-8 text-[1.24rem];
+    }
+
+    .doc-prose :where(h4) {
+      @apply mt-7 text-[1.08rem];
+    }
+
+    .doc-prose :where(p, li) {
+      @apply text-[0.95rem] leading-7;
+    }
+
+    .doc-prose :where(td) {
+      @apply text-[0.9rem] leading-6;
+    }
+  }
+
 }
