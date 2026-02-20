@@ -92,6 +92,7 @@ type MountedRefGraphLayout = {
   panZoomEl: SVGGElement;
   edgesLayerEl: SVGGElement;
   nodesLayerEl: SVGGElement;
+  arrowsLayerEl: SVGGElement;
 };
 
 type GraphViewport = {
@@ -147,6 +148,7 @@ type TouchPinchState = {
 type RenderedEdgeBinding = {
   edge: TraversedEdge;
   pathEl: SVGPathElement;
+  arrowEl: SVGPathElement;
   labelEl: SVGTextElement | null;
 };
 
@@ -1074,6 +1076,8 @@ function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | nul
   const transitionProgress = updateLayoutTransitionProgress(state);
   const transitionFromByFileId =
     transitionProgress < 1 ? state.layoutTransition?.fromByFileId || null : null;
+  // V2 hint: activate force-lock only after drag threshold crossing to avoid pre-drag snapback.
+  const activeDraggedFileId = state.nodeDragState?.moved ? state.nodeDragState.fileId : null;
   return {
     traversalNodes: state.currentTraversal.nodes,
     traversalEdges: state.currentTraversal.edges,
@@ -1081,7 +1085,7 @@ function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | nul
     offsets: state.nodeOffsets,
     tuning: state.forceTuning,
     rootFileId: state.selectedRootId,
-    draggedFileId: state.nodeDragState?.fileId || null,
+    draggedFileId: activeDraggedFileId,
     layoutVersion: state.layoutVersion,
     sectorByFileId: state.currentSectorContext?.sectorByFileId,
     sectorWeightByFileId: state.currentSectorContext?.sectorWeightByFileId,
@@ -1319,8 +1323,8 @@ function syncTabState(state: GraphRuntimeState): void {
   state.layout.cycleReferenceToggleButton.classList.toggle("is-active", showCycleReferences);
   state.layout.cycleReferenceToggleButton.setAttribute("aria-pressed", String(showCycleReferences));
   state.layout.cycleReferenceToggleButton.textContent = showCycleReferences
-    ? "Reference (Dashed): On"
-    : "Reference (Dashed): Off";
+    ? "Reference: On"
+    : "Reference: Off";
   for (const button of state.layout.typeButtons) {
     const active = button.dataset.rgFileType === state.fileTypeFilter;
     button.classList.toggle("is-active", active);
@@ -1332,6 +1336,7 @@ function applyCycleReferenceVisibility(state: GraphRuntimeState): void {
   for (const binding of state.renderedEdges) {
     const hidden = binding.edge.isCycle && !state.showCycleReferences;
     binding.pathEl.classList.toggle("is-hidden", hidden);
+    binding.arrowEl.classList.toggle("is-hidden", hidden);
     if (binding.labelEl) {
       binding.labelEl.classList.toggle("is-hidden", hidden);
     }
@@ -1428,21 +1433,40 @@ function rebuildDirectionAdjacency(state: GraphRuntimeState): void {
   }
 }
 
+// Keep arrow marker layer behind nodes by default, and move it above nodes only in focused state.
+function syncArrowLayerOrder(state: GraphRuntimeState, showAboveNodes: boolean): void {
+  const { panZoomEl, nodesLayerEl, arrowsLayerEl } = state.layout;
+  if (showAboveNodes) {
+    if (panZoomEl.lastElementChild !== arrowsLayerEl) {
+      panZoomEl.appendChild(arrowsLayerEl);
+    }
+    return;
+  }
+  if (arrowsLayerEl.nextElementSibling !== nodesLayerEl) {
+    panZoomEl.insertBefore(arrowsLayerEl, nodesLayerEl);
+  }
+}
+
 // Apply relation-focused classes from pinned/hovered node to nodes and edges.
 function applyHoverState(state: GraphRuntimeState): void {
   const focusedFileId = state.pinnedHoverFileId ?? state.hoveredFileId;
   if (!focusedFileId) {
+    state.root.classList.remove("has-focus");
+    syncArrowLayerOrder(state, false);
     for (const nodeEl of state.nodeElements.values()) {
       nodeEl.classList.remove("is-hover-root", "is-hover-incoming", "is-hover-outgoing", "is-dimmed");
     }
     for (const binding of state.renderedEdges) {
       binding.pathEl.classList.remove("is-hover-incoming", "is-hover-outgoing", "is-dimmed");
+      binding.arrowEl.classList.remove("is-hover-incoming", "is-hover-outgoing", "is-dimmed");
       if (binding.labelEl) {
         binding.labelEl.classList.remove("is-dimmed");
       }
     }
     return;
   }
+  state.root.classList.add("has-focus");
+  syncArrowLayerOrder(state, true);
 
   const incoming = state.adjacencyIn.get(focusedFileId) || new Set<string>();
   const outgoing = state.adjacencyOut.get(focusedFileId) || new Set<string>();
@@ -1467,6 +1491,9 @@ function applyHoverState(state: GraphRuntimeState): void {
     binding.pathEl.classList.toggle("is-hover-incoming", isIncoming);
     binding.pathEl.classList.toggle("is-hover-outgoing", isOutgoing);
     binding.pathEl.classList.toggle("is-dimmed", !isActive);
+    binding.arrowEl.classList.toggle("is-hover-incoming", isIncoming);
+    binding.arrowEl.classList.toggle("is-hover-outgoing", isOutgoing);
+    binding.arrowEl.classList.toggle("is-dimmed", !isActive);
     if (binding.labelEl) {
       binding.labelEl.classList.toggle("is-dimmed", !isActive);
     }
@@ -1493,6 +1520,7 @@ function refreshGraphGeometry(state: GraphRuntimeState): void {
     const targetPos = getRenderedPosition(state, binding.edge.target);
     if (!sourcePos || !targetPos) {
       binding.pathEl.setAttribute("d", "");
+      binding.arrowEl.setAttribute("d", "");
       if (binding.labelEl) {
         binding.labelEl.setAttribute("x", "-9999");
         binding.labelEl.setAttribute("y", "-9999");
@@ -1503,6 +1531,7 @@ function refreshGraphGeometry(state: GraphRuntimeState): void {
     // Reverse path endpoints so arrow direction and attachment endpoint both flip.
     const geometry = edgePath(targetPos, sourcePos, binding.edge.isCycle);
     binding.pathEl.setAttribute("d", geometry.path);
+    binding.arrowEl.setAttribute("d", geometry.path);
     if (binding.labelEl) {
       binding.labelEl.setAttribute("x", geometry.labelX.toFixed(2));
       binding.labelEl.setAttribute("y", geometry.labelY.toFixed(2));
@@ -2050,6 +2079,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
   state.nodeElements.clear();
   state.layout.edgesLayerEl.replaceChildren();
   state.layout.nodesLayerEl.replaceChildren();
+  state.layout.arrowsLayerEl.replaceChildren();
 
   for (const edge of state.currentTraversal.edges) {
     const pathEl = createSvgElement("path");
@@ -2058,9 +2088,19 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
       : edge.isCycle
         ? "shader-refgraph-edge is-cycle"
         : "shader-refgraph-edge";
+    const arrowClassName = edge.isAuxiliaryPrimary
+      ? "shader-refgraph-edge-arrow is-aux-primary"
+      : edge.isCycle
+        ? "shader-refgraph-edge-arrow is-cycle"
+        : "shader-refgraph-edge-arrow";
     pathEl.setAttribute("class", edgeClassName);
-    pathEl.setAttribute("marker-end", `url(#${state.layout.markerId})`);
     state.layout.edgesLayerEl.appendChild(pathEl);
+
+    const arrowEl = createSvgElement("path");
+    // V2 hint: keep line stroke below nodes, but render marker arrows on top during focus.
+    arrowEl.setAttribute("class", arrowClassName);
+    arrowEl.setAttribute("marker-end", `url(#${state.layout.markerId})`);
+    state.layout.arrowsLayerEl.appendChild(arrowEl);
 
     let labelEl: SVGTextElement | null = null;
     if (edge.count > 1) {
@@ -2074,6 +2114,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     state.renderedEdges.push({
       edge,
       pathEl,
+      arrowEl,
       labelEl,
     });
   }
@@ -2659,7 +2700,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
               data-rg-toggle-cycle-references
               aria-pressed="true"
             >
-              Reference (Dashed): On
+              Reference: On
             </button>
           </div>
           <div class="shader-refgraph-force-grid">
@@ -2784,6 +2825,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
           <g data-rg-panzoom>
             <g data-rg-edges></g>
             <g data-rg-nodes></g>
+            <g data-rg-edge-arrows></g>
           </g>
         </svg>
       </section>
@@ -2827,6 +2869,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
     panZoomEl: root.querySelector<SVGGElement>("[data-rg-panzoom]")!,
     edgesLayerEl: root.querySelector<SVGGElement>("[data-rg-edges]")!,
     nodesLayerEl: root.querySelector<SVGGElement>("[data-rg-nodes]")!,
+    arrowsLayerEl: root.querySelector<SVGGElement>("[data-rg-edge-arrows]")!,
   };
   mountControlIcons(root);
   return layout;

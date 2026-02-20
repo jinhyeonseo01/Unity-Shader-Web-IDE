@@ -17,7 +17,7 @@
 - `src/scripts/reference-graph/reference-graph-core.ts`
   - 순수 그래프 계산
   - 모델 구성, 검색, BFS traversal(depth), radial layout, edge path
-  - 대표 간선 선정(실선) + 보조 간선(점선) 분류
+  - 대표 간선 선정(primary/aux) + 참조 간선(reference) 분류
   - `computeRootRelevanceScores()` 포함 (GraphSAGE-style neighborhood aggregation)
 - `src/scripts/reference-graph/reference-graph-force.ts`
   - 순수 물리 시뮬레이션
@@ -148,14 +148,14 @@
   - `pass-consistent primary ratio`
   - `auxiliary-primary ratio`
 
-## 실선/점선 분류 규칙
+## 실선/참조 간선 분류 규칙
 
 - depth 계산은 BFS로 유지
 - 대표 간선 V2 기본 규칙:
   - 각 노드(depth > 0)는 `depth-1` 부모 후보만 수집
   - `.shader` 루트에서 pass/sector 맥락 후보를 우선 선택하고, 비면 전체 후보 fallback
   - 기본 대표 1개(primary) + near-tie 조건에서 보조 대표 1개(aux-primary, thin solid) 허용
-  - 나머지는 reference(dashed)
+  - 나머지는 reference(thin solid)
 - 점수식:
   - `score = passMatch + roleCompat + dirAffinity + count + specificity + languageSignal - hubPenalty` (루트 타입별 가중치 프로파일 적용)
   - `.shader` 루트: `passMatch`/`roleCompat` 비중 강화
@@ -174,6 +174,9 @@
 - 보조 대표(aux-primary):
   - 2위가 1위의 `94%` 이상이고 parent role이 다르면 1개 허용
   - aux-primary는 얇은 실선으로 렌더링되며, force/layout의 solid hierarchy 계산에서는 제외된다.
+- 참조 간선(reference):
+  - 의미는 기존과 동일하게 비대표(secondary) 간선으로 유지
+  - 시각 표현은 점선 대신 primary보다 살짝 얇은 실선으로 렌더링
 
 ## GraphSAGE 스타일 점수
 
@@ -198,10 +201,13 @@
   - 이동량은 `client` 델타를 직접 쓰지 않고 `client -> canvas -> world` 선형 변환 후
     world delta를 사용 (zoom/pan 상태에서도 드래그 이동량 일관성 유지)
   - 드래그 시작 임계치(`NODE_DRAG_MOVE_THRESHOLD_PX`) 판정은 화면 px 기준으로 유지
+  - force의 dragged lock은 임계치 통과(`moved=true`) 이후에만 활성화되어, 클릭 직후 snapback을 방지
   - 임계치 통과 시 시작 기준점을 client/world 모두 재설정(rebase)해 초기 팝(jump) 방지
 - 노드 hover/focus:
   - incoming/outgoing 방향 강조
   - 비관련 노드/엣지 dim 처리
+  - 기본 상태에서 marker 화살표는 노드 뒤 레이어
+  - 포커스 시 간선 path는 노드 아래를 유지하고, marker 화살표만 상단 오버레이 레이어로 승격
 - 루트/필터 전환 시 보간:
   - 전환 보간은 `220ms` 고정
   - 검색 Enter/검색 클릭/Set as root 모두 동일 안정화 경로를 사용

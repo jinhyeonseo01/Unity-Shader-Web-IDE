@@ -482,8 +482,11 @@
   }
 
   .shader-refgraph-edge.is-cycle {
-    stroke-dasharray: 6 5;
+    /* Keep reference edges semantically secondary while rendering as thin solid lines. */
+    stroke-dasharray: none;
     stroke: var(--srg-edge-cycle);
+    stroke-width: 1.34;
+    opacity: 0.88;
   }
 
   .shader-refgraph-edge.is-aux-primary {
@@ -491,7 +494,34 @@
     opacity: 0.78;
   }
 
+  .shader-refgraph-edge-arrow {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 1.55;
+    opacity: 0.9;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .shader-refgraph-edge-arrow.is-cycle {
+    stroke-width: 1.34;
+  }
+
+  .shader-refgraph-edge-arrow.is-aux-primary {
+    stroke-width: 1.12;
+  }
+
+  /* Focus hint: keep lines below cards, but surface marker arrows above cards for active relations. */
+  .shader-refgraph-root.has-focus .shader-refgraph-edge-arrow {
+    opacity: 0.94;
+  }
+
+  .shader-refgraph-root.has-focus .shader-refgraph-edge-arrow.is-dimmed {
+    opacity: 0;
+  }
+
   .shader-refgraph-edge.is-hidden,
+  .shader-refgraph-edge-arrow.is-hidden,
   .shader-refgraph-edge-label.is-hidden {
     display: none;
   }
