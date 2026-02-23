@@ -27,13 +27,13 @@
     --srg-overlay-bg-strong: rgba(250, 254, 255, 0.24);
     --srg-overlay-surface: rgba(247, 251, 255, 0.18);
     --srg-overlay-surface-strong: rgba(249, 252, 255, 0.22);
-    --srg-canvas-bg-base: rgb(162, 186, 240);
+    --srg-canvas-bg-base: rgb(255, 255, 255);
     --srg-canvas-bg-top: var(--srg-canvas-bg-base);
     --srg-canvas-bg-bottom: var(--srg-canvas-bg-base);
     --srg-canvas-grid-cutout: var(--srg-canvas-bg-base);
-    --srg-canvas-grid-minor: rgba(255, 255, 255, 0.47); /* alpha 120/255 */
-    --srg-canvas-grid-major: rgba(255, 255, 255, 0.69); /* alpha 175/255 */
-    --srg-canvas-axis: rgba(255, 255, 255, 0.78); /* alpha 200/255 */
+    --srg-canvas-grid-minor: rgba(148, 163, 184, 0.52);
+    --srg-canvas-grid-major: rgba(100, 116, 139, 0.64);
+    --srg-canvas-axis: rgba(71, 85, 105, 0.72);
   @apply my-6 overflow-hidden rounded-2xl border shadow-[0_24px_60px_-46px_rgba(15,34,56,0.45)];
     background:
       radial-gradient(circle at 8% 8%, rgba(98, 146, 206, 0.15) 0%, transparent 34%),

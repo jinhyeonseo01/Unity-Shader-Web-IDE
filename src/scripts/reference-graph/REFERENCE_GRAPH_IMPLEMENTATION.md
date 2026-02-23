@@ -295,11 +295,11 @@
   - 보조(incoming/cycle) 계열은 주황 실선 계열
 - 배경 격자는 viewport 고정이 아니라 world 좌표계(SVG panzoom 그룹) 기준으로 렌더링된다.
 - world 배경 격자 규칙:
-  - 기본 minor grid는 흰 점선(`stroke-width: 1.4`, alpha `120/255`)
-  - 10칸 단위 major grid는 더 굵은 흰 점선(`stroke-width: 1.8`, alpha `175/255`)
+  - 기본 minor grid는 회색 점선(`stroke-width: 1.4`)
+  - 10칸 단위 major grid는 더 굵은 회색 점선(`stroke-width: 1.8`)
   - major 라인은 배경색 underlay로 겹치는 minor를 먼저 지운 뒤 렌더링해 중첩 노이즈를 줄인다.
-  - 배경은 `rgb(162,186,240)` 기준의 옅은 블루 톤
-  - `x=0`, `y=0` 축은 흰 점선(`stroke-width: 2.0`, alpha `200/255`)으로 렌더링
+  - 배경은 흰색(`rgb(255,255,255)`)을 사용한다.
+  - `x=0`, `y=0` 축은 진한 회색 점선(`stroke-width: 2.0`)으로 렌더링
   - 축선도 배경색 underlay를 먼저 그려 minor/major 중첩을 예외 처리한다.
   - 축선/축 underlay는 `non-scaling-stroke`를 사용하지 않아 dash 간격이 world 좌표계 줌을 그대로 따른다.
 
