@@ -1,10 +1,32 @@
 ---
 import "../../styles/site.css";
 import { resolveViewerPageContext } from "../../lib/viewer-page";
+import { getSiteName } from "../../lib/site-config";
 
 let viewerVersion: string | null = null;
 let defaultFileId: string | null = null;
 let resolveError = "";
+
+const seoTitle = "Unity Shader Web IDE | Shader Viewer V2";
+const seoDescription =
+  "Unity Shader Web IDE for URP/Core shaders. Explore files with go-to-definition, completion, highlighting, and fast worker-based IntelliSense in Shader Viewer V2.";
+const canonicalPath = "/en/viewer-v2/";
+const koPath = "/viewer-v2/";
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath);
+const koUrl = toAbsoluteSeoUrl(koPath);
+
+function normalizeSeoPath(pathname: string): string {
+  const normalized = String(pathname || "/").trim();
+  if (!normalized || normalized === "/") return "/";
+  return `${normalized.replace(/\/+$/, "")}/`;
+}
+
+function toAbsoluteSeoUrl(pathname: string): string {
+  const normalizedPath = normalizeSeoPath(pathname);
+  return Astro.site
+    ? new URL(normalizedPath, Astro.site).toString()
+    : new URL(normalizedPath, Astro.url).toString();
+}
 
 try {
   const context = resolveViewerPageContext();
@@ -20,11 +42,26 @@ try {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Shader Viewer V2 IDE page. Worker-based language service and editable shader workspace."
-    />
-    <title>Shader Viewer V2</title>
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="description" content={seoDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ko" href={koUrl} />
+    <link rel="alternate" hreflang="en" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={koUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={getSiteName("en")} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:title" content={seoTitle} />
+    <meta property="og:description" content={seoDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={seoTitle} />
+    <meta name="twitter:description" content={seoDescription} />
+
+    <title>{seoTitle}</title>
   </head>
   <body class="shader-viewer-ide-page">
     {

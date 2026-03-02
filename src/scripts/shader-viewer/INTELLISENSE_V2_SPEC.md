@@ -229,14 +229,25 @@ Monaco (Main Thread)
 8. 정의 이동 내비게이션 히스토리(`Back`/`Forward`)를 유지하고 툴바 버튼으로 조작 가능해야 한다.
 9. 기본 단축키:
    - 정의 이동: `F12`, `F2`, `Ctrl(Cmd)+Enter`, `Ctrl(Cmd)+Click`
+   - 피크/참조: `Alt+F12`(peek definition), `Shift+F12`(find references)
    - 내비게이션 히스토리: `Alt+Left`, `Alt+Right`
    - 편집 모드 undo/redo: `Ctrl(Cmd)+Z`, `Ctrl(Cmd)+Shift+Z`, `Ctrl(Cmd)+Y`
+   - 저장/내보내기: `Ctrl(Cmd)+S`(session 저장), `Ctrl(Cmd)+Shift+S`(파일 export)
+   - 검색/탐색: `Ctrl(Cmd)+F`(find), `Ctrl(Cmd)+H`(replace, edit mode), `Ctrl(Cmd)+G`(go line)
+   - 커맨드/파일 포커스: `F1`, `Ctrl(Cmd)+Shift+P`(quick command), `Ctrl(Cmd)+P`(Files 검색 포커스)
+   - 편집 보조: `Ctrl(Cmd)+/`(comment line, edit mode), `Alt+Up/Down`(line move), `Shift+Alt+Up/Down`(line copy), `Ctrl(Cmd)+Shift+K`(line delete)
+   - 줌: `Ctrl(Cmd)+Wheel`, `Ctrl(Cmd)+Plus/Minus`, `Ctrl(Cmd)+0`(100% reset)
    - completion 강제 호출: `Ctrl(Cmd)+Space` (`editor.action.triggerSuggest`)
 10. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
-11. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
-12. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
-13. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
-14. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
+11. Files/Outline 토글 아이콘은 "접힘 상태에서 펼칠 방향"을 가리키도록 표시한다.
+12. 하단 footer에 간략한 zoom UI(`-`, `%`, `+`)를 제공한다.
+13. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
+14. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
+15. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
+16. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
+17. 상단에 VS/VSC 스타일 탭 스트립을 제공하고, 파일은 다중 탭으로 열고 닫을 수 있어야 한다(마지막 단일 탭은 보호).
+18. IDE 메뉴 스타일의 텍스트 기반 기능 네비(Code/Symbols/Shortcuts)는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, 페이지 전환은 독립 UI 상태로 관리한다.
+19. `Ctrl(Cmd)+W`는 현재 탭 닫기 동작으로 연결한다.
 
 ## 9. 현재 휴리스틱 정책
 

@@ -2,6 +2,13 @@ export type ViewerV2Layout = {
   shellEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  tabStripEl: HTMLElement;
+  featureNavEl: HTMLElement;
+  codePageEl: HTMLElement;
+  symbolsPageEl: HTMLElement;
+  shortcutsPageEl: HTMLElement;
+  symbolsSummaryEl: HTMLElement;
+  symbolsDetailEl: HTMLElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   filesSearchInputEl: HTMLInputElement;
@@ -14,6 +21,10 @@ export type ViewerV2Layout = {
   modeToggleEl: HTMLButtonElement;
   exportButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
+  zoomOutEl: HTMLButtonElement;
+  zoomInEl: HTMLButtonElement;
+  zoomResetEl: HTMLButtonElement;
+  zoomValueEl: HTMLElement;
   loadingEl: HTMLElement;
   loadingTitleEl: HTMLElement;
   loadingDetailEl: HTMLElement;
@@ -21,6 +32,9 @@ export type ViewerV2Layout = {
 
 export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
   root.innerHTML = `
+    <header class="shader-viewer-v2-topbar">
+      <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="Feature pages"></nav>
+    </header>
     <div class="shader-viewer-v2-shell" data-svv2-shell>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
@@ -57,7 +71,45 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
           </div>
           <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
         </header>
-        <div class="shader-viewer-v2-editor" data-svv2-editor></div>
+        <div class="shader-viewer-v2-tabs" data-svv2-tab-strip></div>
+        <div class="shader-viewer-v2-workbench">
+          <div class="shader-viewer-v2-pages">
+            <section class="shader-viewer-v2-page is-active" data-svv2-page-code>
+              <div class="shader-viewer-v2-editor" data-svv2-editor></div>
+            </section>
+            <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-symbols>
+              <h2 class="shader-viewer-v2-info-title">Project Symbols</h2>
+              <p class="shader-viewer-v2-info-text" data-svv2-symbols-summary>Project symbols are loading in background...</p>
+              <p class="shader-viewer-v2-info-text" data-svv2-symbols-detail>Language service merges macro/include/type/value domains after chunk hydration.</p>
+            </section>
+            <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-shortcuts>
+              <h2 class="shader-viewer-v2-info-title">Shortcuts</h2>
+              <ul class="shader-viewer-v2-shortcut-list">
+                <li><code>F12</code> / <code>Ctrl(Cmd)+Click</code> definition</li>
+                <li><code>Alt+Left/Right</code> navigate back/forward</li>
+                <li><code>Ctrl(Cmd)+Space</code> trigger completion</li>
+                <li><code>Ctrl(Cmd)+S</code> save session, <code>Ctrl(Cmd)+Shift+S</code> export file</li>
+                <li><code>Ctrl(Cmd)+W</code> close current tab</li>
+                <li><code>Ctrl(Cmd)+Wheel</code> / <code>Ctrl(Cmd)+Plus/Minus</code> zoom</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <footer class="shader-viewer-v2-footer">
+          <div class="shader-viewer-v2-zoom" role="group" aria-label="Editor zoom controls">
+            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="Zoom out">-</button>
+            <button
+              type="button"
+              class="shader-viewer-v2-zoom-value"
+              data-svv2-zoom-reset
+              title="Reset zoom to 100%"
+              aria-label="Reset zoom"
+            >
+              <span data-svv2-zoom-value>100%</span>
+            </button>
+            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-in aria-label="Zoom in">+</button>
+          </div>
+        </footer>
       </section>
     </div>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
@@ -72,6 +124,13 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     shellEl: root.querySelector<HTMLElement>("[data-svv2-shell]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-svv2-files-panel]")!,
     outlinePanelEl: root.querySelector<HTMLElement>("[data-svv2-outline-panel]")!,
+    tabStripEl: root.querySelector<HTMLElement>("[data-svv2-tab-strip]")!,
+    featureNavEl: root.querySelector<HTMLElement>("[data-svv2-feature-nav]")!,
+    codePageEl: root.querySelector<HTMLElement>("[data-svv2-page-code]")!,
+    symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,
+    shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
+    symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,
+    symbolsDetailEl: root.querySelector<HTMLElement>("[data-svv2-symbols-detail]")!,
     filesToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-files-toggle]")!,
     outlineToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-outline-toggle]")!,
     filesSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-files-search]")!,
@@ -84,6 +143,10 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     modeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-mode-toggle]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,
+    zoomOutEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-out]")!,
+    zoomInEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-in]")!,
+    zoomResetEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-reset]")!,
+    zoomValueEl: root.querySelector<HTMLElement>("[data-svv2-zoom-value]")!,
     loadingEl: root.querySelector<HTMLElement>("[data-svv2-loading]")!,
     loadingTitleEl: root.querySelector<HTMLElement>("[data-svv2-loading-title]")!,
     loadingDetailEl: root.querySelector<HTMLElement>("[data-svv2-loading-detail]")!,

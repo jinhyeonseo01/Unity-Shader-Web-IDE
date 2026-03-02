@@ -10,6 +10,8 @@ function includeInSitemap(page) {
   if (!pathname.startsWith("/en")) return true;
 
   if (pathname === "/en" || pathname === "/en/") return true;
+  if (pathname === "/en/viewer" || pathname === "/en/viewer/") return true;
+  if (pathname === "/en/viewer-v2" || pathname === "/en/viewer-v2/") return true;
   if (pathname.startsWith("/en/generated/")) return true;
 
   const match = pathname.match(/^\/en\/(\d{2})-/);

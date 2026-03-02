@@ -19,9 +19,15 @@ import { ShaderViewerV2LsClient } from "./ls/client";
 import { loadProjectSymbolsWithCache, type ViewerV2SymbolLoadProgress } from "./symbol-index-loader";
 import { createDocumentState } from "./state/document-state";
 import { createInitialUiState } from "./state/ui-state";
+import {
+  createInitialWorkbenchState,
+  VIEWER_V2_WORKBENCH_PAGES,
+} from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
+import { renderFeatureNav } from "./ui/feature-nav";
 import { renderFilesPanel } from "./ui/files-panel";
 import { renderOutlinePanel } from "./ui/outline-panel";
+import { renderTopTabs } from "./ui/top-tabs";
 
 type MonacoLike = any;
 
@@ -40,6 +46,7 @@ type RuntimeState = {
   lsClient: ShaderViewerV2LsClient;
   documentState: ReturnType<typeof createDocumentState>;
   uiState: ReturnType<typeof createInitialUiState>;
+  workbenchState: ReturnType<typeof createInitialWorkbenchState>;
   modelByFileId: Map<string, any>;
   modelFileIdByUri: Map<string, string>;
   modelVersionByFileId: Map<string, number>;
@@ -55,6 +62,7 @@ type RuntimeState = {
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
+  codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];
   navForward: ViewerV2NavigationEntry[];
   currentNav: ViewerV2NavigationEntry | null;
@@ -76,6 +84,14 @@ const SEMANTIC_TOKEN_LEGEND = {
   ],
   tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary"],
 } as const;
+
+const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
+const MIN_EDITOR_ZOOM_PERCENT = 40;
+const MAX_EDITOR_ZOOM_PERCENT = 200;
+const EDITOR_ZOOM_STEP_PERCENT = 8;
+const DEFAULT_EDITOR_FONT_SIZE_PX = 13;
+const MIN_EDITOR_FONT_SIZE_PX = 8;
+const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent";
 
 function escapeHtml(value: string): string {
   return String(value)
@@ -120,6 +136,180 @@ function safeSessionStorageSet(key: string, value: string): void {
 
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
+}
+
+function renderFilesList(state: RuntimeState, activeFileId: string | null): void {
+  renderFilesPanel({
+    files: state.manifest.files,
+    query: state.uiState.filesQuery,
+    activeFileId,
+    listEl: state.layout.filesListEl,
+    emptyEl: state.layout.filesEmptyEl,
+    onSelect: (fileId) => {
+      void openFile(state, fileId);
+    },
+  });
+}
+
+function ensureFileTabOpen(state: RuntimeState, fileId: string): void {
+  if (!state.workbenchState.openTabFileIds.includes(fileId)) {
+    state.workbenchState.openTabFileIds.push(fileId);
+  }
+  state.workbenchState.activeTabFileId = fileId;
+}
+
+function renderTabStrip(state: RuntimeState): void {
+  renderTopTabs({
+    tabFileIds: state.workbenchState.openTabFileIds,
+    activeFileId: state.workbenchState.activeTabFileId,
+    filesById: state.documentState.filesById,
+    containerEl: state.layout.tabStripEl,
+    onSelect: (fileId) => {
+      void openFile(state, fileId);
+    },
+    onClose: (fileId) => {
+      void closeFileTab(state, fileId);
+    },
+  });
+}
+
+function applyWorkbenchPageState(state: RuntimeState): void {
+  const activePageId = state.workbenchState.activePageId;
+  const isCodePage = activePageId === "code";
+  const isSymbolsPage = activePageId === "symbols";
+  const isShortcutsPage = activePageId === "shortcuts";
+  state.layout.codePageEl.classList.toggle("is-active", isCodePage);
+  state.layout.symbolsPageEl.classList.toggle("is-active", isSymbolsPage);
+  state.layout.shortcutsPageEl.classList.toggle("is-active", isShortcutsPage);
+  state.layout.codePageEl.hidden = !isCodePage;
+  state.layout.symbolsPageEl.hidden = !isSymbolsPage;
+  state.layout.shortcutsPageEl.hidden = !isShortcutsPage;
+  // Page visibility changes impact Monaco viewport size.
+  window.requestAnimationFrame(() => {
+    state.editor.layout();
+  });
+}
+
+function renderFeatureNavigation(state: RuntimeState): void {
+  renderFeatureNav({
+    pages: VIEWER_V2_WORKBENCH_PAGES,
+    activePageId: state.workbenchState.activePageId,
+    containerEl: state.layout.featureNavEl,
+    onSelect: (pageId) => {
+      if (state.workbenchState.activePageId === pageId) return;
+      state.workbenchState.activePageId = pageId;
+      renderFeatureNavigation(state);
+      applyWorkbenchPageState(state);
+    },
+  });
+}
+
+function updateSymbolsPageState(state: RuntimeState): void {
+  if (state.projectSymbolsReady) {
+    state.layout.symbolsSummaryEl.textContent =
+      `${state.projectSymbolCount} symbols, ${state.projectReferenceCount} refs loaded.`;
+    state.layout.symbolsDetailEl.textContent =
+      `Chunks loaded: ${state.projectChunkCount}. Domain indexes are available for completion/definition.`;
+    return;
+  }
+  if (state.projectSymbolsFailed) {
+    state.layout.symbolsSummaryEl.textContent = "Project symbol loading failed.";
+    state.layout.symbolsDetailEl.textContent =
+      "Worker runs with document-local fallback only. Open files still provide basic intellisense.";
+    return;
+  }
+  state.layout.symbolsSummaryEl.textContent = "Project symbols are loading in background...";
+  state.layout.symbolsDetailEl.textContent =
+    "Language service merges macro/include/type/value domains after chunk hydration.";
+}
+
+function focusFilesSearch(state: RuntimeState): void {
+  if (state.workbenchState.activePageId !== "code") {
+    state.workbenchState.activePageId = "code";
+    renderFeatureNavigation(state);
+    applyWorkbenchPageState(state);
+  }
+  if (state.uiState.filesCollapsed) {
+    state.uiState.filesCollapsed = false;
+    applyPanelCollapseState(state);
+  }
+  state.layout.filesSearchInputEl.focus();
+  state.layout.filesSearchInputEl.select();
+}
+
+function exportCurrentFile(state: RuntimeState): void {
+  const model = state.editor.getModel();
+  if (!model) return;
+  const fileId = getModelFileId(state, model);
+  const content = String(model.getValue() || "");
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileId.split("/").at(-1) || "shader.hlsl";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function normalizeEditorZoomPercent(raw: unknown): number {
+  const parsed = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(parsed)) return DEFAULT_EDITOR_ZOOM_PERCENT;
+  return clamp(Math.round(parsed), MIN_EDITOR_ZOOM_PERCENT, MAX_EDITOR_ZOOM_PERCENT);
+}
+
+function editorFontSizeFromZoomPercent(percent: number): number {
+  return Math.max(
+    MIN_EDITOR_FONT_SIZE_PX,
+    Math.round((DEFAULT_EDITOR_FONT_SIZE_PX * percent) / DEFAULT_EDITOR_ZOOM_PERCENT),
+  );
+}
+
+function loadStoredEditorZoomPercent(): number {
+  try {
+    return normalizeEditorZoomPercent(window.localStorage.getItem(EDITOR_ZOOM_STORAGE_KEY));
+  } catch {
+    return DEFAULT_EDITOR_ZOOM_PERCENT;
+  }
+}
+
+function storeEditorZoomPercent(percent: number): void {
+  try {
+    window.localStorage.setItem(EDITOR_ZOOM_STORAGE_KEY, String(normalizeEditorZoomPercent(percent)));
+  } catch {
+    // Ignore storage errors in private mode/restricted environments.
+  }
+}
+
+function syncEditorZoomUi(state: RuntimeState): void {
+  state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
+  state.layout.zoomOutEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
+  state.layout.zoomInEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
+}
+
+function setEditorZoomPercent(
+  state: RuntimeState,
+  nextPercent: number,
+  opts: { persist: boolean },
+): void {
+  const normalized = normalizeEditorZoomPercent(nextPercent);
+  if (normalized === state.codeZoomPercent) {
+    syncEditorZoomUi(state);
+    return;
+  }
+  state.codeZoomPercent = normalized;
+  state.editor.updateOptions({
+    fontSize: editorFontSizeFromZoomPercent(normalized),
+  });
+  if (opts.persist) {
+    storeEditorZoomPercent(normalized);
+  }
+  syncEditorZoomUi(state);
 }
 
 function buildIncludeTargetsBySource(manifest: ViewerV2Manifest): Map<string, Set<string>> {
@@ -225,7 +415,7 @@ function applyPanelCollapseState(state: RuntimeState): void {
   state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
   state.layout.filesToggleButtonEl.textContent = state.uiState.filesCollapsed ? "▶" : "◀";
-  state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "◀" : "▶";
+  state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "▶" : "◀";
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   window.requestAnimationFrame(() => {
     state.editor.layout();
@@ -538,11 +728,41 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
   await navigateToEntry(state, target, { trackHistory: false, clearForward: false });
 }
 
+async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> {
+  const tabs = state.workbenchState.openTabFileIds;
+  const index = tabs.indexOf(fileId);
+  if (index < 0) return;
+  if (tabs.length <= 1) return;
+
+  tabs.splice(index, 1);
+  const activeFileId = state.workbenchState.activeTabFileId;
+  if (activeFileId !== fileId) {
+    renderTabStrip(state);
+    return;
+  }
+
+  const fallbackIndex = Math.max(0, Math.min(index, tabs.length - 1));
+  const nextFileId = tabs[fallbackIndex] || tabs[0];
+  if (!nextFileId) {
+    state.workbenchState.activeTabFileId = null;
+    renderTabStrip(state);
+    return;
+  }
+  await openFile(state, nextFileId);
+}
+
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
   const model = await ensureModel(state, fileId);
   void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
   state.documentState.currentFileId = fileId;
+  if (state.workbenchState.activePageId !== "code") {
+    state.workbenchState.activePageId = "code";
+    renderFeatureNavigation(state);
+    applyWorkbenchPageState(state);
+  }
+  ensureFileTabOpen(state, fileId);
+  renderTabStrip(state);
   const line = Math.max(1, focusLine || 1);
   const col = Math.max(1, focusCol || 1);
   state.editor.revealPositionInCenter({ lineNumber: line, column: col });
@@ -561,16 +781,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
     },
   });
 
-  renderFilesPanel({
-    files: state.manifest.files,
-    query: state.uiState.filesQuery,
-    activeFileId: fileId,
-    listEl: state.layout.filesListEl,
-    emptyEl: state.layout.filesEmptyEl,
-    onSelect: (nextFileId) => {
-      void openFile(state, nextFileId);
-    },
-  });
+  renderFilesList(state, fileId);
 
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
@@ -627,6 +838,7 @@ async function configureProjectState(
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
   // Non-blocking initialization: editor is already usable while project-wide symbols stream in.
   showLoadingPopup(state, "Loading Project Symbols", "Preparing project symbol chunks...");
+  updateSymbolsPageState(state);
   try {
     const loaded = await loadProjectSymbolsWithCache(state.manifest, (progress) => {
       updateLoadingPopupFromProgress(state, progress);
@@ -644,6 +856,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectReferenceCount = loaded.referenceCount;
     state.projectChunkCount = loaded.chunkCount;
     hideLoadingPopup(state);
+    updateSymbolsPageState(state);
 
     const sourceLabel = loaded.source === "schema-3.0" ? `${loaded.chunkCount} chunks` : loaded.source;
     setStatus(
@@ -661,6 +874,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectReferenceCount = 0;
     state.projectChunkCount = 0;
     hideLoadingPopup(state);
+    updateSymbolsPageState(state);
     const message = error instanceof Error ? error.message : String(error);
     setStatus(state, `Symbol load failed · ${message}`);
     scheduleActiveFileStatusRefresh(state, 1800);
@@ -885,6 +1099,9 @@ async function maybeNavigateToLocation(
 
 function registerEditorCommands(state: RuntimeState): void {
   const monaco = state.monaco;
+  const runEditorAction = (actionId: string, payload: unknown = null) => {
+    state.editor.trigger("keyboard", actionId, payload);
+  };
   const runGoToDefinition = async () => {
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
@@ -897,6 +1114,77 @@ function registerEditorCommands(state: RuntimeState): void {
       position: toWorkerPosition(position),
     });
     await maybeNavigateToLocation(state, locations, { trackHistory: true });
+  };
+  const runSave = async () => {
+    const model = state.editor.getModel();
+    if (!model) return;
+    const fileId = getModelFileId(state, model);
+    await flushPendingDocumentUpdate(state, fileId);
+    setStatus(state, `Saved session snapshot · ${fileId}`);
+    scheduleActiveFileStatusRefresh(state, 1300);
+  };
+  const runExport = () => {
+    exportCurrentFile(state);
+  };
+  const runFind = () => {
+    runEditorAction("actions.find");
+  };
+  const runReplace = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.startFindReplaceAction");
+  };
+  const runGoToLine = () => {
+    runEditorAction("editor.action.gotoLine");
+  };
+  const runQuickCommand = () => {
+    runEditorAction("editor.action.quickCommand");
+  };
+  const runPeekDefinition = () => {
+    runEditorAction("editor.action.peekDefinition");
+  };
+  const runFindReferences = () => {
+    runEditorAction("editor.action.referenceSearch.trigger");
+  };
+  const runToggleComment = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.commentLine");
+  };
+  const runMoveLineUp = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.moveLinesUpAction");
+  };
+  const runMoveLineDown = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.moveLinesDownAction");
+  };
+  const runCopyLineUp = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.copyLinesUpAction");
+  };
+  const runCopyLineDown = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.copyLinesDownAction");
+  };
+  const runDeleteLine = () => {
+    if (!state.uiState.isEditable) return;
+    runEditorAction("editor.action.deleteLines");
+  };
+  const runZoomIn = () => {
+    setEditorZoomPercent(state, state.codeZoomPercent + EDITOR_ZOOM_STEP_PERCENT, { persist: true });
+  };
+  const runZoomOut = () => {
+    setEditorZoomPercent(state, state.codeZoomPercent - EDITOR_ZOOM_STEP_PERCENT, { persist: true });
+  };
+  const runZoomReset = () => {
+    setEditorZoomPercent(state, DEFAULT_EDITOR_ZOOM_PERCENT, { persist: true });
+  };
+  const runFocusFilesSearch = () => {
+    focusFilesSearch(state);
+  };
+  const runCloseCurrentTab = () => {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) return;
+    void closeFileTab(state, currentFileId);
   };
 
   const runUndo = () => {
@@ -936,6 +1224,83 @@ function registerEditorCommands(state: RuntimeState): void {
   state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Space, () => {
     state.editor.trigger("keyboard", "editor.action.triggerSuggest", {});
   });
+  // VS/VSCode-style quality-of-life shortcuts for viewer-v2 editor workflow.
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+    void runSave();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyS, () => {
+    runExport();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF, () => {
+    runFind();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyH, () => {
+    runReplace();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyG, () => {
+    runGoToLine();
+  });
+  state.editor.addCommand(monaco.KeyCode.F1, () => {
+    runQuickCommand();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyP, () => {
+    runQuickCommand();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => {
+    runFocusFilesSearch();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyW, () => {
+    runCloseCurrentTab();
+  });
+  state.editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.F12, () => {
+    runFindReferences();
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.F12, () => {
+    runPeekDefinition();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyK, () => {
+    runDeleteLine();
+  });
+  const plusKeyCode = typeof monaco.KeyCode.Equal === "number"
+    ? monaco.KeyCode.Equal
+    : (typeof monaco.KeyCode.US_EQUAL === "number" ? monaco.KeyCode.US_EQUAL : null);
+  const minusKeyCode = typeof monaco.KeyCode.Minus === "number"
+    ? monaco.KeyCode.Minus
+    : (typeof monaco.KeyCode.US_MINUS === "number" ? monaco.KeyCode.US_MINUS : null);
+  const zeroKeyCode = typeof monaco.KeyCode.Digit0 === "number" ? monaco.KeyCode.Digit0 : monaco.KeyCode.KEY_0;
+  if (typeof plusKeyCode === "number") {
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | plusKeyCode, () => {
+      runZoomIn();
+    });
+  }
+  if (typeof minusKeyCode === "number") {
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | minusKeyCode, () => {
+      runZoomOut();
+    });
+  }
+  if (typeof zeroKeyCode === "number") {
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | zeroKeyCode, () => {
+      runZoomReset();
+    });
+  }
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.UpArrow, () => {
+    runMoveLineUp();
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.DownArrow, () => {
+    runMoveLineDown();
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.UpArrow, () => {
+    runCopyLineUp();
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.DownArrow, () => {
+    runCopyLineDown();
+  });
+  const slashKeyCode = typeof monaco.KeyCode.US_SLASH === "number" ? monaco.KeyCode.US_SLASH : monaco.KeyCode.Slash;
+  if (typeof slashKeyCode === "number") {
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | slashKeyCode, () => {
+      runToggleComment();
+    });
+  }
 
   state.editor.onMouseDown((event: any) => {
     if (event.target?.type !== monaco.editor.MouseTargetType.CONTENT_TEXT) return;
@@ -958,7 +1323,39 @@ function registerEditorCommands(state: RuntimeState): void {
         && (event.key === "F12" || event.key === "F2");
       const isHistoryBack = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowLeft";
       const isHistoryForward = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowRight";
-      if (!isGoDef && !isHistoryBack && !isHistoryForward) return;
+      const lower = event.key.toLowerCase();
+      const isSave = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "s";
+      const isExport = (event.ctrlKey || event.metaKey) && !event.altKey && event.shiftKey && lower === "s";
+      const isFind = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "f";
+      const isReplace = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "h";
+      const isGoLine = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "g";
+      const isQuickCommand = (event.ctrlKey || event.metaKey) && !event.altKey && event.shiftKey && lower === "p";
+      const isFocusFiles = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "p";
+      const isCloseTab = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "w";
+      const isZoomReset = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && lower === "0";
+      const isZoomIn = (event.ctrlKey || event.metaKey)
+        && !event.altKey
+        && ((event.shiftKey && lower === "=") || lower === "+" || lower === "add");
+      const isZoomOut = (event.ctrlKey || event.metaKey)
+        && !event.altKey
+        && !event.shiftKey
+        && (lower === "-" || lower === "_" || lower === "subtract");
+      if (
+        !isGoDef
+        && !isHistoryBack
+        && !isHistoryForward
+        && !isSave
+        && !isExport
+        && !isFind
+        && !isReplace
+        && !isGoLine
+        && !isQuickCommand
+        && !isFocusFiles
+        && !isCloseTab
+        && !isZoomIn
+        && !isZoomOut
+        && !isZoomReset
+      ) return;
 
       event.preventDefault();
       event.stopPropagation();
@@ -967,8 +1364,30 @@ function registerEditorCommands(state: RuntimeState): void {
         void runGoToDefinition();
       } else if (isHistoryBack) {
         void navigateHistory(state, "back");
-      } else {
+      } else if (isHistoryForward) {
         void navigateHistory(state, "forward");
+      } else if (isSave) {
+        void runSave();
+      } else if (isExport) {
+        runExport();
+      } else if (isFind) {
+        runFind();
+      } else if (isReplace) {
+        runReplace();
+      } else if (isGoLine) {
+        runGoToLine();
+      } else if (isQuickCommand) {
+        runQuickCommand();
+      } else if (isFocusFiles) {
+        runFocusFilesSearch();
+      } else if (isCloseTab) {
+        runCloseCurrentTab();
+      } else if (isZoomIn) {
+        runZoomIn();
+      } else if (isZoomOut) {
+        runZoomOut();
+      } else if (isZoomReset) {
+        runZoomReset();
       }
     },
     true,
@@ -986,16 +1405,7 @@ function registerEditorCommands(state: RuntimeState): void {
 function registerUiBindings(state: RuntimeState): void {
   state.layout.filesSearchInputEl.addEventListener("input", () => {
     state.uiState.filesQuery = state.layout.filesSearchInputEl.value || "";
-    renderFilesPanel({
-      files: state.manifest.files,
-      query: state.uiState.filesQuery,
-      activeFileId: state.documentState.currentFileId,
-      listEl: state.layout.filesListEl,
-      emptyEl: state.layout.filesEmptyEl,
-      onSelect: (fileId) => {
-        void openFile(state, fileId);
-      },
-    });
+    renderFilesList(state, state.documentState.currentFileId);
   });
 
   state.layout.filesToggleButtonEl.addEventListener("click", () => {
@@ -1019,19 +1429,7 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.exportButtonEl.addEventListener("click", () => {
-    const model = state.editor.getModel();
-    if (!model) return;
-    const fileId = getModelFileId(state, model);
-    const content = String(model.getValue() || "");
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fileId.split("/").at(-1) || "shader.hlsl";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    exportCurrentFile(state);
   });
 }
 
@@ -1088,6 +1486,38 @@ function registerEditorMetricsSync(state: RuntimeState): void {
   }
 }
 
+function registerEditorZoomControls(state: RuntimeState): void {
+  const zoomStep = EDITOR_ZOOM_STEP_PERCENT;
+  state.layout.zoomOutEl.addEventListener("click", () => {
+    setEditorZoomPercent(state, state.codeZoomPercent - zoomStep, { persist: true });
+  });
+  state.layout.zoomInEl.addEventListener("click", () => {
+    setEditorZoomPercent(state, state.codeZoomPercent + zoomStep, { persist: true });
+  });
+  state.layout.zoomResetEl.addEventListener("click", () => {
+    setEditorZoomPercent(state, DEFAULT_EDITOR_ZOOM_PERCENT, { persist: true });
+  });
+
+  const editorDomNode = state.editor.getDomNode?.() as HTMLElement | null;
+  const wheelTarget = editorDomNode || state.layout.editorEl;
+  if (wheelTarget) {
+    // Keep browser page-zoom from hijacking Ctrl/Cmd+Wheel while pointer is over editor.
+    wheelTarget.addEventListener(
+      "wheel",
+      (event) => {
+        if (!(event.ctrlKey || event.metaKey)) return;
+        if (event.deltaY === 0) return;
+        event.preventDefault();
+        const direction = event.deltaY < 0 ? 1 : -1;
+        setEditorZoomPercent(state, state.codeZoomPercent + direction * zoomStep, { persist: true });
+      },
+      { passive: false },
+    );
+  }
+
+  syncEditorZoomUi(state);
+}
+
 async function mountSingle(root: HTMLElement): Promise<void> {
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
@@ -1100,14 +1530,16 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   registerShaderV2Languages(monaco, catalog);
   const layout = mountViewerV2Layout(root);
   const uiState = createInitialUiState(root);
+  const initialZoomPercent = loadStoredEditorZoomPercent();
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-v2-dark",
     minimap: { enabled: true },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
-    fontSize: 13,
+    fontSize: editorFontSizeFromZoomPercent(initialZoomPercent),
     scrollBeyondLastLine: false,
     automaticLayout: true,
+    mouseWheelZoom: false,
     readOnly: !uiState.isEditable,
     domReadOnly: !uiState.isEditable,
     tabSize: 2,
@@ -1116,6 +1548,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   const lsClient = new ShaderViewerV2LsClient(new URL("./worker/ls-worker.ts", import.meta.url));
   const documentState = createDocumentState(manifest);
+  const workbenchState = createInitialWorkbenchState();
   const state: RuntimeState = {
     root,
     monaco,
@@ -1125,6 +1558,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     lsClient,
     documentState,
     uiState,
+    workbenchState,
     modelByFileId: new Map(),
     modelFileIdByUri: new Map(),
     modelVersionByFileId: new Map(),
@@ -1140,6 +1574,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,
+    codeZoomPercent: initialZoomPercent,
     navBack: [],
     navForward: [],
     currentNav: null,
@@ -1167,19 +1602,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   registerUiBindings(state);
   registerModelSync(state);
   registerEditorMetricsSync(state);
+  registerEditorZoomControls(state);
   applyEditorModeState(state, false);
   applyPanelCollapseState(state);
-
-  renderFilesPanel({
-    files: manifest.files,
-    query: "",
-    activeFileId: null,
-    listEl: layout.filesListEl,
-    emptyEl: layout.filesEmptyEl,
-    onSelect: (fileId) => {
-      void openFile(state, fileId);
-    },
-  });
+  renderFeatureNavigation(state);
+  applyWorkbenchPageState(state);
+  renderTabStrip(state);
+  renderFilesList(state, null);
+  updateSymbolsPageState(state);
 
   const initialFileId = resolveInitialFileId(state);
   await openFile(state, initialFileId);
