@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.690Z",
+  "generatedAt": "2026-03-02T14:15:51.693Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BhY2VGaWxsaW5nQ3VydmVzLmhsc2w",
@@ -18,6 +18,86 @@
       "startLine": 1,
       "endLine": 83,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:6:Part1By1",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 6,
+      "endLine": 14,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:18:Part1By2",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 18,
+      "endLine": 26,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:30:Compact1By1",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 30,
+      "endLine": 38,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:42:Compact1By2",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 42,
+      "endLine": 50,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:52:EncodeMorton2D",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 52,
+      "endLine": 55,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:57:EncodeMorton3D",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 57,
+      "endLine": 60,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:62:DecodeMorton2D",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 62,
+      "endLine": 65,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:67:DecodeMorton3D",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 67,
+      "endLine": 70,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:72:InterleaveQuad",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 72,
+      "endLine": 75,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:77:DeinterleaveQuad",
+      "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "startLine": 77,
+      "endLine": 80,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,15 +110,36 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_SPACE_FILLING_CURVES_INCLUDED:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:2:9:UNITY_SPACE_FILLING_CURVES_INCLUDED",
     "sym:function:Part1By1:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:6:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:6:6:Part1By1",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:6:20:x",
     "sym:function:Part1By2:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:18:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:18:6:Part1By2",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:18:20:x",
     "sym:function:Compact1By1:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:30:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:30:6:Compact1By1",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:30:23:x",
     "sym:function:Compact1By2:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:42:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:42:6:Compact1By2",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:42:23:x",
     "sym:function:EncodeMorton2D:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:52:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:52:6:EncodeMorton2D",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:52:27:coord",
     "sym:function:EncodeMorton3D:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:57:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:57:6:EncodeMorton3D",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:57:27:coord",
     "sym:function:DecodeMorton2D:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:62:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:62:7:DecodeMorton2D",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:62:27:code",
     "sym:function:DecodeMorton3D:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:67:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:67:7:DecodeMorton3D",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:67:27:code",
     "sym:function:InterleaveQuad:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:72:6",
-    "sym:function:DeinterleaveQuad:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:77:7"
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:72:6:InterleaveQuad",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:72:27:quad",
+    "sym:function:DeinterleaveQuad:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:77:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:77:7:DeinterleaveQuad",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl:77:29:code"
   ]
 }

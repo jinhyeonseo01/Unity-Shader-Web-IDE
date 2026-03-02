@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.857Z",
+  "generatedAt": "2026-03-02T14:15:51.784Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg",
@@ -65,6 +65,38 @@
       "startLine": 1,
       "endLine": 208,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:Vert",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 63,
+      "endLine": 79,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:Frag",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 81,
+      "endLine": 122,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:Vert",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 145,
+      "endLine": 159,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:Frag",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 161,
+      "endLine": 202,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -97,15 +129,49 @@
     "sym:properties:Properties:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:3:5",
     "sym:subshader:SubShader 1:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:30:5",
     "sym:macro:_METALLICSPECGLOSSMAP:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:35:17",
+    "symv2gen:macro:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:35:17:_METALLICSPECGLOSSMAP",
     "sym:macro:_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:36:17",
+    "symv2gen:macro:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:36:17:_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A",
     "sym:macro:_TERRAIN_BASEMAP_GEN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:37:17",
+    "symv2gen:macro:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:37:17:_TERRAIN_BASEMAP_GEN",
     "sym:include:TerrainLitInput.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:42:19",
     "sym:include:TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:43:19",
     "sym:pass:Pass 1:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:47:9",
     "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22",
+    "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22:Vert",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:38:IN",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:65:26:output",
     "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:19",
+    "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:19:Frag",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:33:IN",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:83:23:normalTS",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:84:23:splatControl",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:85:22:weight",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:86:23:mixedDiffuse",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:87:23:defaultSmoothness",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:89:23:masks",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:90:24:splatUV",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:112:23:hasMask",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:114:23:maskSmoothness",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:119:22:smoothness",
     "sym:pass:Pass 2:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:127:9",
     "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22",
-    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19"
+    "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22:Vert",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:38:IN",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:147:26:output",
+    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19",
+    "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19:Frag",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:33:IN",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:163:23:normalTS",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:164:23:splatControl",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:165:22:weight",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:166:23:mixedDiffuse",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:167:23:defaultSmoothness",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:169:23:masks",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:170:24:splatUV",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:191:23:hasMask",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:193:23:defaultMetallic",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:194:23:maskMetallic",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:199:22:metallic"
   ]
 }

@@ -1,19 +1,25 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "generatedAt": "2026-03-02T14:15:52.476Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-02T20:48",
+  "buildVersion": "2026-03-02T23:15",
   "kind": "shader-viewer-domain-index-v3",
   "domain": "type",
-  "symbolCount": 225,
-  "referenceCount": 1605,
+  "symbolCount": 690,
+  "referenceCount": 2070,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
       "chunkKey": "type-0000",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/type-0000.json",
-      "entryCount": 1830,
-      "byteSize": 1178326
+      "entryCount": 2257,
+      "byteSize": 1432323
+    },
+    {
+      "chunkKey": "type-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/type-0001.json",
+      "entryCount": 503,
+      "byteSize": 326798
     }
   ]
 }

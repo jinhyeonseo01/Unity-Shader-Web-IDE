@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.774Z",
+  "generatedAt": "2026-03-02T14:15:51.741Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BakedLit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdC5zaGFkZXI",
@@ -220,6 +220,7 @@
     "sym:pass:Pass 4:<URP>/Shaders/BakedLit.shader:194:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl:<URP>/Shaders/BakedLit.shader:224:36",
     "sym:macro:BUMP_SCALE_NOT_SUPPORTED:<URP>/Shaders/BakedLit.shader:228:21",
+    "symv2gen:macro:<URP>/Shaders/BakedLit.shader:228:21:BUMP_SCALE_NOT_SUPPORTED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/BakedLit.shader:233:36",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/BakedLitInput.hlsl:<URP>/Shaders/BakedLit.shader:237:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/DepthNormalsPass.hlsl:<URP>/Shaders/BakedLit.shader:238:23",
@@ -234,6 +235,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/BakedLit.shader:322:36",
     "sym:pass:Pass 8:<URP>/Shaders/BakedLit.shader:326:9",
     "sym:macro:APPLICATION_SPACE_WARP_MOTION:<URP>/Shaders/BakedLit.shader:345:21",
+    "symv2gen:macro:<URP>/Shaders/BakedLit.shader:345:21:APPLICATION_SPACE_WARP_MOTION",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/BakedLitInput.hlsl:<URP>/Shaders/BakedLit.shader:347:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/BakedLit.shader:348:36"
   ]

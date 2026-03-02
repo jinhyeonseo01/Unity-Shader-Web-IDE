@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.877Z",
+  "generatedAt": "2026-03-02T14:15:51.797Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9NYXRlcmlhbEVycm9yLnNoYWRlcg",
@@ -35,6 +35,38 @@
       "startLine": 1,
       "endLine": 62,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/MaterialError.shader:34",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "startLine": 34,
+      "endLine": 37,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/MaterialError.shader:39",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "startLine": 39,
+      "endLine": 42,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/MaterialError.shader:44:vert",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "startLine": 44,
+      "endLine": 51,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/MaterialError.shader:53:frag",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "startLine": 53,
+      "endLine": 56,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -58,8 +90,15 @@
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Utils/MaterialError.shader:31:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/Shaders/Utils/MaterialError.shader:32:23",
     "sym:struct:appdata_t:<URP>/Shaders/Utils/MaterialError.shader:34:20",
+    "symv2gen:struct:<URP>/Shaders/Utils/MaterialError.shader:34:20:appdata_t",
     "sym:struct:v2f:<URP>/Shaders/Utils/MaterialError.shader:39:20",
+    "symv2gen:struct:<URP>/Shaders/Utils/MaterialError.shader:39:20:v2f",
     "sym:function:vert:<URP>/Shaders/Utils/MaterialError.shader:44:17",
-    "sym:function:frag:<URP>/Shaders/Utils/MaterialError.shader:53:20"
+    "symv2gen:function:<URP>/Shaders/Utils/MaterialError.shader:44:17:vert",
+    "symv2gen:parameter:<URP>/Shaders/Utils/MaterialError.shader:44:33:v",
+    "symv2gen:variable:<URP>/Shaders/Utils/MaterialError.shader:46:21:o",
+    "sym:function:frag:<URP>/Shaders/Utils/MaterialError.shader:53:20",
+    "symv2gen:function:<URP>/Shaders/Utils/MaterialError.shader:53:20:frag",
+    "symv2gen:parameter:<URP>/Shaders/Utils/MaterialError.shader:53:30:i"
   ]
 }

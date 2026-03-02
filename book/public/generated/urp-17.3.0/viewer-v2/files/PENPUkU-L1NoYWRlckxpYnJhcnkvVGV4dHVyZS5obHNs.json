@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.693Z",
+  "generatedAt": "2026-03-02T14:15:51.695Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZS5obHNs",
@@ -18,6 +18,94 @@
       "startLine": 1,
       "endLine": 180,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:6",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 6,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:13:UnityBuildSamplerStateStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 13,
+      "endLine": 18,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:20",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 20,
+      "endLine": 58,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:66:UnityBuildTexture2DStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 66,
+      "endLine": 74,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:78:UnityBuildTexture2DStructNoTexelSizeInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 78,
+      "endLine": 86,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:89",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 89,
+      "endLine": 107,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:110:UnityBuildTexture2DArrayStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 110,
+      "endLine": 116,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:119",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 119,
+      "endLine": 138,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:144:UnityBuildTextureCubeStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 144,
+      "endLine": 150,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:153",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 153,
+      "endLine": 166,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:171:UnityBuildTexture3DStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 171,
+      "endLine": 177,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,24 +118,55 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_TEXTURE_INCLUDED:<CORE>/ShaderLibrary/Texture.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:2:9:UNITY_TEXTURE_INCLUDED",
     "sym:struct:UnitySamplerState:<CORE>/ShaderLibrary/Texture.hlsl:6:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:6:8:UnitySamplerState",
     "sym:macro:UnityBuildSamplerStateStruct:<CORE>/ShaderLibrary/Texture.hlsl:11:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:11:9:UnityBuildSamplerStateStruct",
     "sym:function:UnityBuildSamplerStateStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:13:19",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:13:19:UnityBuildSamplerStateStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:15:23:result",
     "sym:struct:UnityTexture2D:<CORE>/ShaderLibrary/Texture.hlsl:20:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:20:8:UnityTexture2D",
+    "symv2gen:field:<CORE>/ShaderLibrary/Texture.hlsl:24:12:texelSize",
+    "symv2gen:field:<CORE>/ShaderLibrary/Texture.hlsl:25:12:scaleTranslate",
     "sym:macro:UnityBuildTexture2DStruct:<CORE>/ShaderLibrary/Texture.hlsl:64:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:64:9:UnityBuildTexture2DStruct",
     "sym:macro:UnityBuildTexture2DStructNoScale:<CORE>/ShaderLibrary/Texture.hlsl:65:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:65:9:UnityBuildTexture2DStructNoScale",
     "sym:function:UnityBuildTexture2DStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:66:16",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:66:16:UnityBuildTexture2DStructInternal",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:66:93:texelSize",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:66:111:scaleTranslate",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:68:20:result",
     "sym:macro:UnityBuildTexture2DStructNoTexelSize:<CORE>/ShaderLibrary/Texture.hlsl:76:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:76:9:UnityBuildTexture2DStructNoTexelSize",
     "sym:macro:UnityBuildTexture2DStructNoScaleNoTexelSize:<CORE>/ShaderLibrary/Texture.hlsl:77:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:77:9:UnityBuildTexture2DStructNoScaleNoTexelSize",
     "sym:function:UnityBuildTexture2DStructNoTexelSizeInternal:<CORE>/ShaderLibrary/Texture.hlsl:78:16",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:78:16:UnityBuildTexture2DStructNoTexelSizeInternal",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:78:104:scaleTranslate",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:80:20:result",
     "sym:struct:UnityTexture2DArray:<CORE>/ShaderLibrary/Texture.hlsl:89:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:89:8:UnityTexture2DArray",
     "sym:macro:UnityBuildTexture2DArrayStruct:<CORE>/ShaderLibrary/Texture.hlsl:109:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:109:9:UnityBuildTexture2DArrayStruct",
     "sym:function:UnityBuildTexture2DArrayStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:110:21",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:110:21:UnityBuildTexture2DArrayStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:112:25:result",
     "sym:struct:UnityTextureCube:<CORE>/ShaderLibrary/Texture.hlsl:119:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:119:8:UnityTextureCube",
     "sym:macro:UnityBuildTextureCubeStruct:<CORE>/ShaderLibrary/Texture.hlsl:143:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:143:9:UnityBuildTextureCubeStruct",
     "sym:function:UnityBuildTextureCubeStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:144:18",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:144:18:UnityBuildTextureCubeStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:146:22:result",
     "sym:struct:UnityTexture3D:<CORE>/ShaderLibrary/Texture.hlsl:153:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:153:8:UnityTexture3D",
     "sym:macro:UnityBuildTexture3DStruct:<CORE>/ShaderLibrary/Texture.hlsl:170:9",
-    "sym:function:UnityBuildTexture3DStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:171:16"
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:170:9:UnityBuildTexture3DStruct",
+    "sym:function:UnityBuildTexture3DStructInternal:<CORE>/ShaderLibrary/Texture.hlsl:171:16",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:171:16:UnityBuildTexture3DStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:173:20:result"
   ]
 }

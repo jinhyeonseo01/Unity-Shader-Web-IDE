@@ -64,6 +64,9 @@ export type ViewerV2TypeRef = {
   cols?: number | null;
   arraySize?: number | null;
   targetTypeId?: string | null;
+  qualifiedKey?: string;
+  sourceFileId?: string | null;
+  sourceScopeId?: string | null;
 };
 
 export type ViewerV2BindingDeclKind =
@@ -85,6 +88,7 @@ export type ViewerV2Binding = {
   typeRefId: string;
   declRange: Range;
   symbolId?: string | null;
+  containerBindingId?: string | null;
 };
 
 export type ViewerV2Symbol = {
@@ -102,6 +106,7 @@ export type ViewerV2Symbol = {
   signatureHash?: string | null;
   stageMask?: string[];
   sourceKind?: ViewerV2SourceKind;
+  typeRefId?: string | null;
   builtin?: boolean;
 };
 

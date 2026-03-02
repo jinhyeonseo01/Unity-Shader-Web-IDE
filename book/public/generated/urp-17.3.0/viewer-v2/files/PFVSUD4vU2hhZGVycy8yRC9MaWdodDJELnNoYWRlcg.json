@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.763Z",
+  "generatedAt": "2026-03-02T14:15:51.736Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Light2D.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9MaWdodDJELnNoYWRlcg",
@@ -35,6 +35,70 @@
       "startLine": 1,
       "endLine": 260,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Light2D.shader:34",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 34,
+      "endLine": 39,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Light2D.shader:41",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 41,
+      "endLine": 51,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:74:vert_shape",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 74,
+      "endLine": 98,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:100:vert_point",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 100,
+      "endLine": 117,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:119:vert",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 119,
+      "endLine": 148,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:150:frag_shape",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 150,
+      "endLine": 182,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:184:frag_point",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 184,
+      "endLine": 226,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Light2D.shader:228:frag",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "startLine": 228,
+      "endLine": 255,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -59,12 +123,58 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Light2D.shader:31:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl:<URP>/Shaders/2D/Light2D.shader:32:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/Light2D.shader:34:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Light2D.shader:34:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/Light2D.shader:41:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Light2D.shader:41:20:Varyings",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:61:19:_LightLookup_TexelSize",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:72:18:_InverseHDREmulationScale",
     "sym:function:vert_shape:<URP>/Shaders/2D/Light2D.shader:74:22",
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:74:22:vert_shape",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:74:44:a",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:74:58:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:76:26:o",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:77:24:positionOS",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:92:24:worldSpacePos",
     "sym:function:vert_point:<URP>/Shaders/2D/Light2D.shader:100:22",
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:100:22:vert_point",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:100:44:a",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:100:58:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:102:26:output",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:106:24:worldSpacePos",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:110:24:lightSpacePos",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:111:23:halfTexelOffset",
     "sym:function:vert:<URP>/Shaders/2D/Light2D.shader:119:22",
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:119:22:vert",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:119:38:attributes",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:122:28:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:133:34:v",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:137:21:break",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:140:34:v",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:146:26:v",
     "sym:function:frag_shape:<URP>/Shaders/2D/Light2D.shader:150:28",
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:150:28:frag_shape",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:150:48:i",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:150:62:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:152:23:lightColor",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:155:27:cookie",
     "sym:function:frag_point:<URP>/Shaders/2D/Light2D.shader:184:28",
-    "sym:function:frag:<URP>/Shaders/2D/Light2D.shader:228:28"
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:184:28:frag_point",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:184:48:i",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:184:62:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:186:23:lookupValue",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:189:22:attenuation",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:192:22:isFullSpotlight",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:193:22:spotAttenuation",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:196:23:mappedUV",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:201:23:lightColor",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:203:23:cookieColor",
+    "sym:function:frag:<URP>/Shaders/2D/Light2D.shader:228:28",
+    "symv2gen:function:<URP>/Shaders/2D/Light2D.shader:228:28:frag",
+    "symv2gen:parameter:<URP>/Shaders/2D/Light2D.shader:228:42:i",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:231:28:light",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:242:40:output",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:245:21:break",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:248:40:output",
+    "symv2gen:variable:<URP>/Shaders/2D/Light2D.shader:253:23:color"
   ]
 }

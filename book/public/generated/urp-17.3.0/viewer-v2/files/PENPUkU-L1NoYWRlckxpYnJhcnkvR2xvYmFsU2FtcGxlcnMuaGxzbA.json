@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.666Z",
+  "generatedAt": "2026-03-02T14:15:51.679Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvR2xvYmFsU2FtcGxlcnMuaGxzbA",
@@ -29,6 +29,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_CORE_SAMPLERS_INCLUDED:<CORE>/ShaderLibrary/GlobalSamplers.hlsl:2:9"
+    "sym:macro:UNITY_CORE_SAMPLERS_INCLUDED:<CORE>/ShaderLibrary/GlobalSamplers.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/GlobalSamplers.hlsl:2:9:UNITY_CORE_SAMPLERS_INCLUDED"
   ]
 }

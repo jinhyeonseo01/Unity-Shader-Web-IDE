@@ -198,6 +198,8 @@ Monaco (Main Thread)
 2. `domains.{macro|include|type|value}.{symbols,references}`
 3. `types[]`
 4. `bindings[]`
+5. optional: `types[*].qualifiedKey/sourceFileId/sourceScopeId`
+6. optional: `symbols[*].typeRefId`, `bindings[*].containerBindingId`
 
 정의 이동 우선순위 reason code:
 1. `include-target`
@@ -216,6 +218,7 @@ Monaco (Main Thread)
 4. prefix가 비어 있는 강제 completion에서도 로컬/파일 전역/열린 include 문서/프로젝트 전역 심볼을 제한 수량으로 노출한다.
 5. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
 6. completion/definition/hover/signature/reference 질의 전에는 pending `updateDocument` 디바운스를 flush해 `.` 직후 stale 문서 질의 비율을 낮춘다.
+7. `#include ""` 빈 literal에서도 include completion을 허용하고, empty prefix는 상위 후보(top-N)를 반환한다.
 
 ## 8. UX 계약
 
@@ -262,6 +265,8 @@ Monaco (Main Thread)
    - semantic token range는 라인 길이 경계로 clamp해 파싱 좌표 drift 시 인접 토큰 오염(부분 문자 recolor)을 방지한다.
    - heuristic token fallback은 `degraded(token-only)` 모드에서만 허용한다.
 5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
+6. signature help 인자 계산은 균형 괄호 스캐너를 사용하고 nested call/문자열/주석을 제외한다.
+7. call diagnostics는 `obj.fn()` 형태와 directive 컨텍스트를 undefined function 검사에서 제외한다.
 
 ## 10. 검증 스크립트
 

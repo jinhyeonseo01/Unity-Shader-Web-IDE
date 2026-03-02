@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.778Z",
+  "generatedAt": "2026-03-02T14:15:51.743Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w",
@@ -30,6 +30,7 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"
   ]
 }

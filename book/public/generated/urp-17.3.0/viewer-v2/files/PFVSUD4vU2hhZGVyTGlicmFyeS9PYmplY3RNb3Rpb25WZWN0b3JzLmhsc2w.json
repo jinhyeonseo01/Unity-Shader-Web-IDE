@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.731Z",
+  "generatedAt": "2026-03-02T14:15:51.718Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9PYmplY3RNb3Rpb25WZWN0b3JzLmhsc2w",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 117,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:31",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "startLine": 31,
+      "endLine": 42,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:44",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "startLine": 44,
+      "endLine": 54,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:58:vert",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "startLine": 58,
+      "endLine": 91,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:95:frag",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "startLine": 95,
+      "endLine": 113,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,6 +62,7 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_OBJECT_MOTION_VECTORS_INCLUDED:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:2:9:UNIVERSAL_OBJECT_MOTION_VECTORS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:12:24",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:16:24",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:20:11",
@@ -37,8 +70,17 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:24:15",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:27:11",
     "sym:struct:Attributes:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:31:8",
+    "symv2gen:struct:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:31:8:Attributes",
     "sym:struct:Varyings:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:44:8",
+    "symv2gen:struct:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:44:8:Varyings",
     "sym:function:vert:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:58:10",
-    "sym:function:frag:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:95:8"
+    "symv2gen:function:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:58:10:vert",
+    "symv2gen:parameter:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:58:26:input",
+    "symv2gen:variable:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:60:14:output",
+    "symv2gen:variable:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:66:32:vertexInput",
+    "symv2gen:variable:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:82:12:prevPos",
+    "sym:function:frag:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:95:8",
+    "symv2gen:function:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:95:8:frag",
+    "symv2gen:parameter:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:95:22:input"
   ]
 }

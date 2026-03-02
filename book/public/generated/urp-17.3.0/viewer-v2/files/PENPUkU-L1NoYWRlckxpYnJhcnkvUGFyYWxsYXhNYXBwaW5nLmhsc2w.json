@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.678Z",
+  "generatedAt": "2026-03-02T14:15:51.685Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGFyYWxsYXhNYXBwaW5nLmhsc2w",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 53,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:GetViewDirectionTangentSpace",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 5,
+      "endLine": 27,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:ParallaxOffset1Step",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 30,
+      "endLine": 36,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:ParallaxMapping",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 39,
+      "endLine": 44,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:ParallaxMappingChannel",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 46,
+      "endLine": 51,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +62,41 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_PARALLAX_MAPPING_INCLUDED:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:2:9:UNIVERSAL_PARALLAX_MAPPING_INCLUDED",
     "sym:function:GetViewDirectionTangentSpace:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:7:GetViewDirectionTangentSpace",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:42:tangentWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:59:normalWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:75:viewDirWS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:8:11:unnormalizedNormalWS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:9:16:renormFactor",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:13:10:crossSign",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:14:11:bitang",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:16:11:WorldSpaceNormal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:20:11:WorldSpaceTangent",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:21:11:WorldSpaceBiTangent",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:23:13:tangentSpaceTransform",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:24:11:viewDirTS",
     "sym:function:ParallaxOffset1Step:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:7:ParallaxOffset1Step",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:32:height",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:45:amplitude",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:62:viewDirTS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:33:11:v",
     "sym:function:ParallaxMapping:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:8",
-    "sym:function:ParallaxMappingChannel:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:8"
+    "symv2gen:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:8:ParallaxMapping",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:77:viewDirTS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:93:scale",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:107:uv",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:41:10:h",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:42:12:offset",
+    "sym:function:ParallaxMappingChannel:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:8",
+    "symv2gen:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:8:ParallaxMappingChannel",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:84:viewDirTS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:100:scale",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:114:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:122:channel",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:48:10:h",
+    "symv2gen:variable:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:49:12:offset"
   ]
 }

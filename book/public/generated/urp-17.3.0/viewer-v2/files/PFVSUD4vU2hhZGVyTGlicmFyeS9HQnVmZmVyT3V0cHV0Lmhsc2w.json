@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.723Z",
+  "generatedAt": "2026-03-02T14:15:51.711Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyT3V0cHV0Lmhsc2w",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 130,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/GBufferOutput.hlsl:14",
+      "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "startLine": 14,
+      "endLine": 32,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:PackGBuffersSurfaceData",
+      "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "startLine": 38,
+      "endLine": 73,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:PackGBuffersBRDFData",
+      "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "startLine": 76,
+      "endLine": 127,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,13 +54,34 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_GBUFFEROUTPUT_INCLUDED:<URP>/ShaderLibrary/GBufferOutput.hlsl:4:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/GBufferOutput.hlsl:4:9:UNIVERSAL_GBUFFEROUTPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferCommon.hlsl:<URP>/ShaderLibrary/GBufferOutput.hlsl:6:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/GBufferOutput.hlsl:7:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/ShaderLibrary/GBufferOutput.hlsl:8:11",
     "sym:macro:DECL_SV_TARGET:<URP>/ShaderLibrary/GBufferOutput.hlsl:10:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/GBufferOutput.hlsl:10:9:DECL_SV_TARGET",
     "sym:macro:DECL_OPT_GBUFFER_TARGET:<URP>/ShaderLibrary/GBufferOutput.hlsl:11:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/GBufferOutput.hlsl:11:9:DECL_OPT_GBUFFER_TARGET",
     "sym:struct:GBufferFragOutput:<URP>/ShaderLibrary/GBufferOutput.hlsl:14:8",
+    "symv2gen:struct:<URP>/ShaderLibrary/GBufferOutput.hlsl:14:8:GBufferFragOutput",
     "sym:function:PackGBuffersSurfaceData:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:19",
-    "sym:function:PackGBuffersBRDFData:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:19"
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:19:PackGBuffersSurfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:55:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:78:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:38:95:globalIllumination",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:40:11:packedNormalWS",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:42:10:materialFlags",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:54:23:output",
+    "sym:function:PackGBuffersBRDFData:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:19",
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:19:PackGBuffersBRDFData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:49:brdfData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:69:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:85:smoothness",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:103:globalIllumination",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferOutput.hlsl:76:128:occlusion",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:78:11:packedNormalWS",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:80:10:materialFlags",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:86:11:packedSpecular",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferOutput.hlsl:108:23:output"
   ]
 }

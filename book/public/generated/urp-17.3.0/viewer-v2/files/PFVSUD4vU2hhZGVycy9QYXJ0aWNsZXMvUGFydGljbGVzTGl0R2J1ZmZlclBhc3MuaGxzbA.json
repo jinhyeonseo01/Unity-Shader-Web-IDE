@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.813Z",
+  "generatedAt": "2026-03-02T14:15:51.761Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0R2J1ZmZlclBhc3MuaGxzbA",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 150,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:InitializeInputData",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 7,
+      "endLine": 60,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:ParticlesGBufferVertex",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 66,
+      "endLine": 110,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:ParticlesGBufferFragment",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 112,
+      "endLine": 147,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,10 +54,32 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:2:9:UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:5:11",
     "sym:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:43:input",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:56:normalTS",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:80:inputData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:15:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:19:11:viewDirWS",
     "sym:function:ParticlesGBufferVertex:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:18",
-    "sym:function:ParticlesGBufferFragment:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:19"
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:18:ParticlesGBufferVertex",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:60:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:68:22:output",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:74:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:75:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:77:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:78:11:vertexLight",
+    "sym:function:ParticlesGBufferFragment:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:19",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:19:ParticlesGBufferFragment",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:61:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:117:12:blendUv",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:122:12:projectedPosition",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:127:17:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:130:15:inputData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:138:14:brdfData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:141:11:mainLight"
   ]
 }

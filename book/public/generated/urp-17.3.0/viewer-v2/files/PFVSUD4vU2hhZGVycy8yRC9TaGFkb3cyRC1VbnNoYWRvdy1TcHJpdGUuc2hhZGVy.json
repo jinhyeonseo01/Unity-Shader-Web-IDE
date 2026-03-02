@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.771Z",
+  "generatedAt": "2026-03-02T14:15:51.739Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1TcHJpdGUuc2hhZGVy",
@@ -50,6 +50,70 @@
       "startLine": 1,
       "endLine": 144,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 38,
+      "endLine": 43,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 45,
+      "endLine": 50,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 57,
+      "endLine": 64,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:66:frag",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 66,
+      "endLine": 74,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 103,
+      "endLine": 108,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 110,
+      "endLine": 115,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 122,
+      "endLine": 129,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 131,
+      "endLine": 139,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -78,14 +142,38 @@
     "sym:pass:Pass 1:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:13:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:36:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20:Varyings",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:52:23:_MainTex",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:53:23:_MainTex_ST",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:54:23:_Color",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:55:23:_ShadowAlphaCutoff",
     "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:22",
+    "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:22:vert",
+    "symv2gen:parameter:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:38:v",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:59:26:o",
     "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:66:19",
+    "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:66:19:frag",
+    "symv2gen:parameter:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:66:33:i",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:68:23:main",
     "sym:pass:Pass 2:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:78:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:101:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20:Varyings",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:117:23:_MainTex",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:118:23:_MainTex_ST",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:119:23:_Color",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:120:23:_ShadowAlphaCutoff",
     "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:22",
-    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19"
+    "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:22:vert",
+    "symv2gen:parameter:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:38:v",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:124:26:o",
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19",
+    "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19:frag",
+    "symv2gen:parameter:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:33:i",
+    "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main"
   ]
 }

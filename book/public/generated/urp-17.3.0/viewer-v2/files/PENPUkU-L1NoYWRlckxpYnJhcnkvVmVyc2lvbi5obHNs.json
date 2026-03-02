@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.701Z",
+  "generatedAt": "2026-03-02T14:15:51.700Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVyc2lvbi5obHNs",
@@ -30,9 +30,14 @@
   ],
   "symbolIds": [
     "sym:macro:SHADER_LIBRARY_VERSION_MAJOR:<CORE>/ShaderLibrary/Version.hlsl:4:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Version.hlsl:4:9:SHADER_LIBRARY_VERSION_MAJOR",
     "sym:macro:SHADER_LIBRARY_VERSION_MINOR:<CORE>/ShaderLibrary/Version.hlsl:5:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Version.hlsl:5:9:SHADER_LIBRARY_VERSION_MINOR",
     "sym:macro:VERSION_GREATER_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:7:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Version.hlsl:7:9:VERSION_GREATER_EQUAL",
     "sym:macro:VERSION_LOWER:<CORE>/ShaderLibrary/Version.hlsl:8:9",
-    "sym:macro:VERSION_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:9:9"
+    "symv2gen:macro:<CORE>/ShaderLibrary/Version.hlsl:8:9:VERSION_LOWER",
+    "sym:macro:VERSION_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:9:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Version.hlsl:9:9:VERSION_EQUAL"
   ]
 }

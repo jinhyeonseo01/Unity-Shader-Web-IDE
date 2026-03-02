@@ -1,13 +1,13 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "generatedAt": "2026-03-02T14:15:52.476Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-02T20:48",
+  "buildVersion": "2026-03-02T23:15",
   "kind": "shader-viewer-domain-chunk-v3",
   "domain": "value",
   "chunkKey": "value-0000",
-  "symbolCount": 121,
-  "referenceCount": 2708,
+  "symbolCount": 119,
+  "referenceCount": 2703,
   "symbols": [
     {
       "symbolId": "builtin:intrinsic:abort",
@@ -35,6 +35,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -63,6 +64,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -91,6 +93,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -119,6 +122,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -147,6 +151,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -175,6 +180,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -203,6 +209,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -231,6 +238,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -259,6 +267,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -287,6 +296,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -315,6 +325,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -343,6 +354,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -371,6 +383,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -399,6 +412,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -427,6 +441,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -455,6 +470,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -483,6 +499,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -511,6 +528,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -539,6 +557,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -567,6 +586,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -595,6 +615,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -623,6 +644,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -651,6 +673,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -679,6 +702,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -707,6 +731,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -735,6 +760,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -763,6 +789,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -791,6 +818,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -819,6 +847,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -847,6 +876,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -875,6 +905,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -903,6 +934,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -931,6 +963,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -959,6 +992,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -987,6 +1021,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1015,6 +1050,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1043,6 +1079,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1071,6 +1108,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1099,6 +1137,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1127,6 +1166,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1155,6 +1195,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1183,6 +1224,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1211,6 +1253,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1239,6 +1282,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1267,6 +1311,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1295,6 +1340,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1323,6 +1369,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1351,6 +1398,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1379,6 +1427,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1407,6 +1456,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1435,6 +1485,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1463,6 +1514,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1491,6 +1543,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1519,6 +1572,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1547,6 +1601,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1575,6 +1630,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1603,6 +1659,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1631,6 +1688,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1659,6 +1717,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1687,6 +1746,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1715,6 +1775,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1743,6 +1804,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1771,6 +1833,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1799,6 +1862,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1827,6 +1891,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1855,6 +1920,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1883,6 +1949,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1911,6 +1978,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1939,6 +2007,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1967,6 +2036,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -1995,6 +2065,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2023,6 +2094,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2051,6 +2123,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2079,6 +2152,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2107,6 +2181,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2135,6 +2210,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2163,6 +2239,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2191,6 +2268,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2219,6 +2297,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2247,6 +2326,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2275,6 +2355,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2303,6 +2384,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2331,6 +2413,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2359,6 +2442,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2387,6 +2471,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2415,6 +2500,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2443,6 +2529,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2471,6 +2558,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2499,6 +2587,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2527,6 +2616,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2555,6 +2645,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2583,6 +2674,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2611,6 +2703,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2639,6 +2732,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2667,6 +2761,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2695,6 +2790,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2723,6 +2819,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2751,6 +2848,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2779,6 +2877,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2807,6 +2906,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2835,6 +2935,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2863,6 +2964,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2891,6 +2993,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2919,6 +3022,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2947,6 +3051,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -2975,6 +3080,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3003,6 +3109,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3031,6 +3138,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3059,6 +3167,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3087,6 +3196,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3115,6 +3225,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3143,6 +3254,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3171,6 +3283,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3199,6 +3312,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3227,6 +3341,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3255,6 +3370,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3283,6 +3399,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3311,6 +3428,7 @@
         "any"
       ],
       "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     },
     {
@@ -3339,62 +3457,7 @@
         "any"
       ],
       "sourceKind": "builtin",
-      "builtin": true
-    },
-    {
-      "symbolId": "builtin:intrinsic:tex2Dbias",
-      "fileId": "__builtin__",
-      "kind": "intrinsic",
-      "name": "tex2Dbias",
-      "range": {
-        "start": {
-          "line": 1,
-          "col": 1
-        },
-        "end": {
-          "line": 1,
-          "col": 1
-        }
-      },
-      "detail": "HLSL intrinsic",
-      "signature": "",
-      "hover": "HLSL intrinsic function: tex2Dbias.",
-      "scopeId": "scope:file:__builtin__",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "builtin",
-      "builtin": true
-    },
-    {
-      "symbolId": "builtin:intrinsic:tex2Dgrad",
-      "fileId": "__builtin__",
-      "kind": "intrinsic",
-      "name": "tex2Dgrad",
-      "range": {
-        "start": {
-          "line": 1,
-          "col": 1
-        },
-        "end": {
-          "line": 1,
-          "col": 1
-        }
-      },
-      "detail": "HLSL intrinsic",
-      "signature": "",
-      "hover": "HLSL intrinsic function: tex2Dgrad.",
-      "scopeId": "scope:file:__builtin__",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
       "builtin": true
     }
   ],
@@ -54755,101 +54818,6 @@
       "refKind": "read",
       "accessMode": "read",
       "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl"
-    },
-    {
-      "refId": "ref:builtin:intrinsic:tex2Dbias:<CORE>/ShaderLibrary/Common.hlsl:1083:8",
-      "symbolId": "builtin:intrinsic:tex2Dbias",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "tex2Dbias",
-      "range": {
-        "start": {
-          "line": 1083,
-          "col": 8
-        },
-        "end": {
-          "line": 1083,
-          "col": 17
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl"
-    },
-    {
-      "refId": "ref:builtin:intrinsic:tex2Dbias:<CORE>/ShaderLibrary/Common.hlsl:1121:13",
-      "symbolId": "builtin:intrinsic:tex2Dbias",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "tex2Dbias",
-      "range": {
-        "start": {
-          "line": 1121,
-          "col": 13
-        },
-        "end": {
-          "line": 1121,
-          "col": 22
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl"
-    },
-    {
-      "refId": "ref:builtin:intrinsic:tex2Dbias:<CORE>/ShaderLibrary/Texture.hlsl:62:8",
-      "symbolId": "builtin:intrinsic:tex2Dbias",
-      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
-      "name": "tex2Dbias",
-      "range": {
-        "start": {
-          "line": 62,
-          "col": 8
-        },
-        "end": {
-          "line": 62,
-          "col": 17
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl"
-    },
-    {
-      "refId": "ref:builtin:intrinsic:tex2Dgrad:<CORE>/ShaderLibrary/Common.hlsl:1093:8",
-      "symbolId": "builtin:intrinsic:tex2Dgrad",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "tex2Dgrad",
-      "range": {
-        "start": {
-          "line": 1093,
-          "col": 8
-        },
-        "end": {
-          "line": 1093,
-          "col": 17
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl"
-    },
-    {
-      "refId": "ref:builtin:intrinsic:tex2Dgrad:<CORE>/ShaderLibrary/Common.hlsl:1131:13",
-      "symbolId": "builtin:intrinsic:tex2Dgrad",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "tex2Dgrad",
-      "range": {
-        "start": {
-          "line": 1131,
-          "col": 13
-        },
-        "end": {
-          "line": 1131,
-          "col": 22
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl"
     }
   ]
 }

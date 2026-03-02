@@ -29,22 +29,29 @@ function includeLiteralAtCursor(
   lineText: string,
   col: number,
 ): { literal: string } | null {
-  const match = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]+)"|<([^>]+)>)/.exec(lineText);
+  const match = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]*)"|<([^>]*)>)/.exec(lineText);
   if (!match) return null;
-  const literal = String(match[1] || match[2] || "").trim();
-  if (!literal) return null;
-  const start = lineText.indexOf(literal) + 1;
-  const end = start + literal.length;
+  const isQuoted = typeof match[1] === "string";
+  const literal = String(isQuoted ? match[1] : (match[2] || ""));
+  const openChar = isQuoted ? "\"" : "<";
+  const closeChar = isQuoted ? "\"" : ">";
+  const openIndex = lineText.indexOf(openChar, match.index);
+  const closeIndex = lineText.indexOf(closeChar, openIndex + 1);
+  if (openIndex < 0 || closeIndex < 0 || closeIndex < openIndex) return null;
+  const start = openIndex + 2; // 1-based column inside literal start
+  const end = closeIndex + 1; // 1-based column at closing delimiter
   if (col < start || col > end) return null;
-  return { literal };
+  return { literal: literal.trim() };
 }
 
-function isLikelyTypePosition(left: string): boolean {
+function isLikelyTypePosition(left: string, right: string): boolean {
   const trimmed = left.trimEnd();
   if (!trimmed) return true;
   if (/:\s*[A-Za-z_0-9]*$/.test(trimmed)) return true;
+  // Avoid misrouting call-sites/member chains as type completion context.
+  if (/^\s*[\(\.\[]/.test(right.trimStart())) return false;
   if (/\b(?:const|static|uniform|in|out|inout|precise|volatile)\s+[A-Za-z_0-9]*$/i.test(trimmed)) return true;
-  if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*$/.test(trimmed)) return true;
+  if (/[,(]\s*(?:const|in|out|inout|uniform|precise|volatile)?\s*[A-Za-z_0-9]*$/i.test(trimmed)) return true;
   return false;
 }
 
@@ -97,7 +104,7 @@ export function routeQueryContext(
   }
 
   return {
-    kind: isLikelyTypePosition(leftText) ? "TypePos" : "ValuePos",
+    kind: isLikelyTypePosition(leftText, lineText.slice(safeCol - 1)) ? "TypePos" : "ValuePos",
     lineText,
     leftText,
     activePrefix,

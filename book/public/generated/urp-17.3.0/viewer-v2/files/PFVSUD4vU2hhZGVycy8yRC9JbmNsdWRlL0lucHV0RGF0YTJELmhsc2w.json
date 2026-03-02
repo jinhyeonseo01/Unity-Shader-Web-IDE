@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.755Z",
+  "generatedAt": "2026-03-02T14:15:51.731Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0lucHV0RGF0YTJELmhsc2w",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 36,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5",
+      "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "startLine": 5,
+      "endLine": 20,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:InitializeInputData",
+      "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "startLine": 22,
+      "endLine": 28,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:InitializeInputData",
+      "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "startLine": 30,
+      "endLine": 33,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,8 +54,25 @@
   ],
   "symbolIds": [
     "sym:macro:INPUT_DATA_2D_INCLUDED:<URP>/Shaders/2D/Include/InputData2D.hlsl:3:9",
+    "symv2gen:macro:<URP>/Shaders/2D/Include/InputData2D.hlsl:3:9:INPUT_DATA_2D_INCLUDED",
     "sym:struct:InputData2D:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8",
+    "symv2gen:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8:InputData2D",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:7:12:uv",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:8:11:lightingUV",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:11:12:positionWS",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:12:12:positionCS",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:15:12:texelSize",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:16:12:mipInfo",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:17:12:streamInfo",
+    "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:18:10:mipCount",
     "sym:function:InitializeInputData:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:6",
-    "sym:function:InitializeInputData:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:6"
+    "symv2gen:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:33:uv",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:43:lightingUV",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:71:inputData",
+    "sym:function:InitializeInputData:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:6",
+    "symv2gen:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:33:uv",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:53:inputData"
   ]
 }

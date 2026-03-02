@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.656Z",
+  "generatedAt": "2026-03-02T14:15:51.672Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uU2hhZG93Lmhsc2w",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 15,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:GetShadowPosOffset",
+      "fileId": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/CommonShadow.hlsl",
+      "startLine": 6,
+      "endLine": 12,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,6 +38,13 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_COMMON_SHADOW_INCLUDED:<CORE>/ShaderLibrary/CommonShadow.hlsl:2:9",
-    "sym:function:GetShadowPosOffset:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:7"
+    "symv2gen:macro:<CORE>/ShaderLibrary/CommonShadow.hlsl:2:9:UNITY_COMMON_SHADOW_INCLUDED",
+    "sym:function:GetShadowPosOffset:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:7:GetShadowPosOffset",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:31:NdotL",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:44:normalWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/CommonShadow.hlsl:6:60:invShadowMapSize",
+    "symv2gen:variable:<CORE>/ShaderLibrary/CommonShadow.hlsl:8:10:texelSize",
+    "symv2gen:variable:<CORE>/ShaderLibrary/CommonShadow.hlsl:9:10:offsetScaleNormalize"
   ]
 }

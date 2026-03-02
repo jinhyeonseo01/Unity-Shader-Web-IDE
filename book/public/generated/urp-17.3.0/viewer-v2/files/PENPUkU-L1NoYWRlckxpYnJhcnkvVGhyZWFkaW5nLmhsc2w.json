@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.696Z",
+  "generatedAt": "2026-03-02T14:15:51.696Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 201,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:49",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "startLine": 49,
+      "endLine": 93,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:95",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "startLine": 95,
+      "endLine": 111,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:113",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "startLine": 113,
+      "endLine": 191,
+      "kind": "struct"
     }
   ],
   "tokenContexts": [
@@ -30,13 +54,26 @@
   ],
   "symbolIds": [
     "sym:macro:THREADING:<CORE>/ShaderLibrary/Threading.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:2:9:THREADING",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:31:11",
     "sym:macro:_THREADING_IS_HW_SUPPORTED:<CORE>/ShaderLibrary/Threading.hlsl:43:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:43:9:_THREADING_IS_HW_SUPPORTED",
     "sym:macro:_THREADING_ENABLE_WAVE_EMULATION:<CORE>/ShaderLibrary/Threading.hlsl:44:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:44:9:_THREADING_ENABLE_WAVE_EMULATION",
     "sym:macro:_THREADING_GROUP_BALLOT_DWORDS:<CORE>/ShaderLibrary/Threading.hlsl:45:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:45:9:_THREADING_GROUP_BALLOT_DWORDS",
     "sym:struct:Wave:<CORE>/ShaderLibrary/Threading.hlsl:49:12",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:49:12:Wave",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:52:14:indexG",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:53:14:indexW",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:55:14:indexL",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:56:14:offset",
     "sym:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:95:12:GroupBallot",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:97:14:dwords",
     "sym:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:113:12:Group",
+    "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:121:18:wave",
     "sym:include:ThreadingEmuImpl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:195:15",
     "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15"
   ]

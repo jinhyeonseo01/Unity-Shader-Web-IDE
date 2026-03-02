@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.680Z",
+  "generatedAt": "2026-03-02T14:15:51.687Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmVmcmFjdGlvbi5obHNs",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 71,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Refraction.hlsl:8",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 8,
+      "endLine": 13,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:15:RefractionModelSphere",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 15,
+      "endLine": 49,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:51:RefractionModelBox",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 51,
+      "endLine": 69,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,8 +54,38 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_REFRACTION_INCLUDED:<CORE>/ShaderLibrary/Refraction.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Refraction.hlsl:2:9:UNITY_REFRACTION_INCLUDED",
     "sym:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Refraction.hlsl:8:8:RefractionModelResult",
+    "symv2gen:field:<CORE>/ShaderLibrary/Refraction.hlsl:10:11:dist",
+    "symv2gen:field:<CORE>/ShaderLibrary/Refraction.hlsl:11:12:positionWS",
+    "symv2gen:field:<CORE>/ShaderLibrary/Refraction.hlsl:12:11:rayWS",
     "sym:function:RefractionModelSphere:<CORE>/ShaderLibrary/Refraction.hlsl:15:23",
-    "sym:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23"
+    "symv2gen:function:<CORE>/ShaderLibrary/Refraction.hlsl:15:23:RefractionModelSphere",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:15:51:V",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:15:61:positionWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:15:79:normalWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:15:94:ior",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:15:104:thickness",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:26:11:R1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:28:11:C",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:31:10:NoR1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:33:10:dist",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:35:11:P1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:37:11:N1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:39:11:R2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:40:10:N1oR2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:41:10:VoR1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:43:27:result",
+    "sym:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23",
+    "symv2gen:function:<CORE>/ShaderLibrary/Refraction.hlsl:51:23:RefractionModelBox",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:51:48:V",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:51:58:positionWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:51:76:normalWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:51:91:ior",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Refraction.hlsl:51:101:thickness",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:58:11:R",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:61:10:dist",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Refraction.hlsl:63:27:result"
   ]
 }

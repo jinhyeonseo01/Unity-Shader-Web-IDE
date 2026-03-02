@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.885Z",
+  "generatedAt": "2026-03-02T14:15:51.802Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUlZpc2liaWxpdHlNZXNoSGVscGVyLmhsc2w",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 36,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "startLine": 5,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:VertVisibilityMeshXR",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "startLine": 11,
+      "endLine": 35,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -32,6 +48,10 @@
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:2:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:3:11",
     "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
-    "sym:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10"
+    "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+    "sym:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10",
+    "symv2gen:function:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10:VertVisibilityMeshXR",
+    "symv2gen:parameter:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:44:IN",
+    "symv2gen:variable:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:13:14:OUT"
   ]
 }

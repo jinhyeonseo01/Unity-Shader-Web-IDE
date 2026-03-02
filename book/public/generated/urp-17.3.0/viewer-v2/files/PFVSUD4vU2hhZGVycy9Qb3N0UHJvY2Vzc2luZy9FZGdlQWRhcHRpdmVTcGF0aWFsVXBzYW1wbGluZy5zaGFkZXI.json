@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.827Z",
+  "generatedAt": "2026-03-02T14:15:51.768Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9FZGdlQWRhcHRpdmVTcGF0aWFsVXBzYW1wbGluZy5zaGFkZXI",
@@ -50,6 +50,14 @@
       "startLine": 1,
       "endLine": 68,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:FragEASU",
+      "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "startLine": 16,
+      "endLine": 39,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -77,10 +85,20 @@
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:5:19",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:6:19",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:7:19",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:9:16:_SourceSize",
     "sym:macro:FSR_INPUT_TEXTURE:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:11:17",
+    "symv2gen:macro:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:11:17:FSR_INPUT_TEXTURE",
     "sym:macro:FSR_INPUT_SAMPLER:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:12:17",
+    "symv2gen:macro:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:12:17:FSR_INPUT_SAMPLER",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/FSRCommon.hlsl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:14:19",
     "sym:function:FragEASU:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15",
+    "symv2gen:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15:FragEASU",
+    "symv2gen:parameter:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:33:input",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:20:20:uv",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:21:19:integerUv",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:23:19:color",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:33:18:alpha",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:35:18:alpha",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:46:5",
     "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:52:9"
   ]

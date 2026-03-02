@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.714Z",
+  "generatedAt": "2026-03-02T14:15:51.707Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlTm9ybWFsc1RleHR1cmUuaGxzbA",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 44,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:12:SampleSceneNormals",
+      "fileId": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "startLine": 12,
+      "endLine": 24,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:26:SampleSceneNormals",
+      "fileId": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "startLine": 26,
+      "endLine": 29,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:31:LoadSceneNormals",
+      "fileId": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "startLine": 31,
+      "endLine": 42,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,11 +54,26 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_DECLARE_NORMALS_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:2:9:UNITY_DECLARE_NORMALS_TEXTURE_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:3:11",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:4:11",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:7:8:_CameraNormalsTexture_TexelSize",
     "sym:macro:sampler_CameraNormalsTexture:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:10:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:10:9:sampler_CameraNormalsTexture",
     "sym:function:SampleSceneNormals:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:12:8",
+    "symv2gen:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:12:8:SampleSceneNormals",
+    "symv2gen:parameter:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:12:34:uv",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:15:12:normal",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:18:12:remappedOctNormalWS",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:19:12:octNormalWS",
     "sym:function:SampleSceneNormals:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:26:8",
-    "sym:function:LoadSceneNormals:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:31:8"
+    "symv2gen:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:26:8:SampleSceneNormals",
+    "symv2gen:parameter:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:26:34:uv",
+    "sym:function:LoadSceneNormals:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:31:8",
+    "symv2gen:function:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:31:8:LoadSceneNormals",
+    "symv2gen:parameter:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:31:31:pixelCoords",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:33:12:normal",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:36:12:remappedOctNormalWS",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl:37:12:octNormalWS"
   ]
 }

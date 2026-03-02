@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.661Z",
+  "generatedAt": "2026-03-02T14:15:51.675Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmcuaGxzbA",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 18,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScaling.hlsl:4:DynamicScalingApplyScaleBias",
+      "fileId": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScaling.hlsl",
+      "startLine": 4,
+      "endLine": 7,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScaling.hlsl:9:DynamicScalingRemoveScaleBias",
+      "fileId": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScaling.hlsl",
+      "startLine": 9,
+      "endLine": 12,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +46,18 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_DYNAMIC_SCALING_INCLUDED:<CORE>/ShaderLibrary/DynamicScaling.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/DynamicScaling.hlsl:2:9:UNITY_DYNAMIC_SCALING_INCLUDED",
     "sym:function:DynamicScalingApplyScaleBias:<CORE>/ShaderLibrary/DynamicScaling.hlsl:4:8",
+    "symv2gen:function:<CORE>/ShaderLibrary/DynamicScaling.hlsl:4:8:DynamicScalingApplyScaleBias",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/DynamicScaling.hlsl:4:44:xy",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/DynamicScaling.hlsl:4:55:dynamicScalingScaleBias",
     "sym:function:DynamicScalingRemoveScaleBias:<CORE>/ShaderLibrary/DynamicScaling.hlsl:9:8",
+    "symv2gen:function:<CORE>/ShaderLibrary/DynamicScaling.hlsl:9:8:DynamicScalingRemoveScaleBias",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/DynamicScaling.hlsl:9:45:xy",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/DynamicScaling.hlsl:9:56:dynamicScalingScaleBias",
     "sym:macro:DYNAMIC_SCALING_APPLY_SCALEBIAS:<CORE>/ShaderLibrary/DynamicScaling.hlsl:14:9",
-    "sym:macro:DYNAMIC_SCALING_REMOVE_SCALEBIAS:<CORE>/ShaderLibrary/DynamicScaling.hlsl:15:9"
+    "symv2gen:macro:<CORE>/ShaderLibrary/DynamicScaling.hlsl:14:9:DYNAMIC_SCALING_APPLY_SCALEBIAS",
+    "sym:macro:DYNAMIC_SCALING_REMOVE_SCALEBIAS:<CORE>/ShaderLibrary/DynamicScaling.hlsl:15:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/DynamicScaling.hlsl:15:9:DYNAMIC_SCALING_REMOVE_SCALEBIAS"
   ]
 }

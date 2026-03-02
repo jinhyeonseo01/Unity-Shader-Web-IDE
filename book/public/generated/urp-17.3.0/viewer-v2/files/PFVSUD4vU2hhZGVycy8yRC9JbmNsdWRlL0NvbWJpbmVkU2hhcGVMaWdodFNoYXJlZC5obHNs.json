@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.754Z",
+  "generatedAt": "2026-03-02T14:15:51.730Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvbWJpbmVkU2hhcGVMaWdodFNoYXJlZC5obHNs",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 107,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:CombinedShapeLightShared",
+      "fileId": "<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "startLine": 10,
+      "endLine": 105,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +38,45 @@
   ],
   "symbolIds": [
     "sym:macro:COMBINED_SHAPE_LIGHT_PASS:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:2:9:COMBINED_SHAPE_LIGHT_PASS",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightVariables.hlsl:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging2D.hlsl:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:7:11",
-    "sym:function:CombinedShapeLightShared:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:7"
+    "sym:function:CombinedShapeLightShared:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:7",
+    "symv2gen:function:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:7:CombinedShapeLightShared",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:49:surfaceData",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:10:77:inputData",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:13:11:debugColor",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:21:10:alpha",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:22:11:color",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:23:17:mask",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:24:17:lightingUV",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:30:11:shapeLight0",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:34:15:processedMask",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:38:11:shapeLight0Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:39:11:shapeLight0Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:41:11:shapeLight0Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:42:11:shapeLight0Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:46:11:shapeLight1",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:50:15:processedMask",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:54:11:shapeLight1Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:55:11:shapeLight1Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:57:11:shapeLight1Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:58:11:shapeLight1Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:62:11:shapeLight2",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:66:15:processedMask",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:70:11:shapeLight2Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:71:11:shapeLight2Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:73:11:shapeLight2Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:74:11:shapeLight2Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:78:11:shapeLight3",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:82:15:processedMask",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:86:11:shapeLight3Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:87:11:shapeLight3Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:89:11:shapeLight3Modulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:90:11:shapeLight3Additive",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:93:11:finalOutput",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:97:11:finalModulate",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl:98:11:finalAdditve"
   ]
 }

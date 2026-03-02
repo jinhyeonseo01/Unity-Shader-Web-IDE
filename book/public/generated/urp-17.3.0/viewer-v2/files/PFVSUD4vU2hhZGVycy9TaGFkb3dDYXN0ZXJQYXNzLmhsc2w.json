@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.845Z",
+  "generatedAt": "2026-03-02T14:15:51.776Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaGFkb3dDYXN0ZXJQYXNzLmhsc2w",
@@ -18,6 +18,46 @@
       "startLine": 1,
       "endLine": 79,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/ShadowCasterPass.hlsl:16",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "startLine": 16,
+      "endLine": 22,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/ShadowCasterPass.hlsl:24",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "startLine": 24,
+      "endLine": 31,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/ShadowCasterPass.hlsl:33:GetShadowPositionHClip",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "startLine": 33,
+      "endLine": 47,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/ShadowCasterPass.hlsl:49:ShadowPassVertex",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "startLine": 49,
+      "endLine": 61,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/ShadowCasterPass.hlsl:63:ShadowPassFragment",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "startLine": 63,
+      "endLine": 76,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,13 +70,30 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED:<URP>/Shaders/ShadowCasterPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/ShadowCasterPass.hlsl:2:9:UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/ShadowCasterPass.hlsl:7:15",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:13:8:_LightDirection",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:14:8:_LightPosition",
     "sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8",
+    "symv2gen:struct:<URP>/Shaders/ShadowCasterPass.hlsl:16:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8",
+    "symv2gen:struct:<URP>/Shaders/ShadowCasterPass.hlsl:24:8:Varyings",
     "sym:function:GetShadowPositionHClip:<URP>/Shaders/ShadowCasterPass.hlsl:33:8",
+    "symv2gen:function:<URP>/Shaders/ShadowCasterPass.hlsl:33:8:GetShadowPositionHClip",
+    "symv2gen:parameter:<URP>/Shaders/ShadowCasterPass.hlsl:33:42:input",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:35:12:positionWS",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:36:12:normalWS",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:39:12:lightDirectionWS",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:41:12:lightDirectionWS",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:44:12:positionCS",
     "sym:function:ShadowPassVertex:<URP>/Shaders/ShadowCasterPass.hlsl:49:10",
-    "sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7"
+    "symv2gen:function:<URP>/Shaders/ShadowCasterPass.hlsl:49:10:ShadowPassVertex",
+    "symv2gen:parameter:<URP>/Shaders/ShadowCasterPass.hlsl:49:38:input",
+    "symv2gen:variable:<URP>/Shaders/ShadowCasterPass.hlsl:51:14:output",
+    "sym:function:ShadowPassFragment:<URP>/Shaders/ShadowCasterPass.hlsl:63:7",
+    "symv2gen:function:<URP>/Shaders/ShadowCasterPass.hlsl:63:7:ShadowPassFragment",
+    "symv2gen:parameter:<URP>/Shaders/ShadowCasterPass.hlsl:63:35:input"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.730Z",
+  "generatedAt": "2026-03-02T14:15:51.717Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Nb3Rpb25WZWN0b3JzQ29tbW9uLmhsc2w",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 75,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:ApplyMotionVectorZBias",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 9,
+      "endLine": 11,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:CalcNdcMotionVectorFromCsPositions",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 13,
+      "endLine": 55,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:CalcAswNdcMotionVectorFromCsPositions",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 59,
+      "endLine": 73,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +54,28 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:2:9:UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:4:11",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:6:7:_SpaceWarpNDCModifier",
     "sym:function:ApplyMotionVectorZBias:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:6",
+    "symv2gen:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:6:ApplyMotionVectorZBias",
+    "symv2gen:parameter:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:42:positionCS",
     "sym:function:CalcNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:8",
-    "sym:function:CalcAswNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:8"
+    "symv2gen:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:8:CalcNdcMotionVectorFromCsPositions",
+    "symv2gen:parameter:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:50:posCS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:64:prevPosCS",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:16:10:forceNoMotion",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:22:12:posNDC",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:23:12:prevPosNDC",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:25:12:velocity",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:30:16:posUV",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:31:16:prevPosUV",
+    "sym:function:CalcAswNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:8",
+    "symv2gen:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:8:CalcAswNdcMotionVectorFromCsPositions",
+    "symv2gen:parameter:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:53:posCS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:67:prevPosCS",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:61:12:posNDC",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:62:12:prevPosNDC",
+    "symv2gen:variable:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:64:12:velocity"
   ]
 }

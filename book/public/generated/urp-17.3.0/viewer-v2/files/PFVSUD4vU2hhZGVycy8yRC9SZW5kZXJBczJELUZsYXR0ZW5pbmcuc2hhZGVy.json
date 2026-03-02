@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.767Z",
+  "generatedAt": "2026-03-02T14:15:51.737Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9SZW5kZXJBczJELUZsYXR0ZW5pbmcuc2hhZGVy",
@@ -65,6 +65,102 @@
       "startLine": 1,
       "endLine": 185,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:42",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 42,
+      "endLine": 46,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:48",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 48,
+      "endLine": 52,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:55:ColorVertex",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 55,
+      "endLine": 67,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:69:ColorFragment",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 69,
+      "endLine": 73,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:87",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 87,
+      "endLine": 95,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:97",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 97,
+      "endLine": 106,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:114:NormalsRenderingVertex",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 114,
+      "endLine": 126,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:130:NormalsRenderingFragment",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 130,
+      "endLine": 134,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:152",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 152,
+      "endLine": 156,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:158",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 158,
+      "endLine": 162,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:165:UnlitVertex",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 165,
+      "endLine": 173,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:175:UnlitFragment",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "startLine": 175,
+      "endLine": 178,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -99,21 +195,47 @@
     "sym:pass:Pass 1:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:29:13",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:37:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:42:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:42:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:48:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:48:20:Varyings",
     "sym:function:ColorVertex:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:55:22",
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:55:22:ColorVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:55:45:v",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:57:26:o",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:62:24:originCS",
     "sym:function:ColorFragment:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:69:19",
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:69:19:ColorFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:69:42:i",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:71:29:color",
     "sym:pass:Pass 2:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:77:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:82:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:87:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:87:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:97:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:97:20:Varyings",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:112:19:_NormalMap_ST",
     "sym:function:NormalsRenderingVertex:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:114:22",
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:114:22:NormalsRenderingVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:114:56:attributes",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:116:26:o",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:120:24:originCS",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:128:23",
     "sym:function:NormalsRenderingFragment:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:130:19",
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:130:19:NormalsRenderingFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:130:53:i",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:132:29:color",
     "sym:pass:Pass 3:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:138:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:147:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:152:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:152:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:158:20",
+    "symv2gen:struct:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:158:20:Varyings",
     "sym:function:UnlitVertex:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:165:22",
-    "sym:function:UnlitFragment:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:175:20"
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:165:22:UnlitVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:165:45:attributes",
+    "symv2gen:variable:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:167:26:o",
+    "sym:function:UnlitFragment:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:175:20",
+    "symv2gen:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:175:20:UnlitFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:175:43:i"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.751Z",
+  "generatedAt": "2026-03-02T14:15:51.728Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9VbmxpdC5obHNs",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 47,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Unlit.hlsl:9:UniversalFragmentUnlit",
+      "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Unlit.hlsl",
+      "startLine": 9,
+      "endLine": 25,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Unlit.hlsl:28:UniversalFragmentUnlit",
+      "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Unlit.hlsl",
+      "startLine": 28,
+      "endLine": 44,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,10 +46,22 @@
   ],
   "symbolIds": [
     "sym:macro:UNLIT_INCLUDED:<URP>/ShaderLibrary/Unlit.hlsl:3:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Unlit.hlsl:3:9:UNLIT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:6:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/Unlit.hlsl:7:11",
     "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:9:7",
-    "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7"
+    "symv2gen:function:<URP>/ShaderLibrary/Unlit.hlsl:9:7:UniversalFragmentUnlit",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Unlit.hlsl:9:40:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Unlit.hlsl:9:63:surfaceData",
+    "symv2gen:variable:<URP>/ShaderLibrary/Unlit.hlsl:11:11:albedo",
+    "symv2gen:variable:<URP>/ShaderLibrary/Unlit.hlsl:14:11:debugColor",
+    "symv2gen:variable:<URP>/ShaderLibrary/Unlit.hlsl:22:11:finalColor",
+    "sym:function:UniversalFragmentUnlit:<URP>/ShaderLibrary/Unlit.hlsl:28:7",
+    "symv2gen:function:<URP>/ShaderLibrary/Unlit.hlsl:28:7:UniversalFragmentUnlit",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Unlit.hlsl:28:40:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Unlit.hlsl:28:57:color",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Unlit.hlsl:28:69:alpha",
+    "symv2gen:variable:<URP>/ShaderLibrary/Unlit.hlsl:30:17:surfaceData"
   ]
 }

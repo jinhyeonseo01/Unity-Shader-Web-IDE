@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.788Z",
+  "generatedAt": "2026-03-02T14:15:51.748Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Lit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9MaXQuc2hhZGVy",
@@ -262,6 +262,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/Lit.shader:501:36",
     "sym:pass:Pass 9:<URP>/Shaders/Lit.shader:505:9",
     "sym:macro:APPLICATION_SPACE_WARP_MOTION:<URP>/Shaders/Lit.shader:524:21",
+    "symv2gen:macro:<URP>/Shaders/Lit.shader:524:21:APPLICATION_SPACE_WARP_MOTION",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl:<URP>/Shaders/Lit.shader:526:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/Lit.shader:527:36"
   ]

@@ -228,6 +228,59 @@ async function verifyVersion(generatedRoot, versionDir) {
     totalBindings += stats.entryCount;
   }
 
+  const knownTypeRefIds = new Set();
+  for (const typeIndexPath of manifest.typeTablePaths) {
+    const indexPath = path.join(publicRoot, String(typeIndexPath || "").replace(/^\/+/, ""));
+    // eslint-disable-next-line no-await-in-loop
+    const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+    for (const chunkEntry of index.chunks || []) {
+      const chunkPath = path.join(publicRoot, String(chunkEntry.path || "").replace(/^\/+/, ""));
+      // eslint-disable-next-line no-await-in-loop
+      const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+      for (const typeRef of chunk.types || []) {
+        if (typeof typeRef?.typeRefId === "string" && typeRef.typeRefId.length > 0) {
+          knownTypeRefIds.add(typeRef.typeRefId);
+        }
+      }
+    }
+  }
+
+  const bindingDeclKindCounts = new Map();
+  for (const bindingIndexPath of manifest.bindingTablePaths) {
+    const indexPath = path.join(publicRoot, String(bindingIndexPath || "").replace(/^\/+/, ""));
+    // eslint-disable-next-line no-await-in-loop
+    const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+    for (const chunkEntry of index.chunks || []) {
+      const chunkPath = path.join(publicRoot, String(chunkEntry.path || "").replace(/^\/+/, ""));
+      // eslint-disable-next-line no-await-in-loop
+      const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+      for (const binding of chunk.bindings || []) {
+        const declKind = String(binding?.declKind || "");
+        if (declKind) {
+          bindingDeclKindCounts.set(declKind, Number(bindingDeclKindCounts.get(declKind) || 0) + 1);
+        }
+        const typeRefId = String(binding?.typeRefId || "");
+        if (typeRefId && !knownTypeRefIds.has(typeRefId)) {
+          throw new Error(`binding typeRefId not found in type tables: ${typeRefId} (${versionDir})`);
+        }
+      }
+    }
+  }
+
+  const requiredBindingKinds = ["function", "include", "macro", "type"];
+  for (const required of requiredBindingKinds) {
+    if (Number(bindingDeclKindCounts.get(required) || 0) <= 0) {
+      throw new Error(`missing binding declKind '${required}' (${versionDir})`);
+    }
+  }
+  if (versionDir === "urp-17.3.0") {
+    for (const semanticKind of ["local", "param", "field", "global"]) {
+      if (Number(bindingDeclKindCounts.get(semanticKind) || 0) <= 0) {
+        throw new Error(`missing semantic binding declKind '${semanticKind}' (${versionDir})`);
+      }
+    }
+  }
+
   let totalFileSymbols = 0;
   for (const file of manifest.files) {
     assertAbsolutePath(file.filePath, `filePath for ${file.fileId} (${versionDir})`);

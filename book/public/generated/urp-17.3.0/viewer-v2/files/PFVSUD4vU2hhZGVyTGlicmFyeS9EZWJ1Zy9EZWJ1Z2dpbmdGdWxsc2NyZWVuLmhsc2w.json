@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.711Z",
+  "generatedAt": "2026-03-02T14:15:51.705Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 215,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:RemapSourceRange",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "startLine": 23,
+      "endLine": 33,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:CalculateDebugColorRenderingSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "startLine": 35,
+      "endLine": 139,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:CalculateDebugColorValidationSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "startLine": 141,
+      "endLine": 206,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:CanDebugOverrideOutputColor",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "startLine": 208,
+      "endLine": 212,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -31,10 +63,38 @@
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:2:11",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Debug.hlsl:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:3:11",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:7:5:_DebugMaxPixelCost",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:8:5:_ValidationChannels",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:9:7:_RangeMinimum",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:10:7:_RangeMaximum",
     "sym:macro:sampler_DebugTexture:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:16:9:sampler_DebugTexture",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:18:7:_DebugTextureDisplayRect",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:19:5:_DebugRenderTargetSupportsStereo",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:20:8:_DebugRenderTargetRangeRemap",
     "sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7:RemapSourceRange",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:30:source",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:25:12:r",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:26:12:s",
     "sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6:CalculateDebugColorRenderingSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:49:color",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:63:uv",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:79:debugColor",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:88:20:uvOffset",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:93:24:debugTextureUv",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:95:23:sampleColor",
     "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6",
-    "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6:CalculateDebugColorValidationSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:50:color",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:64:uv",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:80:debugColor",
+    "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:169:19:val",
+    "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6:CanDebugOverrideOutputColor",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:40:color",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:54:uv",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:70:debugColor"
   ]
 }

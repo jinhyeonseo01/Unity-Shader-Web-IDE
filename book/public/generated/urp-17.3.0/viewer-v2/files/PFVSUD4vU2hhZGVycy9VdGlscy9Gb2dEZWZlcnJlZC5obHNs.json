@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.877Z",
+  "generatedAt": "2026-03-02T14:15:51.796Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 50,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:8",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "startLine": 8,
+      "endLine": 13,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:15",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "startLine": 15,
+      "endLine": 20,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/FogDeferred.hlsl:22:Vertex",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "startLine": 22,
+      "endLine": 34,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/FogDeferred.hlsl:36:Frag",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "startLine": 36,
+      "endLine": 47,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,11 +62,25 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_FOG_DEFERRED:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/FogDeferred.hlsl:4:9:UNIVERSAL_FOG_DEFERRED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl:<URP>/Shaders/Utils/FogDeferred.hlsl:6:11",
     "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
+    "symv2gen:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
+    "symv2gen:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8:Varyings",
     "sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10",
-    "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"
+    "symv2gen:function:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10:Vertex",
+    "symv2gen:parameter:<URP>/Shaders/Utils/FogDeferred.hlsl:22:28:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:24:14:output",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:30:12:positionOS",
+    "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7",
+    "symv2gen:function:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7:Frag",
+    "symv2gen:parameter:<URP>/Shaders/Utils/FogDeferred.hlsl:36:21:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:40:17:gBufferData",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:41:11:viewZ",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:42:11:nearToFarZ",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:43:10:fogFactor",
+    "symv2gen:variable:<URP>/Shaders/Utils/FogDeferred.hlsl:44:10:fogIntensity"
   ]
 }

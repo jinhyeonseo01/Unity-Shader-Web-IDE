@@ -19,6 +19,9 @@ export type TypeRef = {
   cols?: number | null;
   arraySize?: number | null;
   targetTypeId?: string | null;
+  qualifiedKey?: string;
+  sourceFileId?: string | null;
+  sourceScopeId?: string | null;
 };
 
 export type BindingDeclKind =
@@ -40,6 +43,7 @@ export type BindingEntry = {
   typeRefId: string;
   declRange: Range;
   symbolId?: string | null;
+  containerBindingId?: string | null;
 };
 
 export type StructFieldEntry = {
@@ -90,7 +94,7 @@ export type SemanticIrDocument = {
   bindingsByScopeId: Map<string, BindingEntry[]>;
   bindingsByName: Map<string, BindingEntry[]>;
   structs: StructTypeEntry[];
-  structByTypeRefId: Map<string, StructTypeEntry>;
+  structByTypeRefId: Map<string, StructTypeEntry[]>;
   structByName: Map<string, StructTypeEntry[]>;
   uses: SemanticUseEntry[];
 };

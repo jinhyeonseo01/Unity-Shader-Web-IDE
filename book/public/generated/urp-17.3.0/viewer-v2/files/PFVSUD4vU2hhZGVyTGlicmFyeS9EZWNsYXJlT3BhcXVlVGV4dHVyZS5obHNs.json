@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.715Z",
+  "generatedAt": "2026-03-02T14:15:51.708Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 21,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:SampleSceneColor",
+      "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "startLine": 10,
+      "endLine": 14,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:LoadSceneColor",
+      "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "startLine": 16,
+      "endLine": 19,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +46,15 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:2:9:UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:3:11",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:4:11",
+    "symv2gen:variable:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:8:8:_CameraOpaqueTexture_TexelSize",
     "sym:function:SampleSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8",
-    "sym:function:LoadSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:8"
+    "symv2gen:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8:SampleSceneColor",
+    "symv2gen:parameter:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:32:uv",
+    "sym:function:LoadSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:8",
+    "symv2gen:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:8:LoadSceneColor",
+    "symv2gen:parameter:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:29:uv"
   ]
 }

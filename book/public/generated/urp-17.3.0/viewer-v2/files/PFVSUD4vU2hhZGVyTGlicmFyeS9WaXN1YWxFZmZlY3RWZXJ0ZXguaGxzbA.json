@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.752Z",
+  "generatedAt": "2026-03-02T14:15:51.729Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9WaXN1YWxFZmZlY3RWZXJ0ZXguaGxzbA",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 30,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:VertVFX",
+      "fileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "startLine": 2,
+      "endLine": 29,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -29,6 +37,13 @@
     }
   ],
   "symbolIds": [
-    "sym:function:VertVFX:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:6"
+    "sym:function:VertVFX:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:6",
+    "symv2gen:function:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:6:VertVFX",
+    "symv2gen:parameter:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:4:10:vertexID",
+    "symv2gen:parameter:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:8:2:endif",
+    "symv2gen:parameter:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:10:6:SHADERPASS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:13:26:packedOutput",
+    "symv2gen:variable:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:17:16:input",
+    "symv2gen:variable:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:26:32:dummy"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.861Z",
+  "generatedAt": "2026-03-02T14:15:51.786Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainTextureNode.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5UZXh0dXJlTm9kZS5obHNs",
@@ -29,6 +29,8 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_TERRAIN_PREVIEW_TEXTURE:<URP>/Shaders/Terrain/TerrainTextureNode.hlsl:2:9"
+    "sym:macro:UNITY_TERRAIN_PREVIEW_TEXTURE:<URP>/Shaders/Terrain/TerrainTextureNode.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Terrain/TerrainTextureNode.hlsl:2:9:UNITY_TERRAIN_PREVIEW_TEXTURE",
+    "symv2gen:variable:<URP>/Shaders/Terrain/TerrainTextureNode.hlsl:5:8:_TerrainPreviewTexture_TexelSize"
   ]
 }

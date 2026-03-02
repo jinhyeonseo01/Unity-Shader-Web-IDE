@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.848Z",
+  "generatedAt": "2026-03-02T14:15:51.778Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRGb3J3YXJkUGFzcy5obHNs",
@@ -18,6 +18,54 @@
       "startLine": 1,
       "endLine": 232,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitForwardPass.hlsl:9",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 9,
+      "endLine": 18,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitForwardPass.hlsl:20",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 20,
+      "endLine": 57,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:InitializeInputData",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 59,
+      "endLine": 113,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:115:InitializeBakedGIData",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 115,
+      "endLine": 134,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:141:LitPassVertexSimple",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 141,
+      "endLine": 189,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:192:LitPassFragmentSimple",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "startLine": 192,
+      "endLine": 229,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,13 +78,41 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SIMPLE_LIT_PASS_INCLUDED:<URP>/Shaders/SimpleLitForwardPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitForwardPass.hlsl:2:9:UNIVERSAL_SIMPLE_LIT_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/SimpleLitForwardPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/SimpleLitForwardPass.hlsl:6:15",
     "sym:struct:Attributes:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8",
+    "symv2gen:struct:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/SimpleLitForwardPass.hlsl:20:8",
+    "symv2gen:struct:<URP>/Shaders/SimpleLitForwardPass.hlsl:20:8:Varyings",
     "sym:function:InitializeInputData:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:6",
+    "symv2gen:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:35:input",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:48:normalTS",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:59:72:inputData",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:69:15:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:73:15:viewDirWS",
     "sym:function:InitializeBakedGIData:<URP>/Shaders/SimpleLitForwardPass.hlsl:115:6",
+    "symv2gen:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:115:6:InitializeBakedGIData",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:115:37:input",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:115:60:inputData",
     "sym:function:LitPassVertexSimple:<URP>/Shaders/SimpleLitForwardPass.hlsl:141:10",
-    "sym:function:LitPassFragmentSimple:<URP>/Shaders/SimpleLitForwardPass.hlsl:192:6"
+    "symv2gen:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:141:10:LitPassVertexSimple",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:141:41:input",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:143:14:output",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:149:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:150:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:153:14:fogFactor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:155:14:fogFactor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:163:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:178:15:vertexLight",
+    "sym:function:LitPassFragmentSimple:<URP>/Shaders/SimpleLitForwardPass.hlsl:192:6",
+    "symv2gen:function:<URP>/Shaders/SimpleLitForwardPass.hlsl:192:6:LitPassFragmentSimple",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:193:14:input",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:195:8:_WRITE_RENDERING_LAYERS",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitForwardPass.hlsl:197:2:endif",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:203:17:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:210:15:inputData",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitForwardPass.hlsl:220:11:color"
   ]
 }

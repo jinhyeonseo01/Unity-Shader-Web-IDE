@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.818Z",
+  "generatedAt": "2026-03-02T14:15:51.763Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0R0J1ZmZlclBhc3MuaGxzbA",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 164,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:InitializeInputData",
+      "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "startLine": 8,
+      "endLine": 61,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:63:InitializeParticleSimpleLitSurfaceData",
+      "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "startLine": 63,
+      "endLine": 89,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:95:ParticlesLitGBufferVertex",
+      "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "startLine": 95,
+      "endLine": 142,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:145:ParticlesLitGBufferFragment",
+      "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "startLine": 145,
+      "endLine": 161,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,12 +62,36 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_PARTICLES_GBUFFER_SIMPLE_LIT_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:2:9:UNIVERSAL_PARTICLES_GBUFFER_SIMPLE_LIT_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.hlsl:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:6:24",
     "sym:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:6",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:43:input",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:56:normalTS",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:8:80:inputData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:16:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:20:11:viewDirWS",
     "sym:function:InitializeParticleSimpleLitSurfaceData:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:63:13",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:63:13:InitializeParticleSimpleLitSurfaceData",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:63:69:input",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:63:92:outSurfaceData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:67:20:particleParams",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:71:11:albedo",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:79:11:specularGloss",
     "sym:function:ParticlesLitGBufferVertex:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:95:18",
-    "sym:function:ParticlesLitGBufferFragment:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:145:19"
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:95:18:ParticlesLitGBufferVertex",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:95:63:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:97:22:output",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:103:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:104:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:105:11:viewDirWS",
+    "sym:function:ParticlesLitGBufferFragment:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:145:19",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:145:19:ParticlesLitGBufferFragment",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:145:64:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:150:17:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:153:15:inputData",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl:157:11:color"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.865Z",
+  "generatedAt": "2026-03-02T14:15:51.789Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Unlit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdC5zaGFkZXI",
@@ -208,6 +208,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/Unlit.shader:272:36",
     "sym:pass:Pass 7:<URP>/Shaders/Unlit.shader:276:9",
     "sym:macro:APPLICATION_SPACE_WARP_MOTION:<URP>/Shaders/Unlit.shader:295:21",
+    "symv2gen:macro:<URP>/Shaders/Unlit.shader:295:21:APPLICATION_SPACE_WARP_MOTION",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitInput.hlsl:<URP>/Shaders/Unlit.shader:296:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/Unlit.shader:297:36"
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.701Z",
+  "generatedAt": "2026-03-02T14:15:51.700Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVydGV4Q3ViZVNsaWNpbmcuaGxzbA",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 55,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:ComputeCubeSliceVertexPositionRWS",
+      "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "startLine": 31,
+      "endLine": 51,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,6 +38,17 @@
   ],
   "symbolIds": [
     "sym:macro:VERTEX_CUBE_SLICING:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10",
-    "sym:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8"
+    "symv2gen:macro:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10:VERTEX_CUBE_SLICING",
+    "sym:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8",
+    "symv2gen:function:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8:ComputeCubeSliceVertexPositionRWS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:49:cameraViewDirection",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:76:planeDistance",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:95:vertexId",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:33:12:position",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:37:13:vidx1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:38:13:vidx2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:39:16:vecV1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:40:16:vecV2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:42:16:intersection"
   ]
 }

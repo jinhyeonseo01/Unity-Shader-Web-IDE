@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.709Z",
+  "generatedAt": "2026-03-02T14:15:51.704Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmcyRC5obHNs",
@@ -18,6 +18,70 @@
       "startLine": 1,
       "endLine": 165,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:SetupDebugData",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 14,
+      "endLine": 18,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:SetupDebugDataTexture",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 20,
+      "endLine": 28,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:CalculateDebugColorMaterialSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 30,
+      "endLine": 74,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:CalculateColorForDebugMipmapStreaming",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 76,
+      "endLine": 79,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:CalculateDebugColorForRenderingSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 81,
+      "endLine": 92,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:CalculateDebugColorLightingSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 94,
+      "endLine": 115,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:CalculateDebugColorValidationSettings",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 117,
+      "endLine": 130,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:CanDebugOverrideOutputColor",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "startLine": 132,
+      "endLine": 154,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,21 +94,63 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_DEBUGGING2D_INCLUDED:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:3:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:3:9:UNIVERSAL_DEBUGGING2D_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/InputData2D.hlsl:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SurfaceData2D.hlsl:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:6:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:7:11",
     "sym:macro:SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:11:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:11:9:SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS",
     "sym:macro:SETUP_DEBUG_DATA_2D:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:12:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:12:9:SETUP_DEBUG_DATA_2D",
     "sym:function:SetupDebugData:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:6:SetupDebugData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:39:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:57:positionWS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:14:76:positionCS",
     "sym:function:SetupDebugDataTexture:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:6:SetupDebugDataTexture",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:46:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:64:positionWS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:83:positionCS",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:102:texelSize",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:120:mipInfo",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:136:streamInfo",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:20:153:mipCount",
     "sym:function:CalculateDebugColorMaterialSettings:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:6:CalculateDebugColorMaterialSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:59:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:87:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:30:110:debugColor",
     "sym:function:CalculateColorForDebugMipmapStreaming:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:6:CalculateColorForDebugMipmapStreaming",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:61:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:89:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:76:112:debugColor",
     "sym:function:CalculateDebugColorForRenderingSettings:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:6:CalculateDebugColorForRenderingSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:63:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:91:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:81:114:debugColor",
     "sym:function:CalculateDebugColorLightingSettings:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:6:CalculateDebugColorLightingSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:62:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:93:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:94:116:debugColor",
     "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:6:CalculateDebugColorValidationSettings",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:61:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:89:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:117:112:debugColor",
     "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:6",
+    "symv2gen:function:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:6:CanDebugOverrideOutputColor",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:54:surfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:85:inputData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:132:108:debugColor",
     "sym:macro:SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:158:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:158:9:SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS",
     "sym:macro:SETUP_DEBUG_TEXTURE_DATA_2D:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:159:9",
-    "sym:macro:SETUP_DEBUG_DATA_2D:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:160:9"
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:159:9:SETUP_DEBUG_TEXTURE_DATA_2D",
+    "sym:macro:SETUP_DEBUG_DATA_2D:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:160:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Debug/Debugging2D.hlsl:160:9:SETUP_DEBUG_DATA_2D"
   ]
 }

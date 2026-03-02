@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.775Z",
+  "generatedAt": "2026-03-02T14:15:51.741Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 101,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "startLine": 9,
+      "endLine": 17,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "startLine": 19,
+      "endLine": 31,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:DepthNormalsVertex",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "startLine": 33,
+      "endLine": 55,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:DepthNormalsFragment",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "startLine": 57,
+      "endLine": 98,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,11 +62,35 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:2:9:UNIVERSAL_BAKEDLIT_DEPTH_NORMALS_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:6:15",
     "sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8",
+    "symv2gen:struct:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8",
+    "symv2gen:struct:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8:Varyings",
     "sym:function:DepthNormalsVertex:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10",
-    "sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6"
+    "symv2gen:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:10:DepthNormalsVertex",
+    "symv2gen:parameter:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:33:40:input",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:35:14:output",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:40:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:47:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:50:14:sign",
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6",
+    "symv2gen:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:6:DepthNormalsFragment",
+    "symv2gen:parameter:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:58:14:input",
+    "symv2gen:parameter:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:60:8:_WRITE_RENDERING_LAYERS",
+    "symv2gen:parameter:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:62:2:endif",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:68:11:texColor",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:69:10:alpha",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:77:16:normalWS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:78:16:octNormalWS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:79:16:remappedOctNormalWS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:80:15:packedNormalWS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:84:19:normalTS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:85:18:sgn",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:86:19:bitangent",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:87:19:normalWS",
+    "symv2gen:variable:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:89:19:normalWS"
   ]
 }

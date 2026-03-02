@@ -25,6 +25,23 @@ function symbolId(kind: string, name: string, fileId: string, line: number, col:
   return `symv2:${kind}:${name}:${fileId}:${line}:${col}`;
 }
 
+function normalizeSymbolTypeName(typeName: string | null | undefined): string {
+  const normalized = String(typeName || "")
+    .replace(/\b(in|out|inout|uniform|const|static|precise|volatile|row_major|column_major)\b/g, "")
+    .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?/g, "")
+    .replace(/\s*\[[^\]]*\]/g, "")
+    .replace(/[?]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!normalized) return "unknown";
+  const tokens = normalized.split(" ").filter(Boolean);
+  return tokens[tokens.length - 1] || "unknown";
+}
+
+function toTypeRefId(typeName: string | null | undefined): string {
+  return `type:${normalizeSymbolTypeName(typeName)}`;
+}
+
 function countBraces(line: string): { open: number; close: number } {
   let open = 0;
   let close = 0;
@@ -251,27 +268,6 @@ function collectStatement(lines: string[], startLine: number, endLine: number): 
   return null;
 }
 
-function findTopLevelAssignmentIndex(input: string): number {
-  let paren = 0;
-  let bracket = 0;
-  let brace = 0;
-  for (let idx = 0; idx < input.length; idx += 1) {
-    const ch = input[idx];
-    if (ch === "(") paren += 1;
-    else if (ch === ")") paren = Math.max(0, paren - 1);
-    else if (ch === "[") bracket += 1;
-    else if (ch === "]") bracket = Math.max(0, bracket - 1);
-    else if (ch === "{") brace += 1;
-    else if (ch === "}") brace = Math.max(0, brace - 1);
-    if (ch !== "=" || paren !== 0 || bracket !== 0 || brace !== 0) continue;
-    const prev = input[idx - 1] || "";
-    const next = input[idx + 1] || "";
-    if (next === "=" || /[=!<>+\-*/%&|]/.test(prev)) continue;
-    return idx;
-  }
-  return -1;
-}
-
 function findNamePosition(
   lines: string[],
   startLine: number,
@@ -308,23 +304,32 @@ function parseVariableDeclarationAtLine(
 
   const noSemicolon = statement.slice(0, -1).trim();
   if (!noSemicolon) return null;
-  const assignIndex = findTopLevelAssignmentIndex(noSemicolon);
-  const head = (assignIndex >= 0 ? noSemicolon.slice(0, assignIndex) : noSemicolon)
+  const declaratorSegments = splitTopLevelCommaSegments(noSemicolon)
+    .map((segment) => segment.text.trim())
+    .filter(Boolean);
+  if (declaratorSegments.length === 0) return null;
+
+  const firstSegment = declaratorSegments[0]
+    .replace(/\s*=\s*.+$/, "")
     .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
     .trim();
-  if (!head || /[()]/.test(head)) return null;
+  if (!firstSegment || /[()]/.test(firstSegment)) return null;
 
-  const declMatch = /^\s*(.+?)\s+([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]*\])?(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]*\])?)*)\s*$/
-    .exec(head);
+  const declMatch = /^\s*(.+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*$/.exec(firstSegment);
   if (!declMatch) return null;
   const typeName = declMatch[1].trim();
   if (!typeName) return null;
   if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)$/i.test(typeName)) return null;
 
-  const names = declMatch[2]
-    .split(",")
-    .map((item) => item.trim())
-    .map((item) => /^([A-Za-z_][A-Za-z0-9_]*)/.exec(item)?.[1] || "")
+  const names = declaratorSegments
+    .map((segment, index) => {
+      if (index === 0) return declMatch[2] || "";
+      const declarator = segment
+        .replace(/\s*=\s*.+$/, "")
+        .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+        .trim();
+      return /^([A-Za-z_][A-Za-z0-9_]*)/.exec(declarator)?.[1] || "";
+    })
     .filter(Boolean)
     .map((name) => {
       const pos = findNamePosition(lines, startLine, statementResult.endLine, name);
@@ -369,22 +374,40 @@ function parseDefineDirectiveAtLine(
   };
 }
 
-function parseStructLikeFieldStatement(statement: string): ParsedStructLikeField | null {
+function parseStructLikeFieldStatement(statement: string): ParsedStructLikeField[] {
   const trimmed = statement.trim();
-  if (!trimmed) return null;
-  if (/^#/.test(trimmed)) return null;
-  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(trimmed)) return null;
-  if (/^(struct|cbuffer|typedef|namespace)\b/i.test(trimmed)) return null;
-  if (/\(/.test(trimmed)) return null;
+  if (!trimmed) return [];
+  if (/^#/.test(trimmed)) return [];
+  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(trimmed)) return [];
+  if (/^(struct|cbuffer|typedef|namespace)\b/i.test(trimmed)) return [];
+  if (/\(/.test(trimmed)) return [];
 
-  const fieldMatch = /^\s*(?:\[[^\]]+\]\s*)*([A-Za-z_][A-Za-z0-9_<>\[\]]*(?:\s+[A-Za-z_][A-Za-z0-9_<>\[\]]*)*)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*(?::\s*[^;]+)?\s*;\s*$/.exec(trimmed);
-  if (!fieldMatch) return null;
+  const fieldMatch = /^\s*(?:\[[^\]]+\]\s*)*([A-Za-z_][A-Za-z0-9_<>\[\]]*(?:\s+[A-Za-z_][A-Za-z0-9_<>\[\]]*)*)\s+(.+?)\s*;\s*$/
+    .exec(trimmed);
+  if (!fieldMatch) return [];
 
-  return {
-    typeName: fieldMatch[1].trim(),
-    name: fieldMatch[2].trim(),
-    sourceFragment: trimmed,
-  };
+  const typeName = fieldMatch[1].trim();
+  const declarators = splitTopLevelCommaSegments(fieldMatch[2])
+    .map((segment) => segment.text.trim())
+    .filter(Boolean);
+  if (!typeName || declarators.length === 0) return [];
+
+  const parsed: ParsedStructLikeField[] = [];
+  for (const declaratorRaw of declarators) {
+    const declarator = declaratorRaw
+      .replace(/\s*=\s*.+$/, "")
+      .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+      .trim();
+    const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(declarator)?.[1] || "";
+    if (!name) continue;
+    parsed.push({
+      typeName,
+      name,
+      sourceFragment: trimmed,
+    });
+  }
+
+  return parsed;
 }
 
 function collectStructLikeFieldsFromText(input: string): ParsedStructLikeField[] {
@@ -393,8 +416,8 @@ function collectStructLikeFieldsFromText(input: string): ParsedStructLikeField[]
     const trimmed = segment.trim();
     if (!trimmed) continue;
     const parsed = parseStructLikeFieldStatement(`${trimmed};`);
-    if (!parsed) continue;
-    out.push(parsed);
+    if (parsed.length === 0) continue;
+    out.push(...parsed);
   }
   return out;
 }
@@ -580,6 +603,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
           (lines[blockEnd - 1] || "").length + 1,
         ),
         detail: "Struct",
+        typeRefId: toTypeRefId(name),
         scopeId: structScopeId,
         sourceKind: "user",
       };
@@ -609,6 +633,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
             name: parsedField.name,
             range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
             detail: parsedField.typeName,
+            typeRefId: toTypeRefId(parsedField.typeName),
             scopeId: structScopeId,
             containerSymbolId: structId,
             sourceKind: "user",
@@ -648,6 +673,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
           (lines[blockEnd - 1] || "").length + 1,
         ),
         detail: "Constant buffer",
+        typeRefId: toTypeRefId(name),
         scopeId,
         sourceKind: "user",
       };
@@ -676,6 +702,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
             name: parsedField.name,
             range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
             detail: parsedField.typeName,
+            typeRefId: toTypeRefId(parsedField.typeName),
             scopeId,
             containerSymbolId: sym.symbolId,
             sourceKind: "user",
@@ -699,6 +726,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         range: makeRange(fnLine, fn.nameCol, fnLine, fn.nameCol + fn.name.length),
         signature: fn.signature,
         detail: fn.returnType || "Function",
+        typeRefId: toTypeRefId(fn.returnType || "unknown"),
         scopeId: fnScopeId,
         overloadGroupId: `ovl:${fileId}:${fn.name}`,
         signatureHash: hashString(fn.signature),
@@ -727,6 +755,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
           name: param.name,
           range: makeRange(paramLine, paramCol, paramLine, paramCol + param.name.length),
           detail: param.typeName,
+          typeRefId: toTypeRefId(param.typeName),
           scopeId: fnScopeId,
           containerSymbolId: fnId,
           sourceKind: "user",
@@ -786,6 +815,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
             name: item.name,
             range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
             detail: localDecl.typeName,
+            typeRefId: toTypeRefId(localDecl.typeName),
             scopeId: fnScopeId,
             containerSymbolId: fnId,
             sourceKind: "user",
@@ -818,6 +848,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
             name: item.name,
             range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
             detail: globalDecl.typeName,
+            typeRefId: toTypeRefId(globalDecl.typeName),
             scopeId: rootScopeId,
             sourceKind: "user",
           });

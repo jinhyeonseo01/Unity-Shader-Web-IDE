@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.781Z",
+  "generatedAt": "2026-03-02T14:15:51.744Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/ComplexLit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Db21wbGV4TGl0LnNoYWRlcg",
@@ -260,6 +260,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/ComplexLit.shader:502:36",
     "sym:pass:Pass 9:<URP>/Shaders/ComplexLit.shader:506:9",
     "sym:macro:APPLICATION_SPACE_WARP_MOTION:<URP>/Shaders/ComplexLit.shader:525:21",
+    "symv2gen:macro:<URP>/Shaders/ComplexLit.shader:525:21:APPLICATION_SPACE_WARP_MOTION",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl:<URP>/Shaders/ComplexLit.shader:527:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/ComplexLit.shader:528:36"
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.879Z",
+  "generatedAt": "2026-03-02T14:15:51.798Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZVNoYWRvd3Muc2hhZGVy",
@@ -50,6 +50,14 @@
       "startLine": 1,
       "endLine": 57,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:Fragment",
+      "fileId": "<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
+      "startLine": 19,
+      "endLine": 36,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -82,6 +90,12 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:16:19",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:17:19",
     "sym:function:Fragment:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:15",
+    "symv2gen:function:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:15:Fragment",
+    "symv2gen:parameter:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:33:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:23:19:deviceDepth",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:29:20:wpos",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:30:20:coords",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:33:18:realtimeShadow",
     "sym:pass:Pass 1:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:40:9"
   ]
 }

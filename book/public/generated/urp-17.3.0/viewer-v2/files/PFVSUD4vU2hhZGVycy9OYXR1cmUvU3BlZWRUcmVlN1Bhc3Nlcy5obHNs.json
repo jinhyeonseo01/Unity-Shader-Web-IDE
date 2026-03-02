@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.802Z",
+  "generatedAt": "2026-03-02T14:15:51.755Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN1Bhc3Nlcy5obHNs",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 240,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "startLine": 7,
+      "endLine": 99,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:101:SpeedTree7Vert",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "startLine": 101,
+      "endLine": 168,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:170:SpeedTree7VertDepth",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "startLine": 170,
+      "endLine": 198,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:200:SpeedTree7VertDepthNormal",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "startLine": 200,
+      "endLine": 237,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,11 +62,49 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SPEEDTREE7_PASSES_INCLUDED:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:2:9:UNIVERSAL_SPEEDTREE7_PASSES_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:4:11",
     "sym:include:SpeedTree7CommonPasses.hlsl:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:5:11",
     "sym:function:InitializeData:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:6",
+    "symv2gen:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:6:InitializeData",
+    "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:48:input",
+    "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:61:lodValue",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:9:12:finalPosition",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:12:15:windEnabled",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:13:14:windQuality",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:15:16:rotatedWindVector",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:15:35:rotatedBranchAnchor",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:47:14:isFacingLeaf",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:54:19:offsetLen",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:61:24:lodPosition",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:70:23:leafWindTrigOffset",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:81:16:treePos",
     "sym:function:SpeedTree7Vert:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:101:23",
+    "symv2gen:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:101:23:SpeedTree7Vert",
+    "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:101:59:input",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:103:27:output",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:119:14:hueVariationAmount",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:130:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:131:11:normalWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:133:11:vertexLight",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:135:10:fogFactor",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:141:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:144:14:sign",
     "sym:function:SpeedTree7VertDepth:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:170:28",
-    "sym:function:SpeedTree7VertDepthNormal:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:200:34"
+    "symv2gen:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:170:28:SpeedTree7VertDepth",
+    "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:170:69:input",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:172:32:output",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:180:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:185:11:normalWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:188:12:lightDirectionWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:190:12:lightDirectionWS",
+    "sym:function:SpeedTree7VertDepthNormal:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:200:34",
+    "symv2gen:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:200:34:SpeedTree7VertDepthNormal",
+    "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:200:81:input",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:202:38:output",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:210:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:211:11:normalWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:212:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:221:14:sign"
   ]
 }

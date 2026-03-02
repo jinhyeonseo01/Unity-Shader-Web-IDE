@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.680Z",
+  "generatedAt": "2026-03-02T14:15:51.687Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmFuZG9tLmhsc2w",
@@ -18,6 +18,118 @@
       "startLine": 1,
       "endLine": 111,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:4:Hash",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 4,
+      "endLine": 13,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:16:JenkinsHash",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 16,
+      "endLine": 24,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:27:JenkinsHash",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 27,
+      "endLine": 30,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:32:JenkinsHash",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 32,
+      "endLine": 35,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:37:JenkinsHash",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 37,
+      "endLine": 40,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:44:ConstructFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 44,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:55:ConstructFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 55,
+      "endLine": 58,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:62:GenerateHashedRandomFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 62,
+      "endLine": 65,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:67:GenerateHashedRandomFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 67,
+      "endLine": 70,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:72:GenerateHashedRandomFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 72,
+      "endLine": 75,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:77:GenerateHashedRandomFloat",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 77,
+      "endLine": 80,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:82:InitRandom",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 82,
+      "endLine": 89,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:93:InterleavedGradientNoise",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 93,
+      "endLine": 99,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:102:XorShift",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Random.hlsl",
+      "startLine": 102,
+      "endLine": 108,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,19 +142,55 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_RANDOM_INCLUDED:<CORE>/ShaderLibrary/Random.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Random.hlsl:2:9:UNITY_RANDOM_INCLUDED",
     "sym:function:Hash:<CORE>/ShaderLibrary/Random.hlsl:4:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:4:7:Hash",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:4:17:s",
     "sym:function:JenkinsHash:<CORE>/ShaderLibrary/Random.hlsl:16:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:16:6:JenkinsHash",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:16:23:x",
     "sym:function:JenkinsHash:<CORE>/ShaderLibrary/Random.hlsl:27:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:27:6:JenkinsHash",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:27:24:v",
     "sym:function:JenkinsHash:<CORE>/ShaderLibrary/Random.hlsl:32:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:32:6:JenkinsHash",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:32:24:v",
     "sym:function:JenkinsHash:<CORE>/ShaderLibrary/Random.hlsl:37:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:37:6:JenkinsHash",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:37:24:v",
     "sym:function:ConstructFloat:<CORE>/ShaderLibrary/Random.hlsl:44:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:44:7:ConstructFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:44:26:m",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:45:15:ieeeMantissa",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:46:15:ieeeOne",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:51:12:f",
     "sym:function:ConstructFloat:<CORE>/ShaderLibrary/Random.hlsl:55:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:55:7:ConstructFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:55:27:m",
     "sym:function:GenerateHashedRandomFloat:<CORE>/ShaderLibrary/Random.hlsl:62:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:62:7:GenerateHashedRandomFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:62:38:x",
     "sym:function:GenerateHashedRandomFloat:<CORE>/ShaderLibrary/Random.hlsl:67:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:67:7:GenerateHashedRandomFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:67:39:v",
     "sym:function:GenerateHashedRandomFloat:<CORE>/ShaderLibrary/Random.hlsl:72:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:72:7:GenerateHashedRandomFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:72:39:v",
     "sym:function:GenerateHashedRandomFloat:<CORE>/ShaderLibrary/Random.hlsl:77:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:77:7:GenerateHashedRandomFloat",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:77:39:v",
     "sym:function:InitRandom:<CORE>/ShaderLibrary/Random.hlsl:82:8",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:82:8:InitRandom",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:82:26:input",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:84:12:r",
     "sym:function:InterleavedGradientNoise:<CORE>/ShaderLibrary/Random.hlsl:93:7",
-    "sym:function:XorShift:<CORE>/ShaderLibrary/Random.hlsl:102:6"
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:93:7:InterleavedGradientNoise",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:93:39:pixCoord",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:93:53:frameCount",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:95:18:magic",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Random.hlsl:96:12:frameMagicScale",
+    "sym:function:XorShift:<CORE>/ShaderLibrary/Random.hlsl:102:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/Random.hlsl:102:6:XorShift",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Random.hlsl:102:26:rngState"
   ]
 }

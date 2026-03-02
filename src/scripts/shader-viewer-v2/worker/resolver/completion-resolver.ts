@@ -128,7 +128,7 @@ function collectTypeCandidates(store: IndexStore, doc: DocumentIndex, prefix: st
     if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
     pushSymbolCompletion(out, symbol, "local type · ", 10, prefix);
   }
-  for (const symbol of store.getDomainSymbolsByPrefix("type", prefix, 1200)) {
+  for (const symbol of store.getDomainSymbolsByPrefix("type", prefix, 1200, { allowEmptyPrefix: true })) {
     if (symbol.fileId === doc.fileId) continue;
     pushSymbolCompletion(out, symbol, "project type · ", 20, prefix);
   }
@@ -149,7 +149,7 @@ function collectTypeCandidates(store: IndexStore, doc: DocumentIndex, prefix: st
 function collectDirectiveCandidates(store: IndexStore, prefix: string): ViewerV2CompletionItem[] {
   const out: ViewerV2CompletionItem[] = [];
   const config = store.getConfig();
-  for (const symbol of store.getDomainSymbolsByPrefix("macro", prefix, 1000)) {
+  for (const symbol of store.getDomainSymbolsByPrefix("macro", prefix, 1000, { allowEmptyPrefix: true })) {
     pushSymbolCompletion(out, symbol, "macro · ", 8, prefix);
   }
   for (const keyword of config.catalog.keywords.pragmaDirectives) {
@@ -161,7 +161,7 @@ function collectDirectiveCandidates(store: IndexStore, prefix: string): ViewerV2
 
 function collectIncludeCandidates(store: IndexStore, prefix: string): ViewerV2CompletionItem[] {
   const out: ViewerV2CompletionItem[] = [];
-  for (const symbol of store.getDomainSymbolsByPrefix("include", prefix, 1000)) {
+  for (const symbol of store.getDomainSymbolsByPrefix("include", prefix, 1000, { allowEmptyPrefix: true })) {
     const insertText = symbol.name.includes("/")
       ? `"${symbol.name}"`
       : symbol.name;

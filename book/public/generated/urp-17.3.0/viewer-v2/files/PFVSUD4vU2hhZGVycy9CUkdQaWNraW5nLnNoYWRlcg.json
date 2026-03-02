@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.779Z",
+  "generatedAt": "2026-03-02T14:15:51.744Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BRGPicking.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9CUkdQaWNraW5nLnNoYWRlcg",
@@ -50,6 +50,70 @@
       "startLine": 1,
       "endLine": 144,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:45",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 45,
+      "endLine": 49,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:51",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 51,
+      "endLine": 55,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:57:Vert",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 57,
+      "endLine": 69,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:71:Frag",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 71,
+      "endLine": 75,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:106",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 106,
+      "endLine": 111,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:113",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 113,
+      "endLine": 118,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:120:Vert",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 120,
+      "endLine": 130,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:132:Frag",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "startLine": 132,
+      "endLine": 136,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -77,19 +141,40 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/BRGPicking.shader:14:5",
     "sym:pass:Pass 1:<URP>/Shaders/BRGPicking.shader:22:9",
     "sym:macro:SCENEPICKINGPASS:<URP>/Shaders/BRGPicking.shader:39:21",
+    "symv2gen:macro:<URP>/Shaders/BRGPicking.shader:39:21:SCENEPICKINGPASS",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:41:20:_SelectionID",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BRGPicking.shader:43:23",
     "sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:45:20",
+    "symv2gen:struct:<URP>/Shaders/BRGPicking.shader:45:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:51:20",
+    "symv2gen:struct:<URP>/Shaders/BRGPicking.shader:51:20:Varyings",
     "sym:function:Vert:<URP>/Shaders/BRGPicking.shader:57:22",
+    "symv2gen:function:<URP>/Shaders/BRGPicking.shader:57:22:Vert",
+    "symv2gen:parameter:<URP>/Shaders/BRGPicking.shader:57:38:input",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:59:26:output",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:63:26:objectToWorld",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:65:24:positionWS",
     "sym:function:Frag:<URP>/Shaders/BRGPicking.shader:71:19",
+    "symv2gen:function:<URP>/Shaders/BRGPicking.shader:71:19:Frag",
+    "symv2gen:parameter:<URP>/Shaders/BRGPicking.shader:71:33:input",
     "sym:pass:Pass 2:<URP>/Shaders/BRGPicking.shader:80:9",
     "sym:macro:SCENESELECTIONPASS:<URP>/Shaders/BRGPicking.shader:97:21",
+    "symv2gen:macro:<URP>/Shaders/BRGPicking.shader:97:21:SCENESELECTIONPASS",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:99:17:_ObjectId",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:100:17:_PassValue",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/BRGPicking.shader:102:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/Shaders/BRGPicking.shader:103:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl:<URP>/Shaders/BRGPicking.shader:104:23",
     "sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:106:20",
+    "symv2gen:struct:<URP>/Shaders/BRGPicking.shader:106:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:113:20",
+    "symv2gen:struct:<URP>/Shaders/BRGPicking.shader:113:20:Varyings",
     "sym:function:Vert:<URP>/Shaders/BRGPicking.shader:120:22",
-    "sym:function:Frag:<URP>/Shaders/BRGPicking.shader:132:19"
+    "symv2gen:function:<URP>/Shaders/BRGPicking.shader:120:22:Vert",
+    "symv2gen:parameter:<URP>/Shaders/BRGPicking.shader:120:38:input",
+    "symv2gen:variable:<URP>/Shaders/BRGPicking.shader:122:26:output",
+    "sym:function:Frag:<URP>/Shaders/BRGPicking.shader:132:19",
+    "symv2gen:function:<URP>/Shaders/BRGPicking.shader:132:19:Frag",
+    "symv2gen:parameter:<URP>/Shaders/BRGPicking.shader:132:33:input"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.870Z",
+  "generatedAt": "2026-03-02T14:15:51.792Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/Blit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0LnNoYWRlcg",
@@ -35,6 +35,14 @@
       "startLine": 1,
       "endLine": 55,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/Blit.shader:29:Fragment",
+      "fileId": "<URP>/Shaders/Utils/Blit.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Blit.shader",
+      "startLine": 29,
+      "endLine": 50,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -58,6 +66,11 @@
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/Blit.shader:23:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/Utils/Blit.shader:24:23",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Utils/Blit.shader:25:23",
-    "sym:function:Fragment:<URP>/Shaders/Utils/Blit.shader:29:19"
+    "sym:function:Fragment:<URP>/Shaders/Utils/Blit.shader:29:19",
+    "symv2gen:function:<URP>/Shaders/Utils/Blit.shader:29:19:Fragment",
+    "symv2gen:parameter:<URP>/Shaders/Utils/Blit.shader:29:37:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/Blit.shader:32:24:uv",
+    "symv2gen:variable:<URP>/Shaders/Utils/Blit.shader:34:23:col",
+    "symv2gen:variable:<URP>/Shaders/Utils/Blit.shader:41:23:debugColor"
   ]
 }

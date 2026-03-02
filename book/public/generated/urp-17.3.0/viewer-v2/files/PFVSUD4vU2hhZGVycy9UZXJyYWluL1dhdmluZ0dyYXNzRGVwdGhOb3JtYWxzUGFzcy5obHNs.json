@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.863Z",
+  "generatedAt": "2026-03-02T14:15:51.788Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
@@ -18,6 +18,46 @@
       "startLine": 1,
       "endLine": 83,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "startLine": 4,
+      "endLine": 12,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "startLine": 14,
+      "endLine": 23,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:DepthNormalOnlyVertex",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "startLine": 25,
+      "endLine": 44,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:DepthNormalOnlyBillboardVertex",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "startLine": 46,
+      "endLine": 66,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:DepthNormalOnlyFragment",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "startLine": 68,
+      "endLine": 80,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,10 +70,29 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:2:9:UNIVERSAL_WAVING_GRASS_DEPTH_NORMAL_PASSE_INCLUDED",
     "sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8",
+    "symv2gen:struct:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8:GrassVertexDepthNormalInput",
     "sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8",
+    "symv2gen:struct:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8:GrassVertexDepthNormalOutput",
     "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30",
+    "symv2gen:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:30:DepthNormalOnlyVertex",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:25:80:v",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:27:34:o",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:34:11:waveAmount",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:37:26:vertexInput",
     "sym:function:DepthNormalOnlyBillboardVertex:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30",
-    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7"
+    "symv2gen:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:30:DepthNormalOnlyBillboardVertex",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:46:89:v",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:48:34:o",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:56:11:waveAmount",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:59:26:vertexInput",
+    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7",
+    "symv2gen:function:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:7:DepthNormalOnlyFragment",
+    "symv2gen:parameter:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:68:60:input",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:72:16:normalWS",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:73:16:octNormalWS",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:74:16:remappedOctNormalWS",
+    "symv2gen:variable:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:75:15:packedNormalWS"
   ]
 }

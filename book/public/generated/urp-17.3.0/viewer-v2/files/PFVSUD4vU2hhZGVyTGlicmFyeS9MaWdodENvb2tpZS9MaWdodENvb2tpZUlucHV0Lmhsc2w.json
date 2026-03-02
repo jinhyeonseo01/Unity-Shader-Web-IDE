@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.726Z",
+  "generatedAt": "2026-03-02T14:15:51.714Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZUlucHV0Lmhsc2w",
@@ -18,6 +18,94 @@
       "startLine": 1,
       "endLine": 127,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:40:GetLightCookieWorldToLightMatrix",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 40,
+      "endLine": 47,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:49:GetLightCookieAtlasUVRect",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 49,
+      "endLine": 56,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:58:GetLightCookieLightType",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 58,
+      "endLine": 65,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:67:IsMainLightCookieTextureRGBFormat",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 67,
+      "endLine": 70,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:72:IsMainLightCookieTextureAlphaFormat",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 72,
+      "endLine": 75,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:77:IsAdditionalLightsCookieAtlasTextureRGBFormat",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 77,
+      "endLine": 80,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:82:IsAdditionalLightsCookieAtlasTextureAlphaFormat",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 82,
+      "endLine": 85,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:89:SampleMainLightCookieTexture",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 89,
+      "endLine": 92,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:94:SampleAdditionalLightsCookieAtlasTexture",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 94,
+      "endLine": 98,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:101:IsMainLightCookieEnabled",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 101,
+      "endLine": 104,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:106:IsLightCookieEnabled",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "startLine": 106,
+      "endLine": 124,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,18 +118,50 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:2:9:UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieTypes.hlsl:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:5:11",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:19:14:_MainLightWorldToLight",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:21:11:_MainLightCookieTextureFormat",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:22:11:_AdditionalLightsCookieAtlasTextureFormat",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:24:14:_AdditionalLightsWorldToLights",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:25:12:_AdditionalLightsCookieAtlasUVRects",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:26:11:_AdditionalLightsLightTypes",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:33:32:_AdditionalLightsWorldToLightBuffer",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:34:32:_AdditionalLightsCookieAtlasUVRectBuffer",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:35:32:_AdditionalLightsLightTypeBuffer",
     "sym:function:GetLightCookieWorldToLightMatrix:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:40:10",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:40:10:GetLightCookieWorldToLightMatrix",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:40:47:lightIndex",
     "sym:function:GetLightCookieAtlasUVRect:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:49:8",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:49:8:GetLightCookieAtlasUVRect",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:49:38:lightIndex",
     "sym:function:GetLightCookieLightType:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:58:5",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:58:5:GetLightCookieLightType",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:58:33:lightIndex",
     "sym:function:IsMainLightCookieTextureRGBFormat:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:67:6",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:67:6:IsMainLightCookieTextureRGBFormat",
     "sym:function:IsMainLightCookieTextureAlphaFormat:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:72:6",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:72:6:IsMainLightCookieTextureAlphaFormat",
     "sym:function:IsAdditionalLightsCookieAtlasTextureRGBFormat:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:77:6",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:77:6:IsAdditionalLightsCookieAtlasTextureRGBFormat",
     "sym:function:IsAdditionalLightsCookieAtlasTextureAlphaFormat:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:82:6",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:82:6:IsAdditionalLightsCookieAtlasTextureAlphaFormat",
     "sym:function:SampleMainLightCookieTexture:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:89:7",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:89:7:SampleMainLightCookieTexture",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:89:43:uv",
     "sym:function:SampleAdditionalLightsCookieAtlasTexture:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:94:7",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:94:7:SampleAdditionalLightsCookieAtlasTexture",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:94:55:uv",
     "sym:function:IsMainLightCookieEnabled:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:101:6",
-    "sym:function:IsLightCookieEnabled:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:106:6"
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:101:6:IsMainLightCookieEnabled",
+    "sym:function:IsLightCookieEnabled:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:106:6",
+    "symv2gen:function:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:106:6:IsLightCookieEnabled",
+    "symv2gen:parameter:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:106:31:lightBufferIndex",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:109:12:uvRect",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:113:10:elemIndex",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:114:10:bitOffset",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:117:14:elem",
+    "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:119:14:elem"
   ]
 }

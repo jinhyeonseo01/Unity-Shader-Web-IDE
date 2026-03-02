@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.836Z",
+  "generatedAt": "2026-03-02T14:15:51.772Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9QYW5pbmlQcm9qZWN0aW9uLnNoYWRlcg",
@@ -50,6 +50,30 @@
       "startLine": 1,
       "endLine": 131,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:Panini_UnitDistance",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "startLine": 13,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:Panini_Generic",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "startLine": 55,
+      "endLine": 93,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:95:FragPaniniProjection",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "startLine": 95,
+      "endLine": 110,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -76,9 +100,37 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:6:19",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:7:19",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:8:19",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:10:16:_Params",
     "sym:function:Panini_UnitDistance:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:16",
+    "symv2gen:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:16:Panini_UnitDistance",
+    "symv2gen:parameter:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:43:view_pos",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:41:25:d",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:42:25:view_dist",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:43:25:view_dist_sq",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:45:19:view_hyp",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:47:19:cyl_hyp",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:48:19:cyl_hyp_frac",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:49:19:cyl_dist",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:51:20:cyl_pos",
     "sym:function:Panini_Generic:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:16",
+    "symv2gen:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:16:Panini_Generic",
+    "symv2gen:parameter:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:38:view_pos",
+    "symv2gen:parameter:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:54:d",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:82:19:view_dist",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:83:19:view_hyp_sq",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:85:19:isect_D",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:86:19:isect_discrim",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:88:19:cyl_dist_minus_d",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:89:19:cyl_dist",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:91:20:cyl_pos",
     "sym:function:FragPaniniProjection:<URP>/Shaders/PostProcessing/PaniniProjection.shader:95:15",
+    "symv2gen:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:95:15:FragPaniniProjection",
+    "symv2gen:parameter:<URP>/Shaders/PostProcessing/PaniniProjection.shader:95:45:input",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:99:20:view_pos",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:101:20:proj_pos",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:103:20:proj_pos",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:106:20:proj_ndc",
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/PaniniProjection.shader:107:20:coords",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/PaniniProjection.shader:114:5",
     "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/PaniniProjection.shader:120:9"
   ]

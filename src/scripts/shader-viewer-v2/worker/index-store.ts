@@ -16,6 +16,10 @@ type DomainRuntime = {
   referencesBySymbolId: Map<string, ViewerV2Reference[]>;
 };
 
+type PrefixQueryOptions = {
+  allowEmptyPrefix?: boolean;
+};
+
 function createEmptyDomainRuntime(): DomainRuntime {
   return {
     symbols: [],
@@ -88,6 +92,12 @@ export class ProjectStore {
 
   private lexicalSet = new Set<string>();
 
+  private keywordSet = new Set<string>();
+
+  private intrinsicSet = new Set<string>();
+
+  private typeKeywordSet = new Set<string>();
+
   configure(config: ProjectIndexConfig): void {
     this.config = config;
     this.domainRuntime = createDomainRuntimeMap();
@@ -104,6 +114,9 @@ export class ProjectStore {
     this.bindingsByScopeId.clear();
     this.bindingsByFileId.clear();
     this.lexicalSet = buildLexicalSet(config);
+    this.keywordSet = new Set<string>();
+    this.intrinsicSet = new Set<string>(HLSL_INTRINSIC_NAMES.map((item) => item.toLowerCase()));
+    this.typeKeywordSet = new Set<string>();
 
     for (const domain of ["macro", "include", "type", "value"] as const) {
       const data = config.domains[domain];
@@ -131,6 +144,9 @@ export class ProjectStore {
           fields.push(symbol);
           this.fieldsByContainerSymbolId.set(symbol.containerSymbolId, fields);
         }
+        if (domain === "value" && symbol.kind === "intrinsic") {
+          this.intrinsicSet.add(symbol.name.toLowerCase());
+        }
       }
 
       for (const ref of runtime.references) {
@@ -143,6 +159,18 @@ export class ProjectStore {
         this.referencesBySymbolId.set(ref.symbolId, globalBySymbol);
       }
     }
+
+    for (const value of config.catalog.keywords.hlsl.core) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.hlsl.qualifiers) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.hlsl.interpolation) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.hlsl.attributes) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.shaderlab.commands) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.shaderlab.propertyAttributes) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.pragmaDirectives) this.keywordSet.add(value.toLowerCase());
+    for (const value of config.catalog.keywords.semantics) this.keywordSet.add(value.toLowerCase());
+    this.keywordSet.add("true");
+    this.keywordSet.add("false");
+    for (const value of config.catalog.keywords.hlsl.types) this.typeKeywordSet.add(value.toLowerCase());
 
     for (const typeRef of config.types || []) {
       this.typeRefById.set(typeRef.typeRefId, typeRef);
@@ -220,9 +248,18 @@ export class ProjectStore {
     return this.domainRuntime[domain].symbolsByName.get(name) || [];
   }
 
-  getDomainSymbolsByPrefix(domain: ViewerV2DomainKind, prefix: string, limit = 400): ViewerV2Symbol[] {
+  getDomainSymbolsByPrefix(
+    domain: ViewerV2DomainKind,
+    prefix: string,
+    limit = 400,
+    options?: PrefixQueryOptions,
+  ): ViewerV2Symbol[] {
     const normalized = String(prefix || "").trim().toLowerCase();
-    if (!normalized) return [];
+    if (!normalized) {
+      return options?.allowEmptyPrefix
+        ? this.domainRuntime[domain].symbols.slice(0, Math.max(1, limit))
+        : [];
+    }
     const out: ViewerV2Symbol[] = [];
     for (const [name, symbols] of this.domainRuntime[domain].symbolsByName) {
       if (!name.toLowerCase().startsWith(normalized)) continue;
@@ -240,9 +277,11 @@ export class ProjectStore {
     return this.symbolsByName.get(name) || [];
   }
 
-  getProjectSymbolsByPrefix(prefix: string, limit = 400): ViewerV2Symbol[] {
+  getProjectSymbolsByPrefix(prefix: string, limit = 400, options?: PrefixQueryOptions): ViewerV2Symbol[] {
     const normalized = String(prefix || "").trim().toLowerCase();
-    if (!normalized) return [];
+    if (!normalized) {
+      return options?.allowEmptyPrefix ? [...this.symbolsById.values()].slice(0, Math.max(1, limit)) : [];
+    }
     const out: ViewerV2Symbol[] = [];
     for (const [name, symbols] of this.symbolsByName) {
       if (!name.toLowerCase().startsWith(normalized)) continue;
@@ -288,8 +327,20 @@ export class ProjectStore {
     return this.bindingsByFileId.get(fileId) || [];
   }
 
-  getLexicalSet(): Set<string> {
-    return new Set(this.lexicalSet);
+  getLexicalSet(): ReadonlySet<string> {
+    return this.lexicalSet;
+  }
+
+  getKeywordSet(): ReadonlySet<string> {
+    return this.keywordSet;
+  }
+
+  getIntrinsicSet(): ReadonlySet<string> {
+    return this.intrinsicSet;
+  }
+
+  getTypeKeywordSet(): ReadonlySet<string> {
+    return this.typeKeywordSet;
   }
 
   getIncludeTargets(fileId: string): Set<string> {

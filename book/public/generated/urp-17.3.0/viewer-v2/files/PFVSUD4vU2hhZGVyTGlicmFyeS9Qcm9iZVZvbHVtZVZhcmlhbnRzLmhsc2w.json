@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.734Z",
+  "generatedAt": "2026-03-02T14:15:51.719Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Qcm9iZVZvbHVtZVZhcmlhbnRzLmhsc2w",
@@ -29,6 +29,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl:2:9"
+    "sym:macro:UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl:2:9:UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED"
   ]
 }

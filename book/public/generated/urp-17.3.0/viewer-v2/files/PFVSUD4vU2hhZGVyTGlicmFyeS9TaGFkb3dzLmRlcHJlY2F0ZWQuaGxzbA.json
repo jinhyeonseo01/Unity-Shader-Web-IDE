@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.740Z",
+  "generatedAt": "2026-03-02T14:15:51.723Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmRlcHJlY2F0ZWQuaGxzbA",
@@ -30,8 +30,12 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SHADOWS_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:2:9:UNIVERSAL_SHADOWS_DEPRECATED_INCLUDED",
     "sym:macro:sampler_ScreenSpaceShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:6:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:6:9:sampler_ScreenSpaceShadowmapTexture",
     "sym:macro:sampler_MainLightShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:7:9",
-    "sym:macro:sampler_AdditionalLightsShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:8:9"
+    "symv2gen:macro:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:7:9:sampler_MainLightShadowmapTexture",
+    "sym:macro:sampler_AdditionalLightsShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:8:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:8:9:sampler_AdditionalLightsShadowmapTexture"
   ]
 }

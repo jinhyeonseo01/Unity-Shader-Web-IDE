@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.809Z",
+  "generatedAt": "2026-03-02T14:15:51.759Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhPbmx5UGFzcy5obHNs",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 64,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:DepthOnlyVertex",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "startLine": 6,
+      "endLine": 31,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:DepthOnlyFragment",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "startLine": 33,
+      "endLine": 61,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,8 +46,22 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:2:9:UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:4:11",
     "sym:function:DepthOnlyVertex:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27",
-    "sym:function:DepthOnlyFragment:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6"
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27:DepthOnlyVertex",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:71:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:8:31:output",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:13:26:vertexInput",
+    "sym:function:DepthOnlyFragment:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6",
+    "symv2gen:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6:DepthOnlyFragment",
+    "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:50:input",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:40:16:uv",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:41:15:vertexColor",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:42:15:baseColor",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:45:20:blendUv",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:47:20:blendUv",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:50:15:albedo",
+    "symv2gen:variable:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:51:15:colorAddSubDiff"
   ]
 }

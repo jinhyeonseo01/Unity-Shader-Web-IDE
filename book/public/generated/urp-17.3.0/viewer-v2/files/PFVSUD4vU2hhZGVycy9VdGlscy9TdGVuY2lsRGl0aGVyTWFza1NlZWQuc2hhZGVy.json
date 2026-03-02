@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.881Z",
+  "generatedAt": "2026-03-02T14:15:51.799Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/StencilDitherMaskSeed.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGl0aGVyTWFza1NlZWQuc2hhZGVy",
@@ -35,6 +35,14 @@
       "startLine": 1,
       "endLine": 62,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:48:Pixel",
+      "fileId": "<URP>/Shaders/Utils/StencilDitherMaskSeed.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader",
+      "startLine": 48,
+      "endLine": 56,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -57,6 +65,11 @@
     "sym:pass:Pass 1:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:13:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:43:23",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:44:23",
-    "sym:function:Pixel:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:48:18"
+    "symv2gen:variable:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:46:18:_StencilDitherPattern",
+    "sym:function:Pixel:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:48:18",
+    "symv2gen:function:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:48:18:Pixel",
+    "symv2gen:parameter:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:48:33:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:52:22:a",
+    "symv2gen:variable:<URP>/Shaders/Utils/StencilDitherMaskSeed.shader:53:22:b"
   ]
 }

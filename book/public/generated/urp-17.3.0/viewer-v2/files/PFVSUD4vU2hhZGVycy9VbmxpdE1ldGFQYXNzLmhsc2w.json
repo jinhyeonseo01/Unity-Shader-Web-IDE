@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.869Z",
+  "generatedAt": "2026-03-02T14:15:51.791Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/UnlitMetaPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdE1ldGFQYXNzLmhsc2w",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 14,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/UnlitMetaPass.hlsl:6:UniversalFragmentMetaUnlit",
+      "fileId": "<URP>/Shaders/UnlitMetaPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitMetaPass.hlsl",
+      "startLine": 6,
+      "endLine": 12,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,7 +38,11 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_UNLIT_META_PASS_INCLUDED:<URP>/Shaders/UnlitMetaPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/UnlitMetaPass.hlsl:2:9:UNIVERSAL_UNLIT_META_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/UnlitMetaPass.hlsl:4:11",
-    "sym:function:UniversalFragmentMetaUnlit:<URP>/Shaders/UnlitMetaPass.hlsl:6:7"
+    "sym:function:UniversalFragmentMetaUnlit:<URP>/Shaders/UnlitMetaPass.hlsl:6:7",
+    "symv2gen:function:<URP>/Shaders/UnlitMetaPass.hlsl:6:7:UniversalFragmentMetaUnlit",
+    "symv2gen:parameter:<URP>/Shaders/UnlitMetaPass.hlsl:6:43:input",
+    "symv2gen:variable:<URP>/Shaders/UnlitMetaPass.hlsl:8:15:metaInput"
   ]
 }

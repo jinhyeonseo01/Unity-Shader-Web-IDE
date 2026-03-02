@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.801Z",
+  "generatedAt": "2026-03-02T14:15:51.755Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0lucHV0Lmhsc2w",
@@ -30,10 +30,19 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SPEEDTREE7_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:2:9:UNIVERSAL_SPEEDTREE7_INPUT_INCLUDED",
     "sym:macro:SPEEDTREE_Y_UP:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:4:9",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:4:9:SPEEDTREE_Y_UP",
     "sym:macro:GEOM_TYPE_BRANCH:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:7:13",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:7:13:GEOM_TYPE_BRANCH",
     "sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:12:9",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:12:9:SPEEDTREE_ALPHATEST",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:13:10:_Cutoff",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:17:9:_ObjectId",
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:18:9:_PassValue",
     "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:21:11",
-    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:27:9"
+    "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:24:15:_DetailTex",
+    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:27:9",
+    "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:27:9:_Surface"
   ]
 }

@@ -29,6 +29,8 @@ type WeightedToken = ViewerV2SemanticToken & {
   precedence: number;
 };
 
+const knownTypeNamesCache = new Map<string, { key: string; names: Set<string> }>();
+
 function isPreprocessorLine(lineText: string): boolean {
   return /^\s*#/.test(String(lineText || ""));
 }
@@ -124,6 +126,23 @@ function trySetToken(target: Map<string, WeightedToken>, token: WeightedToken): 
 }
 
 function collectKnownTypeNames(store: IndexStore, fileId: string): Set<string> {
+  const doc = store.getDocument(fileId);
+  if (!doc) return new Set<string>();
+  const includeTargets = store.getIncludeTargetsTransitive(fileId);
+  includeTargets.add(fileId);
+  const openDocs = store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId));
+  const cacheKey = [
+    `doc:${doc.version}`,
+    `projectType:${store.getDomainSymbols("type").length}`,
+    ...openDocs
+      .map((openDoc) => `${openDoc.fileId}@${openDoc.version}`)
+      .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
+  ].join("|");
+  const cached = knownTypeNamesCache.get(fileId);
+  if (cached && cached.key === cacheKey) {
+    return cached.names;
+  }
+
   const names = new Set<string>();
   const push = (value: string | null | undefined) => {
     const normalized = String(value || "").trim().toLowerCase();
@@ -136,23 +155,19 @@ function collectKnownTypeNames(store: IndexStore, fileId: string): Set<string> {
     push(symbol.name);
   }
 
-  const doc = store.getDocument(fileId);
-  if (doc) {
-    for (const symbol of doc.symbols) {
+  for (const symbol of doc.symbols) {
+    if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+    push(symbol.name);
+  }
+  for (const openDoc of openDocs) {
+    if (openDoc.fileId === doc.fileId) continue;
+    for (const symbol of openDoc.symbols) {
       if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
       push(symbol.name);
     }
-    const includeTargets = store.getIncludeTargetsTransitive(fileId);
-    includeTargets.add(fileId);
-    for (const openDoc of store.getOpenDocuments()) {
-      if (!includeTargets.has(openDoc.fileId)) continue;
-      for (const symbol of openDoc.symbols) {
-        if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-        push(symbol.name);
-      }
-    }
   }
 
+  knownTypeNamesCache.set(fileId, { key: cacheKey, names });
   return names;
 }
 

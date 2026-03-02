@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.873Z",
+  "generatedAt": "2026-03-02T14:15:51.794Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGhQYXNzLmhsc2w",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 71,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:SampleDepth",
+      "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "startLine": 45,
+      "endLine": 58,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,24 +38,46 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_COPY_DEPTH_PASS_INCLUDED:<URP>/Shaders/Utils/CopyDepthPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:2:9:UNIVERSAL_COPY_DEPTH_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/CopyDepthPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/CopyDepthPass.hlsl:5:11",
     "sym:macro:MSAA_SAMPLES:<URP>/Shaders/Utils/CopyDepthPass.hlsl:8:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:8:13:MSAA_SAMPLES",
     "sym:macro:MSAA_SAMPLES:<URP>/Shaders/Utils/CopyDepthPass.hlsl:10:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:10:13:MSAA_SAMPLES",
     "sym:macro:MSAA_SAMPLES:<URP>/Shaders/Utils/CopyDepthPass.hlsl:12:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:12:13:MSAA_SAMPLES",
     "sym:macro:MSAA_SAMPLES:<URP>/Shaders/Utils/CopyDepthPass.hlsl:14:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:14:13:MSAA_SAMPLES",
     "sym:macro:DEPTH_TEXTURE_MS:<URP>/Shaders/Utils/CopyDepthPass.hlsl:18:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:18:9:DEPTH_TEXTURE_MS",
     "sym:macro:DEPTH_TEXTURE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:19:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:19:9:DEPTH_TEXTURE",
     "sym:macro:LOAD:<URP>/Shaders/Utils/CopyDepthPass.hlsl:20:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:20:9:LOAD",
     "sym:macro:SAMPLE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:21:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:21:9:SAMPLE",
     "sym:macro:DEPTH_TEXTURE_MS:<URP>/Shaders/Utils/CopyDepthPass.hlsl:23:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:23:9:DEPTH_TEXTURE_MS",
     "sym:macro:DEPTH_TEXTURE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:24:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:24:9:DEPTH_TEXTURE",
     "sym:macro:LOAD:<URP>/Shaders/Utils/CopyDepthPass.hlsl:25:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:25:9:LOAD",
     "sym:macro:SAMPLE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:26:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:26:9:SAMPLE",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:34:12:_CameraDepthAttachment_TexelSize",
     "sym:macro:DEPTH_DEFAULT_VALUE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:38:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:38:13:DEPTH_DEFAULT_VALUE",
     "sym:macro:DEPTH_OP:<URP>/Shaders/Utils/CopyDepthPass.hlsl:39:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:39:13:DEPTH_OP",
     "sym:macro:DEPTH_DEFAULT_VALUE:<URP>/Shaders/Utils/CopyDepthPass.hlsl:41:13",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:41:13:DEPTH_DEFAULT_VALUE",
     "sym:macro:DEPTH_OP:<URP>/Shaders/Utils/CopyDepthPass.hlsl:42:13",
-    "sym:function:SampleDepth:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:7"
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:42:13:DEPTH_OP",
+    "sym:function:SampleDepth:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:7",
+    "symv2gen:function:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:7:SampleDepth",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:26:uv",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:50:10:coord",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:51:11:outDepth"
   ]
 }

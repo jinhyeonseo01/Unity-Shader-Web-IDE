@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.879Z",
+  "generatedAt": "2026-03-02T14:15:51.797Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZUFtYmllbnRPY2NsdXNpb24uc2hhZGVy",
@@ -185,6 +185,30 @@
       "startLine": 1,
       "endLine": 219,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:108:FragBilateralAfterOpaque",
+      "fileId": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "startLine": 108,
+      "endLine": 112,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:165:FragGaussianAfterOpaque",
+      "fileId": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "startLine": 165,
+      "endLine": 169,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:209:FragKawaseAfterOpaque",
+      "fileId": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "startLine": 209,
+      "endLine": 213,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -282,6 +306,9 @@
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:105:40",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SSAO.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:106:27",
     "sym:function:FragBilateralAfterOpaque:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:108:23",
+    "symv2gen:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:108:23:FragBilateralAfterOpaque",
+    "symv2gen:parameter:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:108:57:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:110:26:ao",
     "sym:pass:Pass 6:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:122:9",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:129:40",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SSAO.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:130:27",
@@ -292,12 +319,18 @@
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:162:40",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SSAO.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:163:27",
     "sym:function:FragGaussianAfterOpaque:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:165:23",
+    "symv2gen:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:165:23:FragGaussianAfterOpaque",
+    "symv2gen:parameter:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:165:56:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:167:26:ao",
     "sym:pass:Pass 9:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:179:9",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:186:40",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SSAO.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:187:27",
     "sym:pass:Pass 10:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:192:9",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:206:40",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SSAO.hlsl:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:207:27",
-    "sym:function:FragKawaseAfterOpaque:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:209:23"
+    "sym:function:FragKawaseAfterOpaque:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:209:23",
+    "symv2gen:function:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:209:23:FragKawaseAfterOpaque",
+    "symv2gen:parameter:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:209:54:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader:211:26:ao"
   ]
 }

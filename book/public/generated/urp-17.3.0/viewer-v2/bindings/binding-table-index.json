@@ -1,35 +1,83 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "generatedAt": "2026-03-02T14:15:52.476Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-02T20:48",
+  "buildVersion": "2026-03-02T23:15",
   "kind": "shader-viewer-binding-table-index-v3",
-  "bindingCount": 6470,
+  "bindingCount": 21406,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
       "chunkKey": "binding-table-0000",
       "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0000.json",
-      "entryCount": 1925,
-      "byteSize": 1364515
+      "entryCount": 1832,
+      "byteSize": 1363721
     },
     {
       "chunkKey": "binding-table-0001",
       "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0001.json",
-      "entryCount": 1930,
-      "byteSize": 1365011
+      "entryCount": 1811,
+      "byteSize": 1360251
     },
     {
       "chunkKey": "binding-table-0002",
       "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0002.json",
-      "entryCount": 2298,
-      "byteSize": 1425483
+      "entryCount": 2187,
+      "byteSize": 1424814
     },
     {
       "chunkKey": "binding-table-0003",
       "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0003.json",
-      "entryCount": 317,
-      "byteSize": 192176
+      "entryCount": 1910,
+      "byteSize": 1377148
+    },
+    {
+      "chunkKey": "binding-table-0004",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0004.json",
+      "entryCount": 1910,
+      "byteSize": 1377043
+    },
+    {
+      "chunkKey": "binding-table-0005",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0005.json",
+      "entryCount": 2097,
+      "byteSize": 1409377
+    },
+    {
+      "chunkKey": "binding-table-0006",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0006.json",
+      "entryCount": 1869,
+      "byteSize": 1370033
+    },
+    {
+      "chunkKey": "binding-table-0007",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0007.json",
+      "entryCount": 1796,
+      "byteSize": 1357428
+    },
+    {
+      "chunkKey": "binding-table-0008",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0008.json",
+      "entryCount": 1892,
+      "byteSize": 1374182
+    },
+    {
+      "chunkKey": "binding-table-0009",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0009.json",
+      "entryCount": 1873,
+      "byteSize": 1370667
+    },
+    {
+      "chunkKey": "binding-table-0010",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0010.json",
+      "entryCount": 1831,
+      "byteSize": 1363384
+    },
+    {
+      "chunkKey": "binding-table-0011",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0011.json",
+      "entryCount": 398,
+      "byteSize": 290332
     }
   ]
 }

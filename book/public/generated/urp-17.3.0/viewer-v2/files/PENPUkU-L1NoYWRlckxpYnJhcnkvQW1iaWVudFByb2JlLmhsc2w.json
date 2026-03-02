@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.634Z",
+  "generatedAt": "2026-03-02T14:15:51.660Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w",
@@ -18,6 +18,54 @@
       "startLine": 1,
       "endLine": 97,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:ReconvolveAmbientProbeWithPower",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 9,
+      "endLine": 41,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:EvaluateAmbientProbe",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 45,
+      "endLine": 58,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:EvaluateAmbientProbeSRGB",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 60,
+      "endLine": 67,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:SampleSH",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 69,
+      "endLine": 72,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:EvaluateAmbientProbeL1",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 74,
+      "endLine": 85,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:EvaluateAmbientProbeL0",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 87,
+      "endLine": 94,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,12 +78,37 @@
   ],
   "symbolIds": [
     "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9:__AMBIENTPROBE_HLSL__",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11",
     "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6:ReconvolveAmbientProbeWithPower",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:44:diffusePower",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:71:SHCoefficients",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:15:11:w",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:16:11:kModifiedLambertian0",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:17:11:kModifiedLambertian1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:18:11:kModifiedLambertian2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:22:11:wrapScaling0",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:23:11:wrapScaling1",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:24:11:wrapScaling2",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:27:12:ambient6",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:28:12:ambient0",
     "sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7:EvaluateAmbientProbe",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:34:normalWS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:51:11:res",
     "sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7:EvaluateAmbientProbeSRGB",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:38:normalWS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:62:11:res",
     "sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7:SampleSH",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:22:normalWS",
     "sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7",
-    "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7:EvaluateAmbientProbeL1",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:36:normalWS",
+    "symv2gen:variable:<CORE>/ShaderLibrary/AmbientProbe.hlsl:77:11:SHCoefficients",
+    "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7",
+    "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7:EvaluateAmbientProbeL0"
   ]
 }

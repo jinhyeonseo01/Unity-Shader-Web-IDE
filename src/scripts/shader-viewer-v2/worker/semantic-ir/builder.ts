@@ -162,7 +162,7 @@ function buildStructRegistry(
   resolveTypeRef: (typeName: string | null | undefined) => string,
 ): {
   structs: StructTypeEntry[];
-  structByTypeRefId: Map<string, StructTypeEntry>;
+  structByTypeRefId: Map<string, StructTypeEntry[]>;
   structByName: Map<string, StructTypeEntry[]>;
 } {
   const structSymbols = symbols.filter((symbol) => symbol.kind === "struct");
@@ -175,16 +175,16 @@ function buildStructRegistry(
   }
 
   const structs: StructTypeEntry[] = [];
-  const structByTypeRefId = new Map<string, StructTypeEntry>();
+  const structByTypeRefId = new Map<string, StructTypeEntry[]>();
   const structByName = new Map<string, StructTypeEntry[]>();
 
   for (const structSymbol of structSymbols) {
-    const structTypeRefId = resolveTypeRef(structSymbol.name);
+    const structTypeRefId = structSymbol.typeRefId || resolveTypeRef(structSymbol.name);
     const fields: StructFieldEntry[] = (fieldsByContainer.get(structSymbol.symbolId) || [])
       .map((field) => ({
         fieldId: `field:${field.symbolId}`,
         name: field.name,
-        typeRefId: resolveTypeRef(field.detail || null),
+        typeRefId: field.typeRefId || resolveTypeRef(field.detail || null),
         range: field.range,
         symbolId: field.symbolId,
       }));
@@ -197,7 +197,9 @@ function buildStructRegistry(
       fields,
     };
     structs.push(entry);
-    structByTypeRefId.set(entry.typeRefId, entry);
+    const byType = structByTypeRefId.get(entry.typeRefId) || [];
+    byType.push(entry);
+    structByTypeRefId.set(entry.typeRefId, byType);
     const byName = structByName.get(entry.name) || [];
     byName.push(entry);
     structByName.set(entry.name, byName);
@@ -218,7 +220,7 @@ function createEmptySemanticIr(fileId: string): SemanticIrDocument {
     bindingsByScopeId: new Map<string, BindingEntry[]>(),
     bindingsByName: new Map<string, BindingEntry[]>(),
     structs: [],
-    structByTypeRefId: new Map<string, StructTypeEntry>(),
+    structByTypeRefId: new Map<string, StructTypeEntry[]>(),
     structByName: new Map<string, StructTypeEntry[]>(),
     uses: [],
   };
@@ -268,9 +270,32 @@ export function buildSemanticIr(input: SemanticIrBuildInput): SemanticIrDocument
   for (const symbol of input.symbols || []) {
     const declKind = mapDeclKind(symbol.kind);
     if (!declKind) continue;
-    const typeRefId = symbol.kind === "function"
-      ? resolveTypeRef(symbol.detail || null)
-      : resolveTypeRef(symbol.detail || symbol.name);
+    let typeRefId: string;
+    if (symbol.typeRefId) {
+      typeRefId = symbol.typeRefId;
+      if (!document.typeRefById.has(typeRefId)) {
+        const fallbackName = normalizeTypeName(symbol.detail || symbol.name || typeRefId.replace(/^type:/, "")) || "unknown";
+        const fallback = createTypeRefFromName(fallbackName);
+        const hydrated: TypeRef = {
+          ...fallback,
+          typeRefId,
+          sourceFileId: symbol.fileId,
+          sourceScopeId: symbol.scopeId || null,
+        };
+        document.typeRefById.set(typeRefId, hydrated);
+        document.typeRefs.push(hydrated);
+        const lowered = hydrated.name.toLowerCase();
+        const list = document.typeRefByName.get(lowered) || [];
+        if (!list.includes(typeRefId)) {
+          list.push(typeRefId);
+          document.typeRefByName.set(lowered, list);
+        }
+      }
+    } else {
+      typeRefId = symbol.kind === "function"
+        ? resolveTypeRef(symbol.detail || null)
+        : resolveTypeRef(symbol.detail || symbol.name);
+    }
     const binding: BindingEntry = {
       bindingId: `bind:${symbol.symbolId}`,
       fileId: symbol.fileId,
@@ -280,6 +305,7 @@ export function buildSemanticIr(input: SemanticIrBuildInput): SemanticIrDocument
       typeRefId,
       declRange: symbol.range,
       symbolId: symbol.symbolId,
+      containerBindingId: symbol.containerSymbolId ? `bind:${symbol.containerSymbolId}` : null,
     };
     bindings.push(binding);
   }
@@ -323,5 +349,8 @@ export function toSemanticTypeRef(record: ViewerV2TypeRef): TypeRef {
     cols: record.cols ?? null,
     arraySize: record.arraySize ?? null,
     targetTypeId: record.targetTypeId ?? null,
+    qualifiedKey: record.qualifiedKey,
+    sourceFileId: record.sourceFileId ?? null,
+    sourceScopeId: record.sourceScopeId ?? null,
   };
 }

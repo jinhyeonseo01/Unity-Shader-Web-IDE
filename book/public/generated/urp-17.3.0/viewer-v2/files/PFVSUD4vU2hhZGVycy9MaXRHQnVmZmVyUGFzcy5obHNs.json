@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.791Z",
+  "generatedAt": "2026-03-02T14:15:51.750Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9MaXRHQnVmZmVyUGFzcy5obHNs",
@@ -18,6 +18,54 @@
       "startLine": 1,
       "endLine": 249,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/LitGBufferPass.hlsl:24",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 24,
+      "endLine": 33,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/LitGBufferPass.hlsl:35",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 35,
+      "endLine": 71,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/LitGBufferPass.hlsl:73:InitializeInputData",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 73,
+      "endLine": 111,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/LitGBufferPass.hlsl:113:InitializeBakedGIData",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 113,
+      "endLine": 132,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/LitGBufferPass.hlsl:139:LitGBufferPassVertex",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 139,
+      "endLine": 196,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/LitGBufferPass.hlsl:199:LitGBufferPassFragment",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "startLine": 199,
+      "endLine": 246,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,16 +78,50 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_LIT_GBUFFER_PASS_INCLUDED:<URP>/Shaders/LitGBufferPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/LitGBufferPass.hlsl:2:9:UNIVERSAL_LIT_GBUFFER_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/LitGBufferPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/LitGBufferPass.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/LitGBufferPass.hlsl:7:15",
     "sym:macro:REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR:<URP>/Shaders/LitGBufferPass.hlsl:15:9",
+    "symv2gen:macro:<URP>/Shaders/LitGBufferPass.hlsl:15:9:REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR",
     "sym:macro:REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR:<URP>/Shaders/LitGBufferPass.hlsl:19:9",
+    "symv2gen:macro:<URP>/Shaders/LitGBufferPass.hlsl:19:9:REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR",
     "sym:struct:Attributes:<URP>/Shaders/LitGBufferPass.hlsl:24:8",
+    "symv2gen:struct:<URP>/Shaders/LitGBufferPass.hlsl:24:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/LitGBufferPass.hlsl:35:8",
+    "symv2gen:struct:<URP>/Shaders/LitGBufferPass.hlsl:35:8:Varyings",
     "sym:function:InitializeInputData:<URP>/Shaders/LitGBufferPass.hlsl:73:6",
+    "symv2gen:function:<URP>/Shaders/LitGBufferPass.hlsl:73:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:73:35:input",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:73:48:normalTS",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:73:72:inputData",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:82:11:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:84:15:sgn",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:85:16:bitangent",
     "sym:function:InitializeBakedGIData:<URP>/Shaders/LitGBufferPass.hlsl:113:6",
+    "symv2gen:function:<URP>/Shaders/LitGBufferPass.hlsl:113:6:InitializeBakedGIData",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:113:37:input",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:113:60:inputData",
     "sym:function:LitGBufferPassVertex:<URP>/Shaders/LitGBufferPass.hlsl:139:10",
-    "sym:function:LitGBufferPassFragment:<URP>/Shaders/LitGBufferPass.hlsl:199:19"
+    "symv2gen:function:<URP>/Shaders/LitGBufferPass.hlsl:139:10:LitGBufferPassVertex",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:139:42:input",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:141:14:output",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:147:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:152:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:160:14:sign",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:161:15:tangentWS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:169:15:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:170:15:viewDirTS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:181:15:vertexLight",
+    "sym:function:LitGBufferPassFragment:<URP>/Shaders/LitGBufferPass.hlsl:199:19",
+    "symv2gen:function:<URP>/Shaders/LitGBufferPass.hlsl:199:19:LitGBufferPassFragment",
+    "symv2gen:parameter:<URP>/Shaders/LitGBufferPass.hlsl:199:51:input",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:206:15:viewDirTS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:208:15:viewDirWS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:209:15:viewDirTS",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:214:17:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:221:15:inputData",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:235:14:brdfData",
+    "symv2gen:variable:<URP>/Shaders/LitGBufferPass.hlsl:238:11:mainLight"
   ]
 }

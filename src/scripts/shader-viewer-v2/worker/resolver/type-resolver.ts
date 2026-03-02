@@ -20,6 +20,9 @@ function toRuntimeTypeRef(record: any): ViewerV2TypeRef {
     cols: record.cols ?? null,
     arraySize: record.arraySize ?? null,
     targetTypeId: record.targetTypeId ?? null,
+    qualifiedKey: record.qualifiedKey,
+    sourceFileId: record.sourceFileId ?? null,
+    sourceScopeId: record.sourceScopeId ?? null,
   };
 }
 
@@ -323,8 +326,8 @@ export function collectStructFieldSymbols(
   const out: ViewerV2Symbol[] = [];
   const seen = new Set<string>();
 
-  const localStruct = doc.semanticIr.structByTypeRefId.get(structTypeRefId);
-  if (localStruct) {
+  const localStructs = doc.semanticIr.structByTypeRefId.get(structTypeRefId) || [];
+  for (const localStruct of localStructs) {
     for (const field of localStruct.fields) {
       if (!field.symbolId || seen.has(field.symbolId)) continue;
       const symbol = doc.symbols.find((item) => item.symbolId === field.symbolId);
@@ -336,14 +339,15 @@ export function collectStructFieldSymbols(
 
   for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
     if (openDoc.fileId === doc.fileId) continue;
-    const openStruct = openDoc.semanticIr.structByTypeRefId.get(structTypeRefId);
-    if (!openStruct) continue;
-    for (const field of openStruct.fields) {
-      if (!field.symbolId || seen.has(field.symbolId)) continue;
-      const symbol = openDoc.symbols.find((item) => item.symbolId === field.symbolId);
-      if (!symbol) continue;
-      seen.add(symbol.symbolId);
-      out.push(symbol);
+    const openStructs = openDoc.semanticIr.structByTypeRefId.get(structTypeRefId) || [];
+    for (const openStruct of openStructs) {
+      for (const field of openStruct.fields) {
+        if (!field.symbolId || seen.has(field.symbolId)) continue;
+        const symbol = openDoc.symbols.find((item) => item.symbolId === field.symbolId);
+        if (!symbol) continue;
+        seen.add(symbol.symbolId);
+        out.push(symbol);
+      }
     }
   }
 

@@ -2,18 +2,107 @@ import type { ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
+import { splitTopLevelCommaSegments } from "../semantic/signature-utils";
 import { routeQueryContext } from "../router/context-router";
 
 function findCallContext(line: string, col: number): { name: string; argIndex: number } | null {
   const left = line.slice(0, Math.max(0, col - 1));
-  const open = left.lastIndexOf("(");
-  if (open < 0) return null;
-  const before = left.slice(0, open).trimEnd();
-  const nameMatch = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(before);
-  if (!nameMatch) return null;
-  const args = left.slice(open + 1).trim();
-  const argIndex = args ? args.split(",").length - 1 : 0;
-  return { name: nameMatch[1], argIndex: Math.max(0, argIndex) };
+  type CallFrame = {
+    name: string | null;
+    commaCount: number;
+    hasAnyArgToken: boolean;
+  };
+  const frames: CallFrame[] = [];
+  let inString = false;
+  let stringQuote = "";
+  let escaped = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < left.length; i += 1) {
+    const ch = left[i];
+    const next = left[i + 1] || "";
+
+    if (!inString && !inBlockComment && ch === "/" && next === "/") {
+      break;
+    }
+
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === stringQuote) {
+        inString = false;
+        stringQuote = "";
+      }
+      continue;
+    }
+
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 1;
+      continue;
+    }
+
+    if (ch === "\"" || ch === "'") {
+      inString = true;
+      stringQuote = ch;
+      escaped = false;
+      continue;
+    }
+
+    if (ch === "(") {
+      if (frames.length > 0) {
+        frames[frames.length - 1].hasAnyArgToken = true;
+      }
+      const before = left.slice(0, i).trimEnd();
+      const nameMatch = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(before);
+      frames.push({
+        name: nameMatch ? nameMatch[1] : null,
+        commaCount: 0,
+        hasAnyArgToken: false,
+      });
+      continue;
+    }
+
+    if (ch === ")") {
+      if (frames.length > 0) frames.pop();
+      continue;
+    }
+
+    if (frames.length === 0) continue;
+    const active = frames[frames.length - 1];
+    if (ch === ",") {
+      active.commaCount += 1;
+      continue;
+    }
+    if (!/\s/.test(ch)) {
+      active.hasAnyArgToken = true;
+    }
+  }
+
+  for (let i = frames.length - 1; i >= 0; i -= 1) {
+    const frame = frames[i];
+    if (!frame.name) continue;
+    const argIndex = frame.commaCount;
+    if (!frame.hasAnyArgToken && frame.commaCount === 0) {
+      return { name: frame.name, argIndex: 0 };
+    }
+    return { name: frame.name, argIndex: Math.max(0, argIndex) };
+  }
+  return null;
 }
 
 function toSignature(symbol: ViewerV2Symbol) {
@@ -21,9 +110,8 @@ function toSignature(symbol: ViewerV2Symbol) {
   const open = label.indexOf("(");
   const close = label.lastIndexOf(")");
   const paramsRaw = open >= 0 && close > open ? label.slice(open + 1, close) : "";
-  const parameters = paramsRaw
-    .split(",")
-    .map((part) => part.trim())
+  const parameters = splitTopLevelCommaSegments(paramsRaw)
+    .map((part) => part.text.trim())
     .filter(Boolean)
     .map((part) => ({ label: part }));
   return {

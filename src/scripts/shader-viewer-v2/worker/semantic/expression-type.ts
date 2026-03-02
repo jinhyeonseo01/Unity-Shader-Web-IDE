@@ -3,6 +3,7 @@ import type { DocumentIndex } from "../types";
 import { IndexStore } from "../index-store";
 import { inferBaseIdentifierType, normalizeTypeName } from "./type-inference";
 import { stripOuterParens } from "./type-system";
+import { collectScopeChain, findInnermostScope } from "./scope-graph";
 
 export function isKnownTypeName(typeSet: Set<string>, typeName: string | null): boolean {
   const normalized = normalizeTypeName(typeName);
@@ -36,6 +37,22 @@ function resolveStructFieldType(
     const field = fields.find((item) => item.name === fieldName);
     if (field) return normalizeTypeName(field.detail || null);
   }
+  return null;
+}
+
+function scopeDistance(scopeChain: string[], scopeId: string): number {
+  const idx = scopeChain.indexOf(scopeId);
+  return idx >= 0 ? idx : Number.MAX_SAFE_INTEGER;
+}
+
+function resolveTypeNameByTypeRefId(store: IndexStore, doc: DocumentIndex, typeRefId: string | null | undefined): string | null {
+  const id = String(typeRefId || "").trim();
+  if (!id) return null;
+  const local = doc.semanticIr.typeRefById.get(id);
+  if (local?.name) return normalizeTypeName(local.name);
+  const project = store.getTypeRefById(id);
+  if (project?.name) return normalizeTypeName(project.name);
+  if (id.startsWith("type:")) return normalizeTypeName(id.slice("type:".length));
   return null;
 }
 
@@ -106,8 +123,37 @@ export function inferExpressionTypeAtLine(params: {
   const identifier = /^([A-Za-z_][A-Za-z0-9_]*)$/.exec(text);
   if (!identifier) return null;
   const name = identifier[1];
+  const scope = findInnermostScope(params.doc.localScopes, params.lineNo);
+  const currentScopeChain = params.scopeChain && params.scopeChain.length > 0
+    ? params.scopeChain
+    : collectScopeChain(params.doc.localScopes, scope?.scopeId || null);
+  const localBindings = (params.doc.semanticIr.bindingsByName.get(name) || [])
+    .filter((binding) => binding.declRange.start.line <= params.lineNo)
+    .sort((a, b) => {
+      const distA = scopeDistance(currentScopeChain, a.scopeId);
+      const distB = scopeDistance(currentScopeChain, b.scopeId);
+      if (distA !== distB) return distA - distB;
+      return b.declRange.start.line - a.declRange.start.line;
+    });
+  if (localBindings.length > 0) {
+    const localTypeByBinding = resolveTypeNameByTypeRefId(params.store, params.doc, localBindings[0].typeRefId);
+    if (localTypeByBinding) return localTypeByBinding;
+  }
+
   const localType = normalizeTypeName(inferBaseIdentifierType(name, params.doc.symbols, params.lineNo, params.scopeChain));
   if (localType) return localType;
+
+  const projectBindings = params.store.getProjectBindingsByName(name)
+    .sort((a, b) => {
+      const sameFileA = a.fileId === params.doc.fileId ? 0 : 1;
+      const sameFileB = b.fileId === params.doc.fileId ? 0 : 1;
+      if (sameFileA !== sameFileB) return sameFileA - sameFileB;
+      return Math.abs(a.declRange.start.line - params.lineNo) - Math.abs(b.declRange.start.line - params.lineNo);
+    });
+  if (projectBindings.length > 0) {
+    const projectTypeByBinding = resolveTypeNameByTypeRefId(params.store, params.doc, projectBindings[0].typeRefId);
+    if (projectTypeByBinding) return projectTypeByBinding;
+  }
 
   const projectTyped = collectSymbolsByName(params.store, params.doc, name).find(
     (symbol) => symbol.kind === "variable" || symbol.kind === "parameter" || symbol.kind === "field",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.847Z",
+  "generatedAt": "2026-03-02T14:15:51.777Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXQuc2hhZGVy",
@@ -229,6 +229,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl:<URP>/Shaders/SimpleLit.shader:120:36",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/SimpleLit.shader:137:36",
     "sym:macro:BUMP_SCALE_NOT_SUPPORTED:<URP>/Shaders/SimpleLit.shader:141:21",
+    "symv2gen:macro:<URP>/Shaders/SimpleLit.shader:141:21:BUMP_SCALE_NOT_SUPPORTED",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl:<URP>/Shaders/SimpleLit.shader:145:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl:<URP>/Shaders/SimpleLit.shader:146:23",
     "sym:pass:Pass 2:<URP>/Shaders/SimpleLit.shader:150:9",
@@ -240,6 +241,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl:<URP>/Shaders/SimpleLit.shader:243:36",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/SimpleLit.shader:264:36",
     "sym:macro:BUMP_SCALE_NOT_SUPPORTED:<URP>/Shaders/SimpleLit.shader:268:21",
+    "symv2gen:macro:<URP>/Shaders/SimpleLit.shader:268:21:BUMP_SCALE_NOT_SUPPORTED",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl:<URP>/Shaders/SimpleLit.shader:272:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitGBufferPass.hlsl:<URP>/Shaders/SimpleLit.shader:273:23",
     "sym:pass:Pass 4:<URP>/Shaders/SimpleLit.shader:277:9",
@@ -262,6 +264,7 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/SimpleLit.shader:444:36",
     "sym:pass:Pass 9:<URP>/Shaders/SimpleLit.shader:448:9",
     "sym:macro:APPLICATION_SPACE_WARP_MOTION:<URP>/Shaders/SimpleLit.shader:467:21",
+    "symv2gen:macro:<URP>/Shaders/SimpleLit.shader:467:21:APPLICATION_SPACE_WARP_MOTION",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl:<URP>/Shaders/SimpleLit.shader:468:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl:<URP>/Shaders/SimpleLit.shader:469:36"
   ]

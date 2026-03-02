@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.849Z",
+  "generatedAt": "2026-03-02T14:15:51.779Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRJbnB1dC5obHNs",
@@ -18,6 +18,30 @@
       "startLine": 1,
       "endLine": 93,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:34:SetupDOTSSimpleLitMaterialPropertyCaches",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 34,
+      "endLine": 41,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:56:SampleSpecularSmoothness",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 56,
+      "endLine": 70,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:72:InitializeSimpleLitSurfaceData",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 72,
+      "endLine": 90,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,17 +54,47 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED:<URP>/Shaders/SimpleLitInput.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:2:9:UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/SimpleLitInput.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/SimpleLitInput.hlsl:5:11",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/SimpleLitInput.hlsl:6:11",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:9:12:_BaseMap_ST",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:10:12:_BaseMap_TexelSize",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:11:11:_BaseColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:12:11:_SpecColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:13:11:_EmissionColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:14:10:_Cutoff",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:15:10:_Surface",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:28:15:unity_DOTS_Sampled_BaseColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:29:15:unity_DOTS_Sampled_SpecColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:30:15:unity_DOTS_Sampled_EmissionColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:31:15:unity_DOTS_Sampled_Cutoff",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:32:15:unity_DOTS_Sampled_Surface",
     "sym:function:SetupDOTSSimpleLitMaterialPropertyCaches:<URP>/Shaders/SimpleLitInput.hlsl:34:6",
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:34:6:SetupDOTSSimpleLitMaterialPropertyCaches",
     "sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/SimpleLitInput.hlsl:44:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:44:9:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES",
     "sym:macro:_BaseColor:<URP>/Shaders/SimpleLitInput.hlsl:46:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:46:9:_BaseColor",
     "sym:macro:_SpecColor:<URP>/Shaders/SimpleLitInput.hlsl:47:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:47:9:_SpecColor",
     "sym:macro:_EmissionColor:<URP>/Shaders/SimpleLitInput.hlsl:48:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:48:9:_EmissionColor",
     "sym:macro:_Cutoff:<URP>/Shaders/SimpleLitInput.hlsl:49:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:49:9:_Cutoff",
     "sym:macro:_Surface:<URP>/Shaders/SimpleLitInput.hlsl:50:9",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:50:9:_Surface",
     "sym:function:SampleSpecularSmoothness:<URP>/Shaders/SimpleLitInput.hlsl:56:7",
-    "sym:function:InitializeSimpleLitSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:13"
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:56:7:SampleSpecularSmoothness",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:39:uv",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:48:alpha",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:61:specColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:58:11:specularSmoothness",
+    "sym:function:InitializeSimpleLitSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:13",
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:72:13:InitializeSimpleLitSurfaceData",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:72:51:uv",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:72:71:outSurfaceData",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:76:11:albedoAlpha",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:83:11:specularSmoothness"
   ]
 }

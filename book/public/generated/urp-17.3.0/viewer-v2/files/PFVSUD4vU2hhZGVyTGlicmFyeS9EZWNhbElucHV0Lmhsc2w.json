@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.713Z",
+  "generatedAt": "2026-03-02T14:15:51.706Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNhbElucHV0Lmhsc2w",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 15,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4",
+      "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DecalInput.hlsl",
+      "startLine": 4,
+      "endLine": 13,
+      "kind": "struct"
     }
   ],
   "tokenContexts": [
@@ -30,6 +38,15 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_DECAL_INPUT_INCLUDED:<URP>/ShaderLibrary/DecalInput.hlsl:2:9",
-    "sym:struct:DecalSurfaceData:<URP>/ShaderLibrary/DecalInput.hlsl:4:8"
+    "symv2gen:macro:<URP>/ShaderLibrary/DecalInput.hlsl:2:9:UNIVERSAL_DECAL_INPUT_INCLUDED",
+    "sym:struct:DecalSurfaceData:<URP>/ShaderLibrary/DecalInput.hlsl:4:8",
+    "symv2gen:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4:8:DecalSurfaceData",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:6:11:baseColor",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:7:11:normalWS",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:8:11:emissive",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:9:10:metallic",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:10:10:occlusion",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:11:10:smoothness",
+    "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:12:10:MAOSAlpha"
   ]
 }

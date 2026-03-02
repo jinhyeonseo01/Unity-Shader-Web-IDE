@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.758Z",
+  "generatedAt": "2026-03-02T14:15:51.732Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHMyRENvbW1vbi5obHNs",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 36,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:13:CommonNormalsVertex",
+      "fileId": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "startLine": 13,
+      "endLine": 25,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:CommonNormalsFragment",
+      "fileId": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "startLine": 27,
+      "endLine": 33,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,8 +46,17 @@
   ],
   "symbolIds": [
     "sym:macro:_NORMALS_2D_COMMON:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:2:9:_NORMALS_2D_COMMON",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:4:11",
     "sym:function:CommonNormalsVertex:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:13:10",
-    "sym:function:CommonNormalsFragment:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:7"
+    "symv2gen:function:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:13:10:CommonNormalsVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:13:41:input",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:15:14:o",
+    "sym:function:CommonNormalsFragment:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:7",
+    "symv2gen:function:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:7:CommonNormalsFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:38:input",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:51:color",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:29:17:mainTex",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:30:17:normalTS"
   ]
 }

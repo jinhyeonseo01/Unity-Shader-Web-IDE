@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.878Z",
+  "generatedAt": "2026-03-02T14:15:51.797Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/Sampling.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TYW1wbGluZy5zaGFkZXI",
@@ -35,6 +35,14 @@
       "startLine": 1,
       "endLine": 46,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/Sampling.shader:27:FragBoxDownsample",
+      "fileId": "<URP>/Shaders/Utils/Sampling.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Sampling.shader",
+      "startLine": 27,
+      "endLine": 41,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -56,6 +64,12 @@
     "sym:pass:Pass 1:<URP>/Shaders/Utils/Sampling.shader:9:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/Sampling.shader:20:23",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/Sampling.shader:21:23",
-    "sym:function:FragBoxDownsample:<URP>/Shaders/Utils/Sampling.shader:27:19"
+    "symv2gen:variable:<URP>/Shaders/Utils/Sampling.shader:25:19:_SampleOffset",
+    "sym:function:FragBoxDownsample:<URP>/Shaders/Utils/Sampling.shader:27:19",
+    "symv2gen:function:<URP>/Shaders/Utils/Sampling.shader:27:19:FragBoxDownsample",
+    "symv2gen:parameter:<URP>/Shaders/Utils/Sampling.shader:27:46:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/Sampling.shader:31:24:uv",
+    "symv2gen:variable:<URP>/Shaders/Utils/Sampling.shader:32:24:d",
+    "symv2gen:variable:<URP>/Shaders/Utils/Sampling.shader:34:23:s"
   ]
 }

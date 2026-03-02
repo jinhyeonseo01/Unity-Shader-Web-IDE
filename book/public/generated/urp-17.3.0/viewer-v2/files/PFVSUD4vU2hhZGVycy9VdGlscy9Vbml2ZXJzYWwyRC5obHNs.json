@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.882Z",
+  "generatedAt": "2026-03-02T14:15:51.800Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 48,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 4,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 11,
+      "endLine": 16,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 18,
+      "endLine": 30,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:32:frag",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 32,
+      "endLine": 45,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,9 +62,22 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/Utils/Universal2D.hlsl:2:9:UNIVERSAL_FALLBACK_2D_INCLUDED",
     "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+    "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+    "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
     "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
-    "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7"
+    "symv2gen:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:10:vert",
+    "symv2gen:parameter:<URP>/Shaders/Utils/Universal2D.hlsl:18:26:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:20:14:output",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:25:26:vertexInput",
+    "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7",
+    "symv2gen:function:<URP>/Shaders/Utils/Universal2D.hlsl:32:7:frag",
+    "symv2gen:parameter:<URP>/Shaders/Utils/Universal2D.hlsl:32:21:input",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:35:11:uv",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:36:11:texColor",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:37:11:color",
+    "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:38:10:alpha"
   ]
 }

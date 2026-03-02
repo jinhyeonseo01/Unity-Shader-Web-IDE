@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.739Z",
+  "generatedAt": "2026-03-02T14:15:51.721Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuZGVwcmVjYXRlZC5obHNs",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 18,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:9:ComputeScreenPos",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
+      "startLine": 9,
+      "endLine": 15,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,7 +38,11 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_SHADER_VARIABLES_FUNCTIONS_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:2:9:UNITY_SHADER_VARIABLES_FUNCTIONS_DEPRECATED_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:4:11",
-    "sym:function:ComputeScreenPos:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:9:8"
+    "sym:function:ComputeScreenPos:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:9:8",
+    "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:9:8:ComputeScreenPos",
+    "symv2gen:parameter:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:9:32:positionCS",
+    "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:11:12:o"
   ]
 }

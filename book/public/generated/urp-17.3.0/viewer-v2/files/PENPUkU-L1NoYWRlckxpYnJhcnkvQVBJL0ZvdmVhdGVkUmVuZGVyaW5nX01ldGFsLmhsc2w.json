@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.637Z",
+  "generatedAt": "2026-03-02T14:15:51.661Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL0ZvdmVhdGVkUmVuZGVyaW5nX01ldGFsLmhsc2w",
@@ -18,6 +18,62 @@
       "startLine": 1,
       "endLine": 90,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:15:RemapFoveatedRenderingLinearToNonUniform",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 15,
+      "endLine": 26,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:28:RemapFoveatedRenderingPrevFrameLinearToNonUniform",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 28,
+      "endLine": 32,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:34:RemapFoveatedRenderingDensity",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 34,
+      "endLine": 38,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:40:RemapFoveatedRenderingPrevFrameDensity",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 40,
+      "endLine": 44,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:46:RemapFoveatedRenderingNonUniformToLinear",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 46,
+      "endLine": 57,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:59:RemapFoveatedRenderingPrevFrameNonUniformToLinear",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 59,
+      "endLine": 63,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:RemapFoveatedRenderingNonUniformToLinearCS",
+      "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "startLine": 65,
+      "endLine": 78,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,12 +86,36 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_FOVEATED_RENDERING_METAL_INCLUDED:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:2:9",
+    "symv2gen:macro:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:2:9:UNITY_FOVEATED_RENDERING_METAL_INCLUDED",
+    "symv2gen:variable:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:12:12:_UV_HlslccVRRDistort",
+    "symv2gen:variable:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:13:12:_UV_HlslccVRRResolve",
     "sym:function:RemapFoveatedRenderingLinearToNonUniform:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:15:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:15:12:RemapFoveatedRenderingLinearToNonUniform",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:15:60:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:15:69:yFlip",
     "sym:function:RemapFoveatedRenderingPrevFrameLinearToNonUniform:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:28:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:28:12:RemapFoveatedRenderingPrevFrameLinearToNonUniform",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:28:69:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:28:78:yFlip",
     "sym:function:RemapFoveatedRenderingDensity:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:34:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:34:12:RemapFoveatedRenderingDensity",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:34:49:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:34:58:yFlip",
     "sym:function:RemapFoveatedRenderingPrevFrameDensity:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:40:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:40:12:RemapFoveatedRenderingPrevFrameDensity",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:40:58:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:40:67:yFlip",
     "sym:function:RemapFoveatedRenderingNonUniformToLinear:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:46:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:46:12:RemapFoveatedRenderingNonUniformToLinear",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:46:60:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:46:69:yFlip",
     "sym:function:RemapFoveatedRenderingPrevFrameNonUniformToLinear:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:59:12",
-    "sym:function:RemapFoveatedRenderingNonUniformToLinearCS:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:12"
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:59:12:RemapFoveatedRenderingPrevFrameNonUniformToLinear",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:59:69:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:59:78:yFlip",
+    "sym:function:RemapFoveatedRenderingNonUniformToLinearCS:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:12",
+    "symv2gen:function:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:12:RemapFoveatedRenderingNonUniformToLinearCS",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:62:uv",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:65:71:yFlip"
   ]
 }

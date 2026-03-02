@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.874Z",
+  "generatedAt": "2026-03-02T14:15:51.794Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdC5zaGFkZXI",
@@ -410,6 +410,30 @@
       "startLine": 1,
       "endLine": 368,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CoreBlit.shader:17:FragmentURPBlit",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "startLine": 17,
+      "endLine": 35,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CoreBlit.shader:339:FragmentURPBlitBilinearSampler",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "startLine": 339,
+      "endLine": 342,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CoreBlit.shader:358:FragmentURPBlitPointSampler",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "startLine": 358,
+      "endLine": 361,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -582,6 +606,12 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:11:19",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:13:19",
     "sym:function:FragmentURPBlit:<URP>/Shaders/Utils/CoreBlit.shader:17:15",
+    "symv2gen:function:<URP>/Shaders/Utils/CoreBlit.shader:17:15:FragmentURPBlit",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CoreBlit.shader:17:40:input",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CoreBlit.shader:17:60:blitsampler",
+    "symv2gen:variable:<URP>/Shaders/Utils/CoreBlit.shader:19:19:color",
+    "symv2gen:variable:<URP>/Shaders/Utils/CoreBlit.shader:26:19:debugColor",
+    "symv2gen:variable:<URP>/Shaders/Utils/CoreBlit.shader:27:20:uv",
     "sym:subshader:SubShader 1:<URP>/Shaders/Utils/CoreBlit.shader:38:5",
     "sym:pass:Pass 1:<URP>/Shaders/Utils/CoreBlit.shader:44:9",
     "sym:pass:Pass 2:<URP>/Shaders/Utils/CoreBlit.shader:56:9",
@@ -594,14 +624,19 @@
     "sym:pass:Pass 9:<URP>/Shaders/Utils/CoreBlit.shader:140:9",
     "sym:pass:Pass 10:<URP>/Shaders/Utils/CoreBlit.shader:153:9",
     "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:161:25",
+    "symv2gen:macro:<URP>/Shaders/Utils/CoreBlit.shader:161:25:WITH_ALPHA_BLEND",
     "sym:pass:Pass 11:<URP>/Shaders/Utils/CoreBlit.shader:166:9",
     "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:174:25",
+    "symv2gen:macro:<URP>/Shaders/Utils/CoreBlit.shader:174:25:WITH_ALPHA_BLEND",
     "sym:pass:Pass 12:<URP>/Shaders/Utils/CoreBlit.shader:179:9",
     "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:187:25",
+    "symv2gen:macro:<URP>/Shaders/Utils/CoreBlit.shader:187:25:WITH_ALPHA_BLEND",
     "sym:pass:Pass 13:<URP>/Shaders/Utils/CoreBlit.shader:192:9",
     "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:200:25",
+    "symv2gen:macro:<URP>/Shaders/Utils/CoreBlit.shader:200:25:WITH_ALPHA_BLEND",
     "sym:pass:Pass 14:<URP>/Shaders/Utils/CoreBlit.shader:205:9",
     "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:213:25",
+    "symv2gen:macro:<URP>/Shaders/Utils/CoreBlit.shader:213:25:WITH_ALPHA_BLEND",
     "sym:pass:Pass 15:<URP>/Shaders/Utils/CoreBlit.shader:218:9",
     "sym:pass:Pass 16:<URP>/Shaders/Utils/CoreBlit.shader:230:9",
     "sym:pass:Pass 17:<URP>/Shaders/Utils/CoreBlit.shader:242:9",
@@ -613,7 +648,11 @@
     "sym:pass:Pass 23:<URP>/Shaders/Utils/CoreBlit.shader:315:9",
     "sym:pass:Pass 24:<URP>/Shaders/Utils/CoreBlit.shader:328:9",
     "sym:function:FragmentURPBlitBilinearSampler:<URP>/Shaders/Utils/CoreBlit.shader:339:19",
+    "symv2gen:function:<URP>/Shaders/Utils/CoreBlit.shader:339:19:FragmentURPBlitBilinearSampler",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CoreBlit.shader:339:59:input",
     "sym:pass:Pass 25:<URP>/Shaders/Utils/CoreBlit.shader:347:9",
-    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/CoreBlit.shader:358:19"
+    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/CoreBlit.shader:358:19",
+    "symv2gen:function:<URP>/Shaders/Utils/CoreBlit.shader:358:19:FragmentURPBlitPointSampler",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CoreBlit.shader:358:56:input"
   ]
 }

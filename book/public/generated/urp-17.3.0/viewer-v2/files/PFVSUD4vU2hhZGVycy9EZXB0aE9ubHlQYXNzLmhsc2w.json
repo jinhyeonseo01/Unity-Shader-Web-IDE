@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.786Z",
+  "generatedAt": "2026-03-02T14:15:51.747Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZXB0aE9ubHlQYXNzLmhsc2w",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 56,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/DepthOnlyPass.hlsl:9",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "startLine": 9,
+      "endLine": 14,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/DepthOnlyPass.hlsl:16",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "startLine": 16,
+      "endLine": 24,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/DepthOnlyPass.hlsl:26:DepthOnlyVertex",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "startLine": 26,
+      "endLine": 38,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/DepthOnlyPass.hlsl:40:DepthOnlyFragment",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "startLine": 40,
+      "endLine": 54,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,11 +62,19 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED:<URP>/Shaders/DepthOnlyPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/DepthOnlyPass.hlsl:2:9:UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/DepthOnlyPass.hlsl:4:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/DepthOnlyPass.hlsl:6:15",
     "sym:struct:Attributes:<URP>/Shaders/DepthOnlyPass.hlsl:9:8",
+    "symv2gen:struct:<URP>/Shaders/DepthOnlyPass.hlsl:9:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/DepthOnlyPass.hlsl:16:8",
+    "symv2gen:struct:<URP>/Shaders/DepthOnlyPass.hlsl:16:8:Varyings",
     "sym:function:DepthOnlyVertex:<URP>/Shaders/DepthOnlyPass.hlsl:26:10",
-    "sym:function:DepthOnlyFragment:<URP>/Shaders/DepthOnlyPass.hlsl:40:6"
+    "symv2gen:function:<URP>/Shaders/DepthOnlyPass.hlsl:26:10:DepthOnlyVertex",
+    "symv2gen:parameter:<URP>/Shaders/DepthOnlyPass.hlsl:26:37:input",
+    "symv2gen:variable:<URP>/Shaders/DepthOnlyPass.hlsl:28:14:output",
+    "sym:function:DepthOnlyFragment:<URP>/Shaders/DepthOnlyPass.hlsl:40:6",
+    "symv2gen:function:<URP>/Shaders/DepthOnlyPass.hlsl:40:6:DepthOnlyFragment",
+    "symv2gen:parameter:<URP>/Shaders/DepthOnlyPass.hlsl:40:33:input"
   ]
 }

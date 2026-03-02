@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.753Z",
+  "generatedAt": "2026-03-02T14:15:51.729Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlLzJEQ29tbW9uLmhsc2w",
@@ -18,6 +18,22 @@
       "startLine": 1,
       "endLine": 45,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/2DCommon.hlsl:8:CommonUnlitVertex",
+      "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "startLine": 8,
+      "endLine": 20,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:CommonUnlitFragment",
+      "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "startLine": 22,
+      "endLine": 42,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,7 +46,18 @@
   ],
   "symbolIds": [
     "sym:macro:_2D_COMMON:<URP>/Shaders/2D/Include/2DCommon.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/2D/Include/2DCommon.hlsl:2:9:_2D_COMMON",
     "sym:function:CommonUnlitVertex:<URP>/Shaders/2D/Include/2DCommon.hlsl:8:10",
-    "sym:function:CommonUnlitFragment:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:7"
+    "symv2gen:function:<URP>/Shaders/2D/Include/2DCommon.hlsl:8:10:CommonUnlitVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/2DCommon.hlsl:8:39:input",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/2DCommon.hlsl:10:14:o",
+    "sym:function:CommonUnlitFragment:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:7",
+    "symv2gen:function:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:7:CommonUnlitFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:36:input",
+    "symv2gen:parameter:<URP>/Shaders/2D/Include/2DCommon.hlsl:22:49:color",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/2DCommon.hlsl:24:12:mainTex",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/2DCommon.hlsl:27:19:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/2DCommon.hlsl:28:17:inputData",
+    "symv2gen:variable:<URP>/Shaders/2D/Include/2DCommon.hlsl:29:11:debugColor"
   ]
 }

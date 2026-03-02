@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.782Z",
+  "generatedAt": "2026-03-02T14:15:51.745Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9EZWJ1Z1JlcGxhY2VtZW50LnNoYWRlcg",
@@ -35,6 +35,38 @@
       "startLine": 1,
       "endLine": 118,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:32",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 32,
+      "endLine": 47,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:49",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 49,
+      "endLine": 63,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Debug/DebugReplacement.shader:65:vert",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 65,
+      "endLine": 82,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Debug/DebugReplacement.shader:84:frag",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 84,
+      "endLine": 113,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -55,14 +87,22 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/Debug/DebugReplacement.shader:3:5",
     "sym:pass:Pass 1:<URP>/Shaders/Debug/DebugReplacement.shader:7:9",
     "sym:macro:DEBUG_DISPLAY:<URP>/Shaders/Debug/DebugReplacement.shader:18:21",
+    "symv2gen:macro:<URP>/Shaders/Debug/DebugReplacement.shader:18:21:DEBUG_DISPLAY",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:20:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:21:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:25:36",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:29:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:30:23",
     "sym:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
+    "symv2gen:struct:<URP>/Shaders/Debug/DebugReplacement.shader:32:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
+    "symv2gen:struct:<URP>/Shaders/Debug/DebugReplacement.shader:49:20:Varyings",
     "sym:function:vert:<URP>/Shaders/Debug/DebugReplacement.shader:65:22",
-    "sym:function:frag:<URP>/Shaders/Debug/DebugReplacement.shader:84:19"
+    "symv2gen:function:<URP>/Shaders/Debug/DebugReplacement.shader:65:22:vert",
+    "symv2gen:parameter:<URP>/Shaders/Debug/DebugReplacement.shader:65:38:input",
+    "symv2gen:variable:<URP>/Shaders/Debug/DebugReplacement.shader:67:26:output",
+    "sym:function:frag:<URP>/Shaders/Debug/DebugReplacement.shader:84:19",
+    "symv2gen:function:<URP>/Shaders/Debug/DebugReplacement.shader:84:19:frag",
+    "symv2gen:parameter:<URP>/Shaders/Debug/DebugReplacement.shader:84:33:input"
   ]
 }

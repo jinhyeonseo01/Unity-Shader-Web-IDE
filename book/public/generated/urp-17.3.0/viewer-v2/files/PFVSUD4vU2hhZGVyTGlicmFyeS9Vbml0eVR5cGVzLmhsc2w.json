@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.749Z",
+  "generatedAt": "2026-03-02T14:15:51.727Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eVR5cGVzLmhsc2w",
@@ -30,16 +30,28 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_UNITY_TYPES_HLSL:<URP>/ShaderLibrary/UnityTypes.hlsl:2:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:2:9:UNIVERSAL_UNITY_TYPES_HLSL",
     "sym:macro:URP_TEXTURE_WRAP_MODE_REPEAT:<URP>/ShaderLibrary/UnityTypes.hlsl:5:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:5:9:URP_TEXTURE_WRAP_MODE_REPEAT",
     "sym:macro:URP_TEXTURE_WRAP_MODE_CLAMP:<URP>/ShaderLibrary/UnityTypes.hlsl:6:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:6:9:URP_TEXTURE_WRAP_MODE_CLAMP",
     "sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR:<URP>/ShaderLibrary/UnityTypes.hlsl:7:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:7:9:URP_TEXTURE_WRAP_MODE_MIRROR",
     "sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR_ONCE:<URP>/ShaderLibrary/UnityTypes.hlsl:8:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:8:9:URP_TEXTURE_WRAP_MODE_MIRROR_ONCE",
     "sym:macro:URP_TEXTURE_WRAP_MODE_NONE:<URP>/ShaderLibrary/UnityTypes.hlsl:10:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:10:9:URP_TEXTURE_WRAP_MODE_NONE",
     "sym:macro:URP_LIGHT_TYPE_SPOT:<URP>/ShaderLibrary/UnityTypes.hlsl:13:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:13:9:URP_LIGHT_TYPE_SPOT",
     "sym:macro:URP_LIGHT_TYPE_DIRECTIONAL:<URP>/ShaderLibrary/UnityTypes.hlsl:14:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:14:9:URP_LIGHT_TYPE_DIRECTIONAL",
     "sym:macro:URP_LIGHT_TYPE_POINT:<URP>/ShaderLibrary/UnityTypes.hlsl:15:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:15:9:URP_LIGHT_TYPE_POINT",
     "sym:macro:URP_LIGHT_TYPE_AREA:<URP>/ShaderLibrary/UnityTypes.hlsl:17:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:17:9:URP_LIGHT_TYPE_AREA",
     "sym:macro:URP_LIGHT_TYPE_RECTANGLE:<URP>/ShaderLibrary/UnityTypes.hlsl:18:9",
-    "sym:macro:URP_LIGHT_TYPE_DISC:<URP>/ShaderLibrary/UnityTypes.hlsl:19:9"
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:18:9:URP_LIGHT_TYPE_RECTANGLE",
+    "sym:macro:URP_LIGHT_TYPE_DISC:<URP>/ShaderLibrary/UnityTypes.hlsl:19:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/UnityTypes.hlsl:19:9:URP_LIGHT_TYPE_DISC"
   ]
 }

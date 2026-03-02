@@ -1,5 +1,4 @@
 import type { ViewerV2Diagnostic, ViewerV2Symbol } from "../../types";
-import { HLSL_INTRINSIC_NAMES_LOWER } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import type { DocumentIndex } from "../types";
 import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
@@ -18,6 +17,7 @@ import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 // 2) preprocessor integrity checks
 // 3) semantic checks (include/call/identifier resolution)
 const IDENTIFIER_REGEX = /\b[A-Za-z_][A-Za-z0-9_]*\b/g;
+const TYPE_SET_CACHE = new Map<string, { version: number; set: Set<string> }>();
 
 function makeRange(line: number, startCol: number, endCol: number) {
   return {
@@ -79,36 +79,21 @@ function hasSymbolName(symbols: ViewerV2Symbol[], name: string): boolean {
   return symbols.some((symbol) => symbol.name === name);
 }
 
-function collectKeywordSet(store: IndexStore): Set<string> {
-  const config = store.getConfig();
-  return new Set([
-    ...config.catalog.keywords.hlsl.core,
-    ...config.catalog.keywords.hlsl.qualifiers,
-    ...config.catalog.keywords.hlsl.interpolation,
-    ...config.catalog.keywords.hlsl.attributes,
-    ...config.catalog.keywords.hlsl.types,
-    ...config.catalog.keywords.shaderlab.commands,
-    ...config.catalog.keywords.shaderlab.propertyAttributes,
-    ...config.catalog.keywords.pragmaDirectives,
-    ...config.catalog.keywords.semantics,
-    "true",
-    "false",
-  ].map((item) => item.toLowerCase()));
+function collectKeywordSet(store: IndexStore): ReadonlySet<string> {
+  return store.getKeywordSet();
 }
 
-function collectIntrinsicSet(store: IndexStore): Set<string> {
-  const set = new Set(HLSL_INTRINSIC_NAMES_LOWER);
-  for (const symbol of store.getDomainSymbols("value")) {
-    if (symbol.kind === "intrinsic") {
-      set.add(symbol.name.toLowerCase());
-    }
-  }
-  return set;
+function collectIntrinsicSet(store: IndexStore): ReadonlySet<string> {
+  return store.getIntrinsicSet();
 }
 
 function collectTypeSet(store: IndexStore, doc: DocumentIndex): Set<string> {
-  const config = store.getConfig();
-  const set = new Set(config.catalog.keywords.hlsl.types.map((item) => item.toLowerCase()));
+  const cached = TYPE_SET_CACHE.get(doc.fileId);
+  if (cached && cached.version === doc.version) {
+    return cached.set;
+  }
+
+  const set = new Set<string>(store.getTypeKeywordSet());
   for (const symbol of doc.symbols) {
     if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
       set.add(symbol.name.toLowerCase());
@@ -119,6 +104,7 @@ function collectTypeSet(store: IndexStore, doc: DocumentIndex): Set<string> {
       set.add(symbol.name.toLowerCase());
     }
   }
+  TYPE_SET_CACHE.set(doc.fileId, { version: doc.version, set });
   return set;
 }
 
@@ -140,8 +126,8 @@ function isResolvableIdentifier(
   name: string,
   lineNo: number,
   scopeChain: string[],
-  keywordSet: Set<string>,
-  intrinsicSet: Set<string>,
+  keywordSet: ReadonlySet<string>,
+  intrinsicSet: ReadonlySet<string>,
 ): boolean {
   const normalized = name.toLowerCase();
   if (keywordSet.has(normalized) || intrinsicSet.has(normalized)) return true;
@@ -149,6 +135,17 @@ function isResolvableIdentifier(
   if (normalizeTypeName(inferBaseIdentifierType(name, doc.symbols, lineNo, scopeChain))) return true;
   if (hasSymbolName(doc.symbols, name)) return true;
   return store.getProjectSymbolsByName(name).length > 0;
+}
+
+function shouldSkipSemanticLine(doc: DocumentIndex, lineNo: number, line: string): boolean {
+  if (!isLineAnalyzable(doc, lineNo)) return true;
+  if (/^\s*#/.test(line)) return true;
+  return false;
+}
+
+function isMemberOrDirectiveCall(line: string, calleeStart: number): boolean {
+  const prev = line[calleeStart - 1] || "";
+  return prev === "." || prev === ":" || prev === "#";
 }
 
 function resolveIncludeTargetForLine(
@@ -199,15 +196,14 @@ function collectCallDiagnostics(
   lines: string[],
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
-  keywordSet: Set<string>,
-  intrinsicSet: Set<string>,
+  keywordSet: ReadonlySet<string>,
+  intrinsicSet: ReadonlySet<string>,
   typeSet: Set<string>,
 ): void {
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
-    if (!isLineAnalyzable(doc, lineNo)) continue;
     const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
-    if (/^\s*#/.test(line)) continue;
+    if (shouldSkipSemanticLine(doc, lineNo, line)) continue;
 
     const scope = findInnermostScope(doc.localScopes, lineNo);
     const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
@@ -217,6 +213,7 @@ function collectCallDiagnostics(
       const callee = callMatch[1];
       const calleeStartCol = callMatch.index + 1;
       const calleeEndCol = calleeStartCol + callee.length;
+      if (isMemberOrDirectiveCall(line, callMatch.index)) continue;
       const openIdx = callMatch.index + callMatch[0].lastIndexOf("(");
       const closeIdx = findMatchingParen(line, openIdx);
 
@@ -321,8 +318,8 @@ function collectUndefinedIdentifierDiagnostics(
   lines: string[],
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
-  keywordSet: Set<string>,
-  intrinsicSet: Set<string>,
+  keywordSet: ReadonlySet<string>,
+  intrinsicSet: ReadonlySet<string>,
   typeSet: Set<string>,
 ): void {
   const definitionPos = new Set(
@@ -330,10 +327,9 @@ function collectUndefinedIdentifierDiagnostics(
   );
 
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
-    if (!isLineAnalyzable(doc, lineNo)) continue;
     const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
-    if (/^\s*#/.test(line)) continue;
+    if (shouldSkipSemanticLine(doc, lineNo, line)) continue;
 
     const scope = findInnermostScope(doc.localScopes, lineNo);
     const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.722Z",
+  "generatedAt": "2026-03-02T14:15:51.711Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVySW5wdXQuaGxzbA",
@@ -18,6 +18,38 @@
       "startLine": 1,
       "endLine": 192,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "startLine": 63,
+      "endLine": 100,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:104:UnpackGBuffers",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "startLine": 104,
+      "endLine": 129,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:133:GBufferDataToSurfaceData",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "startLine": 133,
+      "endLine": 145,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:149:GBufferDataToBRDFData",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "startLine": 149,
+      "endLine": 185,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,14 +62,49 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_GBUFFERINPUT_INCLUDED:<URP>/ShaderLibrary/GBufferInput.hlsl:4:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/GBufferInput.hlsl:4:9:UNIVERSAL_GBUFFERINPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/GBufferInput.hlsl:6:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferCommon.hlsl:<URP>/ShaderLibrary/GBufferInput.hlsl:7:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/GBufferInput.hlsl:8:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl:<URP>/ShaderLibrary/GBufferInput.hlsl:9:11",
     "sym:macro:GBUFFER_TEX2D_NAME:<URP>/ShaderLibrary/GBufferInput.hlsl:36:9",
+    "symv2gen:macro:<URP>/ShaderLibrary/GBufferInput.hlsl:36:9:GBUFFER_TEX2D_NAME",
     "sym:function:LoadGBuffers:<URP>/ShaderLibrary/GBufferInput.hlsl:63:6",
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:6:LoadGBuffers",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:63:25:unCoord2",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:63:45:gBuffer0",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:63:65:gBuffer1",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:63:85:gBuffer2",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:63:105:depth",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:64:28:renderingLayers",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:64:55:shadowMask",
     "sym:function:UnpackGBuffers:<URP>/ShaderLibrary/GBufferInput.hlsl:104:13",
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferInput.hlsl:104:13:UnpackGBuffers",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:104:34:unCoord2",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:106:11:gBuffer0",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:107:11:gBuffer1",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:108:11:gBuffer2",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:109:11:depth",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:110:10:renderingLayers",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:111:11:shadowMask",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:115:17:gBufferData",
     "sym:function:GBufferDataToSurfaceData:<URP>/ShaderLibrary/GBufferInput.hlsl:133:13",
-    "sym:function:GBufferDataToBRDFData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10"
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferInput.hlsl:133:13:GBufferDataToSurfaceData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:133:50:gBufferData",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:135:17:surfaceData",
+    "sym:function:GBufferDataToBRDFData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10",
+    "symv2gen:function:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10:GBufferDataToBRDFData",
+    "symv2gen:parameter:<URP>/ShaderLibrary/GBufferInput.hlsl:149:44:gBufferData",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:151:11:albedo",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:152:11:specular",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:153:10:materialFlags",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:154:10:smoothness",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:156:14:brdfData",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:157:10:alpha",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:159:11:brdfDiffuse",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:160:11:brdfSpecular",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:161:10:reflectivity",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:162:10:oneMinusReflectivity",
+    "symv2gen:variable:<URP>/ShaderLibrary/GBufferInput.hlsl:177:14:metallic"
   ]
 }

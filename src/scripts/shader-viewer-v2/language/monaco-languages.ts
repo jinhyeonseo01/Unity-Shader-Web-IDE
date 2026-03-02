@@ -113,7 +113,7 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
           ],
         ],
         [
-          /^(\s*#\s*include(?:_with_pragmas)?)(\s+)(\"[^\"]+\")/,
+          /^(\s*#\s*include(?:_with_pragmas)?)(\s+)(\"[^\"]*\")/,
           ["keyword.preprocessor", "white", "string.include"],
         ],
         [/^\s*#\s*\w+/, "keyword.preprocessor"],

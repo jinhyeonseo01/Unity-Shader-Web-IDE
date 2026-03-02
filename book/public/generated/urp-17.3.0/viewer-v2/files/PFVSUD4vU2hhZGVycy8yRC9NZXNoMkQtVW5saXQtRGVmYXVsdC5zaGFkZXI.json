@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.766Z",
+  "generatedAt": "2026-03-02T14:15:51.736Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtVW5saXQtRGVmYXVsdC5zaGFkZXI",
@@ -35,6 +35,38 @@
       "startLine": 1,
       "endLine": 69,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 42,
+      "endLine": 45,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 47,
+      "endLine": 50,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:UnlitVertex",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 56,
+      "endLine": 59,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:UnlitFragment",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 61,
+      "endLine": 64,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -58,9 +90,16 @@
     "sym:pass:Pass 2:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:30:17",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:34:23",
     "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20",
+    "symv2gen:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20:Varyings",
+    "symv2gen:variable:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:52:20:_White",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:54:23",
     "sym:function:UnlitVertex:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:22",
-    "sym:function:UnlitFragment:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:19"
+    "symv2gen:function:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:22:UnlitVertex",
+    "symv2gen:parameter:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:45:input",
+    "sym:function:UnlitFragment:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:19",
+    "symv2gen:function:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:19:UnlitFragment",
+    "symv2gen:parameter:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:42:input"
   ]
 }

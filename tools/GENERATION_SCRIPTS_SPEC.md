@@ -187,7 +187,7 @@ notes:
 
 ```yaml
 kind: entrypoint
-purpose: Generate Viewer V2 runtime JSON (manifest/files/domain-index/type-table/binding-table) using v1 viewer artifacts.
+purpose: Generate Viewer V2 runtime JSON (manifest/files/domain-index/type-table/binding-table) with schema 3.0 + semantic enrichment.
 parameters:
   - name: --unity-project-root
     default: "."
@@ -196,7 +196,7 @@ parameters:
 reads:
   - <repoRoot>/book/public/generated/<versionDir>/viewer/manifest.json
   - <repoRoot>/book/public/generated/<versionDir>/viewer/files/*.json
-  - <repoRoot>/book/public/generated/<versionDir>/viewer/symbols/*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer/symbols/*.json # legacy bootstrap symbols
 writes:
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/manifest.json
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/files/*.json
@@ -212,6 +212,8 @@ notes:
   - chunk planner targets ~1MB (`chunkTargetBytes=1048576`) and keeps stable ordering to reduce git churn
   - legacy `symbolTablePath` fallback is removed in schema 3.0
   - enriches symbol kinds with V2 fields (`scopeId`, `containerSymbolId`, `overloadGroupId`, `signatureHash`, `stageMask`, `sourceKind`)
+  - parses file source (hlsl/embedded hlsl) to add missing semantic declarations (`parameter`, `variable`, `field`) and merges with legacy symbol chunks
+  - emits optional schema extensions: `symbols[*].typeRefId`, `types[*].qualifiedKey/sourceFileId/sourceScopeId`, `bindings[*].containerBindingId`
 ```
 
 ### `tools/verify-shader-viewer-index-v2.mjs`
@@ -223,6 +225,8 @@ checks:
   - required paths exist (`manifest`, `domain-index/chunks`, `type-table`, `binding-table`, `language-catalog`, `files`)
   - domain symbol/reference totals match merged chunk totals
   - type/binding count totals match merged chunk totals
+  - binding `typeRefId` must resolve in merged type tables
+  - required binding decl kinds must exist (`function/include/macro/type`; `urp-17.3.0` adds `local/param/field/global`)
   - file payload symbol linkage shape is valid
 ```
 

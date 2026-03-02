@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0",
-  "generatedAt": "2026-03-02T11:48:27.793Z",
+  "generatedAt": "2026-03-02T14:15:51.751Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9MaXRNZXRhUGFzcy5obHNs",
@@ -18,6 +18,14 @@
       "startLine": 1,
       "endLine": 20,
       "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/LitMetaPass.hlsl:6:UniversalFragmentMetaLit",
+      "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/LitMetaPass.hlsl",
+      "startLine": 6,
+      "endLine": 18,
+      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -30,7 +38,13 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_LIT_META_PASS_INCLUDED:<URP>/Shaders/LitMetaPass.hlsl:2:9",
+    "symv2gen:macro:<URP>/Shaders/LitMetaPass.hlsl:2:9:UNIVERSAL_LIT_META_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/LitMetaPass.hlsl:4:11",
-    "sym:function:UniversalFragmentMetaLit:<URP>/Shaders/LitMetaPass.hlsl:6:7"
+    "sym:function:UniversalFragmentMetaLit:<URP>/Shaders/LitMetaPass.hlsl:6:7",
+    "symv2gen:function:<URP>/Shaders/LitMetaPass.hlsl:6:7:UniversalFragmentMetaLit",
+    "symv2gen:parameter:<URP>/Shaders/LitMetaPass.hlsl:6:41:input",
+    "symv2gen:variable:<URP>/Shaders/LitMetaPass.hlsl:8:17:surfaceData",
+    "symv2gen:variable:<URP>/Shaders/LitMetaPass.hlsl:11:14:brdfData",
+    "symv2gen:variable:<URP>/Shaders/LitMetaPass.hlsl:14:15:metaInput"
   ]
 }

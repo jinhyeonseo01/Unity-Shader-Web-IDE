@@ -10,6 +10,31 @@ const CHUNK_TARGET_BYTES = Number.isInteger(Number(process.env.SHADER_VIEWER_V2_
   ? Number(process.env.SHADER_VIEWER_V2_CHUNK_TARGET_BYTES)
   : DEFAULT_CHUNK_TARGET_BYTES;
 const DOMAIN_KINDS = ["macro", "include", "type", "value"];
+const FLOW_CONTROL_KEYWORDS = new Set([
+  "if",
+  "for",
+  "while",
+  "switch",
+  "case",
+  "else",
+  "return",
+  "break",
+  "continue",
+  "discard",
+  "do",
+]);
+const TYPE_DECL_SKIP_KEYWORDS = new Set(["struct", "cbuffer", "typedef", "namespace"]);
+const FUNCTION_NAME_SKIP_KEYWORDS = new Set(["if", "for", "while", "switch", "case", "return", "catch", "foreach"]);
+const HLSL_FUNCTION_QUALIFIERS = new Set([
+  "inline",
+  "static",
+  "const",
+  "UNITY_INLINE",
+  "UNITY_FORCEINLINE",
+  "UNITY_NOINLINE",
+  "UNITY_FLATTEN",
+  "UNITY_BRANCH",
+]);
 
 function parseCliArgs(argv) {
   const result = { unityProjectRoot: ".", versionDir: "" };
@@ -90,6 +115,657 @@ function referenceSortStable(a, b) {
     || String(a.refId || "").localeCompare(String(b.refId || ""), "en", { sensitivity: "base" });
 }
 
+function makeRange(startLine, startCol, endLine, endCol) {
+  return {
+    start: {
+      line: Math.max(1, startLine | 0),
+      col: Math.max(1, startCol | 0),
+    },
+    end: {
+      line: Math.max(1, endLine | 0),
+      col: Math.max(1, endCol | 0),
+    },
+  };
+}
+
+function stripLineComment(line) {
+  const idx = String(line || "").indexOf("//");
+  return idx >= 0 ? String(line || "").slice(0, idx) : String(line || "");
+}
+
+function splitTopLevelCommaSegments(text) {
+  const input = String(text || "");
+  const segments = [];
+  let start = 0;
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  let inString = false;
+  let escaped = false;
+  let quote = "";
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) {
+        inString = false;
+        quote = "";
+      }
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      inString = true;
+      quote = ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "(") {
+      paren += 1;
+      continue;
+    }
+    if (ch === ")") {
+      paren = Math.max(0, paren - 1);
+      continue;
+    }
+    if (ch === "[") {
+      bracket += 1;
+      continue;
+    }
+    if (ch === "]") {
+      bracket = Math.max(0, bracket - 1);
+      continue;
+    }
+    if (ch === "{") {
+      brace += 1;
+      continue;
+    }
+    if (ch === "}") {
+      brace = Math.max(0, brace - 1);
+      continue;
+    }
+    if (ch !== "," || paren > 0 || bracket > 0 || brace > 0) continue;
+    segments.push({
+      text: input.slice(start, i),
+      start,
+      end: i,
+    });
+    start = i + 1;
+  }
+  segments.push({
+    text: input.slice(start),
+    start,
+    end: input.length,
+  });
+  return segments;
+}
+
+function collectStatement(lines, startLine, endLine) {
+  let statement = "";
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  for (let lineNo = startLine; lineNo <= endLine; lineNo += 1) {
+    const text = stripLineComment(lines[lineNo - 1] || "");
+    for (let idx = 0; idx < text.length; idx += 1) {
+      const ch = text[idx];
+      if (ch === "(") paren += 1;
+      else if (ch === ")") paren = Math.max(0, paren - 1);
+      else if (ch === "[") bracket += 1;
+      else if (ch === "]") bracket = Math.max(0, bracket - 1);
+      else if (ch === "{") brace += 1;
+      else if (ch === "}") brace = Math.max(0, brace - 1);
+      statement += ch;
+      if (ch === ";" && paren === 0 && bracket === 0 && brace === 0) {
+        return { statement, endLine: lineNo };
+      }
+    }
+    statement += "\n";
+  }
+  return null;
+}
+
+function findNamePosition(lines, startLine, endLine, name) {
+  const escaped = String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`\\b${escaped}\\b`);
+  for (let lineNo = startLine; lineNo <= endLine; lineNo += 1) {
+    const text = stripLineComment(lines[lineNo - 1] || "");
+    const match = regex.exec(text);
+    if (!match) continue;
+    return {
+      line: lineNo,
+      col: match.index + 1,
+    };
+  }
+  return {
+    line: startLine,
+    col: 1,
+  };
+}
+
+function parseVariableDeclarationAtLine(lines, startLine, endLine) {
+  const headLine = stripLineComment(lines[startLine - 1] || "");
+  const headTrimmed = headLine.trim();
+  if (!headTrimmed) return null;
+  if (/^#/.test(headTrimmed)) return null;
+  if (/^\[/.test(headTrimmed)) return null;
+  if (FLOW_CONTROL_KEYWORDS.has(headTrimmed.split(/\s+/)[0])) return null;
+  if (TYPE_DECL_SKIP_KEYWORDS.has(headTrimmed.split(/\s+/)[0])) return null;
+
+  const statementResult = collectStatement(lines, startLine, endLine);
+  if (!statementResult) return null;
+  const statement = statementResult.statement.trim();
+  if (!statement.endsWith(";")) return null;
+
+  const noSemicolon = statement.slice(0, -1).trim();
+  if (!noSemicolon) return null;
+  const declaratorSegments = splitTopLevelCommaSegments(noSemicolon)
+    .map((segment) => segment.text.trim())
+    .filter(Boolean);
+  if (declaratorSegments.length === 0) return null;
+
+  const firstSegment = declaratorSegments[0]
+    .replace(/\s*=\s*.+$/, "")
+    .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+    .trim();
+  if (!firstSegment || /[()]/.test(firstSegment)) return null;
+
+  const declMatch = /^\s*(.+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*$/.exec(firstSegment);
+  if (!declMatch) return null;
+  const typeName = declMatch[1].trim();
+  if (!typeName) return null;
+  if (FLOW_CONTROL_KEYWORDS.has(typeName.toLowerCase())) return null;
+
+  const names = declaratorSegments
+    .map((segment, index) => {
+      if (index === 0) return declMatch[2] || "";
+      const declarator = segment
+        .replace(/\s*=\s*.+$/, "")
+        .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+        .trim();
+      return /^([A-Za-z_][A-Za-z0-9_]*)/.exec(declarator)?.[1] || "";
+    })
+    .filter(Boolean)
+    .map((name) => {
+      const pos = findNamePosition(lines, startLine, statementResult.endLine, name);
+      return { name, line: pos.line, col: pos.col };
+    });
+  if (names.length === 0) return null;
+
+  return {
+    typeName,
+    names,
+    endLine: statementResult.endLine,
+  };
+}
+
+function parseStructLikeFieldStatement(statement) {
+  const trimmed = String(statement || "").trim();
+  if (!trimmed) return [];
+  if (/^#/.test(trimmed)) return [];
+  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(trimmed)) return [];
+  if (/^(struct|cbuffer|typedef|namespace)\b/i.test(trimmed)) return [];
+  if (/\(/.test(trimmed)) return [];
+
+  const fieldMatch = /^\s*(?:\[[^\]]+\]\s*)*([A-Za-z_][A-Za-z0-9_<>\[\]]*(?:\s+[A-Za-z_][A-Za-z0-9_<>\[\]]*)*)\s+(.+?)\s*;\s*$/
+    .exec(trimmed);
+  if (!fieldMatch) return [];
+
+  const typeName = fieldMatch[1].trim();
+  const declarators = splitTopLevelCommaSegments(fieldMatch[2])
+    .map((segment) => segment.text.trim())
+    .filter(Boolean);
+  if (!typeName || declarators.length === 0) return [];
+
+  const parsed = [];
+  for (const declaratorRaw of declarators) {
+    const declarator = declaratorRaw
+      .replace(/\s*=\s*.+$/, "")
+      .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+      .trim();
+    const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(declarator)?.[1] || "";
+    if (!name) continue;
+    parsed.push({
+      typeName,
+      name,
+    });
+  }
+  return parsed;
+}
+
+function collectStructLikeFieldsFromText(text) {
+  const out = [];
+  for (const segment of String(text || "").split(";")) {
+    const trimmed = segment.trim();
+    if (!trimmed) continue;
+    out.push(...parseStructLikeFieldStatement(`${trimmed};`));
+  }
+  return out;
+}
+
+function parseFunctionAtLine(lines, startLine, endLine) {
+  const raw = lines[startLine - 1] || "";
+  const cleaned = stripLineComment(raw);
+  const firstParen = cleaned.indexOf("(");
+  if (firstParen < 0) return null;
+  const left = cleaned.slice(0, firstParen).trim();
+  if (!left || /[=.]/.test(left)) return null;
+  const tokens = left.split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
+  const name = tokens[tokens.length - 1];
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return null;
+  if (FUNCTION_NAME_SKIP_KEYWORDS.has(name)) return null;
+
+  const signatureLines = [];
+  let depth = 0;
+  let signatureEndLine = startLine;
+  for (let lineNo = startLine; lineNo <= endLine; lineNo += 1) {
+    const line = stripLineComment(lines[lineNo - 1] || "");
+    signatureLines.push(line);
+    depth += (line.match(/\(/g) || []).length;
+    depth -= (line.match(/\)/g) || []).length;
+    signatureEndLine = lineNo;
+    if (depth <= 0) break;
+  }
+  if (depth > 0) return null;
+
+  const tail = stripLineComment(lines[signatureEndLine - 1] || "");
+  const closeIdx = tail.lastIndexOf(")");
+  const afterClose = closeIdx >= 0 ? tail.slice(closeIdx + 1) : "";
+  if (afterClose.includes(";") && !afterClose.includes("{")) return null;
+
+  let hasBrace = afterClose.includes("{");
+  if (!hasBrace) {
+    for (let lineNo = signatureEndLine + 1; lineNo <= endLine; lineNo += 1) {
+      const next = stripLineComment(lines[lineNo - 1] || "").trim();
+      if (!next) continue;
+      if (next.startsWith("{")) hasBrace = true;
+      break;
+    }
+  }
+  if (!hasBrace) return null;
+
+  const signature = signatureLines.join(" ").replace(/\s+/g, " ").trim();
+  const first = signature.indexOf("(");
+  const last = signature.lastIndexOf(")");
+  const params = first >= 0 && last > first ? signature.slice(first + 1, last).trim() : "";
+  const nameCol = cleaned.indexOf(name) + 1;
+  let returnTokens = tokens.slice(0, -1);
+  while (returnTokens.length > 1 && HLSL_FUNCTION_QUALIFIERS.has(returnTokens[0])) {
+    returnTokens = returnTokens.slice(1);
+  }
+  const returnType = returnTokens.join(" ").trim();
+  return {
+    name,
+    nameCol,
+    nameLine: startLine,
+    signature,
+    signatureEndLine,
+    params,
+    returnType,
+  };
+}
+
+function parseFunctionParams(lines, fn) {
+  const out = [];
+  for (const segment of splitTopLevelCommaSegments(fn.params)) {
+    let raw = segment.text.trim();
+    if (!raw || raw === "void") continue;
+    raw = raw
+      .replace(/^\s*(?:\[[^\]]+\]\s*)+/g, "")
+      .replace(/\s*=\s*.+$/, "")
+      .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/, "")
+      .trim();
+    if (!raw || raw === "void") continue;
+    const nameMatch = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?$/.exec(raw);
+    if (!nameMatch) continue;
+    const paramName = nameMatch[1];
+    const typeName = raw.slice(0, nameMatch.index).trim();
+    if (!typeName) continue;
+    const found = findNamePosition(lines, fn.nameLine, fn.signatureEndLine, paramName);
+    out.push({
+      name: paramName,
+      typeName,
+      line: found.line,
+      col: found.col,
+    });
+  }
+  return out;
+}
+
+function countBraces(line) {
+  let open = 0;
+  let close = 0;
+  for (const ch of String(line || "")) {
+    if (ch === "{") open += 1;
+    if (ch === "}") close += 1;
+  }
+  return { open, close };
+}
+
+function parseHlslRegionSymbols(params) {
+  const {
+    fileId,
+    lines,
+    lineStart,
+    lineEnd,
+    rootScopeId,
+    symbolSink,
+    scopeSink,
+  } = params;
+  let i = lineStart;
+  let activeFunctionBodyEnd = lineStart - 1;
+  while (i <= lineEnd) {
+    const lineRaw = lines[i - 1] || "";
+    const line = stripLineComment(lineRaw);
+    const trimmed = line.trim();
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    const defineMatch = /^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
+    if (defineMatch) {
+      const name = defineMatch[1];
+      const col = line.indexOf(name) + 1;
+      symbolSink.push({
+        symbolId: `symv2gen:macro:${fileId}:${i}:${col}:${name}`,
+        fileId,
+        kind: "macro",
+        name,
+        range: makeRange(i, col, i, col + name.length),
+        detail: "#define macro",
+        signature: trimmed,
+        hover: trimmed,
+        scopeId: rootScopeId,
+        sourceKind: "generated",
+      });
+      i += 1;
+      continue;
+    }
+
+    const structMatch = /^\s*struct\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
+    if (structMatch) {
+      const name = structMatch[1];
+      const col = line.indexOf(name) + 1;
+      let blockEnd = i;
+      let depth = 0;
+      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
+        const segment = stripLineComment(lines[lineNo - 1] || "");
+        depth += (segment.match(/\{/g) || []).length;
+        depth -= (segment.match(/\}/g) || []).length;
+        if (depth <= 0 && lineNo > i) {
+          blockEnd = lineNo;
+          break;
+        }
+      }
+      const structSymbolId = `symv2gen:struct:${fileId}:${i}:${col}:${name}`;
+      const structScopeId = `scope:struct:${fileId}:${i}`;
+      symbolSink.push({
+        symbolId: structSymbolId,
+        fileId,
+        kind: "struct",
+        name,
+        range: makeRange(i, col, blockEnd, (lines[blockEnd - 1] || "").length + 1),
+        detail: "Struct",
+        scopeId: structScopeId,
+        sourceKind: "generated",
+      });
+      scopeSink.push({
+        scopeId: structScopeId,
+        fileId,
+        parentScopeId: rootScopeId,
+        startLine: i,
+        endLine: blockEnd,
+        kind: "struct",
+      });
+      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
+        const parsedFields = collectStructLikeFieldsFromText(stripLineComment(lines[fieldLine - 1] || ""));
+        for (const field of parsedFields) {
+          const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
+          symbolSink.push({
+            symbolId: `symv2gen:field:${fileId}:${fieldLine}:${fieldCol}:${field.name}`,
+            fileId,
+            kind: "field",
+            name: field.name,
+            range: makeRange(fieldLine, fieldCol, fieldLine, fieldCol + field.name.length),
+            detail: field.typeName,
+            scopeId: structScopeId,
+            containerSymbolId: structSymbolId,
+            sourceKind: "generated",
+          });
+        }
+      }
+      i = blockEnd + 1;
+      continue;
+    }
+
+    const cbufferMatch = /^\s*cbuffer\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
+    if (cbufferMatch) {
+      const name = cbufferMatch[1];
+      const col = line.indexOf(name) + 1;
+      let blockEnd = i;
+      let depth = 0;
+      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
+        const segment = stripLineComment(lines[lineNo - 1] || "");
+        depth += (segment.match(/\{/g) || []).length;
+        depth -= (segment.match(/\}/g) || []).length;
+        if (depth <= 0 && lineNo > i) {
+          blockEnd = lineNo;
+          break;
+        }
+      }
+      const cbufferSymbolId = `symv2gen:cbuffer:${fileId}:${i}:${col}:${name}`;
+      const cbufferScopeId = `scope:cbuffer:${fileId}:${i}`;
+      symbolSink.push({
+        symbolId: cbufferSymbolId,
+        fileId,
+        kind: "cbuffer",
+        name,
+        range: makeRange(i, col, blockEnd, (lines[blockEnd - 1] || "").length + 1),
+        detail: "Constant buffer",
+        scopeId: cbufferScopeId,
+        sourceKind: "generated",
+      });
+      scopeSink.push({
+        scopeId: cbufferScopeId,
+        fileId,
+        parentScopeId: rootScopeId,
+        startLine: i,
+        endLine: blockEnd,
+        kind: "cbuffer",
+      });
+      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
+        const parsedFields = collectStructLikeFieldsFromText(stripLineComment(lines[fieldLine - 1] || ""));
+        for (const field of parsedFields) {
+          const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
+          symbolSink.push({
+            symbolId: `symv2gen:field:${fileId}:${fieldLine}:${fieldCol}:${field.name}`,
+            fileId,
+            kind: "field",
+            name: field.name,
+            range: makeRange(fieldLine, fieldCol, fieldLine, fieldCol + field.name.length),
+            detail: field.typeName,
+            scopeId: cbufferScopeId,
+            containerSymbolId: cbufferSymbolId,
+            sourceKind: "generated",
+          });
+        }
+      }
+      i = blockEnd + 1;
+      continue;
+    }
+
+    const fn = parseFunctionAtLine(lines, i, lineEnd);
+    if (fn) {
+      const fnSymbolId = `symv2gen:function:${fileId}:${fn.nameLine}:${fn.nameCol}:${fn.name}`;
+      const fnScopeId = `scope:function:${fileId}:${fn.nameLine}:${fn.name}`;
+      symbolSink.push({
+        symbolId: fnSymbolId,
+        fileId,
+        kind: "function",
+        name: fn.name,
+        range: makeRange(fn.nameLine, fn.nameCol, fn.nameLine, fn.nameCol + fn.name.length),
+        detail: fn.returnType || "Function",
+        signature: fn.signature,
+        scopeId: fnScopeId,
+        overloadGroupId: `ovl:${fileId}:${fn.name}`,
+        signatureHash: hashString(fn.signature || `${fn.name}()`),
+        sourceKind: "generated",
+      });
+      scopeSink.push({
+        scopeId: fnScopeId,
+        fileId,
+        parentScopeId: rootScopeId,
+        startLine: fn.nameLine,
+        endLine: fn.signatureEndLine,
+        kind: "function",
+      });
+      for (const param of parseFunctionParams(lines, fn)) {
+        symbolSink.push({
+          symbolId: `symv2gen:parameter:${fileId}:${param.line}:${param.col}:${param.name}`,
+          fileId,
+          kind: "parameter",
+          name: param.name,
+          range: makeRange(param.line, param.col, param.line, param.col + param.name.length),
+          detail: param.typeName,
+          scopeId: fnScopeId,
+          containerSymbolId: fnSymbolId,
+          sourceKind: "generated",
+        });
+      }
+
+      let blockDepth = 0;
+      let blockStarted = false;
+      let fnEndLine = fn.signatureEndLine;
+      for (let lineNo = fn.signatureEndLine; lineNo <= lineEnd; lineNo += 1) {
+        const braces = countBraces(stripLineComment(lines[lineNo - 1] || ""));
+        if (braces.open > 0) blockStarted = true;
+        blockDepth += braces.open;
+        blockDepth -= braces.close;
+        if (blockStarted && blockDepth <= 0) {
+          fnEndLine = lineNo;
+          break;
+        }
+      }
+      const fnScope = scopeSink.find((scope) => scope.scopeId === fnScopeId);
+      if (fnScope) fnScope.endLine = fnEndLine;
+      activeFunctionBodyEnd = Math.max(activeFunctionBodyEnd, fnEndLine);
+
+      let localLine = fn.signatureEndLine + 1;
+      while (localLine <= fnEndLine) {
+        const localDecl = parseVariableDeclarationAtLine(lines, localLine, fnEndLine);
+        if (!localDecl) {
+          localLine += 1;
+          continue;
+        }
+        for (const decl of localDecl.names) {
+          symbolSink.push({
+            symbolId: `symv2gen:variable:${fileId}:${decl.line}:${decl.col}:${decl.name}`,
+            fileId,
+            kind: "variable",
+            name: decl.name,
+            range: makeRange(decl.line, decl.col, decl.line, decl.col + decl.name.length),
+            detail: localDecl.typeName,
+            scopeId: fnScopeId,
+            containerSymbolId: fnSymbolId,
+            sourceKind: "generated",
+          });
+        }
+        localLine = Math.max(localLine + 1, localDecl.endLine + 1);
+      }
+      i = Math.max(i + 1, fn.signatureEndLine + 1);
+      continue;
+    }
+
+    if (i > activeFunctionBodyEnd) {
+      const globalDecl = parseVariableDeclarationAtLine(lines, i, lineEnd);
+      if (globalDecl) {
+        for (const decl of globalDecl.names) {
+          symbolSink.push({
+            symbolId: `symv2gen:variable:${fileId}:${decl.line}:${decl.col}:${decl.name}`,
+            fileId,
+            kind: "variable",
+            name: decl.name,
+            range: makeRange(decl.line, decl.col, decl.line, decl.col + decl.name.length),
+            detail: globalDecl.typeName,
+            scopeId: rootScopeId,
+            sourceKind: "generated",
+          });
+        }
+        i = globalDecl.endLine + 1;
+        continue;
+      }
+    }
+
+    i += 1;
+  }
+}
+
+function extractFallbackSemanticFromSource({ fileId, language, source, embeddedBlocks }) {
+  const normalizedSource = String(source || "").replace(/\r\n/g, "\n");
+  const lines = normalizedSource.split("\n");
+  const rootScopeId = `scope:file:${fileId}`;
+  const symbols = [];
+  const localScopes = [{
+    scopeId: rootScopeId,
+    fileId,
+    parentScopeId: null,
+    startLine: 1,
+    endLine: Math.max(1, lines.length),
+    kind: "file",
+  }];
+
+  if (language === "hlsl") {
+    parseHlslRegionSymbols({
+      fileId,
+      lines,
+      lineStart: 1,
+      lineEnd: lines.length,
+      rootScopeId,
+      symbolSink: symbols,
+      scopeSink: localScopes,
+    });
+  } else {
+    for (const block of embeddedBlocks || []) {
+      const startLine = Math.max(1, Number(block.contentStartLine || 1));
+      const endLine = Math.min(lines.length, Math.max(startLine, Number(block.contentEndLine || startLine)));
+      parseHlslRegionSymbols({
+        fileId,
+        lines,
+        lineStart: startLine,
+        lineEnd: endLine,
+        rootScopeId,
+        symbolSink: symbols,
+        scopeSink: localScopes,
+      });
+    }
+  }
+
+  const references = symbols.map((symbol) => ({
+    refId: `refv2gen:def:${symbol.symbolId}`,
+    symbolId: symbol.symbolId,
+    fileId: symbol.fileId,
+    name: symbol.name,
+    range: symbol.range,
+    refKind: "definition",
+    accessMode: "definition",
+    contextScopeId: symbol.scopeId || rootScopeId,
+  }));
+
+  return {
+    symbols: dedupeBy(symbols, (symbol) => symbol.symbolId),
+    references,
+    localScopes: dedupeBy(localScopes, (scope) => scope.scopeId),
+  };
+}
+
 function normalizeTypeName(typeName) {
   const normalized = String(typeName || "")
     .replace(/\b(in|out|inout|uniform|const|static|precise|volatile|row_major|column_major)\b/g, "")
@@ -119,6 +795,7 @@ function normalizeV1Symbol(symbol) {
     signatureHash: symbol.signatureHash || (symbol.signature ? hashString(symbol.signature) : null),
     stageMask: Array.isArray(symbol.stageMask) && symbol.stageMask.length > 0 ? symbol.stageMask : ["any"],
     sourceKind: symbol.sourceKind || (symbol.fileId === "__builtin__" || symbol.builtin ? "builtin" : "user"),
+    typeRefId: symbol.typeRefId || null,
     builtin: !!symbol.builtin,
   };
 }
@@ -155,6 +832,8 @@ function typeRefKindFromName(name) {
 function buildTypeData(symbols) {
   const typeById = new Map();
   const functionReturnTypeBySymbolId = new Map();
+  const symbolTypeRefIdBySymbolId = new Map();
+  const structMetaByTypeRefId = new Map();
   const ensureType = (typeName) => {
     const normalized = normalizeTypeName(typeName) || "unknown";
     const typeRefId = `type:${normalized}`;
@@ -178,9 +857,41 @@ function buildTypeData(symbols) {
   }
 
   for (const symbol of symbols) {
+    if (symbol.typeRefId && !typeById.has(symbol.typeRefId)) {
+      const fallbackName = normalizeTypeName(symbol.detail || symbol.name || symbol.typeRefId.replace(/^type:/, "")) || "unknown";
+      typeById.set(symbol.typeRefId, {
+        typeRefId: symbol.typeRefId,
+        kind: typeRefKindFromName(fallbackName),
+        name: fallbackName,
+        elementTypeId: null,
+        rows: null,
+        cols: null,
+        arraySize: null,
+        targetTypeId: null,
+        sourceFileId: symbol.fileId,
+        sourceScopeId: symbol.scopeId || null,
+      });
+    }
     if (symbol.kind === "struct") {
       const typeRefId = ensureType(symbol.name);
       typeById.set(typeRefId, { ...typeById.get(typeRefId), kind: "struct" });
+      structMetaByTypeRefId.set(typeRefId, {
+        qualifiedKey: `struct:${symbol.fileId}:${symbol.scopeId || "scope:file"}:${symbol.name}`,
+        sourceFileId: symbol.fileId,
+        sourceScopeId: symbol.scopeId || null,
+      });
+      symbolTypeRefIdBySymbolId.set(symbol.symbolId, typeRefId);
+      continue;
+    }
+    if (symbol.kind === "cbuffer") {
+      const typeRefId = ensureType(symbol.name);
+      typeById.set(typeRefId, { ...typeById.get(typeRefId), kind: "struct" });
+      structMetaByTypeRefId.set(typeRefId, {
+        qualifiedKey: `cbuffer:${symbol.fileId}:${symbol.scopeId || "scope:file"}:${symbol.name}`,
+        sourceFileId: symbol.fileId,
+        sourceScopeId: symbol.scopeId || null,
+      });
+      symbolTypeRefIdBySymbolId.set(symbol.symbolId, typeRefId);
       continue;
     }
     if (symbol.kind === "type-alias") {
@@ -190,10 +901,12 @@ function buildTypeData(symbols) {
         kind: "alias",
         targetTypeId: ensureType(symbol.detail || "unknown"),
       });
+      symbolTypeRefIdBySymbolId.set(symbol.symbolId, typeRefId);
       continue;
     }
     if (symbol.kind === "function") {
       const fnTypeRefId = `type:functionReturn:${symbol.symbolId}`;
+      const targetTypeId = ensureType(symbol.detail || "unknown");
       typeById.set(fnTypeRefId, {
         typeRefId: fnTypeRefId,
         kind: "functionReturn",
@@ -202,26 +915,41 @@ function buildTypeData(symbols) {
         rows: null,
         cols: null,
         arraySize: null,
-        targetTypeId: ensureType(symbol.detail || "unknown"),
+        targetTypeId,
       });
       functionReturnTypeBySymbolId.set(symbol.symbolId, fnTypeRefId);
+      symbolTypeRefIdBySymbolId.set(symbol.symbolId, targetTypeId);
       continue;
     }
     if (symbol.detail) {
-      ensureType(symbol.detail);
+      symbolTypeRefIdBySymbolId.set(symbol.symbolId, ensureType(symbol.detail));
     }
+  }
+
+  for (const [typeRefId, meta] of structMetaByTypeRefId) {
+    const typeRef = typeById.get(typeRefId);
+    if (!typeRef) continue;
+    typeById.set(typeRefId, {
+      ...typeRef,
+      qualifiedKey: meta.qualifiedKey,
+      sourceFileId: meta.sourceFileId,
+      sourceScopeId: meta.sourceScopeId,
+    });
   }
 
   return {
     ensureType,
     functionReturnTypeBySymbolId,
+    symbolTypeRefIdBySymbolId,
     types: [...typeById.values()].sort((a, b) => String(a.typeRefId).localeCompare(String(b.typeRefId), "en", { sensitivity: "base" })),
   };
 }
 
 function mapBindingDeclKind(symbol) {
   if (symbol.kind === "parameter") return "param";
-  if (symbol.kind === "variable") return "local";
+  if (symbol.kind === "variable") {
+    return symbol.scopeId && symbol.scopeId.startsWith("scope:file:") ? "global" : "local";
+  }
   if (symbol.kind === "field") return "field";
   if (symbol.kind === "function") return "function";
   if (symbol.kind === "macro") return "macro";
@@ -240,7 +968,7 @@ function buildBindingData(symbols, typeData) {
         ? (typeData.functionReturnTypeBySymbolId.get(symbol.symbolId) || typeData.ensureType(symbol.detail || "unknown"))
         : (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer")
           ? typeData.ensureType(symbol.name)
-          : typeData.ensureType(symbol.detail || "unknown");
+          : (typeData.symbolTypeRefIdBySymbolId.get(symbol.symbolId) || typeData.ensureType(symbol.detail || "unknown"));
     out.push({
       bindingId: `bind:${symbol.symbolId}`,
       fileId: symbol.fileId,
@@ -250,6 +978,7 @@ function buildBindingData(symbols, typeData) {
       typeRefId,
       declRange: symbol.range,
       symbolId: symbol.symbolId,
+      containerBindingId: symbol.containerSymbolId ? `bind:${symbol.containerSymbolId}` : null,
     });
   }
   return out.sort((a, b) => String(a.bindingId).localeCompare(String(b.bindingId), "en", { sensitivity: "base" }));
@@ -393,10 +1122,11 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
 
   const loaded = await loadAllV1Symbols(viewerV1Root, v1Manifest);
-  const symbols = dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId).sort(symbolSortStable);
-  const references = dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId).sort(referenceSortStable);
-
-  const fileEntries = [];
+  const legacySymbols = dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId);
+  const legacyReferences = dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId);
+  const generatedSymbols = [];
+  const generatedReferences = [];
+  const filePayloadPlans = [];
   for (const file of v1Manifest.files || []) {
     const v1FilePath = path.join(viewerV1Root, "files", `${file.fileKey}.json`);
     if (!(await exists(v1FilePath))) continue;
@@ -441,43 +1171,100 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       endLine: Math.max(1, lines.length),
       kind: "file",
     }];
-    const symbolIds = symbols.filter((symbol) => symbol.fileId === file.fileId).map((symbol) => symbol.symbolId);
+    const parsed = extractFallbackSemanticFromSource({
+      fileId: file.fileId,
+      language: file.language,
+      source,
+      embeddedBlocks,
+    });
+    generatedSymbols.push(...parsed.symbols);
+    generatedReferences.push(...parsed.references);
+    const mergedFileScopes = dedupeBy(
+      [...localScopes, ...(parsed.localScopes || [])],
+      (scope) => scope.scopeId,
+    );
+    filePayloadPlans.push({
+      file,
+      filePayload,
+      source,
+      lines,
+      embeddedBlocks,
+      sourceMap,
+      tokenContexts,
+      localScopes: mergedFileScopes,
+    });
+  }
+
+  const symbols = dedupeBy(
+    [...legacySymbols, ...generatedSymbols],
+    (item) => item.symbolId,
+  ).sort(symbolSortStable);
+  const references = dedupeBy(
+    [...legacyReferences, ...generatedReferences],
+    (item) => item.refId,
+  ).sort(referenceSortStable);
+
+  const fileEntries = [];
+  for (const plan of filePayloadPlans) {
+    const symbolIds = symbols
+      .filter((symbol) => symbol.fileId === plan.file.fileId)
+      .map((symbol) => symbol.symbolId);
     const payload = {
       schemaVersion: SCHEMA_VERSION,
       generatedAt: new Date().toISOString(),
       versionDir,
-      fileId: file.fileId,
-      fileKey: file.fileKey,
-      routePath: file.routePath,
-      language: file.language,
-      lineCount: file.lineCount,
-      source,
-      blockMap: embeddedBlocks,
-      sourceMap,
-      localScopes,
-      tokenContexts,
+      fileId: plan.file.fileId,
+      fileKey: plan.file.fileKey,
+      routePath: plan.file.routePath,
+      language: plan.file.language,
+      lineCount: plan.file.lineCount,
+      source: plan.source,
+      blockMap: plan.embeddedBlocks,
+      sourceMap: plan.sourceMap,
+      localScopes: plan.localScopes,
+      tokenContexts: plan.tokenContexts,
       symbolIds,
     };
-    const outputPath = path.join(v2FilesRoot, `${file.fileKey}.json`);
+    const outputPath = path.join(v2FilesRoot, `${plan.file.fileKey}.json`);
     // eslint-disable-next-line no-await-in-loop
     await fs.writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
     fileEntries.push({
-      fileId: file.fileId,
-      fileKey: file.fileKey,
-      routePath: file.routePath,
-      language: file.language,
-      lineCount: file.lineCount,
+      fileId: plan.file.fileId,
+      fileKey: plan.file.fileKey,
+      routePath: plan.file.routePath,
+      language: plan.file.language,
+      lineCount: plan.file.lineCount,
       symbolCount: symbolIds.length,
-      outlineCount: Array.isArray(filePayload.outline) ? filePayload.outline.length : 0,
-      includesCount: Array.isArray(filePayload.includes) ? filePayload.includes.length : 0,
-      filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "files", `${file.fileKey}.json`))}`,
+      outlineCount: Array.isArray(plan.filePayload.outline) ? plan.filePayload.outline.length : 0,
+      includesCount: Array.isArray(plan.filePayload.includes) ? plan.filePayload.includes.length : 0,
+      filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "files", `${plan.file.fileKey}.json`))}`,
     });
   }
 
   const typeData = buildTypeData(symbols);
-  const bindings = buildBindingData(symbols, typeData);
+  const typedSymbols = symbols.map((symbol) => {
+    if (symbol.typeRefId) return symbol;
+    let inferredTypeRefId = typeData.symbolTypeRefIdBySymbolId.get(symbol.symbolId) || null;
+    if (!inferredTypeRefId) {
+      if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
+        inferredTypeRefId = typeData.ensureType(symbol.name);
+      } else if (symbol.kind === "function") {
+        const fnReturnType = typeData.functionReturnTypeBySymbolId.get(symbol.symbolId);
+        inferredTypeRefId = fnReturnType
+          ? (typeData.types.find((typeRef) => typeRef.typeRefId === fnReturnType)?.targetTypeId || typeData.ensureType(symbol.detail || "unknown"))
+          : typeData.ensureType(symbol.detail || "unknown");
+      } else if (symbol.detail) {
+        inferredTypeRefId = typeData.ensureType(symbol.detail);
+      }
+    }
+    return {
+      ...symbol,
+      typeRefId: inferredTypeRefId || null,
+    };
+  });
+  const bindings = buildBindingData(typedSymbols, typeData);
   const symbolsByDomain = { macro: [], include: [], type: [], value: [] };
-  for (const symbol of symbols) symbolsByDomain[resolveDomainKind(symbol)].push(symbol);
+  for (const symbol of typedSymbols) symbolsByDomain[resolveDomainKind(symbol)].push(symbol);
   const symbolIdDomain = new Map();
   for (const domain of DOMAIN_KINDS) {
     for (const symbol of symbolsByDomain[domain]) symbolIdDomain.set(symbol.symbolId, domain);
