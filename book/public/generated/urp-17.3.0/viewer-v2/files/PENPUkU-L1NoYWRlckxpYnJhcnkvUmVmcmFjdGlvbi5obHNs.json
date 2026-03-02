@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.194Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.680Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmVmcmFjdGlvbi5obHNs",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 71,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Refraction.hlsl:8:RefractionModelResult",
-      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
-      "startLine": 8,
-      "endLine": 13,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:15:RefractionModelSphere",
-      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
-      "startLine": 15,
-      "endLine": 49,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:51:RefractionModelBox",
-      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
-      "startLine": 51,
-      "endLine": 69,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -56,40 +32,6 @@
     "sym:macro:UNITY_REFRACTION_INCLUDED:<CORE>/ShaderLibrary/Refraction.hlsl:2:9",
     "sym:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
     "sym:function:RefractionModelSphere:<CORE>/ShaderLibrary/Refraction.hlsl:15:23",
-    "sym:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23",
-    "symv2:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
-    "symv2:field:dist:<CORE>/ShaderLibrary/Refraction.hlsl:10:11",
-    "symv2:field:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:11:12",
-    "symv2:field:rayWS:<CORE>/ShaderLibrary/Refraction.hlsl:12:11",
-    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:10:11",
-    "symv2:variable:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:11:12",
-    "symv2:variable:rayWS:<CORE>/ShaderLibrary/Refraction.hlsl:12:11",
-    "symv2:function:RefractionModelSphere:<CORE>/ShaderLibrary/Refraction.hlsl:15:23",
-    "symv2:parameter:V:<CORE>/ShaderLibrary/Refraction.hlsl:15:51",
-    "symv2:parameter:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:15:61",
-    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/Refraction.hlsl:15:79",
-    "symv2:parameter:ior:<CORE>/ShaderLibrary/Refraction.hlsl:15:94",
-    "symv2:parameter:thickness:<CORE>/ShaderLibrary/Refraction.hlsl:15:104",
-    "symv2:variable:R1:<CORE>/ShaderLibrary/Refraction.hlsl:26:11",
-    "symv2:variable:C:<CORE>/ShaderLibrary/Refraction.hlsl:28:11",
-    "symv2:variable:NoR1:<CORE>/ShaderLibrary/Refraction.hlsl:31:10",
-    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:33:10",
-    "symv2:variable:P1:<CORE>/ShaderLibrary/Refraction.hlsl:35:11",
-    "symv2:variable:N1:<CORE>/ShaderLibrary/Refraction.hlsl:37:11",
-    "symv2:variable:R2:<CORE>/ShaderLibrary/Refraction.hlsl:39:11",
-    "symv2:variable:N1oR2:<CORE>/ShaderLibrary/Refraction.hlsl:40:10",
-    "symv2:variable:VoR1:<CORE>/ShaderLibrary/Refraction.hlsl:41:10",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:43:27",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:48:12",
-    "symv2:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23",
-    "symv2:parameter:V:<CORE>/ShaderLibrary/Refraction.hlsl:51:48",
-    "symv2:parameter:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:51:58",
-    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/Refraction.hlsl:51:76",
-    "symv2:parameter:ior:<CORE>/ShaderLibrary/Refraction.hlsl:51:91",
-    "symv2:parameter:thickness:<CORE>/ShaderLibrary/Refraction.hlsl:51:101",
-    "symv2:variable:R:<CORE>/ShaderLibrary/Refraction.hlsl:58:11",
-    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:61:10",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:63:27",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:68:12"
+    "sym:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23"
   ]
 }

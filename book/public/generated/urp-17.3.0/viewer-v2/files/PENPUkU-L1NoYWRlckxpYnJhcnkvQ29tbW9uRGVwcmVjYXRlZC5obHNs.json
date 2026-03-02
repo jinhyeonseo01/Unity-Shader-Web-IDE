@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.154Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.654Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uRGVwcmVjYXRlZC5obHNs",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 18,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:LODDitheringTransition",
-      "fileId": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
-      "startLine": 8,
-      "endLine": 15,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -38,10 +30,6 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_COMMON_DEPRECATED_INCLUDED:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:2:9",
-    "sym:function:LODDitheringTransition:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:6",
-    "symv2:function:LODDitheringTransition:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:6",
-    "symv2:parameter:fadeMaskSeed:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:35",
-    "symv2:parameter:ditherFactor:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:55",
-    "symv2:variable:p:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:12:11"
+    "sym:function:LODDitheringTransition:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:6"
   ]
 }

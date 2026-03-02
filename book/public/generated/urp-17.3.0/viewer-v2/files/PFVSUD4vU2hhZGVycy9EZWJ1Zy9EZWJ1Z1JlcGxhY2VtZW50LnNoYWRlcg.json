@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.299Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.782Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9EZWJ1Z1JlcGxhY2VtZW50LnNoYWRlcg",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 118,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:32:Attributes",
-      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
-      "startLine": 32,
-      "endLine": 47,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:49:Varyings",
-      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
-      "startLine": 49,
-      "endLine": 63,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/DebugReplacement.shader:65:vert",
-      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
-      "startLine": 65,
-      "endLine": 82,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -87,37 +63,6 @@
     "sym:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
     "sym:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
     "sym:function:vert:<URP>/Shaders/Debug/DebugReplacement.shader:65:22",
-    "sym:function:frag:<URP>/Shaders/Debug/DebugReplacement.shader:84:19",
-    "symv2:pragma:target:<URP>/Shaders/Debug/DebugReplacement.shader:13:21",
-    "symv2:pragma:vertex:<URP>/Shaders/Debug/DebugReplacement.shader:15:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Debug/DebugReplacement.shader:16:21",
-    "symv2:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
-    "symv2:field:positionOS:<URP>/Shaders/Debug/DebugReplacement.shader:34:24",
-    "symv2:field:texcoord0:<URP>/Shaders/Debug/DebugReplacement.shader:35:24",
-    "symv2:field:texcoord1:<URP>/Shaders/Debug/DebugReplacement.shader:36:24",
-    "symv2:field:texcoord2:<URP>/Shaders/Debug/DebugReplacement.shader:37:24",
-    "symv2:field:texcoord3:<URP>/Shaders/Debug/DebugReplacement.shader:38:24",
-    "symv2:field:texcoord4:<URP>/Shaders/Debug/DebugReplacement.shader:39:24",
-    "symv2:field:texcoord5:<URP>/Shaders/Debug/DebugReplacement.shader:40:24",
-    "symv2:field:texcoord6:<URP>/Shaders/Debug/DebugReplacement.shader:41:24",
-    "symv2:field:texcoord7:<URP>/Shaders/Debug/DebugReplacement.shader:42:24",
-    "symv2:field:color:<URP>/Shaders/Debug/DebugReplacement.shader:43:24",
-    "symv2:field:normal:<URP>/Shaders/Debug/DebugReplacement.shader:44:24",
-    "symv2:field:tangent:<URP>/Shaders/Debug/DebugReplacement.shader:45:24",
-    "symv2:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
-    "symv2:field:positionCS:<URP>/Shaders/Debug/DebugReplacement.shader:51:24",
-    "symv2:field:texcoord0:<URP>/Shaders/Debug/DebugReplacement.shader:52:24",
-    "symv2:field:texcoord1:<URP>/Shaders/Debug/DebugReplacement.shader:53:24",
-    "symv2:field:texcoord2:<URP>/Shaders/Debug/DebugReplacement.shader:54:24",
-    "symv2:field:texcoord3:<URP>/Shaders/Debug/DebugReplacement.shader:55:24",
-    "symv2:field:texcoord4:<URP>/Shaders/Debug/DebugReplacement.shader:56:24",
-    "symv2:field:texcoord5:<URP>/Shaders/Debug/DebugReplacement.shader:57:24",
-    "symv2:field:texcoord6:<URP>/Shaders/Debug/DebugReplacement.shader:58:24",
-    "symv2:field:texcoord7:<URP>/Shaders/Debug/DebugReplacement.shader:59:24",
-    "symv2:field:color:<URP>/Shaders/Debug/DebugReplacement.shader:60:24",
-    "symv2:field:normal:<URP>/Shaders/Debug/DebugReplacement.shader:61:24",
-    "symv2:field:tangent:<URP>/Shaders/Debug/DebugReplacement.shader:62:24",
-    "symv2:function:vert:<URP>/Shaders/Debug/DebugReplacement.shader:65:22",
-    "symv2:parameter:input:<URP>/Shaders/Debug/DebugReplacement.shader:65:38"
+    "sym:function:frag:<URP>/Shaders/Debug/DebugReplacement.shader:84:19"
   ]
 }

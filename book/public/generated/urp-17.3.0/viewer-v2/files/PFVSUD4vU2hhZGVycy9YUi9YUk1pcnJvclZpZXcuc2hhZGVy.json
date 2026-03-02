@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.390Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.883Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRMirrorView.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuc2hhZGVy",
@@ -78,11 +78,6 @@
     "sym:macro:SRC_TEXTURE2D_X_ARRAY:<URP>/Shaders/XR/XRMirrorView.shader:23:25",
     "sym:macro:SRC_TEXTURE2D_X_ARRAY:<URP>/Shaders/XR/XRMirrorView.shader:25:25",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/XR/XRMirrorView.shader:27:40",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRMirrorView.hlsl:<URP>/Shaders/XR/XRMirrorView.shader:28:27",
-    "symv2:pragma:never_use_dxc:<URP>/Shaders/XR/XRMirrorView.shader:9:21",
-    "symv2:pragma:vertex:<URP>/Shaders/XR/XRMirrorView.shader:17:25",
-    "symv2:pragma:fragment:<URP>/Shaders/XR/XRMirrorView.shader:18:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/XR/XRMirrorView.shader:19:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/XR/XRMirrorView.shader:20:25"
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRMirrorView.hlsl:<URP>/Shaders/XR/XRMirrorView.shader:28:27"
   ]
 }

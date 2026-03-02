@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.333Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.825Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Db21tb24uaGxzbA",
@@ -18,62 +18,6 @@
       "startLine": 1,
       "endLine": 264,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:42:GetLuminance",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 42,
-      "endLine": 49,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:51:GetSRGBToLinear",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 51,
-      "endLine": 58,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:60:GetSRGBToLinear",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 60,
-      "endLine": 67,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:69:GetLinearToSRGB",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 69,
-      "endLine": 76,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:78:GetLinearToSRGB",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 78,
-      "endLine": 85,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:91:ApplyVignette",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 91,
-      "endLine": 99,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:101:ApplyTonemap",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl",
-      "startLine": 101,
-      "endLine": 111,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -106,47 +50,6 @@
     "sym:function:ApplyColorGrading:<URP>/Shaders/PostProcessing/Common.hlsl:113:7",
     "sym:function:ApplyGrain:<URP>/Shaders/PostProcessing/Common.hlsl:169:7",
     "sym:function:ApplyDithering:<URP>/Shaders/PostProcessing/Common.hlsl:188:7",
-    "sym:function:ApplyFXAA:<URP>/Shaders/PostProcessing/Common.hlsl:214:7",
-    "symv2:function:GetLuminance:<URP>/Shaders/PostProcessing/Common.hlsl:42:6",
-    "symv2:parameter:colorLinear:<URP>/Shaders/PostProcessing/Common.hlsl:42:25",
-    "symv2:function:GetSRGBToLinear:<URP>/Shaders/PostProcessing/Common.hlsl:51:7",
-    "symv2:parameter:c:<URP>/Shaders/PostProcessing/Common.hlsl:51:29",
-    "symv2:function:GetSRGBToLinear:<URP>/Shaders/PostProcessing/Common.hlsl:60:7",
-    "symv2:parameter:c:<URP>/Shaders/PostProcessing/Common.hlsl:60:29",
-    "symv2:function:GetLinearToSRGB:<URP>/Shaders/PostProcessing/Common.hlsl:69:7",
-    "symv2:parameter:c:<URP>/Shaders/PostProcessing/Common.hlsl:69:29",
-    "symv2:function:GetLinearToSRGB:<URP>/Shaders/PostProcessing/Common.hlsl:78:7",
-    "symv2:parameter:c:<URP>/Shaders/PostProcessing/Common.hlsl:78:29",
-    "symv2:function:ApplyVignette:<URP>/Shaders/PostProcessing/Common.hlsl:91:7",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/Common.hlsl:91:27",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Common.hlsl:91:41",
-    "symv2:parameter:center:<URP>/Shaders/PostProcessing/Common.hlsl:91:52",
-    "symv2:parameter:intensity:<URP>/Shaders/PostProcessing/Common.hlsl:91:66",
-    "symv2:parameter:roundness:<URP>/Shaders/PostProcessing/Common.hlsl:91:83",
-    "symv2:parameter:smoothness:<URP>/Shaders/PostProcessing/Common.hlsl:91:100",
-    "symv2:parameter:color:<URP>/Shaders/PostProcessing/Common.hlsl:91:118",
-    "symv2:variable:dist:<URP>/Shaders/PostProcessing/Common.hlsl:94:12",
-    "symv2:variable:vfactor:<URP>/Shaders/PostProcessing/Common.hlsl:97:11",
-    "symv2:function:ApplyTonemap:<URP>/Shaders/PostProcessing/Common.hlsl:101:7",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/Common.hlsl:101:26",
-    "symv2:variable:aces:<URP>/Shaders/PostProcessing/Common.hlsl:104:12",
-    "symv2:variable:inputLutSpace:<URP>/Shaders/PostProcessing/Common.hlsl:123:16",
-    "symv2:variable:outLut:<URP>/Shaders/PostProcessing/Common.hlsl:135:19",
-    "symv2:variable:outLut:<URP>/Shaders/PostProcessing/Common.hlsl:157:19",
-    "symv2:variable:input:<URP>/Shaders/PostProcessing/Common.hlsl:166:12",
-    "symv2:variable:grain:<URP>/Shaders/PostProcessing/Common.hlsl:172:10",
-    "symv2:variable:lum:<URP>/Shaders/PostProcessing/Common.hlsl:178:11",
-    "symv2:variable:noise:<URP>/Shaders/PostProcessing/Common.hlsl:191:11",
-    "symv2:variable:input:<URP>/Shaders/PostProcessing/Common.hlsl:205:12",
-    "symv2:variable:tex:<URP>/Shaders/PostProcessing/Common.hlsl:217:13",
-    "symv2:variable:kUnusedFloat4:<URP>/Shaders/PostProcessing/Common.hlsl:218:16",
-    "symv2:variable:fxaaConsolePos:<URP>/Shaders/PostProcessing/Common.hlsl:220:16",
-    "symv2:variable:kFxaaConsoleRcpFrameOpt:<URP>/Shaders/PostProcessing/Common.hlsl:221:16",
-    "symv2:variable:kFxaaConsoleRcpFrameOpt2:<URP>/Shaders/PostProcessing/Common.hlsl:222:16",
-    "symv2:variable:kFxaaConsoleEdgeSharpness:<URP>/Shaders/PostProcessing/Common.hlsl:223:15",
-    "symv2:variable:kFxaaConsoleEdgeThreshold:<URP>/Shaders/PostProcessing/Common.hlsl:224:15",
-    "symv2:variable:kFxaaConsoleEdgeThresholdMin:<URP>/Shaders/PostProcessing/Common.hlsl:225:15",
-    "symv2:variable:fxaaHDROutputPaperWhiteNits:<URP>/Shaders/PostProcessing/Common.hlsl:226:16",
-    "symv2:variable:color:<URP>/Shaders/PostProcessing/Common.hlsl:259:12"
+    "sym:function:ApplyFXAA:<URP>/Shaders/PostProcessing/Common.hlsl:214:7"
   ]
 }

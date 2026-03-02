@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.339Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.833Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVySGRyLnNoYWRlcg",
@@ -50,38 +50,6 @@
       "startLine": 1,
       "endLine": 262,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:56:RotateToColorGradeOutputSpace",
-      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "startLine": 56,
-      "endLine": 68,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:ColorGrade",
-      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "startLine": 71,
-      "endLine": 187,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:189:Tonemap",
-      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "startLine": 189,
-      "endLine": 204,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:206:ProcessColorForHDR",
-      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
-      "startLine": 206,
-      "endLine": 221,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -122,18 +90,6 @@
     "sym:function:ProcessColorForHDR:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:206:16",
     "sym:function:FragLutBuilderHdr:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:223:16",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:245:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:251:9",
-    "symv2:pragma:multi_compile_local:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:4:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:5:17",
-    "symv2:function:RotateToColorGradeOutputSpace:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:56:16",
-    "symv2:parameter:gradedColor:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:56:53",
-    "symv2:function:ColorGrade:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:16",
-    "symv2:parameter:colorLutSpace:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:34",
-    "symv2:function:Tonemap:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:189:16",
-    "symv2:parameter:colorLinear:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:189:31",
-    "symv2:function:ProcessColorForHDR:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:206:16",
-    "symv2:parameter:colorLinear:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:206:42",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:256:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:257:25"
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:251:9"
   ]
 }

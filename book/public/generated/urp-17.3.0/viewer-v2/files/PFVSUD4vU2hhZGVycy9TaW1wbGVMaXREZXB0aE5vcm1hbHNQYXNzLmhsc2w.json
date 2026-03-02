@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.351Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.847Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 114,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:Attributes",
-      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "startLine": 13,
-      "endLine": 20,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:Varyings",
-      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "startLine": 22,
-      "endLine": 41,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:DepthNormalsVertex",
-      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
-      "startLine": 44,
-      "endLine": 69,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -60,33 +36,6 @@
     "sym:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8",
     "sym:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8",
     "sym:function:DepthNormalsVertex:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:10",
-    "sym:function:DepthNormalsFragment:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:71:6",
-    "symv2:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8",
-    "symv2:field:positionOS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:15:12",
-    "symv2:field:tangentOS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:16:12",
-    "symv2:field:texcoord:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:17:12",
-    "symv2:field:normal:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:18:12",
-    "symv2:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8",
-    "symv2:field:positionCS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:24:12",
-    "symv2:field:uv:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:27:16",
-    "symv2:field:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:31:15",
-    "symv2:field:tangentWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:32:15",
-    "symv2:field:bitangentWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:33:15",
-    "symv2:field:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:35:15",
-    "symv2:field:viewDir:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:36:15",
-    "symv2:function:DepthNormalsVertex:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:10",
-    "symv2:parameter:input:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:40",
-    "symv2:variable:output:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:46:14",
-    "symv2:variable:vertexInput:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:56:26",
-    "symv2:variable:normalInput:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:57:24",
-    "symv2:variable:viewDirWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:60:15",
-    "symv2:variable:output:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:68:12",
-    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:91:16",
-    "symv2:variable:octNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:92:16",
-    "symv2:variable:remappedOctNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:93:16",
-    "symv2:variable:packedNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:94:15",
-    "symv2:variable:normalTS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:98:19",
-    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:99:19",
-    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:101:19"
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:71:6"
   ]
 }

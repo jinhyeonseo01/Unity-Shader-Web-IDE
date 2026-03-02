@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.315Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.804Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree8Input.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOElucHV0Lmhsc2w",
@@ -42,21 +42,6 @@
     "sym:macro:GEOM_TYPE_FROND:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:63:9",
     "sym:macro:GEOM_TYPE_LEAF:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:64:9",
     "sym:macro:GEOM_TYPE_FACINGLEAF:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:65:9",
-    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:67:9",
-    "symv2:variable:_Color:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:23:7",
-    "symv2:variable:_TwoSided:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:24:5",
-    "symv2:variable:_ObjectId:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:27:9",
-    "symv2:variable:_PassValue:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:28:9",
-    "symv2:variable:_MainTex_TexelSize:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:33:8",
-    "symv2:variable:_ExtraTex:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:36:15",
-    "symv2:variable:_Glossiness:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:38:10",
-    "symv2:variable:_Metallic:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:39:10",
-    "symv2:variable:_HueVariationColor:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:43:11",
-    "symv2:variable:_BillboardShadowFade:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:47:10",
-    "symv2:variable:_SubsurfaceTex:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:51:15",
-    "symv2:variable:_SubsurfaceColor:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:52:11",
-    "symv2:variable:_SubsurfaceIndirect:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:53:10",
-    "symv2:variable:_LightDirection:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:59:8",
-    "symv2:variable:_LightPosition:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:60:8"
+    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree8Input.hlsl:67:9"
   ]
 }

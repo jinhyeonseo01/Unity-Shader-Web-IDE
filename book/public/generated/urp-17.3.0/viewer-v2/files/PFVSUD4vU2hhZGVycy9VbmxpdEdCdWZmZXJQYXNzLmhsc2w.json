@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.373Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.868Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdEdCdWZmZXJQYXNzLmhsc2w",
@@ -18,46 +18,6 @@
       "startLine": 1,
       "endLine": 104,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/UnlitGBufferPass.hlsl:10:Attributes",
-      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "startLine": 10,
-      "endLine": 17,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/UnlitGBufferPass.hlsl:19:Varyings",
-      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "startLine": 19,
-      "endLine": 27,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:29:InitializeInputData",
-      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "startLine": 29,
-      "endLine": 43,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:45:UnlitPassVertex",
-      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "startLine": 45,
-      "endLine": 62,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:64:UnlitPassFragment",
-      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
-      "startLine": 64,
-      "endLine": 101,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -77,33 +37,6 @@
     "sym:struct:Varyings:<URP>/Shaders/UnlitGBufferPass.hlsl:19:8",
     "sym:function:InitializeInputData:<URP>/Shaders/UnlitGBufferPass.hlsl:29:6",
     "sym:function:UnlitPassVertex:<URP>/Shaders/UnlitGBufferPass.hlsl:45:10",
-    "sym:function:UnlitPassFragment:<URP>/Shaders/UnlitGBufferPass.hlsl:64:19",
-    "symv2:struct:Attributes:<URP>/Shaders/UnlitGBufferPass.hlsl:10:8",
-    "symv2:field:positionOS:<URP>/Shaders/UnlitGBufferPass.hlsl:12:12",
-    "symv2:field:uv:<URP>/Shaders/UnlitGBufferPass.hlsl:13:12",
-    "symv2:field:normalOS:<URP>/Shaders/UnlitGBufferPass.hlsl:14:12",
-    "symv2:struct:Varyings:<URP>/Shaders/UnlitGBufferPass.hlsl:19:8",
-    "symv2:field:positionCS:<URP>/Shaders/UnlitGBufferPass.hlsl:21:12",
-    "symv2:field:uv:<URP>/Shaders/UnlitGBufferPass.hlsl:22:12",
-    "symv2:field:normalWS:<URP>/Shaders/UnlitGBufferPass.hlsl:23:12",
-    "symv2:function:InitializeInputData:<URP>/Shaders/UnlitGBufferPass.hlsl:29:6",
-    "symv2:parameter:input:<URP>/Shaders/UnlitGBufferPass.hlsl:29:35",
-    "symv2:parameter:inputData:<URP>/Shaders/UnlitGBufferPass.hlsl:29:56",
-    "symv2:function:UnlitPassVertex:<URP>/Shaders/UnlitGBufferPass.hlsl:45:10",
-    "symv2:parameter:input:<URP>/Shaders/UnlitGBufferPass.hlsl:45:37",
-    "symv2:variable:output:<URP>/Shaders/UnlitGBufferPass.hlsl:47:14",
-    "symv2:variable:vertexInput:<URP>/Shaders/UnlitGBufferPass.hlsl:53:26",
-    "symv2:variable:normalInput:<URP>/Shaders/UnlitGBufferPass.hlsl:58:24",
-    "symv2:variable:output:<URP>/Shaders/UnlitGBufferPass.hlsl:61:12",
-    "symv2:function:UnlitPassFragment:<URP>/Shaders/UnlitGBufferPass.hlsl:64:19",
-    "symv2:parameter:input:<URP>/Shaders/UnlitGBufferPass.hlsl:64:46",
-    "symv2:variable:uv:<URP>/Shaders/UnlitGBufferPass.hlsl:69:11",
-    "symv2:variable:texColor:<URP>/Shaders/UnlitGBufferPass.hlsl:70:11",
-    "symv2:variable:color:<URP>/Shaders/UnlitGBufferPass.hlsl:71:11",
-    "symv2:variable:alpha:<URP>/Shaders/UnlitGBufferPass.hlsl:72:10",
-    "symv2:variable:inputData:<URP>/Shaders/UnlitGBufferPass.hlsl:81:15",
-    "symv2:variable:surfaceData:<URP>/Shaders/UnlitGBufferPass.hlsl:88:17",
-    "symv2:variable:normalizedScreenSpaceUV:<URP>/Shaders/UnlitGBufferPass.hlsl:93:12",
-    "symv2:variable:aoFactor:<URP>/Shaders/UnlitGBufferPass.hlsl:94:28"
+    "sym:function:UnlitPassFragment:<URP>/Shaders/UnlitGBufferPass.hlsl:64:19"
   ]
 }

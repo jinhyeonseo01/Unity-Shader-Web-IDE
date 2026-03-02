@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.363Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.858Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 110,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:AttributesDepthNormal",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "startLine": 7,
-      "endLine": 13,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:VaryingsDepthNormal",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "startLine": 15,
-      "endLine": 33,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:DepthNormalOnlyVertex",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
-      "startLine": 35,
-      "endLine": 68,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -58,36 +34,6 @@
     "sym:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8",
     "sym:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8",
     "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:21",
-    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:70:6",
-    "symv2:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8",
-    "symv2:field:positionOS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:9:12",
-    "symv2:field:normalOS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:10:11",
-    "symv2:field:texcoord:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:11:12",
-    "symv2:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8",
-    "symv2:field:uvMainAndLM:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:17:12",
-    "symv2:field:uvSplat01:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:19:16",
-    "symv2:field:uvSplat23:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:20:16",
-    "symv2:field:normal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:24:15",
-    "symv2:field:tangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:25:15",
-    "symv2:field:bitangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:26:15",
-    "symv2:field:normal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:28:15",
-    "symv2:field:clipPos:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:31:12",
-    "symv2:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:21",
-    "symv2:parameter:v:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:65",
-    "symv2:variable:o:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:37:19",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:55:15",
-    "symv2:variable:vertexTangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:56:16",
-    "symv2:variable:normalInput:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:57:28",
-    "symv2:variable:o:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:67:12",
-    "symv2:variable:splatUV:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:82:12",
-    "symv2:variable:splatControl:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:83:11",
-    "symv2:variable:normalTS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:85:11",
-    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:89:15",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:91:15",
-    "symv2:variable:sampleCoords:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:92:16",
-    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:93:15",
-    "symv2:variable:tangentWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:94:15",
-    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:95:15",
-    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:97:15"
+    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:70:6"
   ]
 }

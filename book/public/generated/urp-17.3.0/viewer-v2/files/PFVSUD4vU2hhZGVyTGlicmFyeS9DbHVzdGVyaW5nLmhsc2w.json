@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.223Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.706Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9DbHVzdGVyaW5nLmhsc2w",
@@ -18,38 +18,6 @@
       "startLine": 1,
       "endLine": 154,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/Clustering.hlsl:16:ClusterIterator",
-      "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Clustering.hlsl",
-      "startLine": 16,
-      "endLine": 23,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Clustering.hlsl:26:ClusterInit",
-      "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Clustering.hlsl",
-      "startLine": 26,
-      "endLine": 110,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Clustering.hlsl:31:if",
-      "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Clustering.hlsl",
-      "startLine": 31,
-      "endLine": 42,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Clustering.hlsl:113:ClusterNext",
-      "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Clustering.hlsl",
-      "startLine": 113,
-      "endLine": 149,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -69,45 +37,6 @@
     "sym:macro:URP_FP_DISABLE_TILING:<URP>/ShaderLibrary/Clustering.hlsl:13:9",
     "sym:struct:ClusterIterator:<URP>/ShaderLibrary/Clustering.hlsl:16:8",
     "sym:function:ClusterInit:<URP>/ShaderLibrary/Clustering.hlsl:26:17",
-    "sym:function:ClusterNext:<URP>/ShaderLibrary/Clustering.hlsl:113:6",
-    "symv2:struct:ClusterIterator:<URP>/ShaderLibrary/Clustering.hlsl:16:8",
-    "symv2:field:tileWordsOffset:<URP>/ShaderLibrary/Clustering.hlsl:18:10",
-    "symv2:field:zBinWordsOffset:<URP>/ShaderLibrary/Clustering.hlsl:19:10",
-    "symv2:field:tileMask:<URP>/ShaderLibrary/Clustering.hlsl:20:10",
-    "symv2:field:entityIndexNextMax:<URP>/ShaderLibrary/Clustering.hlsl:22:10",
-    "symv2:variable:tileWordsOffset:<URP>/ShaderLibrary/Clustering.hlsl:18:10",
-    "symv2:variable:zBinWordsOffset:<URP>/ShaderLibrary/Clustering.hlsl:19:10",
-    "symv2:variable:tileMask:<URP>/ShaderLibrary/Clustering.hlsl:20:10",
-    "symv2:variable:entityIndexNextMax:<URP>/ShaderLibrary/Clustering.hlsl:22:10",
-    "symv2:function:ClusterInit:<URP>/ShaderLibrary/Clustering.hlsl:26:17",
-    "symv2:parameter:normalizedScreenSpaceUV:<URP>/ShaderLibrary/Clustering.hlsl:26:36",
-    "symv2:parameter:positionWS:<URP>/ShaderLibrary/Clustering.hlsl:26:68",
-    "symv2:parameter:headerIndex:<URP>/ShaderLibrary/Clustering.hlsl:26:84",
-    "symv2:variable:state:<URP>/ShaderLibrary/Clustering.hlsl:28:21",
-    "symv2:function:if:<URP>/ShaderLibrary/Clustering.hlsl:31:18",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/ShaderLibrary/Clustering.hlsl:31:22",
-    "symv2:variable:tileCoord:<URP>/ShaderLibrary/Clustering.hlsl:45:11",
-    "symv2:variable:tileIndex:<URP>/ShaderLibrary/Clustering.hlsl:46:10",
-    "symv2:variable:viewZ:<URP>/ShaderLibrary/Clustering.hlsl:52:11",
-    "symv2:variable:zBinIndex:<URP>/ShaderLibrary/Clustering.hlsl:53:10",
-    "symv2:variable:zBinLastIndex:<URP>/ShaderLibrary/Clustering.hlsl:67:10",
-    "symv2:variable:zBinStride:<URP>/ShaderLibrary/Clustering.hlsl:71:10",
-    "symv2:variable:zBinOffset:<URP>/ShaderLibrary/Clustering.hlsl:72:10",
-    "symv2:variable:zBinHeaderIndex:<URP>/ShaderLibrary/Clustering.hlsl:74:10",
-    "symv2:variable:header:<URP>/ShaderLibrary/Clustering.hlsl:78:10",
-    "symv2:variable:header:<URP>/ShaderLibrary/Clustering.hlsl:80:10",
-    "symv2:variable:tileWordIndex:<URP>/ShaderLibrary/Clustering.hlsl:94:10",
-    "symv2:variable:zBinWordIndex:<URP>/ShaderLibrary/Clustering.hlsl:95:10",
-    "symv2:variable:state:<URP>/ShaderLibrary/Clustering.hlsl:109:12",
-    "symv2:function:ClusterNext:<URP>/ShaderLibrary/Clustering.hlsl:113:6",
-    "symv2:parameter:it:<URP>/ShaderLibrary/Clustering.hlsl:113:40",
-    "symv2:parameter:entityIndex:<URP>/ShaderLibrary/Clustering.hlsl:113:53",
-    "symv2:variable:maxIndex:<URP>/ShaderLibrary/Clustering.hlsl:116:10",
-    "symv2:variable:wordIndex:<URP>/ShaderLibrary/Clustering.hlsl:120:14",
-    "symv2:variable:tileWordIndex:<URP>/ShaderLibrary/Clustering.hlsl:121:14",
-    "symv2:variable:zBinWordIndex:<URP>/ShaderLibrary/Clustering.hlsl:122:14",
-    "symv2:variable:hasNext:<URP>/ShaderLibrary/Clustering.hlsl:137:10",
-    "symv2:variable:bitIndex:<URP>/ShaderLibrary/Clustering.hlsl:138:10",
-    "symv2:variable:hasNext:<URP>/ShaderLibrary/Clustering.hlsl:148:12"
+    "sym:function:ClusterNext:<URP>/ShaderLibrary/Clustering.hlsl:113:6"
   ]
 }

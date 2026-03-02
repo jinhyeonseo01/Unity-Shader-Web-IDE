@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-domain-index-v3",
+  "domain": "value",
+  "symbolCount": 2429,
+  "referenceCount": 9246,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "value-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0000.json",
+      "entryCount": 2829,
+      "byteSize": 1528428
+    },
+    {
+      "chunkKey": "value-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0001.json",
+      "entryCount": 2212,
+      "byteSize": 1442723
+    },
+    {
+      "chunkKey": "value-0002",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0002.json",
+      "entryCount": 1897,
+      "byteSize": 1393031
+    },
+    {
+      "chunkKey": "value-0003",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0003.json",
+      "entryCount": 1873,
+      "byteSize": 1382199
+    },
+    {
+      "chunkKey": "value-0004",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0004.json",
+      "entryCount": 1943,
+      "byteSize": 1401424
+    },
+    {
+      "chunkKey": "value-0005",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0005.json",
+      "entryCount": 921,
+      "byteSize": 640482
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.220Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.703Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmlydHVhbFRleHR1cmluZy5obHNs",
@@ -18,46 +18,6 @@
       "startLine": 1,
       "endLine": 221,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:VtInputParameters",
-      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "startLine": 20,
-      "endLine": 32,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:55:if",
-      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "startLine": 55,
-      "endLine": 71,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:72:if",
-      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "startLine": 72,
-      "endLine": 76,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:128:if",
-      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "startLine": 128,
-      "endLine": 132,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:133:if",
-      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "startLine": 133,
-      "endLine": 137,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -84,51 +44,6 @@
     "sym:macro:VtSampleQuality_High:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:18:9",
     "sym:struct:VtInputParameters:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:8",
     "sym:function:VirtualTexturingLookup:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:34:5",
-    "sym:function:VirtualTexturingSample:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:181:5",
-    "symv2:struct:VtInputParameters:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:8",
-    "symv2:field:uv:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:22:12",
-    "symv2:field:lodOrOffset:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:23:11",
-    "symv2:field:dx:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:24:12",
-    "symv2:field:dy:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:25:12",
-    "symv2:field:addressMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:26:9",
-    "symv2:field:filterMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:27:9",
-    "symv2:field:levelMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:28:9",
-    "symv2:field:uvMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:29:9",
-    "symv2:field:sampleQuality:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:30:9",
-    "symv2:field:enableGlobalMipBias:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:31:9",
-    "symv2:variable:uv:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:22:12",
-    "symv2:variable:lodOrOffset:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:23:11",
-    "symv2:variable:dx:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:24:12",
-    "symv2:variable:dy:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:25:12",
-    "symv2:variable:addressMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:26:9",
-    "symv2:variable:filterMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:27:9",
-    "symv2:variable:levelMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:28:9",
-    "symv2:variable:uvMode:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:29:9",
-    "symv2:variable:sampleQuality:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:30:9",
-    "symv2:variable:enableGlobalMipBias:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:31:9",
-    "symv2:variable:grSTCB:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:42:43",
-    "symv2:variable:tsCB:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:43:34",
-    "symv2:variable:texCoord:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:45:12",
-    "symv2:variable:dx:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:46:12",
-    "symv2:variable:dy:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:47:12",
-    "symv2:variable:mipLevel:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:48:11",
-    "symv2:function:if:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:55:10",
-    "symv2:parameter:VtLevel_Bias:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:55:33",
-    "symv2:variable:offsetPow2:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:61:19",
-    "symv2:function:if:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:72:10",
-    "symv2:parameter:VtLevel_Derivatives:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:72:33",
-    "symv2:variable:clampedLevel:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:81:15",
-    "symv2:function:if:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:128:14",
-    "symv2:parameter:VtAddressMode_Clamp:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:128:39",
-    "symv2:variable:epsilon2:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:130:20",
-    "symv2:function:if:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:133:14",
-    "symv2:parameter:VtAddressMode_Udim:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:133:39",
-    "symv2:variable:level0NumTiles:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:143:12",
-    "symv2:variable:virtualTilesUv:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:144:12",
-    "symv2:variable:translationTableData:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:147:12",
-    "symv2:variable:deltaScale:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:191:12",
-    "symv2:variable:cacheCoord:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:192:12",
-    "symv2:variable:sampDeltaX:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:208:20",
-    "symv2:variable:sampDeltaY:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:209:20"
+    "sym:function:VirtualTexturingSample:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:181:5"
   ]
 }

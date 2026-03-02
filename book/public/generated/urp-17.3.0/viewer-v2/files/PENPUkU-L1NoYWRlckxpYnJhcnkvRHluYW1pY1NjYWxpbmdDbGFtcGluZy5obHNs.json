@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.167Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.662Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmdDbGFtcGluZy5obHNs",
@@ -18,78 +18,6 @@
       "startLine": 1,
       "endLine": 56,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:ClampUV",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 6,
-      "endLine": 10,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:12:ClampUV",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 12,
-      "endLine": 15,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:ClampAndScaleUV",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 17,
-      "endLine": 21,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:23:ClampAndScaleUV",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 23,
-      "endLine": 26,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:29:ClampUVForBilinear",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 29,
-      "endLine": 32,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:34:ClampUVForBilinear",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 34,
-      "endLine": 37,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:39:ClampAndScaleUVForBilinear",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 39,
-      "endLine": 42,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:45:ClampAndScaleUVForBilinear",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 45,
-      "endLine": 48,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:50:ClampAndScaleUVForPoint",
-      "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
-      "startLine": 50,
-      "endLine": 53,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -110,38 +38,6 @@
     "sym:function:ClampUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:34:8",
     "sym:function:ClampAndScaleUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:39:8",
     "sym:function:ClampAndScaleUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:45:8",
-    "sym:function:ClampAndScaleUVForPoint:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:50:8",
-    "symv2:function:ClampUV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:13",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:34",
-    "symv2:parameter:numberOfTexels:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:51",
-    "symv2:parameter:scale:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:6:74",
-    "symv2:variable:maxCoord:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:8:12",
-    "symv2:function:ClampUV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:12:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:12:13",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:12:34",
-    "symv2:parameter:numberOfTexels:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:12:51",
-    "symv2:function:ClampAndScaleUV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:21",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:42",
-    "symv2:parameter:numberOfTexels:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:59",
-    "symv2:parameter:scale:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:17:82",
-    "symv2:variable:maxCoord:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:19:12",
-    "symv2:function:ClampAndScaleUV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:23:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:23:21",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:23:42",
-    "symv2:parameter:numberOfTexels:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:23:59",
-    "symv2:function:ClampUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:29:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:29:13",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:29:45",
-    "symv2:function:ClampUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:34:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:34:13",
-    "symv2:function:ClampAndScaleUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:39:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:39:21",
-    "symv2:parameter:texelSize:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:39:53",
-    "symv2:function:ClampAndScaleUVForBilinear:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:45:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:45:21",
-    "symv2:function:ClampAndScaleUVForPoint:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:50:8",
-    "symv2:parameter:UV:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:50:21"
+    "sym:function:ClampAndScaleUVForPoint:<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl:50:8"
   ]
 }

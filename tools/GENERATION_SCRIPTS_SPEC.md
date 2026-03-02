@@ -31,7 +31,7 @@ Policy:
 | `tools/generate-urp-lit-map.mjs` | Lit.shader include/pass map generation | entrypoint |
 | `tools/generate-shader-viewer-index.mjs` | viewer runtime JSON generation | entrypoint |
 | `tools/collect-unity-language-catalog.mjs` | URP/Core keyword/extension/definition catalog generation for Viewer V2 | entrypoint |
-| `tools/generate-shader-viewer-index-v2.mjs` | viewer-v2 runtime JSON generation (manifest/files/symbol-index/chunks) | entrypoint |
+| `tools/generate-shader-viewer-index-v2.mjs` | viewer-v2 runtime JSON generation (manifest/files/domain-index/type-table/binding-table) | entrypoint |
 | `tools/verify-shader-viewer-index-v2.mjs` | viewer-v2 runtime JSON validation | entrypoint |
 | `tools/_lib/generated-pipeline-config.mjs` | generated pipeline config loading/helpers | library |
 | `tools/_lib/generated-pipeline-context.mjs` | package resolution context + versionDir resolution | library |
@@ -187,7 +187,7 @@ notes:
 
 ```yaml
 kind: entrypoint
-purpose: Generate Viewer V2 runtime JSON (manifest/files/symbol-index/chunks) using v1 viewer artifacts + supplemental parsing.
+purpose: Generate Viewer V2 runtime JSON (manifest/files/domain-index/type-table/binding-table) using v1 viewer artifacts.
 parameters:
   - name: --unity-project-root
     default: "."
@@ -200,12 +200,17 @@ reads:
 writes:
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/manifest.json
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/files/*.json
-  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/symbols/symbol-index.json
-  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/symbols/symbol-*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/domains/*-index.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/domains/*-*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/types/type-table-index.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/types/type-table-*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/bindings/binding-table-index.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/bindings/binding-table-*.json
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/language-catalog.json
 notes:
-  - writes `ViewerManifestV2` with `languageCatalogPath` and `symbolIndexPath`
-  - chunk planner targets ~1MB (`chunkTargetBytes=1048576`) and keeps stable file-order grouping to reduce git churn
+  - writes `ViewerManifestV2` schema `3.0` with `domainIndexPaths`, `typeTablePaths`, `bindingTablePaths`
+  - chunk planner targets ~1MB (`chunkTargetBytes=1048576`) and keeps stable ordering to reduce git churn
+  - legacy `symbolTablePath` fallback is removed in schema 3.0
   - enriches symbol kinds with V2 fields (`scopeId`, `containerSymbolId`, `overloadGroupId`, `signatureHash`, `stageMask`, `sourceKind`)
 ```
 
@@ -213,11 +218,11 @@ notes:
 
 ```yaml
 kind: entrypoint
-purpose: Validate Viewer V2 manifest/file payload/symbol-index/chunk integrity.
+purpose: Validate Viewer V2 manifest/file payload/domain-index/type-table/binding-table integrity.
 checks:
-  - required paths exist (`manifest`, `symbol-index`, `symbol-chunks`, `language-catalog`, `files`)
-  - symbol-index totals match merged chunk totals
-  - chunk symbol/reference arrays are present
+  - required paths exist (`manifest`, `domain-index/chunks`, `type-table`, `binding-table`, `language-catalog`, `files`)
+  - domain symbol/reference totals match merged chunk totals
+  - type/binding count totals match merged chunk totals
   - file payload symbol linkage shape is valid
 ```
 
@@ -241,9 +246,11 @@ checks:
 - `manifest.shaderPassRanges` is optional and stores per-shader pass line ranges for V2 sector mapping.
   - shape: `Record<fileId, Array<{ name, startLine, endLine }>>`
 - `viewer/symbols/symbol-index.json` is symbol-chunk index with `buildVersion` for cache validation.
-- `viewer-v2/manifest.json` is the Worker LS runtime index for Viewer V2.
+- `viewer-v2/manifest.json` is the Worker LS runtime index for Viewer V2 (schema 3.0).
 - `viewer-v2/language-catalog.json` is canonical token/keyword/extension/definition contract for Viewer V2.
-- `viewer-v2/symbols/symbol-index.json` is the canonical V2 symbol metadata/counts manifest.
-- `viewer-v2/symbols/symbol-*.json` are canonical V2 symbol/reference chunks.
+- `viewer-v2/domains/*-index.json` are canonical domain index manifests (macro/include/type/value).
+- `viewer-v2/domains/*-*.json` are canonical domain symbol/reference chunks.
+- `viewer-v2/types/type-table-index.json` and `type-table-*.json` are canonical TypeRef chunks.
+- `viewer-v2/bindings/binding-table-index.json` and `binding-table-*.json` are canonical Binding chunks.
 - Reference Graph uses `manifest.json` and includeGraph, not symbol chunks.
-- Shader Viewer symbol loading uses `symbol-index.json` + chunks with Cache API/TTL/buildVersion checks.
+- Shader Viewer V2 loading uses domain/type/binding indexes + chunks with Cache API/TTL/buildVersion checks.

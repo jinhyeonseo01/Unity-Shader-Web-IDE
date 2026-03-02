@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.229Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.711Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w",
@@ -18,102 +18,6 @@
       "startLine": 1,
       "endLine": 215,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:RemapSourceRange",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 23,
-      "endLine": 33,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:CalculateDebugColorRenderingSettings",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 35,
-      "endLine": 139,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:111:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 111,
-      "endLine": 115,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:116:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 116,
-      "endLine": 120,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:CalculateDebugColorValidationSettings",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 141,
-      "endLine": 206,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:155:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 155,
-      "endLine": 158,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:174:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 174,
-      "endLine": 177,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:178:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 178,
-      "endLine": 181,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:182:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 182,
-      "endLine": 185,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:186:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 186,
-      "endLine": 189,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:193:if",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 193,
-      "endLine": 204,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:CanDebugOverrideOutputColor",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "startLine": 208,
-      "endLine": 212,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -131,56 +35,6 @@
     "sym:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7",
     "sym:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6",
     "sym:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6",
-    "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6",
-    "symv2:variable:_DebugMaxPixelCost:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:7:5",
-    "symv2:variable:_ValidationChannels:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:8:5",
-    "symv2:variable:_RangeMinimum:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:9:7",
-    "symv2:variable:_RangeMaximum:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:10:7",
-    "symv2:variable:_DebugTextureDisplayRect:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:18:7",
-    "symv2:variable:_DebugRenderTargetSupportsStereo:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:19:5",
-    "symv2:variable:_DebugRenderTargetRangeRemap:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:20:8",
-    "symv2:function:RemapSourceRange:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:7",
-    "symv2:parameter:source:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:23:30",
-    "symv2:variable:r:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:25:12",
-    "symv2:variable:s:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:26:12",
-    "symv2:function:CalculateDebugColorRenderingSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:6",
-    "symv2:parameter:color:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:49",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:63",
-    "symv2:parameter:debugColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:79",
-    "symv2:variable:true:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:42:16",
-    "symv2:variable:true:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:75:16",
-    "symv2:variable:uvOffset:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:88:20",
-    "symv2:variable:debugTextureUv:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:93:24",
-    "symv2:variable:sampleColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:95:23",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:111:22",
-    "symv2:parameter:DEBUGFULLSCREENMODE_MOTION_VECTOR:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:111:50",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:116:22",
-    "symv2:parameter:DEBUGFULLSCREENMODE_STP:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:116:50",
-    "symv2:variable:true:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:126:24",
-    "symv2:variable:false:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:130:24",
-    "symv2:variable:false:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:136:20",
-    "symv2:function:CalculateDebugColorValidationSettings:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:6",
-    "symv2:parameter:color:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:50",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:64",
-    "symv2:parameter:debugColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:80",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:155:18",
-    "symv2:variable:true:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:164:20",
-    "symv2:variable:val:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:169:19",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:174:18",
-    "symv2:parameter:PIXELVALIDATIONCHANNELS_R:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:174:45",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:178:18",
-    "symv2:parameter:PIXELVALIDATIONCHANNELS_G:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:178:45",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:182:18",
-    "symv2:parameter:PIXELVALIDATIONCHANNELS_B:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:182:45",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:186:18",
-    "symv2:parameter:PIXELVALIDATIONCHANNELS_A:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:186:45",
-    "symv2:function:if:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:193:18",
-    "symv2:parameter:_RangeMaximum:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:193:28",
-    "symv2:variable:true:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:198:20",
-    "symv2:variable:false:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:203:20",
-    "symv2:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6",
-    "symv2:parameter:color:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:40",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:54",
-    "symv2:parameter:debugColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:70"
+    "sym:function:CanDebugOverrideOutputColor:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:208:6"
   ]
 }

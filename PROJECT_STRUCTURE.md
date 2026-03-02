@@ -106,13 +106,17 @@ Key files (v1):
 Key files (v2):
 
 - `viewer-v2/manifest.json`
-  - File list, include graph, `languageCatalogPath`, `symbolIndexPath`.
+  - File list, include graph, `languageCatalogPath`, `domainIndexPaths`, `typeTablePaths`, `bindingTablePaths` (schema 3.0).
 - `viewer-v2/files/<fileKey>.json`
   - Per-file source + `blockMap/sourceMap/localScopes/tokenContexts`.
 - `viewer-v2/language-catalog.json`
   - Keyword/extension/definition category catalog for tokenizer and providers.
-- `viewer-v2/symbols/symbol-index.json` + `viewer-v2/symbols/symbol-*.json`
-  - Chunked project symbol/reference store (`~1MB` target chunks).
+- `viewer-v2/domains/*-index.json` + `viewer-v2/domains/*-*.json`
+  - Domain-separated symbol/reference store (`macro/include/type/value`, `~1MB` target chunks).
+- `viewer-v2/types/type-table-index.json` + `viewer-v2/types/type-table-*.json`
+  - Global TypeRef table chunks.
+- `viewer-v2/bindings/binding-table-index.json` + `viewer-v2/bindings/binding-table-*.json`
+  - Global Binding table chunks.
 
 Coordinate convention:
 

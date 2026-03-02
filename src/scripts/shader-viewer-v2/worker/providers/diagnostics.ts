@@ -97,9 +97,8 @@ function collectKeywordSet(store: IndexStore): Set<string> {
 }
 
 function collectIntrinsicSet(store: IndexStore): Set<string> {
-  const config = store.getConfig();
   const set = new Set(HLSL_INTRINSIC_NAMES_LOWER);
-  for (const symbol of config.symbols) {
+  for (const symbol of store.getDomainSymbols("value")) {
     if (symbol.kind === "intrinsic") {
       set.add(symbol.name.toLowerCase());
     }
@@ -115,7 +114,7 @@ function collectTypeSet(store: IndexStore, doc: DocumentIndex): Set<string> {
       set.add(symbol.name.toLowerCase());
     }
   }
-  for (const symbol of config.symbols) {
+  for (const symbol of store.getDomainSymbols("type")) {
     if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
       set.add(symbol.name.toLowerCase());
     }

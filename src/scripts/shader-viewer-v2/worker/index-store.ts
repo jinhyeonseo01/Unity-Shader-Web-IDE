@@ -1,13 +1,66 @@
 import type {
+  ViewerV2Binding,
+  ViewerV2DomainKind,
   ViewerV2Reference,
   ViewerV2Symbol,
+  ViewerV2TypeRef,
 } from "../types";
-import type { ProjectIndexConfig, DocumentIndex } from "./types";
+import { HLSL_INTRINSIC_NAMES } from "../language/hlsl-intrinsics";
+import type { DocumentIndex, ProjectIndexConfig } from "./types";
 
-export class IndexStore {
+type DomainRuntime = {
+  symbols: ViewerV2Symbol[];
+  references: ViewerV2Reference[];
+  symbolsByName: Map<string, ViewerV2Symbol[]>;
+  symbolsById: Map<string, ViewerV2Symbol>;
+  referencesBySymbolId: Map<string, ViewerV2Reference[]>;
+};
+
+function createEmptyDomainRuntime(): DomainRuntime {
+  return {
+    symbols: [],
+    references: [],
+    symbolsByName: new Map<string, ViewerV2Symbol[]>(),
+    symbolsById: new Map<string, ViewerV2Symbol>(),
+    referencesBySymbolId: new Map<string, ViewerV2Reference[]>(),
+  };
+}
+
+function createDomainRuntimeMap(): Record<ViewerV2DomainKind, DomainRuntime> {
+  return {
+    macro: createEmptyDomainRuntime(),
+    include: createEmptyDomainRuntime(),
+    type: createEmptyDomainRuntime(),
+    value: createEmptyDomainRuntime(),
+  };
+}
+
+function buildLexicalSet(config: ProjectIndexConfig): Set<string> {
+  const names = new Set<string>();
+  const push = (value: string) => {
+    const key = String(value || "").trim().toLowerCase();
+    if (key) names.add(key);
+  };
+
+  for (const value of config.catalog.keywords.hlsl.core) push(value);
+  for (const value of config.catalog.keywords.hlsl.qualifiers) push(value);
+  for (const value of config.catalog.keywords.hlsl.interpolation) push(value);
+  for (const value of config.catalog.keywords.hlsl.types) push(value);
+  for (const value of config.catalog.keywords.hlsl.attributes) push(value);
+  for (const value of config.catalog.keywords.pragmaDirectives) push(value);
+  for (const value of config.catalog.keywords.semantics) push(value);
+  for (const value of config.catalog.keywords.shaderlab.commands) push(value);
+  for (const value of config.catalog.keywords.shaderlab.propertyAttributes) push(value);
+  for (const value of HLSL_INTRINSIC_NAMES) push(value);
+  return names;
+}
+
+export class ProjectStore {
   private config: ProjectIndexConfig | null = null;
 
   private readonly documents = new Map<string, DocumentIndex>();
+
+  private domainRuntime: Record<ViewerV2DomainKind, DomainRuntime> = createDomainRuntimeMap();
 
   private readonly symbolsByName = new Map<string, ViewerV2Symbol[]>();
 
@@ -21,12 +74,23 @@ export class IndexStore {
 
   private readonly includeTargetsBySource = new Map<string, Set<string>>();
 
-  // Reverse include edges are used to invalidate diagnostics/completion when
-  // an included document changes.
   private readonly includeDependentsByTarget = new Map<string, Set<string>>();
+
+  private readonly typeRefById = new Map<string, ViewerV2TypeRef>();
+
+  private readonly typeRefIdsByName = new Map<string, string[]>();
+
+  private readonly bindingsByName = new Map<string, ViewerV2Binding[]>();
+
+  private readonly bindingsByScopeId = new Map<string, ViewerV2Binding[]>();
+
+  private readonly bindingsByFileId = new Map<string, ViewerV2Binding[]>();
+
+  private lexicalSet = new Set<string>();
 
   configure(config: ProjectIndexConfig): void {
     this.config = config;
+    this.domainRuntime = createDomainRuntimeMap();
     this.symbolsByName.clear();
     this.symbolsById.clear();
     this.referencesBySymbolId.clear();
@@ -34,27 +98,73 @@ export class IndexStore {
     this.fieldsByContainerSymbolId.clear();
     this.includeTargetsBySource.clear();
     this.includeDependentsByTarget.clear();
+    this.typeRefById.clear();
+    this.typeRefIdsByName.clear();
+    this.bindingsByName.clear();
+    this.bindingsByScopeId.clear();
+    this.bindingsByFileId.clear();
+    this.lexicalSet = buildLexicalSet(config);
 
-    for (const symbol of config.symbols) {
-      const list = this.symbolsByName.get(symbol.name) || [];
-      list.push(symbol);
-      this.symbolsByName.set(symbol.name, list);
-      this.symbolsById.set(symbol.symbolId, symbol);
-      if (symbol.kind === "struct") {
-        const structs = this.structSymbolsByName.get(symbol.name) || [];
-        structs.push(symbol);
-        this.structSymbolsByName.set(symbol.name, structs);
-      } else if (symbol.kind === "field" && symbol.containerSymbolId) {
-        const fields = this.fieldsByContainerSymbolId.get(symbol.containerSymbolId) || [];
-        fields.push(symbol);
-        this.fieldsByContainerSymbolId.set(symbol.containerSymbolId, fields);
+    for (const domain of ["macro", "include", "type", "value"] as const) {
+      const data = config.domains[domain];
+      const runtime = this.domainRuntime[domain];
+      runtime.symbols = Array.isArray(data?.symbols) ? data.symbols : [];
+      runtime.references = Array.isArray(data?.references) ? data.references : [];
+
+      for (const symbol of runtime.symbols) {
+        const byName = runtime.symbolsByName.get(symbol.name) || [];
+        byName.push(symbol);
+        runtime.symbolsByName.set(symbol.name, byName);
+        runtime.symbolsById.set(symbol.symbolId, symbol);
+
+        const globalByName = this.symbolsByName.get(symbol.name) || [];
+        globalByName.push(symbol);
+        this.symbolsByName.set(symbol.name, globalByName);
+        this.symbolsById.set(symbol.symbolId, symbol);
+
+        if (symbol.kind === "struct") {
+          const structs = this.structSymbolsByName.get(symbol.name) || [];
+          structs.push(symbol);
+          this.structSymbolsByName.set(symbol.name, structs);
+        } else if (symbol.kind === "field" && symbol.containerSymbolId) {
+          const fields = this.fieldsByContainerSymbolId.get(symbol.containerSymbolId) || [];
+          fields.push(symbol);
+          this.fieldsByContainerSymbolId.set(symbol.containerSymbolId, fields);
+        }
+      }
+
+      for (const ref of runtime.references) {
+        const bySymbol = runtime.referencesBySymbolId.get(ref.symbolId) || [];
+        bySymbol.push(ref);
+        runtime.referencesBySymbolId.set(ref.symbolId, bySymbol);
+
+        const globalBySymbol = this.referencesBySymbolId.get(ref.symbolId) || [];
+        globalBySymbol.push(ref);
+        this.referencesBySymbolId.set(ref.symbolId, globalBySymbol);
       }
     }
 
-    for (const ref of config.references) {
-      const list = this.referencesBySymbolId.get(ref.symbolId) || [];
-      list.push(ref);
-      this.referencesBySymbolId.set(ref.symbolId, list);
+    for (const typeRef of config.types || []) {
+      this.typeRefById.set(typeRef.typeRefId, typeRef);
+      const lowered = String(typeRef.name || "").trim().toLowerCase();
+      if (!lowered) continue;
+      const ids = this.typeRefIdsByName.get(lowered) || [];
+      if (!ids.includes(typeRef.typeRefId)) ids.push(typeRef.typeRefId);
+      this.typeRefIdsByName.set(lowered, ids);
+    }
+
+    for (const binding of config.bindings || []) {
+      const byName = this.bindingsByName.get(binding.name) || [];
+      byName.push(binding);
+      this.bindingsByName.set(binding.name, byName);
+
+      const byScope = this.bindingsByScopeId.get(binding.scopeId) || [];
+      byScope.push(binding);
+      this.bindingsByScopeId.set(binding.scopeId, byScope);
+
+      const byFile = this.bindingsByFileId.get(binding.fileId) || [];
+      byFile.push(binding);
+      this.bindingsByFileId.set(binding.fileId, byFile);
     }
 
     for (const edge of config.includeGraph) {
@@ -94,16 +204,40 @@ export class IndexStore {
     this.documents.delete(fileId);
   }
 
+  getOpenDocuments(): DocumentIndex[] {
+    return [...this.documents.values()];
+  }
+
+  getDomainSymbols(domain: ViewerV2DomainKind): ViewerV2Symbol[] {
+    return this.domainRuntime[domain].symbols;
+  }
+
+  getDomainReferences(domain: ViewerV2DomainKind): ViewerV2Reference[] {
+    return this.domainRuntime[domain].references;
+  }
+
+  getDomainSymbolsByName(domain: ViewerV2DomainKind, name: string): ViewerV2Symbol[] {
+    return this.domainRuntime[domain].symbolsByName.get(name) || [];
+  }
+
+  getDomainSymbolsByPrefix(domain: ViewerV2DomainKind, prefix: string, limit = 400): ViewerV2Symbol[] {
+    const normalized = String(prefix || "").trim().toLowerCase();
+    if (!normalized) return [];
+    const out: ViewerV2Symbol[] = [];
+    for (const [name, symbols] of this.domainRuntime[domain].symbolsByName) {
+      if (!name.toLowerCase().startsWith(normalized)) continue;
+      out.push(...symbols);
+      if (out.length >= limit) break;
+    }
+    return out.slice(0, Math.max(1, limit));
+  }
+
+  getDomainReferencesBySymbolId(domain: ViewerV2DomainKind, symbolId: string): ViewerV2Reference[] {
+    return this.domainRuntime[domain].referencesBySymbolId.get(symbolId) || [];
+  }
+
   getProjectSymbolsByName(name: string): ViewerV2Symbol[] {
     return this.symbolsByName.get(name) || [];
-  }
-
-  getStructSymbolsByName(name: string): ViewerV2Symbol[] {
-    return this.structSymbolsByName.get(name) || [];
-  }
-
-  getFieldsByContainerSymbolId(containerSymbolId: string): ViewerV2Symbol[] {
-    return this.fieldsByContainerSymbolId.get(containerSymbolId) || [];
   }
 
   getProjectSymbolsByPrefix(prefix: string, limit = 400): ViewerV2Symbol[] {
@@ -124,6 +258,38 @@ export class IndexStore {
 
   getProjectReferencesBySymbolId(symbolId: string): ViewerV2Reference[] {
     return this.referencesBySymbolId.get(symbolId) || [];
+  }
+
+  getStructSymbolsByName(name: string): ViewerV2Symbol[] {
+    return this.structSymbolsByName.get(name) || [];
+  }
+
+  getFieldsByContainerSymbolId(containerSymbolId: string): ViewerV2Symbol[] {
+    return this.fieldsByContainerSymbolId.get(containerSymbolId) || [];
+  }
+
+  getTypeRefById(typeRefId: string): ViewerV2TypeRef | null {
+    return this.typeRefById.get(typeRefId) || null;
+  }
+
+  getTypeRefIdsByName(typeName: string): string[] {
+    return this.typeRefIdsByName.get(String(typeName || "").trim().toLowerCase()) || [];
+  }
+
+  getProjectBindingsByName(name: string): ViewerV2Binding[] {
+    return this.bindingsByName.get(name) || [];
+  }
+
+  getProjectBindingsByScopeId(scopeId: string): ViewerV2Binding[] {
+    return this.bindingsByScopeId.get(scopeId) || [];
+  }
+
+  getProjectBindingsByFileId(fileId: string): ViewerV2Binding[] {
+    return this.bindingsByFileId.get(fileId) || [];
+  }
+
+  getLexicalSet(): Set<string> {
+    return new Set(this.lexicalSet);
   }
 
   getIncludeTargets(fileId: string): Set<string> {
@@ -159,8 +325,6 @@ export class IndexStore {
     }
     return [...out].filter((id) => open.has(id));
   }
-
-  getOpenDocuments(): DocumentIndex[] {
-    return [...this.documents.values()];
-  }
 }
+
+export { ProjectStore as IndexStore };

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.392Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.885Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUlZpc2liaWxpdHlNZXNoSGVscGVyLmhsc2w",
@@ -18,22 +18,6 @@
       "startLine": 1,
       "endLine": 36,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:AttributesXR",
-      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
-      "startLine": 5,
-      "endLine": 9,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:VertVisibilityMeshXR",
-      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
-      "startLine": 11,
-      "endLine": 35,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -48,12 +32,6 @@
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:2:11",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:3:11",
     "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
-    "sym:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10",
-    "symv2:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
-    "symv2:field:vertex:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:7:12",
-    "symv2:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10",
-    "symv2:parameter:IN:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:44",
-    "symv2:variable:OUT:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:13:14",
-    "symv2:variable:OUT:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:34:12"
+    "sym:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10"
   ]
 }

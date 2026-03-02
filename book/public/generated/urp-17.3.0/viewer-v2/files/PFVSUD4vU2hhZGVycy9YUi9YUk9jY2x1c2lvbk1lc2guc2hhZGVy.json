@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.391Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.884Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy",
@@ -50,30 +50,6 @@
       "startLine": 1,
       "endLine": 72,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:Attributes",
-      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "startLine": 17,
-      "endLine": 20,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:Varyings",
-      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "startLine": 22,
-      "endLine": 29,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:Vert",
-      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
-      "startLine": 31,
-      "endLine": 46,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -105,16 +81,6 @@
     "sym:function:Vert:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18",
     "sym:function:Frag:<URP>/Shaders/XR/XROcclusionMesh.shader:48:16",
     "sym:subshader:SubShader 1:<URP>/Shaders/XR/XROcclusionMesh.shader:55:5",
-    "sym:pass:Pass 1:<URP>/Shaders/XR/XROcclusionMesh.shader:59:9",
-    "symv2:pragma:multi_compile:<URP>/Shaders/XR/XROcclusionMesh.shader:6:17",
-    "symv2:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
-    "symv2:field:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:19:20",
-    "symv2:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
-    "symv2:field:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:24:20",
-    "symv2:field:rtArrayIndex:<URP>/Shaders/XR/XROcclusionMesh.shader:27:18",
-    "symv2:function:Vert:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18",
-    "symv2:parameter:input:<URP>/Shaders/XR/XROcclusionMesh.shader:31:34",
-    "symv2:pragma:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:65:25",
-    "symv2:pragma:fragment:<URP>/Shaders/XR/XROcclusionMesh.shader:66:25"
+    "sym:pass:Pass 1:<URP>/Shaders/XR/XROcclusionMesh.shader:59:9"
   ]
 }

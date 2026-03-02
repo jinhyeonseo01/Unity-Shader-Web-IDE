@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.263Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.744Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlRGF0YS5obHNs",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 20,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5:SurfaceData",
-      "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/SurfaceData.hlsl",
-      "startLine": 5,
-      "endLine": 17,
-      "kind": "struct"
     }
   ],
   "tokenContexts": [
@@ -38,27 +30,6 @@
   ],
   "symbolIds": [
     "sym:macro:UNIVERSAL_SURFACE_DATA_INCLUDED:<URP>/ShaderLibrary/SurfaceData.hlsl:2:9",
-    "sym:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8",
-    "symv2:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8",
-    "symv2:field:albedo:<URP>/ShaderLibrary/SurfaceData.hlsl:7:11",
-    "symv2:field:specular:<URP>/ShaderLibrary/SurfaceData.hlsl:8:11",
-    "symv2:field:metallic:<URP>/ShaderLibrary/SurfaceData.hlsl:9:11",
-    "symv2:field:smoothness:<URP>/ShaderLibrary/SurfaceData.hlsl:10:11",
-    "symv2:field:normalTS:<URP>/ShaderLibrary/SurfaceData.hlsl:11:11",
-    "symv2:field:emission:<URP>/ShaderLibrary/SurfaceData.hlsl:12:11",
-    "symv2:field:occlusion:<URP>/ShaderLibrary/SurfaceData.hlsl:13:11",
-    "symv2:field:alpha:<URP>/ShaderLibrary/SurfaceData.hlsl:14:11",
-    "symv2:field:clearCoatMask:<URP>/ShaderLibrary/SurfaceData.hlsl:15:11",
-    "symv2:field:clearCoatSmoothness:<URP>/ShaderLibrary/SurfaceData.hlsl:16:11",
-    "symv2:variable:albedo:<URP>/ShaderLibrary/SurfaceData.hlsl:7:11",
-    "symv2:variable:specular:<URP>/ShaderLibrary/SurfaceData.hlsl:8:11",
-    "symv2:variable:metallic:<URP>/ShaderLibrary/SurfaceData.hlsl:9:11",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/SurfaceData.hlsl:10:11",
-    "symv2:variable:normalTS:<URP>/ShaderLibrary/SurfaceData.hlsl:11:11",
-    "symv2:variable:emission:<URP>/ShaderLibrary/SurfaceData.hlsl:12:11",
-    "symv2:variable:occlusion:<URP>/ShaderLibrary/SurfaceData.hlsl:13:11",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceData.hlsl:14:11",
-    "symv2:variable:clearCoatMask:<URP>/ShaderLibrary/SurfaceData.hlsl:15:11",
-    "symv2:variable:clearCoatSmoothness:<URP>/ShaderLibrary/SurfaceData.hlsl:16:11"
+    "sym:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8"
   ]
 }

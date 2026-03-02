@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.329Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.821Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRJbnB1dC5obHNs",
@@ -39,24 +39,6 @@
     "sym:macro:CAMERA_INV_FADE_DISTANCE:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:28:9",
     "sym:macro:_BumpScale:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:30:9",
     "sym:function:SampleAlbedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:32:7",
-    "sym:function:SampleAlbedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:58:7",
-    "symv2:variable:_SoftParticleFadeParams:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:9:12",
-    "symv2:variable:_CameraFadeParams:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:10:12",
-    "symv2:variable:_BaseMap_ST:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:11:12",
-    "symv2:variable:_BaseMap_TexelSize:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:12:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:13:11",
-    "symv2:variable:_EmissionColor:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:14:11",
-    "symv2:variable:_BaseColorAddSubDiff:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:15:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:16:10",
-    "symv2:variable:_DistortionStrengthScaled:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:17:10",
-    "symv2:variable:_DistortionBlend:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:18:10",
-    "symv2:variable:_Surface:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:19:10",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:34:11",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:37:11",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:55:12",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:60:11",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:64:15",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:66:15",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:81:12"
+    "sym:function:SampleAlbedo:<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl:58:7"
   ]
 }

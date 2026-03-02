@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.330Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.823Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9CbG9vbS5zaGFkZXI",
@@ -140,54 +140,6 @@
       "startLine": 1,
       "endLine": 328,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:29:EncodeHDR",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 29,
-      "endLine": 36,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:38:DecodeHDR",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 38,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:49:SampleHDR",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 49,
-      "endLine": 53,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:55:SamplePrefilter",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 55,
-      "endLine": 65,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:73:if",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 73,
-      "endLine": 76,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:164:Upsample",
-      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
-      "startLine": 164,
-      "endLine": 175,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -282,37 +234,6 @@
     "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/Bloom.shader:286:9",
     "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/Bloom.shader:297:9",
     "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/Bloom.shader:307:9",
-    "sym:pass:Pass 7:<URP>/Shaders/PostProcessing/Bloom.shader:317:9",
-    "symv2:function:EncodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:29:15",
-    "symv2:parameter:color:<URP>/Shaders/PostProcessing/Bloom.shader:29:31",
-    "symv2:function:DecodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:38:15",
-    "symv2:parameter:data:<URP>/Shaders/PostProcessing/Bloom.shader:38:31",
-    "symv2:function:SampleHDR:<URP>/Shaders/PostProcessing/Bloom.shader:49:15",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:49:32",
-    "symv2:parameter:offset:<URP>/Shaders/PostProcessing/Bloom.shader:49:44",
-    "symv2:function:SamplePrefilter:<URP>/Shaders/PostProcessing/Bloom.shader:55:15",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:55:38",
-    "symv2:parameter:offset:<URP>/Shaders/PostProcessing/Bloom.shader:55:50",
-    "symv2:function:if:<URP>/Shaders/PostProcessing/Bloom.shader:73:26",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/PostProcessing/Bloom.shader:73:30",
-    "symv2:function:Upsample:<URP>/Shaders/PostProcessing/Bloom.shader:164:15",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:164:31",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:259:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:260:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:261:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:262:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:271:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:272:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:281:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:282:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:291:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:292:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:293:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:302:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:303:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:312:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:313:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:322:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:323:25"
+    "sym:pass:Pass 7:<URP>/Shaders/PostProcessing/Bloom.shader:317:9"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.339Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.832Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MZW5zRmxhcmVTY3JlZW5TcGFjZS5zaGFkZXI",
@@ -176,21 +176,6 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:148:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:149:23",
     "sym:macro:URP_LENS_FLARE_SCREEN_SPACE:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:151:21",
-    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/LensFlareScreenSpaceCommon.hlsl:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:153:23",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:19:21",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:20:21",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:21:21",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:49:21",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:50:21",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:51:21",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:79:21",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:80:21",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:81:21",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:109:21",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:110:21",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:111:21",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:140:21",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:141:21",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:142:21"
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/LensFlareScreenSpaceCommon.hlsl:<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader:153:23"
   ]
 }

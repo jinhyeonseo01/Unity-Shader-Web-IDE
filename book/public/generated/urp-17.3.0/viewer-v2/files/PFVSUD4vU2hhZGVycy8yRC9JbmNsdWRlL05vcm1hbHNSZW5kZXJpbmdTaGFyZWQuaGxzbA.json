@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.275Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.758Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHNSZW5kZXJpbmdTaGFyZWQuaGxzbA",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 17,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:NormalsRenderingShared",
-      "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
-      "startLine": 4,
-      "endLine": 15,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -38,15 +30,6 @@
   ],
   "symbolIds": [
     "sym:macro:NORMALS_RENDERING_PASS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:2:9",
-    "sym:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7",
-    "symv2:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7",
-    "symv2:parameter:color:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:36",
-    "symv2:parameter:normalTS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:49",
-    "symv2:parameter:tangent:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:65",
-    "symv2:parameter:bitangent:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:80",
-    "symv2:parameter:normal:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:49",
-    "symv2:variable:normalWS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:8:11",
-    "symv2:variable:normalColor:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:10:11",
-    "symv2:variable:normalColor:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:14:12"
+    "sym:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7"
   ]
 }

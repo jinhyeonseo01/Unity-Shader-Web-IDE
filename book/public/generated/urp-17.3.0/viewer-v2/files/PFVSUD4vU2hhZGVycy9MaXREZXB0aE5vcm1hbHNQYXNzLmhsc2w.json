@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.303Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.789Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 151,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/LitDepthNormalsPass.hlsl:25:Attributes",
-      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "startLine": 25,
-      "endLine": 32,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/LitDepthNormalsPass.hlsl:34:Varyings",
-      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "startLine": 34,
-      "endLine": 54,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/LitDepthNormalsPass.hlsl:57:DepthNormalsVertex",
-      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "startLine": 57,
-      "endLine": 89,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -63,41 +39,6 @@
     "sym:struct:Attributes:<URP>/Shaders/LitDepthNormalsPass.hlsl:25:8",
     "sym:struct:Varyings:<URP>/Shaders/LitDepthNormalsPass.hlsl:34:8",
     "sym:function:DepthNormalsVertex:<URP>/Shaders/LitDepthNormalsPass.hlsl:57:10",
-    "sym:function:DepthNormalsFragment:<URP>/Shaders/LitDepthNormalsPass.hlsl:91:6",
-    "symv2:struct:Attributes:<URP>/Shaders/LitDepthNormalsPass.hlsl:25:8",
-    "symv2:field:positionOS:<URP>/Shaders/LitDepthNormalsPass.hlsl:27:12",
-    "symv2:field:tangentOS:<URP>/Shaders/LitDepthNormalsPass.hlsl:28:12",
-    "symv2:field:texcoord:<URP>/Shaders/LitDepthNormalsPass.hlsl:29:12",
-    "symv2:field:normal:<URP>/Shaders/LitDepthNormalsPass.hlsl:30:12",
-    "symv2:struct:Varyings:<URP>/Shaders/LitDepthNormalsPass.hlsl:34:8",
-    "symv2:field:positionCS:<URP>/Shaders/LitDepthNormalsPass.hlsl:36:12",
-    "symv2:field:uv:<URP>/Shaders/LitDepthNormalsPass.hlsl:38:12",
-    "symv2:field:normalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:40:11",
-    "symv2:field:tangentWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:43:11",
-    "symv2:field:viewDirWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:46:11",
-    "symv2:field:viewDirTS:<URP>/Shaders/LitDepthNormalsPass.hlsl:49:11",
-    "symv2:function:DepthNormalsVertex:<URP>/Shaders/LitDepthNormalsPass.hlsl:57:10",
-    "symv2:parameter:input:<URP>/Shaders/LitDepthNormalsPass.hlsl:57:40",
-    "symv2:variable:output:<URP>/Shaders/LitDepthNormalsPass.hlsl:59:14",
-    "symv2:variable:vertexInput:<URP>/Shaders/LitDepthNormalsPass.hlsl:69:26",
-    "symv2:variable:normalInput:<URP>/Shaders/LitDepthNormalsPass.hlsl:70:24",
-    "symv2:variable:sign:<URP>/Shaders/LitDepthNormalsPass.hlsl:74:15",
-    "symv2:variable:tangentWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:75:15",
-    "symv2:variable:viewDirWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:83:15",
-    "symv2:variable:viewDirTS:<URP>/Shaders/LitDepthNormalsPass.hlsl:84:15",
-    "symv2:variable:output:<URP>/Shaders/LitDepthNormalsPass.hlsl:88:12",
-    "symv2:variable:normalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:111:16",
-    "symv2:variable:octNormalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:112:16",
-    "symv2:variable:remappedOctNormalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:113:16",
-    "symv2:variable:packedNormalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:114:15",
-    "symv2:variable:viewDirTS:<URP>/Shaders/LitDepthNormalsPass.hlsl:119:23",
-    "symv2:variable:viewDirTS:<URP>/Shaders/LitDepthNormalsPass.hlsl:121:23",
-    "symv2:variable:sgn:<URP>/Shaders/LitDepthNormalsPass.hlsl:127:19",
-    "symv2:variable:bitangent:<URP>/Shaders/LitDepthNormalsPass.hlsl:128:20",
-    "symv2:variable:normalTS:<URP>/Shaders/LitDepthNormalsPass.hlsl:129:20",
-    "symv2:variable:detailMask:<URP>/Shaders/LitDepthNormalsPass.hlsl:132:22",
-    "symv2:variable:detailUv:<URP>/Shaders/LitDepthNormalsPass.hlsl:133:24",
-    "symv2:variable:normalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:137:20",
-    "symv2:variable:normalWS:<URP>/Shaders/LitDepthNormalsPass.hlsl:139:20"
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/LitDepthNormalsPass.hlsl:91:6"
   ]
 }

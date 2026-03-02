@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.255Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.737Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJHcmFwaEZ1bmN0aW9ucy5obHNs",
@@ -18,86 +18,6 @@
       "startLine": 1,
       "endLine": 152,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:29:shadergraph_LWSampleSceneDepth",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 29,
-      "endLine": 36,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:38:shadergraph_LWSampleSceneColor",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 38,
-      "endLine": 45,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:47:shadergraph_LWSampleSceneNormals",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 47,
-      "endLine": 54,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:shadergraph_LWBakedGI",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 56,
-      "endLine": 83,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:85:shadergraph_LWReflectionProbe",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 85,
-      "endLine": 93,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:95:shadergraph_LWFog",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 95,
-      "endLine": 108,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:111:BuildTangentToWorld",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 111,
-      "endLine": 130,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:132:shadergraph_URPMainLightDirection",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 132,
-      "endLine": 135,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:137:shadergraph_RendererBoundsWS_Min",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 137,
-      "endLine": 140,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:142:shadergraph_RendererBoundsWS_Max",
-      "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
-      "startLine": 142,
-      "endLine": 145,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -135,42 +55,6 @@
     "sym:function:shadergraph_URPMainLightDirection:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:132:8",
     "sym:function:shadergraph_RendererBoundsWS_Min:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:137:8",
     "sym:function:shadergraph_RendererBoundsWS_Max:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:142:8",
-    "sym:include:Packages/com.unity.shadergraph/ShaderGraphLibrary/Functions.hlsl:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:149:11",
-    "symv2:function:shadergraph_LWSampleSceneDepth:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:29:7",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:29:45",
-    "symv2:function:shadergraph_LWSampleSceneColor:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:38:8",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:38:46",
-    "symv2:function:shadergraph_LWSampleSceneNormals:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:47:8",
-    "symv2:parameter:uv:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:47:48",
-    "symv2:function:shadergraph_LWBakedGI:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:8",
-    "symv2:parameter:positionWS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:37",
-    "symv2:parameter:normalWS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:56",
-    "symv2:parameter:positionSS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:72",
-    "symv2:parameter:uvStaticLightmap:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:91",
-    "symv2:parameter:uvDynamicLightmap:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:116",
-    "symv2:parameter:applyScaling:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:56:140",
-    "symv2:variable:bakeDiffuseLighting:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:73:16",
-    "symv2:variable:bakeDiffuseLighting:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:75:16",
-    "symv2:function:shadergraph_LWReflectionProbe:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:85:8",
-    "symv2:parameter:viewDir:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:85:45",
-    "symv2:parameter:normalOS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:85:61",
-    "symv2:parameter:lod:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:85:77",
-    "symv2:variable:reflectVec:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:87:12",
-    "symv2:function:shadergraph_LWFog:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:95:6",
-    "symv2:parameter:positionOS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:95:31",
-    "symv2:parameter:color:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:95:54",
-    "symv2:parameter:density:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:95:71",
-    "symv2:variable:viewZ:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:102:15",
-    "symv2:variable:nearZ0ToFarZ:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:103:15",
-    "symv2:function:BuildTangentToWorld:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:111:10",
-    "symv2:parameter:tangentWS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:111:37",
-    "symv2:parameter:normalWS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:111:55",
-    "symv2:variable:unnormalizedNormalWS:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:116:12",
-    "symv2:variable:renormFactor:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:117:11",
-    "symv2:variable:tangentToWorld:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:121:14",
-    "symv2:variable:tangentToWorld:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:129:12",
-    "symv2:function:shadergraph_URPMainLightDirection:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:132:8",
-    "symv2:function:shadergraph_RendererBoundsWS_Min:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:137:8",
-    "symv2:function:shadergraph_RendererBoundsWS_Max:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:142:8"
+    "sym:include:Packages/com.unity.shadergraph/ShaderGraphLibrary/Functions.hlsl:<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl:149:11"
   ]
 }

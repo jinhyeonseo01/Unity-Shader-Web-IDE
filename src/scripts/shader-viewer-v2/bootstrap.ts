@@ -1,5 +1,7 @@
 import { loadMonacoFromCdn } from "../shader-viewer/monaco-cdn";
 import type {
+  ViewerV2Binding,
+  ViewerV2DomainKind,
   ViewerV2Diagnostic,
   ViewerV2FilePayload,
   ViewerV2Location,
@@ -8,6 +10,7 @@ import type {
   ViewerV2Reference,
   ViewerV2SemanticTokens,
   ViewerV2Symbol,
+  ViewerV2TypeRef,
 } from "./types";
 import type { UnityLanguageCatalog } from "./language/catalog";
 import { loadUnityLanguageCatalog } from "./language/catalog";
@@ -491,16 +494,21 @@ function toProjectFileDescriptors(manifest: ViewerV2Manifest): Array<{
 async function configureProjectState(
   state: RuntimeState,
   catalog: UnityLanguageCatalog,
-  symbols: ViewerV2Symbol[],
-  references: ViewerV2Reference[],
+  payload: {
+    domains: Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }>;
+    types: ViewerV2TypeRef[];
+    bindings: ViewerV2Binding[];
+  },
 ): Promise<void> {
   // Snapshot-replace project index in worker.
   // This keeps the main thread simple and allows reconfigure after background symbol hydration.
   await state.lsClient.request("configureProject", {
+    schemaVersion: "3.0",
     catalog,
     files: toProjectFileDescriptors(state.manifest),
-    symbols,
-    references,
+    domains: payload.domains,
+    types: payload.types,
+    bindings: payload.bindings,
     includeGraph: state.manifest.includeGraph,
   });
 }
@@ -513,7 +521,11 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
       updateLoadingPopupFromProgress(state, progress);
     });
 
-    await configureProjectState(state, catalog, loaded.symbols, loaded.references);
+    await configureProjectState(state, catalog, {
+      domains: loaded.domains,
+      types: loaded.types,
+      bindings: loaded.bindings,
+    });
 
     state.projectSymbolsReady = true;
     state.projectSymbolsFailed = false;
@@ -522,7 +534,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectChunkCount = loaded.chunkCount;
     hideLoadingPopup(state);
 
-    const sourceLabel = loaded.source === "legacy-table" ? "legacy fallback" : `${loaded.chunkCount} chunks`;
+    const sourceLabel = loaded.source === "schema-3.0" ? `${loaded.chunkCount} chunks` : loaded.source;
     setStatus(
       state,
       `Symbols ready · ${loaded.symbolCount} symbols · ${loaded.referenceCount} refs · ${sourceLabel}`,
@@ -1014,7 +1026,16 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
 
   // Load editor first with a lightweight index, then hydrate project symbols in background.
-  await configureProjectState(state, catalog, [], []);
+  await configureProjectState(state, catalog, {
+    domains: {
+      macro: { symbols: [], references: [] },
+      include: { symbols: [], references: [] },
+      type: { symbols: [], references: [] },
+      value: { symbols: [], references: [] },
+    },
+    types: [],
+    bindings: [],
+  });
 
   await registerProviders(state);
   registerEditorCommands(state);

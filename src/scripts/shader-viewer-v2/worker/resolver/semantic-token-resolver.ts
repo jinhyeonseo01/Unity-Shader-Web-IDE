@@ -1,0 +1,172 @@
+import type { ViewerV2SemanticToken, ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
+import { IndexStore } from "../index-store";
+
+const TOKEN_TYPES = [
+  "namespace",
+  "type",
+  "struct",
+  "function",
+  "variable",
+  "parameter",
+  "property",
+  "macro",
+  "keyword",
+  "string",
+  "number",
+] as const;
+
+const TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary"] as const;
+
+const PRECEDENCE: Record<string, number> = {
+  declaration: 5,
+  write: 4,
+  read: 3,
+  call: 2,
+  member: 1,
+};
+
+type WeightedToken = ViewerV2SemanticToken & {
+  precedence: number;
+};
+
+function symbolTokenType(symbol: ViewerV2Symbol): string | null {
+  if (symbol.kind === "function" || symbol.kind === "intrinsic") return "function";
+  if (symbol.kind === "struct") return "struct";
+  if (symbol.kind === "cbuffer" || symbol.kind === "type-alias") return "type";
+  if (symbol.kind === "parameter") return "parameter";
+  if (symbol.kind === "field") return "property";
+  if (symbol.kind === "variable") return "variable";
+  if (symbol.kind === "macro") return "macro";
+  if (symbol.kind === "pragma") return "keyword";
+  if (symbol.kind === "include") return "string";
+  return null;
+}
+
+function symbolTokenModifiers(symbol: ViewerV2Symbol): string[] {
+  const mods: string[] = ["declaration"];
+  if (symbol.sourceKind === "builtin" || symbol.builtin === true || symbol.fileId === "__builtin__") {
+    mods.push("defaultLibrary");
+  }
+  if (symbol.kind === "parameter" || symbol.kind === "field" || symbol.kind === "variable") {
+    if (/\bconst\b/.test(String(symbol.detail || ""))) mods.push("readonly");
+    if (/\bstatic\b/.test(String(symbol.detail || ""))) mods.push("static");
+  }
+  return [...new Set(mods)];
+}
+
+function rangeKey(line: number, startCol: number, length: number): string {
+  return `${line}:${startCol}:${length}`;
+}
+
+function tokenFromSymbol(symbol: ViewerV2Symbol, precedence: number): WeightedToken | null {
+  const tokenType = symbolTokenType(symbol);
+  if (!tokenType) return null;
+  const length = Math.max(1, symbol.range.end.col - symbol.range.start.col);
+  return {
+    line: symbol.range.start.line,
+    startCol: symbol.range.start.col,
+    length,
+    tokenType,
+    tokenModifiers: symbolTokenModifiers(symbol),
+    precedence,
+  };
+}
+
+function fallbackTokenTypeFromHint(
+  hint: "value" | "type" | "function" | "macro" | "semantic" | "pragma" | "include" | "attribute",
+): string | null {
+  if (hint === "function") return "function";
+  if (hint === "macro") return "macro";
+  if (hint === "semantic") return "property";
+  if (hint === "pragma" || hint === "attribute") return "keyword";
+  if (hint === "include") return "string";
+  if (hint === "type") return "type";
+  if (hint === "value") return "variable";
+  return null;
+}
+
+function trySetToken(target: Map<string, WeightedToken>, token: WeightedToken): void {
+  const key = rangeKey(token.line, token.startCol, token.length);
+  const existing = target.get(key);
+  if (!existing || token.precedence > existing.precedence) {
+    target.set(key, token);
+  }
+}
+
+export function resolveSemanticTokens(
+  store: IndexStore,
+  fileId: string,
+): ViewerV2SemanticTokens {
+  const doc = store.getDocument(fileId);
+  if (!doc) {
+    return {
+      tokenTypes: [...TOKEN_TYPES],
+      tokenModifiers: [...TOKEN_MODIFIERS],
+      tokens: [],
+    };
+  }
+
+  const lexicalSet = store.getLexicalSet();
+  const weighted = new Map<string, WeightedToken>();
+  const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
+
+  for (const symbol of doc.symbols) {
+    const lowered = symbol.name.toLowerCase();
+    if (lexicalSet.has(lowered)) continue;
+    const token = tokenFromSymbol(symbol, PRECEDENCE.declaration);
+    if (!token) continue;
+    trySetToken(weighted, token);
+  }
+
+  if (!doc.degradedMode) {
+    for (const use of doc.semanticIr.uses) {
+      const target = use.targetId ? symbolById.get(use.targetId) : null;
+      if (!target) continue;
+      const lowered = target.name.toLowerCase();
+      if (lexicalSet.has(lowered)) continue;
+      const tokenType = symbolTokenType(target);
+      if (!tokenType) continue;
+      const length = Math.max(1, use.range.end.col - use.range.start.col);
+      const token: WeightedToken = {
+        line: use.range.start.line,
+        startCol: use.range.start.col,
+        length,
+        tokenType,
+        tokenModifiers: [],
+        precedence: PRECEDENCE[use.useKind] || PRECEDENCE.read,
+      };
+      trySetToken(weighted, token);
+    }
+  }
+
+  for (const token of doc.tokens) {
+    const lowered = token.name.toLowerCase();
+    if (lexicalSet.has(lowered)) continue;
+    const tokenType = fallbackTokenTypeFromHint(token.hint);
+    if (!tokenType) continue;
+    const weightedToken: WeightedToken = {
+      line: token.line,
+      startCol: token.startCol,
+      length: Math.max(1, token.endCol - token.startCol),
+      tokenType,
+      tokenModifiers: [],
+      precedence: PRECEDENCE.read,
+    };
+    trySetToken(weighted, weightedToken);
+  }
+
+  const tokens = [...weighted.values()]
+    .sort((a, b) => {
+      if (a.line !== b.line) return a.line - b.line;
+      if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+      if (a.length !== b.length) return a.length - b.length;
+      return a.tokenType.localeCompare(b.tokenType);
+    })
+    .map(({ precedence, ...token }) => token);
+
+  return {
+    tokenTypes: [...TOKEN_TYPES],
+    tokenModifiers: [...TOKEN_MODIFIERS],
+    tokens,
+  };
+}

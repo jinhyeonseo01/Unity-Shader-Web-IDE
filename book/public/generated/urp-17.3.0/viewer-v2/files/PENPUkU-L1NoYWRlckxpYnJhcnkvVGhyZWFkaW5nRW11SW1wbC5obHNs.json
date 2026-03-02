@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.213Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.697Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nRW11SW1wbC5obHNs",
@@ -38,25 +38,6 @@
     "sym:macro:EMULATED_GROUP_REDUCE:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:167:9",
     "sym:macro:EMULATED_GROUP_REDUCE_CMP:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:180:9",
     "sym:macro:EMULATED_GROUP_PREFIX:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:193:9",
-    "sym:macro:DEFINE_API_FOR_TYPE_GROUP:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:220:13",
-    "symv2:variable:nv:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:50:14",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:60:10",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:63:12",
-    "symv2:variable:indexDw:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:110:14",
-    "symv2:variable:offsetDw:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:111:14",
-    "symv2:variable:indexScratch:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:112:14",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:129:15",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:143:16",
-    "symv2:variable:ballot:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:148:15",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:150:14",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:164:16",
-    "symv2:variable:nv:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:200:14",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:210:10",
-    "symv2:variable:result:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:213:12",
-    "symv2:variable:indexDw:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:252:14",
-    "symv2:variable:offsetDw:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:253:14",
-    "symv2:variable:indexScratch:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:254:14",
-    "symv2:variable:ballot:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:271:21",
-    "symv2:variable:ballot:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:280:16"
+    "sym:macro:DEFINE_API_FOR_TYPE_GROUP:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl:220:13"
   ]
 }

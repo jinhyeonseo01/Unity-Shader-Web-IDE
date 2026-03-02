@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.362Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.857Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg",
@@ -65,22 +65,6 @@
       "startLine": 1,
       "endLine": 208,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:Vert",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
-      "startLine": 63,
-      "endLine": 79,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:Vert",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
-      "startLine": 145,
-      "endLine": 159,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -122,17 +106,6 @@
     "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:19",
     "sym:pass:Pass 2:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:127:9",
     "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22",
-    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19",
-    "symv2:pragma:target:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:33:17",
-    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:39:17",
-    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:40:17",
-    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:60:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:61:21",
-    "symv2:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22",
-    "symv2:parameter:IN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:38",
-    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:142:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:143:21",
-    "symv2:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22",
-    "symv2:parameter:IN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:38"
+    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19"
   ]
 }

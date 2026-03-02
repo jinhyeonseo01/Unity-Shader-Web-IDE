@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.200Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.687Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU0RGMkQuaGxzbA",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 29,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:6:CircleSDF",
-      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "startLine": 6,
-      "endLine": 9,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:11:RectangleSDF",
-      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "startLine": 11,
-      "endLine": 15,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:17:EllipseSDF",
-      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
-      "startLine": 17,
-      "endLine": 26,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -56,20 +32,6 @@
     "sym:macro:UNITY_SDF2D_INCLUDED:<CORE>/ShaderLibrary/SDF2D.hlsl:2:9",
     "sym:function:CircleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7",
     "sym:function:RectangleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7",
-    "sym:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7",
-    "symv2:function:CircleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7",
-    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:6:24",
-    "symv2:parameter:radius:<CORE>/ShaderLibrary/SDF2D.hlsl:6:40",
-    "symv2:function:RectangleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7",
-    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:11:27",
-    "symv2:parameter:bound:<CORE>/ShaderLibrary/SDF2D.hlsl:11:44",
-    "symv2:variable:d:<CORE>/ShaderLibrary/SDF2D.hlsl:13:12",
-    "symv2:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7",
-    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:17:25",
-    "symv2:parameter:r:<CORE>/ShaderLibrary/SDF2D.hlsl:17:42",
-    "symv2:variable:p:<CORE>/ShaderLibrary/SDF2D.hlsl:19:12",
-    "symv2:variable:r2:<CORE>/ShaderLibrary/SDF2D.hlsl:20:12",
-    "symv2:variable:k0:<CORE>/ShaderLibrary/SDF2D.hlsl:22:12",
-    "symv2:variable:k1:<CORE>/ShaderLibrary/SDF2D.hlsl:23:12"
+    "sym:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7"
   ]
 }

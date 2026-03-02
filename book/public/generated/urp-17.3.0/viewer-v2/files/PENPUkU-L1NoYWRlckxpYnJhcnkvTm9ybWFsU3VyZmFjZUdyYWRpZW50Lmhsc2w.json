@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.188Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.675Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTm9ybWFsU3VyZmFjZUdyYWRpZW50Lmhsc2w",
@@ -18,94 +18,6 @@
       "startLine": 1,
       "endLine": 104,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:SurfaceGradientGenBasisTB",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 6,
-      "endLine": 19,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:22:SurfaceGradientFromTBN",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 22,
-      "endLine": 25,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:31:SurfaceGradientFromPerturbedNormal",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 31,
-      "endLine": 36,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:41:SurfaceGradientFromVolumeGradient",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 41,
-      "endLine": 44,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:SurfaceGradientFromTriplanarProjection",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 49,
-      "endLine": 59,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:61:SurfaceGradientResolveNormal",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 61,
-      "endLine": 64,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:66:ConvertTangentSpaceNormalToHeightMapGradient",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 66,
-      "endLine": 70,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:SurfaceGradientFromTangentSpaceNormalAndFromTBN",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 72,
-      "endLine": 76,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:79:UnpackDerivativeNormalRGB",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 79,
-      "endLine": 85,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:88:UnpackDerivativeNormalAG",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 88,
-      "endLine": 94,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:97:UnpackDerivativeNormalRGorAG",
-      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
-      "startLine": 97,
-      "endLine": 102,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -128,59 +40,6 @@
     "sym:function:SurfaceGradientFromTangentSpaceNormalAndFromTBN:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:7",
     "sym:function:UnpackDerivativeNormalRGB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:79:7",
     "sym:function:UnpackDerivativeNormalAG:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:88:7",
-    "sym:function:UnpackDerivativeNormalRGorAG:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:97:7",
-    "symv2:function:SurfaceGradientGenBasisTB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:6",
-    "symv2:parameter:nrmVertexNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:39",
-    "symv2:parameter:sigmaX:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:63",
-    "symv2:parameter:sigmaY:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:78",
-    "symv2:parameter:flipSign:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:92",
-    "symv2:parameter:texST:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:109",
-    "symv2:parameter:vT:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:127",
-    "symv2:parameter:vB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:142",
-    "symv2:variable:dSTdx:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:8:12",
-    "symv2:variable:det:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:10:11",
-    "symv2:variable:sign_det:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:11:11",
-    "symv2:variable:invC0:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:14:12",
-    "symv2:function:SurfaceGradientFromTBN:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:22:7",
-    "symv2:parameter:deriv:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:22:36",
-    "symv2:parameter:vT:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:22:49",
-    "symv2:parameter:vB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:22:59",
-    "symv2:function:SurfaceGradientFromPerturbedNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:31:7",
-    "symv2:parameter:nrmVertexNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:31:48",
-    "symv2:parameter:v:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:31:71",
-    "symv2:variable:n:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:33:11",
-    "symv2:variable:s:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:34:10",
-    "symv2:function:SurfaceGradientFromVolumeGradient:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:41:7",
-    "symv2:parameter:nrmVertexNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:41:47",
-    "symv2:parameter:grad:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:41:70",
-    "symv2:function:SurfaceGradientFromTriplanarProjection:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:7",
-    "symv2:parameter:nrmVertexNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:52",
-    "symv2:parameter:triplanarWeights:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:75",
-    "symv2:parameter:deriv_xplane:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:99",
-    "symv2:parameter:deriv_yplane:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:119",
-    "symv2:parameter:deriv_zplane:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:49:139",
-    "symv2:variable:volumeGrad:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:56:11",
-    "symv2:function:SurfaceGradientResolveNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:61:7",
-    "symv2:parameter:nrmVertexNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:61:42",
-    "symv2:parameter:surfGrad:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:61:65",
-    "symv2:function:ConvertTangentSpaceNormalToHeightMapGradient:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:66:7",
-    "symv2:parameter:normalXY:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:66:58",
-    "symv2:parameter:rcpNormalZ:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:66:73",
-    "symv2:parameter:scale:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:66:90",
-    "symv2:function:SurfaceGradientFromTangentSpaceNormalAndFromTBN:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:7",
-    "symv2:parameter:normalTS:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:61",
-    "symv2:parameter:vT:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:77",
-    "symv2:parameter:vB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:72:87",
-    "symv2:variable:deriv:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:74:12",
-    "symv2:function:UnpackDerivativeNormalRGB:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:79:7",
-    "symv2:parameter:packedNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:79:39",
-    "symv2:variable:vT:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:81:11",
-    "symv2:variable:rcpZ:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:82:11",
-    "symv2:function:UnpackDerivativeNormalAG:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:88:7",
-    "symv2:parameter:packedNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:88:38",
-    "symv2:variable:vT:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:90:11",
-    "symv2:variable:rcpZ:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:91:11",
-    "symv2:function:UnpackDerivativeNormalRGorAG:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:97:7",
-    "symv2:parameter:packedNormal:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:97:42"
+    "sym:function:UnpackDerivativeNormalRGorAG:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:97:7"
   ]
 }

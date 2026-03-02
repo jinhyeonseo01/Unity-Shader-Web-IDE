@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.278Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.760Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYXBlTGlnaHRWYXJpYWJsZXMuaGxzbA",
@@ -29,7 +29,6 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:SHAPE_LIGHT_VARIABLES:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl:2:9",
-    "symv2:variable:_HDREmulationScale:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl:4:6"
+    "sym:macro:SHAPE_LIGHT_VARIABLES:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl:2:9"
   ]
 }

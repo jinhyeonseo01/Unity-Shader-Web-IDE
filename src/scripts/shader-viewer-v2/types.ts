@@ -45,6 +45,48 @@ export type ViewerV2ReferenceKind = "definition" | "read" | "write" | "call" | "
 
 export type ViewerV2SourceKind = "user" | "builtin" | "generated";
 
+export type ViewerV2TypeRefKind =
+  | "primitive"
+  | "vector"
+  | "matrix"
+  | "struct"
+  | "array"
+  | "alias"
+  | "functionReturn"
+  | "unknown";
+
+export type ViewerV2TypeRef = {
+  typeRefId: string;
+  kind: ViewerV2TypeRefKind;
+  name: string;
+  elementTypeId?: string | null;
+  rows?: number | null;
+  cols?: number | null;
+  arraySize?: number | null;
+  targetTypeId?: string | null;
+};
+
+export type ViewerV2BindingDeclKind =
+  | "local"
+  | "param"
+  | "global"
+  | "field"
+  | "function"
+  | "macro"
+  | "include"
+  | "type";
+
+export type ViewerV2Binding = {
+  bindingId: string;
+  fileId: string;
+  name: string;
+  scopeId: string;
+  declKind: ViewerV2BindingDeclKind;
+  typeRefId: string;
+  declRange: Range;
+  symbolId?: string | null;
+};
+
 export type ViewerV2Symbol = {
   symbolId: string;
   fileId: string;
@@ -157,6 +199,86 @@ export type ViewerV2SymbolsIndex = {
   chunks: ViewerV2SymbolChunkEntry[];
 };
 
+export type ViewerV2DomainKind = "macro" | "include" | "type" | "value";
+
+export type ViewerV2ChunkEntry = {
+  chunkKey: string;
+  path: string;
+  entryCount: number;
+  byteSize?: number;
+};
+
+export type ViewerV2TypeTableIndex = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-type-table-index-v3";
+  typeCount: number;
+  chunkTargetBytes?: number;
+  chunks: ViewerV2ChunkEntry[];
+};
+
+export type ViewerV2BindingTableIndex = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-binding-table-index-v3";
+  bindingCount: number;
+  chunkTargetBytes?: number;
+  chunks: ViewerV2ChunkEntry[];
+};
+
+export type ViewerV2DomainIndex = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-domain-index-v3";
+  domain: ViewerV2DomainKind;
+  symbolCount: number;
+  referenceCount: number;
+  chunkTargetBytes?: number;
+  chunks: ViewerV2ChunkEntry[];
+};
+
+export type ViewerV2TypeTableChunk = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-type-table-chunk-v3";
+  chunkKey: string;
+  typeCount: number;
+  types: ViewerV2TypeRef[];
+};
+
+export type ViewerV2BindingTableChunk = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-binding-table-chunk-v3";
+  chunkKey: string;
+  bindingCount: number;
+  bindings: ViewerV2Binding[];
+};
+
+export type ViewerV2DomainChunk = {
+  schemaVersion: "3.0";
+  generatedAt: string;
+  versionDir: string;
+  buildVersion?: string;
+  kind: "shader-viewer-domain-chunk-v3";
+  domain: ViewerV2DomainKind;
+  chunkKey: string;
+  symbolCount: number;
+  referenceCount: number;
+  symbols: ViewerV2Symbol[];
+  references: ViewerV2Reference[];
+};
+
 export type ViewerV2SymbolsChunk = {
   schemaVersion: string;
   generatedAt: string;
@@ -171,10 +293,11 @@ export type ViewerV2SymbolsChunk = {
 };
 
 export type ViewerV2Manifest = {
-  schemaVersion: string;
+  schemaVersion: "3.0";
   generatedAt: string;
   versionDir: string;
   kind: "shader-viewer-index-v2";
+  buildVersion?: string;
   files: ViewerV2FileEntry[];
   includeGraph: Array<{
     sourceFileId?: string;
@@ -186,8 +309,9 @@ export type ViewerV2Manifest = {
     range: Range;
   }>;
   languageCatalogPath: string;
-  symbolIndexPath?: string;
-  symbolTablePath?: string;
+  domainIndexPaths: Record<ViewerV2DomainKind, string>;
+  typeTablePaths: string[];
+  bindingTablePaths: string[];
   initialFileId?: string | null;
 };
 

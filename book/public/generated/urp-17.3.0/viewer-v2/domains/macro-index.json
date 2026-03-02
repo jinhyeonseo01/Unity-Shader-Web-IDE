@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-domain-index-v3",
+  "domain": "macro",
+  "symbolCount": 3356,
+  "referenceCount": 11454,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "macro-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0000.json",
+      "entryCount": 2006,
+      "byteSize": 1411652
+    },
+    {
+      "chunkKey": "macro-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0001.json",
+      "entryCount": 1841,
+      "byteSize": 1279436
+    },
+    {
+      "chunkKey": "macro-0002",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0002.json",
+      "entryCount": 2204,
+      "byteSize": 1430173
+    },
+    {
+      "chunkKey": "macro-0003",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0003.json",
+      "entryCount": 2001,
+      "byteSize": 1409369
+    },
+    {
+      "chunkKey": "macro-0004",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0004.json",
+      "entryCount": 1936,
+      "byteSize": 1393084
+    },
+    {
+      "chunkKey": "macro-0005",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0005.json",
+      "entryCount": 2025,
+      "byteSize": 1412529
+    },
+    {
+      "chunkKey": "macro-0006",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0006.json",
+      "entryCount": 1844,
+      "byteSize": 1304557
+    },
+    {
+      "chunkKey": "macro-0007",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0007.json",
+      "entryCount": 953,
+      "byteSize": 671349
+    }
+  ]
+}

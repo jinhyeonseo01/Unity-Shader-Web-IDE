@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.192Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.678Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGVyUGl4ZWxEaXNwbGFjZW1lbnQuaGxzbA",
@@ -31,25 +31,6 @@
   "symbolIds": [
     "sym:macro:POM_USER_DATA_PARAMETERS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:11:13",
     "sym:macro:POM_USER_DATA_ARGUMENTS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:15:13",
-    "sym:macro:POM_SECANT_METHOD:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:63:9",
-    "symv2:variable:stepSize:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:27:10",
-    "symv2:variable:parallaxMaxOffsetTS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:35:11",
-    "symv2:variable:texOffsetPerStep:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:36:11",
-    "symv2:variable:texOffsetCurrent:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:39:11",
-    "symv2:variable:prevHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:40:10",
-    "symv2:variable:currHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:42:10",
-    "symv2:variable:rayHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:43:10",
-    "symv2:variable:pt0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:66:10",
-    "symv2:variable:pt1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:67:10",
-    "symv2:variable:delta0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:68:10",
-    "symv2:variable:delta1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:69:10",
-    "symv2:variable:delta:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:71:10",
-    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:72:11",
-    "symv2:variable:intersectionHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:79:14",
-    "symv2:variable:delta0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:113:10",
-    "symv2:variable:delta1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:114:10",
-    "symv2:variable:ratio:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:115:10",
-    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:116:11",
-    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:127:12"
+    "sym:macro:POM_SECANT_METHOD:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:63:9"
   ]
 }

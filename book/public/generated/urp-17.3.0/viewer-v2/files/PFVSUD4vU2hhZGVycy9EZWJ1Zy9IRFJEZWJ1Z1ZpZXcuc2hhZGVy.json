@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.300Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.783Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9IRFJEZWJ1Z1ZpZXcuc2hhZGVy",
@@ -65,54 +65,6 @@
       "startLine": 1,
       "endLine": 264,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:31:RGBtoxy",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 31,
-      "endLine": 35,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:37:uvToGamut",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 37,
-      "endLine": 50,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:52:IsInCIExyMapping",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 52,
-      "endLine": 55,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:57:ValuesAbovePaperWhite",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 57,
-      "endLine": 77,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 79,
-      "endLine": 185,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:241:if",
-      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Debug/HDRDebugView.shader",
-      "startLine": 241,
-      "endLine": 245,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -163,30 +115,6 @@
     "sym:macro:_SizePerDim:<URP>/Shaders/Debug/HDRDebugView.shader:207:25",
     "sym:function:Frag:<URP>/Shaders/Debug/HDRDebugView.shader:209:23",
     "sym:pass:Pass 2:<URP>/Shaders/Debug/HDRDebugView.shader:220:9",
-    "sym:function:Frag:<URP>/Shaders/Debug/HDRDebugView.shader:232:23",
-    "symv2:pragma:target:<URP>/Shaders/Debug/HDRDebugView.shader:4:13",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Debug/HDRDebugView.shader:5:13",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Debug/HDRDebugView.shader:6:13",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/Debug/HDRDebugView.shader:7:13",
-    "symv2:pragma:dynamic_branch_local_fragment:<URP>/Shaders/Debug/HDRDebugView.shader:9:13",
-    "symv2:function:RGBtoxy:<URP>/Shaders/Debug/HDRDebugView.shader:31:12",
-    "symv2:parameter:rgb:<URP>/Shaders/Debug/HDRDebugView.shader:31:27",
-    "symv2:function:uvToGamut:<URP>/Shaders/Debug/HDRDebugView.shader:37:12",
-    "symv2:parameter:uv:<URP>/Shaders/Debug/HDRDebugView.shader:37:12",
-    "symv2:function:IsInCIExyMapping:<URP>/Shaders/Debug/HDRDebugView.shader:52:10",
-    "symv2:parameter:xy:<URP>/Shaders/Debug/HDRDebugView.shader:52:17",
-    "symv2:function:ValuesAbovePaperWhite:<URP>/Shaders/Debug/HDRDebugView.shader:57:12",
-    "symv2:parameter:color:<URP>/Shaders/Debug/HDRDebugView.shader:57:40",
-    "symv2:parameter:uv:<URP>/Shaders/Debug/HDRDebugView.shader:57:54",
-    "symv2:function:RenderDebugHDR:<URP>/Shaders/Debug/HDRDebugView.shader:79:10",
-    "symv2:parameter:color:<URP>/Shaders/Debug/HDRDebugView.shader:79:31",
-    "symv2:parameter:uv:<URP>/Shaders/Debug/HDRDebugView.shader:79:45",
-    "symv2:parameter:debugColor:<URP>/Shaders/Debug/HDRDebugView.shader:79:61",
-    "symv2:pragma:vertex:<URP>/Shaders/Debug/HDRDebugView.shader:202:25",
-    "symv2:pragma:fragment:<URP>/Shaders/Debug/HDRDebugView.shader:203:25",
-    "symv2:pragma:vertex:<URP>/Shaders/Debug/HDRDebugView.shader:229:25",
-    "symv2:pragma:fragment:<URP>/Shaders/Debug/HDRDebugView.shader:230:25",
-    "symv2:function:if:<URP>/Shaders/Debug/HDRDebugView.shader:241:34",
-    "symv2:parameter:_HDR_OVERLAY:<URP>/Shaders/Debug/HDRDebugView.shader:241:37"
+    "sym:function:Frag:<URP>/Shaders/Debug/HDRDebugView.shader:232:23"
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-binding-table-index-v3",
+  "bindingCount": 6470,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "binding-table-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0000.json",
+      "entryCount": 1925,
+      "byteSize": 1364515
+    },
+    {
+      "chunkKey": "binding-table-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0001.json",
+      "entryCount": 1930,
+      "byteSize": 1365011
+    },
+    {
+      "chunkKey": "binding-table-0002",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0002.json",
+      "entryCount": 2298,
+      "byteSize": 1425483
+    },
+    {
+      "chunkKey": "binding-table-0003",
+      "path": "/generated/urp-17.3.0/viewer-v2/bindings/binding-table-0003.json",
+      "entryCount": 317,
+      "byteSize": 192176
+    }
+  ]
+}

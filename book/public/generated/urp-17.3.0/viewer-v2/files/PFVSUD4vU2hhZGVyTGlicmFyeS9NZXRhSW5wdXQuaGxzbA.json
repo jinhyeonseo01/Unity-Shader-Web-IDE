@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.247Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.729Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/MetaInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9NZXRhSW5wdXQuaGxzbA",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 15,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/MetaInput.hlsl:10:MetaVertexPosition",
-      "fileId": "<URP>/ShaderLibrary/MetaInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MetaInput.hlsl",
-      "startLine": 10,
-      "endLine": 13,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -43,12 +35,6 @@
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/MetaInput.hlsl:6:11",
     "sym:macro:MetaInput:<URP>/ShaderLibrary/MetaInput.hlsl:8:9",
     "sym:macro:MetaFragment:<URP>/ShaderLibrary/MetaInput.hlsl:9:9",
-    "sym:function:MetaVertexPosition:<URP>/ShaderLibrary/MetaInput.hlsl:10:8",
-    "symv2:function:MetaVertexPosition:<URP>/ShaderLibrary/MetaInput.hlsl:10:8",
-    "symv2:parameter:positionOS:<URP>/ShaderLibrary/MetaInput.hlsl:10:34",
-    "symv2:parameter:uv1:<URP>/ShaderLibrary/MetaInput.hlsl:10:53",
-    "symv2:parameter:uv2:<URP>/ShaderLibrary/MetaInput.hlsl:10:65",
-    "symv2:parameter:uv1ST:<URP>/ShaderLibrary/MetaInput.hlsl:10:77",
-    "symv2:parameter:uv2ST:<URP>/ShaderLibrary/MetaInput.hlsl:10:91"
+    "sym:function:MetaVertexPosition:<URP>/ShaderLibrary/MetaInput.hlsl:10:8"
   ]
 }

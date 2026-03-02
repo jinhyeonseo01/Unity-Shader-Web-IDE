@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.383Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.877Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 50,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:8:Attributes",
-      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "startLine": 8,
-      "endLine": 13,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FogDeferred.hlsl:15:Varyings",
-      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "startLine": 15,
-      "endLine": 20,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/FogDeferred.hlsl:22:Vertex",
-      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
-      "startLine": 22,
-      "endLine": 34,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -59,21 +35,6 @@
     "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
     "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
     "sym:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10",
-    "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7",
-    "symv2:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
-    "symv2:field:positionOS:<URP>/Shaders/Utils/FogDeferred.hlsl:10:12",
-    "symv2:field:vertexID:<URP>/Shaders/Utils/FogDeferred.hlsl:11:10",
-    "symv2:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
-    "symv2:field:positionCS:<URP>/Shaders/Utils/FogDeferred.hlsl:17:12",
-    "symv2:function:Vertex:<URP>/Shaders/Utils/FogDeferred.hlsl:22:10",
-    "symv2:parameter:input:<URP>/Shaders/Utils/FogDeferred.hlsl:22:28",
-    "symv2:variable:output:<URP>/Shaders/Utils/FogDeferred.hlsl:24:14",
-    "symv2:variable:positionOS:<URP>/Shaders/Utils/FogDeferred.hlsl:30:12",
-    "symv2:variable:output:<URP>/Shaders/Utils/FogDeferred.hlsl:33:12",
-    "symv2:variable:gBufferData:<URP>/Shaders/Utils/FogDeferred.hlsl:40:17",
-    "symv2:variable:viewZ:<URP>/Shaders/Utils/FogDeferred.hlsl:41:11",
-    "symv2:variable:nearToFarZ:<URP>/Shaders/Utils/FogDeferred.hlsl:42:11",
-    "symv2:variable:fogFactor:<URP>/Shaders/Utils/FogDeferred.hlsl:43:10",
-    "symv2:variable:fogIntensity:<URP>/Shaders/Utils/FogDeferred.hlsl:44:10"
+    "sym:function:Frag:<URP>/Shaders/Utils/FogDeferred.hlsl:36:7"
   ]
 }

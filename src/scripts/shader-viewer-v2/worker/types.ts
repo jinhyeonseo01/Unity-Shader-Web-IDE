@@ -1,13 +1,17 @@
 import type {
+  ViewerV2Binding,
   ViewerV2Diagnostic,
+  ViewerV2DomainKind,
   ViewerV2LocalScope,
   ViewerV2Reference,
   ViewerV2Symbol,
+  ViewerV2TypeRef,
   ViewerV2OutlineItem,
   ViewerV2BlockMapEntry,
   ViewerV2SourceMapEntry,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
+import type { SemanticIrDocument } from "./semantic-ir/types";
 
 export type ParsedToken = {
   name: string;
@@ -18,7 +22,7 @@ export type ParsedToken = {
 };
 
 export type AstSnapshot = {
-  parser: "fallback-regex" | "external-grammar";
+  parser: "fallback-regex" | "external-grammar" | "token-only";
   sourceHash: string;
   lineCount: number;
   version: number;
@@ -64,13 +68,21 @@ export type DocumentIndex = {
   blockMap: ViewerV2BlockMapEntry[];
   sourceMap: ViewerV2SourceMapEntry[];
   localScopes: ViewerV2LocalScope[];
+  semanticIr: SemanticIrDocument;
+  degradedMode: boolean;
+  degradedReason?: string | null;
 };
 
 export type ProjectIndexConfig = {
+  schemaVersion: "3.0";
   catalog: UnityLanguageCatalog;
   files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
+  domains: Record<ViewerV2DomainKind, {
+    symbols: ViewerV2Symbol[];
+    references: ViewerV2Reference[];
+  }>;
+  types: ViewerV2TypeRef[];
+  bindings: ViewerV2Binding[];
   includeGraph: Array<{
     sourceFileId?: string;
     fileId?: string;

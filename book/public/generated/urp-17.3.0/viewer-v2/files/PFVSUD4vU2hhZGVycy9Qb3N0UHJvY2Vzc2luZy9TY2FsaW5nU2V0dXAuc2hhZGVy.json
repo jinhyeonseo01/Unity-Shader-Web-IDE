@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.342Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.837Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/ScalingSetup.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TY2FsaW5nU2V0dXAuc2hhZGVy",
@@ -83,11 +83,6 @@
     "sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/ScalingSetup.shader:21:17",
     "sym:function:FragScalingSetup:<URP>/Shaders/PostProcessing/ScalingSetup.shader:23:15",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/ScalingSetup.shader:83:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/ScalingSetup.shader:89:9",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/ScalingSetup.shader:4:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/ScalingSetup.shader:5:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/ScalingSetup.shader:6:17",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/ScalingSetup.shader:94:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/ScalingSetup.shader:95:25"
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/ScalingSetup.shader:89:9"
   ]
 }

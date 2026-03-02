@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.377Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.871Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuaGxzbA",
@@ -18,78 +18,6 @@
       "startLine": 1,
       "endLine": 191,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/ClusterDeferred.hlsl:11:Attributes",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 11,
-      "endLine": 16,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/ClusterDeferred.hlsl:18:Varyings",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 18,
-      "endLine": 24,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:26:VertexFullScreen",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 26,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:DeferredLightContribution",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 51,
-      "endLine": 84,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:95:if",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 95,
-      "endLine": 98,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:107:if",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 107,
-      "endLine": 110,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:138:if",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 138,
-      "endLine": 148,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:167:if",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 167,
-      "endLine": 170,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:180:if",
-      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
-      "startLine": 180,
-      "endLine": 183,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -112,57 +40,6 @@
     "sym:struct:Varyings:<URP>/Shaders/Utils/ClusterDeferred.hlsl:18:8",
     "sym:function:VertexFullScreen:<URP>/Shaders/Utils/ClusterDeferred.hlsl:26:10",
     "sym:function:DeferredLightContribution:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:7",
-    "sym:function:DeferredShadingClustered:<URP>/Shaders/Utils/ClusterDeferred.hlsl:86:7",
-    "symv2:struct:Attributes:<URP>/Shaders/Utils/ClusterDeferred.hlsl:11:8",
-    "symv2:field:positionOS:<URP>/Shaders/Utils/ClusterDeferred.hlsl:13:12",
-    "symv2:field:vertexID:<URP>/Shaders/Utils/ClusterDeferred.hlsl:14:10",
-    "symv2:struct:Varyings:<URP>/Shaders/Utils/ClusterDeferred.hlsl:18:8",
-    "symv2:field:positionCS:<URP>/Shaders/Utils/ClusterDeferred.hlsl:20:12",
-    "symv2:field:screenUV:<URP>/Shaders/Utils/ClusterDeferred.hlsl:21:12",
-    "symv2:function:VertexFullScreen:<URP>/Shaders/Utils/ClusterDeferred.hlsl:26:10",
-    "symv2:parameter:input:<URP>/Shaders/Utils/ClusterDeferred.hlsl:26:38",
-    "symv2:variable:output:<URP>/Shaders/Utils/ClusterDeferred.hlsl:28:14",
-    "symv2:variable:positionOS:<URP>/Shaders/Utils/ClusterDeferred.hlsl:34:12",
-    "symv2:variable:output:<URP>/Shaders/Utils/ClusterDeferred.hlsl:46:12",
-    "symv2:function:DeferredLightContribution:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:7",
-    "symv2:parameter:light:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:39",
-    "symv2:parameter:inputData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:56",
-    "symv2:parameter:gBufferData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:51:79",
-    "symv2:variable:surfaceData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:60:21",
-    "symv2:variable:attenuatedLightColor:<URP>/Shaders/Utils/ClusterDeferred.hlsl:61:15",
-    "symv2:variable:diffuseColor:<URP>/Shaders/Utils/ClusterDeferred.hlsl:62:15",
-    "symv2:variable:smoothness:<URP>/Shaders/Utils/ClusterDeferred.hlsl:63:14",
-    "symv2:variable:specularColor:<URP>/Shaders/Utils/ClusterDeferred.hlsl:64:15",
-    "symv2:variable:materialSpecularHighlightsOff:<URP>/Shaders/Utils/ClusterDeferred.hlsl:73:18",
-    "symv2:variable:materialSpecularHighlightsOff:<URP>/Shaders/Utils/ClusterDeferred.hlsl:75:18",
-    "symv2:variable:brdfData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:78:18",
-    "symv2:variable:screen_uv:<URP>/Shaders/Utils/ClusterDeferred.hlsl:91:12",
-    "symv2:variable:undistorted_screen_uv:<URP>/Shaders/Utils/ClusterDeferred.hlsl:94:12",
-    "symv2:function:if:<URP>/Shaders/Utils/ClusterDeferred.hlsl:95:18",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/Utils/ClusterDeferred.hlsl:95:22",
-    "symv2:variable:gBufferData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:101:17",
-    "symv2:variable:color:<URP>/Shaders/Utils/ClusterDeferred.hlsl:103:11",
-    "symv2:variable:alpha:<URP>/Shaders/Utils/ClusterDeferred.hlsl:104:10",
-    "symv2:function:if:<URP>/Shaders/Utils/ClusterDeferred.hlsl:107:18",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/Utils/ClusterDeferred.hlsl:107:22",
-    "symv2:variable:posWS:<URP>/Shaders/Utils/ClusterDeferred.hlsl:113:12",
-    "symv2:variable:inputData:<URP>/Shaders/Utils/ClusterDeferred.hlsl:116:15",
-    "symv2:variable:aoFactor:<URP>/Shaders/Utils/ClusterDeferred.hlsl:123:28",
-    "symv2:variable:surfaceDataOcclusion:<URP>/Shaders/Utils/ClusterDeferred.hlsl:129:14",
-    "symv2:variable:occlusion:<URP>/Shaders/Utils/ClusterDeferred.hlsl:130:14",
-    "symv2:variable:mainLight:<URP>/Shaders/Utils/ClusterDeferred.hlsl:135:11",
-    "symv2:variable:materialReceiveShadowsOff:<URP>/Shaders/Utils/ClusterDeferred.hlsl:137:10",
-    "symv2:function:if:<URP>/Shaders/Utils/ClusterDeferred.hlsl:138:18",
-    "symv2:variable:shadowCoord:<URP>/Shaders/Utils/ClusterDeferred.hlsl:141:20",
-    "symv2:variable:shadowCoord:<URP>/Shaders/Utils/ClusterDeferred.hlsl:143:20",
-    "symv2:variable:shadowCoord:<URP>/Shaders/Utils/ClusterDeferred.hlsl:145:20",
-    "symv2:variable:cookieColor:<URP>/Shaders/Utils/ClusterDeferred.hlsl:151:15",
-    "symv2:variable:pixelLightCount:<URP>/Shaders/Utils/ClusterDeferred.hlsl:163:10",
-    "symv2:variable:light:<URP>/Shaders/Utils/ClusterDeferred.hlsl:165:15",
-    "symv2:function:if:<URP>/Shaders/Utils/ClusterDeferred.hlsl:167:22",
-    "symv2:parameter:materialReceiveShadowsOff:<URP>/Shaders/Utils/ClusterDeferred.hlsl:167:26",
-    "symv2:variable:light:<URP>/Shaders/Utils/ClusterDeferred.hlsl:178:15",
-    "symv2:function:if:<URP>/Shaders/Utils/ClusterDeferred.hlsl:180:22",
-    "symv2:parameter:materialReceiveShadowsOff:<URP>/Shaders/Utils/ClusterDeferred.hlsl:180:26"
+    "sym:function:DeferredShadingClustered:<URP>/Shaders/Utils/ClusterDeferred.hlsl:86:7"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.340Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.835Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVyTGRyLnNoYWRlcg",
@@ -79,8 +79,6 @@
     "sym:function:EvaluateCurve:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:35:14",
     "sym:function:FragLutBuilderLdr:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:15",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:145:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:151:9",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:156:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:157:25"
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:151:9"
   ]
 }

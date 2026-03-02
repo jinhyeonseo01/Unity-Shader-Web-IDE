@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.318Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.808Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 99,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:DepthNormalsVertex",
-      "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
-      "startLine": 6,
-      "endLine": 46,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -40,26 +32,6 @@
     "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:2:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:4:11",
     "sym:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30",
-    "sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7",
-    "symv2:function:DepthNormalsVertex:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:30",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:6:80",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:8:34",
-    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:13:26",
-    "symv2:variable:normalInput:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:14:24",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:16:11",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:45:12",
-    "symv2:variable:uv:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:55:16",
-    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:58:20",
-    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:60:20",
-    "symv2:variable:vertexColor:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:66:15",
-    "symv2:variable:baseColor:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:67:15",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:68:15",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:70:15",
-    "symv2:variable:normalTS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:81:15",
-    "symv2:variable:normalWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:82:16",
-    "symv2:variable:normalWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:84:16",
-    "symv2:variable:octNormalWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:89:16",
-    "symv2:variable:remappedOctNormalWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:90:16",
-    "symv2:variable:packedNormalWS:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:91:15"
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:7"
   ]
 }

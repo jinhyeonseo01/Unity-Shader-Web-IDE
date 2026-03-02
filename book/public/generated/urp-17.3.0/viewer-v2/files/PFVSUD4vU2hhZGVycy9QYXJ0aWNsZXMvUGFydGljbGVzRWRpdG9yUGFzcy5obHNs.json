@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.319Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.809Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRWRpdG9yUGFzcy5obHNs",
@@ -18,22 +18,6 @@
       "startLine": 1,
       "endLine": 73,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:17:vertParticleEditor",
-      "fileId": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
-      "startLine": 17,
-      "endLine": 37,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:39:fragParticleSceneClip",
-      "fileId": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
-      "startLine": 39,
-      "endLine": 58,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -51,22 +35,6 @@
     "sym:function:vertParticleEditor:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:17:18",
     "sym:function:fragParticleSceneClip:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:39:6",
     "sym:function:fragParticleSceneHighlight:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:60:7",
-    "sym:function:fragParticleScenePicking:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:66:7",
-    "symv2:variable:_ObjectId:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:7:7",
-    "symv2:variable:_PassValue:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:8:7",
-    "symv2:variable:_SelectionID:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:9:8",
-    "symv2:function:vertParticleEditor:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:17:18",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:17:56",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:19:22",
-    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:25:26",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:36:12",
-    "symv2:function:fragParticleSceneClip:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:39:6",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:39:45",
-    "symv2:variable:uv:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:44:12",
-    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:45:12",
-    "symv2:variable:projectedPosition:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:50:12",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:52:11",
-    "symv2:variable:alpha:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:53:10",
-    "symv2:variable:_SelectionID:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:69:12"
+    "sym:function:fragParticleScenePicking:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:66:7"
   ]
 }

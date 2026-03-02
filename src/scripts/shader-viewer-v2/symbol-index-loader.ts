@@ -1,25 +1,40 @@
 import type {
+  ViewerV2Binding,
+  ViewerV2BindingTableChunk,
+  ViewerV2BindingTableIndex,
+  ViewerV2ChunkEntry,
+  ViewerV2DomainChunk,
+  ViewerV2DomainIndex,
+  ViewerV2DomainKind,
   ViewerV2Manifest,
   ViewerV2Reference,
   ViewerV2Symbol,
-  ViewerV2SymbolChunkEntry,
-  ViewerV2SymbolsChunk,
-  ViewerV2SymbolsIndex,
-  ViewerV2SymbolTable,
+  ViewerV2TypeRef,
+  ViewerV2TypeTableChunk,
+  ViewerV2TypeTableIndex,
 } from "./types";
 
-type CachedSymbolIndexEntry = {
-  index: ViewerV2SymbolsIndex;
+type CachedJsonEntry<T> = {
+  data: T;
   cachedAt: number;
 };
 
-type ResolvedSymbolIndexContext = {
-  symbolIndexPath: string;
+type IndexContext<TIndex extends { chunks: ViewerV2ChunkEntry[]; buildVersion?: string; versionDir?: string }> = {
+  indexPath: string;
+  index: TIndex;
+  networkIndex: TIndex | null;
+  cachedIndex: CachedJsonEntry<TIndex> | null;
   cache: Cache | null;
-  cachedIndexEntry: CachedSymbolIndexEntry | null;
-  networkIndex: ViewerV2SymbolsIndex | null;
-  entries: ViewerV2SymbolChunkEntry[];
   activeBuildVersion: string;
+  shouldRefreshChunks: boolean;
+};
+
+type ChunkTask<TIndex extends { chunks: ViewerV2ChunkEntry[]; buildVersion?: string; versionDir?: string }> = {
+  key: string;
+  context: IndexContext<TIndex>;
+  chunk: ViewerV2ChunkEntry;
+  group: "domain" | "type" | "binding";
+  domain?: ViewerV2DomainKind;
 };
 
 export type ViewerV2SymbolLoadProgress = {
@@ -32,18 +47,21 @@ export type ViewerV2SymbolLoadProgress = {
 };
 
 export type ViewerV2LoadedProjectSymbols = {
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
+  domains: Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }>;
+  types: ViewerV2TypeRef[];
+  bindings: ViewerV2Binding[];
   symbolCount: number;
   referenceCount: number;
+  typeCount: number;
+  bindingCount: number;
   chunkCount: number;
-  source: "chunk-index" | "legacy-table";
+  source: "schema-3.0";
 };
 
 const SYMBOL_TABLE_CACHE_NAME = "shader-viewer.symbol-table.v2";
 const SYMBOL_TABLE_CACHE_TTL_MS = 60 * 60 * 1000;
-const SYMBOL_INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/symbol-index/";
-const SYMBOL_CHUNK_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/symbol-chunk/";
+const INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema3/index/";
+const CHUNK_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema3/chunk/";
 const DEFAULT_CHUNK_FETCH_CONCURRENCY = 6;
 
 function canUseCacheApi(): boolean {
@@ -54,16 +72,35 @@ function encodeCacheSegment(value: string): string {
   return encodeURIComponent(String(value || ""));
 }
 
-function buildSymbolIndexCacheKey(symbolIndexPath: string): string {
-  return `${SYMBOL_INDEX_CACHE_KEY_PREFIX}${encodeCacheSegment(symbolIndexPath)}`;
+function buildIndexCacheKey(indexPath: string): string {
+  return `${INDEX_CACHE_KEY_PREFIX}${encodeCacheSegment(indexPath)}`;
 }
 
-function buildSymbolChunkCacheKey(buildVersion: string, chunkPath: string): string {
-  return `${SYMBOL_CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/${encodeCacheSegment(chunkPath)}`;
+function buildChunkCacheKey(buildVersion: string, chunkPath: string): string {
+  return `${CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/${encodeCacheSegment(chunkPath)}`;
 }
 
-function buildSymbolChunkCachePrefix(buildVersion: string): string {
-  return `${SYMBOL_CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/`;
+function buildChunkCachePrefix(buildVersion: string): string {
+  return `${CHUNK_CACHE_KEY_PREFIX}${encodeCacheSegment(buildVersion)}/`;
+}
+
+function normalizeProgress(input: Partial<ViewerV2SymbolLoadProgress>): ViewerV2SymbolLoadProgress {
+  return {
+    phase: input.phase || "chunks",
+    loadedChunks: Math.max(0, Number(input.loadedChunks || 0)),
+    totalChunks: Math.max(0, Number(input.totalChunks || 0)),
+    loadedBytes: Math.max(0, Number(input.loadedBytes || 0)),
+    totalBytes: Math.max(0, Number(input.totalBytes || 0)),
+    message: String(input.message || ""),
+  };
+}
+
+function emitProgress(
+  onProgress: ((progress: ViewerV2SymbolLoadProgress) => void) | undefined,
+  progress: Partial<ViewerV2SymbolLoadProgress>,
+): void {
+  if (!onProgress) return;
+  onProgress(normalizeProgress(progress));
 }
 
 function isCacheExpired(cachedAt: number): boolean {
@@ -72,26 +109,17 @@ function isCacheExpired(cachedAt: number): boolean {
 }
 
 function resolveBuildVersion(
-  index: ViewerV2SymbolsIndex | null | undefined,
+  index: { buildVersion?: string; versionDir?: string } | null | undefined,
   fallbackVersionDir: string,
+  manifestBuildVersion?: string | null,
 ): string {
   const explicit = typeof index?.buildVersion === "string" ? index.buildVersion.trim() : "";
   if (explicit) return explicit;
   const fromIndex = typeof index?.versionDir === "string" ? index.versionDir.trim() : "";
   if (fromIndex) return fromIndex;
+  const fromManifest = typeof manifestBuildVersion === "string" ? manifestBuildVersion.trim() : "";
+  if (fromManifest) return fromManifest;
   return String(fallbackVersionDir || "").trim();
-}
-
-function resolveSymbolIndexPath(manifest: ViewerV2Manifest): string {
-  const explicit = typeof manifest.symbolIndexPath === "string" ? manifest.symbolIndexPath.trim() : "";
-  if (explicit) return explicit;
-  return `/generated/${manifest.versionDir}/viewer-v2/symbols/symbol-index.json`;
-}
-
-function resolveLegacySymbolTablePath(manifest: ViewerV2Manifest): string | null {
-  const explicit = typeof manifest.symbolTablePath === "string" ? manifest.symbolTablePath.trim() : "";
-  if (explicit) return explicit;
-  return null;
 }
 
 async function fetchJson<T>(requestPath: string, init?: RequestInit): Promise<T> {
@@ -111,90 +139,28 @@ async function openCache(): Promise<Cache | null> {
   }
 }
 
-async function readCachedSymbolIndex(cache: Cache, symbolIndexPath: string): Promise<CachedSymbolIndexEntry | null> {
-  const key = buildSymbolIndexCacheKey(symbolIndexPath);
+async function readCachedJson<T>(cache: Cache, key: string): Promise<CachedJsonEntry<T> | null> {
   const response = await cache.match(key);
   if (!response) return null;
-
   const cachedAtRaw = response.headers.get("x-svv2-cached-at");
   const cachedAt = cachedAtRaw ? Number(cachedAtRaw) : Number.NaN;
   if (!Number.isFinite(cachedAt)) return null;
-
   try {
-    const index = (await response.json()) as ViewerV2SymbolsIndex;
-    if (!index || !Array.isArray(index.chunks)) return null;
-    return { index, cachedAt };
+    const data = (await response.json()) as T;
+    return { data, cachedAt };
   } catch {
     return null;
   }
 }
 
-async function writeCachedSymbolIndex(cache: Cache, symbolIndexPath: string, index: ViewerV2SymbolsIndex): Promise<void> {
-  const key = buildSymbolIndexCacheKey(symbolIndexPath);
-  const payload = JSON.stringify(index);
-  const response = new Response(payload, {
+async function writeCachedJson(cache: Cache, key: string, payload: unknown): Promise<void> {
+  const response = new Response(JSON.stringify(payload), {
     headers: {
       "content-type": "application/json",
       "x-svv2-cached-at": String(Date.now()),
     },
   });
   await cache.put(key, response);
-}
-
-async function readCachedSymbolChunk(
-  cache: Cache,
-  buildVersion: string,
-  chunkPath: string,
-): Promise<ViewerV2SymbolsChunk | null> {
-  const key = buildSymbolChunkCacheKey(buildVersion, chunkPath);
-  const response = await cache.match(key);
-  if (!response) return null;
-  try {
-    return (await response.json()) as ViewerV2SymbolsChunk;
-  } catch {
-    return null;
-  }
-}
-
-async function writeCachedSymbolChunk(
-  cache: Cache,
-  buildVersion: string,
-  chunkPath: string,
-  chunk: ViewerV2SymbolsChunk,
-): Promise<void> {
-  const key = buildSymbolChunkCacheKey(buildVersion, chunkPath);
-  const payload = JSON.stringify(chunk);
-  const response = new Response(payload, {
-    headers: {
-      "content-type": "application/json",
-    },
-  });
-  await cache.put(key, response);
-}
-
-async function purgeStaleCacheEntries(cache: Cache, activeBuildVersion: string, activeIndexPath: string): Promise<void> {
-  const keys = await cache.keys();
-  const activeIndexKey = buildSymbolIndexCacheKey(activeIndexPath);
-  const activeChunkPrefix = buildSymbolChunkCachePrefix(activeBuildVersion);
-  for (const request of keys) {
-    const key = request.url;
-    if (key === activeIndexKey) continue;
-    if (key.startsWith(activeChunkPrefix)) continue;
-    if (!key.startsWith(SYMBOL_INDEX_CACHE_KEY_PREFIX) && !key.startsWith(SYMBOL_CHUNK_CACHE_KEY_PREFIX)) continue;
-    await cache.delete(request);
-  }
-}
-
-function dedupeChunkEntries(entries: ViewerV2SymbolChunkEntry[]): ViewerV2SymbolChunkEntry[] {
-  const seenPath = new Set<string>();
-  const out: ViewerV2SymbolChunkEntry[] = [];
-  for (const entry of entries) {
-    const chunkPath = String(entry.path || "").trim();
-    if (!chunkPath || seenPath.has(chunkPath)) continue;
-    seenPath.add(chunkPath);
-    out.push(entry);
-  }
-  return out;
 }
 
 async function mapWithConcurrency<T, R>(
@@ -219,220 +185,309 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-function normalizeProgress(input: Partial<ViewerV2SymbolLoadProgress>): ViewerV2SymbolLoadProgress {
-  return {
-    phase: input.phase || "chunks",
-    loadedChunks: Math.max(0, Number(input.loadedChunks || 0)),
-    totalChunks: Math.max(0, Number(input.totalChunks || 0)),
-    loadedBytes: Math.max(0, Number(input.loadedBytes || 0)),
-    totalBytes: Math.max(0, Number(input.totalBytes || 0)),
-    message: String(input.message || ""),
-  };
-}
-
-function emitProgress(
-  onProgress: ((progress: ViewerV2SymbolLoadProgress) => void) | undefined,
-  progress: Partial<ViewerV2SymbolLoadProgress>,
-): void {
-  if (!onProgress) return;
-  onProgress(normalizeProgress(progress));
-}
-
-async function resolveIndexContext(
+async function loadIndexContext<TIndex extends { chunks: ViewerV2ChunkEntry[]; buildVersion?: string; versionDir?: string }>(
   manifest: ViewerV2Manifest,
-  onProgress?: (progress: ViewerV2SymbolLoadProgress) => void,
-): Promise<ResolvedSymbolIndexContext> {
-  const symbolIndexPath = resolveSymbolIndexPath(manifest);
-  const cache = await openCache();
-  const cachedIndexEntry = cache ? await readCachedSymbolIndex(cache, symbolIndexPath) : null;
+  indexPath: string,
+  cache: Cache | null,
+): Promise<IndexContext<TIndex>> {
+  const cacheKey = buildIndexCacheKey(indexPath);
+  const cachedIndex = cache ? await readCachedJson<TIndex>(cache, cacheKey) : null;
 
-  emitProgress(onProgress, {
-    phase: "index",
-    loadedChunks: 0,
-    totalChunks: 0,
-    loadedBytes: 0,
-    totalBytes: 0,
-    message: "Loading symbol index...",
-  });
-
-  let networkIndex: ViewerV2SymbolsIndex | null = null;
+  let networkIndex: TIndex | null = null;
   try {
-    // Always revalidate symbol-index first to detect buildVersion changes quickly.
-    networkIndex = await fetchJson<ViewerV2SymbolsIndex>(symbolIndexPath, { cache: "no-store" });
+    networkIndex = await fetchJson<TIndex>(indexPath, { cache: "no-store" });
   } catch (error) {
-    const hasCached = Boolean(cachedIndexEntry?.index?.chunks?.length);
-    if (!hasCached) {
+    if (!cachedIndex?.data) {
       throw error;
     }
   }
 
-  const resolvedIndex = networkIndex || cachedIndexEntry?.index || null;
-  if (!resolvedIndex || !Array.isArray(resolvedIndex.chunks) || resolvedIndex.chunks.length === 0) {
-    throw new Error("missing symbol chunk entries");
+  const index = networkIndex || cachedIndex?.data || null;
+  if (!index || !Array.isArray(index.chunks) || index.chunks.length === 0) {
+    throw new Error(`missing chunk entries (${indexPath})`);
   }
 
-  const entries = dedupeChunkEntries(resolvedIndex.chunks);
-  if (entries.length === 0) {
-    throw new Error("missing symbol chunk paths");
+  if (cache && networkIndex) {
+    await writeCachedJson(cache, cacheKey, networkIndex);
   }
 
-  const networkBuildVersion = resolveBuildVersion(networkIndex, manifest.versionDir);
-  const cachedBuildVersion = resolveBuildVersion(cachedIndexEntry?.index, manifest.versionDir);
-  const activeBuildVersion = networkBuildVersion || cachedBuildVersion || String(manifest.versionDir || "").trim() || "unknown";
+  const cachedExpired = cachedIndex ? isCacheExpired(cachedIndex.cachedAt) : true;
+  const buildVersionChanged =
+    Boolean(networkIndex && cachedIndex?.data)
+    && resolveBuildVersion(cachedIndex?.data || null, manifest.versionDir, manifest.buildVersion)
+      !== resolveBuildVersion(networkIndex, manifest.versionDir, manifest.buildVersion);
 
   return {
-    symbolIndexPath,
-    cache,
-    cachedIndexEntry,
+    indexPath,
+    index,
     networkIndex,
-    entries,
-    activeBuildVersion,
+    cachedIndex,
+    cache,
+    activeBuildVersion: resolveBuildVersion(index, manifest.versionDir, manifest.buildVersion),
+    shouldRefreshChunks: !cachedIndex || cachedExpired || buildVersionChanged,
   };
 }
 
-async function loadChunksFromContext(
-  manifest: ViewerV2Manifest,
-  context: ResolvedSymbolIndexContext,
-  onProgress?: (progress: ViewerV2SymbolLoadProgress) => void,
-): Promise<ViewerV2SymbolsChunk[]> {
-  const totalChunks = context.entries.length;
-  const totalBytes = context.entries.reduce((acc, item) => acc + Math.max(0, Number(item.byteSize || 0)), 0);
-  let loadedChunks = 0;
-  let loadedBytes = 0;
+async function loadChunkForTask<TChunk, TIndex extends { chunks: ViewerV2ChunkEntry[]; buildVersion?: string; versionDir?: string }>(
+  task: ChunkTask<TIndex>,
+): Promise<TChunk> {
+  const cache = task.context.cache;
+  const chunkPath = task.chunk.path;
+  const chunkCacheKey = buildChunkCacheKey(task.context.activeBuildVersion, chunkPath);
 
-  const updateChunkProgress = (entry: ViewerV2SymbolChunkEntry): void => {
-    loadedChunks += 1;
-    loadedBytes += Math.max(0, Number(entry.byteSize || 0));
-    const pct = totalChunks > 0 ? Math.floor((loadedChunks / totalChunks) * 100) : 100;
-    emitProgress(onProgress, {
-      phase: "chunks",
-      loadedChunks,
-      totalChunks,
-      loadedBytes,
-      totalBytes,
-      message: `Loading symbols ${loadedChunks}/${totalChunks} (${pct}%)`,
-    });
-  };
-
-  const fetchChunkFromNetwork = (chunkPath: string) =>
-    fetchJson<ViewerV2SymbolsChunk>(chunkPath, { cache: "no-store" });
-
-  if (!context.cache) {
-    // Keep bounded parallelism to avoid overloading network/memory on large projects.
-    return mapWithConcurrency(context.entries, DEFAULT_CHUNK_FETCH_CONCURRENCY, async (entry) => {
-      const chunk = await fetchChunkFromNetwork(entry.path);
-      updateChunkProgress(entry);
-      return chunk;
-    });
-  }
-
-  const hasCachedIndex = Boolean(context.cachedIndexEntry);
-  const cachedExpired = context.cachedIndexEntry ? isCacheExpired(context.cachedIndexEntry.cachedAt) : true;
-  const networkBuildVersion = resolveBuildVersion(context.networkIndex, manifest.versionDir);
-  const cachedBuildVersion = resolveBuildVersion(context.cachedIndexEntry?.index, manifest.versionDir);
-  const buildVersionChanged =
-    hasCachedIndex && Boolean(context.networkIndex) ? cachedBuildVersion !== networkBuildVersion : false;
-  const shouldRefreshAllChunks = !hasCachedIndex || cachedExpired || buildVersionChanged;
-
-  const loadSingleChunk = async (entry: ViewerV2SymbolChunkEntry): Promise<ViewerV2SymbolsChunk> => {
-    if (!shouldRefreshAllChunks) {
-      const cachedChunk = await readCachedSymbolChunk(context.cache!, context.activeBuildVersion, entry.path);
-      if (cachedChunk) {
-        updateChunkProgress(entry);
-        return cachedChunk;
-      }
+  if (cache && !task.context.shouldRefreshChunks) {
+    const cached = await readCachedJson<TChunk>(cache, chunkCacheKey);
+    if (cached?.data) {
+      return cached.data;
     }
-    const chunk = await fetchChunkFromNetwork(entry.path);
-    await writeCachedSymbolChunk(context.cache!, context.activeBuildVersion, entry.path, chunk);
-    updateChunkProgress(entry);
-    return chunk;
-  };
-
-  // Preserve entry order while fetching with bounded concurrency.
-  const chunks = await mapWithConcurrency(context.entries, DEFAULT_CHUNK_FETCH_CONCURRENCY, async (entry) =>
-    loadSingleChunk(entry),
-  );
-
-  const indexForCache: ViewerV2SymbolsIndex =
-    context.networkIndex || {
-      schemaVersion: "2.0",
-      generatedAt: new Date().toISOString(),
-      versionDir: manifest.versionDir,
-      buildVersion: context.activeBuildVersion,
-      kind: "shader-viewer-symbol-index-v2",
-      symbolCount: chunks.reduce((acc, chunk) => acc + chunk.symbols.length, 0),
-      referenceCount: chunks.reduce((acc, chunk) => acc + chunk.references.length, 0),
-      chunks: context.entries,
-    };
-
-  await writeCachedSymbolIndex(context.cache, context.symbolIndexPath, {
-    ...indexForCache,
-    buildVersion: context.activeBuildVersion,
-  });
-
-  if (shouldRefreshAllChunks) {
-    await purgeStaleCacheEntries(context.cache, context.activeBuildVersion, context.symbolIndexPath);
   }
 
-  return chunks;
+  if (cache && !task.context.networkIndex) {
+    const cached = await readCachedJson<TChunk>(cache, chunkCacheKey);
+    if (cached?.data) {
+      return cached.data;
+    }
+  }
+
+  const chunk = await fetchJson<TChunk>(chunkPath, { cache: "no-store" });
+  if (cache) {
+    await writeCachedJson(cache, chunkCacheKey, chunk);
+  }
+  return chunk;
 }
 
-function mergeChunks(chunks: ViewerV2SymbolsChunk[]): {
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
-} {
-  const symbols: ViewerV2Symbol[] = [];
-  const references: ViewerV2Reference[] = [];
-  for (const chunk of chunks) {
-    if (Array.isArray(chunk.symbols)) {
-      symbols.push(...chunk.symbols);
-    }
-    if (Array.isArray(chunk.references)) {
-      references.push(...chunk.references);
-    }
+async function purgeStaleCacheEntries(
+  cache: Cache,
+  activeIndexPaths: string[],
+  activeBuildVersions: string[],
+): Promise<void> {
+  const activeIndexKeys = new Set(activeIndexPaths.map((path) => buildIndexCacheKey(path)));
+  const activeChunkPrefixes = activeBuildVersions.map((version) => buildChunkCachePrefix(version));
+  const keys = await cache.keys();
+  for (const request of keys) {
+    const key = request.url;
+    if (activeIndexKeys.has(key)) continue;
+    if (activeChunkPrefixes.some((prefix) => key.startsWith(prefix))) continue;
+    if (!key.startsWith(INDEX_CACHE_KEY_PREFIX) && !key.startsWith(CHUNK_CACHE_KEY_PREFIX)) continue;
+    await cache.delete(request);
   }
-  return { symbols, references };
+}
+
+function toDomainBuckets(): Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }> {
+  return {
+    macro: { symbols: [], references: [] },
+    include: { symbols: [], references: [] },
+    type: { symbols: [], references: [] },
+    value: { symbols: [], references: [] },
+  };
 }
 
 export async function loadProjectSymbolsWithCache(
   manifest: ViewerV2Manifest,
   onProgress?: (progress: ViewerV2SymbolLoadProgress) => void,
 ): Promise<ViewerV2LoadedProjectSymbols> {
-  try {
-    const context = await resolveIndexContext(manifest, onProgress);
-    const chunks = await loadChunksFromContext(manifest, context, onProgress);
-    const merged = mergeChunks(chunks);
-    return {
-      symbols: merged.symbols,
-      references: merged.references,
-      symbolCount: merged.symbols.length,
-      referenceCount: merged.references.length,
-      chunkCount: chunks.length,
-      source: "chunk-index",
-    };
-  } catch {
-    // Compatibility path for older generated data.
-    const legacyPath = resolveLegacySymbolTablePath(manifest);
-    if (!legacyPath) {
-      throw new Error("failed to load symbols index and no legacy symbol table fallback is available");
-    }
+  const cache = await openCache();
 
+  const domainIndexEntries = Object.entries(manifest.domainIndexPaths || {}) as Array<[ViewerV2DomainKind, string]>;
+  if (domainIndexEntries.length === 0) {
+    throw new Error("missing domainIndexPaths in viewer-v2 manifest");
+  }
+
+  const indexPaths = [
+    ...domainIndexEntries.map(([, path]) => path),
+    ...(manifest.typeTablePaths || []),
+    ...(manifest.bindingTablePaths || []),
+  ].filter((value) => typeof value === "string" && value.trim().length > 0);
+
+  if (indexPaths.length === 0) {
+    throw new Error("missing index paths in viewer-v2 manifest");
+  }
+
+  let loadedIndexCount = 0;
+  const totalIndexCount = indexPaths.length;
+
+  const domainContexts = new Map<ViewerV2DomainKind, IndexContext<ViewerV2DomainIndex>>();
+  for (const [domain, path] of domainIndexEntries) {
+    // eslint-disable-next-line no-await-in-loop
+    const context = await loadIndexContext<ViewerV2DomainIndex>(manifest, path, cache);
+    domainContexts.set(domain, context);
+    loadedIndexCount += 1;
     emitProgress(onProgress, {
       phase: "index",
-      loadedChunks: 0,
-      totalChunks: 0,
+      loadedChunks: loadedIndexCount,
+      totalChunks: totalIndexCount,
       loadedBytes: 0,
       totalBytes: 0,
-      message: "Loading legacy symbol table...",
+      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
     });
-    const table = await fetchJson<ViewerV2SymbolTable>(legacyPath, { cache: "no-store" });
-    return {
-      symbols: Array.isArray(table.symbols) ? table.symbols : [],
-      references: Array.isArray(table.references) ? table.references : [],
-      symbolCount: Number(table.symbolCount || 0),
-      referenceCount: Number(table.referenceCount || 0),
-      chunkCount: 1,
-      source: "legacy-table",
-    };
   }
+
+  const typeContexts: Array<IndexContext<ViewerV2TypeTableIndex>> = [];
+  for (const path of manifest.typeTablePaths || []) {
+    // eslint-disable-next-line no-await-in-loop
+    const context = await loadIndexContext<ViewerV2TypeTableIndex>(manifest, path, cache);
+    typeContexts.push(context);
+    loadedIndexCount += 1;
+    emitProgress(onProgress, {
+      phase: "index",
+      loadedChunks: loadedIndexCount,
+      totalChunks: totalIndexCount,
+      loadedBytes: 0,
+      totalBytes: 0,
+      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
+    });
+  }
+
+  const bindingContexts: Array<IndexContext<ViewerV2BindingTableIndex>> = [];
+  for (const path of manifest.bindingTablePaths || []) {
+    // eslint-disable-next-line no-await-in-loop
+    const context = await loadIndexContext<ViewerV2BindingTableIndex>(manifest, path, cache);
+    bindingContexts.push(context);
+    loadedIndexCount += 1;
+    emitProgress(onProgress, {
+      phase: "index",
+      loadedChunks: loadedIndexCount,
+      totalChunks: totalIndexCount,
+      loadedBytes: 0,
+      totalBytes: 0,
+      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
+    });
+  }
+
+  const tasks: Array<ChunkTask<any>> = [];
+  for (const [domain, context] of domainContexts.entries()) {
+    for (const chunk of context.index.chunks) {
+      tasks.push({
+        key: `domain:${domain}:${chunk.chunkKey}`,
+        context,
+        chunk,
+        group: "domain",
+        domain,
+      });
+    }
+  }
+  for (const context of typeContexts) {
+    for (const chunk of context.index.chunks) {
+      tasks.push({
+        key: `type:${chunk.chunkKey}`,
+        context,
+        chunk,
+        group: "type",
+      });
+    }
+  }
+  for (const context of bindingContexts) {
+    for (const chunk of context.index.chunks) {
+      tasks.push({
+        key: `binding:${chunk.chunkKey}`,
+        context,
+        chunk,
+        group: "binding",
+      });
+    }
+  }
+
+  const totalChunks = tasks.length;
+  const totalBytes = tasks.reduce((acc, task) => acc + Math.max(0, Number(task.chunk.byteSize || 0)), 0);
+  let loadedChunks = 0;
+  let loadedBytes = 0;
+
+  emitProgress(onProgress, {
+    phase: "chunks",
+    loadedChunks: 0,
+    totalChunks,
+    loadedBytes: 0,
+    totalBytes,
+    message: "Loading chunk payloads...",
+  });
+
+  const chunkResults = await mapWithConcurrency(tasks, DEFAULT_CHUNK_FETCH_CONCURRENCY, async (task) => {
+    if (task.group === "domain") {
+      const chunk = await loadChunkForTask<ViewerV2DomainChunk, ViewerV2DomainIndex>(task);
+      loadedChunks += 1;
+      loadedBytes += Math.max(0, Number(task.chunk.byteSize || 0));
+      emitProgress(onProgress, {
+        phase: "chunks",
+        loadedChunks,
+        totalChunks,
+        loadedBytes,
+        totalBytes,
+        message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+      });
+      return { task, chunk };
+    }
+    if (task.group === "type") {
+      const chunk = await loadChunkForTask<ViewerV2TypeTableChunk, ViewerV2TypeTableIndex>(task);
+      loadedChunks += 1;
+      loadedBytes += Math.max(0, Number(task.chunk.byteSize || 0));
+      emitProgress(onProgress, {
+        phase: "chunks",
+        loadedChunks,
+        totalChunks,
+        loadedBytes,
+        totalBytes,
+        message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+      });
+      return { task, chunk };
+    }
+    const chunk = await loadChunkForTask<ViewerV2BindingTableChunk, ViewerV2BindingTableIndex>(task);
+    loadedChunks += 1;
+    loadedBytes += Math.max(0, Number(task.chunk.byteSize || 0));
+    emitProgress(onProgress, {
+      phase: "chunks",
+      loadedChunks,
+      totalChunks,
+      loadedBytes,
+      totalBytes,
+      message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+    });
+    return { task, chunk };
+  });
+
+  const domains = toDomainBuckets();
+  const types: ViewerV2TypeRef[] = [];
+  const bindings: ViewerV2Binding[] = [];
+
+  for (const result of chunkResults) {
+    if (result.task.group === "domain") {
+      const chunk = result.chunk as ViewerV2DomainChunk;
+      const domain = result.task.domain!;
+      domains[domain].symbols.push(...(Array.isArray(chunk.symbols) ? chunk.symbols : []));
+      domains[domain].references.push(...(Array.isArray(chunk.references) ? chunk.references : []));
+      continue;
+    }
+    if (result.task.group === "type") {
+      const chunk = result.chunk as ViewerV2TypeTableChunk;
+      types.push(...(Array.isArray(chunk.types) ? chunk.types : []));
+      continue;
+    }
+    const chunk = result.chunk as ViewerV2BindingTableChunk;
+    bindings.push(...(Array.isArray(chunk.bindings) ? chunk.bindings : []));
+  }
+
+  if (cache) {
+    const activeBuildVersions = [
+      ...new Set([
+        ...[...domainContexts.values()].map((item) => item.activeBuildVersion),
+        ...typeContexts.map((item) => item.activeBuildVersion),
+        ...bindingContexts.map((item) => item.activeBuildVersion),
+      ]),
+    ];
+    await purgeStaleCacheEntries(cache, indexPaths, activeBuildVersions);
+  }
+
+  const symbolCount = Object.values(domains).reduce((acc, domain) => acc + domain.symbols.length, 0);
+  const referenceCount = Object.values(domains).reduce((acc, domain) => acc + domain.references.length, 0);
+
+  return {
+    domains,
+    types,
+    bindings,
+    symbolCount,
+    referenceCount,
+    typeCount: types.length,
+    bindingCount: bindings.length,
+    chunkCount: totalChunks,
+    source: "schema-3.0",
+  };
 }

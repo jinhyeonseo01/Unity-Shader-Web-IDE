@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.391Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.884Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1vdGlvblZlY3Rvci5zaGFkZXI",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 104,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:Attributes",
-      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
-      "startLine": 43,
-      "endLine": 47,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:Varyings",
-      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
-      "startLine": 49,
-      "endLine": 55,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:59:Vert",
-      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
-      "startLine": 59,
-      "endLine": 77,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -82,17 +58,6 @@
     "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
     "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
     "sym:function:Vert:<URP>/Shaders/XR/XRMotionVector.shader:59:22",
-    "sym:function:Frag:<URP>/Shaders/XR/XRMotionVector.shader:81:19",
-    "symv2:pragma:target:<URP>/Shaders/XR/XRMotionVector.shader:28:21",
-    "symv2:pragma:vertex:<URP>/Shaders/XR/XRMotionVector.shader:30:21",
-    "symv2:pragma:fragment:<URP>/Shaders/XR/XRMotionVector.shader:31:21",
-    "symv2:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
-    "symv2:field:vertexID:<URP>/Shaders/XR/XRMotionVector.shader:45:22",
-    "symv2:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
-    "symv2:field:position:<URP>/Shaders/XR/XRMotionVector.shader:51:24",
-    "symv2:field:posCS:<URP>/Shaders/XR/XRMotionVector.shader:52:24",
-    "symv2:field:prevPosCS:<URP>/Shaders/XR/XRMotionVector.shader:53:24",
-    "symv2:function:Vert:<URP>/Shaders/XR/XRMotionVector.shader:59:22",
-    "symv2:parameter:input:<URP>/Shaders/XR/XRMotionVector.shader:59:38"
+    "sym:function:Frag:<URP>/Shaders/XR/XRMotionVector.shader:81:19"
   ]
 }

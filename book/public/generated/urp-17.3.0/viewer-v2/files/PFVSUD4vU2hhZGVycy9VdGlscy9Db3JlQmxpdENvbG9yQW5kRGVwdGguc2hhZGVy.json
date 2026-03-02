@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.381Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.875Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdENvbG9yQW5kRGVwdGguc2hhZGVy",
@@ -119,14 +119,6 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:11:5",
     "sym:pass:Pass 1:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:16:9",
     "sym:pass:Pass 2:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:28:9",
-    "sym:pass:Pass 3:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:40:9",
-    "symv2:pragma:target:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:5:17",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:6:17",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:22:25",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:23:25",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:34:25",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:35:25",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:46:25",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:47:25"
+    "sym:pass:Pass 3:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:40:9"
   ]
 }

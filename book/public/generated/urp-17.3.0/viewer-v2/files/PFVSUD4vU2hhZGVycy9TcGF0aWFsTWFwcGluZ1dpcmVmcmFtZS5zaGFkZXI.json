@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.355Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.851Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ1dpcmVmcmFtZS5zaGFkZXI",
@@ -35,46 +35,6 @@
       "startLine": 1,
       "endLine": 154,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SpatialMappingWireframe.shader:34:Attributes",
-      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
-      "startLine": 34,
-      "endLine": 38,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SpatialMappingWireframe.shader:40:v2g",
-      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
-      "startLine": 40,
-      "endLine": 45,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:47:vert",
-      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
-      "startLine": 47,
-      "endLine": 59,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SpatialMappingWireframe.shader:61:g2f",
-      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
-      "startLine": 61,
-      "endLine": 67,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:70:geom",
-      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
-      "startLine": 70,
-      "endLine": 110,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -101,24 +61,6 @@
     "sym:function:vert:<URP>/Shaders/SpatialMappingWireframe.shader:47:17",
     "sym:struct:g2f:<URP>/Shaders/SpatialMappingWireframe.shader:61:20",
     "sym:function:geom:<URP>/Shaders/SpatialMappingWireframe.shader:70:18",
-    "sym:function:frag:<URP>/Shaders/SpatialMappingWireframe.shader:112:19",
-    "symv2:pragma:require:<URP>/Shaders/SpatialMappingWireframe.shader:20:21",
-    "symv2:pragma:vertex:<URP>/Shaders/SpatialMappingWireframe.shader:22:21",
-    "symv2:pragma:geometry:<URP>/Shaders/SpatialMappingWireframe.shader:23:21",
-    "symv2:pragma:fragment:<URP>/Shaders/SpatialMappingWireframe.shader:24:21",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/SpatialMappingWireframe.shader:28:21",
-    "symv2:struct:Attributes:<URP>/Shaders/SpatialMappingWireframe.shader:34:20",
-    "symv2:field:positionOS:<URP>/Shaders/SpatialMappingWireframe.shader:36:24",
-    "symv2:struct:v2g:<URP>/Shaders/SpatialMappingWireframe.shader:40:20",
-    "symv2:field:projectionSpaceVertex:<URP>/Shaders/SpatialMappingWireframe.shader:42:24",
-    "symv2:field:worldSpacePosition:<URP>/Shaders/SpatialMappingWireframe.shader:43:24",
-    "symv2:function:vert:<URP>/Shaders/SpatialMappingWireframe.shader:47:17",
-    "symv2:parameter:input:<URP>/Shaders/SpatialMappingWireframe.shader:47:33",
-    "symv2:struct:g2f:<URP>/Shaders/SpatialMappingWireframe.shader:61:20",
-    "symv2:field:projectionSpaceVertex:<URP>/Shaders/SpatialMappingWireframe.shader:63:24",
-    "symv2:field:worldSpacePosition:<URP>/Shaders/SpatialMappingWireframe.shader:64:24",
-    "symv2:field:dist:<URP>/Shaders/SpatialMappingWireframe.shader:65:24",
-    "symv2:function:geom:<URP>/Shaders/SpatialMappingWireframe.shader:70:18",
-    "symv2:parameter:triangleStream:<URP>/Shaders/SpatialMappingWireframe.shader:70:68"
+    "sym:function:frag:<URP>/Shaders/SpatialMappingWireframe.shader:112:19"
   ]
 }

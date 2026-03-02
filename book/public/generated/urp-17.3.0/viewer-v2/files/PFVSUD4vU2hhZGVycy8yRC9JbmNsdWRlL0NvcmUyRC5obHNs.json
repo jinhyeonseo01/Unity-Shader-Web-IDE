@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.272Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.754Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvcmUyRC5obHNs",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 109,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Core2D.hlsl:65:UnityFlipSprite",
-      "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "startLine": 65,
-      "endLine": 68,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Core2D.hlsl:70:UnitySkinSprite",
-      "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "startLine": 70,
-      "endLine": 87,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Core2D.hlsl:101:SetUpSpriteInstanceProperties",
-      "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Core2D.hlsl",
-      "startLine": 101,
-      "endLine": 106,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -74,17 +50,6 @@
     "sym:function:UnitySkinSprite:<URP>/Shaders/2D/Include/Core2D.hlsl:70:8",
     "sym:macro:unity_SpriteColor:<URP>/Shaders/2D/Include/Core2D.hlsl:97:13",
     "sym:macro:unity_SpriteFlip:<URP>/Shaders/2D/Include/Core2D.hlsl:98:13",
-    "sym:function:SetUpSpriteInstanceProperties:<URP>/Shaders/2D/Include/Core2D.hlsl:101:6",
-    "symv2:function:UnityFlipSprite:<URP>/Shaders/2D/Include/Core2D.hlsl:65:8",
-    "symv2:parameter:pos:<URP>/Shaders/2D/Include/Core2D.hlsl:65:35",
-    "symv2:parameter:flip:<URP>/Shaders/2D/Include/Core2D.hlsl:65:50",
-    "symv2:function:UnitySkinSprite:<URP>/Shaders/2D/Include/Core2D.hlsl:70:8",
-    "symv2:parameter:inputData:<URP>/Shaders/2D/Include/Core2D.hlsl:70:35",
-    "symv2:parameter:blendIndices:<URP>/Shaders/2D/Include/Core2D.hlsl:70:55",
-    "symv2:parameter:blendWeights:<URP>/Shaders/2D/Include/Core2D.hlsl:70:79",
-    "symv2:parameter:offset:<URP>/Shaders/2D/Include/Core2D.hlsl:70:102",
-    "symv2:parameter:w:<URP>/Shaders/2D/Include/Core2D.hlsl:70:119",
-    "symv2:variable:outputData:<URP>/Shaders/2D/Include/Core2D.hlsl:72:12",
-    "symv2:function:SetUpSpriteInstanceProperties:<URP>/Shaders/2D/Include/Core2D.hlsl:101:6"
+    "sym:function:SetUpSpriteInstanceProperties:<URP>/Shaders/2D/Include/Core2D.hlsl:101:6"
   ]
 }

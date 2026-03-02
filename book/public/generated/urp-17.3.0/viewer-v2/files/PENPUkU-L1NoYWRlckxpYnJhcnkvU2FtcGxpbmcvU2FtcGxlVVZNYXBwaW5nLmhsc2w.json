@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.196Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.683Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nLmhsc2w",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 76,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:13:UVMapping",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
-      "startLine": 13,
-      "endLine": 33,
-      "kind": "struct"
     }
   ],
   "tokenContexts": [
@@ -63,25 +55,6 @@
     "sym:macro:SAMPLE_UVMAPPING_NORMALMAP_AG_BIAS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:69:9",
     "sym:macro:SAMPLE_UVMAPPING_NORMALMAP_RGB:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:71:9",
     "sym:macro:SAMPLE_UVMAPPING_NORMALMAP_RGB_LOD:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:72:9",
-    "sym:macro:SAMPLE_UVMAPPING_NORMALMAP_RGB_BIAS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:73:9",
-    "symv2:struct:UVMapping:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:13:8",
-    "symv2:field:mappingType:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:15:9",
-    "symv2:field:uv:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:16:12",
-    "symv2:field:uvZY:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:19:12",
-    "symv2:field:uvXZ:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:20:12",
-    "symv2:field:uvXY:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:21:12",
-    "symv2:field:normalWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:23:12",
-    "symv2:field:triplanarWeights:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:24:12",
-    "symv2:field:tangentWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:29:12",
-    "symv2:field:bitangentWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:30:12",
-    "symv2:variable:mappingType:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:15:9",
-    "symv2:variable:uv:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:16:12",
-    "symv2:variable:uvZY:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:19:12",
-    "symv2:variable:uvXZ:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:20:12",
-    "symv2:variable:uvXY:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:21:12",
-    "symv2:variable:normalWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:23:12",
-    "symv2:variable:triplanarWeights:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:24:12",
-    "symv2:variable:tangentWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:29:12",
-    "symv2:variable:bitangentWS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:30:12"
+    "sym:macro:SAMPLE_UVMAPPING_NORMALMAP_RGB_BIAS:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:73:9"
   ]
 }

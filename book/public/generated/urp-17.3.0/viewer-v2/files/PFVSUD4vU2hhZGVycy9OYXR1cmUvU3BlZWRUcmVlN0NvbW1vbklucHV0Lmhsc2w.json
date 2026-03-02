@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.311Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.799Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vbklucHV0Lmhsc2w",
@@ -42,11 +42,6 @@
     "sym:macro:WIND_QUALITY_BEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:21:13",
     "sym:macro:WIND_QUALITY_PALM:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:22:13",
     "sym:macro:SPEEDTREE_8_WIND:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:26:13",
-    "sym:include:SpeedTreeWind.cginc:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:27:15",
-    "symv2:variable:_MainTex_TexelSize:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:32:8",
-    "symv2:variable:_HueVariation:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:35:11",
-    "symv2:variable:_Color:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:38:7",
-    "symv2:variable:_LightDirection:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:43:8",
-    "symv2:variable:_LightPosition:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:44:8"
+    "sym:include:SpeedTreeWind.cginc:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:27:15"
   ]
 }

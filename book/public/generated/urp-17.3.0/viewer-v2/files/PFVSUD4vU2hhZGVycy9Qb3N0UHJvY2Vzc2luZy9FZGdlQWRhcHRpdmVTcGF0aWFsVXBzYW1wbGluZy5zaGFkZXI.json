@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.333Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.827Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9FZGdlQWRhcHRpdmVTcGF0aWFsVXBzYW1wbGluZy5zaGFkZXI",
@@ -82,10 +82,6 @@
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/FSRCommon.hlsl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:14:19",
     "sym:function:FragEASU:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:46:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:52:9",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:57:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:58:25",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:59:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:61:25"
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:52:9"
   ]
 }

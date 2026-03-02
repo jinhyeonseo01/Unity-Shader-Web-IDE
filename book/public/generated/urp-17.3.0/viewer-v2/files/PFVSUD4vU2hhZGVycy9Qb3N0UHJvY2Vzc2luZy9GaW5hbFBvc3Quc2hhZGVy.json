@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.334Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.828Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/FinalPost.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9GaW5hbFBvc3Quc2hhZGVy",
@@ -95,14 +95,6 @@
       "startLine": 1,
       "endLine": 226,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/FinalPost.shader:129:if",
-      "fileId": "<URP>/Shaders/PostProcessing/FinalPost.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/FinalPost.shader",
-      "startLine": 129,
-      "endLine": 134,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -174,28 +166,6 @@
     "sym:subshader:SubShader 2:<URP>/Shaders/PostProcessing/FinalPost.shader:195:5",
     "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/FinalPost.shader:199:9",
     "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/FinalPost.shader:211:9",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:218:27",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:4:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:5:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:6:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:7:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:8:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:9:17",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:10:17",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:11:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:12:17",
-    "symv2:pragma:dynamic_branch_local_fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:14:17",
-    "symv2:function:if:<URP>/Shaders/PostProcessing/FinalPost.shader:129:30",
-    "symv2:parameter:_HDR_OVERLAY:<URP>/Shaders/PostProcessing/FinalPost.shader:129:33",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/FinalPost.shader:172:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:173:25",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/FinalPost.shader:174:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/FinalPost.shader:187:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:188:25",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/FinalPost.shader:189:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/FinalPost.shader:206:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:207:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/FinalPost.shader:220:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/FinalPost.shader:221:25"
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:218:27"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.382Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.876Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0xvYWRpbmcuc2hhZGVy",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 69,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FallbackLoading.shader:38:appdata_t",
-      "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackLoading.shader",
-      "startLine": 38,
-      "endLine": 42,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FallbackLoading.shader:44:v2f",
-      "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackLoading.shader",
-      "startLine": 44,
-      "endLine": 48,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/FallbackLoading.shader:50:vert",
-      "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackLoading.shader",
-      "startLine": 50,
-      "endLine": 57,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -84,18 +60,6 @@
     "sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackLoading.shader:38:20",
     "sym:struct:v2f:<URP>/Shaders/Utils/FallbackLoading.shader:44:20",
     "sym:function:vert:<URP>/Shaders/Utils/FallbackLoading.shader:50:17",
-    "sym:function:frag:<URP>/Shaders/Utils/FallbackLoading.shader:59:20",
-    "symv2:pragma:target:<URP>/Shaders/Utils/FallbackLoading.shader:16:21",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/FallbackLoading.shader:17:21",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/FallbackLoading.shader:21:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/FallbackLoading.shader:22:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/Utils/FallbackLoading.shader:26:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/Utils/FallbackLoading.shader:27:21",
-    "symv2:struct:appdata_t:<URP>/Shaders/Utils/FallbackLoading.shader:38:20",
-    "symv2:field:vertex:<URP>/Shaders/Utils/FallbackLoading.shader:40:24",
-    "symv2:struct:v2f:<URP>/Shaders/Utils/FallbackLoading.shader:44:20",
-    "symv2:field:vertex:<URP>/Shaders/Utils/FallbackLoading.shader:46:24",
-    "symv2:function:vert:<URP>/Shaders/Utils/FallbackLoading.shader:50:17",
-    "symv2:parameter:v:<URP>/Shaders/Utils/FallbackLoading.shader:50:13"
+    "sym:function:frag:<URP>/Shaders/Utils/FallbackLoading.shader:59:20"
   ]
 }

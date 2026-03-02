@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.294Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.779Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BRGPicking.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9CUkdQaWNraW5nLnNoYWRlcg",
@@ -50,54 +50,6 @@
       "startLine": 1,
       "endLine": 144,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:45:Attributes",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 45,
-      "endLine": 49,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:51:Varyings",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 51,
-      "endLine": 55,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:57:Vert",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 57,
-      "endLine": 69,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:106:Attributes",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 106,
-      "endLine": 111,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BRGPicking.shader:113:Varyings",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 113,
-      "endLine": 118,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BRGPicking.shader:120:Vert",
-      "fileId": "<URP>/Shaders/BRGPicking.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
-      "startLine": 120,
-      "endLine": 130,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -138,30 +90,6 @@
     "sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:106:20",
     "sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:113:20",
     "sym:function:Vert:<URP>/Shaders/BRGPicking.shader:120:22",
-    "sym:function:Frag:<URP>/Shaders/BRGPicking.shader:132:19",
-    "symv2:pragma:target:<URP>/Shaders/BRGPicking.shader:31:21",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/BRGPicking.shader:33:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/BRGPicking.shader:34:21",
-    "symv2:pragma:vertex:<URP>/Shaders/BRGPicking.shader:36:21",
-    "symv2:pragma:fragment:<URP>/Shaders/BRGPicking.shader:37:21",
-    "symv2:struct:Attributes:<URP>/Shaders/BRGPicking.shader:45:20",
-    "symv2:field:positionOS:<URP>/Shaders/BRGPicking.shader:47:24",
-    "symv2:struct:Varyings:<URP>/Shaders/BRGPicking.shader:51:20",
-    "symv2:field:positionCS:<URP>/Shaders/BRGPicking.shader:53:24",
-    "symv2:function:Vert:<URP>/Shaders/BRGPicking.shader:57:22",
-    "symv2:parameter:input:<URP>/Shaders/BRGPicking.shader:57:38",
-    "symv2:pragma:target:<URP>/Shaders/BRGPicking.shader:89:21",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/BRGPicking.shader:90:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/BRGPicking.shader:92:21",
-    "symv2:pragma:vertex:<URP>/Shaders/BRGPicking.shader:94:21",
-    "symv2:pragma:fragment:<URP>/Shaders/BRGPicking.shader:95:21",
-    "symv2:struct:Attributes:<URP>/Shaders/BRGPicking.shader:106:20",
-    "symv2:field:positionOS:<URP>/Shaders/BRGPicking.shader:108:24",
-    "symv2:field:texcoord:<URP>/Shaders/BRGPicking.shader:109:24",
-    "symv2:struct:Varyings:<URP>/Shaders/BRGPicking.shader:113:20",
-    "symv2:field:positionCS:<URP>/Shaders/BRGPicking.shader:115:24",
-    "symv2:field:uv:<URP>/Shaders/BRGPicking.shader:116:24",
-    "symv2:function:Vert:<URP>/Shaders/BRGPicking.shader:120:22",
-    "symv2:parameter:input:<URP>/Shaders/BRGPicking.shader:120:38"
+    "sym:function:Frag:<URP>/Shaders/BRGPicking.shader:132:19"
   ]
 }

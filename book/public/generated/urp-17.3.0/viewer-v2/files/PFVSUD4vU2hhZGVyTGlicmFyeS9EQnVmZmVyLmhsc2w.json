@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.225Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.708Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EQnVmZmVyLmhsc2w",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 214,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/DBuffer.hlsl:163:ApplyDecalToBaseColor",
-      "fileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DBuffer.hlsl",
-      "startLine": 163,
-      "endLine": 174,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/DBuffer.hlsl:176:ApplyDecalToBaseColorAndNormal",
-      "fileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DBuffer.hlsl",
-      "startLine": 176,
-      "endLine": 189,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/DBuffer.hlsl:191:ApplyDecalToSurfaceData",
-      "fileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DBuffer.hlsl",
-      "startLine": 191,
-      "endLine": 212,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -82,26 +58,6 @@
     "sym:function:ApplyDecal:<URP>/ShaderLibrary/DBuffer.hlsl:120:6",
     "sym:function:ApplyDecalToBaseColor:<URP>/ShaderLibrary/DBuffer.hlsl:163:6",
     "sym:function:ApplyDecalToBaseColorAndNormal:<URP>/ShaderLibrary/DBuffer.hlsl:176:6",
-    "sym:function:ApplyDecalToSurfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:191:6",
-    "symv2:variable:decalSurfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:130:22",
-    "symv2:variable:decalSpecularColor:<URP>/ShaderLibrary/DBuffer.hlsl:150:15",
-    "symv2:function:ApplyDecalToBaseColor:<URP>/ShaderLibrary/DBuffer.hlsl:163:6",
-    "symv2:parameter:positionCS:<URP>/ShaderLibrary/DBuffer.hlsl:163:35",
-    "symv2:parameter:baseColor:<URP>/ShaderLibrary/DBuffer.hlsl:163:59",
-    "symv2:variable:decalSurfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:167:22",
-    "symv2:function:ApplyDecalToBaseColorAndNormal:<URP>/ShaderLibrary/DBuffer.hlsl:176:6",
-    "symv2:parameter:positionCS:<URP>/ShaderLibrary/DBuffer.hlsl:176:44",
-    "symv2:parameter:baseColor:<URP>/ShaderLibrary/DBuffer.hlsl:176:68",
-    "symv2:parameter:normalWS:<URP>/ShaderLibrary/DBuffer.hlsl:176:91",
-    "symv2:variable:specular:<URP>/ShaderLibrary/DBuffer.hlsl:178:11",
-    "symv2:variable:metallic:<URP>/ShaderLibrary/DBuffer.hlsl:179:10",
-    "symv2:variable:occlusion:<URP>/ShaderLibrary/DBuffer.hlsl:180:10",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/DBuffer.hlsl:181:10",
-    "symv2:function:ApplyDecalToSurfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:191:6",
-    "symv2:parameter:positionCS:<URP>/ShaderLibrary/DBuffer.hlsl:191:37",
-    "symv2:parameter:surfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:191:67",
-    "symv2:parameter:inputData:<URP>/ShaderLibrary/DBuffer.hlsl:191:96",
-    "symv2:variable:metallic:<URP>/ShaderLibrary/DBuffer.hlsl:194:10",
-    "symv2:variable:specular:<URP>/ShaderLibrary/DBuffer.hlsl:203:11"
+    "sym:function:ApplyDecalToSurfaceData:<URP>/ShaderLibrary/DBuffer.hlsl:191:6"
   ]
 }

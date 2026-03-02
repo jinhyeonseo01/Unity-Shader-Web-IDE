@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.143Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.645Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1Z1bGthbi5obHNs",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 185,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/API/Vulkan.hlsl:172:ApplyPretransformRotation",
-      "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/API/Vulkan.hlsl",
-      "startLine": 172,
-      "endLine": 183,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -168,9 +160,6 @@
     "sym:macro:UNITY_DISPLAY_ORIENTATION_PRETRANSFORM_90:<CORE>/ShaderLibrary/API/Vulkan.hlsl:169:12",
     "sym:macro:UNITY_DISPLAY_ORIENTATION_PRETRANSFORM_180:<CORE>/ShaderLibrary/API/Vulkan.hlsl:170:12",
     "sym:macro:UNITY_DISPLAY_ORIENTATION_PRETRANSFORM_270:<CORE>/ShaderLibrary/API/Vulkan.hlsl:171:12",
-    "sym:function:ApplyPretransformRotation:<CORE>/ShaderLibrary/API/Vulkan.hlsl:172:8",
-    "symv2:function:ApplyPretransformRotation:<CORE>/ShaderLibrary/API/Vulkan.hlsl:172:8",
-    "symv2:parameter:v:<CORE>/ShaderLibrary/API/Vulkan.hlsl:172:41",
-    "symv2:variable:v:<CORE>/ShaderLibrary/API/Vulkan.hlsl:182:12"
+    "sym:function:ApplyPretransformRotation:<CORE>/ShaderLibrary/API/Vulkan.hlsl:172:8"
   ]
 }

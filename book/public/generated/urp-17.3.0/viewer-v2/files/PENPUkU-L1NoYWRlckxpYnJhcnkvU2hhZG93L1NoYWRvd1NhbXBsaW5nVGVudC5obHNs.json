@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.202Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.688Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZG93L1NoYWRvd1NhbXBsaW5nVGVudC5obHNs",
@@ -18,70 +18,6 @@
       "startLine": 1,
       "endLine": 262,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:15:SampleShadow_GetTriangleTexelArea",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 15,
-      "endLine": 18,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:27:SampleShadow_GetTexelAreas_Tent_3x3",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 27,
-      "endLine": 49,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:53:SampleShadow_GetTexelWeights_Tent_3x3",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 53,
-      "endLine": 58,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:65:SampleShadow_GetTexelWeights_Tent_5x5",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 65,
-      "endLine": 81,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:88:SampleShadow_GetTexelWeights_Tent_7x7",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 88,
-      "endLine": 106,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:109:SampleShadow_ComputeSamples_Tent_3x3",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 109,
-      "endLine": 141,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:189:SampleShadow_ComputeSamples_Tent_5x5",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 189,
-      "endLine": 192,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:SampleShadow_ComputeSamples_Tent_7x7",
-      "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
-      "startLine": 257,
-      "endLine": 260,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -103,50 +39,6 @@
     "sym:macro:SampleShadow_ComputeSamples_Tent_Filter_5x5:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:144:9",
     "sym:function:SampleShadow_ComputeSamples_Tent_5x5:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:189:6",
     "sym:macro:SampleShadow_ComputeSamples_Tent_Filter_7x7:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:196:9",
-    "sym:function:SampleShadow_ComputeSamples_Tent_7x7:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:6",
-    "symv2:function:SampleShadow_GetTriangleTexelArea:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:15:6",
-    "symv2:parameter:triangleHeight:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:15:45",
-    "symv2:function:SampleShadow_GetTexelAreas_Tent_3x3:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:27:6",
-    "symv2:parameter:offset:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:27:47",
-    "symv2:parameter:computedArea:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:27:65",
-    "symv2:parameter:computedAreaUncut:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:27:89",
-    "symv2:variable:offset01SquaredHalved:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:30:10",
-    "symv2:variable:clampedOffsetLeft:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:40:10",
-    "symv2:variable:areaOfSmallLeftTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:41:10",
-    "symv2:variable:clampedOffsetRight:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:46:10",
-    "symv2:variable:areaOfSmallRightTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:47:10",
-    "symv2:function:SampleShadow_GetTexelWeights_Tent_3x3:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:53:6",
-    "symv2:parameter:offset:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:53:49",
-    "symv2:parameter:computedWeight:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:53:67",
-    "symv2:variable:dummy:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:55:11",
-    "symv2:function:SampleShadow_GetTexelWeights_Tent_5x5:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:65:6",
-    "symv2:parameter:offset:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:65:49",
-    "symv2:parameter:texelsWeightsA:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:65:67",
-    "symv2:parameter:texelsWeightsB:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:65:93",
-    "symv2:variable:computedArea_From3texelTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:68:11",
-    "symv2:variable:computedAreaUncut_From3texelTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:69:11",
-    "symv2:function:SampleShadow_GetTexelWeights_Tent_7x7:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:88:6",
-    "symv2:parameter:offset:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:88:49",
-    "symv2:parameter:texelsWeightsA:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:88:67",
-    "symv2:parameter:texelsWeightsB:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:88:93",
-    "symv2:variable:computedArea_From3texelTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:91:11",
-    "symv2:variable:computedAreaUncut_From3texelTriangle:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:92:11",
-    "symv2:function:SampleShadow_ComputeSamples_Tent_3x3:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:109:6",
-    "symv2:parameter:shadowMapTexture_TexelSize:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:109:49",
-    "symv2:parameter:coord:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:109:84",
-    "symv2:variable:tentCenterInTexelSpace:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:112:11",
-    "symv2:variable:centerOfFetchesInTexelSpace:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:113:11",
-    "symv2:variable:offsetFromTentCenterToCenterOfFetches:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:114:11",
-    "symv2:variable:fetchesWeightsU:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:122:11",
-    "symv2:variable:fetchesWeightsV:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:123:11",
-    "symv2:variable:fetchesOffsetsU:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:126:11",
-    "symv2:variable:fetchesOffsetsV:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:127:11",
-    "symv2:variable:bilinearFetchOrigin:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:131:11",
-    "symv2:function:SampleShadow_ComputeSamples_Tent_5x5:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:189:6",
-    "symv2:parameter:shadowMapTexture_TexelSize:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:189:49",
-    "symv2:parameter:coord:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:189:84",
-    "symv2:function:SampleShadow_ComputeSamples_Tent_7x7:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:6",
-    "symv2:parameter:shadowMapTexture_TexelSize:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:49",
-    "symv2:parameter:coord:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:84"
+    "sym:function:SampleShadow_ComputeSamples_Tent_7x7:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl:257:6"
   ]
 }

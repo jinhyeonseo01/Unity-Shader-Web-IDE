@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.238Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.720Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyQ29tbW9uLmhsc2w",
@@ -18,62 +18,6 @@
       "startLine": 1,
       "endLine": 145,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/GBufferCommon.hlsl:86:GBufferData",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 86,
-      "endLine": 104,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:108:PackGBufferMaterialFlags",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 108,
-      "endLine": 111,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:113:UnpackGBufferMaterialFlags",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 113,
-      "endLine": 116,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:120:PackGBufferNormal",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 120,
-      "endLine": 125,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:127:UnpackGBufferNormal",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 127,
-      "endLine": 132,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:136:PackGBufferNormal",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 136,
-      "endLine": 137,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferCommon.hlsl:139:UnpackGBufferNormal",
-      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
-      "startLine": 139,
-      "endLine": 140,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -123,41 +67,6 @@
     "sym:function:PackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:120:7",
     "sym:function:UnpackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:127:7",
     "sym:function:PackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:136:7",
-    "sym:function:UnpackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:139:7",
-    "symv2:struct:GBufferData:<URP>/ShaderLibrary/GBufferCommon.hlsl:86:8",
-    "symv2:field:baseColor:<URP>/ShaderLibrary/GBufferCommon.hlsl:88:11",
-    "symv2:field:smoothness:<URP>/ShaderLibrary/GBufferCommon.hlsl:89:10",
-    "symv2:field:specularColor:<URP>/ShaderLibrary/GBufferCommon.hlsl:91:11",
-    "symv2:field:occlusion:<URP>/ShaderLibrary/GBufferCommon.hlsl:92:10",
-    "symv2:field:normalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:93:12",
-    "symv2:field:materialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:94:10",
-    "symv2:field:depth:<URP>/ShaderLibrary/GBufferCommon.hlsl:95:11",
-    "symv2:field:shadowMask:<URP>/ShaderLibrary/GBufferCommon.hlsl:99:11",
-    "symv2:field:meshRenderingLayers:<URP>/ShaderLibrary/GBufferCommon.hlsl:103:10",
-    "symv2:variable:baseColor:<URP>/ShaderLibrary/GBufferCommon.hlsl:88:11",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/GBufferCommon.hlsl:89:10",
-    "symv2:variable:specularColor:<URP>/ShaderLibrary/GBufferCommon.hlsl:91:11",
-    "symv2:variable:occlusion:<URP>/ShaderLibrary/GBufferCommon.hlsl:92:10",
-    "symv2:variable:normalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:93:12",
-    "symv2:variable:materialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:94:10",
-    "symv2:variable:depth:<URP>/ShaderLibrary/GBufferCommon.hlsl:95:11",
-    "symv2:variable:shadowMask:<URP>/ShaderLibrary/GBufferCommon.hlsl:99:11",
-    "symv2:variable:meshRenderingLayers:<URP>/ShaderLibrary/GBufferCommon.hlsl:103:10",
-    "symv2:function:PackGBufferMaterialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:108:7",
-    "symv2:parameter:materialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:108:37",
-    "symv2:function:UnpackGBufferMaterialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:113:6",
-    "symv2:parameter:packedMaterialFlags:<URP>/ShaderLibrary/GBufferCommon.hlsl:113:39",
-    "symv2:function:PackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:120:7",
-    "symv2:parameter:normalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:120:31",
-    "symv2:variable:octNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:122:12",
-    "symv2:variable:remappedOctNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:123:12",
-    "symv2:function:UnpackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:127:7",
-    "symv2:parameter:packedNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:127:33",
-    "symv2:variable:remappedOctNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:129:11",
-    "symv2:variable:octNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:130:11",
-    "symv2:function:PackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:136:7",
-    "symv2:parameter:normalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:136:31",
-    "symv2:function:UnpackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:139:7",
-    "symv2:parameter:packedNormalWS:<URP>/ShaderLibrary/GBufferCommon.hlsl:139:33"
+    "sym:function:UnpackGBufferNormal:<URP>/ShaderLibrary/GBufferCommon.hlsl:139:7"
   ]
 }

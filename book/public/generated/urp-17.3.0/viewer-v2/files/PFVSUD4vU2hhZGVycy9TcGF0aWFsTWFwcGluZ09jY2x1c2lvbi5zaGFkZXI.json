@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.354Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.851Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ09jY2x1c2lvbi5zaGFkZXI",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 68,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SpatialMappingOcclusion.shader:27:Attributes",
-      "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "startLine": 27,
-      "endLine": 31,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/SpatialMappingOcclusion.shader:33:Varyings",
-      "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "startLine": 33,
-      "endLine": 39,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SpatialMappingOcclusion.shader:41:vert",
-      "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/SpatialMappingOcclusion.shader",
-      "startLine": 41,
-      "endLine": 53,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -82,15 +58,6 @@
     "sym:struct:Attributes:<URP>/Shaders/SpatialMappingOcclusion.shader:27:20",
     "sym:struct:Varyings:<URP>/Shaders/SpatialMappingOcclusion.shader:33:20",
     "sym:function:vert:<URP>/Shaders/SpatialMappingOcclusion.shader:41:22",
-    "sym:function:frag:<URP>/Shaders/SpatialMappingOcclusion.shader:55:19",
-    "symv2:pragma:vertex:<URP>/Shaders/SpatialMappingOcclusion.shader:18:21",
-    "symv2:pragma:fragment:<URP>/Shaders/SpatialMappingOcclusion.shader:19:21",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/SpatialMappingOcclusion.shader:23:21",
-    "symv2:struct:Attributes:<URP>/Shaders/SpatialMappingOcclusion.shader:27:20",
-    "symv2:field:positionOS:<URP>/Shaders/SpatialMappingOcclusion.shader:29:24",
-    "symv2:struct:Varyings:<URP>/Shaders/SpatialMappingOcclusion.shader:33:20",
-    "symv2:field:vertex:<URP>/Shaders/SpatialMappingOcclusion.shader:35:24",
-    "symv2:function:vert:<URP>/Shaders/SpatialMappingOcclusion.shader:41:22",
-    "symv2:parameter:input:<URP>/Shaders/SpatialMappingOcclusion.shader:41:38"
+    "sym:function:frag:<URP>/Shaders/SpatialMappingOcclusion.shader:55:19"
   ]
 }

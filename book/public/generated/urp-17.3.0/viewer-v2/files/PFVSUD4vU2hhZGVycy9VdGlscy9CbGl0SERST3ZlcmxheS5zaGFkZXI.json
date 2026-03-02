@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.376Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.870Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0SERST3ZlcmxheS5zaGFkZXI",
@@ -65,30 +65,6 @@
       "startLine": 1,
       "endLine": 116,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:SceneComposition",
-      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "startLine": 28,
-      "endLine": 39,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:FragBlitHDR",
-      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "startLine": 41,
-      "endLine": 52,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:FragmentURPBlitHDR",
-      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
-      "startLine": 56,
-      "endLine": 70,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -133,25 +109,6 @@
     "sym:pass:Pass 1:<URP>/Shaders/Utils/BlitHDROverlay.shader:78:9",
     "sym:function:FragmentURPBlitBilinearSampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:88:19",
     "sym:pass:Pass 2:<URP>/Shaders/Utils/BlitHDROverlay.shader:96:9",
-    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:106:19",
-    "symv2:pragma:target:<URP>/Shaders/Utils/BlitHDROverlay.shader:4:17",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/BlitHDROverlay.shader:5:17",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:6:17",
-    "symv2:pragma:dynamic_branch_local_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:8:17",
-    "symv2:function:SceneComposition:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:16",
-    "symv2:parameter:color:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:40",
-    "symv2:parameter:uiSample:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:54",
-    "symv2:function:FragBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:16",
-    "symv2:parameter:input:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:37",
-    "symv2:parameter:s:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:35",
-    "symv2:function:FragmentURPBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:15",
-    "symv2:parameter:input:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:43",
-    "symv2:parameter:blitsampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:63",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/BlitHDROverlay.shader:84:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:85:21",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:86:21",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/BlitHDROverlay.shader:102:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:103:21",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:104:21"
+    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:106:19"
   ]
 }

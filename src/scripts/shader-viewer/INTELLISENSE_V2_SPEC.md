@@ -32,8 +32,9 @@ Monaco (Main Thread)
 
 1. 문서 인덱스(open/update/close)
 2. Scope Router + HLSL 파싱 + 전처리 상태 추적(`#if/#ifdef/#include`)
-3. Symbol Table 조회
-4. completion/hover/definition/reference/signature/documentSymbols/diagnostics/semanticTokens 응답
+3. Semantic IR 생성(`TypeRef/Binding/ScopeGraph/StructRegistry/SemanticUse`)
+4. Domain Index 조회(`Macro/Include/Type/Value`) + Context Router
+5. Resolver API 기반 completion/hover/definition/reference/signature/documentSymbols/diagnostics/semanticTokens 응답
 
 ## 3. Scope Router 계약
 
@@ -56,8 +57,8 @@ Monaco (Main Thread)
 
 `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
 
-1. 현재 구현은 regex fallback 파서를 기본으로 사용한다.
-2. AST adapter 삽입 지점은 유지하며, 외부 grammar(tree-sitter) 연동 실패 시 fallback을 유지한다.
+1. AST adapter 경계를 유지하고, 파서 실패 시 문서 단위 `token-only degraded mode`로 강등한다.
+2. degraded mode에서는 lexical/token fallback만 유지하고 semantic provider는 제한 결과를 반환한다.
 3. preprocessor 단계(`src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`)를 선행해 active/inactive line, include directive, define 상태를 유지한다.
 4. 현재 런타임은 빌드 타임 define 누락으로 인한 누락 인덱싱을 줄이기 위해 심볼/토큰은 전체 라인을 보존하고, 진단 단계에서 preprocessor 활성 라인을 우선 반영한다.
    - fallback tokenizer는 함수 시그니처/본문 라인의 식별자 토큰도 수집해 로컬 선언 타입 사용 지점의 semantic highlight를 유지한다.
@@ -81,6 +82,12 @@ Monaco (Main Thread)
    - 표현식 타입 추론(기본 literal/cast/member/call/identifier) 공통 유틸.
 4. `worker/semantic/binding-model.ts`
    - definition/completion 후보군(로컬/동일 파일/프로젝트/include) 수집 모델.
+5. `worker/semantic-ir/*`
+   - `TypeRef/Binding/ScopeNode/StructRegistry/SemanticUse` 표준 IR 생성.
+6. `worker/router/context-router.ts`
+   - 커서 문맥을 `IncludeLiteral|Directive|TypePos|ValuePos|MemberAccess|Attribute|SemanticSlot`으로 라우팅.
+7. `worker/resolver/*`
+   - provider가 직접 심볼 배열을 스캔하지 않고 resolver-only 경로를 사용한다.
 
 ## 5. 카탈로그 계약
 
@@ -117,13 +124,14 @@ Monaco (Main Thread)
 `/generated/<version>/viewer-v2/manifest.json`
 
 필수 필드:
-1. `schemaVersion: "2.x"`
+1. `schemaVersion: "3.0"`
 2. `kind: "shader-viewer-index-v2"`
 3. `files[]`
 4. `includeGraph[]`
 5. `languageCatalogPath`
-6. `symbolIndexPath` (권장)
-7. `symbolTablePath` (legacy fallback, 선택)
+6. `domainIndexPaths` (`macro/include/type/value`)
+7. `typeTablePaths[]`
+8. `bindingTablePaths[]`
 8. `includeGraph[*].literal`은 optional이며, 정의 이동 시 `range` 기반 fallback을 허용한다.
 
 ### 6.2 file payload
@@ -137,25 +145,28 @@ Monaco (Main Thread)
 4. `tokenContexts[]`
 5. `symbolIds[]`
 
-### 6.3 symbol index/chunks
+### 6.3 domain/type/binding index/chunks
 
-`/generated/<version>/viewer-v2/symbols/symbol-index.json`
+`/generated/<version>/viewer-v2/domains/<domain>-index.json`
 
 필수 필드:
-1. `symbolCount`, `referenceCount`
+1. `domain`, `symbolCount`, `referenceCount`
 2. `chunkTargetBytes`
-3. `chunks[]` (`path`, `symbolCount`, `referenceCount`, `byteSize`)
+3. `chunks[]` (`path`, `entryCount`, `byteSize`)
 
-`/generated/<version>/viewer-v2/symbols/symbol-*.json`
+`/generated/<version>/viewer-v2/domains/<domain>-*.json`
 
 필수 필드:
 1. `symbols[]`
 2. `references[]`
-3. `chunkKey`, `symbolCount`, `referenceCount`
+3. `domain`, `chunkKey`, `symbolCount`, `referenceCount`
 4. `buildVersion`
 
-호환성:
-1. `symbol-table.json` 단일 파일은 legacy fallback으로만 허용한다.
+`/generated/<version>/viewer-v2/types/type-table-index.json` + `type-table-*.json`
+- `types[]` 기반 TypeRef 계약.
+
+`/generated/<version>/viewer-v2/bindings/binding-table-index.json` + `binding-table-*.json`
+- `bindings[]` 기반 Binding 계약.
 
 ## 7. RPC 계약
 
@@ -177,6 +188,12 @@ Monaco (Main Thread)
 
 알림:
 1. `publishDiagnostics`
+
+`configureProject` payload:
+1. `schemaVersion: "3.0"`
+2. `domains.{macro|include|type|value}.{symbols,references}`
+3. `types[]`
+4. `bindings[]`
 
 정의 이동 우선순위 reason code:
 1. `include-target`

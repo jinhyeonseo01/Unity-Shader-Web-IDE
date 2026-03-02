@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.289Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.773Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtVW5saXQtRGVmYXVsdC5zaGFkZXI",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 75,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:32:Attributes",
-      "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "startLine": 32,
-      "endLine": 37,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:39:Varyings",
-      "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "startLine": 39,
-      "endLine": 43,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:56:UnlitVertex",
-      "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
-      "startLine": 56,
-      "endLine": 65,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -84,16 +60,6 @@
     "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:39:20",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:45:23",
     "sym:function:UnlitVertex:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:56:22",
-    "sym:function:UnlitFragment:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:67:19",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:29:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:30:21",
-    "symv2:struct:Attributes:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:32:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:35:23",
-    "symv2:struct:Varyings:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:39:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:42:23",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:48:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:49:21",
-    "symv2:function:UnlitVertex:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:56:22",
-    "symv2:parameter:input:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:56:45"
+    "sym:function:UnlitFragment:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:67:19"
   ]
 }

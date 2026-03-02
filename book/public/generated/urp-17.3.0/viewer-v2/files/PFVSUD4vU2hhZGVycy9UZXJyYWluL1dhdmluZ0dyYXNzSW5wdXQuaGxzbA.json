@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.369Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.864Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzSW5wdXQuaGxzbA",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 117,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:FastSinCos",
-      "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "startLine": 38,
-      "endLine": 60,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:TerrainWaveGrass",
-      "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "startLine": 62,
-      "endLine": 105,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:TerrainBillboardGrass",
-      "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
-      "startLine": 107,
-      "endLine": 114,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -60,47 +36,6 @@
     "sym:macro:_Surface:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:17:9",
     "sym:function:FastSinCos:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:6",
     "sym:function:TerrainWaveGrass:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:7",
-    "sym:function:TerrainBillboardGrass:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:6",
-    "symv2:variable:_MainTex_ST:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:9:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:10:11",
-    "symv2:variable:_SpecColor:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:11:11",
-    "symv2:variable:_EmissionColor:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:12:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:13:10",
-    "symv2:variable:_Shininess:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:14:10",
-    "symv2:variable:_WavingTint:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:21:11",
-    "symv2:variable:_WaveAndDistance:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:22:12",
-    "symv2:variable:_CameraPosition:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:23:12",
-    "symv2:variable:_MainTex_TexelSize:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:29:8",
-    "symv2:function:FastSinCos:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:6",
-    "symv2:parameter:val:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:25",
-    "symv2:parameter:s:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:8",
-    "symv2:parameter:c:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:38:55",
-    "symv2:variable:r5:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:41:12",
-    "symv2:variable:r6:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:42:12",
-    "symv2:variable:r7:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:43:12",
-    "symv2:variable:r8:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:44:12",
-    "symv2:variable:r1:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:46:12",
-    "symv2:variable:r2:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:47:12",
-    "symv2:variable:r3:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:48:12",
-    "symv2:variable:sin7:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:52:12",
-    "symv2:variable:cos8:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:53:12",
-    "symv2:function:TerrainWaveGrass:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:7",
-    "symv2:parameter:vertex:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:38",
-    "symv2:parameter:waveAmount:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:52",
-    "symv2:parameter:color:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:70",
-    "symv2:variable:_waveXSize:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:64:11",
-    "symv2:variable:_waveZSize:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:65:11",
-    "symv2:variable:waveSpeed:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:66:11",
-    "symv2:variable:_waveXmove:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:68:11",
-    "symv2:variable:_waveZmove:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:69:11",
-    "symv2:variable:waves:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:71:12",
-    "symv2:variable:lighting:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:86:10",
-    "symv2:variable:waveMove:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:90:11",
-    "symv2:variable:waveColor:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:97:11",
-    "symv2:variable:offset:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:101:11",
-    "symv2:function:TerrainBillboardGrass:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:6",
-    "symv2:parameter:pos:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:42",
-    "symv2:parameter:offset:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:54",
-    "symv2:variable:grasspos:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:109:12"
+    "sym:function:TerrainBillboardGrass:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:107:6"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.234Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.716Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlUmVuZGVyaW5nTGF5ZXJUZXh0dXJlLmhsc2w",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 12,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:7:LoadSceneRenderingLayer",
-      "fileId": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
-      "startLine": 7,
-      "endLine": 10,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -39,8 +31,6 @@
   "symbolIds": [
     "sym:macro:UNITY_DECLARE_RENDERING_LAYER_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:2:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:3:11",
-    "sym:function:LoadSceneRenderingLayer:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:7:6",
-    "symv2:function:LoadSceneRenderingLayer:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:7:6",
-    "symv2:parameter:uvCoord:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:7:36"
+    "sym:function:LoadSceneRenderingLayer:<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl:7:6"
   ]
 }

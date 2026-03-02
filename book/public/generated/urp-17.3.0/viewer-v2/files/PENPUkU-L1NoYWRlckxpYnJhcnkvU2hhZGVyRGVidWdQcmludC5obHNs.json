@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.201Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.688Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZGVyRGVidWdQcmludC5obHNs",
@@ -18,78 +18,6 @@
       "startLine": 1,
       "endLine": 300,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:ShaderDebugMouseCoords",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 43,
-      "endLine": 43,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:ShaderDebugMouseButtonLeft",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 47,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:ShaderDebugMouseButtonRight",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 48,
-      "endLine": 48,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:49:ShaderDebugMouseButton",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 49,
-      "endLine": 49,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:ShaderDebugFrameNumber",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 51,
-      "endLine": 51,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:ShaderDebugTag",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 163,
-      "endLine": 163,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:164:ShaderDebugTag",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 164,
-      "endLine": 164,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:165:ShaderDebugTag",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 165,
-      "endLine": 165,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:166:ShaderDebugTag",
-      "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
-      "startLine": 166,
-      "endLine": 166,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -113,37 +41,6 @@
     "sym:macro:PRINT_MOUSE:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:204:9",
     "sym:macro:PRINT_MOUSE_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:210:9",
     "sym:macro:PRINT_MOUSE_BUTTON:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:253:9",
-    "sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9",
-    "symv2:variable:shaderDebugOutputData:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:30:26",
-    "symv2:variable:_ShaderDebugPrintInputMouse:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:36:8",
-    "symv2:variable:_ShaderDebugPrintInputFrame:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:37:8",
-    "symv2:function:ShaderDebugMouseCoords:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:43:6",
-    "symv2:function:ShaderDebugMouseButtonLeft:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:47:6",
-    "symv2:function:ShaderDebugMouseButtonRight:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:48:6",
-    "symv2:function:ShaderDebugMouseButton:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:49:6",
-    "symv2:parameter:button:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:49:33",
-    "symv2:function:ShaderDebugFrameNumber:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:51:6",
-    "symv2:variable:index:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:84:14",
-    "symv2:variable:elements:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:85:14",
-    "symv2:variable:index:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:102:14",
-    "symv2:variable:elements:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:103:14",
-    "symv2:variable:index:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:121:14",
-    "symv2:variable:elements:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:122:14",
-    "symv2:variable:index:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:141:14",
-    "symv2:variable:elements:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:142:14",
-    "symv2:function:ShaderDebugTag:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:6",
-    "symv2:parameter:a:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:8",
-    "symv2:parameter:b:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:14",
-    "symv2:parameter:c:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:42",
-    "symv2:parameter:d:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:163:9",
-    "symv2:function:ShaderDebugTag:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:164:6",
-    "symv2:parameter:a:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:164:8",
-    "symv2:parameter:b:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:164:14",
-    "symv2:parameter:c:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:164:42",
-    "symv2:function:ShaderDebugTag:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:165:6",
-    "symv2:parameter:a:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:165:8",
-    "symv2:parameter:b:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:165:14",
-    "symv2:function:ShaderDebugTag:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:166:6",
-    "symv2:parameter:a:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:166:8"
+    "sym:macro:PRINT_MOUSE_BUTTON_WITH_TAG:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl:259:9"
   ]
 }

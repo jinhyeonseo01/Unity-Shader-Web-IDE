@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.318Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.809Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhPbmx5UGFzcy5obHNs",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 64,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:DepthOnlyVertex",
-      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
-      "startLine": 6,
-      "endLine": 31,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -40,18 +32,6 @@
     "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:2:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:4:11",
     "sym:function:DepthOnlyVertex:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27",
-    "sym:function:DepthOnlyFragment:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6",
-    "symv2:function:DepthOnlyVertex:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:71",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:8:31",
-    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:13:26",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:30:12",
-    "symv2:variable:uv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:40:16",
-    "symv2:variable:vertexColor:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:41:15",
-    "symv2:variable:baseColor:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:42:15",
-    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:45:20",
-    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:47:20",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:50:15",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:51:15"
+    "sym:function:DepthOnlyFragment:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6"
   ]
 }

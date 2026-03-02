@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.288Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.772Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTGl0LURlZmF1bHQuc2hhZGVy",
@@ -65,78 +65,6 @@
       "startLine": 1,
       "endLine": 187,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:42:Attributes",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 42,
-      "endLine": 47,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:49:Varyings",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 49,
-      "endLine": 53,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 62,
-      "endLine": 72,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:95:Attributes",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 95,
-      "endLine": 100,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:102:Varyings",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 102,
-      "endLine": 106,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:115:NormalsRenderingVertex",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 115,
-      "endLine": 125,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:144:Attributes",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 144,
-      "endLine": 149,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Sprite-Lit-Default.shader:151:Varyings",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 151,
-      "endLine": 155,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:168:UnlitVertex",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "startLine": 168,
-      "endLine": 177,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -189,37 +117,6 @@
     "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:151:20",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl:<URP>/Shaders/2D/Sprite-Lit-Default.shader:157:23",
     "sym:function:UnlitVertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:168:22",
-    "sym:function:UnlitFragment:<URP>/Shaders/2D/Sprite-Lit-Default.shader:179:19",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:32:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Lit-Default.shader:33:21",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/2D/Sprite-Lit-Default.shader:38:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/2D/Sprite-Lit-Default.shader:39:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/2D/Sprite-Lit-Default.shader:40:21",
-    "symv2:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:42:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:45:23",
-    "symv2:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:49:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:52:23",
-    "symv2:function:LitVertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22",
-    "symv2:parameter:input:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:88:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Lit-Default.shader:89:21",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/2D/Sprite-Lit-Default.shader:92:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/2D/Sprite-Lit-Default.shader:93:21",
-    "symv2:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:95:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:98:24",
-    "symv2:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:102:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:105:25",
-    "symv2:function:NormalsRenderingVertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:115:22",
-    "symv2:parameter:input:<URP>/Shaders/2D/Sprite-Lit-Default.shader:115:56",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:141:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Lit-Default.shader:142:21",
-    "symv2:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:144:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:147:23",
-    "symv2:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:151:20",
-    "symv2:field:color:<URP>/Shaders/2D/Sprite-Lit-Default.shader:154:23",
-    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/2D/Sprite-Lit-Default.shader:160:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/2D/Sprite-Lit-Default.shader:161:21",
-    "symv2:function:UnlitVertex:<URP>/Shaders/2D/Sprite-Lit-Default.shader:168:22",
-    "symv2:parameter:input:<URP>/Shaders/2D/Sprite-Lit-Default.shader:168:45"
+    "sym:function:UnlitFragment:<URP>/Shaders/2D/Sprite-Lit-Default.shader:179:19"
   ]
 }

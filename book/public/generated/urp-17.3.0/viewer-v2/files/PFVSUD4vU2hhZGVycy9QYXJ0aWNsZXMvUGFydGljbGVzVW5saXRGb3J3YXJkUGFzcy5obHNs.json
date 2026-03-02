@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.328Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.821Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRGb3J3YXJkUGFzcy5obHNs",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 167,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:InitializeInputData",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "startLine": 7,
-      "endLine": 52,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:54:InitializeSurfaceData",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "startLine": 54,
-      "endLine": 82,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "startLine": 88,
-      "endLine": 136,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -59,33 +35,6 @@
     "sym:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:6",
     "sym:function:InitializeSurfaceData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:54:6",
     "sym:function:vertParticleUnlit:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18",
-    "sym:function:fragParticleUnlit:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:138:7",
-    "symv2:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:6",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:43",
-    "symv2:parameter:surfaceData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:62",
-    "symv2:parameter:inputData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:7:89",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:14:11",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:18:11",
-    "symv2:function:InitializeSurfaceData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:54:6",
-    "symv2:parameter:particleParams:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:54:43",
-    "symv2:parameter:surfaceData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:54:75",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:57:11",
-    "symv2:variable:normalTS:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:58:11",
-    "symv2:variable:emission:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:65:11",
-    "symv2:function:vertParticleUnlit:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18",
-    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:55",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22",
-    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26",
-    "symv2:variable:normalInput:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24",
-    "symv2:variable:fogFactor:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10",
-    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:110:11",
-    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:135:12",
-    "symv2:variable:particleParams:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:143:20",
-    "symv2:variable:surfaceData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:146:17",
-    "symv2:variable:inputData:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:148:15",
-    "symv2:variable:finalColor:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:152:11",
-    "symv2:variable:normalizedScreenSpaceUV:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:155:16",
-    "symv2:variable:aoFactor:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:156:32",
-    "symv2:variable:finalColor:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:163:12"
+    "sym:function:fragParticleUnlit:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:138:7"
   ]
 }

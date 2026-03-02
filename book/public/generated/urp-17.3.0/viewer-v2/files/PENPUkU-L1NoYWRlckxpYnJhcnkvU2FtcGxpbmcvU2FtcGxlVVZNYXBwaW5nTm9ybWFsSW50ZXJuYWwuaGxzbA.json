@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.198Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.685Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nTm9ybWFsSW50ZXJuYWwuaGxzbA",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 58,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:39:if",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
-      "startLine": 39,
-      "endLine": 46,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -37,17 +29,6 @@
     }
   ],
   "symbolIds": [
-    "sym:function:ADD_FUNC_SUFFIX:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:7",
-    "symv2:variable:triplanarWeights:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:5:15",
-    "symv2:variable:derivXplane:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:9:15",
-    "symv2:variable:derivYPlane:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:10:15",
-    "symv2:variable:derivZPlane:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:11:15",
-    "symv2:variable:volumeGrad:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:23:15",
-    "symv2:variable:val:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:26:15",
-    "symv2:function:if:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:39:10",
-    "symv2:parameter:UV_MAPPING_PLANAR:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:39:39",
-    "symv2:variable:derivYPlane:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:42:15",
-    "symv2:variable:volumeGrad:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:44:15",
-    "symv2:variable:deriv:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:51:15"
+    "sym:function:ADD_FUNC_SUFFIX:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:7"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.302Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.786Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZXB0aE9ubHlQYXNzLmhsc2w",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 56,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/DepthOnlyPass.hlsl:9:Attributes",
-      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
-      "startLine": 9,
-      "endLine": 14,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/DepthOnlyPass.hlsl:16:Varyings",
-      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
-      "startLine": 16,
-      "endLine": 24,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/DepthOnlyPass.hlsl:26:DepthOnlyVertex",
-      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
-      "startLine": 26,
-      "endLine": 38,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -59,16 +35,6 @@
     "sym:struct:Attributes:<URP>/Shaders/DepthOnlyPass.hlsl:9:8",
     "sym:struct:Varyings:<URP>/Shaders/DepthOnlyPass.hlsl:16:8",
     "sym:function:DepthOnlyVertex:<URP>/Shaders/DepthOnlyPass.hlsl:26:10",
-    "sym:function:DepthOnlyFragment:<URP>/Shaders/DepthOnlyPass.hlsl:40:6",
-    "symv2:struct:Attributes:<URP>/Shaders/DepthOnlyPass.hlsl:9:8",
-    "symv2:field:position:<URP>/Shaders/DepthOnlyPass.hlsl:11:12",
-    "symv2:field:texcoord:<URP>/Shaders/DepthOnlyPass.hlsl:12:12",
-    "symv2:struct:Varyings:<URP>/Shaders/DepthOnlyPass.hlsl:16:8",
-    "symv2:field:uv:<URP>/Shaders/DepthOnlyPass.hlsl:19:16",
-    "symv2:field:positionCS:<URP>/Shaders/DepthOnlyPass.hlsl:21:12",
-    "symv2:function:DepthOnlyVertex:<URP>/Shaders/DepthOnlyPass.hlsl:26:10",
-    "symv2:parameter:input:<URP>/Shaders/DepthOnlyPass.hlsl:26:37",
-    "symv2:variable:output:<URP>/Shaders/DepthOnlyPass.hlsl:28:14",
-    "symv2:variable:output:<URP>/Shaders/DepthOnlyPass.hlsl:37:12"
+    "sym:function:DepthOnlyFragment:<URP>/Shaders/DepthOnlyPass.hlsl:40:6"
   ]
 }

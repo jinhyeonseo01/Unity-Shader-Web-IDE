@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.196Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.682Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvSGFtbWVyc2xleS5obHNs",
@@ -18,38 +18,6 @@
       "startLine": 1,
       "endLine": 445,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:ReverseBits32",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "startLine": 9,
-      "endLine": 21,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:VanDerCorputBase2",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "startLine": 23,
-      "endLine": 26,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:Hammersley2dSeq",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "startLine": 28,
-      "endLine": 31,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:Hammersley2d",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
-      "startLine": 421,
-      "endLine": 438,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -66,19 +34,6 @@
     "sym:function:VanDerCorputBase2:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:6",
     "sym:function:Hammersley2dSeq:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:7",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/ShaderLibrary/Sampling/Hammersley.cs.hlsl:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:34:15",
-    "sym:function:Hammersley2d:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:7",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:5:9",
-    "symv2:function:ReverseBits32:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:6",
-    "symv2:parameter:bits:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:25",
-    "symv2:variable:bits:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:19:12",
-    "symv2:function:VanDerCorputBase2:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:6",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:25",
-    "symv2:function:Hammersley2dSeq:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:24",
-    "symv2:parameter:sequenceLength:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:36",
-    "symv2:function:Hammersley2d:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:21",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:33",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:441:9"
+    "sym:function:Hammersley2d:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:7"
   ]
 }

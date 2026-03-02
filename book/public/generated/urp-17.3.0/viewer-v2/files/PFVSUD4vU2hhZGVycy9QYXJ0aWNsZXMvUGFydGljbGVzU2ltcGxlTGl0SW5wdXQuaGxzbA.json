@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.326Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.819Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0SW5wdXQuaGxzbA",
@@ -40,27 +40,6 @@
     "sym:macro:_BumpScale:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:34:9",
     "sym:function:SampleAlbedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:36:7",
     "sym:function:SampleAlbedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:59:7",
-    "sym:function:SampleSpecularSmoothness:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:82:7",
-    "symv2:variable:_SoftParticleFadeParams:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:9:12",
-    "symv2:variable:_CameraFadeParams:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:10:12",
-    "symv2:variable:_BaseMap_ST:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:11:12",
-    "symv2:variable:_BaseMap_TexelSize:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:12:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:13:11",
-    "symv2:variable:_EmissionColor:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:14:11",
-    "symv2:variable:_BaseColorAddSubDiff:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:15:11",
-    "symv2:variable:_SpecColor:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:16:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:17:10",
-    "symv2:variable:_Smoothness:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:18:10",
-    "symv2:variable:_DistortionStrengthScaled:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:19:10",
-    "symv2:variable:_DistortionBlend:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:20:10",
-    "symv2:variable:_Surface:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:21:10",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:38:11",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:40:11",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:56:12",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:61:11",
-    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:63:11",
-    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:79:12",
-    "symv2:variable:specularGloss:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:84:11",
-    "symv2:variable:specularGloss:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:95:12"
+    "sym:function:SampleSpecularSmoothness:<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl:82:7"
   ]
 }

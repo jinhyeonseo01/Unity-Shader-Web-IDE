@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.382Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.875Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0Vycm9yLnNoYWRlcg",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 68,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FallbackError.shader:37:appdata_t",
-      "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackError.shader",
-      "startLine": 37,
-      "endLine": 41,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/Utils/FallbackError.shader:43:v2f",
-      "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackError.shader",
-      "startLine": 43,
-      "endLine": 47,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Utils/FallbackError.shader:49:vert",
-      "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/Utils/FallbackError.shader",
-      "startLine": 49,
-      "endLine": 56,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -84,17 +60,6 @@
     "sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackError.shader:37:20",
     "sym:struct:v2f:<URP>/Shaders/Utils/FallbackError.shader:43:20",
     "sym:function:vert:<URP>/Shaders/Utils/FallbackError.shader:49:17",
-    "sym:function:frag:<URP>/Shaders/Utils/FallbackError.shader:58:20",
-    "symv2:pragma:target:<URP>/Shaders/Utils/FallbackError.shader:16:21",
-    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/FallbackError.shader:17:21",
-    "symv2:pragma:vertex:<URP>/Shaders/Utils/FallbackError.shader:21:21",
-    "symv2:pragma:fragment:<URP>/Shaders/Utils/FallbackError.shader:22:21",
-    "symv2:pragma:multi_compile:<URP>/Shaders/Utils/FallbackError.shader:26:21",
-    "symv2:struct:appdata_t:<URP>/Shaders/Utils/FallbackError.shader:37:20",
-    "symv2:field:vertex:<URP>/Shaders/Utils/FallbackError.shader:39:24",
-    "symv2:struct:v2f:<URP>/Shaders/Utils/FallbackError.shader:43:20",
-    "symv2:field:vertex:<URP>/Shaders/Utils/FallbackError.shader:45:24",
-    "symv2:function:vert:<URP>/Shaders/Utils/FallbackError.shader:49:17",
-    "symv2:parameter:v:<URP>/Shaders/Utils/FallbackError.shader:49:13"
+    "sym:function:frag:<URP>/Shaders/Utils/FallbackError.shader:58:20"
   ]
 }

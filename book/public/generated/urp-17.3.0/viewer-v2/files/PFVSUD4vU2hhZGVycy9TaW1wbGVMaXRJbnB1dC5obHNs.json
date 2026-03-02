@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.353Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.849Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRJbnB1dC5obHNs",
@@ -18,22 +18,6 @@
       "startLine": 1,
       "endLine": 93,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:34:SetupDOTSSimpleLitMaterialPropertyCaches",
-      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
-      "startLine": 34,
-      "endLine": 41,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:72:InitializeSimpleLitSurfaceData",
-      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
-      "startLine": 72,
-      "endLine": 90,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -57,21 +41,6 @@
     "sym:macro:_Cutoff:<URP>/Shaders/SimpleLitInput.hlsl:49:9",
     "sym:macro:_Surface:<URP>/Shaders/SimpleLitInput.hlsl:50:9",
     "sym:function:SampleSpecularSmoothness:<URP>/Shaders/SimpleLitInput.hlsl:56:7",
-    "sym:function:InitializeSimpleLitSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:13",
-    "symv2:variable:_BaseMap_ST:<URP>/Shaders/SimpleLitInput.hlsl:9:12",
-    "symv2:variable:_BaseMap_TexelSize:<URP>/Shaders/SimpleLitInput.hlsl:10:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/SimpleLitInput.hlsl:11:11",
-    "symv2:variable:_SpecColor:<URP>/Shaders/SimpleLitInput.hlsl:12:11",
-    "symv2:variable:_EmissionColor:<URP>/Shaders/SimpleLitInput.hlsl:13:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/SimpleLitInput.hlsl:14:10",
-    "symv2:variable:_Surface:<URP>/Shaders/SimpleLitInput.hlsl:15:10",
-    "symv2:function:SetupDOTSSimpleLitMaterialPropertyCaches:<URP>/Shaders/SimpleLitInput.hlsl:34:6",
-    "symv2:variable:specularSmoothness:<URP>/Shaders/SimpleLitInput.hlsl:58:11",
-    "symv2:variable:specularSmoothness:<URP>/Shaders/SimpleLitInput.hlsl:69:12",
-    "symv2:function:InitializeSimpleLitSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:13",
-    "symv2:parameter:uv:<URP>/Shaders/SimpleLitInput.hlsl:72:51",
-    "symv2:parameter:outSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:71",
-    "symv2:variable:albedoAlpha:<URP>/Shaders/SimpleLitInput.hlsl:76:11",
-    "symv2:variable:specularSmoothness:<URP>/Shaders/SimpleLitInput.hlsl:83:11"
+    "sym:function:InitializeSimpleLitSurfaceData:<URP>/Shaders/SimpleLitInput.hlsl:72:13"
   ]
 }

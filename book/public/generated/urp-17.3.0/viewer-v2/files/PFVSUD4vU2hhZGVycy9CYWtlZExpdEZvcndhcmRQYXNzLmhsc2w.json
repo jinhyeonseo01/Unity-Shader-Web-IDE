@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.292Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.776Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdEZvcndhcmRQYXNzLmhsc2w",
@@ -18,46 +18,6 @@
       "startLine": 1,
       "endLine": 182,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BakedLitForwardPass.hlsl:7:Attributes",
-      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "startLine": 7,
-      "endLine": 16,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/BakedLitForwardPass.hlsl:18:Varyings",
-      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "startLine": 18,
-      "endLine": 40,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BakedLitForwardPass.hlsl:42:InitializeInputData",
-      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "startLine": 42,
-      "endLine": 81,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BakedLitForwardPass.hlsl:83:InitializeBakedGIData",
-      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "startLine": 83,
-      "endLine": 96,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BakedLitForwardPass.hlsl:98:BakedLitForwardPassVertex",
-      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
-      "startLine": 98,
-      "endLine": 133,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -76,44 +36,6 @@
     "sym:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6",
     "sym:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6",
     "sym:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10",
-    "sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6",
-    "symv2:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8",
-    "symv2:field:positionOS:<URP>/Shaders/BakedLitForwardPass.hlsl:9:12",
-    "symv2:field:uv:<URP>/Shaders/BakedLitForwardPass.hlsl:10:12",
-    "symv2:field:staticLightmapUV:<URP>/Shaders/BakedLitForwardPass.hlsl:11:12",
-    "symv2:field:normalOS:<URP>/Shaders/BakedLitForwardPass.hlsl:12:12",
-    "symv2:field:tangentOS:<URP>/Shaders/BakedLitForwardPass.hlsl:13:12",
-    "symv2:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8",
-    "symv2:field:positionCS:<URP>/Shaders/BakedLitForwardPass.hlsl:20:12",
-    "symv2:field:uv0AndFogCoord:<URP>/Shaders/BakedLitForwardPass.hlsl:21:12",
-    "symv2:field:normalWS:<URP>/Shaders/BakedLitForwardPass.hlsl:23:11",
-    "symv2:field:tangentWS:<URP>/Shaders/BakedLitForwardPass.hlsl:26:11",
-    "symv2:field:positionWS:<URP>/Shaders/BakedLitForwardPass.hlsl:30:12",
-    "symv2:field:viewDirWS:<URP>/Shaders/BakedLitForwardPass.hlsl:31:12",
-    "symv2:field:probeOcclusion:<URP>/Shaders/BakedLitForwardPass.hlsl:35:12",
-    "symv2:function:InitializeInputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:6",
-    "symv2:parameter:input:<URP>/Shaders/BakedLitForwardPass.hlsl:42:35",
-    "symv2:parameter:normalTS:<URP>/Shaders/BakedLitForwardPass.hlsl:42:48",
-    "symv2:parameter:inputData:<URP>/Shaders/BakedLitForwardPass.hlsl:42:72",
-    "symv2:variable:sgn:<URP>/Shaders/BakedLitForwardPass.hlsl:56:11",
-    "symv2:variable:bitangent:<URP>/Shaders/BakedLitForwardPass.hlsl:57:12",
-    "symv2:function:InitializeBakedGIData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:6",
-    "symv2:parameter:input:<URP>/Shaders/BakedLitForwardPass.hlsl:83:37",
-    "symv2:parameter:inputData:<URP>/Shaders/BakedLitForwardPass.hlsl:83:60",
-    "symv2:function:BakedLitForwardPassVertex:<URP>/Shaders/BakedLitForwardPass.hlsl:98:10",
-    "symv2:parameter:input:<URP>/Shaders/BakedLitForwardPass.hlsl:98:47",
-    "symv2:variable:output:<URP>/Shaders/BakedLitForwardPass.hlsl:100:14",
-    "symv2:variable:vertexInput:<URP>/Shaders/BakedLitForwardPass.hlsl:106:26",
-    "symv2:variable:normalInput:<URP>/Shaders/BakedLitForwardPass.hlsl:118:24",
-    "symv2:variable:sign:<URP>/Shaders/BakedLitForwardPass.hlsl:121:10",
-    "symv2:variable:output:<URP>/Shaders/BakedLitForwardPass.hlsl:132:12",
-    "symv2:variable:uv:<URP>/Shaders/BakedLitForwardPass.hlsl:146:11",
-    "symv2:variable:normalTS:<URP>/Shaders/BakedLitForwardPass.hlsl:148:11",
-    "symv2:variable:normalTS:<URP>/Shaders/BakedLitForwardPass.hlsl:150:11",
-    "symv2:variable:inputData:<URP>/Shaders/BakedLitForwardPass.hlsl:152:15",
-    "symv2:variable:texColor:<URP>/Shaders/BakedLitForwardPass.hlsl:156:11",
-    "symv2:variable:color:<URP>/Shaders/BakedLitForwardPass.hlsl:157:11",
-    "symv2:variable:alpha:<URP>/Shaders/BakedLitForwardPass.hlsl:158:10",
-    "symv2:variable:finalColor:<URP>/Shaders/BakedLitForwardPass.hlsl:173:11"
+    "sym:function:BakedLitForwardPassFragment:<URP>/Shaders/BakedLitForwardPass.hlsl:135:6"
   ]
 }

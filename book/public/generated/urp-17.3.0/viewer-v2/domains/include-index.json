@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-domain-index-v3",
+  "domain": "include",
+  "symbolCount": 981,
+  "referenceCount": 981,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "include-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0000.json",
+      "entryCount": 1562,
+      "byteSize": 1347890
+    },
+    {
+      "chunkKey": "include-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0001.json",
+      "entryCount": 400,
+      "byteSize": 349293
+    }
+  ]
+}

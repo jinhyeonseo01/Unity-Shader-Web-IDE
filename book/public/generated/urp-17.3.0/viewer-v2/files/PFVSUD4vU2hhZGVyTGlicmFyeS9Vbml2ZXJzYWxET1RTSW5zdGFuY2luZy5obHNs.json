@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.268Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.749Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml2ZXJzYWxET1RTSW5zdGFuY2luZy5obHNs",
@@ -54,7 +54,6 @@
     "sym:macro:UNITY_SETUP_DOTS_RENDER_BOUNDS:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:47:9",
     "sym:macro:unity_SelectionID:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:65:9",
     "sym:macro:unity_SelectionID:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:69:9",
-    "sym:macro:UNITY_SETUP_DOTS_RENDER_BOUNDS:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:70:9",
-    "symv2:variable:unity_SubmeshIndex:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:64:5"
+    "sym:macro:UNITY_SETUP_DOTS_RENDER_BOUNDS:<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl:70:9"
   ]
 }

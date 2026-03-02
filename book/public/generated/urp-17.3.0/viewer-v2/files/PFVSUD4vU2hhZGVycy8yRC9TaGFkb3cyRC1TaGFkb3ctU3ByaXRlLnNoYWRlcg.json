@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.285Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.769Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctU3ByaXRlLnNoYWRlcg",
@@ -35,30 +35,6 @@
       "startLine": 1,
       "endLine": 68,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:32:Attributes",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "startLine": 32,
-      "endLine": 37,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:39:Varyings",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "startLine": 39,
-      "endLine": 44,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:50:vert",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
-      "startLine": 50,
-      "endLine": 57,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -83,18 +59,6 @@
     "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:32:20",
     "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:39:20",
     "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:50:22",
-    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:59:19",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:27:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:28:21",
-    "symv2:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:32:20",
-    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:34:24",
-    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:35:24",
-    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:36:24",
-    "symv2:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:39:20",
-    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:41:24",
-    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:42:24",
-    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:43:24",
-    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:50:22",
-    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:50:22"
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:59:19"
   ]
 }

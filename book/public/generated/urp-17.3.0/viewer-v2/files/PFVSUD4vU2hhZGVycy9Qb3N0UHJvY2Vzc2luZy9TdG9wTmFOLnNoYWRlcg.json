@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.342Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.837Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/StopNaN.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdG9wTmFOLnNoYWRlcg",
@@ -78,9 +78,6 @@
     "sym:macro:NAN_COLOR:<URP>/Shaders/PostProcessing/StopNaN.shader:9:17",
     "sym:function:FragStopNaN:<URP>/Shaders/PostProcessing/StopNaN.shader:11:15",
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/StopNaN.shader:25:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/StopNaN.shader:31:9",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/StopNaN.shader:4:17",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/StopNaN.shader:36:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/StopNaN.shader:37:25"
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/StopNaN.shader:31:9"
   ]
 }

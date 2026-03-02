@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.295Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.780Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9DYW1lcmFNb3Rpb25WZWN0b3JzLnNoYWRlcg",
@@ -35,46 +35,6 @@
       "startLine": 1,
       "endLine": 129,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/CameraMotionVectors.shader:26:Attributes",
-      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
-      "startLine": 26,
-      "endLine": 30,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/CameraMotionVectors.shader:32:Varyings",
-      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
-      "startLine": 32,
-      "endLine": 37,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/CameraMotionVectors.shader:41:vert",
-      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
-      "startLine": 41,
-      "endLine": 54,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/CameraMotionVectors.shader:70:if",
-      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
-      "startLine": 70,
-      "endLine": 74,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/CameraMotionVectors.shader:91:if",
-      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
-      "startLine": 91,
-      "endLine": 104,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -102,20 +62,6 @@
     "sym:struct:Attributes:<URP>/Shaders/CameraMotionVectors.shader:26:20",
     "sym:struct:Varyings:<URP>/Shaders/CameraMotionVectors.shader:32:20",
     "sym:function:vert:<URP>/Shaders/CameraMotionVectors.shader:41:22",
-    "sym:function:frag:<URP>/Shaders/CameraMotionVectors.shader:58:19",
-    "symv2:pragma:target:<URP>/Shaders/CameraMotionVectors.shader:13:21",
-    "symv2:pragma:vertex:<URP>/Shaders/CameraMotionVectors.shader:15:21",
-    "symv2:pragma:fragment:<URP>/Shaders/CameraMotionVectors.shader:16:21",
-    "symv2:struct:Attributes:<URP>/Shaders/CameraMotionVectors.shader:26:20",
-    "symv2:field:vertexID:<URP>/Shaders/CameraMotionVectors.shader:28:22",
-    "symv2:struct:Varyings:<URP>/Shaders/CameraMotionVectors.shader:32:20",
-    "symv2:field:positionCS:<URP>/Shaders/CameraMotionVectors.shader:34:24",
-    "symv2:field:texcoord:<URP>/Shaders/CameraMotionVectors.shader:35:24",
-    "symv2:function:vert:<URP>/Shaders/CameraMotionVectors.shader:41:22",
-    "symv2:parameter:input:<URP>/Shaders/CameraMotionVectors.shader:41:38",
-    "symv2:function:if:<URP>/Shaders/CameraMotionVectors.shader:70:30",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/CameraMotionVectors.shader:70:34",
-    "symv2:function:if:<URP>/Shaders/CameraMotionVectors.shader:91:30",
-    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/CameraMotionVectors.shader:91:34"
+    "sym:function:frag:<URP>/Shaders/CameraMotionVectors.shader:58:19"
   ]
 }

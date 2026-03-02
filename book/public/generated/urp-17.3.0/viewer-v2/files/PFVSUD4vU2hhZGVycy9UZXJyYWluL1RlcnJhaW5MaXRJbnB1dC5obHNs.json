@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.363Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.859Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRJbnB1dC5obHNs",
@@ -18,62 +18,6 @@
       "startLine": 1,
       "endLine": 176,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:89:SampleTerrainHolesTexture",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 89,
-      "endLine": 92,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:94:ClipHoles",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 94,
-      "endLine": 100,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:117:SampleMetallicSpecGloss",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 117,
-      "endLine": 123,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:125:InitializeStandardLitSurfaceData",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 125,
-      "endLine": 141,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:TerrainInstancing",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 143,
-      "endLine": 162,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:164:TerrainInstancing",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 164,
-      "endLine": 168,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:170:TerrainInstancing",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
-      "startLine": 170,
-      "endLine": 174,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -103,48 +47,6 @@
     "sym:function:InitializeStandardLitSurfaceData:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:125:13",
     "sym:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:6",
     "sym:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:164:6",
-    "sym:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:170:6",
-    "symv2:variable:_MainTex_ST:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:10:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:11:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:12:10",
-    "symv2:variable:_Control_ST:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:32:12",
-    "symv2:variable:_Control_TexelSize:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:33:12",
-    "symv2:variable:_HeightTransition:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:37:10",
-    "symv2:variable:_NumLayersCount:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:38:10",
-    "symv2:variable:_TerrainHeightmapRecipSize:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:41:12",
-    "symv2:variable:_TerrainHeightmapScale:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:42:12",
-    "symv2:variable:_ObjectId:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:45:9",
-    "symv2:variable:_PassValue:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:46:9",
-    "symv2:function:SampleTerrainHolesTexture:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:89:7",
-    "symv2:parameter:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:89:40",
-    "symv2:function:ClipHoles:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:94:6",
-    "symv2:parameter:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:94:23",
-    "symv2:variable:hole:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:96:11",
-    "symv2:variable:epsilon:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:98:11",
-    "symv2:function:SampleMetallicSpecGloss:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:117:7",
-    "symv2:parameter:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:117:38",
-    "symv2:parameter:albedoAlpha:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:117:47",
-    "symv2:variable:specGloss:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:119:11",
-    "symv2:variable:specGloss:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:122:12",
-    "symv2:function:InitializeStandardLitSurfaceData:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:125:13",
-    "symv2:parameter:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:125:53",
-    "symv2:parameter:outSurfaceData:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:125:73",
-    "symv2:variable:albedoSmoothness:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:128:11",
-    "symv2:variable:specGloss:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:131:11",
-    "symv2:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:6",
-    "symv2:parameter:positionOS:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:37",
-    "symv2:parameter:normal:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:62",
-    "symv2:parameter:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:83",
-    "symv2:variable:patchVertex:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:146:12",
-    "symv2:variable:instanceData:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:147:12",
-    "symv2:variable:sampleCoords:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:149:12",
-    "symv2:variable:height:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:150:11",
-    "symv2:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:164:6",
-    "symv2:parameter:positionOS:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:164:37",
-    "symv2:parameter:normal:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:164:62",
-    "symv2:variable:uv:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:166:12",
-    "symv2:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:170:6",
-    "symv2:parameter:positionOS:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:170:37",
-    "symv2:variable:normal:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:172:12"
+    "sym:function:TerrainInstancing:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:170:6"
   ]
 }

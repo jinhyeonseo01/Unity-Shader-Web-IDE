@@ -1,0 +1,6034 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-binding-table-chunk-v3",
+  "chunkKey": "binding-table-0003",
+  "bindingCount": 317,
+  "bindings": [
+    {
+      "bindingId": "bind:sym:macro:URP_LIGHT_TYPE_POINT:<URP>/ShaderLibrary/UnityTypes.hlsl:15:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_LIGHT_TYPE_POINT",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 15,
+          "col": 9
+        },
+        "end": {
+          "line": 15,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:URP_LIGHT_TYPE_POINT:<URP>/ShaderLibrary/UnityTypes.hlsl:15:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_LIGHT_TYPE_RECTANGLE:<URP>/ShaderLibrary/UnityTypes.hlsl:18:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_LIGHT_TYPE_RECTANGLE",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 9
+        },
+        "end": {
+          "line": 18,
+          "col": 33
+        }
+      },
+      "symbolId": "sym:macro:URP_LIGHT_TYPE_RECTANGLE:<URP>/ShaderLibrary/UnityTypes.hlsl:18:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_LIGHT_TYPE_SPOT:<URP>/ShaderLibrary/UnityTypes.hlsl:13:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_LIGHT_TYPE_SPOT",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 9
+        },
+        "end": {
+          "line": 13,
+          "col": 28
+        }
+      },
+      "symbolId": "sym:macro:URP_LIGHT_TYPE_SPOT:<URP>/ShaderLibrary/UnityTypes.hlsl:13:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_TEXTURE_WRAP_MODE_CLAMP:<URP>/ShaderLibrary/UnityTypes.hlsl:6:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_TEXTURE_WRAP_MODE_CLAMP",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 36
+        }
+      },
+      "symbolId": "sym:macro:URP_TEXTURE_WRAP_MODE_CLAMP:<URP>/ShaderLibrary/UnityTypes.hlsl:6:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR_ONCE:<URP>/ShaderLibrary/UnityTypes.hlsl:8:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_TEXTURE_WRAP_MODE_MIRROR_ONCE",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 9
+        },
+        "end": {
+          "line": 8,
+          "col": 42
+        }
+      },
+      "symbolId": "sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR_ONCE:<URP>/ShaderLibrary/UnityTypes.hlsl:8:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR:<URP>/ShaderLibrary/UnityTypes.hlsl:7:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_TEXTURE_WRAP_MODE_MIRROR",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 9
+        },
+        "end": {
+          "line": 7,
+          "col": 37
+        }
+      },
+      "symbolId": "sym:macro:URP_TEXTURE_WRAP_MODE_MIRROR:<URP>/ShaderLibrary/UnityTypes.hlsl:7:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_TEXTURE_WRAP_MODE_NONE:<URP>/ShaderLibrary/UnityTypes.hlsl:10:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_TEXTURE_WRAP_MODE_NONE",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 9
+        },
+        "end": {
+          "line": 10,
+          "col": 35
+        }
+      },
+      "symbolId": "sym:macro:URP_TEXTURE_WRAP_MODE_NONE:<URP>/ShaderLibrary/UnityTypes.hlsl:10:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_TEXTURE_WRAP_MODE_REPEAT:<URP>/ShaderLibrary/UnityTypes.hlsl:5:9",
+      "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "name": "URP_TEXTURE_WRAP_MODE_REPEAT",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityTypes.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 9
+        },
+        "end": {
+          "line": 5,
+          "col": 37
+        }
+      },
+      "symbolId": "sym:macro:URP_TEXTURE_WRAP_MODE_REPEAT:<URP>/ShaderLibrary/UnityTypes.hlsl:5:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_UNLIT_FORWARD_PASS_INCLUDED:<URP>/Shaders/UnlitForwardPass.hlsl:3:9",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "name": "URP_UNLIT_FORWARD_PASS_INCLUDED",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 3,
+          "col": 9
+        },
+        "end": {
+          "line": 3,
+          "col": 40
+        }
+      },
+      "symbolId": "sym:macro:URP_UNLIT_FORWARD_PASS_INCLUDED:<URP>/Shaders/UnlitForwardPass.hlsl:3:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:URP_UNLIT_GBUFFER_PASS_INCLUDED:<URP>/Shaders/UnlitGBufferPass.hlsl:2:9",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "URP_UNLIT_GBUFFER_PASS_INCLUDED",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 40
+        }
+      },
+      "symbolId": "sym:macro:URP_UNLIT_GBUFFER_PASS_INCLUDED:<URP>/Shaders/UnlitGBufferPass.hlsl:2:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9",
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "name": "USE_CLUSTER_LIGHT_LOOP",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 14,
+          "col": 9
+        },
+        "end": {
+          "line": 14,
+          "col": 31
+        }
+      },
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:14:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9",
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "name": "USE_CLUSTER_LIGHT_LOOP",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 16,
+          "col": 9
+        },
+        "end": {
+          "line": 16,
+          "col": 31
+        }
+      },
+      "symbolId": "sym:macro:USE_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/Core.hlsl:16:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_DEFAULT_LIGHT_TYPE:<URP>/Shaders/2D/Include/LightingUtility.hlsl:93:9",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "USE_DEFAULT_LIGHT_TYPE",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 93,
+          "col": 9
+        },
+        "end": {
+          "line": 93,
+          "col": 31
+        }
+      },
+      "symbolId": "sym:macro:USE_DEFAULT_LIGHT_TYPE:<URP>/Shaders/2D/Include/LightingUtility.hlsl:93:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_FORWARD_PLUS:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:17:9",
+      "fileId": "<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "name": "USE_FORWARD_PLUS",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 9
+        },
+        "end": {
+          "line": 17,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:USE_FORWARD_PLUS:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:17:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_FULL_PRECISION_BLIT_TEXTURE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+      "name": "USE_FULL_PRECISION_BLIT_TEXTURE",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 51,
+          "col": 25
+        },
+        "end": {
+          "line": 51,
+          "col": 56
+        }
+      },
+      "symbolId": "sym:macro:USE_FULL_PRECISION_BLIT_TEXTURE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_PRECISE_LOGC:<CORE>/ShaderLibrary/Color.hlsl:341:9",
+      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "name": "USE_PRECISE_LOGC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Color.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 341,
+          "col": 9
+        },
+        "end": {
+          "line": 341,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:USE_PRECISE_LOGC:<CORE>/ShaderLibrary/Color.hlsl:341:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA:<URP>/ShaderLibrary/Input.hlsl:12:9",
+      "fileId": "<URP>/ShaderLibrary/Input.hlsl",
+      "name": "USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Input.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 9
+        },
+        "end": {
+          "line": 12,
+          "col": 45
+        }
+      },
+      "symbolId": "sym:macro:USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA:<URP>/ShaderLibrary/Input.hlsl:12:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_STRUCTURED_BUFFER_FOR_LIGHT2D_DATA:<URP>/Shaders/2D/Include/LightingUtility.hlsl:2:9",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "USE_STRUCTURED_BUFFER_FOR_LIGHT2D_DATA",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 2,
+          "col": 9
+        },
+        "end": {
+          "line": 2,
+          "col": 47
+        }
+      },
+      "symbolId": "sym:macro:USE_STRUCTURED_BUFFER_FOR_LIGHT2D_DATA:<URP>/Shaders/2D/Include/LightingUtility.hlsl:2:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_TEXTURE2D_X_AS_ARRAY:<CORE>/ShaderLibrary/TextureXR.hlsl:25:13",
+      "fileId": "<CORE>/ShaderLibrary/TextureXR.hlsl",
+      "name": "USE_TEXTURE2D_X_AS_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureXR.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 25,
+          "col": 13
+        },
+        "end": {
+          "line": 25,
+          "col": 37
+        }
+      },
+      "symbolId": "sym:macro:USE_TEXTURE2D_X_AS_ARRAY:<CORE>/ShaderLibrary/TextureXR.hlsl:25:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 25
+        },
+        "end": {
+          "line": 11,
+          "col": 65
+        }
+      },
+      "symbolId": "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 25
+        },
+        "end": {
+          "line": 13,
+          "col": 70
+        }
+      },
+      "symbolId": "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "UserLutContribution",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 104,
+          "col": 17
+        },
+        "end": {
+          "line": 104,
+          "col": 36
+        }
+      },
+      "symbolId": "sym:macro:UserLutContribution:<URP>/Shaders/PostProcessing/UberPost.shader:104:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "UserLutParams",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 103,
+          "col": 17
+        },
+        "end": {
+          "line": 103,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:UserLutParams:<URP>/Shaders/PostProcessing/UberPost.shader:103:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:USING_STEREO_MATRICES:<CORE>/ShaderLibrary/TextureXR.hlsl:40:13",
+      "fileId": "<CORE>/ShaderLibrary/TextureXR.hlsl",
+      "name": "USING_STEREO_MATRICES",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureXR.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 40,
+          "col": 13
+        },
+        "end": {
+          "line": 40,
+          "col": 34
+        }
+      },
+      "symbolId": "sym:macro:USING_STEREO_MATRICES:<CORE>/ShaderLibrary/TextureXR.hlsl:40:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:USING_STEREO_MATRICES:<URP>/ShaderLibrary/UnityInput.hlsl:17:9",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "USING_STEREO_MATRICES",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 9
+        },
+        "end": {
+          "line": 17,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:USING_STEREO_MATRICES:<URP>/ShaderLibrary/UnityInput.hlsl:17:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:UV_MAPPING_PLANAR:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:10:9",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "name": "UV_MAPPING_PLANAR",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 9
+        },
+        "end": {
+          "line": 10,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:UV_MAPPING_PLANAR:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:10:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:UV_MAPPING_TRIPLANAR:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:11:9",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "name": "UV_MAPPING_TRIPLANAR",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 9
+        },
+        "end": {
+          "line": 11,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:UV_MAPPING_TRIPLANAR:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:11:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:UV_MAPPING_UVSET:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "name": "UV_MAPPING_UVSET",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:UV_MAPPING_UVSET:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERSION_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
+      "name": "VERSION_EQUAL",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Version.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 22
+        }
+      },
+      "symbolId": "sym:macro:VERSION_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERSION_GREATER_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:7:9",
+      "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
+      "name": "VERSION_GREATER_EQUAL",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Version.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 9
+        },
+        "end": {
+          "line": 7,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:VERSION_GREATER_EQUAL:<CORE>/ShaderLibrary/Version.hlsl:7:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERSION_LOWER:<CORE>/ShaderLibrary/Version.hlsl:8:9",
+      "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
+      "name": "VERSION_LOWER",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Version.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 9
+        },
+        "end": {
+          "line": 8,
+          "col": 22
+        }
+      },
+      "symbolId": "sym:macro:VERSION_LOWER:<CORE>/ShaderLibrary/Version.hlsl:8:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:171:21",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7.shader",
+      "name": "VERTEX_COLOR",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 171,
+          "col": 21
+        },
+        "end": {
+          "line": 171,
+          "col": 33
+        }
+      },
+      "symbolId": "sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:171:21"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:65:21",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7.shader",
+      "name": "VERTEX_COLOR",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 65,
+          "col": 21
+        },
+        "end": {
+          "line": 65,
+          "col": 33
+        }
+      },
+      "symbolId": "sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:65:21"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEX_CUBE_SLICING:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10",
+      "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "name": "VERTEX_CUBE_SLICING",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 2,
+          "col": 10
+        },
+        "end": {
+          "line": 2,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:VERTEX_CUBE_SLICING:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/D3D11.hlsl:8:9",
+      "fileId": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 9
+        },
+        "end": {
+          "line": 8,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/D3D11.hlsl:8:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/GLCore.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/GLCore.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/GLES3.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/GLES3.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Metal.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Metal.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Switch.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Switch.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Switch2.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Switch2.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Vulkan.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/Vulkan.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/WebGPU.hlsl:6:9",
+      "fileId": "<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "name": "VERTEXID_SEMANTIC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 6,
+          "col": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VERTEXID_SEMANTIC:<CORE>/ShaderLibrary/API/WebGPU.hlsl:6:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteCenter",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 95,
+          "col": 17
+        },
+        "end": {
+          "line": 95,
+          "col": 31
+        }
+      },
+      "symbolId": "sym:macro:VignetteCenter:<URP>/Shaders/PostProcessing/UberPost.shader:95:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteCenterEye0",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 92,
+          "col": 17
+        },
+        "end": {
+          "line": 92,
+          "col": 35
+        }
+      },
+      "symbolId": "sym:macro:VignetteCenterEye0:<URP>/Shaders/PostProcessing/UberPost.shader:92:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteCenterEye1",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 93,
+          "col": 17
+        },
+        "end": {
+          "line": 93,
+          "col": 35
+        }
+      },
+      "symbolId": "sym:macro:VignetteCenterEye1:<URP>/Shaders/PostProcessing/UberPost.shader:93:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteColor",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 90,
+          "col": 17
+        },
+        "end": {
+          "line": 90,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:VignetteColor:<URP>/Shaders/PostProcessing/UberPost.shader:90:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteIntensity",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 97,
+          "col": 17
+        },
+        "end": {
+          "line": 97,
+          "col": 34
+        }
+      },
+      "symbolId": "sym:macro:VignetteIntensity:<URP>/Shaders/PostProcessing/UberPost.shader:97:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteRoundness",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 99,
+          "col": 17
+        },
+        "end": {
+          "line": 99,
+          "col": 34
+        }
+      },
+      "symbolId": "sym:macro:VignetteRoundness:<URP>/Shaders/PostProcessing/UberPost.shader:99:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17",
+      "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
+      "name": "VignetteSmoothness",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/UberPost.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 98,
+          "col": 17
+        },
+        "end": {
+          "line": 98,
+          "col": 35
+        }
+      },
+      "symbolId": "sym:macro:VignetteSmoothness:<URP>/Shaders/PostProcessing/UberPost.shader:98:17"
+    },
+    {
+      "bindingId": "bind:sym:macro:VIRTUAL_TEXTURING_SHADER_ENABLED:<CORE>/ShaderLibrary/TextureStack.hlsl:303:9",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VIRTUAL_TEXTURING_SHADER_ENABLED",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 303,
+          "col": 9
+        },
+        "end": {
+          "line": 303,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:VIRTUAL_TEXTURING_SHADER_ENABLED:<CORE>/ShaderLibrary/TextureStack.hlsl:303:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VT_CACHE_SAMPLER:<CORE>/ShaderLibrary/TextureStack.hlsl:154:13",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VT_CACHE_SAMPLER",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 154,
+          "col": 13
+        },
+        "end": {
+          "line": 154,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:VT_CACHE_SAMPLER:<CORE>/ShaderLibrary/TextureStack.hlsl:154:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9",
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "name": "VT_GLOBAL_MIP_BIAS_MULTIPLIER",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 256,
+          "col": 9
+        },
+        "end": {
+          "line": 256,
+          "col": 38
+        }
+      },
+      "symbolId": "sym:macro:VT_GLOBAL_MIP_BIAS_MULTIPLIER:<URP>/ShaderLibrary/Core.hlsl:256:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtAddressMode_Clamp:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:4:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtAddressMode_Clamp",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 4,
+          "col": 9
+        },
+        "end": {
+          "line": 4,
+          "col": 28
+        }
+      },
+      "symbolId": "sym:macro:VtAddressMode_Clamp:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:4:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtAddressMode_Udim:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:5:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtAddressMode_Udim",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 9
+        },
+        "end": {
+          "line": 5,
+          "col": 27
+        }
+      },
+      "symbolId": "sym:macro:VtAddressMode_Udim:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:5:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtAddressMode_Wrap:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:3:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtAddressMode_Wrap",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 3,
+          "col": 9
+        },
+        "end": {
+          "line": 3,
+          "col": 27
+        }
+      },
+      "symbolId": "sym:macro:VtAddressMode_Wrap:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:3:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtFilter_Anisotropic:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:7:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtFilter_Anisotropic",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 9
+        },
+        "end": {
+          "line": 7,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:VtFilter_Anisotropic:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:7:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtLevel_Automatic:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:9:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtLevel_Automatic",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 9
+        },
+        "end": {
+          "line": 9,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VtLevel_Automatic:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:9:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtLevel_Bias:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:11:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtLevel_Bias",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 9
+        },
+        "end": {
+          "line": 11,
+          "col": 21
+        }
+      },
+      "symbolId": "sym:macro:VtLevel_Bias:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:11:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtLevel_Derivatives:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:12:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtLevel_Derivatives",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 9
+        },
+        "end": {
+          "line": 12,
+          "col": 28
+        }
+      },
+      "symbolId": "sym:macro:VtLevel_Derivatives:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:12:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtLevel_Lod:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:10:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtLevel_Lod",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 9
+        },
+        "end": {
+          "line": 10,
+          "col": 20
+        }
+      },
+      "symbolId": "sym:macro:VtLevel_Lod:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:10:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtSampleQuality_High:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:18:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtSampleQuality_High",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 9
+        },
+        "end": {
+          "line": 18,
+          "col": 29
+        }
+      },
+      "symbolId": "sym:macro:VtSampleQuality_High:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:18:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtSampleQuality_Low:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:17:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtSampleQuality_Low",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 9
+        },
+        "end": {
+          "line": 17,
+          "col": 28
+        }
+      },
+      "symbolId": "sym:macro:VtSampleQuality_Low:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:17:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtUvSpace_PreTransformed:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:15:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtUvSpace_PreTransformed",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 15,
+          "col": 9
+        },
+        "end": {
+          "line": 15,
+          "col": 33
+        }
+      },
+      "symbolId": "sym:macro:VtUvSpace_PreTransformed:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:15:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:VtUvSpace_Regular:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:14:9",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtUvSpace_Regular",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 14,
+          "col": 9
+        },
+        "end": {
+          "line": 14,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:VtUvSpace_Regular:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:14:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveAllTrue:<CORE>/ShaderLibrary/Common.hlsl:422:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveAllTrue",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 422,
+          "col": 9
+        },
+        "end": {
+          "line": 422,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveAllTrue:<CORE>/ShaderLibrary/Common.hlsl:422:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveAnyTrue:<CORE>/ShaderLibrary/Common.hlsl:423:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveAnyTrue",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 423,
+          "col": 9
+        },
+        "end": {
+          "line": 423,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveAnyTrue:<CORE>/ShaderLibrary/Common.hlsl:423:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveBallot:<CORE>/ShaderLibrary/Common.hlsl:429:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveBallot",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 429,
+          "col": 9
+        },
+        "end": {
+          "line": 429,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveBallot:<CORE>/ShaderLibrary/Common.hlsl:429:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveBitAnd:<CORE>/ShaderLibrary/Common.hlsl:431:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveBitAnd",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 431,
+          "col": 9
+        },
+        "end": {
+          "line": 431,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveBitAnd:<CORE>/ShaderLibrary/Common.hlsl:431:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveBitOr:<CORE>/ShaderLibrary/Common.hlsl:432:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveBitOr",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 432,
+          "col": 9
+        },
+        "end": {
+          "line": 432,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveBitOr:<CORE>/ShaderLibrary/Common.hlsl:432:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveMax:<CORE>/ShaderLibrary/Common.hlsl:428:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveMax",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 428,
+          "col": 9
+        },
+        "end": {
+          "line": 428,
+          "col": 22
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveMax:<CORE>/ShaderLibrary/Common.hlsl:428:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveMin:<CORE>/ShaderLibrary/Common.hlsl:427:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveMin",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 427,
+          "col": 9
+        },
+        "end": {
+          "line": 427,
+          "col": 22
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveMin:<CORE>/ShaderLibrary/Common.hlsl:427:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveActiveSum:<CORE>/ShaderLibrary/Common.hlsl:430:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveActiveSum",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 430,
+          "col": 9
+        },
+        "end": {
+          "line": 430,
+          "col": 22
+        }
+      },
+      "symbolId": "sym:macro:WaveActiveSum:<CORE>/ShaderLibrary/Common.hlsl:430:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveGetLaneCount:<CORE>/ShaderLibrary/Common.hlsl:433:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveGetLaneCount",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 433,
+          "col": 9
+        },
+        "end": {
+          "line": 433,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:WaveGetLaneCount:<CORE>/ShaderLibrary/Common.hlsl:433:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveGetLaneIndex:<CORE>/ShaderLibrary/Common.hlsl:424:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveGetLaneIndex",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 424,
+          "col": 9
+        },
+        "end": {
+          "line": 424,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:WaveGetLaneIndex:<CORE>/ShaderLibrary/Common.hlsl:424:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveIsFirstLane:<CORE>/ShaderLibrary/Common.hlsl:425:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveIsFirstLane",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 425,
+          "col": 9
+        },
+        "end": {
+          "line": 425,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:WaveIsFirstLane:<CORE>/ShaderLibrary/Common.hlsl:425:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WaveIsHelperLane:<CORE>/ShaderLibrary/Common.hlsl:434:9",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveIsHelperLane",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 434,
+          "col": 9
+        },
+        "end": {
+          "line": 434,
+          "col": 25
+        }
+      },
+      "symbolId": "sym:macro:WaveIsHelperLane:<CORE>/ShaderLibrary/Common.hlsl:434:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_BEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:21:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_BEST",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 21,
+          "col": 13
+        },
+        "end": {
+          "line": 21,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_BEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:21:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_BETTER:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:20:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_BETTER",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 13
+        },
+        "end": {
+          "line": 20,
+          "col": 32
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_BETTER:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:20:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_FAST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:19:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_FAST",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 19,
+          "col": 13
+        },
+        "end": {
+          "line": 19,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_FAST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:19:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_FASTEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:18:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_FASTEST",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 13
+        },
+        "end": {
+          "line": 18,
+          "col": 33
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_FASTEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:18:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_NONE:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:17:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_NONE",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 13
+        },
+        "end": {
+          "line": 17,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_NONE:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:17:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WIND_QUALITY_PALM:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:22:13",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "name": "WIND_QUALITY_PALM",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 22,
+          "col": 13
+        },
+        "end": {
+          "line": 22,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:WIND_QUALITY_PALM:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:22:13"
+    },
+    {
+      "bindingId": "bind:sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:161:25",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "name": "WITH_ALPHA_BLEND",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 161,
+          "col": 25
+        },
+        "end": {
+          "line": 161,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:161:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:174:25",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "name": "WITH_ALPHA_BLEND",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 174,
+          "col": 25
+        },
+        "end": {
+          "line": 174,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:174:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:187:25",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "name": "WITH_ALPHA_BLEND",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 187,
+          "col": 25
+        },
+        "end": {
+          "line": 187,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:187:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:200:25",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "name": "WITH_ALPHA_BLEND",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 200,
+          "col": 25
+        },
+        "end": {
+          "line": 200,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:200:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:213:25",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "name": "WITH_ALPHA_BLEND",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 213,
+          "col": 25
+        },
+        "end": {
+          "line": 213,
+          "col": 41
+        }
+      },
+      "symbolId": "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:213:25"
+    },
+    {
+      "bindingId": "bind:sym:macro:x:<CORE>/ShaderLibrary/Debug.hlsl:81:9",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "x",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Debug.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 81,
+          "col": 9
+        },
+        "end": {
+          "line": 81,
+          "col": 10
+        }
+      },
+      "symbolId": "sym:macro:x:<CORE>/ShaderLibrary/Debug.hlsl:81:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:YCOCG_CHROMA_BIAS:<CORE>/ShaderLibrary/Color.hlsl:213:9",
+      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "name": "YCOCG_CHROMA_BIAS",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Color.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 213,
+          "col": 9
+        },
+        "end": {
+          "line": 213,
+          "col": 26
+        }
+      },
+      "symbolId": "sym:macro:YCOCG_CHROMA_BIAS:<CORE>/ShaderLibrary/Color.hlsl:213:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/D3D11.hlsl:41:9",
+      "fileId": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 41,
+          "col": 9
+        },
+        "end": {
+          "line": 41,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/D3D11.hlsl:41:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/GLCore.hlsl:32:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/GLCore.hlsl:32:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/GLES3.hlsl:53:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 53,
+          "col": 9
+        },
+        "end": {
+          "line": 53,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/GLES3.hlsl:53:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Metal.hlsl:32:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Metal.hlsl:32:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Switch.hlsl:32:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Switch.hlsl:32:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Switch2.hlsl:32:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Switch2.hlsl:32:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Vulkan.hlsl:33:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 33,
+          "col": 9
+        },
+        "end": {
+          "line": 33,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/Vulkan.hlsl:33:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/WebGPU.hlsl:30:9",
+      "fileId": "<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "name": "ZERO_INITIALIZE_ARRAY",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 30,
+          "col": 9
+        },
+        "end": {
+          "line": 30,
+          "col": 30
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE_ARRAY:<CORE>/ShaderLibrary/API/WebGPU.hlsl:30:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/D3D11.hlsl:40:9",
+      "fileId": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/D3D11.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 40,
+          "col": 9
+        },
+        "end": {
+          "line": 40,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/D3D11.hlsl:40:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/GLCore.hlsl:31:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLCore.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/GLCore.hlsl:31:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/GLES3.hlsl:52:9",
+      "fileId": "<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/GLES3.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 52,
+          "col": 9
+        },
+        "end": {
+          "line": 52,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/GLES3.hlsl:52:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Metal.hlsl:31:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Metal.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Metal.hlsl:31:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Switch.hlsl:31:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Switch.hlsl:31:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Switch2.hlsl:31:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Switch2.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Switch2.hlsl:31:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Vulkan.hlsl:32:9",
+      "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/Vulkan.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/Vulkan.hlsl:32:9"
+    },
+    {
+      "bindingId": "bind:sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/WebGPU.hlsl:29:9",
+      "fileId": "<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "name": "ZERO_INITIALIZE",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/API/WebGPU.hlsl",
+      "declKind": "macro",
+      "typeRefId": "type:macro",
+      "declRange": {
+        "start": {
+          "line": 29,
+          "col": 9
+        },
+        "end": {
+          "line": 29,
+          "col": 24
+        }
+      },
+      "symbolId": "sym:macro:ZERO_INITIALIZE:<CORE>/ShaderLibrary/API/WebGPU.hlsl:29:9"
+    },
+    {
+      "bindingId": "bind:sym:struct:AmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:8",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "name": "AmbientOcclusionFactor",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AmbientOcclusionFactor",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AnalyticalLine:<CORE>/ShaderLibrary/Coverage.hlsl:212:8",
+      "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "name": "AnalyticalLine",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AnalyticalLine",
+      "declRange": {
+        "start": {
+          "line": 212,
+          "col": 8
+        },
+        "end": {
+          "line": 275,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AnalyticalLine:<CORE>/ShaderLibrary/Coverage.hlsl:212:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackError.shader:37:20",
+      "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
+      "name": "appdata_t",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FallbackError.shader",
+      "declKind": "type",
+      "typeRefId": "type:appdata_t",
+      "declRange": {
+        "start": {
+          "line": 37,
+          "col": 20
+        },
+        "end": {
+          "line": 41,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackError.shader:37:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackLoading.shader:38:20",
+      "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
+      "name": "appdata_t",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FallbackLoading.shader",
+      "declKind": "type",
+      "typeRefId": "type:appdata_t",
+      "declRange": {
+        "start": {
+          "line": 38,
+          "col": 20
+        },
+        "end": {
+          "line": 42,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:appdata_t:<URP>/Shaders/Utils/FallbackLoading.shader:38:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:appdata_t:<URP>/Shaders/Utils/MaterialError.shader:34:20",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "name": "appdata_t",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "declKind": "type",
+      "typeRefId": "type:appdata_t",
+      "declRange": {
+        "start": {
+          "line": 34,
+          "col": 20
+        },
+        "end": {
+          "line": 37,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:appdata_t:<URP>/Shaders/Utils/MaterialError.shader:34:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:31:8",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 8
+        },
+        "end": {
+          "line": 42,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:31:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:6:8",
+      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 6,
+          "col": 8
+        },
+        "end": {
+          "line": 14,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:6:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:9:8",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:12:8",
+      "fileId": "<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Light2D.shader:34:20",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 34,
+          "col": 20
+        },
+        "end": {
+          "line": 39,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Light2D.shader:34:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:120:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 120,
+          "col": 20
+        },
+        "end": {
+          "line": 123,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:120:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:42:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 42,
+          "col": 20
+        },
+        "end": {
+          "line": 45,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:42:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:81:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 81,
+          "col": 20
+        },
+        "end": {
+          "line": 84,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:81:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 42,
+          "col": 20
+        },
+        "end": {
+          "line": 45,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:152:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 152,
+          "col": 20
+        },
+        "end": {
+          "line": 156,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:152:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:42:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 42,
+          "col": 20
+        },
+        "end": {
+          "line": 46,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:42:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:87:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 87,
+          "col": 20
+        },
+        "end": {
+          "line": 95,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:87:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:30:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 30,
+          "col": 20
+        },
+        "end": {
+          "line": 33,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:30:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:32:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 20
+        },
+        "end": {
+          "line": 37,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:32:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:34:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 34,
+          "col": 20
+        },
+        "end": {
+          "line": 38,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:34:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:88:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 88,
+          "col": 20
+        },
+        "end": {
+          "line": 91,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:88:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 103,
+          "col": 20
+        },
+        "end": {
+          "line": 108,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 38,
+          "col": 20
+        },
+        "end": {
+          "line": 43,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:144:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 144,
+          "col": 20
+        },
+        "end": {
+          "line": 149,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:144:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:42:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 42,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:42:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:95:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 95,
+          "col": 20
+        },
+        "end": {
+          "line": 100,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Lit-Default.shader:95:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:32:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 20
+        },
+        "end": {
+          "line": 37,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:32:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8",
+      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BakedLitForwardPass.hlsl:7:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:106:20",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 106,
+          "col": 20
+        },
+        "end": {
+          "line": 111,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:106:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:45:20",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 45,
+          "col": 20
+        },
+        "end": {
+          "line": 49,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/BRGPicking.shader:45:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/CameraMotionVectors.shader:26:20",
+      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 26,
+          "col": 20
+        },
+        "end": {
+          "line": 30,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/CameraMotionVectors.shader:26:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/DepthNormalsPass.hlsl:10:8",
+      "fileId": "<URP>/Shaders/DepthNormalsPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/DepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/DepthNormalsPass.hlsl:10:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/DepthOnlyPass.hlsl:9:8",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 14,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/DepthOnlyPass.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/LitDepthNormalsPass.hlsl:25:8",
+      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 25,
+          "col": 8
+        },
+        "end": {
+          "line": 32,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/LitDepthNormalsPass.hlsl:25:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/LitForwardPass.hlsl:20:8",
+      "fileId": "<URP>/Shaders/LitForwardPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/LitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 29,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/LitForwardPass.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/LitGBufferPass.hlsl:24:8",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 24,
+          "col": 8
+        },
+        "end": {
+          "line": 33,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/LitGBufferPass.hlsl:24:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 16,
+          "col": 8
+        },
+        "end": {
+          "line": 22,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/ShadowCasterPass.hlsl:16:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 18,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/SimpleLitGBufferPass.hlsl:12:8",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 21,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/SimpleLitGBufferPass.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/SpatialMappingOcclusion.shader:27:20",
+      "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/SpatialMappingOcclusion.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 27,
+          "col": 20
+        },
+        "end": {
+          "line": 31,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/SpatialMappingOcclusion.shader:27:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/SpatialMappingWireframe.shader:34:20",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 34,
+          "col": 20
+        },
+        "end": {
+          "line": 38,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/SpatialMappingWireframe.shader:34:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainDetailLit.shader:92:20",
+      "fileId": "<URP>/Shaders/Terrain/TerrainDetailLit.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainDetailLit.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 92,
+          "col": 20
+        },
+        "end": {
+          "line": 100,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainDetailLit.shader:92:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl:7:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 8
+        },
+        "end": {
+          "line": 15,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl:7:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:9:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 15,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:9:8",
+      "fileId": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/UnlitForwardPass.hlsl:11:8",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 22,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/UnlitForwardPass.hlsl:11:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/UnlitGBufferPass.hlsl:10:8",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/UnlitGBufferPass.hlsl:10:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Utils/ClusterDeferred.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/ClusterDeferred.hlsl:11:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/FogDeferred.hlsl:8:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Utils/StencilDeferred.hlsl:10:8",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 10,
+          "col": 8
+        },
+        "end": {
+          "line": 15,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/StencilDeferred.hlsl:10:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "declKind": "type",
+      "typeRefId": "type:Attributes",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 16
+        },
+        "end": {
+          "line": 20,
+          "col": 11
+        }
+      },
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "name": "AttributesDepthNormal",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesDepthNormal",
+      "declRange": {
+        "start": {
+          "line": 7,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "AttributesDepthNormalsParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesDepthNormalsParticle",
+      "declRange": {
+        "start": {
+          "line": 100,
+          "col": 8
+        },
+        "end": {
+          "line": 121,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "AttributesDepthOnlyParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesDepthOnlyParticle",
+      "declRange": {
+        "start": {
+          "line": 66,
+          "col": 8
+        },
+        "end": {
+          "line": 81,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesLean:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:512:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "AttributesLean",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesLean",
+      "declRange": {
+        "start": {
+          "line": 512,
+          "col": 8
+        },
+        "end": {
+          "line": 518,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesLean:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:512:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "AttributesParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesParticle",
+      "declRange": {
+        "start": {
+          "line": 6,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "AttributesXR",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:AttributesXR",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:BRDFData:<URP>/ShaderLibrary/BRDF.hlsl:11:8",
+      "fileId": "<URP>/ShaderLibrary/BRDF.hlsl",
+      "name": "BRDFData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/BRDF.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:BRDFData",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 26,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:BRDFData:<URP>/ShaderLibrary/BRDF.hlsl:11:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:CBSDF:<CORE>/ShaderLibrary/BSDF.hlsl:20:8",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "CBSDF",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/BSDF.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:CBSDF",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 26,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:CBSDF:<CORE>/ShaderLibrary/BSDF.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:ClusterIterator:<URP>/ShaderLibrary/Clustering.hlsl:16:8",
+      "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
+      "name": "ClusterIterator",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Clustering.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:ClusterIterator",
+      "declRange": {
+        "start": {
+          "line": 16,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:ClusterIterator:<URP>/ShaderLibrary/Clustering.hlsl:16:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:DecalSurfaceData:<URP>/ShaderLibrary/DecalInput.hlsl:4:8",
+      "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
+      "name": "DecalSurfaceData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/DecalInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:DecalSurfaceData",
+      "declRange": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:DecalSurfaceData:<URP>/ShaderLibrary/DecalInput.hlsl:4:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:DefaultParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "name": "DefaultParticleInstanceData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:DefaultParticleInstanceData",
+      "declRange": {
+        "start": {
+          "line": 14,
+          "col": 8
+        },
+        "end": {
+          "line": 19,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:DefaultParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:DOTSVisibleData:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:206:8",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "DOTSVisibleData",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:DOTSVisibleData",
+      "declRange": {
+        "start": {
+          "line": 206,
+          "col": 8
+        },
+        "end": {
+          "line": 209,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:DOTSVisibleData:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:206:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:FragmentOutput:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:20:8",
+      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
+      "name": "FragmentOutput",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:FragmentOutput",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 38,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:FragmentOutput:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:FragmentOutput:<URP>/Shaders/2D/Include/LightingUtility.hlsl:96:8",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "FragmentOutput",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:FragmentOutput",
+      "declRange": {
+        "start": {
+          "line": 96,
+          "col": 8
+        },
+        "end": {
+          "line": 110,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:FragmentOutput:<URP>/Shaders/2D/Include/LightingUtility.hlsl:96:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:FxaaTex:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:716:12",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "FxaaTex",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:FxaaTex",
+      "declRange": {
+        "start": {
+          "line": 716,
+          "col": 12
+        },
+        "end": {
+          "line": 716,
+          "col": 58
+        }
+      },
+      "symbolId": "sym:struct:FxaaTex:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:716:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:FxaaTex:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723:12",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "FxaaTex",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:FxaaTex",
+      "declRange": {
+        "start": {
+          "line": 723,
+          "col": 12
+        },
+        "end": {
+          "line": 723,
+          "col": 61
+        }
+      },
+      "symbolId": "sym:struct:FxaaTex:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:g2f:<URP>/Shaders/SpatialMappingWireframe.shader:61:20",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "g2f",
+      "scopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
+      "declKind": "type",
+      "typeRefId": "type:g2f",
+      "declRange": {
+        "start": {
+          "line": 61,
+          "col": 20
+        },
+        "end": {
+          "line": 67,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:g2f:<URP>/Shaders/SpatialMappingWireframe.shader:61:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:GBufferData:<URP>/ShaderLibrary/GBufferCommon.hlsl:86:8",
+      "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
+      "name": "GBufferData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/GBufferCommon.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GBufferData",
+      "declRange": {
+        "start": {
+          "line": 86,
+          "col": 8
+        },
+        "end": {
+          "line": 104,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GBufferData:<URP>/ShaderLibrary/GBufferCommon.hlsl:86:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GBufferFragOutput:<URP>/ShaderLibrary/GBufferOutput.hlsl:14:8",
+      "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "name": "GBufferFragOutput",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/GBufferOutput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GBufferFragOutput",
+      "declRange": {
+        "start": {
+          "line": 14,
+          "col": 8
+        },
+        "end": {
+          "line": 32,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GBufferFragOutput:<URP>/ShaderLibrary/GBufferOutput.hlsl:14:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteCacheTexture:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:141:12",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteCacheTexture",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteCacheTexture",
+      "declRange": {
+        "start": {
+          "line": 141,
+          "col": 12
+        },
+        "end": {
+          "line": 150,
+          "col": 7
+        }
+      },
+      "symbolId": "sym:struct:GraniteCacheTexture:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:141:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteConstantBuffers:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:197:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteConstantBuffers",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteConstantBuffers",
+      "declRange": {
+        "start": {
+          "line": 197,
+          "col": 8
+        },
+        "end": {
+          "line": 201,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteConstantBuffers:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:197:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteCubeConstantBuffers:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:206:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteCubeConstantBuffers",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteCubeConstantBuffers",
+      "declRange": {
+        "start": {
+          "line": 206,
+          "col": 8
+        },
+        "end": {
+          "line": 210,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteCubeConstantBuffers:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:206:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteLODLookupData:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:226:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteLODLookupData",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteLODLookupData",
+      "declRange": {
+        "start": {
+          "line": 226,
+          "col": 8
+        },
+        "end": {
+          "line": 231,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteLODLookupData:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:226:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteLookupData:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:217:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteLookupData",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteLookupData",
+      "declRange": {
+        "start": {
+          "line": 217,
+          "col": 8
+        },
+        "end": {
+          "line": 223,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteLookupData:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:217:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteStreamingTextureConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:168:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteStreamingTextureConstantBuffer",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteStreamingTextureConstantBuffer",
+      "declRange": {
+        "start": {
+          "line": 168,
+          "col": 8
+        },
+        "end": {
+          "line": 172,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteStreamingTextureConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:168:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteStreamingTextureCubeConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:178:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteStreamingTextureCubeConstantBuffer",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteStreamingTextureCubeConstantBuffer",
+      "declRange": {
+        "start": {
+          "line": 178,
+          "col": 8
+        },
+        "end": {
+          "line": 182,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteStreamingTextureCubeConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:178:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteTilesetConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:188:8",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteTilesetConstantBuffer",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteTilesetConstantBuffer",
+      "declRange": {
+        "start": {
+          "line": 188,
+          "col": 8
+        },
+        "end": {
+          "line": 192,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GraniteTilesetConstantBuffer:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:188:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GraniteTranslationTexture:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:136:12",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "GraniteTranslationTexture",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GraniteTranslationTexture",
+      "declRange": {
+        "start": {
+          "line": 136,
+          "col": 12
+        },
+        "end": {
+          "line": 140,
+          "col": 7
+        }
+      },
+      "symbolId": "sym:struct:GraniteTranslationTexture:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:136:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "name": "GrassVertexDepthNormalInput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexDepthNormalInput",
+      "declRange": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 12,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexDepthNormalInput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:4:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "name": "GrassVertexDepthNormalOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexDepthNormalOutput",
+      "declRange": {
+        "start": {
+          "line": 14,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexDepthNormalOutput:<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl:14:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexDepthOnlyInput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:239:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "name": "GrassVertexDepthOnlyInput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexDepthOnlyInput",
+      "declRange": {
+        "start": {
+          "line": 239,
+          "col": 8
+        },
+        "end": {
+          "line": 246,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexDepthOnlyInput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:239:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexDepthOnlyOutput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:248:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "name": "GrassVertexDepthOnlyOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexDepthOnlyOutput",
+      "declRange": {
+        "start": {
+          "line": 248,
+          "col": 8
+        },
+        "end": {
+          "line": 255,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexDepthOnlyOutput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:248:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexInput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:8:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "name": "GrassVertexInput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexInput",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexInput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:8:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:GrassVertexOutput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:19:8",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "name": "GrassVertexOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GrassVertexOutput",
+      "declRange": {
+        "start": {
+          "line": 19,
+          "col": 8
+        },
+        "end": {
+          "line": 43,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:GrassVertexOutput:<URP>/Shaders/Terrain/WavingGrassPasses.hlsl:19:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "name": "Group",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Group",
+      "declRange": {
+        "start": {
+          "line": 113,
+          "col": 12
+        },
+        "end": {
+          "line": 191,
+          "col": 7
+        }
+      },
+      "symbolId": "sym:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "name": "GroupBallot",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:GroupBallot",
+      "declRange": {
+        "start": {
+          "line": 95,
+          "col": 12
+        },
+        "end": {
+          "line": 111,
+          "col": 7
+        }
+      },
+      "symbolId": "sym:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12"
+    },
+    {
+      "bindingId": "bind:sym:struct:InputData:<URP>/ShaderLibrary/Input.hlsl:43:8",
+      "fileId": "<URP>/ShaderLibrary/Input.hlsl",
+      "name": "InputData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Input.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:InputData",
+      "declRange": {
+        "start": {
+          "line": 43,
+          "col": 8
+        },
+        "end": {
+          "line": 94,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:InputData:<URP>/ShaderLibrary/Input.hlsl:43:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:InputData2D:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8",
+      "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "name": "InputData2D",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/InputData2D.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:InputData2D",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:InputData2D:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Light:<URP>/ShaderLibrary/RealtimeLights.hlsl:12:8",
+      "fileId": "<URP>/ShaderLibrary/RealtimeLights.hlsl",
+      "name": "Light",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/RealtimeLights.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Light",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 19,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Light:<URP>/ShaderLibrary/RealtimeLights.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8",
+      "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "name": "LightData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:LightData",
+      "declRange": {
+        "start": {
+          "line": 9,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:LightingData:<URP>/ShaderLibrary/Lighting.hlsl:151:8",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "LightingData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Lighting.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:LightingData",
+      "declRange": {
+        "start": {
+          "line": 151,
+          "col": 8
+        },
+        "end": {
+          "line": 158,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:LightingData:<URP>/ShaderLibrary/Lighting.hlsl:151:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:LineArea:<CORE>/ShaderLibrary/Coverage.hlsl:283:8",
+      "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "name": "LineArea",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:LineArea",
+      "declRange": {
+        "start": {
+          "line": 283,
+          "col": 8
+        },
+        "end": {
+          "line": 347,
+          "col": 4
+        }
+      },
+      "symbolId": "sym:struct:LineArea:<CORE>/ShaderLibrary/Coverage.hlsl:283:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:ParamsLogC:<CORE>/ShaderLibrary/Color.hlsl:343:8",
+      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "name": "ParamsLogC",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Color.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:ParamsLogC",
+      "declRange": {
+        "start": {
+          "line": 343,
+          "col": 8
+        },
+        "end": {
+          "line": 347,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:ParamsLogC:<CORE>/ShaderLibrary/Color.hlsl:343:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:ParticleParams:<URP>/ShaderLibrary/Particles.hlsl:13:8",
+      "fileId": "<URP>/ShaderLibrary/Particles.hlsl",
+      "name": "ParticleParams",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Particles.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:ParticleParams",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 8
+        },
+        "end": {
+          "line": 21,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:ParticleParams:<URP>/ShaderLibrary/Particles.hlsl:13:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:PerLight2D:<URP>/Shaders/2D/Include/LightingUtility.hlsl:146:8",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "PerLight2D",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:PerLight2D",
+      "declRange": {
+        "start": {
+          "line": 146,
+          "col": 8
+        },
+        "end": {
+          "line": 159,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:PerLight2D:<URP>/Shaders/2D/Include/LightingUtility.hlsl:146:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:PositionInputs:<CORE>/ShaderLibrary/Common.hlsl:1408:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "PositionInputs",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:PositionInputs",
+      "declRange": {
+        "start": {
+          "line": 1408,
+          "col": 8
+        },
+        "end": {
+          "line": 1416,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:PositionInputs:<CORE>/ShaderLibrary/Common.hlsl:1408:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "name": "PrefilterOutput",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "declKind": "type",
+      "typeRefId": "type:PrefilterOutput",
+      "declRange": {
+        "start": {
+          "line": 75,
+          "col": 16
+        },
+        "end": {
+          "line": 79,
+          "col": 11
+        }
+      },
+      "symbolId": "sym:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:PunctualLightData:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "PunctualLightData",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:PunctualLightData",
+      "declRange": {
+        "start": {
+          "line": 101,
+          "col": 8
+        },
+        "end": {
+          "line": 111,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:PunctualLightData:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "name": "RefractionModelResult",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:RefractionModelResult",
+      "declRange": {
+        "start": {
+          "line": 8,
+          "col": 8
+        },
+        "end": {
+          "line": 13,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler1D_f:<CORE>/ShaderLibrary/Common.hlsl:1072:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler1D_f",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler1D_f",
+      "declRange": {
+        "start": {
+          "line": 1072,
+          "col": 8
+        },
+        "end": {
+          "line": 1072,
+          "col": 66
+        }
+      },
+      "symbolId": "sym:struct:sampler1D_f:<CORE>/ShaderLibrary/Common.hlsl:1072:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler1D_h:<CORE>/ShaderLibrary/Common.hlsl:1110:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler1D_h",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler1D_h",
+      "declRange": {
+        "start": {
+          "line": 1110,
+          "col": 8
+        },
+        "end": {
+          "line": 1110,
+          "col": 71
+        }
+      },
+      "symbolId": "sym:struct:sampler1D_h:<CORE>/ShaderLibrary/Common.hlsl:1110:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler2D_f:<CORE>/ShaderLibrary/Common.hlsl:1073:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler2D_f",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler2D_f",
+      "declRange": {
+        "start": {
+          "line": 1073,
+          "col": 8
+        },
+        "end": {
+          "line": 1073,
+          "col": 66
+        }
+      },
+      "symbolId": "sym:struct:sampler2D_f:<CORE>/ShaderLibrary/Common.hlsl:1073:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler2D_h:<CORE>/ShaderLibrary/Common.hlsl:1111:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler2D_h",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler2D_h",
+      "declRange": {
+        "start": {
+          "line": 1111,
+          "col": 8
+        },
+        "end": {
+          "line": 1111,
+          "col": 71
+        }
+      },
+      "symbolId": "sym:struct:sampler2D_h:<CORE>/ShaderLibrary/Common.hlsl:1111:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler3D_f:<CORE>/ShaderLibrary/Common.hlsl:1074:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler3D_f",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler3D_f",
+      "declRange": {
+        "start": {
+          "line": 1074,
+          "col": 8
+        },
+        "end": {
+          "line": 1074,
+          "col": 66
+        }
+      },
+      "symbolId": "sym:struct:sampler3D_f:<CORE>/ShaderLibrary/Common.hlsl:1074:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:sampler3D_h:<CORE>/ShaderLibrary/Common.hlsl:1112:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "sampler3D_h",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:sampler3D_h",
+      "declRange": {
+        "start": {
+          "line": 1112,
+          "col": 8
+        },
+        "end": {
+          "line": 1112,
+          "col": 71
+        }
+      },
+      "symbolId": "sym:struct:sampler3D_h:<CORE>/ShaderLibrary/Common.hlsl:1112:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:samplerCUBE_f:<CORE>/ShaderLibrary/Common.hlsl:1075:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "samplerCUBE_f",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:samplerCUBE_f",
+      "declRange": {
+        "start": {
+          "line": 1075,
+          "col": 8
+        },
+        "end": {
+          "line": 1075,
+          "col": 68
+        }
+      },
+      "symbolId": "sym:struct:samplerCUBE_f:<CORE>/ShaderLibrary/Common.hlsl:1075:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:samplerCUBE_h:<CORE>/ShaderLibrary/Common.hlsl:1113:8",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "samplerCUBE_h",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:samplerCUBE_h",
+      "declRange": {
+        "start": {
+          "line": 1113,
+          "col": 8
+        },
+        "end": {
+          "line": 1113,
+          "col": 73
+        }
+      },
+      "symbolId": "sym:struct:samplerCUBE_h:<CORE>/ShaderLibrary/Common.hlsl:1113:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SegmentedSplineParams_c9:<CORE>/ShaderLibrary/ACES.hlsl:526:8",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "SegmentedSplineParams_c9",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/ACES.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SegmentedSplineParams_c9",
+      "declRange": {
+        "start": {
+          "line": 526,
+          "col": 8
+        },
+        "end": {
+          "line": 535,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SegmentedSplineParams_c9:<CORE>/ShaderLibrary/ACES.hlsl:526:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "ShadowSamplingData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Shadows.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:ShadowSamplingData",
+      "declRange": {
+        "start": {
+          "line": 143,
+          "col": 8
+        },
+        "end": {
+          "line": 149,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:ShadowSamplingData:<URP>/ShaderLibrary/Shadows.hlsl:143:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SixWaySurfaceData:<URP>/ShaderLibrary/SixWayLighting.hlsl:12:8",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "name": "SixWaySurfaceData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SixWaySurfaceData",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SixWaySurfaceData:<URP>/ShaderLibrary/SixWayLighting.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeDepthNormalFragmentInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:82:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeDepthNormalFragmentInput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeDepthNormalFragmentInput",
+      "declRange": {
+        "start": {
+          "line": 82,
+          "col": 8
+        },
+        "end": {
+          "line": 88,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeDepthNormalFragmentInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:82:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeFragmentInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:90:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeFragmentInput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeFragmentInput",
+      "declRange": {
+        "start": {
+          "line": 90,
+          "col": 8
+        },
+        "end": {
+          "line": 96,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeFragmentInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:90:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "name": "SpeedTreeVertexDepthNormalOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexDepthNormalOutput",
+      "declRange": {
+        "start": {
+          "line": 69,
+          "col": 8
+        },
+        "end": {
+          "line": 89,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:69:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeVertexDepthNormalOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexDepthNormalOutput",
+      "declRange": {
+        "start": {
+          "line": 63,
+          "col": 8
+        },
+        "end": {
+          "line": 80,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexDepthNormalOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "name": "SpeedTreeVertexDepthOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexDepthOutput",
+      "declRange": {
+        "start": {
+          "line": 60,
+          "col": 8
+        },
+        "end": {
+          "line": 67,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:60:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeVertexDepthOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexDepthOutput",
+      "declRange": {
+        "start": {
+          "line": 53,
+          "col": 8
+        },
+        "end": {
+          "line": 61,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexDepthOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "name": "SpeedTreeVertexInput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexInput",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeVertexInput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexInput",
+      "declRange": {
+        "start": {
+          "line": 12,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexInput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "name": "SpeedTreeVertexOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexOutput",
+      "declRange": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 58,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl:26:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26:8",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "SpeedTreeVertexOutput",
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SpeedTreeVertexOutput",
+      "declRange": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 51,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SpeedTreeVertexOutput:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:124:8",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "StackInfo",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:StackInfo",
+      "declRange": {
+        "start": {
+          "line": 124,
+          "col": 8
+        },
+        "end": {
+          "line": 129,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:124:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:21:16",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "StackInfo",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:StackInfo",
+      "declRange": {
+        "start": {
+          "line": 21,
+          "col": 16
+        },
+        "end": {
+          "line": 21,
+          "col": 47
+        }
+      },
+      "symbolId": "sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:21:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:345:8",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "StackInfo",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:StackInfo",
+      "declRange": {
+        "start": {
+          "line": 345,
+          "col": 8
+        },
+        "end": {
+          "line": 348,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:345:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8",
+      "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
+      "name": "SurfaceData",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/SurfaceData.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SurfaceData",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 17,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:SurfaceData2D:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:8",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "name": "SurfaceData2D",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:SurfaceData2D",
+      "declRange": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 14,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:SurfaceData2D:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnityMetaInput:<CORE>/ShaderLibrary/MetaPass.hlsl:21:8",
+      "fileId": "<CORE>/ShaderLibrary/MetaPass.hlsl",
+      "name": "UnityMetaInput",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/MetaPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnityMetaInput",
+      "declRange": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 29,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnityMetaInput:<CORE>/ShaderLibrary/MetaPass.hlsl:21:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnitySamplerState:<CORE>/ShaderLibrary/Texture.hlsl:6:8",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "UnitySamplerState",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnitySamplerState",
+      "declRange": {
+        "start": {
+          "line": 6,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnitySamplerState:<CORE>/ShaderLibrary/Texture.hlsl:6:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnityTexture2D:<CORE>/ShaderLibrary/Texture.hlsl:20:8",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "UnityTexture2D",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnityTexture2D",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 58,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnityTexture2D:<CORE>/ShaderLibrary/Texture.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnityTexture2DArray:<CORE>/ShaderLibrary/Texture.hlsl:89:8",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "UnityTexture2DArray",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnityTexture2DArray",
+      "declRange": {
+        "start": {
+          "line": 89,
+          "col": 8
+        },
+        "end": {
+          "line": 107,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnityTexture2DArray:<CORE>/ShaderLibrary/Texture.hlsl:89:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnityTexture3D:<CORE>/ShaderLibrary/Texture.hlsl:153:8",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "UnityTexture3D",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnityTexture3D",
+      "declRange": {
+        "start": {
+          "line": 153,
+          "col": 8
+        },
+        "end": {
+          "line": 166,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnityTexture3D:<CORE>/ShaderLibrary/Texture.hlsl:153:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UnityTextureCube:<CORE>/ShaderLibrary/Texture.hlsl:119:8",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "UnityTextureCube",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UnityTextureCube",
+      "declRange": {
+        "start": {
+          "line": 119,
+          "col": 8
+        },
+        "end": {
+          "line": 138,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UnityTextureCube:<CORE>/ShaderLibrary/Texture.hlsl:119:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:UVMapping:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:13:8",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "name": "UVMapping",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:UVMapping",
+      "declRange": {
+        "start": {
+          "line": 13,
+          "col": 8
+        },
+        "end": {
+          "line": 33,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:UVMapping:<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl:13:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:v2f:<URP>/Shaders/Utils/FallbackError.shader:43:20",
+      "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
+      "name": "v2f",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FallbackError.shader",
+      "declKind": "type",
+      "typeRefId": "type:v2f",
+      "declRange": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:v2f:<URP>/Shaders/Utils/FallbackError.shader:43:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:v2f:<URP>/Shaders/Utils/FallbackLoading.shader:44:20",
+      "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
+      "name": "v2f",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FallbackLoading.shader",
+      "declKind": "type",
+      "typeRefId": "type:v2f",
+      "declRange": {
+        "start": {
+          "line": 44,
+          "col": 20
+        },
+        "end": {
+          "line": 48,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:v2f:<URP>/Shaders/Utils/FallbackLoading.shader:44:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:v2f:<URP>/Shaders/Utils/MaterialError.shader:39:20",
+      "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
+      "name": "v2f",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/MaterialError.shader",
+      "declKind": "type",
+      "typeRefId": "type:v2f",
+      "declRange": {
+        "start": {
+          "line": 39,
+          "col": 20
+        },
+        "end": {
+          "line": 42,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:v2f:<URP>/Shaders/Utils/MaterialError.shader:39:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:v2g:<URP>/Shaders/SpatialMappingWireframe.shader:40:20",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "v2g",
+      "scopeId": "scope:file:<URP>/Shaders/SpatialMappingWireframe.shader",
+      "declKind": "type",
+      "typeRefId": "type:v2g",
+      "declRange": {
+        "start": {
+          "line": 40,
+          "col": 20
+        },
+        "end": {
+          "line": 45,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:v2g:<URP>/Shaders/SpatialMappingWireframe.shader:40:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:44:8",
+      "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 44,
+          "col": 8
+        },
+        "end": {
+          "line": 54,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/ShaderLibrary/ObjectMotionVectors.hlsl:44:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:16:8",
+      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 16,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:16:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:15:8",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 15,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:15:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:18:8",
+      "fileId": "<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 8
+        },
+        "end": {
+          "line": 22,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:18:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Light2D.shader:41:20",
+      "fileId": "<URP>/Shaders/2D/Light2D.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Light2D.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 41,
+          "col": 20
+        },
+        "end": {
+          "line": 51,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Light2D.shader:41:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:125:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 125,
+          "col": 20
+        },
+        "end": {
+          "line": 128,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:125:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:47:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 47,
+          "col": 20
+        },
+        "end": {
+          "line": 50,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:47:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:86:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 86,
+          "col": 20
+        },
+        "end": {
+          "line": 89,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Lit-Default.shader:86:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 47,
+          "col": 20
+        },
+        "end": {
+          "line": 50,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:158:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 158,
+          "col": 20
+        },
+        "end": {
+          "line": 162,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:158:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:48:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 48,
+          "col": 20
+        },
+        "end": {
+          "line": 52,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:48:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:97:20",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 97,
+          "col": 20
+        },
+        "end": {
+          "line": 106,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:97:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:35:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 35,
+          "col": 20
+        },
+        "end": {
+          "line": 38,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:35:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:39:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 39,
+          "col": 20
+        },
+        "end": {
+          "line": 44,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader:39:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:40:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 40,
+          "col": 20
+        },
+        "end": {
+          "line": 44,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:40:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:93:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 93,
+          "col": 20
+        },
+        "end": {
+          "line": 96,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:93:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 110,
+          "col": 20
+        },
+        "end": {
+          "line": 115,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 45,
+          "col": 20
+        },
+        "end": {
+          "line": 50,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:102:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 102,
+          "col": 20
+        },
+        "end": {
+          "line": 106,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:102:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:151:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 151,
+          "col": 20
+        },
+        "end": {
+          "line": 155,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:151:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:49:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 53,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Lit-Default.shader:49:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:39:20",
+      "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 39,
+          "col": 20
+        },
+        "end": {
+          "line": 43,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/2D/Sprite-Unlit-Default.shader:39:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 19,
+          "col": 8
+        },
+        "end": {
+          "line": 31,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:19:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8",
+      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 8
+        },
+        "end": {
+          "line": 40,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BakedLitForwardPass.hlsl:18:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:113:20",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 113,
+          "col": 20
+        },
+        "end": {
+          "line": 118,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:113:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:51:20",
+      "fileId": "<URP>/Shaders/BRGPicking.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/BRGPicking.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 51,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/BRGPicking.shader:51:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/CameraMotionVectors.shader:32:20",
+      "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/CameraMotionVectors.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 32,
+          "col": 20
+        },
+        "end": {
+          "line": 37,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/CameraMotionVectors.shader:32:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 63,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/DepthNormalsPass.hlsl:19:8",
+      "fileId": "<URP>/Shaders/DepthNormalsPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/DepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 19,
+          "col": 8
+        },
+        "end": {
+          "line": 29,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/DepthNormalsPass.hlsl:19:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/DepthOnlyPass.hlsl:16:8",
+      "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/DepthOnlyPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 16,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/DepthOnlyPass.hlsl:16:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/LitDepthNormalsPass.hlsl:34:8",
+      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 34,
+          "col": 8
+        },
+        "end": {
+          "line": 54,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/LitDepthNormalsPass.hlsl:34:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/LitForwardPass.hlsl:31:8",
+      "fileId": "<URP>/Shaders/LitForwardPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/LitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 31,
+          "col": 8
+        },
+        "end": {
+          "line": 70,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/LitForwardPass.hlsl:31:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/LitGBufferPass.hlsl:35:8",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/LitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 35,
+          "col": 8
+        },
+        "end": {
+          "line": 71,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/LitGBufferPass.hlsl:35:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/ShadowCasterPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 24,
+          "col": 8
+        },
+        "end": {
+          "line": 31,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/ShadowCasterPass.hlsl:24:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 22,
+          "col": 8
+        },
+        "end": {
+          "line": 41,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/SimpleLitForwardPass.hlsl:20:8",
+      "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 57,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/SimpleLitForwardPass.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/SimpleLitGBufferPass.hlsl:23:8",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 23,
+          "col": 8
+        },
+        "end": {
+          "line": 57,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/SimpleLitGBufferPass.hlsl:23:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/SpatialMappingOcclusion.shader:33:20",
+      "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/SpatialMappingOcclusion.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 33,
+          "col": 20
+        },
+        "end": {
+          "line": 39,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/SpatialMappingOcclusion.shader:33:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainDetailLit.shader:102:20",
+      "fileId": "<URP>/Shaders/Terrain/TerrainDetailLit.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainDetailLit.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 102,
+          "col": 20
+        },
+        "end": {
+          "line": 115,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainDetailLit.shader:102:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl:17:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 8
+        },
+        "end": {
+          "line": 35,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl:17:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:17:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 8
+        },
+        "end": {
+          "line": 56,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:17:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:18:8",
+      "fileId": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 8
+        },
+        "end": {
+          "line": 28,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:18:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/UnlitForwardPass.hlsl:24:8",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 24,
+          "col": 8
+        },
+        "end": {
+          "line": 38,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/UnlitForwardPass.hlsl:24:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/UnlitGBufferPass.hlsl:19:8",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 19,
+          "col": 8
+        },
+        "end": {
+          "line": 27,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/UnlitGBufferPass.hlsl:19:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Utils/ClusterDeferred.hlsl:18:8",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 18,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/ClusterDeferred.hlsl:18:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8",
+      "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/FogDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 15,
+          "col": 8
+        },
+        "end": {
+          "line": 20,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/FogDeferred.hlsl:15:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Utils/StencilDeferred.hlsl:17:8",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 17,
+          "col": 8
+        },
+        "end": {
+          "line": 23,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/StencilDeferred.hlsl:17:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 30,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20"
+    },
+    {
+      "bindingId": "bind:sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "declKind": "type",
+      "typeRefId": "type:Varyings",
+      "declRange": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 29,
+          "col": 11
+        }
+      },
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "name": "VaryingsBlend",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsBlend",
+      "declRange": {
+        "start": {
+          "line": 74,
+          "col": 8
+        },
+        "end": {
+          "line": 81,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:16",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "name": "VaryingsCMB",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsCMB",
+      "declRange": {
+        "start": {
+          "line": 29,
+          "col": 16
+        },
+        "end": {
+          "line": 34,
+          "col": 11
+        }
+      },
+      "symbolId": "sym:struct:VaryingsCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "name": "VaryingsDepthNormal",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsDepthNormal",
+      "declRange": {
+        "start": {
+          "line": 15,
+          "col": 8
+        },
+        "end": {
+          "line": 33,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "VaryingsDepthNormalsParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsDepthNormalsParticle",
+      "declRange": {
+        "start": {
+          "line": 124,
+          "col": 8
+        },
+        "end": {
+          "line": 151,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsDepthNormalsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "VaryingsDepthOnlyParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsDepthOnlyParticle",
+      "declRange": {
+        "start": {
+          "line": 83,
+          "col": 8
+        },
+        "end": {
+          "line": 98,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsDepthOnlyParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "name": "VaryingsEdge",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsEdge",
+      "declRange": {
+        "start": {
+          "line": 41,
+          "col": 8
+        },
+        "end": {
+          "line": 47,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsLean:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:520:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "VaryingsLean",
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsLean",
+      "declRange": {
+        "start": {
+          "line": 520,
+          "col": 8
+        },
+        "end": {
+          "line": 525,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsLean:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:520:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "name": "VaryingsNeighbor",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsNeighbor",
+      "declRange": {
+        "start": {
+          "line": 108,
+          "col": 8
+        },
+        "end": {
+          "line": 114,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8",
+      "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "name": "VaryingsParticle",
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesInput.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VaryingsParticle",
+      "declRange": {
+        "start": {
+          "line": 25,
+          "col": 8
+        },
+        "end": {
+          "line": 64,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VaryingsParticle:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8",
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "name": "VertexNormalInputs",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VertexNormalInputs",
+      "declRange": {
+        "start": {
+          "line": 267,
+          "col": 8
+        },
+        "end": {
+          "line": 272,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8",
+      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
+      "name": "VertexPositionInputs",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VertexPositionInputs",
+      "declRange": {
+        "start": {
+          "line": 259,
+          "col": 8
+        },
+        "end": {
+          "line": 265,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VtInputParameters:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:8",
+      "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "name": "VtInputParameters",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VtInputParameters",
+      "declRange": {
+        "start": {
+          "line": 20,
+          "col": 8
+        },
+        "end": {
+          "line": 32,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VtInputParameters:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:131:8",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VTProperty",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VTProperty",
+      "declRange": {
+        "start": {
+          "line": 131,
+          "col": 8
+        },
+        "end": {
+          "line": 138,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:131:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:22:16",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VTProperty",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VTProperty",
+      "declRange": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 22,
+          "col": 48
+        }
+      },
+      "symbolId": "sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:22:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:350:8",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VTProperty",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VTProperty",
+      "declRange": {
+        "start": {
+          "line": 350,
+          "col": 8
+        },
+        "end": {
+          "line": 361,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VTProperty:<CORE>/ShaderLibrary/TextureStack.hlsl:350:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:VTPropertyWithTextureType:<CORE>/ShaderLibrary/TextureStack.hlsl:23:16",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VTPropertyWithTextureType",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VTPropertyWithTextureType",
+      "declRange": {
+        "start": {
+          "line": 23,
+          "col": 16
+        },
+        "end": {
+          "line": 23,
+          "col": 82
+        }
+      },
+      "symbolId": "sym:struct:VTPropertyWithTextureType:<CORE>/ShaderLibrary/TextureStack.hlsl:23:16"
+    },
+    {
+      "bindingId": "bind:sym:struct:VTPropertyWithTextureType:<CORE>/ShaderLibrary/TextureStack.hlsl:432:8",
+      "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "name": "VTPropertyWithTextureType",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:VTPropertyWithTextureType",
+      "declRange": {
+        "start": {
+          "line": 432,
+          "col": 8
+        },
+        "end": {
+          "line": 436,
+          "col": 3
+        }
+      },
+      "symbolId": "sym:struct:VTPropertyWithTextureType:<CORE>/ShaderLibrary/TextureStack.hlsl:432:8"
+    },
+    {
+      "bindingId": "bind:sym:struct:Wave:<CORE>/ShaderLibrary/Threading.hlsl:49:12",
+      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
+      "name": "Wave",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
+      "declKind": "type",
+      "typeRefId": "type:Wave",
+      "declRange": {
+        "start": {
+          "line": 49,
+          "col": 12
+        },
+        "end": {
+          "line": 93,
+          "col": 7
+        }
+      },
+      "symbolId": "sym:struct:Wave:<CORE>/ShaderLibrary/Threading.hlsl:49:12"
+    }
+  ]
+}

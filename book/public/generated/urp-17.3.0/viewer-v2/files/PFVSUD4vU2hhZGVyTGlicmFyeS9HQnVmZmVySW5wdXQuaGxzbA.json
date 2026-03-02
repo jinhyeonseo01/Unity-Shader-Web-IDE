@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.238Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.722Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVySW5wdXQuaGxzbA",
@@ -18,30 +18,6 @@
       "startLine": 1,
       "endLine": 192,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:104:UnpackGBuffers",
-      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "startLine": 104,
-      "endLine": 129,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:133:GBufferDataToSurfaceData",
-      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "startLine": 133,
-      "endLine": 145,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:149:GBufferDataToBRDFData",
-      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/GBufferInput.hlsl",
-      "startLine": 149,
-      "endLine": 185,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -62,34 +38,6 @@
     "sym:function:LoadGBuffers:<URP>/ShaderLibrary/GBufferInput.hlsl:63:6",
     "sym:function:UnpackGBuffers:<URP>/ShaderLibrary/GBufferInput.hlsl:104:13",
     "sym:function:GBufferDataToSurfaceData:<URP>/ShaderLibrary/GBufferInput.hlsl:133:13",
-    "sym:function:GBufferDataToBRDFData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10",
-    "symv2:function:UnpackGBuffers:<URP>/ShaderLibrary/GBufferInput.hlsl:104:13",
-    "symv2:parameter:unCoord2:<URP>/ShaderLibrary/GBufferInput.hlsl:104:34",
-    "symv2:variable:gBuffer0:<URP>/ShaderLibrary/GBufferInput.hlsl:106:11",
-    "symv2:variable:gBuffer1:<URP>/ShaderLibrary/GBufferInput.hlsl:107:11",
-    "symv2:variable:gBuffer2:<URP>/ShaderLibrary/GBufferInput.hlsl:108:11",
-    "symv2:variable:depth:<URP>/ShaderLibrary/GBufferInput.hlsl:109:11",
-    "symv2:variable:renderingLayers:<URP>/ShaderLibrary/GBufferInput.hlsl:110:10",
-    "symv2:variable:shadowMask:<URP>/ShaderLibrary/GBufferInput.hlsl:111:11",
-    "symv2:variable:gBufferData:<URP>/ShaderLibrary/GBufferInput.hlsl:115:17",
-    "symv2:variable:gBufferData:<URP>/ShaderLibrary/GBufferInput.hlsl:128:12",
-    "symv2:function:GBufferDataToSurfaceData:<URP>/ShaderLibrary/GBufferInput.hlsl:133:13",
-    "symv2:parameter:gBufferData:<URP>/ShaderLibrary/GBufferInput.hlsl:133:50",
-    "symv2:variable:surfaceData:<URP>/ShaderLibrary/GBufferInput.hlsl:135:17",
-    "symv2:variable:surfaceData:<URP>/ShaderLibrary/GBufferInput.hlsl:144:12",
-    "symv2:function:GBufferDataToBRDFData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10",
-    "symv2:parameter:gBufferData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:44",
-    "symv2:variable:albedo:<URP>/ShaderLibrary/GBufferInput.hlsl:151:11",
-    "symv2:variable:specular:<URP>/ShaderLibrary/GBufferInput.hlsl:152:11",
-    "symv2:variable:materialFlags:<URP>/ShaderLibrary/GBufferInput.hlsl:153:10",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/GBufferInput.hlsl:154:10",
-    "symv2:variable:brdfData:<URP>/ShaderLibrary/GBufferInput.hlsl:156:14",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/GBufferInput.hlsl:157:10",
-    "symv2:variable:brdfDiffuse:<URP>/ShaderLibrary/GBufferInput.hlsl:159:11",
-    "symv2:variable:brdfSpecular:<URP>/ShaderLibrary/GBufferInput.hlsl:160:11",
-    "symv2:variable:reflectivity:<URP>/ShaderLibrary/GBufferInput.hlsl:161:10",
-    "symv2:variable:oneMinusReflectivity:<URP>/ShaderLibrary/GBufferInput.hlsl:162:10",
-    "symv2:variable:metallic:<URP>/ShaderLibrary/GBufferInput.hlsl:177:14",
-    "symv2:variable:brdfData:<URP>/ShaderLibrary/GBufferInput.hlsl:184:12"
+    "sym:function:GBufferDataToBRDFData:<URP>/ShaderLibrary/GBufferInput.hlsl:149:10"
   ]
 }

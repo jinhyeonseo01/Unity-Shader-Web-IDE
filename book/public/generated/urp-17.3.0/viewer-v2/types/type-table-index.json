@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:28.271Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T20:48",
+  "kind": "shader-viewer-type-table-index-v3",
+  "typeCount": 2022,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "type-table-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/types/type-table-0000.json",
+      "entryCount": 2022,
+      "byteSize": 697080
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.354Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.850Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs",
@@ -31,8 +31,6 @@
   "symbolIds": [
     "sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11",
-    "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7",
-    "symv2:variable:uv:<URP>/Shaders/SimpleLitMetaPass.hlsl:8:12",
-    "symv2:variable:metaInput:<URP>/Shaders/SimpleLitMetaPass.hlsl:9:15"
+    "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7"
   ]
 }

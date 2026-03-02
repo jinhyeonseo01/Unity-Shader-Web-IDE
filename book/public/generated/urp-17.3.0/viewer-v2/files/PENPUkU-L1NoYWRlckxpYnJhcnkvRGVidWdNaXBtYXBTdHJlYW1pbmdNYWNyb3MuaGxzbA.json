@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.164Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.660Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA",
@@ -31,10 +31,6 @@
   "symbolIds": [
     "sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9",
     "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9",
-    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9",
-    "symv2:variable:unity_MipmapStreaming_DebugTex_ST:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:6:12",
-    "symv2:variable:unity_MipmapStreaming_DebugTex_TexelSize:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:7:12",
-    "symv2:variable:unity_MipmapStreaming_DebugTex_MipInfo:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:8:12",
-    "symv2:variable:unity_MipmapStreaming_DebugTex_StreamInfo:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:9:12"
+    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9"
   ]
 }

@@ -1,0 +1,327 @@
+import type {
+  ViewerV2LocalScope,
+  ViewerV2Reference,
+  ViewerV2Symbol,
+  ViewerV2TypeRef,
+} from "../../types";
+import { normalizeTypeName, parseNumericType } from "../semantic/type-system";
+import type {
+  BindingDeclKind,
+  BindingEntry,
+  ScopeNode,
+  SemanticIrBuildInput,
+  SemanticIrDocument,
+  SemanticUseEntry,
+  SemanticUseKind,
+  StructFieldEntry,
+  StructTypeEntry,
+  TypeRef,
+  TypeRefKind,
+} from "./types";
+
+const UNKNOWN_TYPE_ID = "type:unknown";
+
+function typeRefKindFromName(name: string): TypeRefKind {
+  const shape = parseNumericType(name);
+  if (shape) {
+    if (shape.rows > 1 && shape.cols > 1) return "matrix";
+    if (shape.rows > 1 || shape.cols > 1) return "vector";
+    return "primitive";
+  }
+  if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+    return "struct";
+  }
+  return "unknown";
+}
+
+function createTypeRefFromName(typeName: string): TypeRef {
+  const normalized = normalizeTypeName(typeName) || "unknown";
+  const kind = normalized === "unknown" ? "unknown" : typeRefKindFromName(normalized);
+  const shape = parseNumericType(normalized);
+  if (shape) {
+    return {
+      typeRefId: `type:${normalized}`,
+      kind,
+      name: normalized,
+      rows: shape.rows,
+      cols: shape.cols,
+    };
+  }
+  return {
+    typeRefId: `type:${normalized}`,
+    kind,
+    name: normalized,
+  };
+}
+
+function mapDeclKind(kind: ViewerV2Symbol["kind"]): BindingDeclKind | null {
+  if (kind === "parameter") return "param";
+  if (kind === "variable") return "local";
+  if (kind === "field") return "field";
+  if (kind === "function") return "function";
+  if (kind === "macro") return "macro";
+  if (kind === "include") return "include";
+  if (kind === "type-alias" || kind === "struct" || kind === "cbuffer") return "type";
+  return null;
+}
+
+function mapUseKind(ref: ViewerV2Reference): SemanticUseKind {
+  if (ref.refKind === "definition") return "definition";
+  if (ref.refKind === "include") return "include";
+  if (ref.refKind === "attribute") return "directive";
+  if (ref.refKind === "call" || ref.accessMode === "call") return "call";
+  if (ref.refKind === "write" || ref.accessMode === "write") return "write";
+  if (ref.refKind === "read" || ref.accessMode === "read") return "read";
+  return "read";
+}
+
+function ensureRootScope(fileId: string, scopes: ViewerV2LocalScope[]): ViewerV2LocalScope[] {
+  if (scopes.some((scope) => scope.kind === "file")) return scopes;
+  return [
+    {
+      scopeId: `scope:file:${fileId}`,
+      fileId,
+      parentScopeId: null,
+      startLine: 1,
+      endLine: 1_000_000,
+      kind: "file",
+    },
+    ...scopes,
+  ];
+}
+
+function buildScopeGraph(fileId: string, localScopes: ViewerV2LocalScope[]): ScopeNode[] {
+  const normalized = ensureRootScope(fileId, localScopes);
+  const byId = new Map<string, ScopeNode>();
+  for (const scope of normalized) {
+    byId.set(scope.scopeId, {
+      scopeId: scope.scopeId,
+      fileId: scope.fileId,
+      parentScopeId: scope.parentScopeId || null,
+      kind: scope.kind,
+      range: {
+        start: { line: scope.startLine, col: 1 },
+        end: { line: scope.endLine, col: 1 },
+      },
+      children: [],
+    });
+  }
+  for (const node of byId.values()) {
+    if (!node.parentScopeId) continue;
+    const parent = byId.get(node.parentScopeId);
+    if (!parent) continue;
+    parent.children.push(node.scopeId);
+  }
+  return [...byId.values()];
+}
+
+function ensureTypeRef(
+  types: TypeRef[],
+  byId: Map<string, TypeRef>,
+  byName: Map<string, string[]>,
+  sourceTypeName: string | null | undefined,
+): string {
+  const normalized = normalizeTypeName(sourceTypeName || "") || "unknown";
+  const nextId = `type:${normalized}`;
+  if (!byId.has(nextId)) {
+    const created =
+      normalized === "unknown"
+        ? {
+          typeRefId: UNKNOWN_TYPE_ID,
+          kind: "unknown" as const,
+          name: "unknown",
+        }
+        : createTypeRefFromName(normalized);
+    byId.set(created.typeRefId, created);
+    types.push(created);
+    const lowered = created.name.toLowerCase();
+    const list = byName.get(lowered) || [];
+    if (!list.includes(created.typeRefId)) {
+      list.push(created.typeRefId);
+      byName.set(lowered, list);
+    }
+  }
+  return byId.has(nextId) ? nextId : UNKNOWN_TYPE_ID;
+}
+
+function collectFallbackTypes(symbols: ViewerV2Symbol[], explicit: string[] | undefined): string[] {
+  const out = new Set<string>(explicit || []);
+  for (const symbol of symbols) {
+    if (!symbol.detail) continue;
+    const normalized = normalizeTypeName(symbol.detail);
+    if (normalized) out.add(normalized);
+  }
+  for (const primitive of ["void", "bool", "int", "uint", "half", "float", "double"]) {
+    out.add(primitive);
+  }
+  return [...out];
+}
+
+function buildStructRegistry(
+  symbols: ViewerV2Symbol[],
+  resolveTypeRef: (typeName: string | null | undefined) => string,
+): {
+  structs: StructTypeEntry[];
+  structByTypeRefId: Map<string, StructTypeEntry>;
+  structByName: Map<string, StructTypeEntry[]>;
+} {
+  const structSymbols = symbols.filter((symbol) => symbol.kind === "struct");
+  const fieldsByContainer = new Map<string, ViewerV2Symbol[]>();
+  for (const field of symbols) {
+    if (field.kind !== "field" || !field.containerSymbolId) continue;
+    const list = fieldsByContainer.get(field.containerSymbolId) || [];
+    list.push(field);
+    fieldsByContainer.set(field.containerSymbolId, list);
+  }
+
+  const structs: StructTypeEntry[] = [];
+  const structByTypeRefId = new Map<string, StructTypeEntry>();
+  const structByName = new Map<string, StructTypeEntry[]>();
+
+  for (const structSymbol of structSymbols) {
+    const structTypeRefId = resolveTypeRef(structSymbol.name);
+    const fields: StructFieldEntry[] = (fieldsByContainer.get(structSymbol.symbolId) || [])
+      .map((field) => ({
+        fieldId: `field:${field.symbolId}`,
+        name: field.name,
+        typeRefId: resolveTypeRef(field.detail || null),
+        range: field.range,
+        symbolId: field.symbolId,
+      }));
+    const entry: StructTypeEntry = {
+      typeRefId: structTypeRefId,
+      name: structSymbol.name,
+      fileId: structSymbol.fileId,
+      scopeId: structSymbol.scopeId || `scope:file:${structSymbol.fileId}`,
+      symbolId: structSymbol.symbolId,
+      fields,
+    };
+    structs.push(entry);
+    structByTypeRefId.set(entry.typeRefId, entry);
+    const byName = structByName.get(entry.name) || [];
+    byName.push(entry);
+    structByName.set(entry.name, byName);
+  }
+
+  return { structs, structByTypeRefId, structByName };
+}
+
+function createEmptySemanticIr(fileId: string): SemanticIrDocument {
+  return {
+    fileId,
+    scopes: [],
+    scopeById: new Map<string, ScopeNode>(),
+    typeRefs: [],
+    typeRefById: new Map<string, TypeRef>(),
+    typeRefByName: new Map<string, string[]>(),
+    bindings: [],
+    bindingsByScopeId: new Map<string, BindingEntry[]>(),
+    bindingsByName: new Map<string, BindingEntry[]>(),
+    structs: [],
+    structByTypeRefId: new Map<string, StructTypeEntry>(),
+    structByName: new Map<string, StructTypeEntry[]>(),
+    uses: [],
+  };
+}
+
+export function buildSemanticIr(input: SemanticIrBuildInput): SemanticIrDocument {
+  if (!input || !input.fileId) {
+    return createEmptySemanticIr("unknown");
+  }
+
+  const document = createEmptySemanticIr(input.fileId);
+  const scopes = buildScopeGraph(input.fileId, input.localScopes || []);
+  document.scopes = scopes;
+  document.scopeById = new Map(scopes.map((scope) => [scope.scopeId, scope]));
+
+  const fallbackTypes = collectFallbackTypes(input.symbols || [], input.fallbackTypes);
+  for (const typeName of fallbackTypes) {
+    const typeRef = createTypeRefFromName(typeName);
+    if (document.typeRefById.has(typeRef.typeRefId)) continue;
+    document.typeRefById.set(typeRef.typeRefId, typeRef);
+    document.typeRefs.push(typeRef);
+    const lowered = typeRef.name.toLowerCase();
+    const list = document.typeRefByName.get(lowered) || [];
+    list.push(typeRef.typeRefId);
+    document.typeRefByName.set(lowered, list);
+  }
+  if (!document.typeRefById.has(UNKNOWN_TYPE_ID)) {
+    const unknown: TypeRef = {
+      typeRefId: UNKNOWN_TYPE_ID,
+      kind: "unknown",
+      name: "unknown",
+    };
+    document.typeRefById.set(UNKNOWN_TYPE_ID, unknown);
+    document.typeRefs.push(unknown);
+    document.typeRefByName.set("unknown", [UNKNOWN_TYPE_ID]);
+  }
+
+  const resolveTypeRef = (typeName: string | null | undefined): string =>
+    ensureTypeRef(document.typeRefs, document.typeRefById, document.typeRefByName, typeName);
+
+  const { structs, structByTypeRefId, structByName } = buildStructRegistry(input.symbols || [], resolveTypeRef);
+  document.structs = structs;
+  document.structByTypeRefId = structByTypeRefId;
+  document.structByName = structByName;
+
+  const bindings: BindingEntry[] = [];
+  for (const symbol of input.symbols || []) {
+    const declKind = mapDeclKind(symbol.kind);
+    if (!declKind) continue;
+    const typeRefId = symbol.kind === "function"
+      ? resolveTypeRef(symbol.detail || null)
+      : resolveTypeRef(symbol.detail || symbol.name);
+    const binding: BindingEntry = {
+      bindingId: `bind:${symbol.symbolId}`,
+      fileId: symbol.fileId,
+      name: symbol.name,
+      scopeId: symbol.scopeId || `scope:file:${symbol.fileId}`,
+      declKind,
+      typeRefId,
+      declRange: symbol.range,
+      symbolId: symbol.symbolId,
+    };
+    bindings.push(binding);
+  }
+
+  document.bindings = bindings;
+  const bindingsByScopeId = new Map<string, BindingEntry[]>();
+  const bindingsByName = new Map<string, BindingEntry[]>();
+  for (const binding of bindings) {
+    const scopeList = bindingsByScopeId.get(binding.scopeId) || [];
+    scopeList.push(binding);
+    bindingsByScopeId.set(binding.scopeId, scopeList);
+
+    const nameList = bindingsByName.get(binding.name) || [];
+    nameList.push(binding);
+    bindingsByName.set(binding.name, nameList);
+  }
+  document.bindingsByScopeId = bindingsByScopeId;
+  document.bindingsByName = bindingsByName;
+
+  const uses: SemanticUseEntry[] = (input.references || []).map((ref) => ({
+    useId: `use:${ref.refId}`,
+    fileId: ref.fileId,
+    useKind: mapUseKind(ref),
+    targetId: ref.symbolId || null,
+    range: ref.range,
+    contextScopeId: ref.contextScopeId || null,
+  }));
+  document.uses = uses;
+
+  return document;
+}
+
+// Normalize generated index payload records into semantic IR runtime types.
+export function toSemanticTypeRef(record: ViewerV2TypeRef): TypeRef {
+  return {
+    typeRefId: record.typeRefId,
+    kind: record.kind,
+    name: record.name,
+    elementTypeId: record.elementTypeId ?? null,
+    rows: record.rows ?? null,
+    cols: record.cols ?? null,
+    arraySize: record.arraySize ?? null,
+    targetTypeId: record.targetTypeId ?? null,
+  };
+}

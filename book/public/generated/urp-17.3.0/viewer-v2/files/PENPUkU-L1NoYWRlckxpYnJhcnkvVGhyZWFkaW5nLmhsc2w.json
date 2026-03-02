@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.213Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.696Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w",
@@ -18,54 +18,6 @@
       "startLine": 1,
       "endLine": 201,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:49:Wave",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 49,
-      "endLine": 93,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:95:GroupBallot",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 95,
-      "endLine": 111,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Threading.hlsl:99:CountBits",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 99,
-      "endLine": 110,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Threading.hlsl:113:Group",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 113,
-      "endLine": 191,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Threading.hlsl:119:GetWave",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 119,
-      "endLine": 127,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Threading.hlsl:151:RemapLaneTo8x16",
-      "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Threading.hlsl",
-      "startLine": 151,
-      "endLine": 156,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -86,30 +38,6 @@
     "sym:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12",
     "sym:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12",
     "sym:include:ThreadingEmuImpl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:195:15",
-    "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15",
-    "symv2:struct:Wave:<CORE>/ShaderLibrary/Threading.hlsl:49:12",
-    "symv2:field:indexG:<CORE>/ShaderLibrary/Threading.hlsl:52:14",
-    "symv2:field:indexW:<CORE>/ShaderLibrary/Threading.hlsl:53:14",
-    "symv2:field:indexL:<CORE>/ShaderLibrary/Threading.hlsl:55:14",
-    "symv2:field:offset:<CORE>/ShaderLibrary/Threading.hlsl:56:14",
-    "symv2:variable:indexG:<CORE>/ShaderLibrary/Threading.hlsl:52:14",
-    "symv2:variable:indexW:<CORE>/ShaderLibrary/Threading.hlsl:53:14",
-    "symv2:variable:indexL:<CORE>/ShaderLibrary/Threading.hlsl:55:14",
-    "symv2:variable:offset:<CORE>/ShaderLibrary/Threading.hlsl:56:14",
-    "symv2:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12",
-    "symv2:field:result:<CORE>/ShaderLibrary/Threading.hlsl:109:20",
-    "symv2:function:CountBits:<CORE>/ShaderLibrary/Threading.hlsl:99:14",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Threading.hlsl:101:18",
-    "symv2:variable:result:<CORE>/ShaderLibrary/Threading.hlsl:109:20",
-    "symv2:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12",
-    "symv2:field:groupIndex:<CORE>/ShaderLibrary/Threading.hlsl:115:15",
-    "symv2:field:groupID:<CORE>/ShaderLibrary/Threading.hlsl:116:15",
-    "symv2:field:dispatchID:<CORE>/ShaderLibrary/Threading.hlsl:117:15",
-    "symv2:field:wave:<CORE>/ShaderLibrary/Threading.hlsl:121:18",
-    "symv2:field:wave:<CORE>/ShaderLibrary/Threading.hlsl:126:20",
-    "symv2:function:GetWave:<CORE>/ShaderLibrary/Threading.hlsl:119:14",
-    "symv2:variable:wave:<CORE>/ShaderLibrary/Threading.hlsl:121:18",
-    "symv2:variable:wave:<CORE>/ShaderLibrary/Threading.hlsl:126:20",
-    "symv2:function:RemapLaneTo8x16:<CORE>/ShaderLibrary/Threading.hlsl:151:15"
+    "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15"
   ]
 }

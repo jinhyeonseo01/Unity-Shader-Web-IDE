@@ -1,13 +1,16 @@
 import type {
   Range,
+  ViewerV2Binding,
   ViewerV2CompletionItem,
   ViewerV2Diagnostic,
+  ViewerV2DomainKind,
   ViewerV2Hover,
   ViewerV2Location,
   ViewerV2OutlineItem,
   ViewerV2SignatureHelp,
   ViewerV2Symbol,
   ViewerV2Reference,
+  ViewerV2TypeRef,
   ViewerV2SemanticTokens,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
@@ -27,10 +30,15 @@ export type LSMapResponse = {
 export type LSRequestMap = {
   configureProject: {
     payload: {
+      schemaVersion: "3.0";
       catalog: UnityLanguageCatalog;
       files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
-      symbols: ViewerV2Symbol[];
-      references: ViewerV2Reference[];
+      domains: Record<ViewerV2DomainKind, {
+        symbols: ViewerV2Symbol[];
+        references: ViewerV2Reference[];
+      }>;
+      types: ViewerV2TypeRef[];
+      bindings: ViewerV2Binding[];
       includeGraph: Array<{
         sourceFileId?: string;
         fileId?: string;

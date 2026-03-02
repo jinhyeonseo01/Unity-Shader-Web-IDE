@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.219Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.701Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVydGV4Q3ViZVNsaWNpbmcuaGxzbA",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 55,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:ComputeCubeSliceVertexPositionRWS",
-      "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
-      "startLine": 31,
-      "endLine": 51,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -38,17 +30,6 @@
   ],
   "symbolIds": [
     "sym:macro:VERTEX_CUBE_SLICING:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10",
-    "sym:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8",
-    "symv2:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8",
-    "symv2:parameter:cameraViewDirection:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:49",
-    "symv2:parameter:planeDistance:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:76",
-    "symv2:parameter:vertexId:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:95",
-    "symv2:variable:position:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:33:12",
-    "symv2:variable:vidx1:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:37:13",
-    "symv2:variable:vidx2:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:38:13",
-    "symv2:variable:vecV1:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:39:16",
-    "symv2:variable:vecV2:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:40:16",
-    "symv2:variable:intersection:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:42:16",
-    "symv2:variable:position:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:50:12"
+    "sym:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8"
   ]
 }

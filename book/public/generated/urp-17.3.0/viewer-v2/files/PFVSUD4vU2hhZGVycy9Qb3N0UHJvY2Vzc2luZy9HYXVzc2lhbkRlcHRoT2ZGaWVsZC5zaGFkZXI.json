@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.337Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.830Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9HYXVzc2lhbkRlcHRoT2ZGaWVsZC5zaGFkZXI",
@@ -110,30 +110,6 @@
       "startLine": 1,
       "endLine": 292,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:PrefilterOutput",
-      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "startLine": 75,
-      "endLine": 79,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:FragPrefilter",
-      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "startLine": 81,
-      "endLine": 137,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:Blur",
-      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
-      "startLine": 139,
-      "endLine": 176,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -202,32 +178,6 @@
     "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:243:9",
     "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:255:9",
     "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:267:9",
-    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9",
-    "symv2:pragma:target:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:5:17",
-    "symv2:struct:PrefilterOutput:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:75:16",
-    "symv2:field:coc:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:77:19",
-    "symv2:field:color:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:78:19",
-    "symv2:function:FragPrefilter:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:25",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:48",
-    "symv2:function:Blur:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:15",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:29",
-    "symv2:parameter:dir:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:43",
-    "symv2:parameter:premultiply:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:139:54",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:238:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:239:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:248:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:249:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:250:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:251:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:260:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:261:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:263:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:272:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:273:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:275:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:284:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:285:25",
-    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:286:25",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:287:25"
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:279:9"
   ]
 }

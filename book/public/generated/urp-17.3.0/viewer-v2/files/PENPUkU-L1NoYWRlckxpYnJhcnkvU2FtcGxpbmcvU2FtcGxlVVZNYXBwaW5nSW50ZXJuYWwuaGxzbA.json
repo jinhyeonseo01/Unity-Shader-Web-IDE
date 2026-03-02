@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.197Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.684Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nSW50ZXJuYWwuaGxzbA",
@@ -45,9 +45,6 @@
     "sym:macro:ADD_NORMAL_FUNC_SUFFIX:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:58:9",
     "sym:macro:UNPACK_NORMAL_FUNC:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:59:9",
     "sym:macro:UNPACK_DERIVATIVE_FUNC:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:60:9",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:61:11",
-    "symv2:variable:triplanarWeights:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:11:15",
-    "symv2:variable:val:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:12:15",
-    "symv2:variable:val:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:21:16"
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl:61:11"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.357Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.853Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXRJbnB1dC5obHNs",
@@ -29,7 +29,6 @@
     }
   ],
   "symbolIds": [
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl:2:11",
-    "symv2:variable:_MainTex_ST:<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl:5:8"
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl:2:11"
   ]
 }

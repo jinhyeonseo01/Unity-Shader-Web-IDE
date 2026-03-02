@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.224Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.707Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Core.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Db3JlLmhsc2w",
@@ -18,22 +18,6 @@
       "startLine": 1,
       "endLine": 278,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/Core.hlsl:259:VertexPositionInputs",
-      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
-      "startLine": 259,
-      "endLine": 265,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/Core.hlsl:267:VertexNormalInputs",
-      "fileId": "<URP>/ShaderLibrary/Core.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/Core.hlsl",
-      "startLine": 267,
-      "endLine": 272,
-      "kind": "struct"
     }
   ],
   "tokenContexts": [
@@ -152,22 +136,6 @@
     "sym:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8",
     "sym:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl:<URP>/ShaderLibrary/Core.hlsl:274:11",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11",
-    "symv2:struct:VertexPositionInputs:<URP>/ShaderLibrary/Core.hlsl:259:8",
-    "symv2:field:positionWS:<URP>/ShaderLibrary/Core.hlsl:261:12",
-    "symv2:field:positionVS:<URP>/ShaderLibrary/Core.hlsl:262:12",
-    "symv2:field:positionCS:<URP>/ShaderLibrary/Core.hlsl:263:12",
-    "symv2:field:positionNDC:<URP>/ShaderLibrary/Core.hlsl:264:12",
-    "symv2:variable:positionWS:<URP>/ShaderLibrary/Core.hlsl:261:12",
-    "symv2:variable:positionVS:<URP>/ShaderLibrary/Core.hlsl:262:12",
-    "symv2:variable:positionCS:<URP>/ShaderLibrary/Core.hlsl:263:12",
-    "symv2:variable:positionNDC:<URP>/ShaderLibrary/Core.hlsl:264:12",
-    "symv2:struct:VertexNormalInputs:<URP>/ShaderLibrary/Core.hlsl:267:8",
-    "symv2:field:tangentWS:<URP>/ShaderLibrary/Core.hlsl:269:11",
-    "symv2:field:bitangentWS:<URP>/ShaderLibrary/Core.hlsl:270:11",
-    "symv2:field:normalWS:<URP>/ShaderLibrary/Core.hlsl:271:12",
-    "symv2:variable:tangentWS:<URP>/ShaderLibrary/Core.hlsl:269:11",
-    "symv2:variable:bitangentWS:<URP>/ShaderLibrary/Core.hlsl:270:11",
-    "symv2:variable:normalWS:<URP>/ShaderLibrary/Core.hlsl:271:12"
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Core.hlsl:275:11"
   ]
 }

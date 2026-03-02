@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.283Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.768Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1Qcm9qZWN0ZWQuc2hhZGVy",
@@ -50,22 +50,6 @@
       "startLine": 1,
       "endLine": 114,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Projected.shader:44:vert",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Projected.shader",
-      "startLine": 44,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Projected.shader:92:vert",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Projected.shader",
-      "startLine": 92,
-      "endLine": 95,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -100,14 +84,6 @@
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Projected.shader:84:23",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShadowProjectVertex.hlsl:<URP>/Shaders/2D/Shadow2D-Projected.shader:85:23",
     "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Projected.shader:92:22",
-    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Projected.shader:97:19",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Projected.shader:34:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Projected.shader:35:21",
-    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Projected.shader:44:22",
-    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Projected.shader:44:22",
-    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Projected.shader:81:21",
-    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Projected.shader:82:21",
-    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Projected.shader:92:22",
-    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Projected.shader:92:22"
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Projected.shader:97:19"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.345Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.840Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy",
@@ -123,13 +123,6 @@
     "sym:macro:USE_FULL_PRECISION_BLIT_TEXTURE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25",
     "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:54:27",
     "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:60:9",
-    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27",
-    "symv2:pragma:multi_compile_local:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:10:17",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:30:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:31:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:52:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:53:25",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:64:25",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:65:25"
+    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27"
   ]
 }

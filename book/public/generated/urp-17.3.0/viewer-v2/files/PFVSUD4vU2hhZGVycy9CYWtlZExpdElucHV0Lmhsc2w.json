@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.293Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.777Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/BakedLitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdElucHV0Lmhsc2w",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 55,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/BakedLitInput.hlsl:34:SetupDOTSBakedLitMaterialPropertyCaches",
-      "fileId": "<URP>/Shaders/BakedLitInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/BakedLitInput.hlsl",
-      "startLine": 34,
-      "endLine": 41,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -46,14 +38,6 @@
     "sym:macro:_Cutoff:<URP>/Shaders/BakedLitInput.hlsl:47:9",
     "sym:macro:_Glossiness:<URP>/Shaders/BakedLitInput.hlsl:48:9",
     "sym:macro:_Metallic:<URP>/Shaders/BakedLitInput.hlsl:49:9",
-    "sym:macro:_Surface:<URP>/Shaders/BakedLitInput.hlsl:50:9",
-    "symv2:variable:_BaseMap_ST:<URP>/Shaders/BakedLitInput.hlsl:8:12",
-    "symv2:variable:_BaseMap_TexelSize:<URP>/Shaders/BakedLitInput.hlsl:9:12",
-    "symv2:variable:_BaseColor:<URP>/Shaders/BakedLitInput.hlsl:10:11",
-    "symv2:variable:_Cutoff:<URP>/Shaders/BakedLitInput.hlsl:11:10",
-    "symv2:variable:_Glossiness:<URP>/Shaders/BakedLitInput.hlsl:12:10",
-    "symv2:variable:_Metallic:<URP>/Shaders/BakedLitInput.hlsl:13:10",
-    "symv2:variable:_Surface:<URP>/Shaders/BakedLitInput.hlsl:14:10",
-    "symv2:function:SetupDOTSBakedLitMaterialPropertyCaches:<URP>/Shaders/BakedLitInput.hlsl:34:6"
+    "sym:macro:_Surface:<URP>/Shaders/BakedLitInput.hlsl:50:9"
   ]
 }

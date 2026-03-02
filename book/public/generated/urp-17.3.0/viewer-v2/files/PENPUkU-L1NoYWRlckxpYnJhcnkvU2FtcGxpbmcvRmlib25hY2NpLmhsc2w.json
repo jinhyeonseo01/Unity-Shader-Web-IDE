@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.195Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.681Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvRmlib25hY2NpLmhsc2w",
@@ -18,62 +18,6 @@
       "startLine": 1,
       "endLine": 307,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:11:Fibonacci2dSeq",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 11,
-      "endLine": 17,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:23:Golden2dSeq",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 23,
-      "endLine": 28,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:248:Fibonacci2d",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 248,
-      "endLine": 273,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:275:SampleDiskGolden",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 275,
-      "endLine": 279,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:282:SampleDiskFibonacci",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 282,
-      "endLine": 286,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:289:SampleHemisphereFibonacci",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 289,
-      "endLine": 293,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:SampleSphereFibonacci",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
-      "startLine": 296,
-      "endLine": 300,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -94,36 +38,6 @@
     "sym:function:SampleDiskGolden:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:275:7",
     "sym:function:SampleDiskFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:282:7",
     "sym:function:SampleHemisphereFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:289:7",
-    "sym:function:SampleSphereFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:7",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:5:9",
-    "symv2:function:Fibonacci2dSeq:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:11:7",
-    "symv2:parameter:fibN1:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:11:27",
-    "symv2:parameter:fibN2:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:11:39",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:11:8",
-    "symv2:function:Golden2dSeq:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:23:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:23:20",
-    "symv2:parameter:n:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:23:12",
-    "symv2:function:Fibonacci2d:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:248:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:248:8",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:248:32",
-    "symv2:variable:fibN1:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:258:18",
-    "symv2:variable:fibN2:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:259:18",
-    "symv2:function:SampleDiskGolden:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:275:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:275:14",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:275:37",
-    "symv2:variable:f:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:277:11",
-    "symv2:function:SampleDiskFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:282:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:282:14",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:282:40",
-    "symv2:variable:f:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:284:11",
-    "symv2:function:SampleHemisphereFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:289:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:289:16",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:289:46",
-    "symv2:variable:f:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:291:11",
-    "symv2:function:SampleSphereFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:7",
-    "symv2:parameter:i:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:20",
-    "symv2:parameter:sampleCount:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:42",
-    "symv2:variable:f:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:298:11",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:303:9"
+    "sym:function:SampleSphereFibonacci:<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl:296:7"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.169Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.663Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRmlsdGVyaW5nLmhsc2w",
@@ -18,78 +18,6 @@
       "startLine": 1,
       "endLine": 173,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:14:BSpline2Left",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 14,
-      "endLine": 17,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:19:BSpline2Middle",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 19,
-      "endLine": 22,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:24:BSpline2Right",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 24,
-      "endLine": 27,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:39:BSpline3Leftmost",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 39,
-      "endLine": 42,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:44:BSpline3MiddleLeft",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 44,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:49:BSpline3MiddleRight",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 49,
-      "endLine": 52,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:54:BSpline3Rightmost",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 54,
-      "endLine": 57,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:62:BicubicFilter",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 62,
-      "endLine": 73,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:78:BiquadraticFilter",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
-      "startLine": 78,
-      "endLine": 91,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -115,46 +43,6 @@
     "sym:function:SampleTexture2DBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:111:8",
     "sym:function:SampleTexture2DArrayBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:126:8",
     "sym:function:SampleTexture2DArrayBicubicLOD:<CORE>/ShaderLibrary/Filtering.hlsl:141:8",
-    "sym:function:SampleTexture2DBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:158:8",
-    "symv2:function:BSpline2Left:<CORE>/ShaderLibrary/Filtering.hlsl:14:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:14:26",
-    "symv2:function:BSpline2Middle:<CORE>/ShaderLibrary/Filtering.hlsl:19:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:19:28",
-    "symv2:function:BSpline2Right:<CORE>/ShaderLibrary/Filtering.hlsl:24:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:24:27",
-    "symv2:function:BSpline3Leftmost:<CORE>/ShaderLibrary/Filtering.hlsl:39:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:39:30",
-    "symv2:function:BSpline3MiddleLeft:<CORE>/ShaderLibrary/Filtering.hlsl:44:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:44:32",
-    "symv2:function:BSpline3MiddleRight:<CORE>/ShaderLibrary/Filtering.hlsl:49:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:49:33",
-    "symv2:function:BSpline3Rightmost:<CORE>/ShaderLibrary/Filtering.hlsl:54:7",
-    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:54:31",
-    "symv2:function:BicubicFilter:<CORE>/ShaderLibrary/Filtering.hlsl:62:6",
-    "symv2:parameter:fracCoord:<CORE>/ShaderLibrary/Filtering.hlsl:62:27",
-    "symv2:variable:r:<CORE>/ShaderLibrary/Filtering.hlsl:64:12",
-    "symv2:variable:mr:<CORE>/ShaderLibrary/Filtering.hlsl:65:12",
-    "symv2:variable:ml:<CORE>/ShaderLibrary/Filtering.hlsl:66:12",
-    "symv2:variable:l:<CORE>/ShaderLibrary/Filtering.hlsl:67:6",
-    "symv2:function:BiquadraticFilter:<CORE>/ShaderLibrary/Filtering.hlsl:78:6",
-    "symv2:parameter:fracCoord:<CORE>/ShaderLibrary/Filtering.hlsl:78:31",
-    "symv2:variable:l:<CORE>/ShaderLibrary/Filtering.hlsl:80:6",
-    "symv2:variable:m:<CORE>/ShaderLibrary/Filtering.hlsl:81:12",
-    "symv2:variable:r:<CORE>/ShaderLibrary/Filtering.hlsl:82:12",
-    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:96:12",
-    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:97:12",
-    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:98:12",
-    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:113:12",
-    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:114:12",
-    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:115:12",
-    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:128:12",
-    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:129:12",
-    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:130:12",
-    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:143:12",
-    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:144:12",
-    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:145:12",
-    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:160:12",
-    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:161:12",
-    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:162:12"
+    "sym:function:SampleTexture2DBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:158:8"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.203Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.689Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2l4V2F5TGlnaHRpbmcuaGxzbA",
@@ -18,38 +18,6 @@
       "startLine": 1,
       "endLine": 71,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SixWayLighting.hlsl:6:ComputeDensityScales",
-      "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "startLine": 6,
-      "endLine": 13,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:GetTransmissionWithAbsorption",
-      "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "startLine": 15,
-      "endLine": 19,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:GetTransmissionWithAbsorption",
-      "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "startLine": 21,
-      "endLine": 36,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:GetSixWayDiffuseContributions",
-      "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SixWayLighting.hlsl",
-      "startLine": 39,
-      "endLine": 68,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -66,32 +34,6 @@
     "sym:function:ComputeDensityScales:<CORE>/ShaderLibrary/SixWayLighting.hlsl:6:7",
     "sym:function:GetTransmissionWithAbsorption:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:7",
     "sym:function:GetTransmissionWithAbsorption:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:7",
-    "sym:function:GetSixWayDiffuseContributions:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:7",
-    "symv2:function:ComputeDensityScales:<CORE>/ShaderLibrary/SixWayLighting.hlsl:6:7",
-    "symv2:parameter:absorptionColor:<CORE>/ShaderLibrary/SixWayLighting.hlsl:6:34",
-    "symv2:function:GetTransmissionWithAbsorption:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:7",
-    "symv2:parameter:transmission:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:42",
-    "symv2:parameter:densityScales:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:62",
-    "symv2:parameter:absorptionRange:<CORE>/ShaderLibrary/SixWayLighting.hlsl:15:82",
-    "symv2:function:GetTransmissionWithAbsorption:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:7",
-    "symv2:parameter:transmission:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:42",
-    "symv2:parameter:absorptionColor:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:62",
-    "symv2:parameter:absorptionRange:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:84",
-    "symv2:parameter:alphaPremultiplied:<CORE>/ShaderLibrary/SixWayLighting.hlsl:21:106",
-    "symv2:variable:densityScales:<CORE>/ShaderLibrary/SixWayLighting.hlsl:24:11",
-    "symv2:variable:outTransmission:<CORE>/ShaderLibrary/SixWayLighting.hlsl:29:11",
-    "symv2:variable:outTransmission:<CORE>/ShaderLibrary/SixWayLighting.hlsl:32:12",
-    "symv2:function:GetSixWayDiffuseContributions:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:7",
-    "symv2:parameter:rightTopBack:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:43",
-    "symv2:parameter:leftBottomFront:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:63",
-    "symv2:parameter:baseColor:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:86",
-    "symv2:parameter:L0:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:103",
-    "symv2:parameter:absorptionRange:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:136",
-    "symv2:parameter:alphaPremultiplied:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:158",
-    "symv2:variable:giColor:<CORE>/ShaderLibrary/SixWayLighting.hlsl:41:11",
-    "symv2:variable:scale:<CORE>/ShaderLibrary/SixWayLighting.hlsl:44:10",
-    "symv2:variable:densityScales:<CORE>/ShaderLibrary/SixWayLighting.hlsl:46:15",
-    "symv2:variable:bakeDiffuseLighting:<CORE>/ShaderLibrary/SixWayLighting.hlsl:51:19",
-    "symv2:variable:bakeDiffuseLighting:<CORE>/ShaderLibrary/SixWayLighting.hlsl:60:19"
+    "sym:function:GetSixWayDiffuseContributions:<CORE>/ShaderLibrary/SixWayLighting.hlsl:39:7"
   ]
 }

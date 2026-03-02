@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.373Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.867Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdEZvcndhcmRQYXNzLmhsc2w",
@@ -18,38 +18,6 @@
       "startLine": 1,
       "endLine": 174,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/UnlitForwardPass.hlsl:11:Attributes",
-      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
-      "startLine": 11,
-      "endLine": 22,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/UnlitForwardPass.hlsl:24:Varyings",
-      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
-      "startLine": 24,
-      "endLine": 38,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:40:InitializeInputData",
-      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
-      "startLine": 40,
-      "endLine": 60,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:62:UnlitPassVertex",
-      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
-      "startLine": 62,
-      "endLine": 94,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -69,40 +37,6 @@
     "sym:struct:Varyings:<URP>/Shaders/UnlitForwardPass.hlsl:24:8",
     "sym:function:InitializeInputData:<URP>/Shaders/UnlitForwardPass.hlsl:40:6",
     "sym:function:UnlitPassVertex:<URP>/Shaders/UnlitForwardPass.hlsl:62:10",
-    "sym:function:UnlitPassFragment:<URP>/Shaders/UnlitForwardPass.hlsl:96:6",
-    "symv2:struct:Attributes:<URP>/Shaders/UnlitForwardPass.hlsl:11:8",
-    "symv2:field:positionOS:<URP>/Shaders/UnlitForwardPass.hlsl:13:12",
-    "symv2:field:uv:<URP>/Shaders/UnlitForwardPass.hlsl:14:12",
-    "symv2:field:normalOS:<URP>/Shaders/UnlitForwardPass.hlsl:17:12",
-    "symv2:field:tangentOS:<URP>/Shaders/UnlitForwardPass.hlsl:18:12",
-    "symv2:struct:Varyings:<URP>/Shaders/UnlitForwardPass.hlsl:24:8",
-    "symv2:field:uv:<URP>/Shaders/UnlitForwardPass.hlsl:26:12",
-    "symv2:field:fogCoord:<URP>/Shaders/UnlitForwardPass.hlsl:27:11",
-    "symv2:field:positionCS:<URP>/Shaders/UnlitForwardPass.hlsl:28:12",
-    "symv2:field:positionWS:<URP>/Shaders/UnlitForwardPass.hlsl:31:12",
-    "symv2:field:normalWS:<URP>/Shaders/UnlitForwardPass.hlsl:32:12",
-    "symv2:field:viewDirWS:<URP>/Shaders/UnlitForwardPass.hlsl:33:12",
-    "symv2:function:InitializeInputData:<URP>/Shaders/UnlitForwardPass.hlsl:40:6",
-    "symv2:parameter:input:<URP>/Shaders/UnlitForwardPass.hlsl:40:35",
-    "symv2:parameter:inputData:<URP>/Shaders/UnlitForwardPass.hlsl:40:56",
-    "symv2:function:UnlitPassVertex:<URP>/Shaders/UnlitForwardPass.hlsl:62:10",
-    "symv2:parameter:input:<URP>/Shaders/UnlitForwardPass.hlsl:62:37",
-    "symv2:variable:output:<URP>/Shaders/UnlitForwardPass.hlsl:64:14",
-    "symv2:variable:vertexInput:<URP>/Shaders/UnlitForwardPass.hlsl:70:26",
-    "symv2:variable:normalInput:<URP>/Shaders/UnlitForwardPass.hlsl:84:24",
-    "symv2:variable:viewDirWS:<URP>/Shaders/UnlitForwardPass.hlsl:85:11",
-    "symv2:variable:output:<URP>/Shaders/UnlitForwardPass.hlsl:93:12",
-    "symv2:variable:uv:<URP>/Shaders/UnlitForwardPass.hlsl:107:11",
-    "symv2:variable:texColor:<URP>/Shaders/UnlitForwardPass.hlsl:108:11",
-    "symv2:variable:color:<URP>/Shaders/UnlitForwardPass.hlsl:109:11",
-    "symv2:variable:alpha:<URP>/Shaders/UnlitForwardPass.hlsl:110:10",
-    "symv2:variable:inputData:<URP>/Shaders/UnlitForwardPass.hlsl:119:15",
-    "symv2:variable:finalColor:<URP>/Shaders/UnlitForwardPass.hlsl:127:11",
-    "symv2:variable:normalizedScreenSpaceUV:<URP>/Shaders/UnlitForwardPass.hlsl:130:12",
-    "symv2:variable:aoFactor:<URP>/Shaders/UnlitForwardPass.hlsl:131:28",
-    "symv2:variable:fogFactor:<URP>/Shaders/UnlitForwardPass.hlsl:135:10",
-    "symv2:variable:anyFogEnabled:<URP>/Shaders/UnlitForwardPass.hlsl:137:10",
-    "symv2:variable:viewZ:<URP>/Shaders/UnlitForwardPass.hlsl:156:15",
-    "symv2:variable:nearToFarZ:<URP>/Shaders/UnlitForwardPass.hlsl:157:15"
+    "sym:function:UnlitPassFragment:<URP>/Shaders/UnlitForwardPass.hlsl:96:6"
   ]
 }

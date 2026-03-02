@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.268Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.750Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml2ZXJzYWxNZXRhUGFzcy5obHNs",
@@ -18,38 +18,6 @@
       "startLine": 1,
       "endLine": 47,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:6:Attributes",
-      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "startLine": 6,
-      "endLine": 14,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:16:Varyings",
-      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "startLine": 16,
-      "endLine": 24,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:26:UniversalVertexMeta",
-      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "startLine": 26,
-      "endLine": 35,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:UniversalFragmentMeta",
-      "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
-      "startLine": 37,
-      "endLine": 45,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -66,24 +34,6 @@
     "sym:struct:Attributes:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:6:8",
     "sym:struct:Varyings:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:16:8",
     "sym:function:UniversalVertexMeta:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:26:10",
-    "sym:function:UniversalFragmentMeta:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:7",
-    "symv2:struct:Attributes:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:6:8",
-    "symv2:field:positionOS:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:8:12",
-    "symv2:field:normalOS:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:9:12",
-    "symv2:field:uv0:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:10:12",
-    "symv2:field:uv1:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:11:12",
-    "symv2:field:uv2:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:12:12",
-    "symv2:struct:Varyings:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:16:8",
-    "symv2:field:positionCS:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:18:12",
-    "symv2:field:uv:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:19:12",
-    "symv2:field:VizUV:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:21:12",
-    "symv2:field:LightCoord:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:22:12",
-    "symv2:function:UniversalVertexMeta:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:26:10",
-    "symv2:parameter:input:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:26:41",
-    "symv2:variable:output:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:28:14",
-    "symv2:variable:output:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:34:12",
-    "symv2:function:UniversalFragmentMeta:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:7",
-    "symv2:parameter:fragIn:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:38",
-    "symv2:parameter:metaInput:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:56"
+    "sym:function:UniversalFragmentMeta:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:7"
   ]
 }

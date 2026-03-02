@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.274Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.757Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0xpdDJEQ29tbW9uLmhsc2w",
@@ -18,22 +18,6 @@
       "startLine": 1,
       "endLine": 53,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:16:CommonLitVertex",
-      "fileId": "<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
-      "startLine": 16,
-      "endLine": 30,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:CommonLitFragment",
-      "fileId": "<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
-      "startLine": 32,
-      "endLine": 50,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -48,15 +32,6 @@
     "sym:macro:_LIT_2D_COMMON:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:2:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:4:11",
     "sym:function:CommonLitVertex:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:16:10",
-    "sym:function:CommonLitFragment:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:7",
-    "symv2:function:CommonLitVertex:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:16:10",
-    "symv2:parameter:input:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:16:37",
-    "symv2:variable:o:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:18:14",
-    "symv2:variable:o:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:29:12",
-    "symv2:function:CommonLitFragment:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:7",
-    "symv2:parameter:input:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:34",
-    "symv2:parameter:color:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:47",
-    "symv2:variable:surfaceData:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:38:19",
-    "symv2:variable:inputData:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:39:17"
+    "sym:function:CommonLitFragment:<URP>/Shaders/2D/Include/Lit2DCommon.hlsl:32:7"
   ]
 }

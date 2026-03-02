@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.332Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.825Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9DYW1lcmFNb3Rpb25CbHVyLnNoYWRlcg",
@@ -125,62 +125,6 @@
       "startLine": 1,
       "endLine": 229,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:VaryingsCMB",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 29,
-      "endLine": 34,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:VertCMB",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 36,
-      "endLine": 53,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:ClampVelocity",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 55,
-      "endLine": 59,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:GetVelocity",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 61,
-      "endLine": 66,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:GetCameraVelocity",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 69,
-      "endLine": 91,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:GatherSample",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 93,
-      "endLine": 98,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:DoMotionBlur",
-      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
-      "startLine": 100,
-      "endLine": 135,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -260,32 +204,6 @@
     "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:200:9",
     "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:206:23",
     "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:214:9",
-    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:220:23",
-    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:4:17",
-    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:5:17",
-    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:6:17",
-    "symv2:struct:VaryingsCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:16",
-    "symv2:field:positionCS:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:31:20",
-    "symv2:field:texcoord:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:32:20",
-    "symv2:function:VertCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:21",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:40",
-    "symv2:function:ClampVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:15",
-    "symv2:parameter:velocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:35",
-    "symv2:parameter:maxVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:50",
-    "symv2:function:GetVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:15",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:34",
-    "symv2:function:GetCameraVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:15",
-    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:40",
-    "symv2:function:GatherSample:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:15",
-    "symv2:parameter:sampleNumber:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:33",
-    "symv2:parameter:velocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:53",
-    "symv2:parameter:invSampleCount:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:68",
-    "symv2:parameter:centerUV:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:91",
-    "symv2:parameter:randomVal:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:106",
-    "symv2:parameter:velocitySign:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:122",
-    "symv2:function:DoMotionBlur:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:15",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:40",
-    "symv2:parameter:iterations:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:51",
-    "symv2:parameter:useMotionVectors:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:67"
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:220:23"
   ]
 }

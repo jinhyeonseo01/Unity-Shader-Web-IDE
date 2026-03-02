@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.171Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.665Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmdLZXl3b3Jkcy5obHNs",
@@ -30,10 +30,6 @@
   ],
   "symbolIds": [
     "sym:macro:UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:2:9",
-    "sym:macro:SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:6:13",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:9:13",
-    "symv2:pragma:never_use_dxc:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:11:13",
-    "symv2:pragma:dynamic_branch:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:12:13",
-    "symv2:pragma:warning:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:14:13"
+    "sym:macro:SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl:6:13"
   ]
 }

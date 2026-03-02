@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.345Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.841Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmdCcmlkZ2UuaGxzbA",
@@ -18,54 +18,6 @@
       "startLine": 1,
       "endLine": 139,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:VaryingsEdge",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 41,
-      "endLine": 47,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:VertEdge",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 49,
-      "endLine": 63,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:VaryingsBlend",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 74,
-      "endLine": 81,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:VertBlend",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 83,
-      "endLine": 97,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:VaryingsNeighbor",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 108,
-      "endLine": 114,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:VertNeighbor",
-      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
-      "startLine": 116,
-      "endLine": 130,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -101,36 +53,6 @@
     "sym:function:FragBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:99:8",
     "sym:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8",
     "sym:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18",
-    "sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8",
-    "symv2:variable:_Metrics:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:22:8",
-    "symv2:struct:VaryingsEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:41:8",
-    "symv2:field:positionCS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:43:12",
-    "symv2:field:texcoord:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:44:12",
-    "symv2:function:VertEdge:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:14",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:49:34",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:51:18",
-    "symv2:variable:pos:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:55:12",
-    "symv2:variable:uv:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:56:12",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:62:12",
-    "symv2:struct:VaryingsBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:74:8",
-    "symv2:field:positionCS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:76:12",
-    "symv2:field:texcoord:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:77:12",
-    "symv2:field:pixcoord:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:78:12",
-    "symv2:function:VertBlend:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:15",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:83:36",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:85:19",
-    "symv2:variable:pos:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:89:12",
-    "symv2:variable:uv:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:90:12",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:96:12",
-    "symv2:struct:VaryingsNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:108:8",
-    "symv2:field:positionCS:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:110:12",
-    "symv2:field:texcoord:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:111:12",
-    "symv2:field:offset:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:112:12",
-    "symv2:function:VertNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:18",
-    "symv2:parameter:input:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:116:42",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:118:22",
-    "symv2:variable:pos:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:122:12",
-    "symv2:variable:uv:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:123:12",
-    "symv2:variable:output:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:129:12"
+    "sym:function:FragNeighbor:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl:132:8"
   ]
 }

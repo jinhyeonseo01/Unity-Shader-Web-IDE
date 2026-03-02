@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.264Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.745Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlSW5wdXQuaGxzbA",
@@ -18,14 +18,6 @@
       "startLine": 1,
       "endLine": 63,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:Alpha",
-      "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/SurfaceInput.hlsl",
-      "startLine": 21,
-      "endLine": 32,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -46,14 +38,6 @@
     "sym:function:Alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:6",
     "sym:function:SampleAlbedoAlpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:34:7",
     "sym:function:SampleNormal:<URP>/ShaderLibrary/SurfaceInput.hlsl:39:7",
-    "sym:function:SampleEmission:<URP>/ShaderLibrary/SurfaceInput.hlsl:53:7",
-    "symv2:function:Alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:6",
-    "symv2:parameter:albedoAlpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:17",
-    "symv2:parameter:color:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:36",
-    "symv2:parameter:cutoff:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:48",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:24:10",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:26:10",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:31:12",
-    "symv2:variable:n:<URP>/ShaderLibrary/SurfaceInput.hlsl:42:11"
+    "sym:function:SampleEmission:<URP>/ShaderLibrary/SurfaceInput.hlsl:53:7"
   ]
 }

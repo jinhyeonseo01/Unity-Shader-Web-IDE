@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const DOMAIN_KINDS = ["macro", "include", "type", "value"];
+
 async function exists(targetPath) {
   try {
     await fs.access(targetPath);
@@ -28,103 +30,212 @@ async function listVersionDirs(generatedRoot) {
     if (!/^urp-[^/]+$/i.test(entry.name)) continue;
     const manifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
     // eslint-disable-next-line no-await-in-loop
-    if (await exists(manifestPath)) {
-      out.push(entry.name);
-    }
+    if (await exists(manifestPath)) out.push(entry.name);
   }
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-async function verifyVersion(generatedRoot, versionDir) {
-  const root = path.join(generatedRoot, versionDir, "viewer-v2");
-  const manifestPath = path.join(root, "manifest.json");
-  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-  if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
-    throw new Error(`no files in manifest (${versionDir})`);
+function assertAbsolutePath(pathValue, label) {
+  if (typeof pathValue !== "string" || !pathValue.startsWith("/")) {
+    throw new Error(`invalid ${label}: ${String(pathValue)}`);
   }
-  if (typeof manifest.languageCatalogPath !== "string" || !manifest.languageCatalogPath.startsWith("/")) {
-    throw new Error(`invalid languageCatalogPath (${versionDir})`);
-  }
-  if (manifest.symbolIndexPath !== undefined && (typeof manifest.symbolIndexPath !== "string" || !manifest.symbolIndexPath.startsWith("/"))) {
-    throw new Error(`invalid symbolIndexPath (${versionDir})`);
-  }
-  if (manifest.symbolTablePath !== undefined && (typeof manifest.symbolTablePath !== "string" || !manifest.symbolTablePath.startsWith("/"))) {
-    throw new Error(`invalid symbolTablePath (${versionDir})`);
+}
+
+async function verifyChunkIndex({
+  publicRoot,
+  indexPathRel,
+  versionDir,
+  expectedKind,
+  countField,
+}) {
+  assertAbsolutePath(indexPathRel, `index path (${versionDir})`);
+  const indexPath = path.join(publicRoot, indexPathRel.replace(/^\/+/, ""));
+  if (!(await exists(indexPath))) {
+    throw new Error(`missing index: ${indexPathRel} (${versionDir})`);
   }
 
-  const publicRoot = path.resolve(generatedRoot, "..");
-  const symbolIndexPathRel = typeof manifest.symbolIndexPath === "string" && manifest.symbolIndexPath.trim()
-    ? manifest.symbolIndexPath
-    : `/${toPosix(path.join("generated", versionDir, "viewer-v2", "symbols", "symbol-index.json"))}`;
-  const symbolIndexPath = path.join(publicRoot, symbolIndexPathRel.replace(/^\/+/, ""));
-  const catalogPath = path.join(publicRoot, manifest.languageCatalogPath.replace(/^\/+/, ""));
-  if (!(await exists(symbolIndexPath))) {
-    throw new Error(`missing symbol index (${versionDir})`);
+  const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+  if (index.kind !== expectedKind) {
+    throw new Error(`unexpected index kind '${index.kind}' at ${indexPathRel} (${versionDir})`);
   }
-  if (!(await exists(catalogPath))) {
-    throw new Error(`missing language catalog (${versionDir})`);
+  if (!Array.isArray(index.chunks) || index.chunks.length === 0) {
+    throw new Error(`empty chunk list at ${indexPathRel} (${versionDir})`);
   }
 
-  const symbolIndex = JSON.parse(await fs.readFile(symbolIndexPath, "utf8"));
-  if (!Array.isArray(symbolIndex.chunks) || symbolIndex.chunks.length === 0) {
-    throw new Error(`symbol index chunks is empty (${versionDir})`);
-  }
-
-  let chunkSymbolCount = 0;
-  let chunkReferenceCount = 0;
+  let aggregatedCount = 0;
   const seenChunkPaths = new Set();
-  for (const chunkEntry of symbolIndex.chunks) {
+  for (const chunkEntry of index.chunks) {
     const chunkPathRel = String(chunkEntry.path || "");
-    if (!chunkPathRel.startsWith("/")) {
-      throw new Error(`chunk path must be absolute (${versionDir})`);
-    }
+    assertAbsolutePath(chunkPathRel, `chunk path (${versionDir})`);
     if (seenChunkPaths.has(chunkPathRel)) {
       throw new Error(`duplicated chunk path ${chunkPathRel} (${versionDir})`);
     }
     seenChunkPaths.add(chunkPathRel);
     const chunkPath = path.join(publicRoot, chunkPathRel.replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(chunkPath))) {
-      throw new Error(`missing symbol chunk ${chunkPathRel} (${versionDir})`);
-    }
+    if (!(await exists(chunkPath))) throw new Error(`missing chunk ${chunkPathRel} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
     const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
-    if (!Array.isArray(chunk.symbols)) {
-      throw new Error(`chunk symbols is not an array (${versionDir})`);
+    if (chunk.kind !== expectedKind.replace("-index-", "-chunk-")) {
+      throw new Error(`unexpected chunk kind '${chunk.kind}' at ${chunkPathRel} (${versionDir})`);
     }
-    if (!Array.isArray(chunk.references)) {
-      throw new Error(`chunk references is not an array (${versionDir})`);
-    }
-    chunkSymbolCount += chunk.symbols.length;
-    chunkReferenceCount += chunk.references.length;
+    aggregatedCount += Number(chunk[countField] || 0);
   }
 
-  if (Number(symbolIndex.symbolCount || 0) !== chunkSymbolCount) {
-    throw new Error(`symbol index count mismatch (${versionDir})`);
-  }
-  if (Number(symbolIndex.referenceCount || 0) !== chunkReferenceCount) {
-    throw new Error(`reference index count mismatch (${versionDir})`);
+  const expectedCount = Number(index[countField] || 0);
+  if (expectedCount !== aggregatedCount) {
+    throw new Error(`count mismatch ${indexPathRel}: expected=${expectedCount} actual=${aggregatedCount} (${versionDir})`);
   }
 
-  if (typeof manifest.symbolTablePath === "string" && manifest.symbolTablePath.trim()) {
-    const symbolTablePath = path.join(publicRoot, manifest.symbolTablePath.replace(/^\/+/, ""));
-    if (!(await exists(symbolTablePath))) {
-      throw new Error(`missing legacy symbol table (${versionDir})`);
+  return {
+    indexPathRel,
+    chunkCount: index.chunks.length,
+    entryCount: aggregatedCount,
+  };
+}
+
+async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
+  assertAbsolutePath(pathRel, `domain index path (${versionDir})`);
+  const indexPath = path.join(publicRoot, pathRel.replace(/^\/+/, ""));
+  if (!(await exists(indexPath))) {
+    throw new Error(`missing domain index ${domain}: ${pathRel} (${versionDir})`);
+  }
+
+  const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+  if (index.kind !== "shader-viewer-domain-index-v3") {
+    throw new Error(`unexpected domain index kind '${index.kind}' (${versionDir})`);
+  }
+  if (index.domain !== domain) {
+    throw new Error(`domain mismatch in ${pathRel}: expected=${domain} actual=${index.domain} (${versionDir})`);
+  }
+  if (!Array.isArray(index.chunks) || index.chunks.length === 0) {
+    throw new Error(`empty domain chunks for ${domain} (${versionDir})`);
+  }
+
+  let symbolCount = 0;
+  let referenceCount = 0;
+  const seenChunkPaths = new Set();
+  for (const chunkEntry of index.chunks) {
+    const chunkPathRel = String(chunkEntry.path || "");
+    assertAbsolutePath(chunkPathRel, `domain chunk path (${versionDir})`);
+    if (seenChunkPaths.has(chunkPathRel)) {
+      throw new Error(`duplicated domain chunk path ${chunkPathRel} (${versionDir})`);
     }
+    seenChunkPaths.add(chunkPathRel);
+    const chunkPath = path.join(publicRoot, chunkPathRel.replace(/^\/+/, ""));
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await exists(chunkPath))) throw new Error(`missing domain chunk ${chunkPathRel} (${versionDir})`);
+    // eslint-disable-next-line no-await-in-loop
+    const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+    if (chunk.kind !== "shader-viewer-domain-chunk-v3") {
+      throw new Error(`unexpected domain chunk kind '${chunk.kind}' at ${chunkPathRel} (${versionDir})`);
+    }
+    if (chunk.domain !== domain) {
+      throw new Error(`domain mismatch in chunk ${chunkPathRel} (${versionDir})`);
+    }
+    if (!Array.isArray(chunk.symbols) || !Array.isArray(chunk.references)) {
+      throw new Error(`invalid domain chunk arrays at ${chunkPathRel} (${versionDir})`);
+    }
+    symbolCount += chunk.symbols.length;
+    referenceCount += chunk.references.length;
+  }
+
+  if (Number(index.symbolCount || 0) !== symbolCount) {
+    throw new Error(`domain symbol count mismatch for ${domain} (${versionDir})`);
+  }
+  if (Number(index.referenceCount || 0) !== referenceCount) {
+    throw new Error(`domain reference count mismatch for ${domain} (${versionDir})`);
+  }
+
+  return {
+    chunkCount: index.chunks.length,
+    symbolCount,
+    referenceCount,
+  };
+}
+
+async function verifyVersion(generatedRoot, versionDir) {
+  const root = path.join(generatedRoot, versionDir, "viewer-v2");
+  const manifestPath = path.join(root, "manifest.json");
+  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  if (manifest.schemaVersion !== "3.0") {
+    throw new Error(`schemaVersion must be 3.0 (${versionDir})`);
+  }
+  if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
+    throw new Error(`no files in manifest (${versionDir})`);
+  }
+  assertAbsolutePath(manifest.languageCatalogPath, `languageCatalogPath (${versionDir})`);
+  if (!manifest.domainIndexPaths || typeof manifest.domainIndexPaths !== "object") {
+    throw new Error(`missing domainIndexPaths (${versionDir})`);
+  }
+  if (!Array.isArray(manifest.typeTablePaths) || manifest.typeTablePaths.length === 0) {
+    throw new Error(`missing typeTablePaths (${versionDir})`);
+  }
+  if (!Array.isArray(manifest.bindingTablePaths) || manifest.bindingTablePaths.length === 0) {
+    throw new Error(`missing bindingTablePaths (${versionDir})`);
+  }
+
+  const publicRoot = path.resolve(generatedRoot, "..");
+  const catalogPath = path.join(publicRoot, manifest.languageCatalogPath.replace(/^\/+/, ""));
+  if (!(await exists(catalogPath))) {
+    throw new Error(`missing language catalog (${versionDir})`);
+  }
+
+  let totalDomainChunks = 0;
+  let totalDomainSymbols = 0;
+  let totalDomainReferences = 0;
+  for (const domain of DOMAIN_KINDS) {
+    const pathRel = manifest.domainIndexPaths[domain];
+    // eslint-disable-next-line no-await-in-loop
+    const stats = await verifyDomainIndex({
+      publicRoot,
+      versionDir,
+      domain,
+      pathRel,
+    });
+    totalDomainChunks += stats.chunkCount;
+    totalDomainSymbols += stats.symbolCount;
+    totalDomainReferences += stats.referenceCount;
+  }
+
+  let totalTypeChunks = 0;
+  let totalTypes = 0;
+  for (const typeIndexPath of manifest.typeTablePaths) {
+    // eslint-disable-next-line no-await-in-loop
+    const stats = await verifyChunkIndex({
+      publicRoot,
+      indexPathRel: typeIndexPath,
+      versionDir,
+      expectedKind: "shader-viewer-type-table-index-v3",
+      countField: "typeCount",
+    });
+    totalTypeChunks += stats.chunkCount;
+    totalTypes += stats.entryCount;
+  }
+
+  let totalBindingChunks = 0;
+  let totalBindings = 0;
+  for (const bindingIndexPath of manifest.bindingTablePaths) {
+    // eslint-disable-next-line no-await-in-loop
+    const stats = await verifyChunkIndex({
+      publicRoot,
+      indexPathRel: bindingIndexPath,
+      versionDir,
+      expectedKind: "shader-viewer-binding-table-index-v3",
+      countField: "bindingCount",
+    });
+    totalBindingChunks += stats.chunkCount;
+    totalBindings += stats.entryCount;
   }
 
   let totalFileSymbols = 0;
   for (const file of manifest.files) {
-    if (typeof file.filePath !== "string" || !file.filePath.startsWith("/")) {
-      throw new Error(`invalid filePath for ${file.fileId} (${versionDir})`);
-    }
-    const filePath = path.join(publicRoot, file.filePath.replace(/^\/+/, ""));
+    assertAbsolutePath(file.filePath, `filePath for ${file.fileId} (${versionDir})`);
+    const payloadPath = path.join(publicRoot, file.filePath.replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(filePath))) {
-      throw new Error(`missing file payload ${file.fileId} (${versionDir})`);
-    }
+    if (!(await exists(payloadPath))) throw new Error(`missing file payload ${file.fileId} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
-    const payload = JSON.parse(await fs.readFile(filePath, "utf8"));
+    const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
     if (!Array.isArray(payload.symbolIds)) {
       throw new Error(`invalid symbolIds in ${file.fileId} (${versionDir})`);
     }
@@ -134,9 +245,13 @@ async function verifyVersion(generatedRoot, versionDir) {
   return {
     versionDir,
     fileCount: manifest.files.length,
-    symbolCount: chunkSymbolCount,
-    referenceCount: chunkReferenceCount,
-    chunkCount: symbolIndex.chunks.length,
+    domainChunks: totalDomainChunks,
+    typeChunks: totalTypeChunks,
+    bindingChunks: totalBindingChunks,
+    symbolCount: totalDomainSymbols,
+    referenceCount: totalDomainReferences,
+    typeCount: totalTypes,
+    bindingCount: totalBindings,
     fileSymbolLinks: totalFileSymbols,
     manifestPath,
   };
@@ -156,8 +271,9 @@ async function main() {
     // eslint-disable-next-line no-await-in-loop
     const result = await verifyVersion(generatedRoot, versionDir);
     process.stdout.write(
-      `[verify-shader-viewer-index-v2] ok version=${result.versionDir} `
-      + `files=${result.fileCount} chunks=${result.chunkCount} symbols=${result.symbolCount} refs=${result.referenceCount} `
+      `[verify-shader-viewer-index-v2] ok version=${result.versionDir} files=${result.fileCount} `
+      + `domainChunks=${result.domainChunks} typeChunks=${result.typeChunks} bindingChunks=${result.bindingChunks} `
+      + `symbols=${result.symbolCount} refs=${result.referenceCount} types=${result.typeCount} bindings=${result.bindingCount} `
       + `symbolLinks=${result.fileSymbolLinks} path=${toPosix(path.relative(repoRoot, result.manifestPath))}\n`,
     );
   }

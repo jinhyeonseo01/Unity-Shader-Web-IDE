@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.264Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.746Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuZGVwcmVjYXRlZC5obHNs",
@@ -18,86 +18,6 @@
       "startLine": 1,
       "endLine": 159,
       "kind": "file"
-    },
-    {
-      "scopeId": "scope:struct:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:20:FragmentOutput",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 20,
-      "endLine": 38,
-      "kind": "struct"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:SurfaceDataToGbuffer",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 44,
-      "endLine": 47,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:BRDFDataToGbuffer",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 50,
-      "endLine": 53,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:SurfaceDataFromGbuffer",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 56,
-      "endLine": 74,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:77:BRDFDataFromGbuffer",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 77,
-      "endLine": 112,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:115:InputDataFromGbufferAndWorldPosition",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 115,
-      "endLine": 132,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:135:PackMaterialFlags",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 135,
-      "endLine": 138,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:141:UnpackMaterialFlags",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 141,
-      "endLine": 144,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:147:PackNormal",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 147,
-      "endLine": 150,
-      "kind": "function"
-    },
-    {
-      "scopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:153:UnpackNormal",
-      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "parentScopeId": "scope:file:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
-      "startLine": 153,
-      "endLine": 156,
-      "kind": "function"
     }
   ],
   "tokenContexts": [
@@ -125,59 +45,6 @@
     "sym:function:PackMaterialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:135:7",
     "sym:function:UnpackMaterialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:141:6",
     "sym:function:PackNormal:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:147:7",
-    "sym:function:UnpackNormal:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:153:7",
-    "symv2:struct:FragmentOutput:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:20:8",
-    "symv2:field:GBuffer0:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:22:11",
-    "symv2:field:GBuffer1:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:23:11",
-    "symv2:field:GBuffer2:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:24:11",
-    "symv2:field:GBuffer3:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:25:11",
-    "symv2:function:SurfaceDataToGbuffer:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:19",
-    "symv2:parameter:surfaceData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:52",
-    "symv2:parameter:inputData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:75",
-    "symv2:parameter:globalIllumination:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:92",
-    "symv2:parameter:lightingMode:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:44:116",
-    "symv2:function:BRDFDataToGbuffer:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:19",
-    "symv2:parameter:brdfData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:46",
-    "symv2:parameter:inputData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:66",
-    "symv2:parameter:smoothness:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:82",
-    "symv2:parameter:globalIllumination:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:50:100",
-    "symv2:function:SurfaceDataFromGbuffer:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:13",
-    "symv2:parameter:gbuffer0:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:42",
-    "symv2:parameter:gbuffer1:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:58",
-    "symv2:parameter:gbuffer2:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:74",
-    "symv2:parameter:lightingMode:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:56:88",
-    "symv2:variable:surfaceData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:58:17",
-    "symv2:variable:materialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:61:10",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:64:10",
-    "symv2:variable:surfaceData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:73:12",
-    "symv2:function:BRDFDataFromGbuffer:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:77:10",
-    "symv2:parameter:gbuffer0:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:77:36",
-    "symv2:parameter:gbuffer1:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:77:52",
-    "symv2:parameter:gbuffer2:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:77:68",
-    "symv2:variable:albedo:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:79:11",
-    "symv2:variable:specular:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:80:11",
-    "symv2:variable:materialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:81:10",
-    "symv2:variable:smoothness:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:82:10",
-    "symv2:variable:brdfData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:84:14",
-    "symv2:variable:alpha:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:85:10",
-    "symv2:variable:brdfDiffuse:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:87:11",
-    "symv2:variable:brdfSpecular:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:88:11",
-    "symv2:variable:reflectivity:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:89:10",
-    "symv2:variable:oneMinusReflectivity:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:90:10",
-    "symv2:variable:metallic:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:105:14",
-    "symv2:variable:brdfData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:111:12",
-    "symv2:function:InputDataFromGbufferAndWorldPosition:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:115:11",
-    "symv2:parameter:gbuffer2:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:115:54",
-    "symv2:parameter:wsPos:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:115:71",
-    "symv2:variable:inputData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:117:15",
-    "symv2:variable:inputData:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:131:12",
-    "symv2:function:PackMaterialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:135:7",
-    "symv2:parameter:materialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:135:30",
-    "symv2:function:UnpackMaterialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:141:6",
-    "symv2:parameter:packedMaterialFlags:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:141:32",
-    "symv2:function:PackNormal:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:147:7",
-    "symv2:parameter:n:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:147:24",
-    "symv2:function:UnpackNormal:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:153:7",
-    "symv2:parameter:pn:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:153:26"
+    "sym:function:UnpackNormal:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:153:7"
   ]
 }

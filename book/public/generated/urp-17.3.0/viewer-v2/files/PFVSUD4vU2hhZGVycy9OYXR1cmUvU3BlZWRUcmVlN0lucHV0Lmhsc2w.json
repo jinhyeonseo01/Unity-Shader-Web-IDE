@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0",
-  "generatedAt": "2026-03-02T09:31:21.313Z",
+  "schemaVersion": "3.0",
+  "generatedAt": "2026-03-02T11:48:27.801Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0lucHV0Lmhsc2w",
@@ -34,10 +34,6 @@
     "sym:macro:GEOM_TYPE_BRANCH:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:7:13",
     "sym:macro:SPEEDTREE_ALPHATEST:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:12:9",
     "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:21:11",
-    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:27:9",
-    "symv2:variable:_Cutoff:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:13:10",
-    "symv2:variable:_ObjectId:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:17:9",
-    "symv2:variable:_PassValue:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:18:9",
-    "symv2:variable:_DetailTex:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:24:15"
+    "sym:macro:_Surface:<URP>/Shaders/Nature/SpeedTree7Input.hlsl:27:9"
   ]
 }
