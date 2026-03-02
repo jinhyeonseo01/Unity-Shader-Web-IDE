@@ -67,6 +67,8 @@ Monaco (Main Thread)
    - 전역 변수(`static/const` 포함) 선언은 multi-line initializer(`={...}`) 구문까지 추적해 수집한다.
    - 함수 파라미터는 semantic/default/attribute suffix를 제거한 뒤 이름/타입을 추출한다(예: `Varyings input : SV_Target`).
    - 함수 본문 로컬 변수는 file-scope와 동일 선언 파서 경로를 재사용해 qualifier/멀티라인 선언을 수집한다.
+   - `cbuffer` 내부 멤버도 `field` 심볼로 수집한다.
+   - `struct/cbuffer` 본문에서 object-like `#define` 매크로 토큰만 있는 줄은 매크로 본문을 제한적(깊이 제한)으로 전개해 field 추출을 시도한다.
 6. reference 기본값:
    - 정의 지점 `refKind=definition`
 7. diagnostics:
@@ -209,6 +211,7 @@ Monaco (Main Thread)
 2. include graph 연결 파일 심볼을 일반 프로젝트 심볼보다 우선한다(직접 include + include 체인 transitive 포함).
 3. `Ctrl(Cmd)+Space`에서 스코프 체인(local/function -> file/global) 심볼을 키워드보다 우선 노출한다.
 4. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
+5. completion/definition/hover/signature/reference 질의 전에는 pending `updateDocument` 디바운스를 flush해 `.` 직후 stale 문서 질의 비율을 낮춘다.
 
 ## 8. UX 계약
 
@@ -229,6 +232,7 @@ Monaco (Main Thread)
 11. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
 12. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
 13. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
+14. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
 
 ## 9. 현재 휴리스틱 정책
 
@@ -238,7 +242,7 @@ Monaco (Main Thread)
 4. semantic token 오버레이는 high-confidence 힌트(`function/macro/pragma/include/attribute`) 중심으로 제한해 Monarch 기본 타입/키워드 색을 불필요하게 덮어쓰지 않는다.
    - 내장 키워드/타입/intrinsic 이름(`half`, `float`, `sin`, `atan2` 등)은 semantic overlay에서 제외하고 Monarch 토크나이저 색을 우선한다.
    - 전처리 라인(`#...`)은 lexical(Monarch) 우선으로 처리하며 semantic token은 발급하지 않는다.
-   - `#define` 라인은 단일 `keyword.preprocessor` 토큰으로 처리해 라인 내 색 분해를 방지한다.
+   - `#define` 라인은 `#define` 접두어와 매크로 이름만 preprocessor/macro로 토큰화하고, 치환식 본문은 일반 lexical 규칙을 적용한다.
    - heuristic token fallback은 `degraded(token-only)` 모드에서만 허용한다.
 5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
 

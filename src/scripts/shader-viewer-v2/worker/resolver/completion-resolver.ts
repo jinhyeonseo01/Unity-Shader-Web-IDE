@@ -2,6 +2,7 @@ import type { ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
 import { HLSL_INTRINSIC_NAMES } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
+import { normalizeTypeName } from "../semantic/type-system";
 import type { DocumentIndex } from "../types";
 import { routeQueryContext } from "../router/context-router";
 import { collectStructFieldSymbols, resolveMemberChain } from "./type-resolver";
@@ -192,8 +193,32 @@ function collectMemberCandidates(
   line: number,
 ): ViewerV2CompletionItem[] {
   const resolved = resolveMemberChain(store, doc, expression, line);
-  if (!resolved.ok) return [];
-  const fields = collectStructFieldSymbols(store, doc, resolved.structTypeRefId || resolved.typeRefId || null);
+  let fields = resolved.ok
+    ? collectStructFieldSymbols(store, doc, resolved.structTypeRefId || resolved.typeRefId || null)
+    : [];
+  if (!resolved.ok && fields.length === 0) {
+    const root = String(expression || "").split(".")[0]?.trim() || "";
+    // Fallback only after primary member-chain resolution fails.
+    // 1) Try explicit type name access (`TypeName.`)
+    if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(root)) {
+      fields = collectStructFieldSymbols(store, doc, `type:${root}`);
+    }
+    // 2) Try local symbol detail -> inferred type (`varName.`) when binding lookup is temporarily stale.
+    if (fields.length === 0 && root) {
+      const nearest = doc.symbols
+        .filter((symbol) => (
+          (symbol.kind === "variable" || symbol.kind === "parameter")
+          && symbol.name === root
+          && symbol.range.start.line <= line
+        ))
+        .sort((a, b) => b.range.start.line - a.range.start.line)[0] || null;
+      const inferredType = normalizeTypeName(nearest?.detail || null);
+      if (inferredType) {
+        fields = collectStructFieldSymbols(store, doc, `type:${inferredType}`);
+      }
+    }
+  }
+  if (fields.length === 0) return [];
   const out: ViewerV2CompletionItem[] = [];
   for (const field of fields) {
     if (!matchesPrefix(field.name, prefix)) continue;

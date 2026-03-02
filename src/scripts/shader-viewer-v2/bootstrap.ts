@@ -46,6 +46,10 @@ type RuntimeState = {
   filePayloadPromises: Map<string, Promise<ViewerV2FilePayload>>;
   diagnosticsByFileId: Map<string, ViewerV2Diagnostic[]>;
   updateTimers: Map<string, number>;
+  updateInFlightByFileId: Map<string, Promise<void>>;
+  indexedWorkerDocsByFileId: Set<string>;
+  includeTargetsBySource: Map<string, Set<string>>;
+  includePreloadPromises: Map<string, Promise<void>>;
   projectSymbolsReady: boolean;
   projectSymbolsFailed: boolean;
   projectSymbolCount: number;
@@ -116,6 +120,37 @@ function safeSessionStorageSet(key: string, value: string): void {
 
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
+}
+
+function buildIncludeTargetsBySource(manifest: ViewerV2Manifest): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  for (const edge of manifest.includeGraph || []) {
+    const source = edge.sourceFileId || edge.fileId || "";
+    const target = edge.target || "";
+    if (!source || !target) continue;
+    const set = map.get(source) || new Set<string>();
+    set.add(target);
+    map.set(source, set);
+  }
+  return map;
+}
+
+function collectTransitiveIncludeTargets(
+  includeTargetsBySource: Map<string, Set<string>>,
+  rootFileId: string,
+  maxTargets = 220,
+): string[] {
+  const out = new Set<string>();
+  const queue = [...(includeTargetsBySource.get(rootFileId) || [])];
+  while (queue.length > 0 && out.size < maxTargets) {
+    const next = queue.shift() || "";
+    if (!next || out.has(next)) continue;
+    out.add(next);
+    const children = includeTargetsBySource.get(next);
+    if (!children) continue;
+    for (const child of children) queue.push(child);
+  }
+  return [...out];
 }
 
 function applyEditorModeState(state: RuntimeState, announce = false): void {
@@ -265,15 +300,65 @@ async function ensureModel(state: RuntimeState, fileId: string): Promise<any> {
     source: String(model.getValue() || ""),
     version: 1,
   });
+  state.indexedWorkerDocsByFileId.add(fileId);
   return model;
 }
 
-function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
-  const existing = state.updateTimers.get(fileId);
-  if (existing) {
-    window.clearTimeout(existing);
+async function ensureWorkerDocumentIndexed(state: RuntimeState, fileId: string): Promise<void> {
+  if (state.indexedWorkerDocsByFileId.has(fileId)) return;
+  if (state.modelByFileId.has(fileId)) {
+    state.indexedWorkerDocsByFileId.add(fileId);
+    return;
   }
-  const timer = window.setTimeout(async () => {
+  const entry = state.documentState.filesById.get(fileId);
+  if (!entry) return;
+  const payload = await loadFilePayload(state, fileId);
+  await state.lsClient.request("openDocument", {
+    fileId,
+    language: entry.language,
+    source: String(payload.source || ""),
+    version: 1,
+  });
+  state.indexedWorkerDocsByFileId.add(fileId);
+}
+
+async function preloadIncludeDocumentsForFile(state: RuntimeState, fileId: string): Promise<void> {
+  const existing = state.includePreloadPromises.get(fileId);
+  if (existing) return existing;
+  const task = (async () => {
+    const targets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((target) => target !== fileId);
+    const queue = [...targets];
+    const workers = Math.max(1, Math.min(4, queue.length));
+    const jobs = Array.from({ length: workers }, async () => {
+      while (queue.length > 0) {
+        const next = queue.shift() || "";
+        if (!next) continue;
+        try {
+          // Pre-index include chain docs in worker to stabilize member completion/definition.
+          // Keep this detached from Monaco model creation to limit UI memory growth.
+          // eslint-disable-next-line no-await-in-loop
+          await ensureWorkerDocumentIndexed(state, next);
+        } catch (error) {
+          console.warn("[shader-viewer-v2] include preload failed", { fileId: next, error });
+        }
+      }
+    });
+    await Promise.all(jobs);
+  })();
+  state.includePreloadPromises.set(fileId, task);
+  await task.finally(() => {
+    state.includePreloadPromises.delete(fileId);
+  });
+}
+
+async function sendDocumentUpdate(state: RuntimeState, fileId: string): Promise<void> {
+  const inFlight = state.updateInFlightByFileId.get(fileId);
+  if (inFlight) {
+    await inFlight;
+    return;
+  }
+  const run = (async () => {
     const model = state.modelByFileId.get(fileId);
     const entry = state.documentState.filesById.get(fileId);
     if (!model || !entry) return;
@@ -286,6 +371,31 @@ function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
       language: entry.language,
       source,
       version,
+    });
+  })().finally(() => {
+    state.updateInFlightByFileId.delete(fileId);
+  });
+  state.updateInFlightByFileId.set(fileId, run);
+  await run;
+}
+
+async function flushPendingDocumentUpdate(state: RuntimeState, fileId: string): Promise<void> {
+  const existing = state.updateTimers.get(fileId);
+  if (!existing) return;
+  window.clearTimeout(existing);
+  state.updateTimers.delete(fileId);
+  await sendDocumentUpdate(state, fileId);
+}
+
+function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
+  const existing = state.updateTimers.get(fileId);
+  if (existing) {
+    window.clearTimeout(existing);
+  }
+  const timer = window.setTimeout(() => {
+    state.updateTimers.delete(fileId);
+    void sendDocumentUpdate(state, fileId).catch((error) => {
+      console.warn("[shader-viewer-v2] updateDocument failed", { fileId, error });
     });
   }, 160);
   state.updateTimers.set(fileId, timer);
@@ -430,6 +540,7 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
 
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
   const model = await ensureModel(state, fileId);
+  void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
   state.documentState.currentFileId = fileId;
   const line = Math.max(1, focusLine || 1);
@@ -597,6 +708,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
     monaco.languages.registerDefinitionProvider(languageId, {
       provideDefinition: async (model: any, position: any) => {
         const fileId = getModelFileId(state, model);
+        await preloadIncludeDocumentsForFile(state, fileId);
+        await flushPendingDocumentUpdate(state, fileId);
         const locations = await state.lsClient.request("getDefinitions", {
           fileId,
           position: toWorkerPosition(position),
@@ -617,6 +730,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
     monaco.languages.registerReferenceProvider(languageId, {
       provideReferences: async (model: any, position: any) => {
         const fileId = getModelFileId(state, model);
+        await preloadIncludeDocumentsForFile(state, fileId);
+        await flushPendingDocumentUpdate(state, fileId);
         const locations = await state.lsClient.request("getReferences", {
           fileId,
           position: toWorkerPosition(position),
@@ -637,6 +752,7 @@ async function registerProviders(state: RuntimeState): Promise<void> {
     monaco.languages.registerHoverProvider(languageId, {
       provideHover: async (model: any, position: any) => {
         const fileId = getModelFileId(state, model);
+        await flushPendingDocumentUpdate(state, fileId);
         const hover = await state.lsClient.request("getHover", {
           fileId,
           position: toWorkerPosition(position),
@@ -653,6 +769,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       triggerCharacters: [".", ":", "[", "#", "_"],
       provideCompletionItems: async (model: any, position: any) => {
         const fileId = getModelFileId(state, model);
+        await preloadIncludeDocumentsForFile(state, fileId);
+        await flushPendingDocumentUpdate(state, fileId);
         const items = await state.lsClient.request("getCompletions", {
           fileId,
           position: toWorkerPosition(position),
@@ -689,6 +807,7 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       signatureHelpRetriggerCharacters: [","],
       provideSignatureHelp: async (model: any, position: any) => {
         const fileId = getModelFileId(state, model);
+        await flushPendingDocumentUpdate(state, fileId);
         const help = await state.lsClient.request("getSignatureHelp", {
           fileId,
           position: toWorkerPosition(position),
@@ -771,6 +890,8 @@ function registerEditorCommands(state: RuntimeState): void {
     const position = state.editor.getPosition();
     if (!model || !position) return;
     const fileId = getModelFileId(state, model);
+    await preloadIncludeDocumentsForFile(state, fileId);
+    await flushPendingDocumentUpdate(state, fileId);
     const locations = await state.lsClient.request("getDefinitions", {
       fileId,
       position: toWorkerPosition(position),
@@ -1010,6 +1131,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     filePayloadPromises: new Map(),
     diagnosticsByFileId: new Map(),
     updateTimers: new Map(),
+    updateInFlightByFileId: new Map(),
+    indexedWorkerDocsByFileId: new Set(),
+    includeTargetsBySource: buildIncludeTargetsBySource(manifest),
+    includePreloadPromises: new Map(),
     projectSymbolsReady: false,
     projectSymbolsFailed: false,
     projectSymbolCount: 0,

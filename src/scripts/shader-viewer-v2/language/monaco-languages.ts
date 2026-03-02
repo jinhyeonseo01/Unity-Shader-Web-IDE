@@ -99,8 +99,11 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
     intrinsics,
     tokenizer: {
       root: [
-        // Keep #define visually stable as a single preprocessor token.
-        [/^\s*#\s*define\b.*$/, "keyword.preprocessor"],
+        // Tokenize #define prefix only, so the replacement expression keeps normal lexical coloring.
+        [
+          /^(\s*#\s*define)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["keyword.preprocessor", "white", "identifier.macro"],
+        ],
         [
           /^(\s*#\s*pragma)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
           [

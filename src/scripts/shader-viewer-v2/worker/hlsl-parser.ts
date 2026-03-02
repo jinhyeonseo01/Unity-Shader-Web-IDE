@@ -179,6 +179,12 @@ type VariableDeclarationMatch = {
   endLine: number;
 };
 
+type ParsedStructLikeField = {
+  typeName: string;
+  name: string;
+  sourceFragment: string;
+};
+
 function escapeRegExp(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -296,6 +302,96 @@ function parseVariableDeclarationAtLine(
   };
 }
 
+function parseDefineDirectiveAtLine(
+  lines: string[],
+  startLine: number,
+  endLine: number,
+): { name: string; hasParameters: boolean; body: string; endLine: number } | null {
+  const first = stripLineComment(lines[startLine - 1] || "");
+  const match = /^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)(\s*\([^)]*\))?\s*(.*)$/.exec(first);
+  if (!match) return null;
+
+  const name = match[1];
+  const hasParameters = Boolean(match[2]);
+  const bodyParts: string[] = [];
+  let lineNo = startLine;
+  let bodyPart = String(match[3] || "");
+  while (true) {
+    const hasContinuation = /\\\s*$/.test(bodyPart);
+    bodyParts.push(bodyPart.replace(/\\\s*$/, "").trimEnd());
+    if (!hasContinuation || lineNo >= endLine) break;
+    lineNo += 1;
+    bodyPart = stripLineComment(lines[lineNo - 1] || "");
+  }
+
+  return {
+    name,
+    hasParameters,
+    body: bodyParts.join("\n").trim(),
+    endLine: lineNo,
+  };
+}
+
+function parseStructLikeFieldStatement(statement: string): ParsedStructLikeField | null {
+  const trimmed = statement.trim();
+  if (!trimmed) return null;
+  if (/^#/.test(trimmed)) return null;
+  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(trimmed)) return null;
+  if (/^(struct|cbuffer|typedef|namespace)\b/i.test(trimmed)) return null;
+  if (/\(/.test(trimmed)) return null;
+
+  const fieldMatch = /^\s*(?:\[[^\]]+\]\s*)*([A-Za-z_][A-Za-z0-9_<>\[\]]*(?:\s+[A-Za-z_][A-Za-z0-9_<>\[\]]*)*)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*(?::\s*[^;]+)?\s*;\s*$/.exec(trimmed);
+  if (!fieldMatch) return null;
+
+  return {
+    typeName: fieldMatch[1].trim(),
+    name: fieldMatch[2].trim(),
+    sourceFragment: trimmed,
+  };
+}
+
+function collectStructLikeFieldsFromText(input: string): ParsedStructLikeField[] {
+  const out: ParsedStructLikeField[] = [];
+  for (const segment of String(input || "").split(";")) {
+    const trimmed = segment.trim();
+    if (!trimmed) continue;
+    const parsed = parseStructLikeFieldStatement(`${trimmed};`);
+    if (!parsed) continue;
+    out.push(parsed);
+  }
+  return out;
+}
+
+function collectStructLikeFieldsFromLine(
+  lineText: string,
+  macroDefinitions: Map<string, string>,
+  depth = 0,
+  seenMacros: Set<string> = new Set<string>(),
+): ParsedStructLikeField[] {
+  const direct = collectStructLikeFieldsFromText(lineText);
+  if (direct.length > 0) return direct;
+  if (depth >= 4) return [];
+
+  const macroCall = /^\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s*\([^;]*\))?\s*;?\s*$/.exec(String(lineText || ""));
+  if (!macroCall) return [];
+  const macroName = macroCall[1];
+  if (!macroDefinitions.has(macroName) || seenMacros.has(macroName)) return [];
+
+  seenMacros.add(macroName);
+  const macroBody = String(macroDefinitions.get(macroName) || "");
+  const expanded: ParsedStructLikeField[] = [];
+  const fromWhole = collectStructLikeFieldsFromText(macroBody);
+  if (fromWhole.length > 0) {
+    expanded.push(...fromWhole);
+  } else {
+    for (const bodyLine of macroBody.split("\n")) {
+      expanded.push(...collectStructLikeFieldsFromLine(bodyLine, macroDefinitions, depth + 1, seenMacros));
+    }
+  }
+  seenMacros.delete(macroName);
+  return expanded;
+}
+
 export type ParseHlslResult = {
   symbols: ViewerV2Symbol[];
   references: ViewerV2Reference[];
@@ -339,6 +435,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
   let i = lineStart;
   let braceBalance = 0;
   let activeFunctionBodyEnd = 0;
+  const macroDefinitions = new Map<string, string>();
   while (i <= lineEnd) {
     const lineRaw = lines[i - 1] || "";
     const line = stripLineComment(lineRaw);
@@ -392,9 +489,9 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
     }
 
-    const macroMatch = /^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
-    if (macroMatch) {
-      const macro = macroMatch[1];
+    const define = parseDefineDirectiveAtLine(lines, i, lineEnd);
+    if (define) {
+      const macro = define.name;
       const col = line.indexOf(macro) + 1;
       const sym: ViewerV2Symbol = {
         symbolId: symbolId("macro", macro, fileId, effectiveLine, col),
@@ -409,6 +506,11 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       };
       symbols.push(sym);
       outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
+      if (!define.hasParameters) {
+        macroDefinitions.set(define.name, define.body);
+      }
+      i = define.endLine + 1;
+      continue;
     }
 
     const structMatch = /^\s*struct\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
@@ -457,22 +559,25 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
 
       for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
         const fieldText = stripLineComment(lines[fieldLine - 1] || "");
-        const fieldMatch = /^\s*([A-Za-z_][A-Za-z0-9_<>\[\]]*)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^;]+)?;/.exec(fieldText);
-        if (!fieldMatch) continue;
-        const fieldName = fieldMatch[2];
-        const col = fieldText.indexOf(fieldName) + 1;
-        const sym: ViewerV2Symbol = {
-          symbolId: symbolId("field", fieldName, fileId, fieldLine + lineOffset, col),
-          fileId,
-          kind: "field",
-          name: fieldName,
-          range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + fieldName.length),
-          detail: fieldMatch[1],
-          scopeId: structScopeId,
-          containerSymbolId: structId,
-          sourceKind: "user",
-        };
-        symbols.push(sym);
+        const parsedFields = collectStructLikeFieldsFromLine(fieldText, macroDefinitions);
+        if (parsedFields.length === 0) continue;
+        const fallbackCol = Math.max(1, (/[A-Za-z_][A-Za-z0-9_]*/.exec(fieldText)?.index ?? 0) + 1);
+        for (const parsedField of parsedFields) {
+          const foundCol = fieldText.indexOf(parsedField.name);
+          const col = foundCol >= 0 ? foundCol + 1 : fallbackCol;
+          const sym: ViewerV2Symbol = {
+            symbolId: symbolId("field", parsedField.name, fileId, fieldLine + lineOffset, col),
+            fileId,
+            kind: "field",
+            name: parsedField.name,
+            range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
+            detail: parsedField.typeName,
+            scopeId: structScopeId,
+            containerSymbolId: structId,
+            sourceKind: "user",
+          };
+          symbols.push(sym);
+        }
       }
       i = blockEnd + 1;
       continue;
@@ -519,6 +624,27 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         endLine: blockEnd + lineOffset,
         kind: "cbuffer",
       });
+      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
+        const fieldText = stripLineComment(lines[fieldLine - 1] || "");
+        const parsedFields = collectStructLikeFieldsFromLine(fieldText, macroDefinitions);
+        if (parsedFields.length === 0) continue;
+        const fallbackCol = Math.max(1, (/[A-Za-z_][A-Za-z0-9_]*/.exec(fieldText)?.index ?? 0) + 1);
+        for (const parsedField of parsedFields) {
+          const foundCol = fieldText.indexOf(parsedField.name);
+          const col = foundCol >= 0 ? foundCol + 1 : fallbackCol;
+          symbols.push({
+            symbolId: symbolId("field", parsedField.name, fileId, fieldLine + lineOffset, col),
+            fileId,
+            kind: "field",
+            name: parsedField.name,
+            range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
+            detail: parsedField.typeName,
+            scopeId,
+            containerSymbolId: sym.symbolId,
+            sourceKind: "user",
+          });
+        }
+      }
       i = blockEnd + 1;
       continue;
     }
