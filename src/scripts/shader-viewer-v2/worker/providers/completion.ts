@@ -1,5 +1,5 @@
 import type { ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
-import { getWordAtPosition } from "./shared";
+import { getWordAtPosition, isPositionInComment } from "./shared";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
 import { inferBaseIdentifierType, normalizeTypeName } from "../semantic/type-inference";
@@ -42,7 +42,7 @@ function matchesPrefix(label: string, prefix: string): boolean {
 }
 
 function collectIncludeTargets(store: IndexStore, fileId: string): Set<string> {
-  return store.getIncludeTargets(fileId);
+  return store.getIncludeTargetsTransitive(fileId);
 }
 
 function toSymbolCompletionKind(symbol: { kind: string }): ViewerV2CompletionItem["kind"] {
@@ -67,6 +67,7 @@ function inferRootSegmentType(
   projectSymbols: ViewerV2Symbol[],
   line: number,
   scopeChain: string[],
+  includeTargets: Set<string>,
 ): string | null {
   const cleaned = stripIndexers(rootSegment);
   const callMatch = /^([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(cleaned);
@@ -85,7 +86,30 @@ function inferRootSegmentType(
 
   const idMatch = /^([A-Za-z_][A-Za-z0-9_]*)$/.exec(cleaned);
   if (!idMatch) return null;
-  return normalizeTypeName(inferBaseIdentifierType(idMatch[1], docSymbols, line, scopeChain));
+  const identifier = idMatch[1];
+  const localType = normalizeTypeName(inferBaseIdentifierType(identifier, docSymbols, line, scopeChain));
+  if (localType) return localType;
+
+  const typedCandidates = [...docSymbols, ...projectSymbols]
+    .filter((symbol) => symbol.name === identifier)
+    .filter((symbol) => symbol.kind === "variable" || symbol.kind === "parameter" || symbol.kind === "field")
+    .filter((symbol) => Boolean(symbol.detail))
+    .sort((a, b) => {
+      const localA = a.fileId === currentFileId ? 0 : 1;
+      const localB = b.fileId === currentFileId ? 0 : 1;
+      if (localA !== localB) return localA - localB;
+
+      const includeA = includeTargets.has(a.fileId) ? 0 : 1;
+      const includeB = includeTargets.has(b.fileId) ? 0 : 1;
+      if (includeA !== includeB) return includeA - includeB;
+
+      const scopeA = a.scopeId && scopeChain.includes(a.scopeId) ? 0 : 1;
+      const scopeB = b.scopeId && scopeChain.includes(b.scopeId) ? 0 : 1;
+      if (scopeA !== scopeB) return scopeA - scopeB;
+
+      return Math.abs(a.range.start.line - line) - Math.abs(b.range.start.line - line);
+    });
+  return normalizeTypeName(typedCandidates[0]?.detail || null);
 }
 
 function collectStructMembersByTypeName(
@@ -130,10 +154,19 @@ function resolveMemberExpressionType(
   projectSymbols: ViewerV2Symbol[],
   line: number,
   scopeChain: string[],
+  includeTargets: Set<string>,
 ): string | null {
   const segments = parseMemberSegments(expression);
   if (segments.length === 0) return null;
-  let currentType = inferRootSegmentType(segments[0], currentFileId, docSymbols, projectSymbols, line, scopeChain);
+  let currentType = inferRootSegmentType(
+    segments[0],
+    currentFileId,
+    docSymbols,
+    projectSymbols,
+    line,
+    scopeChain,
+    includeTargets,
+  );
   if (!currentType) return null;
 
   for (let i = 1; i < segments.length; i += 1) {
@@ -166,6 +199,7 @@ export function provideCompletions(
 ): ViewerV2CompletionItem[] {
   const doc = store.getDocument(fileId);
   if (!doc) return [];
+  if (isPositionInComment(doc, position.line, position.col)) return [];
   const config = store.getConfig();
   const line = doc.lines[position.line - 1] || "";
   const left = line.slice(0, Math.max(0, position.col - 1));
@@ -211,7 +245,16 @@ export function provideCompletions(
   if (memberMatch) {
     const expression = memberMatch[1];
     const baseType = normalizeTypeName(
-      resolveMemberExpressionType(store, fileId, expression, doc.symbols, config.symbols, position.line, scopeChain),
+      resolveMemberExpressionType(
+        store,
+        fileId,
+        expression,
+        doc.symbols,
+        config.symbols,
+        position.line,
+        scopeChain,
+        includeTargets,
+      ),
     );
     if (baseType) {
       const members = collectStructMembersByTypeName(store, baseType, doc.symbols);

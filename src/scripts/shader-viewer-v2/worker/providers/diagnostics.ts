@@ -11,6 +11,7 @@ import {
   parseParamTypesFromSignature,
   splitTopLevelCommaSegments,
 } from "../semantic/signature-utils";
+import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 
 // Diagnostics provider pipeline:
 // 1) parser diagnostics pass-through
@@ -196,15 +197,16 @@ function collectIncludeDiagnostics(
 function collectCallDiagnostics(
   store: IndexStore,
   doc: DocumentIndex,
+  lines: string[],
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
   keywordSet: Set<string>,
   intrinsicSet: Set<string>,
   typeSet: Set<string>,
 ): void {
-  for (let lineNo = 1; lineNo <= doc.lines.length; lineNo += 1) {
+  for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     if (!isLineAnalyzable(doc, lineNo)) continue;
-    const raw = doc.lines[lineNo - 1] || "";
+    const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
     if (/^\s*#/.test(line)) continue;
 
@@ -317,6 +319,7 @@ function collectCallDiagnostics(
 function collectUndefinedIdentifierDiagnostics(
   store: IndexStore,
   doc: DocumentIndex,
+  lines: string[],
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
   keywordSet: Set<string>,
@@ -327,9 +330,9 @@ function collectUndefinedIdentifierDiagnostics(
     doc.symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`),
   );
 
-  for (let lineNo = 1; lineNo <= doc.lines.length; lineNo += 1) {
+  for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     if (!isLineAnalyzable(doc, lineNo)) continue;
-    const raw = doc.lines[lineNo - 1] || "";
+    const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
     if (/^\s*#/.test(line)) continue;
 
@@ -384,6 +387,7 @@ function normalizeParseDiagnosticCode(code: string): string {
 export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2Diagnostic[] {
   const doc = store.getDocument(fileId);
   if (!doc) return [];
+  const maskedLines = maskCommentsPreserveLayout(doc.source).split("\n");
 
   const keywordSet = collectKeywordSet(store);
   const intrinsicSet = collectIntrinsicSet(store);
@@ -411,8 +415,8 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
 
   // Stage 3: semantic checks (include/function/identifier resolution).
   collectIncludeDiagnostics(store, doc, merged, seen);
-  collectCallDiagnostics(store, doc, merged, seen, keywordSet, intrinsicSet, typeSet);
-  collectUndefinedIdentifierDiagnostics(store, doc, merged, seen, keywordSet, intrinsicSet, typeSet);
+  collectCallDiagnostics(store, doc, maskedLines, merged, seen, keywordSet, intrinsicSet, typeSet);
+  collectUndefinedIdentifierDiagnostics(store, doc, maskedLines, merged, seen, keywordSet, intrinsicSet, typeSet);
 
   return merged
     .sort((a, b) => {

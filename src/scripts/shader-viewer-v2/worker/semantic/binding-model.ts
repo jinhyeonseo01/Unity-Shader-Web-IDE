@@ -22,7 +22,7 @@ export function resolveBindingCandidates(
   const scoped = symbolsInScopeChain(doc.symbols, scopeChain).filter((symbol) => symbol.name === name);
   const sameFile = doc.symbols.filter((symbol) => symbol.name === name);
   const project = store.getProjectSymbolsByName(name);
-  const includeTargets = store.getIncludeTargets(doc.fileId);
+  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
   return {
     scopeChain,
     scoped,

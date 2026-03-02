@@ -2,6 +2,7 @@ import type { ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
+import { isPositionInComment } from "./shared";
 
 function findCallContext(line: string, col: number): { name: string; argIndex: number } | null {
   const left = line.slice(0, Math.max(0, col - 1));
@@ -39,6 +40,7 @@ export function provideSignatureHelp(
 ): ViewerV2SignatureHelp | null {
   const doc = store.getDocument(fileId);
   if (!doc) return null;
+  if (isPositionInComment(doc, position.line, position.col)) return null;
   const line = doc.lines[position.line - 1] || "";
   const context = findCallContext(line, position.col);
   if (!context) return null;

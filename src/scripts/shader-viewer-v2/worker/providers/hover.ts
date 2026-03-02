@@ -1,5 +1,5 @@
 import type { ViewerV2Hover } from "../../types";
-import { getWordAtPosition, makeRange } from "./shared";
+import { getWordAtPosition, isPositionInComment, makeRange } from "./shared";
 import { IndexStore } from "../index-store";
 
 export function provideHover(
@@ -9,6 +9,7 @@ export function provideHover(
 ): ViewerV2Hover | null {
   const doc = store.getDocument(fileId);
   if (!doc) return null;
+  if (isPositionInComment(doc, position.line, position.col)) return null;
   const word = getWordAtPosition(doc, position.line, position.col);
   if (!word) return null;
 
@@ -35,4 +36,3 @@ export function provideHover(
     markdown,
   };
 }
-

@@ -1,5 +1,5 @@
 import type { ViewerV2Location } from "../../types";
-import { getWordAtPosition } from "./shared";
+import { getWordAtPosition, isPositionInComment } from "./shared";
 import { IndexStore } from "../index-store";
 import { provideDefinitions } from "./definition";
 
@@ -10,6 +10,7 @@ export function provideReferences(
 ): ViewerV2Location[] {
   const doc = store.getDocument(fileId);
   if (!doc) return [];
+  if (isPositionInComment(doc, position.line, position.col)) return [];
 
   const defs = provideDefinitions(store, fileId, position);
   if (defs.length === 0) {
@@ -55,4 +56,3 @@ export function provideReferences(
   }
   return defs;
 }
-

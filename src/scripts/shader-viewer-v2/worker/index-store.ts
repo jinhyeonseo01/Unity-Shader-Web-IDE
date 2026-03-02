@@ -130,6 +130,20 @@ export class IndexStore {
     return new Set(this.includeTargetsBySource.get(fileId) || []);
   }
 
+  getIncludeTargetsTransitive(fileId: string): Set<string> {
+    const out = new Set<string>();
+    const queue = [...(this.includeTargetsBySource.get(fileId) || [])];
+    while (queue.length > 0) {
+      const next = queue.shift() || "";
+      if (!next || out.has(next)) continue;
+      out.add(next);
+      const children = this.includeTargetsBySource.get(next);
+      if (!children) continue;
+      for (const child of children) queue.push(child);
+    }
+    return out;
+  }
+
   getOpenDependentFileIds(fileId: string): string[] {
     const open = new Set(this.documents.keys());
     const out = new Set<string>();

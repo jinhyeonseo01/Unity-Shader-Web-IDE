@@ -1,5 +1,6 @@
 import type { Range, ViewerV2Location, ViewerV2Symbol } from "../../types";
 import type { DocumentIndex } from "../types";
+import { getLexicalContextAtPosition } from "../semantic/text-mask";
 
 export function makeRange(startLine: number, startCol: number, endLine: number, endCol: number): Range {
   return {
@@ -27,6 +28,11 @@ export function getWordAtPosition(
   return { word, startCol, endCol };
 }
 
+export function isPositionInComment(index: DocumentIndex, line: number, col: number): boolean {
+  const ctx = getLexicalContextAtPosition(index.source, line, col);
+  return ctx.inLineComment || ctx.inBlockComment;
+}
+
 export function lineIncludesCursor(range: Range, line: number, col: number): boolean {
   if (line < range.start.line || line > range.end.line) return false;
   if (line === range.start.line && col < range.start.col) return false;
@@ -42,4 +48,3 @@ export function locationFromSymbol(symbol: ViewerV2Symbol, score = 0, reason = "
     reason,
   };
 }
-

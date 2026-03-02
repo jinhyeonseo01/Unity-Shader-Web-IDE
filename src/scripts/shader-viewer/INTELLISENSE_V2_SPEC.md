@@ -60,9 +60,12 @@ Monaco (Main Thread)
 2. AST adapter 삽입 지점은 유지하며, 외부 grammar(tree-sitter) 연동 실패 시 fallback을 유지한다.
 3. preprocessor 단계(`src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`)를 선행해 active/inactive line, include directive, define 상태를 유지한다.
 4. 현재 런타임은 빌드 타임 define 누락으로 인한 누락 인덱싱을 줄이기 위해 심볼/토큰은 전체 라인을 보존하고, 진단 단계에서 preprocessor 활성 라인을 우선 반영한다.
+   - fallback tokenizer는 함수 시그니처/본문 라인의 식별자 토큰도 수집해 로컬 선언 타입 사용 지점의 semantic highlight를 유지한다.
 5. 추출 심볼:
    - `include`, `pragma`, `macro`, `struct`, `field`, `cbuffer`, `function`, `parameter`, `variable`, `type-alias`
    - 전역 변수(`static/const` 포함) 선언은 multi-line initializer(`={...}`) 구문까지 추적해 수집한다.
+   - 함수 파라미터는 semantic/default/attribute suffix를 제거한 뒤 이름/타입을 추출한다(예: `Varyings input : SV_Target`).
+   - 함수 본문 로컬 변수는 file-scope와 동일 선언 파서 경로를 재사용해 qualifier/멀티라인 선언을 수집한다.
 6. reference 기본값:
    - 정의 지점 `refKind=definition`
 7. diagnostics:
@@ -186,7 +189,7 @@ Monaco (Main Thread)
 
 자동완성 기본 규칙:
 1. 현재 문서 심볼 + include graph 연결 파일 심볼 + 프로젝트 전역 심볼(prefix match)을 병합한다.
-2. include graph 연결 파일 심볼을 일반 프로젝트 심볼보다 우선한다.
+2. include graph 연결 파일 심볼을 일반 프로젝트 심볼보다 우선한다(직접 include + include 체인 transitive 포함).
 3. `Ctrl(Cmd)+Space`에서 스코프 체인(local/function -> file/global) 심볼을 키워드보다 우선 노출한다.
 4. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
 
@@ -207,6 +210,8 @@ Monaco (Main Thread)
    - completion 강제 호출: `Ctrl(Cmd)+Space` (`editor.action.triggerSuggest`)
 10. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
 11. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
+12. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
+13. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
 
 ## 9. 현재 휴리스틱 정책
 
@@ -214,6 +219,7 @@ Monaco (Main Thread)
 2. 매크로 토큰 하이라이팅은 `UNITY_*`/`SHADER_*` 계열로 제한해 all-caps 상수 오탐을 줄인다.
 3. edit 모드 진단은 기본 정적 규칙(include target 누락, undefined symbol/function, arg count mismatch, 기본 타입 mismatch)을 제공한다.
 4. semantic token 오버레이는 high-confidence 힌트(`function/macro/pragma/include/attribute`) 중심으로 제한해 Monarch 기본 타입/키워드 색을 불필요하게 덮어쓰지 않는다.
+   - 내장 키워드/타입/intrinsic 이름(`half`, `float`, `sin`, `atan2` 등)은 semantic overlay에서 제외하고 Monarch 토크나이저 색을 우선한다.
 5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
 
 ## 10. 검증 스크립트

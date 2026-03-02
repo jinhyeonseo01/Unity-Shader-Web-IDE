@@ -1,5 +1,5 @@
 import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
-import { getWordAtPosition, locationFromSymbol } from "./shared";
+import { getWordAtPosition, isPositionInComment, locationFromSymbol } from "./shared";
 import { IndexStore } from "../index-store";
 import { inferCallArgCount, inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
 import { resolveBindingCandidates } from "../semantic/binding-model";
@@ -115,6 +115,7 @@ export function provideDefinitions(
 ): ViewerV2Location[] {
   const doc = store.getDocument(fileId);
   if (!doc) return [];
+  if (isPositionInComment(doc, position.line, position.col)) return [];
   const line = doc.lines[position.line - 1] || "";
   const include = includeLocationAtCursor(line, position.col);
   const includeTarget = resolveIncludeTarget(store, fileId, position, include?.literal);

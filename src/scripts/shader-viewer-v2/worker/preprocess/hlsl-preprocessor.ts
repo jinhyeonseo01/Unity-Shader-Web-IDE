@@ -1,5 +1,6 @@
 import type { PreprocessState } from "../types";
 import type { Range } from "../../types";
+import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 
 type IncludeEdge = {
   sourceFileId?: string;
@@ -99,7 +100,7 @@ export function preprocessHlslSource(params: {
   source: string;
   includeGraph?: IncludeEdge[];
 }): PreprocessState {
-  const lines = params.source.replace(/\r\n/g, "\n").split("\n");
+  const lines = maskCommentsPreserveLayout(params.source).split("\n");
   const activeLines = new Set<number>();
   const inactiveLines = new Set<number>();
   const includeGraph = params.includeGraph || [];

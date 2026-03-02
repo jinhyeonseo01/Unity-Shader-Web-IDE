@@ -6,6 +6,8 @@ import type {
   ViewerV2Symbol,
 } from "../types";
 import type { ParsedToken } from "./types";
+import { maskCommentsPreserveLayout } from "./semantic/text-mask";
+import { splitTopLevelCommaSegments } from "./semantic/signature-utils";
 
 function makeRange(startLine: number, startCol: number, endLine: number, endCol: number) {
   return {
@@ -51,6 +53,51 @@ type ParsedFunction = {
   nameCol: number;
   signatureEndLine: number;
 };
+
+type ParsedFunctionParam = {
+  name: string;
+  typeName: string;
+  colOffset: number;
+};
+
+function parseFunctionParams(fn: ParsedFunction): ParsedFunctionParam[] {
+  const out: ParsedFunctionParam[] = [];
+  let searchCursor = 0;
+  for (const segment of splitTopLevelCommaSegments(fn.params)) {
+    let raw = segment.text.trim();
+    if (!raw || raw === "void") continue;
+
+    // Strip parameter suffixes so semantic targets/default literals do not
+    // hijack the parameter name token (e.g. `input : SV_Target`).
+    raw = raw
+      .replace(/^\s*(?:\[[^\]]+\]\s*)+/g, "")
+      .replace(/\s*=\s*.+$/, "")
+      .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/, "")
+      .trim();
+    if (!raw || raw === "void") continue;
+
+    const nameMatch = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?$/.exec(raw);
+    if (!nameMatch) continue;
+    const paramName = nameMatch[1];
+    const typeName = raw.slice(0, nameMatch.index).trim();
+    if (!typeName) continue;
+
+    let colOffset = fn.signature.indexOf(paramName, searchCursor);
+    if (colOffset < 0) {
+      colOffset = fn.signature.indexOf(paramName);
+    }
+    if (colOffset >= 0) {
+      searchCursor = colOffset + paramName.length;
+    }
+
+    out.push({
+      name: paramName,
+      typeName,
+      colOffset: Math.max(0, colOffset),
+    });
+  }
+  return out;
+}
 
 function parseFunction(lines: string[], startLine: number, endLine: number): ParsedFunction | null {
   const raw = lines[startLine - 1] || "";
@@ -268,7 +315,8 @@ type ParseOptions = {
 export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
   const fileId = options.fileId;
   const source = options.source.replace(/\r\n/g, "\n");
-  const lines = source.split("\n");
+  const maskedSource = maskCommentsPreserveLayout(source);
+  const lines = maskedSource.split("\n");
   const symbols: ViewerV2Symbol[] = [];
   const references: ViewerV2Reference[] = [];
   const diagnostics: ViewerV2Diagnostic[] = [];
@@ -505,23 +553,15 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         kind: "function",
       });
 
-      const rawParams = fn.params
-        .split(",")
-        .map((part) => part.trim())
-        .filter(Boolean);
-      for (const rawParam of rawParams) {
-        const words = rawParam.split(/\s+/).filter(Boolean);
-        const paramName = words.at(-1);
-        if (!paramName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(paramName)) continue;
-        const col = fn.signature.indexOf(paramName);
-        const paramCol = col >= 0 ? fn.nameCol + col : fn.nameCol;
+      for (const param of parseFunctionParams(fn)) {
+        const paramCol = fn.nameCol + param.colOffset;
         symbols.push({
-          symbolId: symbolId("parameter", paramName, fileId, fnLine, paramCol),
+          symbolId: symbolId("parameter", param.name, fileId, fnLine, paramCol),
           fileId,
           kind: "parameter",
-          name: paramName,
-          range: makeRange(fnLine, paramCol, fnLine, paramCol + paramName.length),
-          detail: words.slice(0, -1).join(" "),
+          name: param.name,
+          range: makeRange(fnLine, paramCol, fnLine, paramCol + param.name.length),
+          detail: param.typeName,
           scopeId: fnScopeId,
           containerSymbolId: fnId,
           sourceKind: "user",
@@ -540,28 +580,55 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         blockDepth += braces.open;
         blockDepth -= braces.close;
 
-        const localVarRegex = /^\s*([A-Za-z_][A-Za-z0-9_<>\[\]]*)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(=.*)?;/.exec(segment);
-        if (localVarRegex && blockStarted) {
-          const localName = localVarRegex[2];
-          const col = segment.indexOf(localName) + 1;
-          symbols.push({
-            symbolId: symbolId("variable", localName, fileId, lineNo + lineOffset, col),
-            fileId,
-            kind: "variable",
-            name: localName,
-            range: makeRange(lineNo + lineOffset, col, lineNo + lineOffset, col + localName.length),
-            detail: localVarRegex[1],
-            scopeId: fnScopeId,
-            containerSymbolId: fnId,
-            sourceKind: "user",
-          });
-        }
-
         if (blockStarted && blockDepth <= 0) {
           fnEndLine = lineNo;
           break;
         }
       }
+
+      // Keep usage-level semantic highlight stable by collecting identifier
+      // tokens inside function signature/body lines too.
+      for (let tokenLine = fn.nameLine; tokenLine <= fnEndLine; tokenLine += 1) {
+        const tokenSource = lines[tokenLine - 1] || "";
+        for (const id of extractIdentifiers(tokenSource)) {
+          const hint = /[A-Z_]/.test(id.name[0]) ? "type" : "value";
+          tokens.push({
+            name: id.name,
+            line: tokenLine + lineOffset,
+            startCol: id.startCol,
+            endCol: id.endCol,
+            hint,
+          });
+        }
+      }
+
+      // Reuse declaration parser for function locals so qualifier-heavy and
+      // multi-line declarations are captured consistently with file-scope vars.
+      let localScanLine = fn.signatureEndLine + 1;
+      while (localScanLine <= fnEndLine) {
+        const localDecl = parseVariableDeclarationAtLine(lines, localScanLine, fnEndLine);
+        if (!localDecl) {
+          localScanLine += 1;
+          continue;
+        }
+        for (const item of localDecl.names) {
+          const symbolLine = item.line + lineOffset;
+          const symbolCol = item.col;
+          symbols.push({
+            symbolId: symbolId("variable", item.name, fileId, symbolLine, symbolCol),
+            fileId,
+            kind: "variable",
+            name: item.name,
+            range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
+            detail: localDecl.typeName,
+            scopeId: fnScopeId,
+            containerSymbolId: fnId,
+            sourceKind: "user",
+          });
+        }
+        localScanLine = Math.max(localScanLine + 1, localDecl.endLine + 1);
+      }
+
       const fnScope = localScopes.find((scope) => scope.scopeId === fnScopeId);
       if (fnScope) {
         fnScope.endLine = fnEndLine + lineOffset;
