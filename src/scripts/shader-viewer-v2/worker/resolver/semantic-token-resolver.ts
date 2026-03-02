@@ -29,6 +29,10 @@ type WeightedToken = ViewerV2SemanticToken & {
   precedence: number;
 };
 
+function isPreprocessorLine(lineText: string): boolean {
+  return /^\s*#/.test(String(lineText || ""));
+}
+
 function symbolTokenType(symbol: ViewerV2Symbol): string | null {
   if (symbol.kind === "function" || symbol.kind === "intrinsic") return "function";
   if (symbol.kind === "struct") return "struct";
@@ -36,9 +40,8 @@ function symbolTokenType(symbol: ViewerV2Symbol): string | null {
   if (symbol.kind === "parameter") return "parameter";
   if (symbol.kind === "field") return "property";
   if (symbol.kind === "variable") return "variable";
-  if (symbol.kind === "macro") return "macro";
-  if (symbol.kind === "pragma") return "keyword";
-  if (symbol.kind === "include") return "string";
+  // Preprocessor/include directives stay lexical-only to avoid Monarch clashes.
+  if (symbol.kind === "macro" || symbol.kind === "pragma" || symbol.kind === "include") return null;
   return null;
 }
 
@@ -113,6 +116,7 @@ export function resolveSemanticTokens(
   for (const symbol of doc.symbols) {
     const lowered = symbol.name.toLowerCase();
     if (lexicalSet.has(lowered)) continue;
+    if (isPreprocessorLine(doc.lines[symbol.range.start.line - 1] || "")) continue;
     const token = tokenFromSymbol(symbol, PRECEDENCE.declaration);
     if (!token) continue;
     trySetToken(weighted, token);
@@ -124,6 +128,7 @@ export function resolveSemanticTokens(
       if (!target) continue;
       const lowered = target.name.toLowerCase();
       if (lexicalSet.has(lowered)) continue;
+      if (isPreprocessorLine(doc.lines[use.range.start.line - 1] || "")) continue;
       const tokenType = symbolTokenType(target);
       if (!tokenType) continue;
       const length = Math.max(1, use.range.end.col - use.range.start.col);
@@ -139,20 +144,24 @@ export function resolveSemanticTokens(
     }
   }
 
-  for (const token of doc.tokens) {
-    const lowered = token.name.toLowerCase();
-    if (lexicalSet.has(lowered)) continue;
-    const tokenType = fallbackTokenTypeFromHint(token.hint);
-    if (!tokenType) continue;
-    const weightedToken: WeightedToken = {
-      line: token.line,
-      startCol: token.startCol,
-      length: Math.max(1, token.endCol - token.startCol),
-      tokenType,
-      tokenModifiers: [],
-      precedence: PRECEDENCE.read,
-    };
-    trySetToken(weighted, weightedToken);
+  if (doc.degradedMode) {
+    // In degraded mode we allow token-hint fallback so users keep baseline colors.
+    for (const token of doc.tokens) {
+      const lowered = token.name.toLowerCase();
+      if (lexicalSet.has(lowered)) continue;
+      if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
+      const tokenType = fallbackTokenTypeFromHint(token.hint);
+      if (!tokenType) continue;
+      const weightedToken: WeightedToken = {
+        line: token.line,
+        startCol: token.startCol,
+        length: Math.max(1, token.endCol - token.startCol),
+        tokenType,
+        tokenModifiers: [],
+        precedence: PRECEDENCE.read,
+      };
+      trySetToken(weighted, weightedToken);
+    }
   }
 
   const tokens = [...weighted.values()]

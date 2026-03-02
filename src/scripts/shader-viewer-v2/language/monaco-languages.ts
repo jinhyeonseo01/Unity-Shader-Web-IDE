@@ -99,6 +99,8 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
     intrinsics,
     tokenizer: {
       root: [
+        // Keep #define visually stable as a single preprocessor token.
+        [/^\s*#\s*define\b.*$/, "keyword.preprocessor"],
         [
           /^(\s*#\s*pragma)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
           [
@@ -205,7 +207,7 @@ export function registerShaderV2Languages(monaco: MonacoLike, catalog: UnityLang
       { token: "keyword.property-attribute", foreground: VSC_DARK_PLUS.keyword },
       { token: "type", foreground: VSC_DARK_PLUS.type },
       { token: "identifier.intrinsic", foreground: VSC_DARK_PLUS.function },
-      { token: "identifier.function", foreground: VSC_DARK_PLUS.function, fontStyle: "bold" },
+      { token: "identifier.function", foreground: VSC_DARK_PLUS.function },
       { token: "identifier.attribute", foreground: VSC_DARK_PLUS.variable },
       { token: "identifier.semantic", foreground: VSC_DARK_PLUS.variable },
       { token: "identifier.macro", foreground: VSC_DARK_PLUS.keyword },
