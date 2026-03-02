@@ -8,6 +8,7 @@ import type {
   ViewerV2SignatureHelp,
   ViewerV2Symbol,
   ViewerV2Reference,
+  ViewerV2SemanticTokens,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
 
@@ -81,6 +82,10 @@ export type LSRequestMap = {
   getDiagnostics: {
     payload: { fileId: string };
     result: ViewerV2Diagnostic[];
+  };
+  getSemanticTokens: {
+    payload: { fileId: string };
+    result: ViewerV2SemanticTokens;
   };
   mapHostToEmbedded: {
     payload: { fileId: string; position: LSPosition };

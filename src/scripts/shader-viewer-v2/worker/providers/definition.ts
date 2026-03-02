@@ -1,8 +1,8 @@
 import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { getWordAtPosition, locationFromSymbol } from "./shared";
 import { IndexStore } from "../index-store";
-import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
 import { inferCallArgCount, inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
+import { resolveBindingCandidates } from "../semantic/binding-model";
 
 function includeLocationAtCursor(
   line: string,
@@ -67,17 +67,6 @@ type CandidateContext = {
   scopedSymbolIds: Set<string>;
   includeTargets: Set<string>;
 };
-
-function collectIncludeTargets(store: IndexStore, fileId: string): Set<string> {
-  const config = store.getConfig();
-  const targets = new Set<string>();
-  for (const edge of config.includeGraph) {
-    const source = edge.sourceFileId || edge.fileId || "";
-    if (source !== fileId || !edge.target) continue;
-    targets.add(edge.target);
-  }
-  return targets;
-}
 
 function isBuiltinSymbol(symbol: ViewerV2Symbol): boolean {
   return symbol.sourceKind === "builtin" || symbol.builtin === true || symbol.fileId === "__builtin__";
@@ -144,18 +133,14 @@ export function provideDefinitions(
   const wordInfo = getWordAtPosition(doc, position.line, position.col);
   if (!wordInfo) return [];
   const word = wordInfo.word;
-  const scope = findInnermostScope(doc.localScopes, position.line);
-  const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const scopedCandidates = symbolsInScopeChain(doc.symbols, scopeChain).filter((symbol) => symbol.name === word);
-  const docCandidates = doc.symbols.filter((symbol) => symbol.name === word);
-  const projectCandidates = store.getProjectSymbolsByName(word);
-  let candidates = [...scopedCandidates, ...docCandidates, ...projectCandidates];
+  const bindings = resolveBindingCandidates(store, doc, word, position.line);
+  let candidates = [...bindings.scoped, ...bindings.sameFile, ...bindings.project];
 
   const callArgCount = inferCallArgCount(line, position.col);
-  const callArgTypes = inferCallArgTypes(line, position.col, doc.symbols, position.line, scopeChain);
+  const callArgTypes = inferCallArgTypes(line, position.col, doc.symbols, position.line, bindings.scopeChain);
   candidates = sortOverloads(candidates, fileId, position.line, callArgCount, callArgTypes);
-  const scopedSymbolIds = new Set(scopedCandidates.map((symbol) => symbol.symbolId));
-  const includeTargets = collectIncludeTargets(store, fileId);
+  const scopedSymbolIds = new Set(bindings.scoped.map((symbol) => symbol.symbolId));
+  const includeTargets = bindings.includeTargets;
   const context: CandidateContext = {
     fileId,
     line: position.line,

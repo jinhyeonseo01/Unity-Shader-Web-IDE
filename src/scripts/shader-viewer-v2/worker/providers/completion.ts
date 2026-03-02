@@ -42,14 +42,7 @@ function matchesPrefix(label: string, prefix: string): boolean {
 }
 
 function collectIncludeTargets(store: IndexStore, fileId: string): Set<string> {
-  const config = store.getConfig();
-  const targets = new Set<string>();
-  for (const edge of config.includeGraph) {
-    const source = edge.sourceFileId || edge.fileId || "";
-    if (source !== fileId || !edge.target) continue;
-    targets.add(edge.target);
-  }
-  return targets;
+  return store.getIncludeTargets(fileId);
 }
 
 function toSymbolCompletionKind(symbol: { kind: string }): ViewerV2CompletionItem["kind"] {

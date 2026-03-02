@@ -6,6 +6,7 @@ import type {
   ViewerV2Manifest,
   ViewerV2OutlineItem,
   ViewerV2Reference,
+  ViewerV2SemanticTokens,
   ViewerV2Symbol,
 } from "./types";
 import type { UnityLanguageCatalog } from "./language/catalog";
@@ -51,6 +52,23 @@ type RuntimeState = {
   navForward: ViewerV2NavigationEntry[];
   currentNav: ViewerV2NavigationEntry | null;
 };
+
+const SEMANTIC_TOKEN_LEGEND = {
+  tokenTypes: [
+    "namespace",
+    "type",
+    "struct",
+    "function",
+    "variable",
+    "parameter",
+    "property",
+    "macro",
+    "keyword",
+    "string",
+    "number",
+  ],
+  tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary"],
+} as const;
 
 function escapeHtml(value: string): string {
   return String(value)
@@ -102,6 +120,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
     readOnly: !state.uiState.isEditable,
     domReadOnly: !state.uiState.isEditable,
     renderValidationDecorations: state.uiState.isEditable ? "on" : "off",
+    "semanticHighlighting.enabled": true,
   });
   state.layout.modeToggleEl.textContent = state.uiState.isEditable ? "Edit" : "View";
   if (announce) {
@@ -528,6 +547,39 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
 
 async function registerProviders(state: RuntimeState): Promise<void> {
   const monaco = state.monaco;
+  const tokenTypeIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenTypes.map((item, index) => [item, index]));
+  const tokenModifierIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenModifiers.map((item, index) => [item, index]));
+
+  const encodeSemanticTokens = (payload: ViewerV2SemanticTokens): Uint32Array => {
+    const sorted = [...payload.tokens].sort((a, b) => {
+      if (a.line !== b.line) return a.line - b.line;
+      if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+      return a.length - b.length;
+    });
+    const data: number[] = [];
+    let lastLine = 1;
+    let lastStart = 1;
+    for (const token of sorted) {
+      const line = Math.max(1, Math.floor(token.line));
+      const startCol = Math.max(1, Math.floor(token.startCol));
+      const length = Math.max(1, Math.floor(token.length));
+      const type = tokenTypeIndex.get(token.tokenType) ?? tokenTypeIndex.get("variable") ?? 0;
+      let modifierMask = 0;
+      for (const modifier of token.tokenModifiers || []) {
+        const bit = tokenModifierIndex.get(modifier);
+        if (bit === undefined) continue;
+        modifierMask |= (1 << bit);
+      }
+
+      const deltaLine = line - lastLine;
+      const deltaStart = deltaLine === 0 ? startCol - lastStart : startCol - 1;
+      data.push(deltaLine, Math.max(0, deltaStart), length, type, modifierMask);
+      lastLine = line;
+      lastStart = startCol;
+    }
+    return Uint32Array.from(data);
+  };
+
   const languageIds = ["hlsl", "shaderlab"];
   for (const languageId of languageIds) {
     monaco.languages.registerDefinitionProvider(languageId, {
@@ -667,6 +719,21 @@ async function registerProviders(state: RuntimeState): Promise<void> {
           children: [],
         }));
       },
+    });
+
+    monaco.languages.registerDocumentSemanticTokensProvider(languageId, {
+      getLegend: () => ({
+        tokenTypes: [...SEMANTIC_TOKEN_LEGEND.tokenTypes],
+        tokenModifiers: [...SEMANTIC_TOKEN_LEGEND.tokenModifiers],
+      }),
+      provideDocumentSemanticTokens: async (model: any) => {
+        const fileId = getModelFileId(state, model);
+        const semantic = await state.lsClient.request("getSemanticTokens", { fileId });
+        return {
+          data: encodeSemanticTokens(semantic),
+        };
+      },
+      releaseDocumentSemanticTokens: () => {},
     });
   }
 }

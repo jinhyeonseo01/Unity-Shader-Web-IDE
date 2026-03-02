@@ -19,6 +19,12 @@ export class IndexStore {
 
   private readonly fieldsByContainerSymbolId = new Map<string, ViewerV2Symbol[]>();
 
+  private readonly includeTargetsBySource = new Map<string, Set<string>>();
+
+  // Reverse include edges are used to invalidate diagnostics/completion when
+  // an included document changes.
+  private readonly includeDependentsByTarget = new Map<string, Set<string>>();
+
   configure(config: ProjectIndexConfig): void {
     this.config = config;
     this.symbolsByName.clear();
@@ -26,6 +32,8 @@ export class IndexStore {
     this.referencesBySymbolId.clear();
     this.structSymbolsByName.clear();
     this.fieldsByContainerSymbolId.clear();
+    this.includeTargetsBySource.clear();
+    this.includeDependentsByTarget.clear();
 
     for (const symbol of config.symbols) {
       const list = this.symbolsByName.get(symbol.name) || [];
@@ -48,6 +56,23 @@ export class IndexStore {
       list.push(ref);
       this.referencesBySymbolId.set(ref.symbolId, list);
     }
+
+    for (const edge of config.includeGraph) {
+      const source = edge.sourceFileId || edge.fileId || "";
+      const target = edge.target || "";
+      if (!source || !target) continue;
+      const targets = this.includeTargetsBySource.get(source) || new Set<string>();
+      targets.add(target);
+      this.includeTargetsBySource.set(source, targets);
+
+      const dependents = this.includeDependentsByTarget.get(target) || new Set<string>();
+      dependents.add(source);
+      this.includeDependentsByTarget.set(target, dependents);
+    }
+  }
+
+  hasConfig(): boolean {
+    return this.config !== null;
   }
 
   getConfig(): ProjectIndexConfig {
@@ -99,6 +124,26 @@ export class IndexStore {
 
   getProjectReferencesBySymbolId(symbolId: string): ViewerV2Reference[] {
     return this.referencesBySymbolId.get(symbolId) || [];
+  }
+
+  getIncludeTargets(fileId: string): Set<string> {
+    return new Set(this.includeTargetsBySource.get(fileId) || []);
+  }
+
+  getOpenDependentFileIds(fileId: string): string[] {
+    const open = new Set(this.documents.keys());
+    const out = new Set<string>();
+    // BFS over reverse include graph keeps fan-out bounded and deterministic.
+    const queue = [...(this.includeDependentsByTarget.get(fileId) || [])];
+    while (queue.length > 0) {
+      const next = queue.shift() || "";
+      if (!next || out.has(next)) continue;
+      out.add(next);
+      const dependents = this.includeDependentsByTarget.get(next);
+      if (!dependents) continue;
+      for (const dep of dependents) queue.push(dep);
+    }
+    return [...out].filter((id) => open.has(id));
   }
 
   getOpenDocuments(): DocumentIndex[] {

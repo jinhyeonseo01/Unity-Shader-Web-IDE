@@ -1,4 +1,5 @@
 import type { ViewerV2Symbol } from "../../types";
+import { normalizeTypeName } from "./type-system";
 
 function scoreCandidateScope(symbol: ViewerV2Symbol, scopeChainSet: Set<string> | null): number {
   if (!scopeChainSet || !symbol.scopeId) return 0;
@@ -29,17 +30,4 @@ export function inferBaseIdentifierType(
   const first = candidates[0];
   return (first.detail || "").trim() || null;
 }
-
-export function normalizeTypeName(typeName: string | null): string | null {
-  if (!typeName) return null;
-  const normalized = typeName
-    .replace(/\b(in|out|inout|uniform|const|static|precise|volatile|row_major|column_major)\b/g, "")
-    .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?/g, "")
-    .replace(/\s*\[[^\]]*\]/g, "")
-    .replace(/[?]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!normalized) return null;
-  const tokens = normalized.split(" ");
-  return tokens[tokens.length - 1] || null;
-}
+export { normalizeTypeName };

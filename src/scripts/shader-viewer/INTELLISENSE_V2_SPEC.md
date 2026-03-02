@@ -31,9 +31,9 @@ Monaco (Main Thread)
 ### 2.2 Worker 책임
 
 1. 문서 인덱스(open/update/close)
-2. Scope Router + HLSL 파싱
+2. Scope Router + HLSL 파싱 + 전처리 상태 추적(`#if/#ifdef/#include`)
 3. Symbol Table 조회
-4. completion/hover/definition/reference/signature/documentSymbols/diagnostics 응답
+4. completion/hover/definition/reference/signature/documentSymbols/diagnostics/semanticTokens 응답
 
 ## 3. Scope Router 계약
 
@@ -58,13 +58,26 @@ Monaco (Main Thread)
 
 1. 현재 구현은 regex fallback 파서를 기본으로 사용한다.
 2. AST adapter 삽입 지점은 유지하며, 외부 grammar(tree-sitter) 연동 실패 시 fallback을 유지한다.
-3. 추출 심볼:
+3. preprocessor 단계(`src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`)를 선행해 active/inactive line, include directive, define 상태를 유지한다.
+4. 현재 런타임은 빌드 타임 define 누락으로 인한 누락 인덱싱을 줄이기 위해 심볼/토큰은 전체 라인을 보존하고, 진단 단계에서 preprocessor 활성 라인을 우선 반영한다.
+5. 추출 심볼:
    - `include`, `pragma`, `macro`, `struct`, `field`, `cbuffer`, `function`, `parameter`, `variable`, `type-alias`
    - 전역 변수(`static/const` 포함) 선언은 multi-line initializer(`={...}`) 구문까지 추적해 수집한다.
-4. reference 기본값:
+6. reference 기본값:
    - 정의 지점 `refKind=definition`
-5. diagnostics:
+7. diagnostics:
    - 기본 brace balance 진단
+
+### 4.1 Semantic 모듈 책임 분리 (Refactor 기준)
+
+1. `worker/semantic/type-system.ts`
+   - 타입 정규화, numeric shape 파싱, 타입 거리 계산의 단일 소스.
+2. `worker/semantic/signature-utils.ts`
+   - 함수 시그니처 파라미터 count/type 파싱, top-level comma split 공통 유틸.
+3. `worker/semantic/expression-type.ts`
+   - 표현식 타입 추론(기본 literal/cast/member/call/identifier) 공통 유틸.
+4. `worker/semantic/binding-model.ts`
+   - definition/completion 후보군(로컬/동일 파일/프로젝트/include) 수집 모델.
 
 ## 5. 카탈로그 계약
 
@@ -155,8 +168,9 @@ Monaco (Main Thread)
 9. `getSignatureHelp`
 10. `getDocumentSymbols`
 11. `getDiagnostics`
-12. `mapHostToEmbedded`
-13. `mapEmbeddedToHost`
+12. `getSemanticTokens`
+13. `mapHostToEmbedded`
+14. `mapEmbeddedToHost`
 
 알림:
 1. `publishDiagnostics`
@@ -194,19 +208,21 @@ Monaco (Main Thread)
 10. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
 11. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
 
-## 11. 현재 휴리스틱 정책
+## 9. 현재 휴리스틱 정책
 
 1. 오버로드 정렬은 인자 개수 + 경량 타입 거리(score) 기반이며, AST 미연동 상태에서는 best-effort로 동작한다.
 2. 매크로 토큰 하이라이팅은 `UNITY_*`/`SHADER_*` 계열로 제한해 all-caps 상수 오탐을 줄인다.
 3. edit 모드 진단은 기본 정적 규칙(include target 누락, undefined symbol/function, arg count mismatch, 기본 타입 mismatch)을 제공한다.
+4. semantic token 오버레이는 high-confidence 힌트(`function/macro/pragma/include/attribute`) 중심으로 제한해 Monarch 기본 타입/키워드 색을 불필요하게 덮어쓰지 않는다.
+5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
 
-## 9. 검증 스크립트
+## 10. 검증 스크립트
 
 1. 생성: `tools/generate-shader-viewer-index-v2.mjs`
 2. 검증: `tools/verify-shader-viewer-index-v2.mjs`
 3. 카탈로그 수집: `tools/collect-unity-language-catalog.mjs`
 
-## 10. 호환성
+## 11. 호환성
 
 1. v1 경로(`viewer/`)는 그대로 유지
 2. v2 경로(`viewer-v2/`)는 독립 산출물

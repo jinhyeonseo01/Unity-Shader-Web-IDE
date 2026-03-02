@@ -247,3 +247,17 @@ export type ViewerV2Diagnostic = {
   severity: ViewerV2DiagnosticSeverity;
   range: Range;
 };
+
+export type ViewerV2SemanticToken = {
+  line: number;
+  startCol: number;
+  length: number;
+  tokenType: string;
+  tokenModifiers?: string[];
+};
+
+export type ViewerV2SemanticTokens = {
+  tokenTypes: string[];
+  tokenModifiers: string[];
+  tokens: ViewerV2SemanticToken[];
+};

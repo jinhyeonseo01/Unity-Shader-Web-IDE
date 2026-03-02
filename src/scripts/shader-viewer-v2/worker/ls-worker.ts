@@ -11,10 +11,16 @@ import { provideSignatureHelp } from "./providers/signature";
 import { provideDocumentSymbols } from "./providers/document-symbols";
 import { provideDiagnostics } from "./providers/diagnostics";
 import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
+import { provideSemanticTokens } from "./providers/semantic-tokens";
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const store = new IndexStore();
+
+function resolveIncludeGraph() {
+  if (!store.hasConfig()) return [];
+  return store.getConfig().includeGraph;
+}
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
   const message: LSResponse<M> = {
@@ -51,20 +57,38 @@ function handleRequest(message: LSAnyRequest): void {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
+        for (const doc of store.getOpenDocuments()) {
+          publishDiagnostics(doc.fileId);
+        }
         respondOk(message.id, { ok: true });
         return;
       }
       case "openDocument": {
         const payload = message.payload;
-        store.setDocument(parseDocument(payload));
+        const previous = store.getDocument(payload.fileId);
+        // Parse with include graph + previous AST snapshot for incremental paths.
+        store.setDocument(parseDocument({
+          ...payload,
+          includeGraph: resolveIncludeGraph(),
+          previousAst: previous?.ast || null,
+        }));
         publishDiagnostics(payload.fileId);
         respondOk(message.id, { ok: true });
         return;
       }
       case "updateDocument": {
         const payload = message.payload;
-        store.setDocument(parseDocument(payload));
+        const previous = store.getDocument(payload.fileId);
+        // Update current document index first, then refresh dependent include users.
+        store.setDocument(parseDocument({
+          ...payload,
+          includeGraph: resolveIncludeGraph(),
+          previousAst: previous?.ast || null,
+        }));
         publishDiagnostics(payload.fileId);
+        for (const dependent of store.getOpenDependentFileIds(payload.fileId)) {
+          publishDiagnostics(dependent);
+        }
         respondOk(message.id, { ok: true });
         return;
       }
@@ -107,6 +131,11 @@ function handleRequest(message: LSAnyRequest): void {
       case "getDiagnostics": {
         const payload = message.payload;
         respondOk(message.id, provideDiagnostics(store, payload.fileId));
+        return;
+      }
+      case "getSemanticTokens": {
+        const payload = message.payload;
+        respondOk(message.id, provideSemanticTokens(store, payload.fileId));
         return;
       }
       case "mapHostToEmbedded": {
