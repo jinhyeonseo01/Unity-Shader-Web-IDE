@@ -91,6 +91,7 @@ Monaco (Main Thread)
    - 커서 문맥을 `IncludeLiteral|Directive|TypePos|ValuePos|MemberAccess|Attribute|SemanticSlot`으로 라우팅.
 7. `worker/resolver/*`
    - provider가 직접 심볼 배열을 스캔하지 않고 resolver-only 경로를 사용한다.
+   - `hover/reference/definition` 공통 후보 수집은 include graph transitive 범위를 동일하게 적용하는 shared symbol-query 헬퍼를 사용한다.
 
 ## 5. 카탈로그 계약
 
@@ -247,6 +248,7 @@ Monaco (Main Thread)
    - 전처리 라인(`#...`)은 lexical(Monarch) 우선으로 처리하며 semantic token은 발급하지 않는다.
    - `#define` 라인은 `#define` 접두어와 매크로 이름만 preprocessor/macro로 토큰화하고, 치환식 본문은 일반 lexical 규칙을 적용한다.
    - 사용자 정의 타입(struct/type-alias/cbuffer) 이름은 include-chain/open document를 포함해 semantic `type` 토큰으로 오버레이해 함수 파라미터/로컬 선언 타입 하이라이트를 보강한다.
+   - semantic token range는 라인 길이 경계로 clamp해 파싱 좌표 drift 시 인접 토큰 오염(부분 문자 recolor)을 방지한다.
    - heuristic token fallback은 `degraded(token-only)` 모드에서만 허용한다.
 5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
 

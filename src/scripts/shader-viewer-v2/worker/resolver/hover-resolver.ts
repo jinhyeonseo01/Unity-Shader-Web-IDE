@@ -3,6 +3,7 @@ import { getWordAtPosition, makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import { routeQueryContext } from "../router/context-router";
 import { resolveIdentifierBinding } from "./type-resolver";
+import { collectReachableSymbolsByName, collectReachableFileIds } from "./symbol-query";
 
 function symbolMarkdown(symbol: ViewerV2Symbol): string[] {
   const lines: string[] = [];
@@ -35,15 +36,14 @@ function resolveWordSymbol(
   const binding = resolveIdentifierBinding(store, doc, word, line).binding;
   if (binding?.symbolId) {
     const exact = store.getProjectSymbolById(binding.symbolId) || doc.symbols.find((item) => item.symbolId === binding.symbolId);
-    if (exact) return exact;
+    if (exact) {
+      const reachable = collectReachableFileIds(store, fileId);
+      if (exact.fileId === fileId || reachable.has(exact.fileId)) {
+        return exact;
+      }
+    }
   }
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
-  const candidates = [...doc.symbols.filter((item) => item.name === word)];
-  for (const symbol of store.getProjectSymbolsByName(word)) {
-    if (!includeTargets.has(symbol.fileId)) continue;
-    candidates.push(symbol);
-  }
+  const candidates = collectReachableSymbolsByName(store, doc, fileId, word);
   return candidates[0] || null;
 }
 

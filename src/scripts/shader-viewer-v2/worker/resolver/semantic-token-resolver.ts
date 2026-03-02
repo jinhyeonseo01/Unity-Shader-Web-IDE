@@ -61,14 +61,41 @@ function rangeKey(line: number, startCol: number, length: number): string {
   return `${line}:${startCol}:${length}`;
 }
 
-function tokenFromSymbol(symbol: ViewerV2Symbol, precedence: number): WeightedToken | null {
+function clampTokenRange(
+  lineText: string,
+  startCol: number,
+  length: number,
+): { startCol: number; length: number } | null {
+  // Parser/semantic ranges can occasionally drift on partially parsed lines.
+  // Clamp to visible line bounds so a stale range never repaints unrelated text.
+  const lineLength = String(lineText || "").length;
+  const safeStart = Math.max(1, Math.floor(startCol));
+  const safeLength = Math.max(1, Math.floor(length));
+  const maxLength = lineLength - safeStart + 1;
+  if (maxLength <= 0) return null;
+  return {
+    startCol: safeStart,
+    length: Math.min(safeLength, maxLength),
+  };
+}
+
+function tokenFromSymbol(
+  symbol: ViewerV2Symbol,
+  precedence: number,
+  lineText: string,
+): WeightedToken | null {
   const tokenType = symbolTokenType(symbol);
   if (!tokenType) return null;
-  const length = Math.max(1, symbol.range.end.col - symbol.range.start.col);
+  const clamped = clampTokenRange(
+    lineText,
+    symbol.range.start.col,
+    Math.max(1, symbol.range.end.col - symbol.range.start.col),
+  );
+  if (!clamped) return null;
   return {
     line: symbol.range.start.line,
-    startCol: symbol.range.start.col,
-    length,
+    startCol: clamped.startCol,
+    length: clamped.length,
     tokenType,
     tokenModifiers: symbolTokenModifiers(symbol),
     precedence,
@@ -151,7 +178,7 @@ export function resolveSemanticTokens(
     const lowered = symbol.name.toLowerCase();
     if (lexicalSet.has(lowered)) continue;
     if (isPreprocessorLine(doc.lines[symbol.range.start.line - 1] || "")) continue;
-    const token = tokenFromSymbol(symbol, PRECEDENCE.declaration);
+    const token = tokenFromSymbol(symbol, PRECEDENCE.declaration, doc.lines[symbol.range.start.line - 1] || "");
     if (!token) continue;
     trySetToken(weighted, token);
   }
@@ -165,11 +192,16 @@ export function resolveSemanticTokens(
       if (isPreprocessorLine(doc.lines[use.range.start.line - 1] || "")) continue;
       const tokenType = symbolTokenType(target);
       if (!tokenType) continue;
-      const length = Math.max(1, use.range.end.col - use.range.start.col);
+      const clamped = clampTokenRange(
+        doc.lines[use.range.start.line - 1] || "",
+        use.range.start.col,
+        Math.max(1, use.range.end.col - use.range.start.col),
+      );
+      if (!clamped) continue;
       const token: WeightedToken = {
         line: use.range.start.line,
-        startCol: use.range.start.col,
-        length,
+        startCol: clamped.startCol,
+        length: clamped.length,
         tokenType,
         tokenModifiers: [],
         precedence: PRECEDENCE[use.useKind] || PRECEDENCE.read,
@@ -186,10 +218,16 @@ export function resolveSemanticTokens(
       if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
       const tokenType = fallbackTokenTypeFromHint(token.hint);
       if (!tokenType) continue;
+      const clamped = clampTokenRange(
+        doc.lines[token.line - 1] || "",
+        token.startCol,
+        Math.max(1, token.endCol - token.startCol),
+      );
+      if (!clamped) continue;
       const weightedToken: WeightedToken = {
         line: token.line,
-        startCol: token.startCol,
-        length: Math.max(1, token.endCol - token.startCol),
+        startCol: clamped.startCol,
+        length: clamped.length,
         tokenType,
         tokenModifiers: [],
         precedence: PRECEDENCE.read,
@@ -206,10 +244,16 @@ export function resolveSemanticTokens(
     if (!knownTypeNames.has(lowered)) continue;
     if (lexicalSet.has(lowered)) continue;
     if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
+    const clamped = clampTokenRange(
+      doc.lines[token.line - 1] || "",
+      token.startCol,
+      Math.max(1, token.endCol - token.startCol),
+    );
+    if (!clamped) continue;
     const weightedToken: WeightedToken = {
       line: token.line,
-      startCol: token.startCol,
-      length: Math.max(1, token.endCol - token.startCol),
+      startCol: clamped.startCol,
+      length: clamped.length,
       tokenType: "type",
       tokenModifiers: [],
       precedence: PRECEDENCE.declaration,

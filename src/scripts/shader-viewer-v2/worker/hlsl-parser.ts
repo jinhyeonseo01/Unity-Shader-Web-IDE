@@ -712,7 +712,8 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         fileId,
         parentScopeId: rootScopeId,
         startLine: fnLine,
-        endLine: fn.signatureEndLine + lineOffset + 2000,
+        // Temporary end line; finalized after function body brace scan below.
+        endLine: fn.signatureEndLine + lineOffset,
         kind: "function",
       });
 

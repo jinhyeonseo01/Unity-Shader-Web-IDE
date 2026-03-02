@@ -3,6 +3,7 @@ import { getWordAtPosition, lineIncludesCursor } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import { routeQueryContext } from "../router/context-router";
 import { resolveIdentifierBinding } from "./type-resolver";
+import { collectReachableFileIds, collectReachableSymbolsByName } from "./symbol-query";
 
 function referencesToLocations(references: ViewerV2Reference[]): ViewerV2Location[] {
   return references.map((ref) => ({
@@ -34,19 +35,15 @@ function resolveWordSymbolCandidates(
   const doc = store.getDocument(fileId);
   if (!doc) return [];
   const binding = resolveIdentifierBinding(store, doc, name, line).binding;
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
-
-  const candidates = [...doc.symbols.filter((symbol) => symbol.name === name)];
-  for (const symbol of store.getProjectSymbolsByName(name)) {
-    if (!includeTargets.has(symbol.fileId)) continue;
-    candidates.push(symbol);
-  }
+  const candidates = collectReachableSymbolsByName(store, doc, fileId, name);
 
   if (binding?.symbolId) {
     const preferred = store.getProjectSymbolById(binding.symbolId) || doc.symbols.find((item) => item.symbolId === binding.symbolId);
     if (preferred) {
-      candidates.unshift(preferred);
+      const reachable = collectReachableFileIds(store, fileId);
+      if (preferred.fileId === fileId || reachable.has(preferred.fileId)) {
+        candidates.unshift(preferred);
+      }
     }
   }
   return candidates;

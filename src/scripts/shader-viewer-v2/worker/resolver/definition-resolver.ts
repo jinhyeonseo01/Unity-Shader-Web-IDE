@@ -4,6 +4,7 @@ import { IndexStore } from "../index-store";
 import { routeQueryContext } from "../router/context-router";
 import { inferCallArgCount, inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
 import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "./type-resolver";
+import { collectReachableFileIds, collectReachableSymbolsByName } from "./symbol-query";
 
 function includeLocationAtCursor(
   line: string,
@@ -149,8 +150,7 @@ export function resolveDefinitions(
   if (memberLocations.length > 0) return memberLocations;
 
   const binding = resolveIdentifierBinding(store, doc, word, position.line).binding;
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
+  const includeTargets = collectReachableFileIds(store, fileId);
   const domainSymbols = mergeDomainSymbolsByName(store, resolveDomainsForContext(context.kind), word);
   const mergedSymbols = [...domainSymbols];
   if (binding?.symbolId) {
@@ -161,8 +161,7 @@ export function resolveDefinitions(
   }
   if (mergedSymbols.length === 0) {
     // Final fallback for symbols that are present in project maps but were not selected by domain routing.
-    for (const symbol of store.getProjectSymbolsByName(word)) {
-      if (!includeTargets.has(symbol.fileId) && symbol.fileId !== fileId) continue;
+    for (const symbol of collectReachableSymbolsByName(store, doc, fileId, word)) {
       mergedSymbols.push(symbol);
     }
   }
