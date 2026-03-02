@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.367Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtVW5saXQtRGVmYXVsdC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Mesh2D-Unlit-Default.shader",
+  "language": "shaderlab",
+  "lineCount": 69,
+  "source": "Shader \"Universal Render Pipeline/2D/Mesh2D-Unlit-Default\"\n{\n    Properties\n    {\n        _MainTex(\"Diffuse\", 2D) = \"white\" {}\n        [HideInInspector] _White(\"Tint\", Color) = (1,1,1,1)  // Added to break SRP batching. Work around for issue with SRP Batching\n    }\n\n    SubShader\n    {\n        Tags {\"Queue\" = \"Transparent\" \"RenderType\" = \"Transparent\" \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        Stencil\n        {\n            Ref 128                // Put this in the last bit of our stencil value for maximum compatibility with sprite mask\n            Comp always\n            Pass replace\n        }\n\n        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha\n        Cull Back\n        ZWrite On\n\n        Pass\n        {\n            Stencil\n            {\n                Ref 128                // Put this in the last bit of our stencil value for maximum compatibility with sprite mask\n                Comp always\n                Pass replace\n            }\n\n            HLSLPROGRAM\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl\"\n\n            #pragma vertex UnlitVertex\n            #pragma fragment UnlitFragment\n\n            // GPU Instancing\n            #pragma multi_compile_instancing\n\n            struct Attributes\n            {\n                COMMON_2D_INPUTS\n            };\n\n            struct Varyings\n            {\n                COMMON_2D_OUTPUTS\n            };\n                \n            float4 _White;\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl\"\n\n            Varyings UnlitVertex(Attributes input)\n            {\n                return CommonUnlitVertex(input);\n            }\n\n            half4 UnlitFragment(Varyings input) : SV_Target\n            {\n                return CommonUnlitFragment(input, _White);\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:33",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 33,
+      "hostEndLine": 65,
+      "contentStartLine": 34,
+      "contentEndLine": 64,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:33",
+      "embeddedStartLine": 34,
+      "hostStartLine": 34
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 69,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:Attributes",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 42,
+      "endLine": 45,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:Varyings",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 47,
+      "endLine": 50,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:UnlitVertex",
+      "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "startLine": 56,
+      "endLine": 59,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 69,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 34,
+      "endLine": 64,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:33"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:9:5",
+    "sym:pass:Pass 1:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:17:13",
+    "sym:pass:Pass 2:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:30:17",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:34:23",
+    "sym:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20",
+    "sym:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:54:23",
+    "sym:function:UnlitVertex:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:22",
+    "sym:function:UnlitFragment:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:61:19",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:36:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:37:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:40:21",
+    "symv2:struct:Attributes:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:42:20",
+    "symv2:struct:Varyings:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:47:20",
+    "symv2:function:UnlitVertex:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:22",
+    "symv2:parameter:input:<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader:56:45"
+  ]
+}

@@ -1,0 +1,39 @@
+import type { ViewerV2FileEntry } from "../types";
+
+export type RenderFilesPanelOptions = {
+  files: ViewerV2FileEntry[];
+  query: string;
+  activeFileId: string | null;
+  listEl: HTMLElement;
+  emptyEl: HTMLElement;
+  onSelect: (fileId: string) => void;
+};
+
+function normalize(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function renderFilesPanel(options: RenderFilesPanelOptions): void {
+  const query = normalize(options.query);
+  const filtered = !query
+    ? options.files
+    : options.files.filter((file) => {
+      const id = file.fileId.toLowerCase();
+      const path = file.routePath.toLowerCase();
+      return id.includes(query) || path.includes(query);
+    });
+
+  options.listEl.innerHTML = "";
+  for (const file of filtered) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `shader-viewer-v2-item${file.fileId === options.activeFileId ? " is-active" : ""}`;
+    button.textContent = file.fileId;
+    button.title = file.fileId;
+    button.addEventListener("click", () => options.onSelect(file.fileId));
+    options.listEl.appendChild(button);
+  }
+
+  options.emptyEl.hidden = filtered.length > 0;
+}
+

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.316Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlRGVwdGhUZXh0dXJlLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareDepthTexture.hlsl",
+  "language": "hlsl",
+  "lineCount": 28,
+  "source": "#ifndef UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED\n#define UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n\nTEXTURE2D_X_FLOAT(_CameraDepthTexture);\nfloat4 _CameraDepthTexture_TexelSize;\n\n// 2023.3 Deprecated. This is for backwards compatibility. Remove in the future.\n#define sampler_CameraDepthTexture sampler_PointClamp\n\nfloat SampleSceneDepth(float2 uv, SAMPLER(samplerParam))\n{\n    uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraDepthTexture_TexelSize.xy);\n    return SAMPLE_TEXTURE2D_X(_CameraDepthTexture, samplerParam, uv).r;\n}\n\nfloat SampleSceneDepth(float2 uv)\n{\n    return SampleSceneDepth(uv, sampler_PointClamp);\n}\n\nfloat LoadSceneDepth(uint2 pixelCoords)\n{\n    return LOAD_TEXTURE2D_X(_CameraDepthTexture, pixelCoords).r;\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 28,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:SampleSceneDepth",
+      "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "startLine": 18,
+      "endLine": 21,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:LoadSceneDepth",
+      "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "startLine": 23,
+      "endLine": 26,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 28,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:3:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:4:11",
+    "sym:macro:sampler_CameraDepthTexture:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:10:9",
+    "sym:function:SampleSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:12:7",
+    "sym:function:SampleSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:7",
+    "sym:function:LoadSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:7",
+    "symv2:variable:_CameraDepthTexture_TexelSize:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:7:8",
+    "symv2:function:SampleSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:7",
+    "symv2:parameter:uv:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:31",
+    "symv2:function:LoadSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:7",
+    "symv2:parameter:pixelCoords:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:28"
+  ]
+}

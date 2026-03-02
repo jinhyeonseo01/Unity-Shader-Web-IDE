@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.360Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHNSZW5kZXJpbmdTaGFyZWQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+  "language": "hlsl",
+  "lineCount": 17,
+  "source": "#if !defined(NORMALS_RENDERING_PASS)\n#define NORMALS_RENDERING_PASS\n\nhalf4 NormalsRenderingShared(half4 color, half3 normalTS, half3 tangent, half3 bitangent, half3 normal)\n{\n    // Account for sprite flip\n    normalTS.xy *= unity_SpriteProps.xy;\n    half3 normalWS = TransformTangentToWorld(normalTS, half3x3(tangent.xyz, bitangent.xyz, normal.xyz));\n\n    half4 normalColor;\n    normalColor.rgb = 0.5 * ((normalWS)+1);\n    normalColor.a = color.a;  // used for blending\n\n    return normalColor;\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 17,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:NormalsRenderingShared",
+      "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "startLine": 4,
+      "endLine": 15,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 17,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:NORMALS_RENDERING_PASS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:2:9",
+    "sym:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7",
+    "symv2:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7",
+    "symv2:parameter:color:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:36",
+    "symv2:parameter:normalTS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:49",
+    "symv2:parameter:tangent:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:65",
+    "symv2:parameter:bitangent:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:80",
+    "symv2:parameter:normal:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:49",
+    "symv2:variable:normalWS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:8:11",
+    "symv2:variable:normalColor:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:10:11",
+    "symv2:variable:normalColor:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:14:12"
+  ]
+}

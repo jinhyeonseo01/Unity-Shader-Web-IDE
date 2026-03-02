@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.483Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0SERST3ZlcmxheS5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/BlitHDROverlay.shader",
+  "language": "shaderlab",
+  "lineCount": 116,
+  "source": "Shader \"Hidden/Universal/BlitHDROverlay\"\n{\n    HLSLINCLUDE\n        #pragma target 2.0\n        #pragma editor_sync_compilation\n        #pragma multi_compile_local_fragment _ HDR_COLORSPACE_CONVERSION HDR_ENCODING HDR_COLORSPACE_CONVERSION_AND_ENCODING\n\n        #pragma dynamic_branch_local_fragment _ _HDR_OVERLAY\n\n        // Core.hlsl for XR dependencies\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n        // Color.hlsl and HDROutput.hlsl for color space conversion and encoding\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl\"\n        // DebuggingFullscreen.hlsl for URP debug draw\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl\"\n\n        TEXTURE2D_X(_OverlayUITexture);\n\n        float4 _HDROutputLuminanceParams;\n        float4 _OffscreenUIViewportParams;\n\n        #define MinNits    _HDROutputLuminanceParams.x\n        #define MaxNits    _HDROutputLuminanceParams.y\n        #define PaperWhite _HDROutputLuminanceParams.z\n\n        float4 SceneComposition(float4 color, float4 uiSample)\n        {\n#if defined(HDR_COLORSPACE_CONVERSION)\n            color.rgb = RotateRec709ToOutputSpace(color.rgb) * PaperWhite;\n#endif\n\n#if defined(HDR_ENCODING)\n            color.rgb = SceneUIComposition(uiSample, color.rgb, PaperWhite, MaxNits);\n            color.rgb = OETF(color.rgb, MaxNits);\n#endif\n            return color;\n        }\n\n        float4 FragBlitHDR(Varyings input, SamplerState s)\n        {\n            float4 color = FragBlit(input, s);\n            if(!_HDR_OVERLAY)\n            {\n                return color;\n            }\n\n            float2 uiCoord = input.texcoord * _OffscreenUIViewportParams.zw + _OffscreenUIViewportParams.xy;\n            float4 uiSample = SAMPLE_TEXTURE2D_X(_OverlayUITexture, sampler_PointClamp, uiCoord);\n            return SceneComposition(color, uiSample);\n        }\n\n        // Specialized blit with URP debug draw support and UI overlay support for HDR output\n        // Keep in sync with CoreBlit.shader\n        half4 FragmentURPBlitHDR(Varyings input, SamplerState blitsampler)\n        {\n            half4 color = FragBlitHDR(input, blitsampler);\n\n            #if defined(DEBUG_DISPLAY)\n            half4 debugColor = 0;\n            float2 uv = input.texcoord;\n            if (CanDebugOverrideOutputColor(color, uv, debugColor))\n            {\n                return debugColor;\n            }\n            #endif\n\n            return color;\n        }\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        // 0: Bilinear blit with debug draw support\n        Pass\n        {\n            Name \"BilinearDebugDraw\"\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n            #pragma vertex Vert\n            #pragma fragment FragmentURPBlitBilinearSampler\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            half4 FragmentURPBlitBilinearSampler(Varyings input) : SV_Target\n            {\n                return FragmentURPBlitHDR(input, sampler_LinearClamp);\n            }\n            ENDHLSL\n        }\n\n        // 1: Nearest blit with debug draw support\n        Pass\n        {\n            Name \"NearestDebugDraw\"\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n            #pragma vertex Vert\n            #pragma fragment FragmentURPBlitPointSampler\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            half4 FragmentURPBlitPointSampler(Varyings input) : SV_Target\n            {\n                return FragmentURPBlitHDR(input, sampler_PointClamp);\n            }\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 71,
+      "contentStartLine": 4,
+      "contentEndLine": 70,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:83",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 83,
+      "hostEndLine": 92,
+      "contentStartLine": 84,
+      "contentEndLine": 91,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:101",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 101,
+      "hostEndLine": 110,
+      "contentStartLine": 102,
+      "contentEndLine": 109,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:83",
+      "embeddedStartLine": 84,
+      "hostStartLine": 84
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:101",
+      "embeddedStartLine": 102,
+      "hostStartLine": 102
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 116,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:SceneComposition",
+      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "startLine": 28,
+      "endLine": 39,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:FragBlitHDR",
+      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "startLine": 41,
+      "endLine": 52,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:FragmentURPBlitHDR",
+      "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/BlitHDROverlay.shader",
+      "startLine": 56,
+      "endLine": 70,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 116,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 70,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:3"
+    },
+    {
+      "startLine": 84,
+      "endLine": 91,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:83"
+    },
+    {
+      "startLine": 102,
+      "endLine": 109,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/BlitHDROverlay.shader:101"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/BlitHDROverlay.shader:11:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/BlitHDROverlay.shader:12:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Utils/BlitHDROverlay.shader:14:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/Utils/BlitHDROverlay.shader:15:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/Utils/BlitHDROverlay.shader:17:19",
+    "sym:macro:MinNits:<URP>/Shaders/Utils/BlitHDROverlay.shader:24:17",
+    "sym:macro:MaxNits:<URP>/Shaders/Utils/BlitHDROverlay.shader:25:17",
+    "sym:macro:PaperWhite:<URP>/Shaders/Utils/BlitHDROverlay.shader:26:17",
+    "sym:function:SceneComposition:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:16",
+    "sym:function:FragBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:16",
+    "sym:function:FragmentURPBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/BlitHDROverlay.shader:73:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Utils/BlitHDROverlay.shader:78:9",
+    "sym:function:FragmentURPBlitBilinearSampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:88:19",
+    "sym:pass:Pass 2:<URP>/Shaders/Utils/BlitHDROverlay.shader:96:9",
+    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:106:19",
+    "symv2:pragma:target:<URP>/Shaders/Utils/BlitHDROverlay.shader:4:17",
+    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/BlitHDROverlay.shader:5:17",
+    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:6:17",
+    "symv2:pragma:dynamic_branch_local_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:8:17",
+    "symv2:function:SceneComposition:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:16",
+    "symv2:parameter:color:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:40",
+    "symv2:parameter:uiSample:<URP>/Shaders/Utils/BlitHDROverlay.shader:28:54",
+    "symv2:function:FragBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:16",
+    "symv2:parameter:input:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:37",
+    "symv2:parameter:s:<URP>/Shaders/Utils/BlitHDROverlay.shader:41:35",
+    "symv2:function:FragmentURPBlitHDR:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:15",
+    "symv2:parameter:input:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:43",
+    "symv2:parameter:blitsampler:<URP>/Shaders/Utils/BlitHDROverlay.shader:56:63",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/BlitHDROverlay.shader:84:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:85:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:86:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/BlitHDROverlay.shader:102:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:103:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/BlitHDROverlay.shader:104:21"
+  ]
+}

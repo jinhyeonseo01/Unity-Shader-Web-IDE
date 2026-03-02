@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.385Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+  "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9Qcm9iZVZvbHVtZVNhbXBsaW5nRGVidWdQb3NpdGlvbk5vcm1hbC5jb21wdXRl",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+  "language": "hlsl",
+  "lineCount": 27,
+  "source": "\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl\"\n\n// Compute worldspace position and normal at given screenspace position and write it in the ResultBuffer\n#pragma kernel ComputePositionNormal\n\nRWStructuredBuffer<float4> _ResultBuffer;\nuniform float4 _positionSS; // screenspace position\n\n[numthreads(1,1,1)]\nvoid ComputePositionNormal (uint3 id : SV_DispatchThreadID)\n{\n    float  deviceDepth = LOAD_TEXTURE2D_X(_CameraDepthTexture, _positionSS.xy).r;\n\n    float2 positionNDC = _positionSS.xy *_ScreenSize.zw + (0.5 * _ScreenSize.zw);\n    float3 positionWS = ComputeWorldSpacePosition(positionNDC, deviceDepth, UNITY_MATRIX_I_VP);\n\n    float3 normalWS = LoadSceneNormals(_positionSS.xy);\n\n    _ResultBuffer[0] = float4(positionWS, 1.0f);\n    _ResultBuffer[1] = float4(normalWS, 0.0f);\n}\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+      "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 27,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:ComputePositionNormal",
+      "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+      "startLine": 15,
+      "endLine": 26,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 27,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:2:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:3:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:6:11",
+    "sym:function:ComputePositionNormal:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:6",
+    "symv2:pragma:kernel:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:9:9",
+    "symv2:variable:_ResultBuffer:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:11:28",
+    "symv2:function:ComputePositionNormal:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:6",
+    "symv2:parameter:SV_DispatchThreadID:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:40",
+    "symv2:variable:deviceDepth:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:17:12",
+    "symv2:variable:positionNDC:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:19:12",
+    "symv2:variable:positionWS:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:20:12",
+    "symv2:variable:normalWS:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:22:12"
+  ]
+}

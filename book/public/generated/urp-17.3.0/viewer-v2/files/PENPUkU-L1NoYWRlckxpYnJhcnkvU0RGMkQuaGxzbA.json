@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.283Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU0RGMkQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SDF2D.hlsl",
+  "language": "hlsl",
+  "lineCount": 29,
+  "source": "#ifndef UNITY_SDF2D_INCLUDED\n#define UNITY_SDF2D_INCLUDED\n\n// Ref: https://www.iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\n\nfloat CircleSDF(float2 position, float radius)\n{\n    return length(position) - radius;\n}\n\nfloat RectangleSDF(float2 position, float2 bound)\n{\n    float2 d = abs(position) - bound;\n    return length(max(d, float2(0, 0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat EllipseSDF(float2 position, float2 r)\n{\n    float2 p  = position;\n    float2 r2 = r*r;\n\n    float  k0 = length(p/r);\n    float  k1 = length(p/r2);\n\n    return k0*(k0 - 1.0)/k1;\n}\n\n#endif // UNITY_SDF2D_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 29,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:6:CircleSDF",
+      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "startLine": 6,
+      "endLine": 9,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:11:RectangleSDF",
+      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "startLine": 11,
+      "endLine": 15,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SDF2D.hlsl:17:EllipseSDF",
+      "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/SDF2D.hlsl",
+      "startLine": 17,
+      "endLine": 26,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 29,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_SDF2D_INCLUDED:<CORE>/ShaderLibrary/SDF2D.hlsl:2:9",
+    "sym:function:CircleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7",
+    "sym:function:RectangleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7",
+    "sym:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7",
+    "symv2:function:CircleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7",
+    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:6:24",
+    "symv2:parameter:radius:<CORE>/ShaderLibrary/SDF2D.hlsl:6:40",
+    "symv2:function:RectangleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7",
+    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:11:27",
+    "symv2:parameter:bound:<CORE>/ShaderLibrary/SDF2D.hlsl:11:44",
+    "symv2:variable:d:<CORE>/ShaderLibrary/SDF2D.hlsl:13:12",
+    "symv2:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7",
+    "symv2:parameter:position:<CORE>/ShaderLibrary/SDF2D.hlsl:17:25",
+    "symv2:parameter:r:<CORE>/ShaderLibrary/SDF2D.hlsl:17:42",
+    "symv2:variable:p:<CORE>/ShaderLibrary/SDF2D.hlsl:19:12",
+    "symv2:variable:r2:<CORE>/ShaderLibrary/SDF2D.hlsl:20:12",
+    "symv2:variable:k0:<CORE>/ShaderLibrary/SDF2D.hlsl:22:12",
+    "symv2:variable:k1:<CORE>/ShaderLibrary/SDF2D.hlsl:23:12"
+  ]
+}

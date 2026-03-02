@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.217Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/AmbientProbe.hlsl",
+  "language": "hlsl",
+  "lineCount": 97,
+  "source": "#ifndef __AMBIENTPROBE_HLSL__\n#define __AMBIENTPROBE_HLSL__\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl\"\n\n// Ambient Probe is preconvolved with clamped cosinus\n// In case we use a diffuse power, we have to edit the coefficients to change the convolution\n// This is currently not used because visual difference is really minor\nvoid ReconvolveAmbientProbeWithPower(float diffusePower, inout float4 SHCoefficients[7])\n{\n    if (diffusePower == 0.0f)\n        return;\n\n    // convolution coefs\n    float w = diffusePower + 1;\n    float kModifiedLambertian0 = 1.0f;\n    float kModifiedLambertian1 = (w + 1.0f) / (w + 2.0f);\n    float kModifiedLambertian2 = w / (w + 3.0f);\n\n    // ambient probe is pre-convolved by clamped cosine - we have to undo pre-convolution and\n    // convolve again with coefs for modified lambertian\n    float wrapScaling0 = kModifiedLambertian0 / kClampedCosine0;\n    float wrapScaling1 = kModifiedLambertian1 / kClampedCosine1;\n    float wrapScaling2 = kModifiedLambertian2 / kClampedCosine2;\n\n    // handle coeficient packing - see AmbientProbeConvolution.compute : PackSHFromScratchBuffer\n    float3 ambient6 = float3(SHCoefficients[3].z, SHCoefficients[4].z, SHCoefficients[5].z) / 3.0f;\n    float3 ambient0 = float3(SHCoefficients[0].a, SHCoefficients[1].a, SHCoefficients[2].a) + ambient6;\n\n    SHCoefficients[0].xyz *= wrapScaling1;\n    SHCoefficients[1].xyz *= wrapScaling1;\n    SHCoefficients[2].xyz *= wrapScaling1;\n    SHCoefficients[3]     *= wrapScaling2;\n    SHCoefficients[4]     *= wrapScaling2;\n    SHCoefficients[5]     *= wrapScaling2;\n    SHCoefficients[6]     *= wrapScaling2;\n\n    SHCoefficients[0].a = ambient0.r * wrapScaling0 - ambient6.r * wrapScaling2;\n    SHCoefficients[1].a = ambient0.g * wrapScaling0 - ambient6.g * wrapScaling2;\n    SHCoefficients[2].a = ambient0.b * wrapScaling0 - ambient6.b * wrapScaling2;\n}\n\n// We need to define this before including ProbeVolume.hlsl as that file expects this function to be defined.\n// AmbientProbe Data is fetch directly from a compute buffer to remain on GPU and is preconvolved with clamped cosinus\nreal3 EvaluateAmbientProbe(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    return SampleSH9(_AmbientProbeData, normalWS);\n#else\n    // Linear + constant polynomial terms\n    real3 res = SHEvalLinearL0L1(normalWS, unity_SHAr, unity_SHAg, unity_SHAb);\n\n    // Quadratic polynomials\n    res += SHEvalLinearL2(normalWS, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC);\n\n    return res;\n#endif\n}\n\nreal3 EvaluateAmbientProbeSRGB(real3 normalWS)\n{\n    real3 res = EvaluateAmbientProbe(normalWS);\n#ifdef UNITY_COLORSPACE_GAMMA\n    res = LinearToSRGB(res);\n#endif\n    return res;\n}\n\nreal3 SampleSH(real3 normalWS)\n{\n    return EvaluateAmbientProbeSRGB(normalWS);\n}\n\nreal3 EvaluateAmbientProbeL1(real3 normalWS)\n{\n#if AMBIENT_PROBE_BUFFER\n    real4 SHCoefficients[3];\n    SHCoefficients[0] = _AmbientProbeData[0];\n    SHCoefficients[1] = _AmbientProbeData[1];\n    SHCoefficients[2] = _AmbientProbeData[2];\n    return SampleSH4_L1(SHCoefficients, normalWS);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\nreal3 EvaluateAmbientProbeL0()\n{\n#if AMBIENT_PROBE_BUFFER\n    return real3(_AmbientProbeData[0].w, _AmbientProbeData[1].w, _AmbientProbeData[2].w);\n#else\n    return real3(0.0, 0.0, 0.0);\n#endif\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 97,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:ReconvolveAmbientProbeWithPower",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 9,
+      "endLine": 41,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:EvaluateAmbientProbe",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 45,
+      "endLine": 58,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:EvaluateAmbientProbeSRGB",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 60,
+      "endLine": 67,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:SampleSH",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 69,
+      "endLine": 72,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:EvaluateAmbientProbeL1",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 74,
+      "endLine": 85,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:EvaluateAmbientProbeL0",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "startLine": 87,
+      "endLine": 94,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 97,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11",
+    "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
+    "sym:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7",
+    "sym:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7",
+    "sym:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7",
+    "sym:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7",
+    "sym:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7",
+    "symv2:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
+    "symv2:parameter:diffusePower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:44",
+    "symv2:variable:w:<CORE>/ShaderLibrary/AmbientProbe.hlsl:15:11",
+    "symv2:variable:kModifiedLambertian0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:16:11",
+    "symv2:variable:kModifiedLambertian1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:17:11",
+    "symv2:variable:kModifiedLambertian2:<CORE>/ShaderLibrary/AmbientProbe.hlsl:18:11",
+    "symv2:variable:wrapScaling0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:22:11",
+    "symv2:variable:wrapScaling1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:23:11",
+    "symv2:variable:wrapScaling2:<CORE>/ShaderLibrary/AmbientProbe.hlsl:24:11",
+    "symv2:variable:ambient6:<CORE>/ShaderLibrary/AmbientProbe.hlsl:27:12",
+    "symv2:variable:ambient0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:28:12",
+    "symv2:function:EvaluateAmbientProbe:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:7",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:34",
+    "symv2:variable:res:<CORE>/ShaderLibrary/AmbientProbe.hlsl:51:11",
+    "symv2:variable:res:<CORE>/ShaderLibrary/AmbientProbe.hlsl:56:12",
+    "symv2:function:EvaluateAmbientProbeSRGB:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:7",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:38",
+    "symv2:variable:res:<CORE>/ShaderLibrary/AmbientProbe.hlsl:62:11",
+    "symv2:variable:res:<CORE>/ShaderLibrary/AmbientProbe.hlsl:66:12",
+    "symv2:function:SampleSH:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:7",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/AmbientProbe.hlsl:69:22",
+    "symv2:function:EvaluateAmbientProbeL1:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:7",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:36",
+    "symv2:function:EvaluateAmbientProbeL0:<CORE>/ShaderLibrary/AmbientProbe.hlsl:87:7"
+  ]
+}

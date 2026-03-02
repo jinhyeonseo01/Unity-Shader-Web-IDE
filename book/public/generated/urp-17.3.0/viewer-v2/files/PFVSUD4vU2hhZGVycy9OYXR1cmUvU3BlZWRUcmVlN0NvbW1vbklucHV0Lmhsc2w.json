@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.398Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vbklucHV0Lmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 49,
+  "source": "#ifndef UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED\n\n#if defined(SPEEDTREE_ALPHATEST)\n#define _ALPHATEST_ON\n#endif\n\n#ifdef EFFECT_BUMP\n    #define _NORMALMAP\n#endif\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n\n#ifdef ENABLE_WIND\n    #define WIND_QUALITY_NONE       0\n    #define WIND_QUALITY_FASTEST    1\n    #define WIND_QUALITY_FAST       2\n    #define WIND_QUALITY_BETTER     3\n    #define WIND_QUALITY_BEST       4\n    #define WIND_QUALITY_PALM       5\n\n    uniform half _WindQuality;\n\n    #define SPEEDTREE_8_WIND 1 // v7 & v8 use the same shader wind code\n    #include \"SpeedTreeWind.cginc\"\n#endif\n\nTEXTURE2D(_MainTex);\nSAMPLER(sampler_MainTex);\nfloat4 _MainTex_TexelSize;\n\n#ifdef EFFECT_HUE_VARIATION\n    half4 _HueVariation;\n#endif\n\nhalf4 _Color;\n\n// Shadow Casting Light geometric parameters. These variables are used when applying the shadow Normal Bias and are set by UnityEngine.Rendering.Universal.ShadowUtils.SetupShadowCasterConstantBuffer in com.unity.render-pipelines.universal/Runtime/ShadowUtils.cs\n// For Directional lights, _LightDirection is used when applying shadow Normal Bias.\n// For Spot lights and Point lights, _LightPosition is used to compute the actual light direction because it is different at each shadow caster geometry vertex.\nfloat3 _LightDirection;\nfloat3 _LightPosition;\n\nUNITY_TEXTURE_STREAMING_DEBUG_VARS;\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 49,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 49,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:2:9",
+    "sym:macro:_ALPHATEST_ON:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:5:9",
+    "sym:macro:_NORMALMAP:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:9:13",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:12:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:13:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:14:11",
+    "sym:macro:WIND_QUALITY_NONE:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:17:13",
+    "sym:macro:WIND_QUALITY_FASTEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:18:13",
+    "sym:macro:WIND_QUALITY_FAST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:19:13",
+    "sym:macro:WIND_QUALITY_BETTER:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:20:13",
+    "sym:macro:WIND_QUALITY_BEST:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:21:13",
+    "sym:macro:WIND_QUALITY_PALM:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:22:13",
+    "sym:macro:SPEEDTREE_8_WIND:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:26:13",
+    "sym:include:SpeedTreeWind.cginc:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:27:15",
+    "symv2:variable:_MainTex_TexelSize:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:32:8",
+    "symv2:variable:_HueVariation:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:35:11",
+    "symv2:variable:_Color:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:38:7",
+    "symv2:variable:_LightDirection:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:43:8",
+    "symv2:variable:_LightPosition:<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl:44:8"
+  ]
+}

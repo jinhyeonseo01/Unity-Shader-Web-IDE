@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.441Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 114,
+  "source": "#ifndef UNIVERSAL_SIMPLE_LIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_SIMPLE_LIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\n#if defined(_ALPHATEST_ON) || defined(_NORMALMAP)\n    #define REQUIRES_UV_INTERPOLATOR\n#endif\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float4 tangentOS    : TANGENT;\n    float2 texcoord     : TEXCOORD0;\n    float3 normal       : NORMAL;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float4 positionCS      : SV_POSITION;\n\n    #if defined(REQUIRES_UV_INTERPOLATOR)\n        float2 uv          : TEXCOORD1;\n    #endif\n\n    #ifdef _NORMALMAP\n        half4 normalWS    : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        half4 tangentWS   : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        half4 bitangentWS : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normalWS    : TEXCOORD2;\n        half3 viewDir     : TEXCOORD3;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\n\nVaryings DepthNormalsVertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    #if defined(REQUIRES_UV_INTERPOLATOR)\n        output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n    #endif\n    output.positionCS = TransformObjectToHClip(input.positionOS.xyz);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normal, input.tangentOS);\n\n    #if defined(_NORMALMAP)\n        half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n        output.normalWS = half4(normalInput.normalWS, viewDirWS.x);\n        output.tangentWS = half4(normalInput.tangentWS, viewDirWS.y);\n        output.bitangentWS = half4(normalInput.bitangentWS, viewDirWS.z);\n    #else\n        output.normalWS = half3(NormalizeNormalPerVertex(normalInput.normalWS));\n    #endif\n\n    return output;\n}\n\nvoid DepthNormalsFragment(\n    Varyings input\n    , out half4 outNormalWS : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    #if defined(_ALPHATEST_ON)\n        Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)).a, _BaseColor, _Cutoff);\n    #endif\n\n    #if defined(LOD_FADE_CROSSFADE)\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    #if defined(_GBUFFER_NORMALS_OCT)\n        float3 normalWS = normalize(input.normalWS);\n        float2 octNormalWS = PackNormalOctQuadEncode(normalWS);           // values between [-1, +1], must use fp32 on some platforms\n        float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);   // values between [ 0,  1]\n        half3 packedNormalWS = PackFloat2To888(remappedOctNormalWS);      // values between [ 0,  1]\n        outNormalWS = half4(packedNormalWS, 0.0);\n    #else\n        #if defined(_NORMALMAP)\n            half3 normalTS = SampleNormal(input.uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n            half3 normalWS = TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n        #else\n            half3 normalWS = input.normalWS;\n        #endif\n\n        normalWS = NormalizeNormalPerPixel(normalWS);\n        outNormalWS = half4(normalWS, 0.0);\n    #endif\n\n    #ifdef _WRITE_RENDERING_LAYERS\n        outRenderingLayers = EncodeMeshRenderingLayer();\n    #endif\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 114,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:Attributes",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "startLine": 13,
+      "endLine": 20,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:Varyings",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "startLine": 22,
+      "endLine": 41,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:DepthNormalsVertex",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "startLine": 44,
+      "endLine": 69,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 114,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SIMPLE_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:6:15",
+    "sym:macro:REQUIRES_UV_INTERPOLATOR:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:10:13",
+    "sym:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8",
+    "sym:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8",
+    "sym:function:DepthNormalsVertex:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:10",
+    "sym:function:DepthNormalsFragment:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:71:6",
+    "symv2:struct:Attributes:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:13:8",
+    "symv2:field:positionOS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:15:12",
+    "symv2:field:tangentOS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:16:12",
+    "symv2:field:texcoord:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:17:12",
+    "symv2:field:normal:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:18:12",
+    "symv2:struct:Varyings:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:22:8",
+    "symv2:field:positionCS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:24:12",
+    "symv2:field:uv:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:27:16",
+    "symv2:field:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:31:15",
+    "symv2:field:tangentWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:32:15",
+    "symv2:field:bitangentWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:33:15",
+    "symv2:field:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:35:15",
+    "symv2:field:viewDir:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:36:15",
+    "symv2:function:DepthNormalsVertex:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:10",
+    "symv2:parameter:input:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:44:40",
+    "symv2:variable:output:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:46:14",
+    "symv2:variable:vertexInput:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:56:26",
+    "symv2:variable:normalInput:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:57:24",
+    "symv2:variable:viewDirWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:60:15",
+    "symv2:variable:output:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:68:12",
+    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:91:16",
+    "symv2:variable:octNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:92:16",
+    "symv2:variable:remappedOctNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:93:16",
+    "symv2:variable:packedNormalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:94:15",
+    "symv2:variable:normalTS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:98:19",
+    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:99:19",
+    "symv2:variable:normalWS:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:101:19"
+  ]
+}

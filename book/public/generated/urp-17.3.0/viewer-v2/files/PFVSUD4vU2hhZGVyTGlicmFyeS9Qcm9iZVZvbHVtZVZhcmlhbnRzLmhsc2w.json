@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.336Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Qcm9iZVZvbHVtZVZhcmlhbnRzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl",
+  "language": "hlsl",
+  "lineCount": 7,
+  "source": "#ifndef UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED\n#define UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED\n\n#pragma multi_compile _ PROBE_VOLUMES_L1 PROBE_VOLUMES_L2\n\n#endif // UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "fileId": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 7,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 7,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PROBE_VOLUME_VARIANTS_INCLUDED:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl:2:9",
+    "symv2:pragma:multi_compile:<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl:4:9"
+  ]
+}

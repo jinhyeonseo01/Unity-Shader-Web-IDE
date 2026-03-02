@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.486Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.shader",
+  "language": "shaderlab",
+  "lineCount": 188,
+  "source": "Shader \"Hidden/Universal Render Pipeline/ClusterDeferred\"\n{\n    Properties {\n        _LitStencilRef (\"LitStencilRef\", Int) = 0\n        _LitStencilReadMask (\"LitStencilReadMask\", Int) = 0\n        _LitStencilWriteMask (\"LitStencilWriteMask\", Int) = 0\n\n        _SimpleLitStencilRef (\"SimpleLitStencilRef\", Int) = 0\n        _SimpleLitStencilReadMask (\"SimpleLitStencilReadMask\", Int) = 0\n        _SimpleLitStencilWriteMask (\"SimpleLitStencilWriteMask\", Int) = 0\n    }\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        // 0 - Clustered Lights - Lit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (Lit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_LitStencilRef]\n                ReadMask [_LitStencilReadMask]\n                WriteMask [_LitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _LIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 1 - Clustered Lights - SimpleLit\n        Pass\n        {\n            Name \"Deferred Clustered Lights (SimpleLit)\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend One SrcAlpha, Zero One\n\n            // -------------------------------------\n            // Stencil Settings\n            Stencil {\n                Ref [_SimpleLitStencilRef]\n                ReadMask [_SimpleLitStencilReadMask]\n                WriteMask [_SimpleLitStencilWriteMask]\n                Comp Equal\n                Pass Keep\n                Fail Keep\n                ZFail Keep\n            }\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex VertexFullScreen\n            #pragma fragment DeferredShadingClustered\n\n            // -------------------------------------\n            // Defines\n            #define _CLUSTER_LIGHT_LOOP\n            #define _SIMPLELIT\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile_fragment _ SHADOWS_SHADOWMASK\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _DEFERRED_MIXED_LIGHTING\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl\"\n\n            ENDHLSL\n        }\n\n        // 2 - Legacy fog (reused from StencilDeferred)\n        Pass\n        {\n            Name \"Fog\"\n\n            // -------------------------------------\n            // Render State Commands\n            ZTest NotEqual\n            ZWrite Off\n            Cull Off\n            Blend OneMinusSrcAlpha SrcAlpha, Zero One\n            BlendOp Add, Add\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex Vertex\n            #pragma fragment Frag\n\n            // -------------------------------------\n            // Defines\n            #define _FOG\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 41,
+      "hostEndLine": 77,
+      "contentStartLine": 42,
+      "contentEndLine": 76,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 104,
+      "hostEndLine": 140,
+      "contentStartLine": 105,
+      "contentEndLine": 139,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 156,
+      "hostEndLine": 182,
+      "contentStartLine": 157,
+      "contentEndLine": 181,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41",
+      "embeddedStartLine": 42,
+      "hostStartLine": 42
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104",
+      "embeddedStartLine": 105,
+      "hostStartLine": 105
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156",
+      "embeddedStartLine": 157,
+      "hostStartLine": 157
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 188,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 188,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 42,
+      "endLine": 76,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:41"
+    },
+    {
+      "startLine": 105,
+      "endLine": 139,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:104"
+    },
+    {
+      "startLine": 157,
+      "endLine": 181,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/ClusterDeferred.shader:156"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Utils/ClusterDeferred.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/ClusterDeferred.shader:13:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Utils/ClusterDeferred.shader:18:9",
+    "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:55:21",
+    "sym:macro:_LIT:<URP>/Shaders/Utils/ClusterDeferred.shader:56:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:71:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:75:23",
+    "sym:pass:Pass 2:<URP>/Shaders/Utils/ClusterDeferred.shader:81:9",
+    "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/Shaders/Utils/ClusterDeferred.shader:118:21",
+    "sym:macro:_SIMPLELIT:<URP>/Shaders/Utils/ClusterDeferred.shader:119:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:134:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClusterDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:138:23",
+    "sym:pass:Pass 3:<URP>/Shaders/Utils/ClusterDeferred.shader:144:9",
+    "sym:macro:_FOG:<URP>/Shaders/Utils/ClusterDeferred.shader:170:21",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:175:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:176:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Utils/FogDeferred.hlsl:<URP>/Shaders/Utils/ClusterDeferred.shader:180:23",
+    "symv2:pragma:target:<URP>/Shaders/Utils/ClusterDeferred.shader:42:21",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/Utils/ClusterDeferred.shader:46:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/ClusterDeferred.shader:50:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:51:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:60:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:61:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:62:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:63:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:64:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:65:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:66:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:67:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:68:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:69:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Utils/ClusterDeferred.shader:70:21",
+    "symv2:pragma:target:<URP>/Shaders/Utils/ClusterDeferred.shader:105:21",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/Utils/ClusterDeferred.shader:109:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/ClusterDeferred.shader:113:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:114:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:123:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:124:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:125:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:126:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:127:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:128:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:129:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:130:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:131:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:132:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Utils/ClusterDeferred.shader:133:21",
+    "symv2:pragma:target:<URP>/Shaders/Utils/ClusterDeferred.shader:157:21",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/Utils/ClusterDeferred.shader:161:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/ClusterDeferred.shader:165:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:166:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/ClusterDeferred.shader:174:21"
+  ]
+}

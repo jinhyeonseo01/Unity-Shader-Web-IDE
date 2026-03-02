@@ -2,6 +2,11 @@
 
 이 문서는 `src/scripts/shader-viewer/bootstrap.ts`의 현재 구조를 AI가 빠르게 이해하고 안전하게 수정하기 위한 명세다.
 
+## V2 분리 명세
+
+- `viewer-v2` 라우트와 Worker 기반 인텔리센스 구조는 별도 정본 문서 `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`를 따른다.
+- 본 문서는 v1(`src/scripts/shader-viewer/bootstrap.ts`) 런타임 계약만 다룬다.
+
 ## 1. 파일 목적과 범위
 
 - 대상 파일: `src/scripts/shader-viewer/bootstrap.ts`

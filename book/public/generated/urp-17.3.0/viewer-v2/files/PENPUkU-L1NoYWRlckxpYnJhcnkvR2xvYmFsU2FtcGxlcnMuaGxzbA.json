@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.257Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvR2xvYmFsU2FtcGxlcnMuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/GlobalSamplers.hlsl",
+  "language": "hlsl",
+  "lineCount": 15,
+  "source": "#ifndef UNITY_CORE_SAMPLERS_INCLUDED\n#define UNITY_CORE_SAMPLERS_INCLUDED\n\n// Common inline samplers.\n// Separated into its own file for robust including from any other file.\n// Helps with sharing samplers between intermediate and/or procedural textures (D3D11 has a active sampler limit of 16).\nSAMPLER(sampler_PointClamp);\nSAMPLER(sampler_LinearClamp);\nSAMPLER(sampler_TrilinearClamp);\nSAMPLER(sampler_PointRepeat);\nSAMPLER(sampler_LinearRepeat);\nSAMPLER(sampler_TrilinearRepeat);\n\n#endif //UNITY_CORE_SAMPLERS_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 15,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 15,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_CORE_SAMPLERS_INCLUDED:<CORE>/ShaderLibrary/GlobalSamplers.hlsl:2:9"
+  ]
+}

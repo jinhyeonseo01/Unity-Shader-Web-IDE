@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:11.384Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-02T16:21",
+  "kind": "shader-viewer-symbol-index-v2",
+  "symbolCount": 19873,
+  "referenceCount": 36170,
+  "chunkTargetBytes": 1048576,
+  "chunks": [
+    {
+      "chunkKey": "symbol-0000",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0000.json",
+      "symbolCount": 101,
+      "referenceCount": 2246,
+      "byteSize": 1266156
+    },
+    {
+      "chunkKey": "symbol-0001",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0001.json",
+      "symbolCount": 50,
+      "referenceCount": 1076,
+      "byteSize": 618494
+    },
+    {
+      "chunkKey": "symbol-0002",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0002.json",
+      "symbolCount": 640,
+      "referenceCount": 1076,
+      "byteSize": 1176649
+    },
+    {
+      "chunkKey": "symbol-0003",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0003.json",
+      "symbolCount": 387,
+      "referenceCount": 1002,
+      "byteSize": 977066
+    },
+    {
+      "chunkKey": "symbol-0004",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0004.json",
+      "symbolCount": 576,
+      "referenceCount": 1092,
+      "byteSize": 1161398
+    },
+    {
+      "chunkKey": "symbol-0005",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0005.json",
+      "symbolCount": 725,
+      "referenceCount": 928,
+      "byteSize": 1065286
+    },
+    {
+      "chunkKey": "symbol-0006",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0006.json",
+      "symbolCount": 159,
+      "referenceCount": 1782,
+      "byteSize": 1205619
+    },
+    {
+      "chunkKey": "symbol-0007",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0007.json",
+      "symbolCount": 780,
+      "referenceCount": 1019,
+      "byteSize": 1190312
+    },
+    {
+      "chunkKey": "symbol-0008",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0008.json",
+      "symbolCount": 760,
+      "referenceCount": 957,
+      "byteSize": 1175688
+    },
+    {
+      "chunkKey": "symbol-0009",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0009.json",
+      "symbolCount": 535,
+      "referenceCount": 783,
+      "byteSize": 960013
+    },
+    {
+      "chunkKey": "symbol-0010",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0010.json",
+      "symbolCount": 328,
+      "referenceCount": 392,
+      "byteSize": 519944
+    },
+    {
+      "chunkKey": "symbol-0011",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0011.json",
+      "symbolCount": 494,
+      "referenceCount": 737,
+      "byteSize": 881114
+    },
+    {
+      "chunkKey": "symbol-0012",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0012.json",
+      "symbolCount": 533,
+      "referenceCount": 789,
+      "byteSize": 892675
+    },
+    {
+      "chunkKey": "symbol-0013",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0013.json",
+      "symbolCount": 632,
+      "referenceCount": 938,
+      "byteSize": 1068436
+    },
+    {
+      "chunkKey": "symbol-0014",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0014.json",
+      "symbolCount": 751,
+      "referenceCount": 985,
+      "byteSize": 1189866
+    },
+    {
+      "chunkKey": "symbol-0015",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0015.json",
+      "symbolCount": 626,
+      "referenceCount": 995,
+      "byteSize": 1125823
+    },
+    {
+      "chunkKey": "symbol-0016",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0016.json",
+      "symbolCount": 349,
+      "referenceCount": 740,
+      "byteSize": 736518
+    },
+    {
+      "chunkKey": "symbol-0017",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0017.json",
+      "symbolCount": 372,
+      "referenceCount": 609,
+      "byteSize": 734990
+    },
+    {
+      "chunkKey": "symbol-0018",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0018.json",
+      "symbolCount": 453,
+      "referenceCount": 1173,
+      "byteSize": 1162716
+    },
+    {
+      "chunkKey": "symbol-0019",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0019.json",
+      "symbolCount": 564,
+      "referenceCount": 1082,
+      "byteSize": 1130205
+    },
+    {
+      "chunkKey": "symbol-0020",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0020.json",
+      "symbolCount": 478,
+      "referenceCount": 832,
+      "byteSize": 940800
+    },
+    {
+      "chunkKey": "symbol-0021",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0021.json",
+      "symbolCount": 508,
+      "referenceCount": 900,
+      "byteSize": 980220
+    },
+    {
+      "chunkKey": "symbol-0022",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0022.json",
+      "symbolCount": 530,
+      "referenceCount": 855,
+      "byteSize": 944262
+    },
+    {
+      "chunkKey": "symbol-0023",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0023.json",
+      "symbolCount": 413,
+      "referenceCount": 912,
+      "byteSize": 943711
+    },
+    {
+      "chunkKey": "symbol-0024",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0024.json",
+      "symbolCount": 628,
+      "referenceCount": 1096,
+      "byteSize": 1144612
+    },
+    {
+      "chunkKey": "symbol-0025",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0025.json",
+      "symbolCount": 686,
+      "referenceCount": 983,
+      "byteSize": 1151414
+    },
+    {
+      "chunkKey": "symbol-0026",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0026.json",
+      "symbolCount": 744,
+      "referenceCount": 1015,
+      "byteSize": 1189999
+    },
+    {
+      "chunkKey": "symbol-0027",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0027.json",
+      "symbolCount": 801,
+      "referenceCount": 972,
+      "byteSize": 1187102
+    },
+    {
+      "chunkKey": "symbol-0028",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0028.json",
+      "symbolCount": 756,
+      "referenceCount": 944,
+      "byteSize": 1183779
+    },
+    {
+      "chunkKey": "symbol-0029",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0029.json",
+      "symbolCount": 675,
+      "referenceCount": 900,
+      "byteSize": 1138634
+    },
+    {
+      "chunkKey": "symbol-0030",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0030.json",
+      "symbolCount": 567,
+      "referenceCount": 1136,
+      "byteSize": 1164450
+    },
+    {
+      "chunkKey": "symbol-0031",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0031.json",
+      "symbolCount": 202,
+      "referenceCount": 250,
+      "byteSize": 351278
+    },
+    {
+      "chunkKey": "symbol-0032",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0032.json",
+      "symbolCount": 207,
+      "referenceCount": 1367,
+      "byteSize": 1145321
+    },
+    {
+      "chunkKey": "symbol-0033",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0033.json",
+      "symbolCount": 48,
+      "referenceCount": 53,
+      "byteSize": 75806
+    },
+    {
+      "chunkKey": "symbol-0034",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0034.json",
+      "symbolCount": 700,
+      "referenceCount": 975,
+      "byteSize": 1173961
+    },
+    {
+      "chunkKey": "symbol-0035",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0035.json",
+      "symbolCount": 626,
+      "referenceCount": 770,
+      "byteSize": 978389
+    },
+    {
+      "chunkKey": "symbol-0036",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0036.json",
+      "symbolCount": 716,
+      "referenceCount": 892,
+      "byteSize": 1110041
+    },
+    {
+      "chunkKey": "symbol-0037",
+      "path": "/generated/urp-17.3.0/viewer-v2/symbols/symbol-0037.json",
+      "symbolCount": 773,
+      "referenceCount": 917,
+      "byteSize": 1152161
+    }
+  ]
+}

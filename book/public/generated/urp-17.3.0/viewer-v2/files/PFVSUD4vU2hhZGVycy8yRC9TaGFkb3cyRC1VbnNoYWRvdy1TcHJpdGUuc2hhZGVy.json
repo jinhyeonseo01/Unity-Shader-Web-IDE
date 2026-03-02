@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.371Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1TcHJpdGUuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+  "language": "shaderlab",
+  "lineCount": 144,
+  "source": "Shader \"Hidden/Shadow2DUnshadowSprite\"\n{\n    Properties\n    {\n        _MainTex (\"Texture\", 2D) = \"white\" {}\n        _Color(\"Tint\", Color) = (1,1,1,1)\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 0\n    }\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Transparent\" }\n\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Always\n                Pass      Replace\n            }\n\n            Cull Off\n            Blend   One One\n            BlendOp Add\n            ZWrite  Off\n            ZTest   Always\n\n            ColorMask B \n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 1, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex   : POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(0, 0, main.a, 0);\n            }\n            ENDHLSL\n        }\n        // Remove stencil from previous stencil pass\n        Pass\n        {\n            Stencil\n            {\n                Ref       0\n                Comp      Always\n                Pass      Replace\n            }\n\n            Blend   One One\n            BlendOp Add\n            Cull Off\n            ZWrite Off\n            ZTest Always\n\n            ColorMask 0\n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 0, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex   : POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(1, 1, 1, 1);\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 32,
+      "hostEndLine": 75,
+      "contentStartLine": 33,
+      "contentEndLine": 74,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 97,
+      "hostEndLine": 140,
+      "contentStartLine": 98,
+      "contentEndLine": 139,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
+      "embeddedStartLine": 33,
+      "hostStartLine": 33
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97",
+      "embeddedStartLine": 98,
+      "hostStartLine": 98
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 144,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:Attributes",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 38,
+      "endLine": 43,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:Varyings",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 45,
+      "endLine": 50,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 57,
+      "endLine": 64,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:Attributes",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 103,
+      "endLine": 108,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:Varyings",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 110,
+      "endLine": 115,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "startLine": 122,
+      "endLine": 129,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 144,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 33,
+      "endLine": 74,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32"
+    },
+    {
+      "startLine": 98,
+      "endLine": 139,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:9:5",
+    "sym:pass:Pass 1:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:13:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:36:23",
+    "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20",
+    "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20",
+    "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:22",
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:66:19",
+    "sym:pass:Pass 2:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:78:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:101:23",
+    "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20",
+    "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20",
+    "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:22",
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:33:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:34:21",
+    "symv2:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:38:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:40:24",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:41:24",
+    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:42:24",
+    "symv2:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:45:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:47:24",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:48:24",
+    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:49:24",
+    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:22",
+    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:57:22",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:98:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:99:21",
+    "symv2:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:103:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:105:24",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:106:24",
+    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:107:24",
+    "symv2:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:110:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:112:24",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:113:24",
+    "symv2:field:color:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:114:24",
+    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:22",
+    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:122:22"
+  ]
+}

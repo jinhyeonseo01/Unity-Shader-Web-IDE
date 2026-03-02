@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.499Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl",
+  "language": "hlsl",
+  "lineCount": 48,
+  "source": "#ifndef UNIVERSAL_FALLBACK_2D_INCLUDED\n#define UNIVERSAL_FALLBACK_2D_INCLUDED\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv        : TEXCOORD0;\n    float4 vertex : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nVaryings vert(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.vertex = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap);\n\n    return output;\n}\n\nhalf4 frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    half2 uv = input.uv;\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n#ifdef _ALPHAPREMULTIPLY_ON\n    color *= alpha;\n#endif\n    return half4(color, alpha);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 48,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:Attributes",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 4,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 11,
+      "endLine": 16,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "startLine": 18,
+      "endLine": 30,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 48,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9",
+    "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+    "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+    "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
+    "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7",
+    "symv2:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+    "symv2:field:positionOS:<URP>/Shaders/Utils/Universal2D.hlsl:6:12",
+    "symv2:field:uv:<URP>/Shaders/Utils/Universal2D.hlsl:7:12",
+    "symv2:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+    "symv2:field:uv:<URP>/Shaders/Utils/Universal2D.hlsl:13:12",
+    "symv2:field:vertex:<URP>/Shaders/Utils/Universal2D.hlsl:14:12",
+    "symv2:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
+    "symv2:parameter:input:<URP>/Shaders/Utils/Universal2D.hlsl:18:26",
+    "symv2:variable:output:<URP>/Shaders/Utils/Universal2D.hlsl:20:14",
+    "symv2:variable:vertexInput:<URP>/Shaders/Utils/Universal2D.hlsl:25:26",
+    "symv2:variable:output:<URP>/Shaders/Utils/Universal2D.hlsl:29:12",
+    "symv2:variable:uv:<URP>/Shaders/Utils/Universal2D.hlsl:35:11",
+    "symv2:variable:texColor:<URP>/Shaders/Utils/Universal2D.hlsl:36:11",
+    "symv2:variable:color:<URP>/Shaders/Utils/Universal2D.hlsl:37:11",
+    "symv2:variable:alpha:<URP>/Shaders/Utils/Universal2D.hlsl:38:10"
+  ]
+}

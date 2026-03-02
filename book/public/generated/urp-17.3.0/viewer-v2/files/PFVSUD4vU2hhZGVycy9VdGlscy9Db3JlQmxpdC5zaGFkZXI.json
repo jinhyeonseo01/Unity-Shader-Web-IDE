@@ -1,0 +1,688 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.490Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlit.shader",
+  "language": "shaderlab",
+  "lineCount": 368,
+  "source": "Shader \"Hidden/Universal/CoreBlit\"\n{\n    HLSLINCLUDE\n\n        #pragma target 2.0\n        #pragma editor_sync_compilation\n        // Core.hlsl for XR dependencies\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n        // DebuggingFullscreen.hlsl for URP debug draw\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl\"\n        // Color.hlsl for color space conversion\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n\n        // Specialized blit with URP debug draw support and color space conversion support\n        // Keep in sync with BlitHDROverlay.shader\n        half4 FragmentURPBlit(Varyings input, SamplerState blitsampler)\n        {\n            half4 color = FragBlit(input, blitsampler);\n\n            #ifdef _LINEAR_TO_SRGB_CONVERSION\n            color = LinearToSRGB(color);\n            #endif\n\n            #if defined(DEBUG_DISPLAY)\n            half4 debugColor = 0;\n            float2 uv = input.texcoord;\n            if (CanDebugOverrideOutputColor(color, uv, debugColor))\n            {\n                return debugColor;\n            }\n            #endif\n\n            return color;\n        }\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n        // Note: Keep shader pass names in sync with the ShaderPassNames enum in Blitter.cs\n\n        // 0: Nearest\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"Nearest\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragNearest\n            ENDHLSL\n        }\n\n        // 1: Bilinear\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"Bilinear\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBilinear\n            ENDHLSL\n        }\n\n        // 2: Nearest quad\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"NearestQuad\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragNearest\n            ENDHLSL\n        }\n\n        // 3: Bilinear quad\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuad\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinear\n            ENDHLSL\n        }\n\n        // 4: Nearest quad with padding\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"NearestQuadPadding\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragNearest\n            ENDHLSL\n        }\n\n        // 5: Bilinear quad with padding\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadPadding\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragBilinear\n            ENDHLSL\n        }\n\n        // 6: Nearest quad with padding and repeat\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"NearestQuadPaddingRepeat\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragNearestRepeat\n            ENDHLSL\n        }\n\n        // 7: Bilinear quad with padding and repeat\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadPaddingRepeat\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragBilinearRepeat\n            ENDHLSL\n        }\n\n        // 8: Bilinear quad with padding (for OctahedralTexture)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadPaddingOctahedral\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragOctahedralBilinearRepeat\n            ENDHLSL\n        }\n\n        /// Version 4, 5, 6, 7 with Alpha Blending 0.5\n        // 9: Nearest quad with padding alpha blend (4 with alpha blend)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend DstColor Zero Cull Off\n            Name \"NearestQuadPaddingAlphaBlend\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragNearest\n                #define WITH_ALPHA_BLEND\n            ENDHLSL\n        }\n\n        // 10: Bilinear quad with padding alpha blend (5 with alpha blend)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend DstColor Zero Cull Off\n            Name \"BilinearQuadPaddingAlphaBlend\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragBilinear\n                #define WITH_ALPHA_BLEND\n            ENDHLSL\n        }\n\n        // 11: Nearest quad with padding alpha blend repeat (6 with alpha blend)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend DstColor Zero Cull Off\n            Name \"NearestQuadPaddingAlphaBlendRepeat\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragNearestRepeat\n                #define WITH_ALPHA_BLEND\n            ENDHLSL\n        }\n\n        // 12: Bilinear quad with padding alpha blend repeat (7 with alpha blend)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend DstColor Zero Cull Off\n            Name \"BilinearQuadPaddingAlphaBlendRepeat\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragBilinearRepeat\n                #define WITH_ALPHA_BLEND\n            ENDHLSL\n        }\n\n        // 13: Bilinear quad with padding alpha blend (for OctahedralTexture) (8 with alpha blend)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend DstColor Zero Cull Off\n            Name \"BilinearQuadPaddingAlphaBlendOctahedral\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragOctahedralBilinearRepeat\n                #define WITH_ALPHA_BLEND\n            ENDHLSL\n        }\n\n        // 14. Project Cube to Octahedral 2d quad\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"CubeToOctahedral\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragOctahedralProject\n            ENDHLSL\n        }\n\n        // 15. Project Cube to Octahedral 2d quad with luminance (grayscale), RGBA to YYYY\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"CubeToOctahedralLuminance\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragOctahedralProjectLuminance\n            ENDHLSL\n        }\n\n        // 16. Project Cube to Octahedral 2d quad with with A to RGBA (AAAA)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"CubeToOctahedralAlpha\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragOctahedralProjectAlphaToRGBA\n            ENDHLSL\n        }\n\n        // 17. Project Cube to Octahedral 2d quad with with R to RGBA (RRRR)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"CubeToOctahedralRed\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragOctahedralProjectRedToRGBA\n            ENDHLSL\n        }\n\n        // 18. Bilinear quad with luminance (grayscale), RGBA to YYYY\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadLuminance\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinearLuminance\n            ENDHLSL\n        }\n\n        // 19. Bilinear quad with A to RGBA (AAAA)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadAlpha\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinearAlphaToRGBA\n            ENDHLSL\n        }\n\n        // 20. Bilinear quad with R to RGBA (RRRR)\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearQuadRed\"\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinearRedToRGBA\n            ENDHLSL\n        }\n\n        // 21. Nearest project cube to octahedral 2d quad with padding\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"NearestCubeToOctahedralPadding\"\n\n            HLSLPROGRAM\n                #pragma multi_compile_local _ BLIT_DECODE_HDR\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragOctahedralProjectNearestRepeat\n            ENDHLSL\n        }\n\n        // 22. Bilinear project cube to octahedral 2d quad with padding\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"BilinearCubeToOctahedralPadding\"\n\n            HLSLPROGRAM\n                #pragma multi_compile_local _ BLIT_DECODE_HDR\n                #pragma vertex VertQuadPadding\n                #pragma fragment FragOctahedralProjectBilinearRepeat\n            ENDHLSL\n        }\n\n        // 23: Bilinear blit with debug draw and color space conversion support\n        Pass\n        {\n            Name \"BilinearDebugDraw\"\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n            #pragma vertex Vert\n            #pragma fragment FragmentURPBlitBilinearSampler\n            #pragma multi_compile_fragment _ _LINEAR_TO_SRGB_CONVERSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            half4 FragmentURPBlitBilinearSampler(Varyings input) : SV_Target\n            {\n                return FragmentURPBlit(input, sampler_LinearClamp);\n            }\n            ENDHLSL\n        }\n\n        // 24: Nearest blit with debug draw and color space conversion support\n        Pass\n        {\n            Name \"NearestDebugDraw\"\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n            #pragma vertex Vert\n            #pragma fragment FragmentURPBlitPointSampler\n            #pragma multi_compile_fragment _ _LINEAR_TO_SRGB_CONVERSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            half4 FragmentURPBlitPointSampler(Varyings input) : SV_Target\n            {\n                return FragmentURPBlit(input, sampler_PointClamp);\n            }\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 36,
+      "contentStartLine": 4,
+      "contentEndLine": 35,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:49",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 49,
+      "hostEndLine": 52,
+      "contentStartLine": 50,
+      "contentEndLine": 51,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:61",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 61,
+      "hostEndLine": 64,
+      "contentStartLine": 62,
+      "contentEndLine": 63,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:73",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 73,
+      "hostEndLine": 76,
+      "contentStartLine": 74,
+      "contentEndLine": 75,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:85",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 85,
+      "hostEndLine": 88,
+      "contentStartLine": 86,
+      "contentEndLine": 87,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:97",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 97,
+      "hostEndLine": 100,
+      "contentStartLine": 98,
+      "contentEndLine": 99,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:109",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 109,
+      "hostEndLine": 112,
+      "contentStartLine": 110,
+      "contentEndLine": 111,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:121",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 121,
+      "hostEndLine": 124,
+      "contentStartLine": 122,
+      "contentEndLine": 123,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:133",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 133,
+      "hostEndLine": 136,
+      "contentStartLine": 134,
+      "contentEndLine": 135,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:145",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 145,
+      "hostEndLine": 148,
+      "contentStartLine": 146,
+      "contentEndLine": 147,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:158",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 158,
+      "hostEndLine": 162,
+      "contentStartLine": 159,
+      "contentEndLine": 161,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:171",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 171,
+      "hostEndLine": 175,
+      "contentStartLine": 172,
+      "contentEndLine": 174,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:184",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 184,
+      "hostEndLine": 188,
+      "contentStartLine": 185,
+      "contentEndLine": 187,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:197",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 197,
+      "hostEndLine": 201,
+      "contentStartLine": 198,
+      "contentEndLine": 200,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:210",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 210,
+      "hostEndLine": 214,
+      "contentStartLine": 211,
+      "contentEndLine": 213,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:223",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 223,
+      "hostEndLine": 226,
+      "contentStartLine": 224,
+      "contentEndLine": 225,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:235",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 235,
+      "hostEndLine": 238,
+      "contentStartLine": 236,
+      "contentEndLine": 237,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:247",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 247,
+      "hostEndLine": 250,
+      "contentStartLine": 248,
+      "contentEndLine": 249,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:259",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 259,
+      "hostEndLine": 262,
+      "contentStartLine": 260,
+      "contentEndLine": 261,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:271",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 271,
+      "hostEndLine": 274,
+      "contentStartLine": 272,
+      "contentEndLine": 273,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:283",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 283,
+      "hostEndLine": 286,
+      "contentStartLine": 284,
+      "contentEndLine": 285,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:295",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 295,
+      "hostEndLine": 298,
+      "contentStartLine": 296,
+      "contentEndLine": 297,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:307",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 307,
+      "hostEndLine": 311,
+      "contentStartLine": 308,
+      "contentEndLine": 310,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:320",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 320,
+      "hostEndLine": 324,
+      "contentStartLine": 321,
+      "contentEndLine": 323,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:333",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 333,
+      "hostEndLine": 343,
+      "contentStartLine": 334,
+      "contentEndLine": 342,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:352",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 352,
+      "hostEndLine": 362,
+      "contentStartLine": 353,
+      "contentEndLine": 361,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:49",
+      "embeddedStartLine": 50,
+      "hostStartLine": 50
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:61",
+      "embeddedStartLine": 62,
+      "hostStartLine": 62
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:73",
+      "embeddedStartLine": 74,
+      "hostStartLine": 74
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:85",
+      "embeddedStartLine": 86,
+      "hostStartLine": 86
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:97",
+      "embeddedStartLine": 98,
+      "hostStartLine": 98
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:109",
+      "embeddedStartLine": 110,
+      "hostStartLine": 110
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:121",
+      "embeddedStartLine": 122,
+      "hostStartLine": 122
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:133",
+      "embeddedStartLine": 134,
+      "hostStartLine": 134
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:145",
+      "embeddedStartLine": 146,
+      "hostStartLine": 146
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:158",
+      "embeddedStartLine": 159,
+      "hostStartLine": 159
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:171",
+      "embeddedStartLine": 172,
+      "hostStartLine": 172
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:184",
+      "embeddedStartLine": 185,
+      "hostStartLine": 185
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:197",
+      "embeddedStartLine": 198,
+      "hostStartLine": 198
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:210",
+      "embeddedStartLine": 211,
+      "hostStartLine": 211
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:223",
+      "embeddedStartLine": 224,
+      "hostStartLine": 224
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:235",
+      "embeddedStartLine": 236,
+      "hostStartLine": 236
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:247",
+      "embeddedStartLine": 248,
+      "hostStartLine": 248
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:259",
+      "embeddedStartLine": 260,
+      "hostStartLine": 260
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:271",
+      "embeddedStartLine": 272,
+      "hostStartLine": 272
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:283",
+      "embeddedStartLine": 284,
+      "hostStartLine": 284
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:295",
+      "embeddedStartLine": 296,
+      "hostStartLine": 296
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:307",
+      "embeddedStartLine": 308,
+      "hostStartLine": 308
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:320",
+      "embeddedStartLine": 321,
+      "hostStartLine": 321
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:333",
+      "embeddedStartLine": 334,
+      "hostStartLine": 334
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:352",
+      "embeddedStartLine": 353,
+      "hostStartLine": 353
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 368,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CoreBlit.shader:17:FragmentURPBlit",
+      "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CoreBlit.shader",
+      "startLine": 17,
+      "endLine": 35,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 368,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 35,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:3"
+    },
+    {
+      "startLine": 50,
+      "endLine": 51,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:49"
+    },
+    {
+      "startLine": 62,
+      "endLine": 63,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:61"
+    },
+    {
+      "startLine": 74,
+      "endLine": 75,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:73"
+    },
+    {
+      "startLine": 86,
+      "endLine": 87,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:85"
+    },
+    {
+      "startLine": 98,
+      "endLine": 99,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:97"
+    },
+    {
+      "startLine": 110,
+      "endLine": 111,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:109"
+    },
+    {
+      "startLine": 122,
+      "endLine": 123,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:121"
+    },
+    {
+      "startLine": 134,
+      "endLine": 135,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:133"
+    },
+    {
+      "startLine": 146,
+      "endLine": 147,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:145"
+    },
+    {
+      "startLine": 159,
+      "endLine": 161,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:158"
+    },
+    {
+      "startLine": 172,
+      "endLine": 174,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:171"
+    },
+    {
+      "startLine": 185,
+      "endLine": 187,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:184"
+    },
+    {
+      "startLine": 198,
+      "endLine": 200,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:197"
+    },
+    {
+      "startLine": 211,
+      "endLine": 213,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:210"
+    },
+    {
+      "startLine": 224,
+      "endLine": 225,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:223"
+    },
+    {
+      "startLine": 236,
+      "endLine": 237,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:235"
+    },
+    {
+      "startLine": 248,
+      "endLine": 249,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:247"
+    },
+    {
+      "startLine": 260,
+      "endLine": 261,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:259"
+    },
+    {
+      "startLine": 272,
+      "endLine": 273,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:271"
+    },
+    {
+      "startLine": 284,
+      "endLine": 285,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:283"
+    },
+    {
+      "startLine": 296,
+      "endLine": 297,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:295"
+    },
+    {
+      "startLine": 308,
+      "endLine": 310,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:307"
+    },
+    {
+      "startLine": 321,
+      "endLine": 323,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:320"
+    },
+    {
+      "startLine": 334,
+      "endLine": 342,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:333"
+    },
+    {
+      "startLine": 353,
+      "endLine": 361,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlit.shader:352"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:8:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:9:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:11:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:13:19",
+    "sym:function:FragmentURPBlit:<URP>/Shaders/Utils/CoreBlit.shader:17:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/CoreBlit.shader:38:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Utils/CoreBlit.shader:44:9",
+    "sym:pass:Pass 2:<URP>/Shaders/Utils/CoreBlit.shader:56:9",
+    "sym:pass:Pass 3:<URP>/Shaders/Utils/CoreBlit.shader:68:9",
+    "sym:pass:Pass 4:<URP>/Shaders/Utils/CoreBlit.shader:80:9",
+    "sym:pass:Pass 5:<URP>/Shaders/Utils/CoreBlit.shader:92:9",
+    "sym:pass:Pass 6:<URP>/Shaders/Utils/CoreBlit.shader:104:9",
+    "sym:pass:Pass 7:<URP>/Shaders/Utils/CoreBlit.shader:116:9",
+    "sym:pass:Pass 8:<URP>/Shaders/Utils/CoreBlit.shader:128:9",
+    "sym:pass:Pass 9:<URP>/Shaders/Utils/CoreBlit.shader:140:9",
+    "sym:pass:Pass 10:<URP>/Shaders/Utils/CoreBlit.shader:153:9",
+    "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:161:25",
+    "sym:pass:Pass 11:<URP>/Shaders/Utils/CoreBlit.shader:166:9",
+    "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:174:25",
+    "sym:pass:Pass 12:<URP>/Shaders/Utils/CoreBlit.shader:179:9",
+    "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:187:25",
+    "sym:pass:Pass 13:<URP>/Shaders/Utils/CoreBlit.shader:192:9",
+    "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:200:25",
+    "sym:pass:Pass 14:<URP>/Shaders/Utils/CoreBlit.shader:205:9",
+    "sym:macro:WITH_ALPHA_BLEND:<URP>/Shaders/Utils/CoreBlit.shader:213:25",
+    "sym:pass:Pass 15:<URP>/Shaders/Utils/CoreBlit.shader:218:9",
+    "sym:pass:Pass 16:<URP>/Shaders/Utils/CoreBlit.shader:230:9",
+    "sym:pass:Pass 17:<URP>/Shaders/Utils/CoreBlit.shader:242:9",
+    "sym:pass:Pass 18:<URP>/Shaders/Utils/CoreBlit.shader:254:9",
+    "sym:pass:Pass 19:<URP>/Shaders/Utils/CoreBlit.shader:266:9",
+    "sym:pass:Pass 20:<URP>/Shaders/Utils/CoreBlit.shader:278:9",
+    "sym:pass:Pass 21:<URP>/Shaders/Utils/CoreBlit.shader:290:9",
+    "sym:pass:Pass 22:<URP>/Shaders/Utils/CoreBlit.shader:302:9",
+    "sym:pass:Pass 23:<URP>/Shaders/Utils/CoreBlit.shader:315:9",
+    "sym:pass:Pass 24:<URP>/Shaders/Utils/CoreBlit.shader:328:9",
+    "sym:function:FragmentURPBlitBilinearSampler:<URP>/Shaders/Utils/CoreBlit.shader:339:19",
+    "sym:pass:Pass 25:<URP>/Shaders/Utils/CoreBlit.shader:347:9",
+    "sym:function:FragmentURPBlitPointSampler:<URP>/Shaders/Utils/CoreBlit.shader:358:19",
+    "symv2:pragma:target:<URP>/Shaders/Utils/CoreBlit.shader:5:17",
+    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/CoreBlit.shader:6:17",
+    "symv2:function:FragmentURPBlit:<URP>/Shaders/Utils/CoreBlit.shader:17:15",
+    "symv2:parameter:input:<URP>/Shaders/Utils/CoreBlit.shader:17:40",
+    "symv2:parameter:blitsampler:<URP>/Shaders/Utils/CoreBlit.shader:17:60",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:50:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:51:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:62:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:63:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:74:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:75:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:86:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:87:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:98:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:99:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:110:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:111:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:122:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:123:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:134:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:135:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:146:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:147:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:159:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:160:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:172:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:173:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:185:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:186:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:198:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:199:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:211:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:212:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:224:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:225:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:236:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:237:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:248:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:249:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:260:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:261:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:272:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:273:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:284:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:285:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:296:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:297:25",
+    "symv2:pragma:multi_compile_local:<URP>/Shaders/Utils/CoreBlit.shader:308:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:309:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:310:25",
+    "symv2:pragma:multi_compile_local:<URP>/Shaders/Utils/CoreBlit.shader:321:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:322:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:323:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:334:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:335:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/CoreBlit.shader:336:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/CoreBlit.shader:337:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlit.shader:353:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlit.shader:354:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/CoreBlit.shader:355:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Utils/CoreBlit.shader:356:21"
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.437Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9UZW1wb3JhbEFBLnNoYWRlcg",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/TemporalAA.shader",
+  "language": "shaderlab",
+  "lineCount": 121,
+  "source": "Shader \"Hidden/Universal Render Pipeline/TemporalAA\"\n{\n    HLSLINCLUDE\n        #pragma exclude_renderers gles\n\n        #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n\n        #pragma vertex Vert\n        #pragma fragment TaaFrag\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n        LOD 100\n        ZTest Always ZWrite Off Blend Off Cull Off\n\n        Pass\n        {\n            Name \"TemporalAA - Accumulate - Quality Very Low\"\n\n            HLSLPROGRAM\n                // User RGB color space for better perf. on low-end devices.\n                #define TAA_YCOCG 0\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    return DoTemporalAA(input, 0, 0, 0, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"TemporalAA - Accumulate - Quality Low\"\n\n            HLSLPROGRAM\n                // User RGB color space for better perf.\n                #define TAA_YCOCG 0\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    return DoTemporalAA(input, 0, 1, 1, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"TemporalAA - Accumulate - Quality Medium\"\n\n            HLSLPROGRAM\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    return DoTemporalAA(input, 2, 2, 1, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"TemporalAA - Accumulate - Quality High\"\n\n            HLSLPROGRAM\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    return DoTemporalAA(input, 2, 2, 2, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"TemporalAA - Accumulate - Quality Very High\"\n\n            HLSLPROGRAM\n                #pragma multi_compile_fragment _ TAA_LOW_PRECISION_SOURCE\n\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    #ifdef TAA_LOW_PRECISION_SOURCE\n                        // Use clamp instead of clip with low precision color sources to avoid flicker.\n                        return DoTemporalAA(input, 2, 2, 2, 1);\n                    #else\n                        return DoTemporalAA(input, 3, 2, 2, 1);\n                    #endif\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"TemporalAA - Copy History\"\n\n            HLSLPROGRAM\n\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl\"\n\n                half4 TaaFrag(Varyings input) : SV_Target\n                {\n                    return DoCopy(input);\n                }\n\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 10,
+      "contentStartLine": 4,
+      "contentEndLine": 9,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:22",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 22,
+      "hostEndLine": 32,
+      "contentStartLine": 23,
+      "contentEndLine": 31,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:39",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 39,
+      "hostEndLine": 49,
+      "contentStartLine": 40,
+      "contentEndLine": 48,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:56",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 56,
+      "hostEndLine": 64,
+      "contentStartLine": 57,
+      "contentEndLine": 63,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:71",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 71,
+      "hostEndLine": 79,
+      "contentStartLine": 72,
+      "contentEndLine": 78,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:86",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 86,
+      "hostEndLine": 101,
+      "contentStartLine": 87,
+      "contentEndLine": 100,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:108",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 108,
+      "hostEndLine": 117,
+      "contentStartLine": 109,
+      "contentEndLine": 116,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:22",
+      "embeddedStartLine": 23,
+      "hostStartLine": 23
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:39",
+      "embeddedStartLine": 40,
+      "hostStartLine": 40
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:56",
+      "embeddedStartLine": 57,
+      "hostStartLine": 57
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:71",
+      "embeddedStartLine": 72,
+      "hostStartLine": 72
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:86",
+      "embeddedStartLine": 87,
+      "hostStartLine": 87
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:108",
+      "embeddedStartLine": 109,
+      "hostStartLine": 109
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/TemporalAA.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 121,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 121,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 9,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:3"
+    },
+    {
+      "startLine": 23,
+      "endLine": 31,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:22"
+    },
+    {
+      "startLine": 40,
+      "endLine": 48,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:39"
+    },
+    {
+      "startLine": 57,
+      "endLine": 63,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:56"
+    },
+    {
+      "startLine": 72,
+      "endLine": 78,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:71"
+    },
+    {
+      "startLine": 87,
+      "endLine": 100,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:86"
+    },
+    {
+      "startLine": 109,
+      "endLine": 116,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/TemporalAA.shader:108"
+    }
+  ],
+  "symbolIds": [
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/TemporalAA.shader:12:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/TemporalAA.shader:18:9",
+    "sym:macro:TAA_YCOCG:<URP>/Shaders/PostProcessing/TemporalAA.shader:24:25",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:25:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:27:23",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/TemporalAA.shader:35:9",
+    "sym:macro:TAA_YCOCG:<URP>/Shaders/PostProcessing/TemporalAA.shader:41:25",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:42:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:44:23",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/TemporalAA.shader:52:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:57:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:59:23",
+    "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/TemporalAA.shader:67:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:72:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:74:23",
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/TemporalAA.shader:82:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:89:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:91:23",
+    "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/TemporalAA.shader:104:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/TemporalAA.hlsl:<URP>/Shaders/PostProcessing/TemporalAA.shader:110:27",
+    "sym:function:TaaFrag:<URP>/Shaders/PostProcessing/TemporalAA.shader:112:23",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/PostProcessing/TemporalAA.shader:4:17",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/TemporalAA.shader:6:17",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/TemporalAA.shader:8:17",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/TemporalAA.shader:9:17",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/TemporalAA.shader:87:25"
+  ]
+}

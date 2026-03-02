@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.443Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRHQnVmZmVyUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitGBufferPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 210,
+  "source": "#ifndef UNIVERSAL_SIMPLELIT_GBUFFER_PASS_INCLUDED\n#define UNIVERSAL_SIMPLELIT_GBUFFER_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\n// keep this file in sync with LitForwardPass.hlsl\n\nstruct Attributes\n{\n    float4 positionOS   : POSITION;\n    float3 normalOS     : NORMAL;\n    float4 tangentOS    : TANGENT;\n    float2 texcoord     : TEXCOORD0;\n    float2 staticLightmapUV   : TEXCOORD1;\n    float2 dynamicLightmapUV  : TEXCOORD2;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv                       : TEXCOORD0;\n\n    float3 posWS                    : TEXCOORD1;    // xyz: posWS\n\n    #ifdef _NORMALMAP\n        half4 normal                   : TEXCOORD2;    // xyz: normal, w: viewDir.x\n        half4 tangent                  : TEXCOORD3;    // xyz: tangent, w: viewDir.y\n        half4 bitangent                : TEXCOORD4;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3  normal                  : TEXCOORD2;\n    #endif\n\n    #ifdef _ADDITIONAL_LIGHTS_VERTEX\n        half3 vertexLighting            : TEXCOORD5; // xyz: vertex light\n    #endif\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        float4 shadowCoord              : TEXCOORD6;\n    #endif\n\n    DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 7);\n#ifdef DYNAMICLIGHTMAP_ON\n    float2  dynamicLightmapUV : TEXCOORD8; // Dynamic lightmap UVs\n#endif\n\n#ifdef USE_APV_PROBE_OCCLUSION\n    float4 probeOcclusion : TEXCOORD9;\n#endif\n\n    float4 positionCS               : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(Varyings input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    inputData.positionWS = input.posWS;\n    inputData.positionCS = input.positionCS;\n\n    #ifdef _NORMALMAP\n        half3 viewDirWS = half3(input.normal.w, input.tangent.w, input.bitangent.w);\n        inputData.normalWS = TransformTangentToWorld(normalTS,half3x3(input.tangent.xyz, input.bitangent.xyz, input.normal.xyz));\n    #else\n        half3 viewDirWS = GetWorldSpaceNormalizeViewDir(inputData.positionWS);\n        inputData.normalWS = input.normal;\n    #endif\n\n    inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS);\n    viewDirWS = SafeNormalize(viewDirWS);\n\n    inputData.viewDirectionWS = viewDirWS;\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        inputData.shadowCoord = input.shadowCoord;\n    #elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n        inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);\n    #else\n        inputData.shadowCoord = float4(0, 0, 0, 0);\n    #endif\n\n    #ifdef _ADDITIONAL_LIGHTS_VERTEX\n        inputData.vertexLighting = input.vertexLighting.xyz;\n    #else\n        inputData.vertexLighting = half3(0, 0, 0);\n    #endif\n\n    inputData.fogCoord = 0; // we don't apply fog in the gbuffer pass\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);\n\n    #if defined(DEBUG_DISPLAY)\n    #if defined(DYNAMICLIGHTMAP_ON)\n    inputData.dynamicLightmapUV = input.dynamicLightmapUV;\n    #endif\n    #if defined(LIGHTMAP_ON)\n    inputData.staticLightmapUV = input.staticLightmapUV;\n    #else\n    inputData.vertexSH = input.vertexSH;\n    #endif\n    #if defined(USE_APV_PROBE_OCCLUSION)\n    inputData.probeOcclusion = input.probeOcclusion;\n    #endif\n    #endif\n}\n\nvoid InitializeBakedGIData(Varyings input, inout InputData inputData)\n{\n#if defined(_SCREEN_SPACE_IRRADIANCE)\n    inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy);\n#elif defined(DYNAMICLIGHTMAP_ON)\n    inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.dynamicLightmapUV, input.vertexSH, inputData.normalWS);\n    inputData.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);\n#elif !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(inputData.positionWS),\n        inputData.normalWS,\n        inputData.viewDirectionWS,\n        inputData.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS);\n    inputData.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);\n#endif\n}\n\n///////////////////////////////////////////////////////////////////////////////\n//                  Vertex and Fragment functions                            //\n///////////////////////////////////////////////////////////////////////////////\n\n// Used in Standard (Simple Lighting) shader\nVaryings LitPassVertexSimple(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n\n    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n    output.posWS.xyz = vertexInput.positionWS;\n    output.positionCS = vertexInput.positionCS;\n\n    #ifdef _NORMALMAP\n        half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n        output.normal = half4(normalInput.normalWS, viewDirWS.x);\n        output.tangent = half4(normalInput.tangentWS, viewDirWS.y);\n        output.bitangent = half4(normalInput.bitangentWS, viewDirWS.z);\n    #else\n        output.normal = NormalizeNormalPerVertex(normalInput.normalWS);\n    #endif\n\n    OUTPUT_LIGHTMAP_UV(input.staticLightmapUV, unity_LightmapST, output.staticLightmapUV);\n#ifdef DYNAMICLIGHTMAP_ON\n    output.dynamicLightmapUV = input.dynamicLightmapUV.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;\n#endif\n    OUTPUT_SH4(vertexInput.positionWS, output.normal.xyz, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);\n\n    #ifdef _ADDITIONAL_LIGHTS_VERTEX\n        half3 vertexLight = VertexLighting(vertexInput.positionWS, normalInput.normalWS);\n        output.vertexLighting = vertexLight;\n    #endif\n\n    #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n        output.shadowCoord = GetShadowCoord(vertexInput);\n    #endif\n\n    return output;\n}\n\n// Used for StandardSimpleLighting shader\nGBufferFragOutput LitPassFragmentSimple(Varyings input)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    SurfaceData surfaceData;\n    InitializeSimpleLitSurfaceData(input.uv, surfaceData);\n\n#ifdef LOD_FADE_CROSSFADE\n    LODFadeCrossFade(input.positionCS);\n#endif\n\n    InputData inputData;\n    InitializeInputData(input, surfaceData.normalTS, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));\n\n#if defined(_DBUFFER)\n    ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);\n#endif\n\n    InitializeBakedGIData(input, inputData);\n\n    Light mainLight = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);\n    MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI, inputData.shadowMask);\n    half4 color = half4(inputData.bakedGI * surfaceData.albedo + surfaceData.emission, surfaceData.alpha);\n\n    return PackGBuffersSurfaceData(surfaceData, inputData, color.rgb);\n};\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 210,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitGBufferPass.hlsl:12:Attributes",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 12,
+      "endLine": 21,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/SimpleLitGBufferPass.hlsl:23:Varyings",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 23,
+      "endLine": 57,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:InitializeInputData",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 59,
+      "endLine": 109,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitGBufferPass.hlsl:111:InitializeBakedGIData",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 111,
+      "endLine": 130,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitGBufferPass.hlsl:137:LitPassVertexSimple",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 137,
+      "endLine": 177,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitGBufferPass.hlsl:180:LitPassFragmentSimple",
+      "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitGBufferPass.hlsl",
+      "startLine": 180,
+      "endLine": 207,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 210,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SIMPLELIT_GBUFFER_PASS_INCLUDED:<URP>/Shaders/SimpleLitGBufferPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/SimpleLitGBufferPass.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/SimpleLitGBufferPass.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/SimpleLitGBufferPass.hlsl:7:15",
+    "sym:struct:Attributes:<URP>/Shaders/SimpleLitGBufferPass.hlsl:12:8",
+    "sym:struct:Varyings:<URP>/Shaders/SimpleLitGBufferPass.hlsl:23:8",
+    "sym:function:InitializeInputData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:6",
+    "sym:function:InitializeBakedGIData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:111:6",
+    "sym:function:LitPassVertexSimple:<URP>/Shaders/SimpleLitGBufferPass.hlsl:137:10",
+    "sym:function:LitPassFragmentSimple:<URP>/Shaders/SimpleLitGBufferPass.hlsl:180:19",
+    "symv2:struct:Attributes:<URP>/Shaders/SimpleLitGBufferPass.hlsl:12:8",
+    "symv2:field:positionOS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:14:12",
+    "symv2:field:normalOS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:15:12",
+    "symv2:field:tangentOS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:16:12",
+    "symv2:field:texcoord:<URP>/Shaders/SimpleLitGBufferPass.hlsl:17:12",
+    "symv2:field:staticLightmapUV:<URP>/Shaders/SimpleLitGBufferPass.hlsl:18:12",
+    "symv2:field:dynamicLightmapUV:<URP>/Shaders/SimpleLitGBufferPass.hlsl:19:12",
+    "symv2:struct:Varyings:<URP>/Shaders/SimpleLitGBufferPass.hlsl:23:8",
+    "symv2:field:uv:<URP>/Shaders/SimpleLitGBufferPass.hlsl:25:12",
+    "symv2:field:posWS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:27:12",
+    "symv2:field:normal:<URP>/Shaders/SimpleLitGBufferPass.hlsl:30:15",
+    "symv2:field:tangent:<URP>/Shaders/SimpleLitGBufferPass.hlsl:31:15",
+    "symv2:field:bitangent:<URP>/Shaders/SimpleLitGBufferPass.hlsl:32:15",
+    "symv2:field:normal:<URP>/Shaders/SimpleLitGBufferPass.hlsl:34:16",
+    "symv2:field:vertexLighting:<URP>/Shaders/SimpleLitGBufferPass.hlsl:38:15",
+    "symv2:field:shadowCoord:<URP>/Shaders/SimpleLitGBufferPass.hlsl:42:16",
+    "symv2:field:dynamicLightmapUV:<URP>/Shaders/SimpleLitGBufferPass.hlsl:47:13",
+    "symv2:field:probeOcclusion:<URP>/Shaders/SimpleLitGBufferPass.hlsl:51:12",
+    "symv2:field:positionCS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:54:12",
+    "symv2:function:InitializeInputData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:6",
+    "symv2:parameter:input:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:35",
+    "symv2:parameter:normalTS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:48",
+    "symv2:parameter:inputData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:59:72",
+    "symv2:variable:viewDirWS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:67:15",
+    "symv2:variable:viewDirWS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:70:15",
+    "symv2:function:InitializeBakedGIData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:111:6",
+    "symv2:parameter:input:<URP>/Shaders/SimpleLitGBufferPass.hlsl:111:37",
+    "symv2:parameter:inputData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:111:60",
+    "symv2:function:LitPassVertexSimple:<URP>/Shaders/SimpleLitGBufferPass.hlsl:137:10",
+    "symv2:parameter:input:<URP>/Shaders/SimpleLitGBufferPass.hlsl:137:41",
+    "symv2:variable:output:<URP>/Shaders/SimpleLitGBufferPass.hlsl:139:14",
+    "symv2:variable:vertexInput:<URP>/Shaders/SimpleLitGBufferPass.hlsl:145:26",
+    "symv2:variable:normalInput:<URP>/Shaders/SimpleLitGBufferPass.hlsl:146:24",
+    "symv2:variable:viewDirWS:<URP>/Shaders/SimpleLitGBufferPass.hlsl:153:15",
+    "symv2:variable:vertexLight:<URP>/Shaders/SimpleLitGBufferPass.hlsl:168:15",
+    "symv2:variable:output:<URP>/Shaders/SimpleLitGBufferPass.hlsl:176:12",
+    "symv2:function:LitPassFragmentSimple:<URP>/Shaders/SimpleLitGBufferPass.hlsl:180:19",
+    "symv2:parameter:input:<URP>/Shaders/SimpleLitGBufferPass.hlsl:180:50",
+    "symv2:variable:surfaceData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:185:17",
+    "symv2:variable:inputData:<URP>/Shaders/SimpleLitGBufferPass.hlsl:192:15",
+    "symv2:variable:mainLight:<URP>/Shaders/SimpleLitGBufferPass.hlsl:202:11",
+    "symv2:variable:color:<URP>/Shaders/SimpleLitGBufferPass.hlsl:204:11"
+  ]
+}

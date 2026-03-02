@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.272Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGVyUGl4ZWxEaXNwbGFjZW1lbnQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/PerPixelDisplacement.hlsl",
+  "language": "hlsl",
+  "lineCount": 129,
+  "source": "// This is implementation of parallax occlusion mapping (POM)\n// This function require that the caller define a callback for the height sampling name ComputePerPixelHeightDisplacement\n// A PerPixelHeightDisplacementParam is used to provide all data necessary to calculate the heights to ComputePerPixelHeightDisplacement it doesn't need to be\n// visible by the POM algorithm.\n// This function is compatible with tiled uv.\n// it return the offset to apply to the UVSet provide in PerPixelHeightDisplacementParam\n// viewDirTS is view vector in texture space matching the UVSet\n// ref: https://www.gamedev.net/resources/_/technical/graphics-programming-and-theory/a-closer-look-at-parallax-occlusion-mapping-r3262\n\n#ifndef POM_USER_DATA_PARAMETERS\n    #define POM_USER_DATA_PARAMETERS\n#endif\n\n#ifndef POM_USER_DATA_ARGUMENTS\n    #define POM_USER_DATA_ARGUMENTS\n#endif\n\nreal2\n#ifdef POM_NAME_ID\nMERGE_NAME(ParallaxOcclusionMapping,POM_NAME_ID)\n#else\nParallaxOcclusionMapping\n#endif\n(real lod, real lodThreshold, int numSteps, real3 viewDirTS, PerPixelHeightDisplacementParam ppdParam, out real outHeight POM_USER_DATA_PARAMETERS)\n{\n    // Convention: 1.0 is top, 0.0 is bottom - POM is always inward, no extrusion\n    real stepSize = 1.0 / (real)numSteps;\n\n    // View vector is from the point to the camera, but we want to raymarch from camera to point, so reverse the sign\n    // The length of viewDirTS vector determines the furthest amount of displacement:\n    // real parallaxLimit = -length(viewDirTS.xy) / viewDirTS.z;\n    // real2 parallaxDir = normalize(Out.viewDirTS.xy);\n    // real2 parallaxMaxOffsetTS = parallaxDir * parallaxLimit;\n    // Above code simplify to\n    real2 parallaxMaxOffsetTS = (viewDirTS.xy / -viewDirTS.z);\n    real2 texOffsetPerStep = stepSize * parallaxMaxOffsetTS;\n\n    // Do a first step before the loop to init all value correctly\n    real2 texOffsetCurrent = real2(0.0, 0.0);\n    real prevHeight = ComputePerPixelHeightDisplacement(texOffsetCurrent, lod, ppdParam POM_USER_DATA_ARGUMENTS);\n    texOffsetCurrent += texOffsetPerStep;\n    real currHeight = ComputePerPixelHeightDisplacement(texOffsetCurrent, lod, ppdParam POM_USER_DATA_ARGUMENTS);\n    real rayHeight = 1.0 - stepSize; // Start at top less one sample\n\n    // Linear search\n    for (int stepIndex = 0; stepIndex < numSteps; ++stepIndex)\n    {\n        // Have we found a height below our ray height ? then we have an intersection\n        if (currHeight > rayHeight)\n            break; // end the loop\n\n        prevHeight = currHeight;\n        rayHeight -= stepSize;\n        texOffsetCurrent += texOffsetPerStep;\n\n        // Sample height map which in this case is stored in the alpha channel of the normal map:\n        currHeight = ComputePerPixelHeightDisplacement(texOffsetCurrent, lod, ppdParam POM_USER_DATA_ARGUMENTS);\n    }\n\n    // Found below and above points, now perform line interesection (ray) with piecewise linear heightfield approximation\n\n    // Refine the search with secant method\n#define POM_SECANT_METHOD 1\n#if POM_SECANT_METHOD\n\n    real pt0 = rayHeight + stepSize;\n    real pt1 = rayHeight;\n    real delta0 = pt0 - prevHeight;\n    real delta1 = pt1 - currHeight;\n\n    real delta;\n    real2 offset;\n\n    // Secant method to affine the search\n    // Ref: Faster Relief Mapping Using the Secant Method - Eric Risser\n    for (int i = 0; i < 3; ++i)\n    {\n        // intersectionHeight is the height [0..1] for the intersection between view ray and heightfield line\n        real intersectionHeight = (pt0 * delta1 - pt1 * delta0) / (delta1 - delta0);\n        // Retrieve offset require to find this intersectionHeight\n        offset = (1 - intersectionHeight) * texOffsetPerStep * numSteps;\n\n        currHeight = ComputePerPixelHeightDisplacement(offset, lod, ppdParam POM_USER_DATA_ARGUMENTS);\n\n        delta = intersectionHeight - currHeight;\n\n        if ((delta >= -0.01) && (delta <= 0.01))\n            break;\n\n        // intersectionHeight < currHeight => new lower bounds\n        if (delta < 0.0)\n        {\n            delta1 = delta;\n            pt1 = intersectionHeight;\n        }\n        else\n        {\n            delta0 = delta;\n            pt0 = intersectionHeight;\n        }\n    }\n\n#else // regular POM intersection\n\n    //real pt0 = rayHeight + stepSize;\n    //real pt1 = rayHeight;\n    //real delta0 = pt0 - prevHeight;\n    //real delta1 = pt1 - currHeight;\n    //real intersectionHeight = (pt0 * delta1 - pt1 * delta0) / (delta1 - delta0);\n    //real2 offset = (1 - intersectionHeight) * texOffsetPerStep * numSteps;\n\n    // A bit more optimize\n    real delta0 = currHeight - rayHeight;\n    real delta1 = (rayHeight + stepSize) - prevHeight;\n    real ratio = delta0 / (delta0 + delta1);\n    real2 offset = texOffsetCurrent - ratio * texOffsetPerStep;\n\n    currHeight = ComputePerPixelHeightDisplacement(offset, lod, ppdParam POM_USER_DATA_ARGUMENTS);\n\n#endif\n\n    outHeight = currHeight;\n\n    // Fade the effect with lod (allow to avoid pop when switching to a discrete LOD mesh)\n    offset *= (1.0 - saturate(lod - lodThreshold));\n\n    return offset;\n}\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 129,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 129,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:POM_USER_DATA_PARAMETERS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:11:13",
+    "sym:macro:POM_USER_DATA_ARGUMENTS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:15:13",
+    "sym:macro:POM_SECANT_METHOD:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:63:9",
+    "symv2:variable:stepSize:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:27:10",
+    "symv2:variable:parallaxMaxOffsetTS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:35:11",
+    "symv2:variable:texOffsetPerStep:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:36:11",
+    "symv2:variable:texOffsetCurrent:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:39:11",
+    "symv2:variable:prevHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:40:10",
+    "symv2:variable:currHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:42:10",
+    "symv2:variable:rayHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:43:10",
+    "symv2:variable:pt0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:66:10",
+    "symv2:variable:pt1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:67:10",
+    "symv2:variable:delta0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:68:10",
+    "symv2:variable:delta1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:69:10",
+    "symv2:variable:delta:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:71:10",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:72:11",
+    "symv2:variable:intersectionHeight:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:79:14",
+    "symv2:variable:delta0:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:113:10",
+    "symv2:variable:delta1:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:114:10",
+    "symv2:variable:ratio:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:115:10",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:116:11",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:127:12"
+  ]
+}

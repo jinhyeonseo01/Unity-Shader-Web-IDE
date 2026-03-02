@@ -1,0 +1,341 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.420Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Cb2tlaERlcHRoT2ZGaWVsZC5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/BokehDepthOfField.shader",
+  "language": "shaderlab",
+  "lineCount": 361,
+  "source": "Shader \"Hidden/Universal Render Pipeline/BokehDepthOfField\"\n{\n    HLSLINCLUDE\n        #pragma multi_compile_local_fragment _ _USE_FAST_SRGB_LINEAR_CONVERSION\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl\"\n\n        // Do not change this without changing PostProcessPass.PrepareBokehKernel()\n        #define SAMPLE_COUNT            42\n\n        // Toggle this to reduce flickering - note that it will reduce overall bokeh energy and add\n        // a small cost to the pre-filtering pass\n        #define COC_LUMA_WEIGHTING      0\n\n        TEXTURE2D_X(_DofTexture);\n        TEXTURE2D_X(_FullCoCTexture);\n\n        half4 _SourceSize;\n        half4 _DownSampleScaleFactor;\n        half4 _CoCParams;\n        half4 _BokehKernel[SAMPLE_COUNT];\n        half4 _BokehConstants;\n\n        #define FocusDist       _CoCParams.x\n        #define MaxCoC          _CoCParams.y\n        #define MaxRadius       _CoCParams.z\n        #define RcpAspect       _CoCParams.w\n\n        half FragCoC(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n            float depth = LOAD_TEXTURE2D_X(_CameraDepthTexture, _SourceSize.xy * uv).x;\n            float linearEyeDepth = LinearEyeDepth(depth, _ZBufferParams);\n\n            half coc = (1.0 - FocusDist / linearEyeDepth) * MaxCoC;\n            half nearCoC = clamp(coc, -1.0, 0.0);\n            half farCoC = saturate(coc);\n\n            return saturate((farCoC + nearCoC + 1.0) * 0.5);\n        }\n\n        half4 FragPrefilter(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n        #if SHADER_TARGET >= 45 && defined(PLATFORM_SUPPORT_GATHER)\n\n            // Sample source colors\n            half4 cr = GATHER_RED_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n            half4 cg = GATHER_GREEN_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n            half4 cb = GATHER_BLUE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n\n            half3 c0 = half3(cr.x, cg.x, cb.x);\n            half3 c1 = half3(cr.y, cg.y, cb.y);\n            half3 c2 = half3(cr.z, cg.z, cb.z);\n            half3 c3 = half3(cr.w, cg.w, cb.w);\n\n            // Sample CoCs\n            half4 cocs = GATHER_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv) * 2.0 - 1.0;\n            half coc0 = cocs.x;\n            half coc1 = cocs.y;\n            half coc2 = cocs.z;\n            half coc3 = cocs.w;\n\n        #else\n\n            float3 duv = _SourceSize.zwz * float3(0.5, 0.5, -0.5);\n            float2 uv0 = uv - duv.xy;\n            float2 uv1 = uv - duv.zy;\n            float2 uv2 = uv + duv.zy;\n            float2 uv3 = uv + duv.xy;\n\n            // Sample source colors\n            half3 c0 = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv0).xyz;\n            half3 c1 = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv1).xyz;\n            half3 c2 = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv2).xyz;\n            half3 c3 = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv3).xyz;\n\n            // Sample CoCs\n            half coc0 = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv0).x * 2.0 - 1.0;\n            half coc1 = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv1).x * 2.0 - 1.0;\n            half coc2 = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv2).x * 2.0 - 1.0;\n            half coc3 = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, uv3).x * 2.0 - 1.0;\n\n        #endif\n\n        #if COC_LUMA_WEIGHTING\n\n            // Apply CoC and luma weights to reduce bleeding and flickering\n            half w0 = abs(coc0) / (Max3(c0.x, c0.y, c0.z) + 1.0);\n            half w1 = abs(coc1) / (Max3(c1.x, c1.y, c1.z) + 1.0);\n            half w2 = abs(coc2) / (Max3(c2.x, c2.y, c2.z) + 1.0);\n            half w3 = abs(coc3) / (Max3(c3.x, c3.y, c3.z) + 1.0);\n\n            // Weighted average of the color samples\n            half3 avg = c0 * w0 + c1 * w1 + c2 * w2 + c3 * w3;\n            avg /= max(w0 + w1 + w2 + w3, 1e-5);\n\n        #else\n\n            half3 avg = (c0 + c1 + c2 + c3) / 4.0;\n\n        #endif\n\n            // Select the largest CoC value\n            half cocMin = min(coc0, Min3(coc1, coc2, coc3));\n            half cocMax = max(coc0, Max3(coc1, coc2, coc3));\n            half coc = (-cocMin > cocMax ? cocMin : cocMax) * MaxRadius;\n\n            // Premultiply CoC\n            avg *= smoothstep(0, _SourceSize.w * 2.0, abs(coc));\n\n        #if defined(UNITY_COLORSPACE_GAMMA)\n            avg = GetSRGBToLinear(avg);\n        #endif\n\n            return half4(avg, coc);\n        }\n\n        void Accumulate(half4 samp0, float2 uv, half4 disp, inout half4 farAcc, inout half4 nearAcc)\n        {\n            half4 samp = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampAndScaleUVForBilinear(uv + disp.wy, _BlitTexture_TexelSize.xy));\n\n            // Compare CoC of the current sample and the center sample and select smaller one\n            half farCoC = max(min(samp0.a, samp.a), 0.0);\n\n            // Compare the CoC to the sample distance & add a small margin to smooth out\n            half farWeight = saturate((farCoC - disp.z + _BokehConstants.y) / _BokehConstants.y);\n            half nearWeight = saturate((-samp.a - disp.z + _BokehConstants.y) / _BokehConstants.y);\n\n            // Cut influence from focused areas because they're darkened by CoC premultiplying. This is only\n            // needed for near field\n            nearWeight *= step(_BokehConstants.x, -samp.a);\n\n            // Accumulation\n            farAcc += half4(samp.rgb, 1.0h) * farWeight;\n            nearAcc += half4(samp.rgb, 1.0h) * nearWeight;\n        }\n\n        half4 FragBlur(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            half4 samp0 = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);\n\n            half4 farAcc = 0.0;  // Background: far field bokeh\n            half4 nearAcc = 0.0; // Foreground: near field bokeh\n\n            // Center sample isn't in the kernel array, accumulate it separately\n            Accumulate(samp0, uv, 0.0, farAcc, nearAcc);\n\n            UNITY_LOOP\n            for (int si = 0; si < SAMPLE_COUNT; si++)\n            {\n                Accumulate(samp0, uv, _BokehKernel[si], farAcc, nearAcc);\n            }\n\n            // Get the weighted average\n            farAcc.rgb /= farAcc.a + (farAcc.a == 0.0);     // Zero-div guard\n            nearAcc.rgb /= nearAcc.a + (nearAcc.a == 0.0);\n\n            // Normalize the total of the weights for the near field\n            nearAcc.a *= PI / (SAMPLE_COUNT + 1);\n\n            // Alpha premultiplying (total near field accumulation weight)\n            half alpha = saturate(nearAcc.a);\n            half3 rgb = lerp(farAcc.rgb, nearAcc.rgb, alpha);\n\n            return half4(rgb, alpha);\n        }\n\n        half4 FragPostBlur(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            // 9-tap tent filter with 4 bilinear samples\n            float4 duv = _SourceSize.zwzw * _DownSampleScaleFactor.zwzw * float4(0.5, 0.5, -0.5, 0);\n            half4 acc;\n            acc  = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - duv.xy, _BlitTexture_TexelSize.xy));\n            acc += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - duv.zy, _BlitTexture_TexelSize.xy));\n            acc += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + duv.zy, _BlitTexture_TexelSize.xy));\n            acc += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + duv.xy, _BlitTexture_TexelSize.xy));\n            return acc * 0.25;\n        }\n\n        half4 FragComposite(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            float dofDownSample = 2.0f;\n            half4 dof = SAMPLE_TEXTURE2D_X(_DofTexture, sampler_LinearClamp, ClampUVForBilinear(uv, _BlitTexture_TexelSize.xy * dofDownSample));\n            half coc = SAMPLE_TEXTURE2D_X(_FullCoCTexture, sampler_LinearClamp, ClampUVForBilinear(uv, _BlitTexture_TexelSize.xy)).r;\n            coc = (coc - 0.5) * 2.0 * MaxRadius;\n\n            // Convert CoC to far field alpha value\n            float ffa = smoothstep(_SourceSize.w * 2.0, _SourceSize.w * 4.0, coc);\n\n            half4 color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv, _BlitTexture_TexelSize.xy));\n\n        #if defined(UNITY_COLORSPACE_GAMMA)\n            color = GetSRGBToLinear(color);\n        #endif\n\n            half alpha = Max3(dof.r, dof.g, dof.b);\n            half4 outColor = lerp(color, half4(dof.rgb, alpha), ffa + dof.a - ffa * dof.a);\n\n        #if _ENABLE_ALPHA_OUTPUT\n            // Preserve the original value of the pixels with zero alpha\n            outColor.rgb = color.a > 0 ? outColor.rgb : color.rgb;\n            // The BokehDoF does not process source content alpha as it uses the alpha channel to pack CoC and near/far field weights.\n            // The outColor.a is an approximate mixed alpha between the sharp and the blurred (near+far) dof layers.\n            // It is not the actual blurred alpha of the source content.\n            // Keep the original alpha mask.\n            outColor.a = color.a;\n        #endif\n\n        #if defined(UNITY_COLORSPACE_GAMMA)\n            outColor = GetLinearToSRGB(outColor);\n        #endif\n            return outColor;\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderPipeline\" = \"UniversalPipeline\" }\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field CoC\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragCoC\n                #pragma target 4.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Prefilter\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPrefilter\n                #pragma target 4.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Blur\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlur\n                #pragma target 4.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Post Blur\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPostBlur\n                #pragma target 4.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Composite\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragComposite\n                #pragma target 4.5\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n    }\n\n    // SM3.5 fallbacks - needed because of the use of Gather\n    SubShader\n    {\n        Tags { \"RenderPipeline\" = \"UniversalPipeline\" }\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field CoC\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragCoC\n                #pragma target 3.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Prefilter\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPrefilter\n                #pragma target 3.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Blur\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlur\n                #pragma target 3.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Post Blur\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPostBlur\n                #pragma target 3.5\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Bokeh Depth Of Field Composite\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragComposite\n                #pragma target 3.5\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 232,
+      "contentStartLine": 4,
+      "contentEndLine": 231,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:244",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 244,
+      "hostEndLine": 248,
+      "contentStartLine": 245,
+      "contentEndLine": 247,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:255",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 255,
+      "hostEndLine": 259,
+      "contentStartLine": 256,
+      "contentEndLine": 258,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:266",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 266,
+      "hostEndLine": 270,
+      "contentStartLine": 267,
+      "contentEndLine": 269,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:277",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 277,
+      "hostEndLine": 281,
+      "contentStartLine": 278,
+      "contentEndLine": 280,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:288",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 288,
+      "hostEndLine": 293,
+      "contentStartLine": 289,
+      "contentEndLine": 292,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:308",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 308,
+      "hostEndLine": 312,
+      "contentStartLine": 309,
+      "contentEndLine": 311,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:319",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 319,
+      "hostEndLine": 323,
+      "contentStartLine": 320,
+      "contentEndLine": 322,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:330",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 330,
+      "hostEndLine": 334,
+      "contentStartLine": 331,
+      "contentEndLine": 333,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:341",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 341,
+      "hostEndLine": 345,
+      "contentStartLine": 342,
+      "contentEndLine": 344,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:352",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 352,
+      "hostEndLine": 357,
+      "contentStartLine": 353,
+      "contentEndLine": 356,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:244",
+      "embeddedStartLine": 245,
+      "hostStartLine": 245
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:255",
+      "embeddedStartLine": 256,
+      "hostStartLine": 256
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:266",
+      "embeddedStartLine": 267,
+      "hostStartLine": 267
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:277",
+      "embeddedStartLine": 278,
+      "hostStartLine": 278
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:288",
+      "embeddedStartLine": 289,
+      "hostStartLine": 289
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:308",
+      "embeddedStartLine": 309,
+      "hostStartLine": 309
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:319",
+      "embeddedStartLine": 320,
+      "hostStartLine": 320
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:330",
+      "embeddedStartLine": 331,
+      "hostStartLine": 331
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:341",
+      "embeddedStartLine": 342,
+      "hostStartLine": 342
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:352",
+      "embeddedStartLine": 353,
+      "hostStartLine": 353
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 361,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:Accumulate",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "startLine": 126,
+      "endLine": 144,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 361,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 231,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:3"
+    },
+    {
+      "startLine": 245,
+      "endLine": 247,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:244"
+    },
+    {
+      "startLine": 256,
+      "endLine": 258,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:255"
+    },
+    {
+      "startLine": 267,
+      "endLine": 269,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:266"
+    },
+    {
+      "startLine": 278,
+      "endLine": 280,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:277"
+    },
+    {
+      "startLine": 289,
+      "endLine": 292,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:288"
+    },
+    {
+      "startLine": 309,
+      "endLine": 311,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:308"
+    },
+    {
+      "startLine": 320,
+      "endLine": 322,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:319"
+    },
+    {
+      "startLine": 331,
+      "endLine": 333,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:330"
+    },
+    {
+      "startLine": 342,
+      "endLine": 344,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:341"
+    },
+    {
+      "startLine": 353,
+      "endLine": 356,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:352"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:6:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:7:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:8:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:9:19",
+    "sym:macro:SAMPLE_COUNT:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:12:17",
+    "sym:macro:COC_LUMA_WEIGHTING:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:16:17",
+    "sym:macro:FocusDist:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:27:17",
+    "sym:macro:MaxCoC:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:28:17",
+    "sym:macro:MaxRadius:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:29:17",
+    "sym:macro:RcpAspect:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:30:17",
+    "sym:function:FragCoC:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:32:14",
+    "sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:15",
+    "sym:function:Accumulate:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:14",
+    "sym:function:FragBlur:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:146:15",
+    "sym:function:FragPostBlur:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:179:15",
+    "sym:function:FragComposite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:194:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:234:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:240:9",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:251:9",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:262:9",
+    "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:273:9",
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:284:9",
+    "sym:subshader:SubShader 2:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:298:5",
+    "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:304:9",
+    "sym:pass:Pass 7:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:315:9",
+    "sym:pass:Pass 8:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:326:9",
+    "sym:pass:Pass 9:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:337:9",
+    "sym:pass:Pass 10:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:348:9",
+    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:4:17",
+    "symv2:function:Accumulate:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:14",
+    "symv2:parameter:samp0:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:31",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:45",
+    "symv2:parameter:disp:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:55",
+    "symv2:parameter:farAcc:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:73",
+    "symv2:parameter:nearAcc:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:126:93",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:245:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:246:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:247:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:256:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:257:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:258:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:267:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:268:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:269:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:278:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:279:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:280:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:289:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:290:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:291:25",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:292:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:309:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:310:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:311:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:320:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:321:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:322:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:331:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:332:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:333:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:342:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:343:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:344:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:353:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:354:25",
+    "symv2:pragma:target:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:355:25",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:356:25"
+  ]
+}

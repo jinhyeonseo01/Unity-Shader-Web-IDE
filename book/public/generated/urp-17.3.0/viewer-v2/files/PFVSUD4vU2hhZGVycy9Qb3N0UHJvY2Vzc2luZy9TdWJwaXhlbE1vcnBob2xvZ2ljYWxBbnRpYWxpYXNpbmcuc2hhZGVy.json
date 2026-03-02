@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.434Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+  "language": "shaderlab",
+  "lineCount": 72,
+  "source": "Shader \"Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing\"\n{\n    Properties\n    {\n        [HideInInspector] _StencilRef (\"_StencilRef\", Int) = 64\n        [HideInInspector] _StencilMask (\"_StencilMask\", Int) = 64\n    }\n\n    HLSLINCLUDE\n        #pragma multi_compile_local _SMAA_PRESET_LOW _SMAA_PRESET_MEDIUM _SMAA_PRESET_HIGH\n    ENDHLSL\n\n    SubShader\n    {\n        Cull Off ZWrite Off ZTest Always\n\n        // Edge detection\n        Pass\n        {\n            Stencil\n            {\n                WriteMask [_StencilMask]\n                Ref [_StencilRef]\n                Comp Always\n                Pass Replace\n            }\n\n            HLSLPROGRAM\n\n                #pragma vertex VertEdge\n                #pragma fragment FragEdge\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n\n        // Blend Weights Calculation\n        Pass\n        {\n            Stencil\n            {\n                WriteMask [_StencilMask]\n                ReadMask [_StencilMask]\n                Ref [_StencilRef]\n                Comp Equal\n                Pass Replace\n            }\n\n            HLSLPROGRAM\n\n                #define USE_FULL_PRECISION_BLIT_TEXTURE 1\n                #pragma vertex VertBlend\n                #pragma fragment FragBlend\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n\n        // Neighborhood Blending\n        Pass\n        {\n            HLSLPROGRAM\n\n                #pragma vertex VertNeighbor\n                #pragma fragment FragNeighbor\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:9",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 9,
+      "hostEndLine": 11,
+      "contentStartLine": 10,
+      "contentEndLine": 10,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:28",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 28,
+      "hostEndLine": 34,
+      "contentStartLine": 29,
+      "contentEndLine": 33,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:49",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 49,
+      "hostEndLine": 56,
+      "contentStartLine": 50,
+      "contentEndLine": 55,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:62",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 62,
+      "hostEndLine": 68,
+      "contentStartLine": 63,
+      "contentEndLine": 67,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:9",
+      "embeddedStartLine": 10,
+      "hostStartLine": 10
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:28",
+      "embeddedStartLine": 29,
+      "hostStartLine": 29
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:49",
+      "embeddedStartLine": 50,
+      "hostStartLine": 50
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:62",
+      "embeddedStartLine": 63,
+      "hostStartLine": 63
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 72,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 72,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 10,
+      "endLine": 10,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:9"
+    },
+    {
+      "startLine": 29,
+      "endLine": 33,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:28"
+    },
+    {
+      "startLine": 50,
+      "endLine": 55,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:49"
+    },
+    {
+      "startLine": 63,
+      "endLine": 67,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:62"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:13:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:18:9",
+    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:32:27",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:38:9",
+    "sym:macro:USE_FULL_PRECISION_BLIT_TEXTURE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25",
+    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:54:27",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:60:9",
+    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27",
+    "symv2:pragma:multi_compile_local:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:10:17",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:30:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:31:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:52:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:53:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:64:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:65:25"
+  ]
+}

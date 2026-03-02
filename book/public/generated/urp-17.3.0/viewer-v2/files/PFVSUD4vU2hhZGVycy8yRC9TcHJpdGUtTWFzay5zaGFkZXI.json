@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.373Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Sprite-Mask.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTWFzay5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Mask.shader",
+  "language": "shaderlab",
+  "lineCount": 64,
+  "source": "Shader \"Universal Render Pipeline/2D/Sprite-Mask\"\n{\n    Properties\n    {\n        [PerRendererData] _MainTex (\"Sprite Texture\", 2D) = \"white\" {}\n        [HideInInspector] _Cutoff (\"Mask alpha cutoff\", Range(0.0, 1.0)) = 0.0\n    }\n\n    HLSLINCLUDE\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"Queue\"=\"Transparent\"\n            \"IgnoreProjector\"=\"True\"\n            \"RenderType\"=\"Transparent\"\n            \"PreviewType\"=\"Plane\"\n            \"CanUseSpriteAtlas\"=\"True\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n\n        Cull Off\n        Lighting Off\n        ZWrite Off\n        Blend Off\n        ColorMask 0\n\n        Pass\n        {\n            Tags{ \"LightMode\" = \"Universal2D\" }\n            HLSLPROGRAM\n            #pragma vertex MaskRenderingVertex\n            #pragma fragment MaskRenderingFragment\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl\"\n            ENDHLSL\n        }\n        Pass\n        {\n            Tags{ \"LightMode\" = \"NormalsRendering\" }\n            HLSLPROGRAM\n            #pragma vertex MaskRenderingVertex\n            #pragma fragment MaskRenderingFragment\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl\"\n            ENDHLSL\n        }\n        Pass\n        {\n            Tags{ \"LightMode\" = \"UniversalForward\" }\n            HLSLPROGRAM\n            #pragma vertex MaskRenderingVertex\n            #pragma fragment MaskRenderingFragment\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl\"\n            ENDHLSL\n        }\n\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:9",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 9,
+      "hostEndLine": 11,
+      "contentStartLine": 10,
+      "contentEndLine": 10,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:34",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 34,
+      "hostEndLine": 39,
+      "contentStartLine": 35,
+      "contentEndLine": 38,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:44",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 44,
+      "hostEndLine": 49,
+      "contentStartLine": 45,
+      "contentEndLine": 48,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:54",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 54,
+      "hostEndLine": 59,
+      "contentStartLine": 55,
+      "contentEndLine": 58,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:9",
+      "embeddedStartLine": 10,
+      "hostStartLine": 10
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:34",
+      "embeddedStartLine": 35,
+      "hostStartLine": 35
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:44",
+      "embeddedStartLine": 45,
+      "hostStartLine": 45
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:54",
+      "embeddedStartLine": 55,
+      "hostStartLine": 55
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Mask.shader",
+      "fileId": "<URP>/Shaders/2D/Sprite-Mask.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 64,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 64,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 10,
+      "endLine": 10,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:9"
+    },
+    {
+      "startLine": 35,
+      "endLine": 38,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:34"
+    },
+    {
+      "startLine": 45,
+      "endLine": 48,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:44"
+    },
+    {
+      "startLine": 55,
+      "endLine": 58,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Sprite-Mask.shader:54"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/2D/Sprite-Mask.shader:3:5",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:10:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/2D/Sprite-Mask.shader:13:5",
+    "sym:pass:Pass 1:<URP>/Shaders/2D/Sprite-Mask.shader:31:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:38:23",
+    "sym:pass:Pass 2:<URP>/Shaders/2D/Sprite-Mask.shader:41:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:48:23",
+    "sym:pass:Pass 3:<URP>/Shaders/2D/Sprite-Mask.shader:51:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:58:23",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Mask.shader:35:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Mask.shader:36:21",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Mask.shader:45:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Mask.shader:46:21",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Sprite-Mask.shader:55:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Sprite-Mask.shader:56:21"
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.370Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1HZW9tZXRyeS5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+  "language": "shaderlab",
+  "lineCount": 113,
+  "source": "Shader \"Hidden/Shadow2DUnshadowGeometry\"\n{\n    Properties\n    {\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 0\n    }\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Transparent\" }\n\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Always\n                Pass      Replace\n            }\n\n            Cull Off\n            ZWrite Off\n            ZTest Always\n\n            ColorMask 0\n\n            Name \"Geometry Unshadow (0) - Stencil: Ref 1, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex : POSITION;\n                float2 uv : TEXCOORD0;\n            };\n\n            struct Varyings\n            {\n                float2 uv : TEXCOORD0;\n                float4 vertex : SV_POSITION;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                return half4(1, 1, 1, 1);\n            }\n            ENDHLSL\n        }\n        Pass\n        {\n            Stencil\n            {\n                Ref       0\n                Comp      Always\n                Pass      Replace\n            }\n\n            Cull Off\n            Blend   One One\n            BlendOp Add\n            ZWrite Off\n            ZTest Always\n\n            ColorMask B\n\n            Name \"Geometry Unshadow (B) - Stencil: Ref 0, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex : POSITION;\n            };\n\n            struct Varyings\n            {\n                float4 vertex : SV_POSITION;\n            };\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                return half4(1, 1, 1, 1);\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:28",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 28,
+      "hostEndLine": 61,
+      "contentStartLine": 29,
+      "contentEndLine": 60,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:82",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 82,
+      "hostEndLine": 109,
+      "contentStartLine": 83,
+      "contentEndLine": 108,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:28",
+      "embeddedStartLine": 29,
+      "hostStartLine": 29
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:82",
+      "embeddedStartLine": 83,
+      "hostStartLine": 83
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 113,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:34:Attributes",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 34,
+      "endLine": 38,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:40:Varyings",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 40,
+      "endLine": 44,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:49:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 49,
+      "endLine": 55,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:88:Attributes",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 88,
+      "endLine": 91,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:93:Varyings",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 93,
+      "endLine": 96,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:98:vert",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "startLine": 98,
+      "endLine": 103,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 113,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 29,
+      "endLine": 60,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:28"
+    },
+    {
+      "startLine": 83,
+      "endLine": 108,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:82"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:7:5",
+    "sym:pass:Pass 1:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:11:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:32:23",
+    "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:34:20",
+    "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:40:20",
+    "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:49:22",
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:57:19",
+    "sym:pass:Pass 2:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:63:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:86:23",
+    "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:88:20",
+    "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:93:20",
+    "sym:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:98:22",
+    "sym:function:frag:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:105:19",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:29:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:30:21",
+    "symv2:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:34:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:36:24",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:37:24",
+    "symv2:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:40:20",
+    "symv2:field:uv:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:42:24",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:43:24",
+    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:49:22",
+    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:49:22",
+    "symv2:pragma:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:83:21",
+    "symv2:pragma:fragment:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:84:21",
+    "symv2:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:88:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:90:24",
+    "symv2:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:93:20",
+    "symv2:field:vertex:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:95:24",
+    "symv2:function:vert:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:98:22",
+    "symv2:parameter:v:<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader:98:22"
+  ]
+}

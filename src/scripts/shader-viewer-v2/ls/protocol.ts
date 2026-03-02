@@ -1,0 +1,128 @@
+import type {
+  Range,
+  ViewerV2CompletionItem,
+  ViewerV2Diagnostic,
+  ViewerV2Hover,
+  ViewerV2Location,
+  ViewerV2OutlineItem,
+  ViewerV2SignatureHelp,
+  ViewerV2Symbol,
+  ViewerV2Reference,
+} from "../types";
+import type { UnityLanguageCatalog } from "../language/catalog";
+
+export type LSPosition = {
+  line: number;
+  col: number;
+};
+
+export type LSMapResponse = {
+  fileId: string;
+  line: number;
+  col: number;
+  blockId?: string | null;
+};
+
+export type LSRequestMap = {
+  configureProject: {
+    payload: {
+      catalog: UnityLanguageCatalog;
+      files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
+      symbols: ViewerV2Symbol[];
+      references: ViewerV2Reference[];
+      includeGraph: Array<{
+        sourceFileId?: string;
+        fileId?: string;
+        literal: string;
+        target: string;
+        kind: "include" | "include_with_pragmas";
+        languageContext: "hlsl" | "embedded-hlsl" | "shaderlab";
+        range: Range;
+      }>;
+    };
+    result: { ok: true };
+  };
+  openDocument: {
+    payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
+    result: { ok: true };
+  };
+  updateDocument: {
+    payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
+    result: { ok: true };
+  };
+  closeDocument: {
+    payload: { fileId: string };
+    result: { ok: true };
+  };
+  getCompletions: {
+    payload: { fileId: string; position: LSPosition };
+    result: ViewerV2CompletionItem[];
+  };
+  getHover: {
+    payload: { fileId: string; position: LSPosition };
+    result: ViewerV2Hover | null;
+  };
+  getDefinitions: {
+    payload: { fileId: string; position: LSPosition };
+    result: ViewerV2Location[];
+  };
+  getReferences: {
+    payload: { fileId: string; position: LSPosition };
+    result: ViewerV2Location[];
+  };
+  getSignatureHelp: {
+    payload: { fileId: string; position: LSPosition };
+    result: ViewerV2SignatureHelp | null;
+  };
+  getDocumentSymbols: {
+    payload: { fileId: string };
+    result: ViewerV2OutlineItem[];
+  };
+  getDiagnostics: {
+    payload: { fileId: string };
+    result: ViewerV2Diagnostic[];
+  };
+  mapHostToEmbedded: {
+    payload: { fileId: string; position: LSPosition };
+    result: LSMapResponse | null;
+  };
+  mapEmbeddedToHost: {
+    payload: { fileId: string; position: LSPosition };
+    result: LSMapResponse | null;
+  };
+};
+
+export type LSMethod = keyof LSRequestMap;
+
+export type LSRequest<M extends LSMethod = LSMethod> = {
+  id: number;
+  method: M;
+  payload: LSRequestMap[M]["payload"];
+};
+
+export type LSAnyRequest = {
+  [M in LSMethod]: LSRequest<M>;
+}[LSMethod];
+
+export type LSResponse<M extends LSMethod = LSMethod> = {
+  id: number;
+  ok: true;
+  result: LSRequestMap[M]["result"];
+};
+
+export type LSErrorResponse = {
+  id: number;
+  ok: false;
+  error: string;
+};
+
+export type LSNotification = {
+  type: "publishDiagnostics";
+  payload: {
+    fileId: string;
+    diagnostics: ViewerV2Diagnostic[];
+  };
+};
+
+export type LSWorkerIncoming = LSResponse | LSErrorResponse | LSNotification;
+export type LSWorkerOutgoing = LSAnyRequest;

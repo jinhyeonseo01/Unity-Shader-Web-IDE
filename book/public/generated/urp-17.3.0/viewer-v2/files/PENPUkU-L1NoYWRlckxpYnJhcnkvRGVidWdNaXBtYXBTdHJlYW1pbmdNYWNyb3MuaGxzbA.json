@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.249Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+  "language": "hlsl",
+  "lineCount": 17,
+  "source": "#ifndef UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n#define UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS        \\\n    float4 unity_MipmapStreaming_DebugTex_ST;        \\\n    float4 unity_MipmapStreaming_DebugTex_TexelSize; \\\n    float4 unity_MipmapStreaming_DebugTex_MipInfo;   \\\n    float4 unity_MipmapStreaming_DebugTex_StreamInfo;\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(tex) \\\n    float4 tex##_MipInfo;                                  \\\n    float4 tex##_StreamInfo;\n\n#endif // UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 17,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 17,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:2:9",
+    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:5:9",
+    "sym:macro:UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:12:9",
+    "symv2:variable:unity_MipmapStreaming_DebugTex_ST:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:6:12",
+    "symv2:variable:unity_MipmapStreaming_DebugTex_TexelSize:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:7:12",
+    "symv2:variable:unity_MipmapStreaming_DebugTex_MipInfo:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:8:12",
+    "symv2:variable:unity_MipmapStreaming_DebugTex_StreamInfo:<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:9:12"
+  ]
+}

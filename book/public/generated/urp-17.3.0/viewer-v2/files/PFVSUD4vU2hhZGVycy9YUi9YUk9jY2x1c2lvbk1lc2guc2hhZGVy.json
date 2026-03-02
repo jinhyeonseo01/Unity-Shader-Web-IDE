@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.502Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XROcclusionMesh.shader",
+  "language": "shaderlab",
+  "lineCount": 72,
+  "source": "Shader \"Hidden/Universal Render Pipeline/XR/XROcclusionMesh\"\n{\n    HLSLINCLUDE\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n        #pragma multi_compile _ XR_OCCLUSION_MESH_COMBINED\n\n        // Not all platforms properly support SV_RenderTargetArrayIndex\n        #if defined(SHADER_API_D3D11) || defined(SHADER_API_VULKAN) || defined(SHADER_API_GLCORE) || defined(SHADER_API_GLES3) || defined(SHADER_API_PSSL)\n            #if defined (UNITY_STEREO_MULTIVIEW_ENABLED)\n                #define USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW XR_OCCLUSION_MESH_COMBINED\n            #else\n                #define USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX XR_OCCLUSION_MESH_COMBINED\n            #endif\n        #endif\n\n        struct Attributes\n        {\n            float4 vertex : POSITION;\n        };\n\n        struct Varyings\n        {\n            float4 vertex : SV_POSITION;\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            uint rtArrayIndex : SV_RenderTargetArrayIndex;\n        #endif\n        };\n\n        Varyings Vert(Attributes input)\n        {\n            Varyings output;\n            output.vertex = mul(UNITY_MATRIX_M, float4(input.vertex.xy * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), UNITY_NEAR_CLIP_VALUE, 1.0f));\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW\n            if (unity_StereoEyeIndex != uint(input.vertex.z))\n            {\n                output.vertex = float4(0.0f, 0.0f, 0.0f, 0.0f);\n            }\n        #elif USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            output.rtArrayIndex = input.vertex.z;\n        #endif\n\n            return output;\n        }\n\n        float4 Frag() : SV_Target\n        {\n            return (0.0f).xxxx;\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        Pass\n        {\n            ZWrite On ZTest LEqual Blend Off Cull Off\n            ColorMask 0\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment Frag\n            ENDHLSL\n        }\n    }\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 53,
+      "contentStartLine": 4,
+      "contentEndLine": 52,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 64,
+      "hostEndLine": 67,
+      "contentStartLine": 65,
+      "contentEndLine": 66,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
+      "embeddedStartLine": 65,
+      "hostStartLine": 65
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 72,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:Attributes",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "startLine": 17,
+      "endLine": 20,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:Varyings",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "startLine": 22,
+      "endLine": 29,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:Vert",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "startLine": 31,
+      "endLine": 46,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 72,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 52,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3"
+    },
+    {
+      "startLine": 65,
+      "endLine": 66,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XROcclusionMesh.shader:4:19",
+    "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25",
+    "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25",
+    "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+    "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+    "sym:function:Vert:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18",
+    "sym:function:Frag:<URP>/Shaders/XR/XROcclusionMesh.shader:48:16",
+    "sym:subshader:SubShader 1:<URP>/Shaders/XR/XROcclusionMesh.shader:55:5",
+    "sym:pass:Pass 1:<URP>/Shaders/XR/XROcclusionMesh.shader:59:9",
+    "symv2:pragma:multi_compile:<URP>/Shaders/XR/XROcclusionMesh.shader:6:17",
+    "symv2:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+    "symv2:field:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:19:20",
+    "symv2:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+    "symv2:field:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:24:20",
+    "symv2:field:rtArrayIndex:<URP>/Shaders/XR/XROcclusionMesh.shader:27:18",
+    "symv2:function:Vert:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18",
+    "symv2:parameter:input:<URP>/Shaders/XR/XROcclusionMesh.shader:31:34",
+    "symv2:pragma:vertex:<URP>/Shaders/XR/XROcclusionMesh.shader:65:25",
+    "symv2:pragma:fragment:<URP>/Shaders/XR/XROcclusionMesh.shader:66:25"
+  ]
+}

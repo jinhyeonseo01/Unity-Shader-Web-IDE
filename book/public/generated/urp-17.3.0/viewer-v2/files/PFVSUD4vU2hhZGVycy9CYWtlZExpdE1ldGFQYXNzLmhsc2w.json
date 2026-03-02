@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.377Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 7,
+  "source": "#ifndef UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n#define UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl\"\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/BakedLitMetaPass.hlsl",
+      "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 7,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 7,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_BAKEDLIT_META_PASS_INCLUDED:<URP>/Shaders/BakedLitMetaPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/UnlitMetaPass.hlsl:<URP>/Shaders/BakedLitMetaPass.hlsl:4:11"
+  ]
+}

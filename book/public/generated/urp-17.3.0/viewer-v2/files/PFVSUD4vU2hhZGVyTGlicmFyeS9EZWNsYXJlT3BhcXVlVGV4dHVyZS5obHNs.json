@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.318Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+  "language": "hlsl",
+  "lineCount": 21,
+  "source": "#ifndef UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED\n#define UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n\nTEXTURE2D_X(_CameraOpaqueTexture);\nSAMPLER(sampler_CameraOpaqueTexture);  //NOTE: Configured at runtime by copy color, can be point or bilinear.\nfloat4 _CameraOpaqueTexture_TexelSize;\n\nfloat3 SampleSceneColor(float2 uv)\n{\n    uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraOpaqueTexture_TexelSize.xy);\n    return SAMPLE_TEXTURE2D_X(_CameraOpaqueTexture, sampler_CameraOpaqueTexture, uv).rgb;\n}\n\nfloat3 LoadSceneColor(uint2 uv)\n{\n    return LOAD_TEXTURE2D_X(_CameraOpaqueTexture, uv).rgb;\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 21,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:SampleSceneColor",
+      "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "startLine": 10,
+      "endLine": 14,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:LoadSceneColor",
+      "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "startLine": 16,
+      "endLine": 19,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 21,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:3:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:4:11",
+    "sym:function:SampleSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8",
+    "sym:function:LoadSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:8",
+    "symv2:variable:_CameraOpaqueTexture_TexelSize:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:8:8",
+    "symv2:function:SampleSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8",
+    "symv2:parameter:uv:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:32",
+    "symv2:function:LoadSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:8",
+    "symv2:parameter:uv:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:16:29"
+  ]
+}

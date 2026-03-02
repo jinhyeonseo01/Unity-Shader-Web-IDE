@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.455Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitBasemapGen.shader",
+  "language": "shaderlab",
+  "lineCount": 208,
+  "source": "Shader \"Hidden/Universal Render Pipeline/Terrain/Lit (Basemap Gen)\"\n{\n    Properties\n    {\n        // Layer count is passed down to guide height-blend enable/disable, due\n        // to the fact that heigh-based blend will be broken with multipass.\n        [HideInInspector] [PerRendererData] _NumLayersCount (\"Total Layer Count\", Float) = 1.0\n        [HideInInspector] _Control(\"AlphaMap\", 2D) = \"\" {}\n\n        [HideInInspector] _Splat0 (\"Layer 0 (R)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat1 (\"Layer 1 (G)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat2 (\"Layer 2 (B)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat3 (\"Layer 3 (A)\", 2D) = \"white\" {}\n        [HideInInspector] _Mask3(\"Mask 3 (A)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask2(\"Mask 2 (B)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask1(\"Mask 1 (G)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask0(\"Mask 0 (R)\", 2D) = \"grey\" {}\n        [HideInInspector] [Gamma] _Metallic0 (\"Metallic 0\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector] [Gamma] _Metallic1 (\"Metallic 1\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector] [Gamma] _Metallic2 (\"Metallic 2\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector] [Gamma] _Metallic3 (\"Metallic 3\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector] _Smoothness0 (\"Smoothness 0\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness1 (\"Smoothness 1\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness2 (\"Smoothness 2\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness3 (\"Smoothness 3\", Range(0.0, 1.0)) = 1.0\n\n        [HideInInspector] _DstBlend(\"DstBlend\", Float) = 0.0\n    }\n\n    Subshader\n    {\n        HLSLINCLUDE\n        #pragma target 3.0\n\n        #define _METALLICSPECGLOSSMAP 1\n        #define _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A 1\n        #define _TERRAIN_BASEMAP_GEN\n\n        #pragma shader_feature_local _TERRAIN_BLEND_HEIGHT\n        #pragma shader_feature_local _MASKMAP\n\n        #include \"TerrainLitInput.hlsl\"\n        #include \"TerrainLitPasses.hlsl\"\n\n        ENDHLSL\n\n        Pass\n        {\n            Tags\n            {\n                \"Name\" = \"_MainTex\"\n                \"Format\" = \"ARGB32\"\n                \"Size\" = \"1\"\n            }\n\n            ZTest Always Cull Off ZWrite Off\n            Blend One [_DstBlend]\n            HLSLPROGRAM\n\n            #pragma vertex Vert\n            #pragma fragment Frag\n\n            Varyings Vert(Attributes IN)\n            {\n                Varyings output = (Varyings) 0;\n\n                output.clipPos = TransformWorldToHClip(IN.positionOS.xyz);\n\n                // NOTE : This is basically coming from the vertex shader in TerrainLitPasses\n                // There are other plenty of other values that the original version computes, but for this\n                // pass, we are only interested in a few, so I'm just skipping the rest.\n                output.uvMainAndLM.xy = IN.texcoord;\n                output.uvSplat01.xy = TRANSFORM_TEX(IN.texcoord, _Splat0);\n                output.uvSplat01.zw = TRANSFORM_TEX(IN.texcoord, _Splat1);\n                output.uvSplat23.xy = TRANSFORM_TEX(IN.texcoord, _Splat2);\n                output.uvSplat23.zw = TRANSFORM_TEX(IN.texcoord, _Splat3);\n\n                return output;\n            }\n\n            half4 Frag(Varyings IN) : SV_Target\n            {\n                half3 normalTS = half3(0.0h, 0.0h, 1.0h);\n                half4 splatControl;\n                half weight;\n                half4 mixedDiffuse = 0.0h;\n                half4 defaultSmoothness = 0.0h;\n\n                half4 masks[4];\n                float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;\n                splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);\n\n                masks[0] = 1.0h;\n                masks[1] = 1.0h;\n                masks[2] = 1.0h;\n                masks[3] = 1.0h;\n\n            #ifdef _MASKMAP\n                masks[0] = SAMPLE_TEXTURE2D(_Mask0, sampler_Mask0, IN.uvSplat01.xy);\n                masks[1] = SAMPLE_TEXTURE2D(_Mask1, sampler_Mask0, IN.uvSplat01.zw);\n                masks[2] = SAMPLE_TEXTURE2D(_Mask2, sampler_Mask0, IN.uvSplat23.xy);\n                masks[3] = SAMPLE_TEXTURE2D(_Mask3, sampler_Mask0, IN.uvSplat23.zw);\n\n            #ifdef _TERRAIN_BLEND_HEIGHT\n                HeightBasedSplatModify(splatControl, masks);\n            #endif\n\n            #endif\n\n                SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);\n\n                half4 hasMask = half4(_LayerHasMask0, _LayerHasMask1, _LayerHasMask2, _LayerHasMask3);\n\n                half4 maskSmoothness = half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a);\n                maskSmoothness *= half4(_MaskMapRemapScale0.a, _MaskMapRemapScale1.a, _MaskMapRemapScale2.a, _MaskMapRemapScale3.a);\n                maskSmoothness += half4(_MaskMapRemapOffset0.a, _MaskMapRemapOffset1.a, _MaskMapRemapOffset2.a, _MaskMapRemapOffset3.a);\n\n                defaultSmoothness = lerp(defaultSmoothness, maskSmoothness, hasMask);\n                half smoothness = dot(splatControl, defaultSmoothness);\n\n                return half4(mixedDiffuse.rgb, smoothness);\n            }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Tags\n            {\n                \"Name\" = \"_MetallicTex\"\n                \"Format\" = \"R8\"\n                \"Size\" = \"1/4\"\n                \"EmptyColor\" = \"FF000000\"\n            }\n\n            ZTest Always Cull Off ZWrite Off\n            Blend One [_DstBlend]\n\n            HLSLPROGRAM\n\n            #pragma vertex Vert\n            #pragma fragment Frag\n\n            Varyings Vert(Attributes IN)\n            {\n                Varyings output = (Varyings)0;\n\n                output.clipPos = TransformWorldToHClip(IN.positionOS.xyz);\n\n                // This is just like the other in that it is from TerrainLitPasses\n                output.uvMainAndLM.xy = IN.texcoord;\n                output.uvSplat01.xy = TRANSFORM_TEX(IN.texcoord, _Splat0);\n                output.uvSplat01.zw = TRANSFORM_TEX(IN.texcoord, _Splat1);\n                output.uvSplat23.xy = TRANSFORM_TEX(IN.texcoord, _Splat2);\n                output.uvSplat23.zw = TRANSFORM_TEX(IN.texcoord, _Splat3);\n\n                return output;\n            }\n\n            half4 Frag(Varyings IN) : SV_Target\n            {\n                half3 normalTS = half3(0.0h, 0.0h, 1.0h);\n                half4 splatControl;\n                half weight;\n                half4 mixedDiffuse;\n                half4 defaultSmoothness;\n\n                half4 masks[4];\n                float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;\n                splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);\n\n                masks[0] = 1.0h;\n                masks[1] = 1.0h;\n                masks[2] = 1.0h;\n                masks[3] = 1.0h;\n\n            #ifdef _MASKMAP\n                masks[0] = SAMPLE_TEXTURE2D(_Mask0, sampler_Mask0, IN.uvSplat01.xy);\n                masks[1] = SAMPLE_TEXTURE2D(_Mask1, sampler_Mask0, IN.uvSplat01.zw);\n                masks[2] = SAMPLE_TEXTURE2D(_Mask2, sampler_Mask0, IN.uvSplat23.xy);\n                masks[3] = SAMPLE_TEXTURE2D(_Mask3, sampler_Mask0, IN.uvSplat23.zw);\n\n            #ifdef _TERRAIN_BLEND_HEIGHT\n                HeightBasedSplatModify(splatControl, masks);\n            #endif\n\n            #endif\n                SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);\n\n                half4 hasMask = half4(_LayerHasMask0, _LayerHasMask1, _LayerHasMask2, _LayerHasMask3);\n\n                half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);\n                half4 maskMetallic = half4(masks[0].r, masks[1].r, masks[2].r, masks[3].r);\n                maskMetallic *= half4(_MaskMapRemapScale0.r, _MaskMapRemapScale1.r, _MaskMapRemapScale3.r, _MaskMapRemapScale3.r);\n                maskMetallic += half4(_MaskMapRemapOffset0.r, _MaskMapRemapOffset1.r, _MaskMapRemapOffset2.r, _MaskMapRemapOffset3.r);\n\n                defaultMetallic = lerp(defaultMetallic, maskMetallic, hasMask);\n                half metallic = dot(splatControl, defaultMetallic);\n\n                return metallic;\n            }\n\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:32",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 32,
+      "hostEndLine": 45,
+      "contentStartLine": 33,
+      "contentEndLine": 44,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:58",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 58,
+      "hostEndLine": 124,
+      "contentStartLine": 59,
+      "contentEndLine": 123,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:140",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 140,
+      "hostEndLine": 204,
+      "contentStartLine": 141,
+      "contentEndLine": 203,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:32",
+      "embeddedStartLine": 33,
+      "hostStartLine": 33
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:58",
+      "embeddedStartLine": 59,
+      "hostStartLine": 59
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:140",
+      "embeddedStartLine": 141,
+      "hostStartLine": 141
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 208,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:Vert",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 63,
+      "endLine": 79,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:Vert",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "startLine": 145,
+      "endLine": 159,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 208,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 33,
+      "endLine": 44,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:32"
+    },
+    {
+      "startLine": 59,
+      "endLine": 123,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:58"
+    },
+    {
+      "startLine": 141,
+      "endLine": 203,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:140"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:30:5",
+    "sym:macro:_METALLICSPECGLOSSMAP:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:35:17",
+    "sym:macro:_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:36:17",
+    "sym:macro:_TERRAIN_BASEMAP_GEN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:37:17",
+    "sym:include:TerrainLitInput.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:42:19",
+    "sym:include:TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:43:19",
+    "sym:pass:Pass 1:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:47:9",
+    "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22",
+    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:81:19",
+    "sym:pass:Pass 2:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:127:9",
+    "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22",
+    "sym:function:Frag:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:161:19",
+    "symv2:pragma:target:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:33:17",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:39:17",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:40:17",
+    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:60:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:61:21",
+    "symv2:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22",
+    "symv2:parameter:IN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:38",
+    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:142:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:143:21",
+    "symv2:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:22",
+    "symv2:parameter:IN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:145:38"
+  ]
+}

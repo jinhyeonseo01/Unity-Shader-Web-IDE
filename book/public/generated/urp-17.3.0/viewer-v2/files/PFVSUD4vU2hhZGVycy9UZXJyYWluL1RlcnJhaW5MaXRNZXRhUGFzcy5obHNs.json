@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.460Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRNZXRhUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 26,
+  "source": "#ifndef TERRAIN_LIT_META_PASS_INCLUDED\n#define TERRAIN_LIT_META_PASS_INCLUDED\n#define _BaseMap_ST _MainTex_ST\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl\"\n\nVaryings TerrainVertexMeta(Attributes input)\n{\n    Varyings output;\n    UNITY_SETUP_INSTANCE_ID(input);\n    TerrainInstancing(input.positionOS, input.normalOS, input.uv0);\n    // For some reason, uv1 and uv2 are not populated for instanced terrain. Use uv0.\n    input.uv1 = input.uv2 = input.uv0;\n    output = UniversalVertexMeta(input);\n    return output;\n}\n\nhalf4 TerrainFragmentMeta(Varyings input) : SV_Target\n{\n#ifdef _ALPHATEST_ON\n    ClipHoles(input.uv);\n#endif\n    return UniversalFragmentMetaLit(input);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 26,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:TerrainVertexMeta",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "startLine": 6,
+      "endLine": 15,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 26,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:TERRAIN_LIT_META_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:2:9",
+    "sym:macro:_BaseMap_ST:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:3:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:4:11",
+    "sym:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10",
+    "sym:function:TerrainFragmentMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:17:7",
+    "symv2:function:TerrainVertexMeta:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:10",
+    "symv2:parameter:input:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:39",
+    "symv2:variable:output:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:8:14",
+    "symv2:variable:output:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:14:12"
+  ]
+}

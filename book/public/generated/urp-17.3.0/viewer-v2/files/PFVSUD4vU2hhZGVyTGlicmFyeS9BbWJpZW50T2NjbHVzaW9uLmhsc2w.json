@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.306Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9BbWJpZW50T2NjbHVzaW9uLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/AmbientOcclusion.hlsl",
+  "language": "hlsl",
+  "lineCount": 69,
+  "source": "#ifndef AMBIENT_OCCLUSION_INCLUDED\n#define AMBIENT_OCCLUSION_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl\"\n\n// Ambient occlusion\nTEXTURE2D_X(_ScreenSpaceOcclusionTexture);\n\n// 2023.3 Deprecated. This is for backwards compatibility. Remove in the future.\n#define sampler_ScreenSpaceOcclusionTexture sampler_LinearClamp\n\nstruct AmbientOcclusionFactor\n{\n    half indirectAmbientOcclusion;\n    half directAmbientOcclusion;\n};\n\nhalf SampleAmbientOcclusion(float2 normalizedScreenSpaceUV)\n{\n    float2 uv = UnityStereoTransformScreenSpaceTex(normalizedScreenSpaceUV);\n    return half(SAMPLE_TEXTURE2D_X(_ScreenSpaceOcclusionTexture, sampler_LinearClamp, uv).x);\n}\n\nAmbientOcclusionFactor GetScreenSpaceAmbientOcclusion(float2 normalizedScreenSpaceUV)\n{\n    AmbientOcclusionFactor aoFactor;\n    #if defined(_SCREEN_SPACE_OCCLUSION) && !defined(_SURFACE_TYPE_TRANSPARENT)\n        float ssao = saturate(SampleAmbientOcclusion(normalizedScreenSpaceUV) + (1.0 - _AmbientOcclusionParam.x));\n        aoFactor.indirectAmbientOcclusion = ssao;\n        aoFactor.directAmbientOcclusion = lerp(half(1.0), ssao, _AmbientOcclusionParam.w);\n    #else\n        aoFactor.directAmbientOcclusion = half(1.0);\n        aoFactor.indirectAmbientOcclusion = half(1.0);\n    #endif\n\n    #if defined(DEBUG_DISPLAY)\n    switch(_DebugLightingMode)\n    {\n        case DEBUGLIGHTINGMODE_LIGHTING_WITHOUT_NORMAL_MAPS:\n            aoFactor.directAmbientOcclusion = 0.5;\n            aoFactor.indirectAmbientOcclusion = 0.5;\n            break;\n\n        case DEBUGLIGHTINGMODE_LIGHTING_WITH_NORMAL_MAPS:\n            aoFactor.directAmbientOcclusion *= 0.5;\n            aoFactor.indirectAmbientOcclusion *= 0.5;\n            break;\n    }\n    #endif\n\n    return aoFactor;\n}\n\nAmbientOcclusionFactor CreateAmbientOcclusionFactor(float2 normalizedScreenSpaceUV, half occlusion)\n{\n    AmbientOcclusionFactor aoFactor = GetScreenSpaceAmbientOcclusion(normalizedScreenSpaceUV);\n\n    aoFactor.indirectAmbientOcclusion = min(aoFactor.indirectAmbientOcclusion, occlusion);\n    return aoFactor;\n}\n\nAmbientOcclusionFactor CreateAmbientOcclusionFactor(InputData inputData, SurfaceData surfaceData)\n{\n    return CreateAmbientOcclusionFactor(inputData.normalizedScreenSpaceUV, surfaceData.occlusion);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 69,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:AmbientOcclusionFactor",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "startLine": 13,
+      "endLine": 17,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:19:SampleAmbientOcclusion",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "startLine": 19,
+      "endLine": 23,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:25:GetScreenSpaceAmbientOcclusion",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "startLine": 25,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:55:CreateAmbientOcclusionFactor",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "startLine": 55,
+      "endLine": 61,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:63:CreateAmbientOcclusionFactor",
+      "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
+      "startLine": 63,
+      "endLine": 66,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 69,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:AMBIENT_OCCLUSION_INCLUDED:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:5:11",
+    "sym:macro:sampler_ScreenSpaceOcclusionTexture:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:11:9",
+    "sym:struct:AmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:8",
+    "sym:function:SampleAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:19:6",
+    "sym:function:GetScreenSpaceAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:25:24",
+    "sym:function:CreateAmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:55:24",
+    "sym:function:CreateAmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:63:24",
+    "symv2:struct:AmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:8",
+    "symv2:field:indirectAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:15:10",
+    "symv2:field:directAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:16:10",
+    "symv2:variable:indirectAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:15:10",
+    "symv2:variable:directAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:16:10",
+    "symv2:function:SampleAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:19:6",
+    "symv2:parameter:normalizedScreenSpaceUV:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:19:36",
+    "symv2:variable:uv:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:21:12",
+    "symv2:function:GetScreenSpaceAmbientOcclusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:25:24",
+    "symv2:parameter:normalizedScreenSpaceUV:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:25:62",
+    "symv2:variable:aoFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:27:28",
+    "symv2:variable:ssao:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:29:15",
+    "symv2:variable:aoFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:52:12",
+    "symv2:function:CreateAmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:55:24",
+    "symv2:parameter:normalizedScreenSpaceUV:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:55:60",
+    "symv2:parameter:occlusion:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:55:90",
+    "symv2:variable:aoFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:57:28",
+    "symv2:variable:aoFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:60:12",
+    "symv2:function:CreateAmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:63:24",
+    "symv2:parameter:inputData:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:63:63",
+    "symv2:parameter:surfaceData:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:63:86"
+  ]
+}

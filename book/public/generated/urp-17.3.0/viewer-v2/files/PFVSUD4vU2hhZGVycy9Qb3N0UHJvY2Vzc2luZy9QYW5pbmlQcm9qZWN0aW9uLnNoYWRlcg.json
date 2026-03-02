@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.431Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9QYW5pbmlQcm9qZWN0aW9uLnNoYWRlcg",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/PaniniProjection.shader",
+  "language": "shaderlab",
+  "lineCount": 131,
+  "source": "Shader \"Hidden/Universal Render Pipeline/PaniniProjection\"\n{\n    HLSLINCLUDE\n        #pragma multi_compile_local _GENERIC _UNIT_DISTANCE\n\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n\n        float4 _Params;\n\n        // Back-ported & adapted from the work of the Stockholm demo team - thanks Lasse\n        float2 Panini_UnitDistance(float2 view_pos)\n        {\n            // Given\n            //    S----------- E--X-------\n            //    |      ` .  /,´\n            //    |-- ---    Q\n            //  1 |       ,´/  `\n            //    |     ,´ /    ´\n            //    |   ,´  /      `\n            //    | ,´   /       .\n            //    O`    /        .\n            //    |    /         `\n            //    |   /         ´\n            //  1 |  /         ´\n            //    | /        ´\n            //    |/_  .  ´\n            //    P\n            //\n            // Have E\n            // Want to find X\n            //\n            // First apply tangent-secant theorem to find Q\n            //   PE*QE = SE*SE\n            //   QE = PE-PQ\n            //   PQ = PE-(SE*SE)/PE\n            //   Q = E*(PQ/PE)\n            // Then project Q to find X\n\n            const float d = 1.0;\n            const float view_dist = 2.0;\n            const float view_dist_sq = 4.0;\n\n            float view_hyp = sqrt(view_pos.x * view_pos.x + view_dist_sq);\n\n            float cyl_hyp = view_hyp - (view_pos.x * view_pos.x) / view_hyp;\n            float cyl_hyp_frac = cyl_hyp / view_hyp;\n            float cyl_dist = view_dist * cyl_hyp_frac;\n\n            float2 cyl_pos = view_pos * cyl_hyp_frac;\n            return cyl_pos / (cyl_dist - d);\n        }\n\n        float2 Panini_Generic(float2 view_pos, float d)\n        {\n            // Given\n            //    S----------- E--X-------\n            //    |    `  ~.  /,´\n            //    |-- ---    Q\n            //    |        ,/    `\n            //  1 |      ,´/       `\n            //    |    ,´ /         ´\n            //    |  ,´  /           ´\n            //    |,`   /             ,\n            //    O    /\n            //    |   /               ,\n            //  d |  /\n            //    | /                ,\n            //    |/                .\n            //    P\n            //    |              ´\n            //    |         , ´\n            //    +-    ´\n            //\n            // Have E\n            // Want to find X\n            //\n            // First compute line-circle intersection to find Q\n            // Then project Q to find X\n\n            float view_dist = 1.0 + d;\n            float view_hyp_sq = view_pos.x * view_pos.x + view_dist * view_dist;\n\n            float isect_D = view_pos.x * d;\n            float isect_discrim = view_hyp_sq - isect_D * isect_D;\n\n            float cyl_dist_minus_d = (-isect_D * view_pos.x + view_dist * sqrt(isect_discrim)) / view_hyp_sq;\n            float cyl_dist = cyl_dist_minus_d + d;\n\n            float2 cyl_pos = view_pos * (cyl_dist / view_dist);\n            return cyl_pos / (cyl_dist - d);\n        }\n\n        half4 FragPaniniProjection(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n            float2 view_pos = (2.0 * input.texcoord - 1.0) * _Params.xy * _Params.w;\n            #if _GENERIC\n            float2 proj_pos = Panini_Generic(view_pos, _Params.z);\n            #else // _UNIT_DISTANCE\n            float2 proj_pos = Panini_UnitDistance(view_pos);\n            #endif\n\n            float2 proj_ndc = proj_pos / _Params.xy;\n            float2 coords = ClampAndScaleUVForBilinear(proj_ndc * 0.5 + 0.5);\n\n            return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, coords);\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Panini Projection\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPaniniProjection\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 112,
+      "contentStartLine": 4,
+      "contentEndLine": 111,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:124",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 124,
+      "hostEndLine": 127,
+      "contentStartLine": 125,
+      "contentEndLine": 126,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:124",
+      "embeddedStartLine": 125,
+      "hostStartLine": 125
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 131,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:Panini_UnitDistance",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "startLine": 13,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:Panini_Generic",
+      "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/PaniniProjection.shader",
+      "startLine": 55,
+      "endLine": 93,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 131,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 111,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:3"
+    },
+    {
+      "startLine": 125,
+      "endLine": 126,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/PaniniProjection.shader:124"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:6:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:7:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/PaniniProjection.shader:8:19",
+    "sym:function:Panini_UnitDistance:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:16",
+    "sym:function:Panini_Generic:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:16",
+    "sym:function:FragPaniniProjection:<URP>/Shaders/PostProcessing/PaniniProjection.shader:95:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/PaniniProjection.shader:114:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/PaniniProjection.shader:120:9",
+    "symv2:pragma:multi_compile_local:<URP>/Shaders/PostProcessing/PaniniProjection.shader:4:17",
+    "symv2:function:Panini_UnitDistance:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:16",
+    "symv2:parameter:view_pos:<URP>/Shaders/PostProcessing/PaniniProjection.shader:13:43",
+    "symv2:function:Panini_Generic:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:16",
+    "symv2:parameter:view_pos:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:38",
+    "symv2:parameter:d:<URP>/Shaders/PostProcessing/PaniniProjection.shader:55:54",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/PaniniProjection.shader:125:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/PaniniProjection.shader:126:25"
+  ]
+}

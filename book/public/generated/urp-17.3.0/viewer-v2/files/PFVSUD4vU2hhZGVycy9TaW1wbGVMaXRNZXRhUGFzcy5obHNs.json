@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.444Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 16,
+  "source": "#ifndef UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n#define UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl\"\n\nhalf4 UniversalFragmentMetaSimple(Varyings input) : SV_Target\n{\n    float2 uv = input.uv;\n    MetaInput metaInput;\n    metaInput.Albedo = _BaseColor.rgb * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;\n    metaInput.Emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n\n    return UniversalFragmentMeta(input, metaInput);\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitMetaPass.hlsl",
+      "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 16,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 16,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SIMPLE_LIT_META_PASS_INCLUDED:<URP>/Shaders/SimpleLitMetaPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/SimpleLitMetaPass.hlsl:4:11",
+    "sym:function:UniversalFragmentMetaSimple:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:7",
+    "symv2:variable:uv:<URP>/Shaders/SimpleLitMetaPass.hlsl:8:12",
+    "symv2:variable:metaInput:<URP>/Shaders/SimpleLitMetaPass.hlsl:9:15"
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.419Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9CbG9vbS5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/Bloom.shader",
+  "language": "shaderlab",
+  "lineCount": 328,
+  "source": "Shader \"Hidden/Universal Render Pipeline/Bloom\"\n{\n    HLSLINCLUDE\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl\"\n        #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl\"\n\n        TEXTURE2D_X(_SourceTexLowMip);\n        float4 _SourceTexLowMip_TexelSize;\n\n        float4 _Params; // x: scatter, y: clamp, z: threshold (linear), w: threshold knee\n\n        #define Scatter             _Params.x\n        #define ClampMax            _Params.y\n        #define Threshold           _Params.z\n        #define ThresholdKnee       _Params.w\n\n        float4 _Params2; // x: kawaseDistance y: kawaseScatter z: dualScatter w: dualScatter * 0.5\n        #define KawaseDistance  _Params2.x\n        #define KawaseScatter   _Params2.y\n        #define DualScatter     _Params2.z\n        #define DualHalfScatter _Params2.w\n\n        half4 EncodeHDR(half3 color)\n        {\n        #if UNITY_COLORSPACE_GAMMA\n            color = sqrt(color); // linear to γ\n        #endif\n\n            return half4(color, 1.0);\n        }\n\n        half3 DecodeHDR(half4 data)\n        {\n            half3 color = data.xyz;\n\n        #if UNITY_COLORSPACE_GAMMA\n            color *= color; // γ to linear\n        #endif\n\n            return color;\n        }\n\n        half3 SampleHDR(float2 uv,  float2 offset)\n        {\n            float2 texelSize = _BlitTexture_TexelSize.xy;\n            return DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - offset * texelSize, texelSize)));\n        }\n\n        half3 SamplePrefilter(float2 uv,  float2 offset)\n        {\n            float2 texelSize = _BlitTexture_TexelSize.xy;\n            half4 color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + texelSize * offset);\n            #if _ENABLE_ALPHA_OUTPUT\n                // When alpha is enabled, regions with zero alpha should not generate any bloom / glow. Therefore we pre-multipy the color with the alpha channel here and the rest\n                // of the computations remain float3. Still, when bloom is applied to the final image, bloom will still be spread on regions with zero alpha (see UberPost.compute)\n                color.xyz *= color.w;\n            #endif\n            return color.xyz;\n        }\n\n        half4 FragPrefilter(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n#if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n            UNITY_BRANCH if (_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n            {\n                uv = RemapFoveatedRenderingLinearToNonUniform(uv);\n            }\n#endif\n\n        #if _BLOOM_HQ\n            half3 A = SamplePrefilter(uv, float2(-1.0, -1.0));\n            half3 B = SamplePrefilter(uv, float2( 0.0, -1.0));\n            half3 C = SamplePrefilter(uv, float2( 1.0, -1.0));\n            half3 D = SamplePrefilter(uv, float2(-0.5, -0.5));\n            half3 E = SamplePrefilter(uv, float2( 0.5, -0.5));\n            half3 F = SamplePrefilter(uv, float2(-1.0,  0.0));\n            half3 G = SamplePrefilter(uv, float2( 0.0,  0.0));\n            half3 H = SamplePrefilter(uv, float2( 1.0,  0.0));\n            half3 I = SamplePrefilter(uv, float2(-0.5,  0.5));\n            half3 J = SamplePrefilter(uv, float2( 0.5,  0.5));\n            half3 K = SamplePrefilter(uv, float2(-1.0,  1.0));\n            half3 L = SamplePrefilter(uv, float2( 0.0,  1.0));\n            half3 M = SamplePrefilter(uv, float2( 1.0,  1.0));\n\n            half2 div = (1.0 / 4.0) * half2(0.5, 0.125);\n\n            half3 color = (D + E + I + J) * div.x;\n            color += (A + B + G + F) * div.y;\n            color += (B + C + H + G) * div.y;\n            color += (F + G + L + K) * div.y;\n            color += (G + H + M + L) * div.y;\n        #else\n            half3 color = SamplePrefilter(uv, float2(0,0));\n        #endif\n\n            // User controlled clamp to limit crazy high broken spec\n            color = min(ClampMax, color);\n\n            // Thresholding\n            half brightness = Max3(color.r, color.g, color.b);\n            half softness = clamp(brightness - Threshold + ThresholdKnee, 0.0, 2.0 * ThresholdKnee);\n            softness = (softness * softness) / (4.0 * ThresholdKnee + 1e-4);\n            half multiplier = max(brightness - Threshold, softness) / max(brightness, 1e-4);\n            color *= multiplier;\n\n            // Clamp colors to positive once in prefilter. Encode can have a sqrt, and sqrt(-x) == NaN. Up/Downsample passes would then spread the NaN.\n            color = max(color, 0);\n            return EncodeHDR(color);\n        }\n\n        half4 FragBlurH(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 texelSize = _BlitTexture_TexelSize.xy * 2.0;\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            // 9-tap gaussian blur on the downsampled source\n            half3 c0 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - float2(texelSize.x * 4.0, 0.0), texelSize)));\n            half3 c1 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - float2(texelSize.x * 3.0, 0.0), texelSize)));\n            half3 c2 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - float2(texelSize.x * 2.0, 0.0), texelSize)));\n            half3 c3 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv - float2(texelSize.x * 1.0, 0.0), texelSize)));\n            half3 c4 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv                                 , texelSize)));\n            half3 c5 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + float2(texelSize.x * 1.0, 0.0), texelSize)));\n            half3 c6 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + float2(texelSize.x * 2.0, 0.0), texelSize)));\n            half3 c7 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + float2(texelSize.x * 3.0, 0.0), texelSize)));\n            half3 c8 = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, ClampUVForBilinear(uv + float2(texelSize.x * 4.0, 0.0), texelSize)));\n\n            half3 color = c0 * 0.01621622 + c1 * 0.05405405 + c2 * 0.12162162 + c3 * 0.19459459\n                        + c4 * 0.22702703\n                        + c5 * 0.19459459 + c6 * 0.12162162 + c7 * 0.05405405 + c8 * 0.01621622;\n\n            return EncodeHDR(color);\n        }\n\n        half4 FragBlurV(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 texelSize = _BlitTexture_TexelSize.xy;\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            // Optimized bilinear 5-tap gaussian on the same-sized source (9-tap equivalent)\n            half3 c0 = SampleHDR(uv, -float2(0.0, 3.23076923));\n            half3 c1 = SampleHDR(uv, -float2(0.0, 1.38461538));\n            half3 c2 = SampleHDR(uv,  float2(0.0, 0.0));\n            half3 c3 = SampleHDR(uv, +float2(0.0, 1.38461538));\n            half3 c4 = SampleHDR(uv, +float2(0.0, 3.23076923));\n\n            half3 color = c0 * 0.07027027 + c1 * 0.31621622\n                        + c2 * 0.22702703\n                        + c3 * 0.31621622 + c4 * 0.07027027;\n\n            return EncodeHDR(color);\n        }\n\n        half3 Upsample(float2 uv)\n        {\n            half3 highMip = DecodeHDR(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv));\n\n        #if _BLOOM_HQ\n            half3 lowMip = DecodeHDR(SampleTexture2DBicubic(TEXTURE2D_X_ARGS(_SourceTexLowMip, sampler_LinearClamp), uv, _SourceTexLowMip_TexelSize.zwxy, (1.0).xx, unity_StereoEyeIndex));\n        #else\n            half3 lowMip = DecodeHDR(SAMPLE_TEXTURE2D_X(_SourceTexLowMip, sampler_LinearClamp, uv));\n        #endif\n\n            return lerp(highMip, lowMip, Scatter);\n        }\n\n        half4 FragUpsample(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            half3 color = Upsample(UnityStereoTransformScreenSpaceTex(input.texcoord));\n            return EncodeHDR(color);\n        }\n\n        half4 FragKawase(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            const float d = KawaseDistance;\n\n            half3 c0 = SampleHDR(uv, float2( d,  d));\n            half3 c1 = SampleHDR(uv, float2(-d,  d));\n            half3 c2 = SampleHDR(uv, float2(-d, -d));\n            half3 c3 = SampleHDR(uv, float2( d, -d));\n\n            half3 color = (c0 + c1 + c2 + c3) * 0.25;\n\n            if (KawaseScatter < 0.999)\n                color = lerp(SampleHDR(uv, float2( 0,  0)), color, Scatter);\n\n            return EncodeHDR(color);\n        }\n\n        half4 FragDualDownsample(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            half3 c0 = SampleHDR(uv, float2(0, 0));\n\n            half3 c1 = SampleHDR(uv, float2( 0.5,  0.5));\n            half3 c2 = SampleHDR(uv, float2(-0.5,  0.5));\n            half3 c3 = SampleHDR(uv, float2(-0.5, -0.5));\n            half3 c4 = SampleHDR(uv, float2( 0.5, -0.5));\n\n            half3 color = (1.0 / 8.0) * (c0 * 4.0 + c1 + c2 + c3 + c4);\n\n            return EncodeHDR(color);\n        }\n\n        half4 FragDualUpsample(Varyings input) : SV_Target\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord);\n\n            const float hs = DualHalfScatter;\n            half3 c1 = SampleHDR(uv, float2( hs,  hs));\n            half3 c2 = SampleHDR(uv, float2(-hs,  hs));\n            half3 c3 = SampleHDR(uv, float2(-hs, -hs));\n            half3 c4 = SampleHDR(uv, float2( hs, -hs));\n\n            const float s = DualScatter;\n            half3 c5 = SampleHDR(uv, float2(-s, 0.0));\n            half3 c6 = SampleHDR(uv, float2( s, 0.0));\n            half3 c7 = SampleHDR(uv, float2( 0.0,  s));\n            half3 c8 = SampleHDR(uv, float2( 0.0, -s));\n\n            half3 color = (1.0 / 12.0) *\n                ((c1 + c2 + c3 + c4) * 2.0 +\n                  c5 + c6 + c7 + c8);\n\n            return EncodeHDR(color);\n        }\n\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass // 0\n        {\n            Name \"Bloom Prefilter\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragPrefilter\n                #pragma multi_compile_local_fragment _ _BLOOM_HQ\n                #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n            ENDHLSL\n        }\n\n        Pass // 1\n        {\n            Name \"Bloom Blur Horizontal\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurH\n            ENDHLSL\n        }\n\n        Pass // 2\n        {\n            Name \"Bloom Blur Vertical\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragBlurV\n            ENDHLSL\n        }\n\n        Pass // 3\n        {\n            Name \"Bloom Upsample\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragUpsample\n                #pragma multi_compile_local_fragment _ _BLOOM_HQ\n            ENDHLSL\n        }\n\n        Pass // 4\n        {\n            Name \"Bloom Kawase\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragKawase\n            ENDHLSL\n        }\n\n        Pass // 5\n        {\n            Name \"Bloom Dual Downsample\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragDualDownsample\n            ENDHLSL\n        }\n\n        Pass // 6\n        {\n            Name \"Bloom Dual Upsample\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragDualUpsample\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 246,
+      "contentStartLine": 4,
+      "contentEndLine": 245,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:258",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 258,
+      "hostEndLine": 263,
+      "contentStartLine": 259,
+      "contentEndLine": 262,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:270",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 270,
+      "hostEndLine": 273,
+      "contentStartLine": 271,
+      "contentEndLine": 272,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:280",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 280,
+      "hostEndLine": 283,
+      "contentStartLine": 281,
+      "contentEndLine": 282,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:290",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 290,
+      "hostEndLine": 294,
+      "contentStartLine": 291,
+      "contentEndLine": 293,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:301",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 301,
+      "hostEndLine": 304,
+      "contentStartLine": 302,
+      "contentEndLine": 303,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:311",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 311,
+      "hostEndLine": 314,
+      "contentStartLine": 312,
+      "contentEndLine": 313,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:321",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 321,
+      "hostEndLine": 324,
+      "contentStartLine": 322,
+      "contentEndLine": 323,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:258",
+      "embeddedStartLine": 259,
+      "hostStartLine": 259
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:270",
+      "embeddedStartLine": 271,
+      "hostStartLine": 271
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:280",
+      "embeddedStartLine": 281,
+      "hostStartLine": 281
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:290",
+      "embeddedStartLine": 291,
+      "hostStartLine": 291
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:301",
+      "embeddedStartLine": 302,
+      "hostStartLine": 302
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:311",
+      "embeddedStartLine": 312,
+      "hostStartLine": 312
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:321",
+      "embeddedStartLine": 322,
+      "hostStartLine": 322
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 328,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:29:EncodeHDR",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 29,
+      "endLine": 36,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:38:DecodeHDR",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 38,
+      "endLine": 47,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:49:SampleHDR",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 49,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:55:SamplePrefilter",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 55,
+      "endLine": 65,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:73:if",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 73,
+      "endLine": 76,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Bloom.shader:164:Upsample",
+      "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/Bloom.shader",
+      "startLine": 164,
+      "endLine": 175,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 328,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 245,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:3"
+    },
+    {
+      "startLine": 259,
+      "endLine": 262,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:258"
+    },
+    {
+      "startLine": 271,
+      "endLine": 272,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:270"
+    },
+    {
+      "startLine": 281,
+      "endLine": 282,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:280"
+    },
+    {
+      "startLine": 291,
+      "endLine": 293,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:290"
+    },
+    {
+      "startLine": 302,
+      "endLine": 303,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:301"
+    },
+    {
+      "startLine": 312,
+      "endLine": 313,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:311"
+    },
+    {
+      "startLine": 322,
+      "endLine": 323,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/Bloom.shader:321"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:4:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:5:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:6:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:7:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:8:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:9:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:10:32",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/PostProcessing/Bloom.shader:11:19",
+    "sym:macro:Scatter:<URP>/Shaders/PostProcessing/Bloom.shader:18:17",
+    "sym:macro:ClampMax:<URP>/Shaders/PostProcessing/Bloom.shader:19:17",
+    "sym:macro:Threshold:<URP>/Shaders/PostProcessing/Bloom.shader:20:17",
+    "sym:macro:ThresholdKnee:<URP>/Shaders/PostProcessing/Bloom.shader:21:17",
+    "sym:macro:KawaseDistance:<URP>/Shaders/PostProcessing/Bloom.shader:24:17",
+    "sym:macro:KawaseScatter:<URP>/Shaders/PostProcessing/Bloom.shader:25:17",
+    "sym:macro:DualScatter:<URP>/Shaders/PostProcessing/Bloom.shader:26:17",
+    "sym:macro:DualHalfScatter:<URP>/Shaders/PostProcessing/Bloom.shader:27:17",
+    "sym:function:EncodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:29:15",
+    "sym:function:DecodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:38:15",
+    "sym:function:SampleHDR:<URP>/Shaders/PostProcessing/Bloom.shader:49:15",
+    "sym:function:SamplePrefilter:<URP>/Shaders/PostProcessing/Bloom.shader:55:15",
+    "sym:function:FragPrefilter:<URP>/Shaders/PostProcessing/Bloom.shader:67:15",
+    "sym:function:FragBlurH:<URP>/Shaders/PostProcessing/Bloom.shader:120:15",
+    "sym:function:FragBlurV:<URP>/Shaders/PostProcessing/Bloom.shader:144:15",
+    "sym:function:Upsample:<URP>/Shaders/PostProcessing/Bloom.shader:164:15",
+    "sym:function:FragUpsample:<URP>/Shaders/PostProcessing/Bloom.shader:177:15",
+    "sym:function:FragKawase:<URP>/Shaders/PostProcessing/Bloom.shader:184:15",
+    "sym:function:FragDualDownsample:<URP>/Shaders/PostProcessing/Bloom.shader:204:15",
+    "sym:function:FragDualUpsample:<URP>/Shaders/PostProcessing/Bloom.shader:221:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/Bloom.shader:248:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/Bloom.shader:254:9",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/Bloom.shader:266:9",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/Bloom.shader:276:9",
+    "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/Bloom.shader:286:9",
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/Bloom.shader:297:9",
+    "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/Bloom.shader:307:9",
+    "sym:pass:Pass 7:<URP>/Shaders/PostProcessing/Bloom.shader:317:9",
+    "symv2:function:EncodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:29:15",
+    "symv2:parameter:color:<URP>/Shaders/PostProcessing/Bloom.shader:29:31",
+    "symv2:function:DecodeHDR:<URP>/Shaders/PostProcessing/Bloom.shader:38:15",
+    "symv2:parameter:data:<URP>/Shaders/PostProcessing/Bloom.shader:38:31",
+    "symv2:function:SampleHDR:<URP>/Shaders/PostProcessing/Bloom.shader:49:15",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:49:32",
+    "symv2:parameter:offset:<URP>/Shaders/PostProcessing/Bloom.shader:49:44",
+    "symv2:function:SamplePrefilter:<URP>/Shaders/PostProcessing/Bloom.shader:55:15",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:55:38",
+    "symv2:parameter:offset:<URP>/Shaders/PostProcessing/Bloom.shader:55:50",
+    "symv2:function:if:<URP>/Shaders/PostProcessing/Bloom.shader:73:26",
+    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/Shaders/PostProcessing/Bloom.shader:73:30",
+    "symv2:function:Upsample:<URP>/Shaders/PostProcessing/Bloom.shader:164:15",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/Bloom.shader:164:31",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:259:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:260:25",
+    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:261:25",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:262:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:271:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:272:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:281:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:282:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:291:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:292:25",
+    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/PostProcessing/Bloom.shader:293:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:302:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:303:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:312:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:313:25",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/Bloom.shader:322:25",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/Bloom.shader:323:25"
+  ]
+}

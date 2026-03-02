@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.332Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Nb3Rpb25WZWN0b3JzQ29tbW9uLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MotionVectorsCommon.hlsl",
+  "language": "hlsl",
+  "lineCount": 75,
+  "source": "#ifndef UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED\n#define UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl\"\n\nfloat _SpaceWarpNDCModifier;\n\n// 6000.0 Deprecated. This is for backwards compatibility. Remove in the future.\nvoid ApplyMotionVectorZBias(inout float4 positionCS)\n{\n}\n\nfloat2 CalcNdcMotionVectorFromCsPositions(float4 posCS, float4 prevPosCS)\n{\n    // Note: unity_MotionVectorsParams.y is 0 is forceNoMotion is enabled\n    bool forceNoMotion = unity_MotionVectorsParams.y == 0.0;\n    if (forceNoMotion)\n        return float2(0.0, 0.0);\n\n    // Non-uniform raster needs to keep the posNDC values in float to avoid additional conversions\n    // since uv remap functions use floats\n    float2 posNDC = posCS.xy * rcp(posCS.w);\n    float2 prevPosNDC = prevPosCS.xy * rcp(prevPosCS.w);\n\n    float2 velocity;\n    #if defined(SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    UNITY_BRANCH if (_FOVEATED_RENDERING_NON_UNIFORM_RASTER)\n    {\n        // Convert velocity from NDC space (-1..1) to screen UV 0..1 space since FoveatedRendering remap needs that range.\n        float2 posUV = RemapFoveatedRenderingResolve(posNDC * 0.5 + 0.5);\n        float2 prevPosUV = RemapFoveatedRenderingPrevFrameLinearToNonUniform(prevPosNDC * 0.5 + 0.5);\n\n        // Calculate forward velocity\n        velocity = (posUV - prevPosUV);\n        #if UNITY_UV_STARTS_AT_TOP\n        velocity.y = -velocity.y;\n        #endif\n    }\n    else\n    #endif\n    {\n        // Calculate forward velocity\n        velocity = (posNDC.xy - prevPosNDC.xy);\n        #if UNITY_UV_STARTS_AT_TOP\n        velocity.y = -velocity.y;\n        #endif\n\n        // Convert velocity from NDC space (-1..1) to UV 0..1 space\n        // Note: It doesn't mean we don't have negative values, we store negative or positive offset in UV space.\n        // Note: ((posNDC * 0.5 + 0.5) - (prevPosNDC * 0.5 + 0.5)) = (velocity * 0.5)\n        velocity.xy *= 0.5;\n    }\n\n    return velocity;\n}\n\n// Same as CalcNdcMotionVectorFromCsPositions but returns vec3 ndc space motion vector.\n// Also Application SpaceWarp does not support non-uniform foveated rendering so the relevant foveated rendering code is not in this variant.\nfloat3 CalcAswNdcMotionVectorFromCsPositions(float4 posCS, float4 prevPosCS)\n{\n    float3 posNDC = posCS.xyz * rcp(posCS.w);\n    float3 prevPosNDC = prevPosCS.xyz * rcp(prevPosCS.w);\n\n    float3 velocity;\n    // Calculate forward velocity\n    velocity = (posNDC.xyz - prevPosNDC.xyz);\n\n    #if UNITY_UV_STARTS_AT_TOP\n    velocity.y = velocity.y * _SpaceWarpNDCModifier;\n    #endif\n\n    return velocity;\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 75,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:ApplyMotionVectorZBias",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 9,
+      "endLine": 11,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:CalcNdcMotionVectorFromCsPositions",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 13,
+      "endLine": 55,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:27:if",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 27,
+      "endLine": 38,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:CalcAswNdcMotionVectorFromCsPositions",
+      "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "startLine": 59,
+      "endLine": 73,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 75,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PIPELINE_MOTIONVECTORSCOMMON_INCLUDED:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:4:11",
+    "sym:function:ApplyMotionVectorZBias:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:6",
+    "sym:function:CalcNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:8",
+    "sym:function:CalcAswNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:8",
+    "symv2:variable:_SpaceWarpNDCModifier:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:6:7",
+    "symv2:function:ApplyMotionVectorZBias:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:6",
+    "symv2:parameter:positionCS:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:9:42",
+    "symv2:function:CalcNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:8",
+    "symv2:parameter:posCS:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:50",
+    "symv2:parameter:prevPosCS:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:13:64",
+    "symv2:variable:forceNoMotion:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:16:10",
+    "symv2:variable:posNDC:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:22:12",
+    "symv2:variable:prevPosNDC:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:23:12",
+    "symv2:variable:velocity:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:25:12",
+    "symv2:function:if:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:27:18",
+    "symv2:parameter:_FOVEATED_RENDERING_NON_UNIFORM_RASTER:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:27:22",
+    "symv2:variable:posUV:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:30:16",
+    "symv2:variable:prevPosUV:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:31:16",
+    "symv2:variable:velocity:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:54:12",
+    "symv2:function:CalcAswNdcMotionVectorFromCsPositions:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:8",
+    "symv2:parameter:posCS:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:53",
+    "symv2:parameter:prevPosCS:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:59:67",
+    "symv2:variable:posNDC:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:61:12",
+    "symv2:variable:prevPosNDC:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:62:12",
+    "symv2:variable:velocity:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:64:12",
+    "symv2:variable:velocity:<URP>/ShaderLibrary/MotionVectorsCommon.hlsl:72:12"
+  ]
+}

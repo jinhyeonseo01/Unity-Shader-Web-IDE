@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.412Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0R2J1ZmZlclBhc3MuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 150,
+  "source": "#ifndef UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED\n#define UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl\"\n\nvoid InitializeInputData(VaryingsParticle input, half3 normalTS, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    inputData.positionWS = input.positionWS.xyz;\n    inputData.positionCS = input.clipPos;\n\n#ifdef _NORMALMAP\n    half3 viewDirWS = half3(input.normalWS.w, input.tangentWS.w, input.bitangentWS.w);\n    inputData.normalWS = TransformTangentToWorld(normalTS,\n        half3x3(input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz));\n#else\n    half3 viewDirWS = input.viewDirWS;\n    inputData.normalWS = input.normalWS;\n#endif\n\n    inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS);\n\n    viewDirWS = SafeNormalize(viewDirWS);\n\n    inputData.viewDirectionWS = viewDirWS;\n\n#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n    inputData.shadowCoord = input.shadowCoord;\n#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)\n    inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);\n#else\n    inputData.shadowCoord = float4(0, 0, 0, 0);\n#endif\n\n    inputData.fogCoord = 0.0; // not used for deferred shading\n    inputData.vertexLighting = half3(0.0h, 0.0h, 0.0h);\n#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))\n    inputData.bakedGI = SAMPLE_GI(input.vertexSH,\n        GetAbsolutePositionWS(inputData.positionWS),\n        inputData.normalWS,\n        inputData.viewDirectionWS,\n        inputData.positionCS.xy,\n        input.probeOcclusion,\n        inputData.shadowMask);\n#else\n    inputData.bakedGI = SampleSHPixel(input.vertexSH, inputData.normalWS);\n#endif\n    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.clipPos);\n    inputData.shadowMask = half4(1, 1, 1, 1);\n\n#if defined(DEBUG_DISPLAY) && defined(USE_APV_PROBE_OCCLUSION)\n    inputData.probeOcclusion = input.probeOcclusion;\n#endif\n\n    #if defined(DEBUG_DISPLAY) && !defined(PARTICLES_EDITOR_META_PASS)\n    inputData.vertexSH = input.vertexSH;\n    #endif\n}\n\n///////////////////////////////////////////////////////////////////////////////\n//                  Vertex and Fragment functions                            //\n///////////////////////////////////////////////////////////////////////////////\n\nVaryingsParticle ParticlesGBufferVertex(AttributesParticle input)\n{\n    VaryingsParticle output = (VaryingsParticle)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n\n    half3 viewDirWS = GetWorldSpaceNormalizeViewDir(vertexInput.positionWS);\n    half3 vertexLight = VertexLighting(vertexInput.positionWS, half3(normalInput.normalWS));\n\n#ifdef _NORMALMAP\n    output.normalWS = half4(normalInput.normalWS, viewDirWS.x);\n    output.tangentWS = half4(normalInput.tangentWS, viewDirWS.y);\n    output.bitangentWS = half4(normalInput.bitangentWS, viewDirWS.z);\n#else\n    output.normalWS = half3(normalInput.normalWS);\n    output.viewDirWS = viewDirWS;\n#endif\n\n    OUTPUT_SH4(vertexInput.positionWS, output.normalWS.xyz, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);\n\n    output.positionWS.xyz = vertexInput.positionWS;\n    output.clipPos = vertexInput.positionCS;\n    output.color = input.color;\n\n#if defined(_FLIPBOOKBLENDING_ON)\n#if defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n    GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords.xyxy, 0.0);\n#else\n    GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords, input.texcoordBlend);\n#endif\n#else\n    GetParticleTexcoords(output.texcoord, input.texcoords.xy);\n#endif\n\n#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)\n    output.shadowCoord = GetShadowCoord(vertexInput);\n#endif\n\n    return output;\n}\n\nGBufferFragOutput ParticlesGBufferFragment(VaryingsParticle input)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    float3 blendUv = float3(0, 0, 0);\n#if defined(_FLIPBOOKBLENDING_ON)\n    blendUv = input.texcoord2AndBlend;\n#endif\n\n    float4 projectedPosition = float4(0,0,0,0);\n#if defined(_SOFTPARTICLES_ON) || defined(_FADING_ON) || defined(_DISTORTION_ON)\n    projectedPosition = input.projectedPosition;\n#endif\n\n    SurfaceData surfaceData;\n    InitializeParticleLitSurfaceData(input.texcoord, blendUv, input.color, projectedPosition, surfaceData);\n\n    InputData inputData;\n    InitializeInputData(input, surfaceData.normalTS, inputData);\n    SETUP_DEBUG_TEXTURE_DATA_FOR_TEX(inputData, input.texcoord, _BaseMap);\n\n    // Stripped down version of UniversalFragmentPBR().\n\n    // in LitForwardPass GlobalIllumination (and temporarily LightingPhysicallyBased) are called inside UniversalFragmentPBR\n    // in Deferred rendering we store the sum of these values (and of emission as well) in the GBuffer\n    BRDFData brdfData;\n    InitializeBRDFData(surfaceData.albedo, surfaceData.metallic, surfaceData.specular, surfaceData.smoothness, surfaceData.alpha, brdfData);\n\n    Light mainLight = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);\n    MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI, inputData.shadowMask);\n    half3 color = GlobalIllumination(brdfData, (BRDFData)0, 0, inputData.bakedGI, surfaceData.occlusion, inputData.positionWS,\n                                     inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV);\n\n    return PackGBuffersBRDFData(brdfData, inputData, surfaceData.smoothness, surfaceData.emission + color, surfaceData.occlusion);\n}\n\n#endif // UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 150,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:InitializeInputData",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 7,
+      "endLine": 60,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:ParticlesGBufferVertex",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 66,
+      "endLine": 110,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:ParticlesGBufferFragment",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "startLine": 112,
+      "endLine": 147,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 150,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:5:11",
+    "sym:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6",
+    "sym:function:ParticlesGBufferVertex:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:18",
+    "sym:function:ParticlesGBufferFragment:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:19",
+    "symv2:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6",
+    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:43",
+    "symv2:parameter:normalTS:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:56",
+    "symv2:parameter:inputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:80",
+    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:15:11",
+    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:19:11",
+    "symv2:function:ParticlesGBufferVertex:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:18",
+    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:66:60",
+    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:68:22",
+    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:74:26",
+    "symv2:variable:normalInput:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:75:24",
+    "symv2:variable:viewDirWS:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:77:11",
+    "symv2:variable:vertexLight:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:78:11",
+    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:109:12",
+    "symv2:function:ParticlesGBufferFragment:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:19",
+    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:61",
+    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:117:12",
+    "symv2:variable:projectedPosition:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:122:12",
+    "symv2:variable:surfaceData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:127:17",
+    "symv2:variable:inputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:130:15",
+    "symv2:variable:brdfData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:138:14",
+    "symv2:variable:mainLight:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:141:11"
+  ]
+}

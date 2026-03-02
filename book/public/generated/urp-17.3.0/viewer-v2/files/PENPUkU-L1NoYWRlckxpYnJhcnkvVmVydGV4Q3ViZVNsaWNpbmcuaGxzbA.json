@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.303Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVydGV4Q3ViZVNsaWNpbmcuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VertexCubeSlicing.hlsl",
+  "language": "hlsl",
+  "lineCount": 55,
+  "source": "#ifndef VERTEX_CUBE_SLICING\n# define VERTEX_CUBE_SLICING\n\n// Box - plane slicing from 'A Vertex Program for Efficient Box-Plane Intersection'\n// Optimized with 'A COMPARISON OF GPU BOX-PLANE INTERSECTION ALGORITHMS FOR DIRECT VOLUME RENDERING'\n\nstatic const int sequence[16] = {\n    0, 1, 2, 3, 4, 5, 6, 7,\n    1, 2, 3, 0, 7, 4, 5, 6,\n};\n\nstatic const int v1[24] = {\n    0, 1, 4, -1,\n    1, 0, 1, 4,\n    0, 2, 5, -1,\n    2, 0, 2, 5,\n    0, 3, 6, -1,\n    3, 0, 3, 6\n};\n\nstatic const int v2[24] = {\n    1, 4, 7, -1,\n    5, 1, 4, 7,\n    2, 5, 7, -1,\n    6, 2, 5, 7,\n    3, 6, 7, -1,\n    4, 3, 6, 7\n};\n\n#ifdef GET_CUBE_VERTEX_POSITION\nfloat3 ComputeCubeSliceVertexPositionRWS(float3 cameraViewDirection, float planeDistance, int vertexId)\n{\n    float3 position = 0;\n\n    for (int i = 0; i < 4; ++i)\n    {\n        int vidx1 = sequence[int(v1[vertexId * 4 + i])];\n        int vidx2 = sequence[int(v2[vertexId * 4 + i])];\n        float3 vecV1 = GET_CUBE_VERTEX_POSITION(vidx1);\n        float3 vecV2 = GET_CUBE_VERTEX_POSITION(vidx2);\n\n        float3 intersection = 0;\n        if (RayPlaneSegmentIntersect(vecV1, vecV2 - vecV1, cameraViewDirection, planeDistance, intersection))\n        {\n            position = intersection;\n            break;\n        }\n    }\n\n    return position;\n}\n#endif // GET_CUBE_VERTEX_POSITION\n\n#endif // VERTEX_CUBE_SLICING\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 55,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:ComputeCubeSliceVertexPositionRWS",
+      "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "startLine": 31,
+      "endLine": 51,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 55,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:VERTEX_CUBE_SLICING:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:2:10",
+    "sym:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8",
+    "symv2:function:ComputeCubeSliceVertexPositionRWS:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:8",
+    "symv2:parameter:cameraViewDirection:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:49",
+    "symv2:parameter:planeDistance:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:76",
+    "symv2:parameter:vertexId:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:31:95",
+    "symv2:variable:position:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:33:12",
+    "symv2:variable:vidx1:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:37:13",
+    "symv2:variable:vidx2:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:38:13",
+    "symv2:variable:vecV1:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:39:16",
+    "symv2:variable:vecV2:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:40:16",
+    "symv2:variable:intersection:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:42:16",
+    "symv2:variable:position:<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl:50:12"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.342Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmRlcHJlY2F0ZWQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.deprecated.hlsl",
+  "language": "hlsl",
+  "lineCount": 11,
+  "source": "#ifndef UNIVERSAL_SHADOWS_DEPRECATED_INCLUDED\n#define UNIVERSAL_SHADOWS_DEPRECATED_INCLUDED\n\n// Deprecated: Reduce the number of unique samplers by using inline samplers instead.\n// Some graphics APIs support only a low number of unique active samplers.\n#define sampler_ScreenSpaceShadowmapTexture sampler_PointClamp\n#define sampler_MainLightShadowmapTexture sampler_LinearClampCompare\n#define sampler_AdditionalLightsShadowmapTexture sampler_LinearClampCompare\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
+      "fileId": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 11,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 11,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_SHADOWS_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:2:9",
+    "sym:macro:sampler_ScreenSpaceShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:6:9",
+    "sym:macro:sampler_MainLightShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:7:9",
+    "sym:macro:sampler_AdditionalLightsShadowmapTexture:<URP>/ShaderLibrary/Shadows.deprecated.hlsl:8:9"
+  ]
+}

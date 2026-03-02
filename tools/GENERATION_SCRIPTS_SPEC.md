@@ -30,6 +30,9 @@ Policy:
 | `tools/generate-urp-hlsl-xref.mjs` | key symbol definition/reference xref generation | entrypoint |
 | `tools/generate-urp-lit-map.mjs` | Lit.shader include/pass map generation | entrypoint |
 | `tools/generate-shader-viewer-index.mjs` | viewer runtime JSON generation | entrypoint |
+| `tools/collect-unity-language-catalog.mjs` | URP/Core keyword/extension/definition catalog generation for Viewer V2 | entrypoint |
+| `tools/generate-shader-viewer-index-v2.mjs` | viewer-v2 runtime JSON generation (manifest/files/symbol-index/chunks) | entrypoint |
+| `tools/verify-shader-viewer-index-v2.mjs` | viewer-v2 runtime JSON validation | entrypoint |
 | `tools/_lib/generated-pipeline-config.mjs` | generated pipeline config loading/helpers | library |
 | `tools/_lib/generated-pipeline-context.mjs` | package resolution context + versionDir resolution | library |
 | `tools/_lib/package-resolve.mjs` | Unity package embedded/cache resolver | library |
@@ -45,6 +48,7 @@ Policy:
   - `tools/generate-urp-hlsl-symbol-index.mjs`
   - `tools/generate-urp-hlsl-xref.mjs`
   - `tools/generate-shader-viewer-index.mjs`
+  - `tools/generate-shader-viewer-index-v2.mjs`
 
 ## Canonical Scripts
 
@@ -159,6 +163,63 @@ notes:
   - `shaderPassRanges`가 비어 있는 구 데이터는 런타임에서 include line 기반 추론 fallback 경로를 사용함
 ```
 
+### `tools/collect-unity-language-catalog.mjs`
+
+```yaml
+kind: entrypoint
+purpose: Collect Unity shader-related extensions/keywords/definitions from URP/Core packages and emit Viewer V2 language catalog JSON.
+parameters:
+  - name: --unity-project-root
+    default: "."
+  - name: --version-dir
+    default: "" # when omitted, all generated urp-* version dirs
+writes:
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/language-catalog.json
+notes:
+  - merges curated baseline with package scan results
+  - keeps required keywords (`in/out/inout/uniform`, `[fastopt]`, `[unroll]`, pragma directives, semantics) even if package frequency is low
+  - extracts only line-leading attribute blocks (`^[ ... ]`) to avoid false positives from array indexing
+  - classifies attributes with HLSL/property allowlists + `Properties` block context
+```
+
+### `tools/generate-shader-viewer-index-v2.mjs`
+
+```yaml
+kind: entrypoint
+purpose: Generate Viewer V2 runtime JSON (manifest/files/symbol-index/chunks) using v1 viewer artifacts + supplemental parsing.
+parameters:
+  - name: --unity-project-root
+    default: "."
+  - name: --version-dir
+    default: "" # when omitted, all generated urp-* version dirs
+reads:
+  - <repoRoot>/book/public/generated/<versionDir>/viewer/manifest.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer/files/*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer/symbols/*.json
+writes:
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/manifest.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/files/*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/symbols/symbol-index.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/symbols/symbol-*.json
+  - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/language-catalog.json
+notes:
+  - writes `ViewerManifestV2` with `languageCatalogPath` and `symbolIndexPath`
+  - chunk planner targets ~1MB (`chunkTargetBytes=1048576`) and keeps stable file-order grouping to reduce git churn
+  - enriches symbol kinds with V2 fields (`scopeId`, `containerSymbolId`, `overloadGroupId`, `signatureHash`, `stageMask`, `sourceKind`)
+```
+
+### `tools/verify-shader-viewer-index-v2.mjs`
+
+```yaml
+kind: entrypoint
+purpose: Validate Viewer V2 manifest/file payload/symbol-index/chunk integrity.
+checks:
+  - required paths exist (`manifest`, `symbol-index`, `symbol-chunks`, `language-catalog`, `files`)
+  - symbol-index totals match merged chunk totals
+  - chunk symbol/reference arrays are present
+  - file payload symbol linkage shape is valid
+```
+
 ## Recommended Commands
 
 - Full pipeline:
@@ -167,6 +228,10 @@ notes:
   - `pnpm gen:all`
 - Viewer-only JSON refresh:
   - `pnpm gen:shader-viewer-index`
+- Viewer V2 JSON refresh:
+  - `pnpm gen:shader-viewer-index-v2`
+- Viewer V2 catalog-only refresh:
+  - `pnpm gen:unity-language-catalog`
 
 ## Invariants
 
@@ -175,5 +240,9 @@ notes:
 - `manifest.shaderPassRanges` is optional and stores per-shader pass line ranges for V2 sector mapping.
   - shape: `Record<fileId, Array<{ name, startLine, endLine }>>`
 - `viewer/symbols/symbol-index.json` is symbol-chunk index with `buildVersion` for cache validation.
+- `viewer-v2/manifest.json` is the Worker LS runtime index for Viewer V2.
+- `viewer-v2/language-catalog.json` is canonical token/keyword/extension/definition contract for Viewer V2.
+- `viewer-v2/symbols/symbol-index.json` is the canonical V2 symbol metadata/counts manifest.
+- `viewer-v2/symbols/symbol-*.json` are canonical V2 symbol/reference chunks.
 - Reference Graph uses `manifest.json` and includeGraph, not symbol chunks.
 - Shader Viewer symbol loading uses `symbol-index.json` + chunks with Cache API/TTL/buildVersion checks.

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.457Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 110,
+  "source": "#ifndef UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED\n#define UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl\"\n\n// DepthNormal pass\nstruct AttributesDepthNormal\n{\n    float4 positionOS : POSITION;\n    half3 normalOS : NORMAL;\n    float2 texcoord : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct VaryingsDepthNormal\n{\n    float4 uvMainAndLM              : TEXCOORD0; // xy: control, zw: lightmap\n    #ifndef TERRAIN_SPLAT_BASEPASS\n        float4 uvSplat01                : TEXCOORD1; // xy: splat0, zw: splat1\n        float4 uvSplat23                : TEXCOORD2; // xy: splat2, zw: splat3\n    #endif\n\n    #if defined(_NORMALMAP) && !defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)\n        half4 normal                   : TEXCOORD3;    // xyz: normal, w: viewDir.x\n        half4 tangent                  : TEXCOORD4;    // xyz: tangent, w: viewDir.y\n        half4 bitangent                : TEXCOORD5;    // xyz: bitangent, w: viewDir.z\n    #else\n        half3 normal                   : TEXCOORD3;\n    #endif\n\n    float4 clipPos                  : SV_POSITION;\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryingsDepthNormal DepthNormalOnlyVertex(AttributesDepthNormal v)\n{\n    VaryingsDepthNormal o = (VaryingsDepthNormal)0;\n\n    UNITY_SETUP_INSTANCE_ID(v);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n    TerrainInstancing(v.positionOS, v.normalOS, v.texcoord);\n\n    const VertexPositionInputs attributes = GetVertexPositionInputs(v.positionOS.xyz);\n\n    o.uvMainAndLM.xy = v.texcoord;\n    o.uvMainAndLM.zw = v.texcoord * unity_LightmapST.xy + unity_LightmapST.zw;\n    #ifndef TERRAIN_SPLAT_BASEPASS\n        o.uvSplat01.xy = TRANSFORM_TEX(v.texcoord, _Splat0);\n        o.uvSplat01.zw = TRANSFORM_TEX(v.texcoord, _Splat1);\n        o.uvSplat23.xy = TRANSFORM_TEX(v.texcoord, _Splat2);\n        o.uvSplat23.zw = TRANSFORM_TEX(v.texcoord, _Splat3);\n    #endif\n\n    #if defined(_NORMALMAP) && !defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)\n        half3 viewDirWS = GetWorldSpaceNormalizeViewDir(attributes.positionWS);\n        float4 vertexTangent = float4(cross(float3(0, 0, 1), v.normalOS), 1.0);\n        VertexNormalInputs normalInput = GetVertexNormalInputs(v.normalOS, vertexTangent);\n\n        o.normal = half4(normalInput.normalWS, viewDirWS.x);\n        o.tangent = half4(normalInput.tangentWS, viewDirWS.y);\n        o.bitangent = half4(normalInput.bitangentWS, viewDirWS.z);\n    #else\n        o.normal = TransformObjectToWorldNormal(v.normalOS);\n    #endif\n\n    o.clipPos = attributes.positionCS;\n    return o;\n}\n\nvoid DepthNormalOnlyFragment(\n    VaryingsDepthNormal IN\n    , out half4 outNormalWS : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n    )\n{\n    #ifdef _ALPHATEST_ON\n        ClipHoles(IN.uvMainAndLM.xy);\n    #endif\n\n    float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;\n    half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);\n\n    half3 normalTS = half3(0.0h, 0.0h, 1.0h);\n    NormalMapMix(IN.uvSplat01, IN.uvSplat23, splatControl, normalTS);\n\n    #if defined(_NORMALMAP) && !defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(-IN.tangent.xyz, IN.bitangent.xyz, IN.normal.xyz));\n    #elif defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)\n        half3 viewDirWS = IN.viewDir;\n        float2 sampleCoords = (IN.uvMainAndLM.xy / _TerrainHeightmapRecipSize.zw + 0.5f) * _TerrainHeightmapRecipSize.xy;\n        half3 normalWS = TransformObjectToWorldNormal(normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, sampleCoords).rgb * 2 - 1));\n        half3 tangentWS = cross(GetObjectToWorldMatrix()._13_23_33, normalWS);\n        half3 normalWS = TransformTangentToWorld(normalTS, half3x3(-tangentWS, cross(normalWS, tangentWS), normalWS));\n    #else\n        half3 normalWS = IN.normal;\n    #endif\n\n    normalWS = NormalizeNormalPerPixel(normalWS);\n\n    outNormalWS = half4(normalWS, 0.0);\n\n    #ifdef _WRITE_RENDERING_LAYERS\n    outRenderingLayers = EncodeMeshRenderingLayer();\n    #endif\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 110,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:AttributesDepthNormal",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "startLine": 7,
+      "endLine": 13,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:VaryingsDepthNormal",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "startLine": 15,
+      "endLine": 33,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:DepthNormalOnlyVertex",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "startLine": 35,
+      "endLine": 68,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 110,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:4:11",
+    "sym:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8",
+    "sym:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8",
+    "sym:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:21",
+    "sym:function:DepthNormalOnlyFragment:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:70:6",
+    "symv2:struct:AttributesDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:7:8",
+    "symv2:field:positionOS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:9:12",
+    "symv2:field:normalOS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:10:11",
+    "symv2:field:texcoord:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:11:12",
+    "symv2:struct:VaryingsDepthNormal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:15:8",
+    "symv2:field:uvMainAndLM:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:17:12",
+    "symv2:field:uvSplat01:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:19:16",
+    "symv2:field:uvSplat23:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:20:16",
+    "symv2:field:normal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:24:15",
+    "symv2:field:tangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:25:15",
+    "symv2:field:bitangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:26:15",
+    "symv2:field:normal:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:28:15",
+    "symv2:field:clipPos:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:31:12",
+    "symv2:function:DepthNormalOnlyVertex:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:21",
+    "symv2:parameter:v:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:65",
+    "symv2:variable:o:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:37:19",
+    "symv2:variable:viewDirWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:55:15",
+    "symv2:variable:vertexTangent:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:56:16",
+    "symv2:variable:normalInput:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:57:28",
+    "symv2:variable:o:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:67:12",
+    "symv2:variable:splatUV:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:82:12",
+    "symv2:variable:splatControl:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:83:11",
+    "symv2:variable:normalTS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:85:11",
+    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:89:15",
+    "symv2:variable:viewDirWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:91:15",
+    "symv2:variable:sampleCoords:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:92:16",
+    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:93:15",
+    "symv2:variable:tangentWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:94:15",
+    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:95:15",
+    "symv2:variable:normalWS:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:97:15"
+  ]
+}

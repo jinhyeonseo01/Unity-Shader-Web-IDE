@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.272Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGFyYWxsYXhNYXBwaW5nLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ParallaxMapping.hlsl",
+  "language": "hlsl",
+  "lineCount": 53,
+  "source": "#ifndef UNIVERSAL_PARALLAX_MAPPING_INCLUDED\n#define UNIVERSAL_PARALLAX_MAPPING_INCLUDED\n\n// Return view direction in tangent space, make sure tangentWS.w is already multiplied by GetOddNegativeScale()\nhalf3 GetViewDirectionTangentSpace(half4 tangentWS, half3 normalWS, half3 viewDirWS)\n{\n    // must use interpolated tangent, bitangent and normal before they are normalized in the pixel shader.\n    half3 unnormalizedNormalWS = normalWS;\n    const half renormFactor = 1.0 / length(unnormalizedNormalWS);\n\n    // use bitangent on the fly like in hdrp\n    // IMPORTANT! If we ever support Flip on double sided materials ensure bitangent and tangent are NOT flipped.\n    half crossSign = (tangentWS.w > 0.0 ? 1.0 : -1.0); // we do not need to multiple GetOddNegativeScale() here, as it is done in vertex shader\n    half3 bitang = crossSign * cross(normalWS.xyz, tangentWS.xyz);\n\n    half3 WorldSpaceNormal = renormFactor * normalWS.xyz;       // we want a unit length Normal Vector node in shader graph\n\n    // to preserve mikktspace compliance we use same scale renormFactor as was used on the normal.\n    // This is explained in section 2.2 in \"surface gradient based bump mapping framework\"\n    half3 WorldSpaceTangent = renormFactor * tangentWS.xyz;\n    half3 WorldSpaceBiTangent = renormFactor * bitang;\n\n    half3x3 tangentSpaceTransform = half3x3(WorldSpaceTangent, WorldSpaceBiTangent, WorldSpaceNormal);\n    half3 viewDirTS = mul(tangentSpaceTransform, viewDirWS);\n\n    return viewDirTS;\n}\n\n#ifndef BUILTIN_TARGET_API\nhalf2 ParallaxOffset1Step(half height, half amplitude, half3 viewDirTS)\n{\n    height = height * amplitude - amplitude / 2.0;\n    half3 v = normalize(viewDirTS);\n    v.z += 0.42;\n    return height * (v.xy / v.z);\n}\n#endif\n\nfloat2 ParallaxMapping(TEXTURE2D_PARAM(heightMap, sampler_heightMap), half3 viewDirTS, half scale, float2 uv)\n{\n    half h = SAMPLE_TEXTURE2D(heightMap, sampler_heightMap, uv).g;\n    float2 offset = ParallaxOffset1Step(h, scale, viewDirTS);\n    return offset;\n}\n\nfloat2 ParallaxMappingChannel(TEXTURE2D_PARAM(heightMap, sampler_heightMap), half3 viewDirTS, half scale, float2 uv, int channel)\n{\n    half h = SAMPLE_TEXTURE2D(heightMap, sampler_heightMap, uv)[channel];\n    float2 offset = ParallaxOffset1Step(h, scale, viewDirTS);\n    return offset;\n}\n#endif // UNIVERSAL_PARALLAX_MAPPING_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 53,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:GetViewDirectionTangentSpace",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 5,
+      "endLine": 27,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:ParallaxOffset1Step",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "startLine": 30,
+      "endLine": 36,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 53,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARALLAX_MAPPING_INCLUDED:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:2:9",
+    "sym:function:GetViewDirectionTangentSpace:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:7",
+    "sym:function:ParallaxOffset1Step:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:7",
+    "sym:function:ParallaxMapping:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:39:8",
+    "sym:function:ParallaxMappingChannel:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:46:8",
+    "symv2:function:GetViewDirectionTangentSpace:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:7",
+    "symv2:parameter:tangentWS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:42",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:59",
+    "symv2:parameter:viewDirWS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:75",
+    "symv2:variable:unnormalizedNormalWS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:8:11",
+    "symv2:variable:crossSign:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:13:10",
+    "symv2:variable:bitang:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:14:11",
+    "symv2:variable:WorldSpaceNormal:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:16:11",
+    "symv2:variable:WorldSpaceTangent:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:20:11",
+    "symv2:variable:WorldSpaceBiTangent:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:21:11",
+    "symv2:variable:tangentSpaceTransform:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:23:13",
+    "symv2:variable:viewDirTS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:24:11",
+    "symv2:variable:viewDirTS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:26:12",
+    "symv2:function:ParallaxOffset1Step:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:7",
+    "symv2:parameter:height:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:32",
+    "symv2:parameter:amplitude:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:45",
+    "symv2:parameter:viewDirTS:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:62",
+    "symv2:variable:v:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:33:11",
+    "symv2:variable:h:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:41:5",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:42:12",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:43:12",
+    "symv2:variable:h:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:48:5",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:49:12",
+    "symv2:variable:offset:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:50:12"
+  ]
+}

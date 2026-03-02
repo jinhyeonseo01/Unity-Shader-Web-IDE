@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.273Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGh5c2ljYWxDYW1lcmEuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/PhysicalCamera.hlsl",
+  "language": "hlsl",
+  "lineCount": 76,
+  "source": "#ifndef UNITY_PHYSICAL_CAMERA_INCLUDED\n#define UNITY_PHYSICAL_CAMERA_INCLUDED\n\n// Has to be kept in sync with ColorUtils.cs\n\n// References:\n// \"Moving Frostbite to PBR\" (Sebastien Lagarde & Charles de Rousiers)\n//   https://seblagarde.files.wordpress.com/2015/07/course_notes_moving_frostbite_to_pbr_v32.pdf\n// \"Implementing a Physically Based Camera\" (Padraic Hennessy)\n//   https://placeholderart.wordpress.com/2014/11/16/implementing-a-physically-based-camera-understanding-exposure/\n\nfloat ComputeEV100(float aperture, float shutterSpeed, float ISO)\n{\n    // EV number is defined as:\n    //   2^ EV_s = N^2 / t and EV_s = EV_100 + log2 (S /100)\n    // This gives\n    //   EV_s = log2 (N^2 / t)\n    //   EV_100 + log2 (S /100) = log2 (N^2 / t)\n    //   EV_100 = log2 (N^2 / t) - log2 (S /100)\n    //   EV_100 = log2 (N^2 / t . 100 / S)\n    return log2((aperture * aperture) / shutterSpeed * 100.0 / ISO);\n}\n\nfloat ComputeEV100FromAvgLuminance(float avgLuminance, float calibrationConstant)\n{\n    const float K = calibrationConstant;\n    return log2(avgLuminance * 100.0 / K);\n}\n\nfloat ComputeEV100FromAvgLuminance(float avgLuminance)\n{\n    // We later use the middle gray at 12.7% in order to have\n    // a middle gray at 18% with a sqrt(2) room for specular highlights\n    // But here we deal with the spot meter measuring the middle gray\n    // which is fixed at 12.5 for matching standard camera\n    // constructor settings (i.e. calibration constant K = 12.5)\n    // Reference: http://en.wikipedia.org/wiki/Film_speed\n    const float K = 12.5; // Reflected-light meter calibration constant\n    return ComputeEV100FromAvgLuminance(avgLuminance, K);\n}\n\nfloat ConvertEV100ToExposure(float EV100, float exposureScale)\n{\n    // Compute the maximum luminance possible with H_sbs sensitivity\n    // maxLum = 78 / ( S * q ) * N^2 / t\n    //        = 78 / ( S * q ) * 2^ EV_100\n    //        = 78 / (100 * s_LensAttenuation) * 2^ EV_100\n    //        = exposureScale * 2^ EV\n    // Reference: http://en.wikipedia.org/wiki/Film_speed\n    float maxLuminance = exposureScale * pow(2.0, EV100);\n    return 1.0 / maxLuminance;\n}\n\nfloat ConvertEV100ToExposure(float EV100)\n{\n    const float exposureScale = 1.2;\n    return ConvertEV100ToExposure(EV100, exposureScale);\n}\n\nfloat ComputeISO(float aperture, float shutterSpeed, float targetEV100)\n{\n    // Compute the required ISO to reach the target EV100\n    return ((aperture * aperture) * 100.0) / (shutterSpeed * pow(2.0, targetEV100));\n}\n\nfloat ComputeLuminanceAdaptation(float previousLuminance, float currentLuminance, float speedDarkToLight, float speedLightToDark, float deltaTime)\n{\n    float delta = currentLuminance - previousLuminance;\n    float speed = delta > 0.0 ? speedDarkToLight : speedLightToDark;\n\n    // Exponential decay\n    return previousLuminance + delta * (1.0 - exp2(-deltaTime * speed));\n}\n\n#endif // UNITY_PHYSICAL_CAMERA_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 76,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:ComputeEV100",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 12,
+      "endLine": 22,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:24:ComputeEV100FromAvgLuminance",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 24,
+      "endLine": 28,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:30:ComputeEV100FromAvgLuminance",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 30,
+      "endLine": 40,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:42:ConvertEV100ToExposure",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 42,
+      "endLine": 52,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:54:ConvertEV100ToExposure",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 54,
+      "endLine": 58,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:ComputeISO",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 60,
+      "endLine": 64,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:ComputeLuminanceAdaptation",
+      "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
+      "startLine": 66,
+      "endLine": 73,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 76,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_PHYSICAL_CAMERA_INCLUDED:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:2:9",
+    "sym:function:ComputeEV100:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:7",
+    "sym:function:ComputeEV100FromAvgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:24:7",
+    "sym:function:ComputeEV100FromAvgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:30:7",
+    "sym:function:ConvertEV100ToExposure:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:42:7",
+    "sym:function:ConvertEV100ToExposure:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:54:7",
+    "sym:function:ComputeISO:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:7",
+    "sym:function:ComputeLuminanceAdaptation:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:7",
+    "symv2:function:ComputeEV100:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:7",
+    "symv2:parameter:aperture:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:26",
+    "symv2:parameter:shutterSpeed:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:42",
+    "symv2:parameter:ISO:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:12:62",
+    "symv2:function:ComputeEV100FromAvgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:24:7",
+    "symv2:parameter:avgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:24:42",
+    "symv2:parameter:calibrationConstant:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:24:62",
+    "symv2:function:ComputeEV100FromAvgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:30:7",
+    "symv2:parameter:avgLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:30:42",
+    "symv2:function:ConvertEV100ToExposure:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:42:7",
+    "symv2:parameter:EV100:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:42:14",
+    "symv2:parameter:exposureScale:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:42:49",
+    "symv2:variable:maxLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:50:11",
+    "symv2:function:ConvertEV100ToExposure:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:54:7",
+    "symv2:parameter:EV100:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:54:14",
+    "symv2:function:ComputeISO:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:7",
+    "symv2:parameter:aperture:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:24",
+    "symv2:parameter:shutterSpeed:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:40",
+    "symv2:parameter:targetEV100:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:60:60",
+    "symv2:function:ComputeLuminanceAdaptation:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:7",
+    "symv2:parameter:previousLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:40",
+    "symv2:parameter:currentLuminance:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:65",
+    "symv2:parameter:speedDarkToLight:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:89",
+    "symv2:parameter:speedLightToDark:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:113",
+    "symv2:parameter:deltaTime:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:66:137",
+    "symv2:variable:delta:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:68:11",
+    "symv2:variable:speed:<CORE>/ShaderLibrary/PhysicalCamera.hlsl:69:11"
+  ]
+}

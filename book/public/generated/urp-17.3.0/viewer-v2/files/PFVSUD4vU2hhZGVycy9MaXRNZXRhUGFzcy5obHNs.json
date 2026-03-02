@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.393Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9MaXRNZXRhUGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitMetaPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 20,
+  "source": "#ifndef UNIVERSAL_LIT_META_PASS_INCLUDED\n#define UNIVERSAL_LIT_META_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl\"\n\nhalf4 UniversalFragmentMetaLit(Varyings input) : SV_Target\n{\n    SurfaceData surfaceData;\n    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n\n    BRDFData brdfData;\n    InitializeBRDFData(surfaceData.albedo, surfaceData.metallic, surfaceData.specular, surfaceData.smoothness, surfaceData.alpha, brdfData);\n\n    MetaInput metaInput;\n    metaInput.Albedo = brdfData.diffuse + brdfData.specular * brdfData.roughness * 0.5;\n    metaInput.Emission = surfaceData.emission;\n    return UniversalFragmentMeta(input, metaInput);\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/LitMetaPass.hlsl",
+      "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 20,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 20,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_LIT_META_PASS_INCLUDED:<URP>/Shaders/LitMetaPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl:<URP>/Shaders/LitMetaPass.hlsl:4:11",
+    "sym:function:UniversalFragmentMetaLit:<URP>/Shaders/LitMetaPass.hlsl:6:7",
+    "symv2:variable:surfaceData:<URP>/Shaders/LitMetaPass.hlsl:8:17",
+    "symv2:variable:brdfData:<URP>/Shaders/LitMetaPass.hlsl:11:14",
+    "symv2:variable:metaInput:<URP>/Shaders/LitMetaPass.hlsl:14:15"
+  ]
+}

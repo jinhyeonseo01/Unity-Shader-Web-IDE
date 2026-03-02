@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.362Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYXBlTGlnaHRWYXJpYWJsZXMuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/ShapeLightVariables.hlsl",
+  "language": "hlsl",
+  "lineCount": 7,
+  "source": "#ifndef SHAPE_LIGHT_VARIABLES\n#define SHAPE_LIGHT_VARIABLES\n\nhalf _HDREmulationScale;\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
+      "fileId": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 7,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 7,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:SHAPE_LIGHT_VARIABLES:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl:2:9",
+    "symv2:variable:_HDREmulationScale:<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl:4:6"
+  ]
+}

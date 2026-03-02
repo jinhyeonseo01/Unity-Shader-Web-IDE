@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.502Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1vdGlvblZlY3Rvci5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMotionVector.shader",
+  "language": "shaderlab",
+  "lineCount": 104,
+  "source": "Shader \"Hidden/Universal Render Pipeline/XR/XRMotionVector\"\n{\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        Pass\n        {\n            Name \"XR Camera MotionVectors\"\n\n            Cull Off\n            ZWrite On\n            ColorMask RGBA\n\n            // Stencil test to only fill the pixels that doesn't have object motion data filled by the previous pass.\n            Stencil\n            {\n                WriteMask 1\n                ReadMask 1\n                Ref 1\n                Comp NotEqual\n\n                // Fail Zero\n                // Pass Zero\n            }\n\n            HLSLPROGRAM\n            #pragma target 3.5\n\n            #pragma vertex Vert\n            #pragma fragment Frag\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            // -------------------------------------\n            // Constants\n            float _SpaceWarpNDCModifier;\n\n            // -------------------------------------\n            // Structs\n            struct Attributes\n            {\n                uint vertexID   : SV_VertexID;\n                UNITY_VERTEX_INPUT_INSTANCE_ID\n            };\n\n            struct Varyings\n            {\n                float4 position : SV_POSITION;\n                float4 posCS : TEXCOORD0;\n                float4 prevPosCS : TEXCOORD1;\n                UNITY_VERTEX_OUTPUT_STEREO\n            };\n\n            // -------------------------------------\n            // Vertex\n            Varyings Vert(Attributes input)\n            {\n                Varyings output;\n                UNITY_SETUP_INSTANCE_ID(input);\n                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n                output.position = GetFullScreenTriangleVertexPosition(input.vertexID, 1 - UNITY_NEAR_CLIP_VALUE);\n\n                // Reconstruct world position\n                // We can use the clip space as is because contrary to the convention mentioned in Common.hlsl (RP Core),\n                // this clip space is already Y-up\n                float3 posWS = ComputeWorldSpacePosition(output.position, UNITY_MATRIX_I_VP);\n                \n                // Multiply with current and previous non-jittered view projection\n                output.posCS = mul(_NonJitteredViewProjMatrix, float4(posWS, 1.0));\n                output.prevPosCS = mul(_PrevViewProjMatrix, float4(posWS, 1.0));\n\n                return output;\n            }\n\n            // -------------------------------------\n            // Fragment\n            half4 Frag(Varyings input) : SV_Target\n            {\n                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n                // Non-uniform raster needs to keep the posNDC values in float to avoid additional conversions\n                // since uv remap functions use floats\n                float3 posNDC = input.posCS.xyz * rcp(input.posCS.w);\n                float3 prevPosNDC = input.prevPosCS.xyz * rcp(input.prevPosCS.w);\n\n                // Calculate forward velocity\n                float3 velocity = (posNDC - prevPosNDC);\n                \n                #if UNITY_UV_STARTS_AT_TOP\n                velocity.y = velocity.y * _SpaceWarpNDCModifier;\n                #endif\n\n                return float4(velocity.xyz, 0);\n            }\n            ENDHLSL\n        }\n    }\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMotionVector.shader:27",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 27,
+      "hostEndLine": 99,
+      "contentStartLine": 28,
+      "contentEndLine": 98,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMotionVector.shader:27",
+      "embeddedStartLine": 28,
+      "hostStartLine": 28
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 104,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:Attributes",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "startLine": 43,
+      "endLine": 47,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "startLine": 49,
+      "endLine": 55,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:59:Vert",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "startLine": 59,
+      "endLine": 77,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 104,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 28,
+      "endLine": 98,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/XR/XRMotionVector.shader:27"
+    }
+  ],
+  "symbolIds": [
+    "sym:subshader:SubShader 1:<URP>/Shaders/XR/XRMotionVector.shader:3:5",
+    "sym:pass:Pass 1:<URP>/Shaders/XR/XRMotionVector.shader:7:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XRMotionVector.shader:35:23",
+    "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+    "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+    "sym:function:Vert:<URP>/Shaders/XR/XRMotionVector.shader:59:22",
+    "sym:function:Frag:<URP>/Shaders/XR/XRMotionVector.shader:81:19",
+    "symv2:pragma:target:<URP>/Shaders/XR/XRMotionVector.shader:28:21",
+    "symv2:pragma:vertex:<URP>/Shaders/XR/XRMotionVector.shader:30:21",
+    "symv2:pragma:fragment:<URP>/Shaders/XR/XRMotionVector.shader:31:21",
+    "symv2:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+    "symv2:field:vertexID:<URP>/Shaders/XR/XRMotionVector.shader:45:22",
+    "symv2:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+    "symv2:field:position:<URP>/Shaders/XR/XRMotionVector.shader:51:24",
+    "symv2:field:posCS:<URP>/Shaders/XR/XRMotionVector.shader:52:24",
+    "symv2:field:prevPosCS:<URP>/Shaders/XR/XRMotionVector.shader:53:24",
+    "symv2:function:Vert:<URP>/Shaders/XR/XRMotionVector.shader:59:22",
+    "symv2:parameter:input:<URP>/Shaders/XR/XRMotionVector.shader:59:38"
+  ]
+}

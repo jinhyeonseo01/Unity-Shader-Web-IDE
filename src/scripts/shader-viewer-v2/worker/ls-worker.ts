@@ -1,0 +1,134 @@
+/// <reference lib="webworker" />
+
+import type { LSAnyRequest, LSResponse, LSErrorResponse, LSMethod, LSNotification } from "../ls/protocol";
+import { IndexStore } from "./index-store";
+import { parseDocument } from "./parse-document";
+import { provideCompletions } from "./providers/completion";
+import { provideHover } from "./providers/hover";
+import { provideDefinitions } from "./providers/definition";
+import { provideReferences } from "./providers/references";
+import { provideSignatureHelp } from "./providers/signature";
+import { provideDocumentSymbols } from "./providers/document-symbols";
+import { provideDiagnostics } from "./providers/diagnostics";
+import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
+
+declare const self: DedicatedWorkerGlobalScope;
+
+const store = new IndexStore();
+
+function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
+  const message: LSResponse<M> = {
+    id,
+    ok: true,
+    result,
+  };
+  self.postMessage(message);
+}
+
+function respondError(id: number, error: unknown): void {
+  const message: LSErrorResponse = {
+    id,
+    ok: false,
+    error: error instanceof Error ? error.message : String(error),
+  };
+  self.postMessage(message);
+}
+
+function publishDiagnostics(fileId: string): void {
+  const diagnostics = provideDiagnostics(store, fileId);
+  const notification: LSNotification = {
+    type: "publishDiagnostics",
+    payload: {
+      fileId,
+      diagnostics,
+    },
+  };
+  self.postMessage(notification);
+}
+
+function handleRequest(message: LSAnyRequest): void {
+  try {
+    switch (message.method) {
+      case "configureProject": {
+        store.configure(message.payload);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "openDocument": {
+        const payload = message.payload;
+        store.setDocument(parseDocument(payload));
+        publishDiagnostics(payload.fileId);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "updateDocument": {
+        const payload = message.payload;
+        store.setDocument(parseDocument(payload));
+        publishDiagnostics(payload.fileId);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "closeDocument": {
+        const payload = message.payload;
+        store.deleteDocument(payload.fileId);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "getCompletions": {
+        const payload = message.payload;
+        respondOk(message.id, provideCompletions(store, payload.fileId, payload.position));
+        return;
+      }
+      case "getHover": {
+        const payload = message.payload;
+        respondOk(message.id, provideHover(store, payload.fileId, payload.position));
+        return;
+      }
+      case "getDefinitions": {
+        const payload = message.payload;
+        respondOk(message.id, provideDefinitions(store, payload.fileId, payload.position));
+        return;
+      }
+      case "getReferences": {
+        const payload = message.payload;
+        respondOk(message.id, provideReferences(store, payload.fileId, payload.position));
+        return;
+      }
+      case "getSignatureHelp": {
+        const payload = message.payload;
+        respondOk(message.id, provideSignatureHelp(store, payload.fileId, payload.position));
+        return;
+      }
+      case "getDocumentSymbols": {
+        const payload = message.payload;
+        respondOk(message.id, provideDocumentSymbols(store, payload.fileId));
+        return;
+      }
+      case "getDiagnostics": {
+        const payload = message.payload;
+        respondOk(message.id, provideDiagnostics(store, payload.fileId));
+        return;
+      }
+      case "mapHostToEmbedded": {
+        const payload = message.payload;
+        respondOk(message.id, mapHostToEmbedded(store, payload.fileId, payload.position));
+        return;
+      }
+      case "mapEmbeddedToHost": {
+        const payload = message.payload;
+        respondOk(message.id, mapEmbeddedToHost(store, payload.fileId, payload.position));
+        return;
+      }
+      default: {
+        const unknown = message as any;
+        respondError(Number(unknown?.id || 0), `Unknown method: ${String(unknown?.method || "unknown")}`);
+      }
+    }
+  } catch (error) {
+    respondError(message.id, error);
+  }
+}
+
+self.addEventListener("message", (event: MessageEvent<LSAnyRequest>) => {
+  handleRequest(event.data);
+});

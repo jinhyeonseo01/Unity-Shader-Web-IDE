@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.282Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2NyZWVuQ29vcmRPdmVycmlkZS5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl",
+  "language": "hlsl",
+  "lineCount": 26,
+  "source": "#ifndef UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n#define UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n\nfloat2 ScreenCoordApplyScaleBias(float2 xy, float4 screenCoordScaleBias)\n{\n    return screenCoordScaleBias.zw + xy * screenCoordScaleBias.xy;\n}\n\nfloat2 ScreenCoordRemoveScaleBias(float2 xy, float4 screenCoordScaleBias)\n{\n    return (xy - screenCoordScaleBias.zw) / screenCoordScaleBias.xy;\n}\n\n// Note that SCREEN_SIZE_OVERRIDE will be redefined in HDRP to use _PostProcessScreenSize.\n#if defined(SCREEN_COORD_OVERRIDE)\n    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          ScreenCoordApplyScaleBias(xy, _ScreenCoordScaleBias)\n    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         ScreenCoordRemoveScaleBias(xy, _ScreenCoordScaleBias)\n    #define SCREEN_SIZE_OVERRIDE                     _ScreenSizeOverride\n#else\n    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          xy\n    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         xy\n    #define SCREEN_SIZE_OVERRIDE                     _ScreenSize\n#endif\n\n#endif // UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 26,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:4:ScreenCoordApplyScaleBias",
+      "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "startLine": 4,
+      "endLine": 7,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:9:ScreenCoordRemoveScaleBias",
+      "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "startLine": 9,
+      "endLine": 12,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 26,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_SCREEN_COORD_OVERRIDE_INCLUDED:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:2:9",
+    "sym:function:ScreenCoordApplyScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:4:8",
+    "sym:function:ScreenCoordRemoveScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:9:8",
+    "sym:macro:SCREEN_COORD_APPLY_SCALEBIAS:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:16:13",
+    "sym:macro:SCREEN_COORD_REMOVE_SCALEBIAS:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:17:13",
+    "sym:macro:SCREEN_SIZE_OVERRIDE:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:18:13",
+    "sym:macro:SCREEN_COORD_APPLY_SCALEBIAS:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:20:13",
+    "sym:macro:SCREEN_COORD_REMOVE_SCALEBIAS:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:21:13",
+    "sym:macro:SCREEN_SIZE_OVERRIDE:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:22:13",
+    "symv2:function:ScreenCoordApplyScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:4:8",
+    "symv2:parameter:xy:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:4:41",
+    "symv2:parameter:screenCoordScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:4:52",
+    "symv2:function:ScreenCoordRemoveScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:9:8",
+    "symv2:parameter:xy:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:9:42",
+    "symv2:parameter:screenCoordScaleBias:<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl:9:53"
+  ]
+}

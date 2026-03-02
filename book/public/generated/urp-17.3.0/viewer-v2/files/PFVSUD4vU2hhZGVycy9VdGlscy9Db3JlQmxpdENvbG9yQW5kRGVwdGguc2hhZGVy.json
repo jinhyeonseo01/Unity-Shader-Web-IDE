@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.491Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdENvbG9yQW5kRGVwdGguc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlitColorAndDepth.shader",
+  "language": "shaderlab",
+  "lineCount": 54,
+  "source": "Shader \"Hidden/Universal/CoreBlitColorAndDepth\"\n{\n    HLSLINCLUDE\n\n        #pragma target 2.0\n        #pragma editor_sync_compilation\n        // Core.hlsl for XR dependencies\n        #include_with_pragmas \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/BlitColorAndDepth.hlsl\"\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        // 0: Color Only\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"ColorOnly\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragColorOnly\n            ENDHLSL\n        }\n\n        // 1:  Color Only and Depth\n        Pass\n        {\n            ZWrite On ZTest Always Blend Off Cull Off\n            Name \"ColorAndDepth\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragColorAndDepth\n            ENDHLSL\n        }\n\n        // 2:  Depth Only\n        Pass\n        {\n            ZWrite On ZTest Always Blend Off Cull Off ColorMask 0\n            Name \"DepthOnly\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragDepthOnly\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 9,
+      "contentStartLine": 4,
+      "contentEndLine": 8,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:21",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 21,
+      "hostEndLine": 24,
+      "contentStartLine": 22,
+      "contentEndLine": 23,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:33",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 33,
+      "hostEndLine": 36,
+      "contentStartLine": 34,
+      "contentEndLine": 35,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:45",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 45,
+      "hostEndLine": 48,
+      "contentStartLine": 46,
+      "contentEndLine": 47,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:21",
+      "embeddedStartLine": 22,
+      "hostStartLine": 22
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:33",
+      "embeddedStartLine": 34,
+      "hostStartLine": 34
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:45",
+      "embeddedStartLine": 46,
+      "hostStartLine": 46
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
+      "fileId": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 54,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 54,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 8,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:3"
+    },
+    {
+      "startLine": 22,
+      "endLine": 23,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:21"
+    },
+    {
+      "startLine": 34,
+      "endLine": 35,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:33"
+    },
+    {
+      "startLine": 46,
+      "endLine": 47,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:45"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/BlitColorAndDepth.hlsl:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:8:32",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:11:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:16:9",
+    "sym:pass:Pass 2:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:28:9",
+    "sym:pass:Pass 3:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:40:9",
+    "symv2:pragma:target:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:5:17",
+    "symv2:pragma:editor_sync_compilation:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:6:17",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:22:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:23:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:34:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:35:25",
+    "symv2:pragma:vertex:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:46:25",
+    "symv2:pragma:fragment:<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader:47:25"
+  ]
+}

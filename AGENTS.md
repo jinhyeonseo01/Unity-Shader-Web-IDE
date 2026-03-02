@@ -12,13 +12,15 @@ This file is the single entry point for AI/code agents to find project specs qui
 
 1. `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
    - Canonical runtime spec for Shader Code Viewer bootstrap flow, data contracts, and cache policy.
-2. `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
+2. `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
+   - Canonical runtime spec for Shader Viewer V2 Worker LS architecture, data contracts, and routing semantics.
+3. `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
    - Canonical runtime/interaction spec for Reference Graph Viewer.
-3. `tools/GENERATION_SCRIPTS_SPEC.md`
+4. `tools/GENERATION_SCRIPTS_SPEC.md`
    - Source-of-truth behavior spec for generation scripts (`tools/*.mjs`).
-4. `tools/PACKAGE_FALLBACK_POLICY.md`
+5. `tools/PACKAGE_FALLBACK_POLICY.md`
    - Required package resolution/copy policy when root `Packages/` is incomplete.
-5. `tools/SITE_COUNTER_SPEC.md`
+6. `tools/SITE_COUNTER_SPEC.md`
    - Cloudflare Pages + D1 site counter API/data/cache policy.
 
 ## Compatibility Note

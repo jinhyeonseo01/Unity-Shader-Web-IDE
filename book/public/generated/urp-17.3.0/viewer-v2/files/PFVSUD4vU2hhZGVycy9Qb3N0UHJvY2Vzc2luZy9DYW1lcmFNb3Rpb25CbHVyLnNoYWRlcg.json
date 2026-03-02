@@ -1,0 +1,291 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.421Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9DYW1lcmFNb3Rpb25CbHVyLnNoYWRlcg",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/CameraMotionBlur.shader",
+  "language": "shaderlab",
+  "lineCount": 229,
+  "source": "Shader \"Hidden/Universal Render Pipeline/CameraMotionBlur\"\n{\n    HLSLINCLUDE\n        #pragma vertex VertCMB\n        #pragma fragment FragCMB\n        #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT\n\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n\n#if defined(USING_STEREO_MATRICES)\n            float4x4 _ViewProjMStereo[2];\n            float4x4 _PrevViewProjMStereo[2];\n#define _ViewProjM _ViewProjMStereo[unity_StereoEyeIndex]\n#define _PrevViewProjM  _PrevViewProjMStereo[unity_StereoEyeIndex]\n#else\n        float4x4 _ViewProjM;\n        float4x4 _PrevViewProjM;\n#endif\n        half _Intensity;\n        half _Clamp;\n        half4 _SourceSize;\n\n        TEXTURE2D_X(_MotionVectorTexture);\n\n        struct VaryingsCMB\n        {\n            float4 positionCS    : SV_POSITION;\n            float4 texcoord      : TEXCOORD0;\n            UNITY_VERTEX_OUTPUT_STEREO\n        };\n\n        VaryingsCMB VertCMB(Attributes input)\n        {\n            VaryingsCMB output;\n            UNITY_SETUP_INSTANCE_ID(input);\n            UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n            float4 pos = GetFullScreenTriangleVertexPosition(input.vertexID);\n            float2 uv  = GetFullScreenTriangleTexCoord(input.vertexID);\n\n            output.positionCS  = pos;\n            output.texcoord.xy = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);\n\n            float4 projPos = output.positionCS * 0.5;\n            projPos.xy = projPos.xy + projPos.w;\n            output.texcoord.zw = projPos.xy;\n\n            return output;\n        }\n\n        half2 ClampVelocity(half2 velocity, half maxVelocity)\n        {\n            half len = length(velocity);\n            return (len > 0.0) ? min(len, maxVelocity) * (velocity * rcp(len)) : 0.0;\n        }\n\n        half2 GetVelocity(float2 uv)\n        {\n            // Unity motion vectors are forward motion vectors in screen UV space\n            half2 offsetUv = SAMPLE_TEXTURE2D_X(_MotionVectorTexture, sampler_LinearClamp, uv).xy;\n            return -offsetUv;\n        }\n\n        // Per-pixel camera velocity\n        half2 GetCameraVelocity(float4 uv)\n        {\n            #if UNITY_REVERSED_Z\n                half depth = SampleSceneDepth(uv.xy).x;\n            #else\n                half depth = lerp(UNITY_NEAR_CLIP_VALUE, 1, SampleSceneDepth(uv.xy).x);\n            #endif\n\n            float4 worldPos = float4(ComputeWorldSpacePosition(uv.xy, depth, UNITY_MATRIX_I_VP), 1.0);\n\n            float4 prevClipPos = mul(_PrevViewProjM, worldPos);\n            float4 curClipPos = mul(_ViewProjM, worldPos);\n\n            half2 prevPosCS = prevClipPos.xy / prevClipPos.w;\n            half2 curPosCS = curClipPos.xy / curClipPos.w;\n\n            // Backwards motion vectors\n            half2 velocity = (prevPosCS - curPosCS);\n            #if UNITY_UV_STARTS_AT_TOP\n                velocity.y = -velocity.y;\n            #endif\n            return ClampVelocity(velocity, _Clamp);\n        }\n\n        half4 GatherSample(half sampleNumber, half2 velocity, half invSampleCount, float2 centerUV, half randomVal, half velocitySign)\n        {\n            half  offsetLength = (sampleNumber + 0.5h) + (velocitySign * (randomVal - 0.5h));\n            float2 sampleUV = centerUV + (offsetLength * invSampleCount) * velocity * velocitySign;\n            return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, sampleUV);\n        }\n\n        half4 DoMotionBlur(VaryingsCMB input, int iterations, int useMotionVectors)\n        {\n            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n            float2 uv = UnityStereoTransformScreenSpaceTex(input.texcoord.xy);\n\n            half2 velocity;\n            if(useMotionVectors == 1)\n            {\n                velocity = GetVelocity(uv) * _Intensity;\n                // Scale back to -1, 1 from 0..1 to match GetCameraVelocity. A workaround to keep existing visual look.\n                // TODO: There's bug in GetCameraVelocity, which is using NDC and not UV\n                velocity *= 2;\n            }\n            else\n                velocity = GetCameraVelocity(float4(uv, input.texcoord.zw)) * _Intensity;\n\n            half randomVal = InterleavedGradientNoise(uv * _SourceSize.xy, 0);\n            half invSampleCount = rcp(iterations * 2.0);\n\n            half4 color = 0.0;\n\n            UNITY_UNROLL\n            for (int i = 0; i < iterations; i++)\n            {\n                color += GatherSample(i, velocity, invSampleCount, uv, randomVal, -1.0);\n                color += GatherSample(i, velocity, invSampleCount, uv, randomVal,  1.0);\n            }\n\n            #if _ENABLE_ALPHA_OUTPUT\n                return color * invSampleCount;\n            #else\n                  // NOTE: Rely on the compiler to eliminate .w computation above\n                return half4(color.xyz * invSampleCount, 1.0);\n            #endif\n        }\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n        LOD 100\n        ZTest Always ZWrite Off Cull Off\n\n        Pass\n        {\n            Name \"Camera Motion Blur - Low Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 2, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Camera Motion Blur - Medium Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 3, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Camera Motion Blur - High Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 4, 0);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Camera And Object Motion Blur - Low Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 2, 1);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Camera And Object Motion Blur - Medium Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 3, 1);\n                }\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"Camera And Object Motion Blur - High Quality\"\n\n            HLSLPROGRAM\n\n                half4 FragCMB(VaryingsCMB input) : SV_Target\n                {\n                    return DoMotionBlur(input, 4, 1);\n                }\n\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 136,
+      "contentStartLine": 4,
+      "contentEndLine": 135,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:148",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 148,
+      "hostEndLine": 155,
+      "contentStartLine": 149,
+      "contentEndLine": 154,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:162",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 162,
+      "hostEndLine": 169,
+      "contentStartLine": 163,
+      "contentEndLine": 168,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:176",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 176,
+      "hostEndLine": 183,
+      "contentStartLine": 177,
+      "contentEndLine": 182,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:190",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 190,
+      "hostEndLine": 197,
+      "contentStartLine": 191,
+      "contentEndLine": 196,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:204",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 204,
+      "hostEndLine": 211,
+      "contentStartLine": 205,
+      "contentEndLine": 210,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:218",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 218,
+      "hostEndLine": 225,
+      "contentStartLine": 219,
+      "contentEndLine": 224,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:148",
+      "embeddedStartLine": 149,
+      "hostStartLine": 149
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:162",
+      "embeddedStartLine": 163,
+      "hostStartLine": 163
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:176",
+      "embeddedStartLine": 177,
+      "hostStartLine": 177
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:190",
+      "embeddedStartLine": 191,
+      "hostStartLine": 191
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:204",
+      "embeddedStartLine": 205,
+      "hostStartLine": 205
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:218",
+      "embeddedStartLine": 219,
+      "hostStartLine": 219
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 229,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:VaryingsCMB",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 29,
+      "endLine": 34,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:VertCMB",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 36,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:ClampVelocity",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 55,
+      "endLine": 59,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:GetVelocity",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 61,
+      "endLine": 66,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:GetCameraVelocity",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 69,
+      "endLine": 91,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:GatherSample",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 93,
+      "endLine": 98,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:DoMotionBlur",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "startLine": 100,
+      "endLine": 135,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 229,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 135,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:3"
+    },
+    {
+      "startLine": 149,
+      "endLine": 154,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:148"
+    },
+    {
+      "startLine": 163,
+      "endLine": 168,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:162"
+    },
+    {
+      "startLine": 177,
+      "endLine": 182,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:176"
+    },
+    {
+      "startLine": 191,
+      "endLine": 196,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:190"
+    },
+    {
+      "startLine": 205,
+      "endLine": 210,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:204"
+    },
+    {
+      "startLine": 219,
+      "endLine": 224,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:218"
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:8:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:9:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:10:19",
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:11:19",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:12:19",
+    "sym:macro:_ViewProjM:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:17:9",
+    "sym:macro:_PrevViewProjM:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:18:9",
+    "sym:struct:VaryingsCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:16",
+    "sym:function:VertCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:21",
+    "sym:function:ClampVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:15",
+    "sym:function:GetVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:15",
+    "sym:function:GetCameraVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:15",
+    "sym:function:GatherSample:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:15",
+    "sym:function:DoMotionBlur:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:15",
+    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:138:5",
+    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:144:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:150:23",
+    "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:158:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:164:23",
+    "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:172:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:178:23",
+    "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:186:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:192:23",
+    "sym:pass:Pass 5:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:200:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:206:23",
+    "sym:pass:Pass 6:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:214:9",
+    "sym:function:FragCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:220:23",
+    "symv2:pragma:vertex:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:4:17",
+    "symv2:pragma:fragment:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:5:17",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:6:17",
+    "symv2:struct:VaryingsCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:29:16",
+    "symv2:field:positionCS:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:31:20",
+    "symv2:field:texcoord:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:32:20",
+    "symv2:function:VertCMB:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:21",
+    "symv2:parameter:input:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:36:40",
+    "symv2:function:ClampVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:15",
+    "symv2:parameter:velocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:35",
+    "symv2:parameter:maxVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:55:50",
+    "symv2:function:GetVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:15",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:34",
+    "symv2:function:GetCameraVelocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:15",
+    "symv2:parameter:uv:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:69:40",
+    "symv2:function:GatherSample:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:15",
+    "symv2:parameter:sampleNumber:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:33",
+    "symv2:parameter:velocity:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:53",
+    "symv2:parameter:invSampleCount:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:68",
+    "symv2:parameter:centerUV:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:91",
+    "symv2:parameter:randomVal:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:106",
+    "symv2:parameter:velocitySign:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:122",
+    "symv2:function:DoMotionBlur:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:15",
+    "symv2:parameter:input:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:40",
+    "symv2:parameter:iterations:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:51",
+    "symv2:parameter:useMotionVectors:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:100:67"
+  ]
+}

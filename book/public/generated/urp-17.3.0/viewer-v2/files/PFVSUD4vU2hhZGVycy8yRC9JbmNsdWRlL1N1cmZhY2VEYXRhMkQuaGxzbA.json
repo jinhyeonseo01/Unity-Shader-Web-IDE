@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.364Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1N1cmZhY2VEYXRhMkQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/SurfaceData2D.hlsl",
+  "language": "hlsl",
+  "lineCount": 39,
+  "source": "\n#ifndef SURFACE_DATA_2D_INCLUDED\n#define SURFACE_DATA_2D_INCLUDED\n\nstruct SurfaceData2D\n{\n    half3 albedo;\n    half alpha;\n    half4 mask;\n    half3 normalTS;\n#if defined(DEBUG_DISPLAY)\n    half3 normalWS;\n#endif\n};\n\nvoid InitializeSurfaceData(half3 albedo, half alpha, half4 mask, half3 normalTS, out SurfaceData2D surfaceData)\n{\n    surfaceData = (SurfaceData2D)0;\n\n    surfaceData.albedo = albedo;\n    surfaceData.alpha = alpha;\n    surfaceData.mask = mask;\n    surfaceData.normalTS = normalTS;\n}\n\nvoid InitializeSurfaceData(half3 albedo, half alpha, half4 mask, out SurfaceData2D surfaceData)\n{\n    const half3 normalTS = half3(0, 0, 1);\n\n    InitializeSurfaceData(albedo, alpha, mask, normalTS, surfaceData);\n}\n\nvoid InitializeSurfaceData(half3 albedo, half alpha, out SurfaceData2D surfaceData)\n{\n    InitializeSurfaceData(albedo, alpha, 1, surfaceData);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 39,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:SurfaceData2D",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "startLine": 5,
+      "endLine": 14,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:InitializeSurfaceData",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "startLine": 16,
+      "endLine": 24,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:InitializeSurfaceData",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "startLine": 26,
+      "endLine": 31,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:InitializeSurfaceData",
+      "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "startLine": 33,
+      "endLine": 36,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 39,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:SURFACE_DATA_2D_INCLUDED:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:3:9",
+    "sym:struct:SurfaceData2D:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:8",
+    "sym:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:6",
+    "sym:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:6",
+    "sym:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:6",
+    "symv2:struct:SurfaceData2D:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:8",
+    "symv2:field:albedo:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:7:11",
+    "symv2:field:alpha:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:8:10",
+    "symv2:field:mask:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:9:11",
+    "symv2:field:normalTS:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:10:11",
+    "symv2:field:normalWS:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:12:11",
+    "symv2:variable:albedo:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:7:11",
+    "symv2:variable:alpha:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:8:10",
+    "symv2:variable:mask:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:9:11",
+    "symv2:variable:normalTS:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:10:11",
+    "symv2:variable:normalWS:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:12:11",
+    "symv2:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:6",
+    "symv2:parameter:albedo:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:34",
+    "symv2:parameter:alpha:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:47",
+    "symv2:parameter:mask:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:60",
+    "symv2:parameter:normalTS:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:72",
+    "symv2:parameter:surfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:16:100",
+    "symv2:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:6",
+    "symv2:parameter:albedo:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:34",
+    "symv2:parameter:alpha:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:47",
+    "symv2:parameter:mask:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:60",
+    "symv2:parameter:surfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:26:84",
+    "symv2:function:InitializeSurfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:6",
+    "symv2:parameter:albedo:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:34",
+    "symv2:parameter:alpha:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:47",
+    "symv2:parameter:surfaceData:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:33:72"
+  ]
+}

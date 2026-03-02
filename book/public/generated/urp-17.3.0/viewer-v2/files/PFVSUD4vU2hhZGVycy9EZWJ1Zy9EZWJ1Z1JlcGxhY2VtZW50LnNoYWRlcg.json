@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.382Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9EZWJ1Z1JlcGxhY2VtZW50LnNoYWRlcg",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/DebugReplacement.shader",
+  "language": "shaderlab",
+  "lineCount": 118,
+  "source": "Shader \"Hidden/Universal Render Pipeline/Debug/DebugReplacement\"\n{\n    SubShader\n    {\n        Tags{\"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\" \"IgnoreProjector\" = \"True\"}\n\n        Pass\n        {\n            Name \"Vertex Attributes\"\n            Tags {\"LightMode\" = \"UniversalForward\"}\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #define DEBUG_DISPLAY\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl\"\n\n            //--------------------------------------\n            // GPU Instancing\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl\"\n\n            struct Attributes\n            {\n                float4 positionOS        : POSITION;\n                float4 texcoord0         : TEXCOORD0;\n                float4 texcoord1         : TEXCOORD1;\n                float4 texcoord2         : TEXCOORD2;\n                float4 texcoord3         : TEXCOORD3;\n                float4 texcoord4         : TEXCOORD4;\n                float4 texcoord5         : TEXCOORD5;\n                float4 texcoord6         : TEXCOORD6;\n                float4 texcoord7         : TEXCOORD7;\n                float4 color             : COLOR;\n                float4 normal            : NORMAL;\n                float4 tangent           : TANGENT;\n                UNITY_VERTEX_INPUT_INSTANCE_ID\n            };\n\n            struct Varyings\n            {\n                float4 positionCS : SV_POSITION;\n                float4 texcoord0  : TEXCOORD0;\n                float4 texcoord1  : TEXCOORD1;\n                float4 texcoord2  : TEXCOORD2;\n                float4 texcoord3  : TEXCOORD3;\n                float4 texcoord4  : TEXCOORD4;\n                float4 texcoord5  : TEXCOORD5;\n                float4 texcoord6  : TEXCOORD6;\n                float4 texcoord7  : TEXCOORD7;\n                float4 color      : COLOR;\n                float4 normal     : NORMAL;\n                float4 tangent    : TANGENT;\n            };\n\n            Varyings vert(Attributes input)\n            {\n                Varyings output;\n                UNITY_SETUP_INSTANCE_ID(input);\n                output.texcoord0 = input.texcoord0;\n                output.texcoord1 = input.texcoord1;\n                output.texcoord2 = input.texcoord2;\n                output.texcoord3 = input.texcoord3;\n                output.texcoord4 = input.texcoord4;\n                output.texcoord5 = input.texcoord5;\n                output.texcoord6 = input.texcoord6;\n                output.texcoord7 = input.texcoord7;\n                output.color     = input.color;\n                output.normal    = input.normal;\n                output.tangent   = input.tangent;\n                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);\n                return output;\n            }\n\n            half4 frag(Varyings input) : SV_TARGET\n            {\n                switch (_DebugVertexAttributeMode)\n                {\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD0:\n                        return input.texcoord0;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD1:\n                        return input.texcoord1;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD2:\n                        return input.texcoord2;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD3:\n                        return input.texcoord3;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD4:\n                        return input.texcoord4;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD5:\n                        return input.texcoord5;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD6:\n                        return input.texcoord6;\n                    case DEBUGVERTEXATTRIBUTEMODE_TEXCOORD7:\n                        return input.texcoord7;\n                    case DEBUGVERTEXATTRIBUTEMODE_COLOR:\n                        return input.color;\n                    case DEBUGVERTEXATTRIBUTEMODE_TANGENT:\n                        return input.tangent;\n                    case DEBUGVERTEXATTRIBUTEMODE_NORMAL:\n                        return input.normal;\n                    default:\n                        return half4(0, 0, 0, 1);\n                }\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Debug/DebugReplacement.shader:12",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 12,
+      "hostEndLine": 114,
+      "contentStartLine": 13,
+      "contentEndLine": 113,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Debug/DebugReplacement.shader:12",
+      "embeddedStartLine": 13,
+      "hostStartLine": 13
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 118,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:32:Attributes",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 32,
+      "endLine": 47,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/Debug/DebugReplacement.shader:49:Varyings",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 49,
+      "endLine": 63,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Debug/DebugReplacement.shader:65:vert",
+      "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
+      "parentScopeId": "scope:file:<URP>/Shaders/Debug/DebugReplacement.shader",
+      "startLine": 65,
+      "endLine": 82,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 118,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 13,
+      "endLine": 113,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Debug/DebugReplacement.shader:12"
+    }
+  ],
+  "symbolIds": [
+    "sym:subshader:SubShader 1:<URP>/Shaders/Debug/DebugReplacement.shader:3:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Debug/DebugReplacement.shader:7:9",
+    "sym:macro:DEBUG_DISPLAY:<URP>/Shaders/Debug/DebugReplacement.shader:18:21",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:20:23",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:21:23",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:25:36",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:29:23",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/Shaders/Debug/DebugReplacement.shader:30:23",
+    "sym:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
+    "sym:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
+    "sym:function:vert:<URP>/Shaders/Debug/DebugReplacement.shader:65:22",
+    "sym:function:frag:<URP>/Shaders/Debug/DebugReplacement.shader:84:19",
+    "symv2:pragma:target:<URP>/Shaders/Debug/DebugReplacement.shader:13:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Debug/DebugReplacement.shader:15:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Debug/DebugReplacement.shader:16:21",
+    "symv2:struct:Attributes:<URP>/Shaders/Debug/DebugReplacement.shader:32:20",
+    "symv2:field:positionOS:<URP>/Shaders/Debug/DebugReplacement.shader:34:24",
+    "symv2:field:texcoord0:<URP>/Shaders/Debug/DebugReplacement.shader:35:24",
+    "symv2:field:texcoord1:<URP>/Shaders/Debug/DebugReplacement.shader:36:24",
+    "symv2:field:texcoord2:<URP>/Shaders/Debug/DebugReplacement.shader:37:24",
+    "symv2:field:texcoord3:<URP>/Shaders/Debug/DebugReplacement.shader:38:24",
+    "symv2:field:texcoord4:<URP>/Shaders/Debug/DebugReplacement.shader:39:24",
+    "symv2:field:texcoord5:<URP>/Shaders/Debug/DebugReplacement.shader:40:24",
+    "symv2:field:texcoord6:<URP>/Shaders/Debug/DebugReplacement.shader:41:24",
+    "symv2:field:texcoord7:<URP>/Shaders/Debug/DebugReplacement.shader:42:24",
+    "symv2:field:color:<URP>/Shaders/Debug/DebugReplacement.shader:43:24",
+    "symv2:field:normal:<URP>/Shaders/Debug/DebugReplacement.shader:44:24",
+    "symv2:field:tangent:<URP>/Shaders/Debug/DebugReplacement.shader:45:24",
+    "symv2:struct:Varyings:<URP>/Shaders/Debug/DebugReplacement.shader:49:20",
+    "symv2:field:positionCS:<URP>/Shaders/Debug/DebugReplacement.shader:51:24",
+    "symv2:field:texcoord0:<URP>/Shaders/Debug/DebugReplacement.shader:52:24",
+    "symv2:field:texcoord1:<URP>/Shaders/Debug/DebugReplacement.shader:53:24",
+    "symv2:field:texcoord2:<URP>/Shaders/Debug/DebugReplacement.shader:54:24",
+    "symv2:field:texcoord3:<URP>/Shaders/Debug/DebugReplacement.shader:55:24",
+    "symv2:field:texcoord4:<URP>/Shaders/Debug/DebugReplacement.shader:56:24",
+    "symv2:field:texcoord5:<URP>/Shaders/Debug/DebugReplacement.shader:57:24",
+    "symv2:field:texcoord6:<URP>/Shaders/Debug/DebugReplacement.shader:58:24",
+    "symv2:field:texcoord7:<URP>/Shaders/Debug/DebugReplacement.shader:59:24",
+    "symv2:field:color:<URP>/Shaders/Debug/DebugReplacement.shader:60:24",
+    "symv2:field:normal:<URP>/Shaders/Debug/DebugReplacement.shader:61:24",
+    "symv2:field:tangent:<URP>/Shaders/Debug/DebugReplacement.shader:62:24",
+    "symv2:function:vert:<URP>/Shaders/Debug/DebugReplacement.shader:65:22",
+    "symv2:parameter:input:<URP>/Shaders/Debug/DebugReplacement.shader:65:38"
+  ]
+}

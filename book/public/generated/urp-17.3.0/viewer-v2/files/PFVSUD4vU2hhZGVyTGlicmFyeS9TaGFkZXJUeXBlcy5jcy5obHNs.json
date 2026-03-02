@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.339Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderTypes.cs.hlsl",
+  "language": "hlsl",
+  "lineCount": 21,
+  "source": "//\n// This file was automatically generated. Please don't edit by hand. Execute Editor command [ Edit > Rendering > Generate Shader Includes ] instead\n//\n\n#ifndef SHADERTYPES_CS_HLSL\n#define SHADERTYPES_CS_HLSL\n// Generated from UnityEngine.Rendering.Universal.ShaderInput+LightData\n// PackingRules = Exact\nstruct LightData\n{\n    float4 position;\n    float4 color;\n    float4 attenuation;\n    float4 spotDirection;\n    float4 occlusionProbeChannels;\n    uint layerMask;\n};\n\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 21,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:LightData",
+      "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "startLine": 9,
+      "endLine": 17,
+      "kind": "struct"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 21,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9",
+    "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8",
+    "symv2:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8",
+    "symv2:field:position:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:11:12",
+    "symv2:field:color:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:12:12",
+    "symv2:field:attenuation:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:13:12",
+    "symv2:field:spotDirection:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:14:12",
+    "symv2:field:occlusionProbeChannels:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:15:12",
+    "symv2:field:layerMask:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:16:10",
+    "symv2:variable:position:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:11:12",
+    "symv2:variable:color:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:12:12",
+    "symv2:variable:attenuation:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:13:12",
+    "symv2:variable:spotDirection:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:14:12",
+    "symv2:variable:occlusionProbeChannels:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:15:12",
+    "symv2:variable:layerMask:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:16:10"
+  ]
+}

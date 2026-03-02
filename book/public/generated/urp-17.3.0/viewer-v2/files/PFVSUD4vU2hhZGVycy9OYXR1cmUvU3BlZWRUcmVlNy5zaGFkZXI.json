@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.393Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Nature/SpeedTree7.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlNy5zaGFkZXI",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7.shader",
+  "language": "shaderlab",
+  "lineCount": 241,
+  "source": "Shader \"Universal Render Pipeline/Nature/SpeedTree7\"\n{\n    Properties\n    {\n        _Color(\"Main Color\", Color) = (1,1,1,1)\n        _HueVariation(\"Hue Variation\", Color) = (1.0,0.5,0.0,0.1)\n        _MainTex(\"Base (RGB) Trans (A)\", 2D) = \"white\" {}\n        _DetailTex(\"Detail\", 2D) = \"black\" {}\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        _Cutoff(\"Alpha Cutoff\", Range(0,1)) = 0.333\n        [MaterialEnum(Off,0,Front,1,Back,2)] _Cull(\"Cull\", Int) = 2\n        [MaterialEnum(None,0,Fastest,1,Fast,2,Better,3,Best,4,Palm,5)] _WindQuality(\"Wind Quality\", Range(0,5)) = 0\n    }\n\n    SubShader\n    {\n        Tags\n        {\n            \"Queue\" = \"Geometry\"\n            \"IgnoreProjector\" = \"True\"\n            \"RenderType\" = \"Opaque\"\n            \"DisableBatching\" = \"LODFading\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n            \"UniversalMaterialType\" = \"SimpleLit\"\n        }\n        LOD 400\n        Cull [_Cull]\n\n        Pass\n        {\n            Name \"ForwardLit\"\n            Tags { \"LightMode\" = \"UniversalForward\" }\n\n            AlphaToMask On\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile _ LOD_FADE_CROSSFADE\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile LOD_FADE_PERCENTAGE\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP\n            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options renderinglayer assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n            #define VERTEX_COLOR\n\n            #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE\n            #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1\n            #endif\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"SceneSelectionPass\"\n            Tags{\"LightMode\" = \"SceneSelectionPass\"}\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n            #define SCENESELECTIONPASS\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"ShadowCaster\"\n            Tags{\"LightMode\" = \"ShadowCaster\"}\n\n            ColorMask 0\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile _ LOD_FADE_CROSSFADE\n            #pragma multi_compile_vertex LOD_FADE_PERCENTAGE\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n            #define SHADOW_CASTER\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n\n            // This is used during shadow map generation to differentiate between directional and punctual light shadows, as they use different formulas to apply Normal Bias\n            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"GBuffer\"\n            Tags{\"LightMode\" = \"UniversalGBuffer\"}\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            #pragma vertex SpeedTree7Vert\n            #pragma fragment SpeedTree7Frag\n\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            //#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            //#pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile _ LOD_FADE_CROSSFADE\n            #pragma multi_compile LOD_FADE_PERCENTAGE\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl\"\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options renderinglayer assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n            #pragma shader_feature_local EFFECT_BUMP\n            #pragma shader_feature_local EFFECT_HUE_VARIATION\n\n            #define ENABLE_WIND\n            #define VERTEX_COLOR\n            #define GBUFFER\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags{\"LightMode\" = \"DepthOnly\"}\n\n            ColorMask R\n\n            HLSLPROGRAM\n\n            #pragma vertex SpeedTree7VertDepth\n            #pragma fragment SpeedTree7FragDepth\n\n            #pragma multi_compile _ LOD_FADE_CROSSFADE\n            #pragma multi_compile_vertex LOD_FADE_PERCENTAGE\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n\n            #define ENABLE_WIND\n            #define DEPTH_ONLY\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n\n            ENDHLSL\n        }\n\n        // This pass is used when drawing to a _CameraNormalsTexture texture\n        Pass\n        {\n            Name \"DepthNormals\"\n            Tags{\"LightMode\" = \"DepthNormals\"}\n\n            HLSLPROGRAM\n            #pragma vertex SpeedTree7VertDepthNormal\n            #pragma fragment SpeedTree7FragDepthNormal\n\n            #pragma multi_compile _ LOD_FADE_CROSSFADE\n            #pragma multi_compile_vertex LOD_FADE_PERCENTAGE\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling maxcount:50\n\n            #pragma shader_feature_local GEOM_TYPE_BRANCH GEOM_TYPE_BRANCH_DETAIL GEOM_TYPE_FROND GEOM_TYPE_LEAF GEOM_TYPE_MESH\n            #pragma shader_feature_local EFFECT_BUMP\n\n            #define ENABLE_WIND\n\n            #include \"SpeedTree7Input.hlsl\"\n            #include \"SpeedTree7Passes.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    Dependency \"BillboardShader\" = \"Universal Render Pipeline/Nature/SpeedTree7 Billboard\"\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n    CustomEditor \"SpeedTreeMaterialInspector\"\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:36",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 36,
+      "hostEndLine": 74,
+      "contentStartLine": 37,
+      "contentEndLine": 73,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:82",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 82,
+      "hostEndLine": 98,
+      "contentStartLine": 83,
+      "contentEndLine": 97,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:108",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 108,
+      "hostEndLine": 133,
+      "contentStartLine": 109,
+      "contentEndLine": 132,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:141",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 141,
+      "hostEndLine": 177,
+      "contentStartLine": 142,
+      "contentEndLine": 176,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:187",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 187,
+      "hostEndLine": 206,
+      "contentStartLine": 188,
+      "contentEndLine": 205,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:215",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 215,
+      "hostEndLine": 233,
+      "contentStartLine": 216,
+      "contentEndLine": 232,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:36",
+      "embeddedStartLine": 37,
+      "hostStartLine": 37
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:82",
+      "embeddedStartLine": 83,
+      "hostStartLine": 83
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:108",
+      "embeddedStartLine": 109,
+      "hostStartLine": 109
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:141",
+      "embeddedStartLine": 142,
+      "hostStartLine": 142
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:187",
+      "embeddedStartLine": 188,
+      "hostStartLine": 188
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:215",
+      "embeddedStartLine": 216,
+      "hostStartLine": 216
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree7.shader",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 241,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 241,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 37,
+      "endLine": 73,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:36"
+    },
+    {
+      "startLine": 83,
+      "endLine": 97,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:82"
+    },
+    {
+      "startLine": 109,
+      "endLine": 132,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:108"
+    },
+    {
+      "startLine": 142,
+      "endLine": 176,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:141"
+    },
+    {
+      "startLine": 188,
+      "endLine": 205,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:187"
+    },
+    {
+      "startLine": 216,
+      "endLine": 232,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Nature/SpeedTree7.shader:215"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Nature/SpeedTree7.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Nature/SpeedTree7.shader:15:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Nature/SpeedTree7.shader:29:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:53:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:54:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:55:36",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:64:21",
+    "sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:65:21",
+    "sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Nature/SpeedTree7.shader:68:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:71:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:72:23",
+    "sym:pass:Pass 2:<URP>/Shaders/Nature/SpeedTree7.shader:77:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:92:21",
+    "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7.shader:93:21",
+    "sym:macro:SCENESELECTIONPASS:<URP>/Shaders/Nature/SpeedTree7.shader:94:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:96:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:97:23",
+    "sym:pass:Pass 3:<URP>/Shaders/Nature/SpeedTree7.shader:101:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:121:21",
+    "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7.shader:122:21",
+    "sym:macro:SHADOW_CASTER:<URP>/Shaders/Nature/SpeedTree7.shader:123:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:131:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:132:23",
+    "sym:pass:Pass 4:<URP>/Shaders/Nature/SpeedTree7.shader:136:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:160:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:161:36",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:170:21",
+    "sym:macro:VERTEX_COLOR:<URP>/Shaders/Nature/SpeedTree7.shader:171:21",
+    "sym:macro:GBUFFER:<URP>/Shaders/Nature/SpeedTree7.shader:172:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:174:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:175:23",
+    "sym:pass:Pass 5:<URP>/Shaders/Nature/SpeedTree7.shader:180:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:200:21",
+    "sym:macro:DEPTH_ONLY:<URP>/Shaders/Nature/SpeedTree7.shader:201:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:203:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:204:23",
+    "sym:pass:Pass 6:<URP>/Shaders/Nature/SpeedTree7.shader:210:9",
+    "sym:macro:ENABLE_WIND:<URP>/Shaders/Nature/SpeedTree7.shader:228:21",
+    "sym:include:SpeedTree7Input.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:230:23",
+    "sym:include:SpeedTree7Passes.hlsl:<URP>/Shaders/Nature/SpeedTree7.shader:231:23",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:38:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:39:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:41:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:42:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:43:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:44:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:45:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:46:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:47:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:48:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:49:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:50:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:51:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:52:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:57:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:58:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:60:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:61:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:62:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:84:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:85:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:87:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:88:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:90:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:110:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:111:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:113:21",
+    "symv2:pragma:multi_compile_vertex:<URP>/Shaders/Nature/SpeedTree7.shader:114:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:116:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:117:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:119:21",
+    "symv2:pragma:multi_compile_vertex:<URP>/Shaders/Nature/SpeedTree7.shader:129:21",
+    "symv2:pragma:target:<URP>/Shaders/Nature/SpeedTree7.shader:142:21",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/Nature/SpeedTree7.shader:146:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:148:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:149:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:151:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:154:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:155:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:156:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:157:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Nature/SpeedTree7.shader:158:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:159:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:163:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:164:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:166:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:167:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:168:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:189:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:190:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:192:21",
+    "symv2:pragma:multi_compile_vertex:<URP>/Shaders/Nature/SpeedTree7.shader:193:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:195:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:196:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:198:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Nature/SpeedTree7.shader:216:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Nature/SpeedTree7.shader:217:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Nature/SpeedTree7.shader:219:21",
+    "symv2:pragma:multi_compile_vertex:<URP>/Shaders/Nature/SpeedTree7.shader:220:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Nature/SpeedTree7.shader:222:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Nature/SpeedTree7.shader:223:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:225:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Nature/SpeedTree7.shader:226:21"
+  ]
+}

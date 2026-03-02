@@ -24,6 +24,7 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 
 - 통합 인덱스(우선 진입점): `AGENTS.md`
 - Shader Viewer 런타임 명세: `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
+- Shader Viewer V2 인텔리센스 명세: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Reference Graph 런타임 명세(정본): `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - 생성 스크립트 명세(정본, mjs): `tools/GENERATION_SCRIPTS_SPEC.md`
 - 패키지 fallback 정책: `tools/PACKAGE_FALLBACK_POLICY.md`

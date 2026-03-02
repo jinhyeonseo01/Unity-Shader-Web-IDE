@@ -187,6 +187,10 @@ async function main() {
     path.join(xrefDir, "lit-key-symbols.md"),
   ]);
   runNodeScript(repoRoot, "generate-shader-viewer-index.mjs");
+  runNodeScript(repoRoot, "generate-shader-viewer-index-v2.mjs", [
+    "--unity-project-root",
+    projectRoot,
+  ]);
 
   const now = formatLocalDate();
   const graphViewDocPath = await writeShaderReferenceGraphPage({
@@ -254,6 +258,7 @@ async function main() {
   md.push(`- \`${generatedRootLabel}/graph-view/index.md\``);
   md.push("- `book/i18n/en/generated/graph-view/index.md` (EN)");
   md.push(`- \`${publicGeneratedRootLabel}/${urpDirName}/viewer/manifest.json\``);
+  md.push(`- \`${publicGeneratedRootLabel}/${urpDirName}/viewer-v2/manifest.json\``);
   md.push("");
   md.push("## 빠른 Shader Viewer");
   md.push("");
@@ -282,6 +287,7 @@ async function main() {
   process.stdout.write(` - ${graphViewDocPath}\n`);
   process.stdout.write(` - ${graphViewDocPathEn}\n`);
   process.stdout.write(` - ${viewerDir}\n`);
+  process.stdout.write(` - ${path.join(publicGeneratedRoot, urpDirName, "viewer-v2")}\n`);
 }
 
 main().catch((error) => {

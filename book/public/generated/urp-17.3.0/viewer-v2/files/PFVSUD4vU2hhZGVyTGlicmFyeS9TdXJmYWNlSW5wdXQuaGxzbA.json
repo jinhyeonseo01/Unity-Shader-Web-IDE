@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.347Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlSW5wdXQuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SurfaceInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 63,
+  "source": "#ifndef UNIVERSAL_INPUT_SURFACE_INCLUDED\n#define UNIVERSAL_INPUT_SURFACE_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n\nTEXTURE2D(_BaseMap);\nSAMPLER(sampler_BaseMap);\nUNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(_BaseMap);\nTEXTURE2D(_BumpMap);\nSAMPLER(sampler_BumpMap);\nTEXTURE2D(_EmissionMap);\nSAMPLER(sampler_EmissionMap);\n\n///////////////////////////////////////////////////////////////////////////////\n//                      Material Property Helpers                            //\n///////////////////////////////////////////////////////////////////////////////\nhalf Alpha(half albedoAlpha, half4 color, half cutoff)\n{\n#if !defined(_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A) && !defined(_GLOSSINESS_FROM_BASE_ALPHA)\n    half alpha = albedoAlpha * color.a;\n#else\n    half alpha = color.a;\n#endif\n\n    alpha = AlphaDiscard(alpha, cutoff);\n\n    return alpha;\n}\n\nhalf4 SampleAlbedoAlpha(float2 uv, TEXTURE2D_PARAM(albedoAlphaMap, sampler_albedoAlphaMap))\n{\n    return half4(SAMPLE_TEXTURE2D(albedoAlphaMap, sampler_albedoAlphaMap, uv));\n}\n\nhalf3 SampleNormal(float2 uv, TEXTURE2D_PARAM(bumpMap, sampler_bumpMap), half scale = half(1.0))\n{\n#ifdef _NORMALMAP\n    half4 n = SAMPLE_TEXTURE2D(bumpMap, sampler_bumpMap, uv);\n    #if BUMP_SCALE_NOT_SUPPORTED\n        return UnpackNormal(n);\n    #else\n        return UnpackNormalScale(n, scale);\n    #endif\n#else\n    return half3(0.0h, 0.0h, 1.0h);\n#endif\n}\n\nhalf3 SampleEmission(float2 uv, half3 emissionColor, TEXTURE2D_PARAM(emissionMap, sampler_emissionMap))\n{\n#ifndef _EMISSION\n    return 0;\n#else\n    return SAMPLE_TEXTURE2D(emissionMap, sampler_emissionMap, uv).rgb * emissionColor;\n#endif\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/SurfaceInput.hlsl",
+      "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 63,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:Alpha",
+      "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/SurfaceInput.hlsl",
+      "startLine": 21,
+      "endLine": 32,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 63,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_INPUT_SURFACE_INCLUDED:<URP>/ShaderLibrary/SurfaceInput.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/SurfaceInput.hlsl:4:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/SurfaceInput.hlsl:5:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl:<URP>/ShaderLibrary/SurfaceInput.hlsl:6:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl:<URP>/ShaderLibrary/SurfaceInput.hlsl:7:11",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/ShaderLibrary/SurfaceInput.hlsl:8:11",
+    "sym:function:Alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:6",
+    "sym:function:SampleAlbedoAlpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:34:7",
+    "sym:function:SampleNormal:<URP>/ShaderLibrary/SurfaceInput.hlsl:39:7",
+    "sym:function:SampleEmission:<URP>/ShaderLibrary/SurfaceInput.hlsl:53:7",
+    "symv2:function:Alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:6",
+    "symv2:parameter:albedoAlpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:17",
+    "symv2:parameter:color:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:36",
+    "symv2:parameter:cutoff:<URP>/ShaderLibrary/SurfaceInput.hlsl:21:48",
+    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:24:10",
+    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:26:10",
+    "symv2:variable:alpha:<URP>/ShaderLibrary/SurfaceInput.hlsl:31:12",
+    "symv2:variable:n:<URP>/ShaderLibrary/SurfaceInput.hlsl:42:11"
+  ]
+}

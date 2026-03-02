@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.451Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Terrain/TerrainLitAdd.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRBZGQuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitAdd.shader",
+  "language": "shaderlab",
+  "lineCount": 174,
+  "source": "Shader \"Hidden/Universal Render Pipeline/Terrain/Lit (Add Pass)\"\n{\n    Properties\n    {\n        // Layer count is passed down to guide height-blend enable/disable, due\n        // to the fact that heigh-based blend will be broken with multipass.\n        [HideInInspector] [PerRendererData] _NumLayersCount (\"Total Layer Count\", Float) = 1.0\n\n        // set by terrain engine\n        [HideInInspector] _Control(\"Control (RGBA)\", 2D) = \"red\" {}\n        [HideInInspector] _Splat3(\"Layer 3 (A)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat2(\"Layer 2 (B)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat1(\"Layer 1 (G)\", 2D) = \"white\" {}\n        [HideInInspector] _Splat0(\"Layer 0 (R)\", 2D) = \"white\" {}\n        [HideInInspector] _Normal3(\"Normal 3 (A)\", 2D) = \"bump\" {}\n        [HideInInspector] _Normal2(\"Normal 2 (B)\", 2D) = \"bump\" {}\n        [HideInInspector] _Normal1(\"Normal 1 (G)\", 2D) = \"bump\" {}\n        [HideInInspector] _Normal0(\"Normal 0 (R)\", 2D) = \"bump\" {}\n        [HideInInspector][Gamma] _Metallic0(\"Metallic 0\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector][Gamma] _Metallic1(\"Metallic 1\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector][Gamma] _Metallic2(\"Metallic 2\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector][Gamma] _Metallic3(\"Metallic 3\", Range(0.0, 1.0)) = 0.0\n        [HideInInspector] _Mask3(\"Mask 3 (A)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask2(\"Mask 2 (B)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask1(\"Mask 1 (G)\", 2D) = \"grey\" {}\n        [HideInInspector] _Mask0(\"Mask 0 (R)\", 2D) = \"grey\" {}\n        [HideInInspector] _Smoothness0(\"Smoothness 0\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness1(\"Smoothness 1\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness2(\"Smoothness 2\", Range(0.0, 1.0)) = 1.0\n        [HideInInspector] _Smoothness3(\"Smoothness 3\", Range(0.0, 1.0)) = 1.0\n\n        // used in fallback on old cards & base map\n        [HideInInspector] _BaseMap(\"BaseMap (RGB)\", 2D) = \"white\" {}\n        [HideInInspector] _BaseColor(\"Main Color\", Color) = (1,1,1,1)\n\n        [HideInInspector] _TerrainHolesTexture(\"Holes Map (RGB)\", 2D) = \"white\" {}\n    }\n\n    HLSLINCLUDE\n\n    #pragma multi_compile_fragment __ _ALPHATEST_ON\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags { \"Queue\" = \"Geometry-99\" \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\" \"UniversalMaterialType\" = \"Lit\" \"IgnoreProjector\" = \"True\"}\n\n        Pass\n        {\n            Name \"ForwardLit\"\n            Tags { \"LightMode\" = \"UniversalForward\" }\n            ZWrite Off\n            Blend One One\n            HLSLPROGRAM\n            #pragma target 3.0\n\n            #pragma vertex SplatmapVert\n            #pragma fragment SplatmapFragment\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS\n            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile _ SHADOWS_SHADOWMASK\n            #pragma multi_compile _ _LIGHT_LAYERS\n            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP\n            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS\n            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING\n            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ _LIGHT_COOKIES\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile _ DIRLIGHTMAP_COMBINED\n            #pragma multi_compile _ LIGHTMAP_ON\n            #pragma multi_compile_fragment _ LIGHTMAP_BICUBIC_SAMPLING\n            #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n\n            #pragma shader_feature_local_fragment _TERRAIN_BLEND_HEIGHT\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local_fragment _MASKMAP\n            // Sample normal in pixel shader when doing instancing\n            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL\n            #define TERRAIN_SPLAT_ADDPASS\n\n            #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE\n            #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1\n            #endif\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl\"\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"GBuffer\"\n            Tags{\"LightMode\" = \"UniversalGBuffer\"}\n\n            ZWrite Off\n            Blend 0 One One\n            Blend 1 One One\n            Blend 2 One One\n            Blend 3 One One\n            // disable the features that aren't needed for add pass deferred rendering\n            Blend 4 Off\n            Blend 5 Off\n            Blend 6 Off\n            ColorMask RGB 0 // Don't write .a to RT0.\n            ColorMask 0 4 // Don't write to RT4~6 (depth as color, shadow mask, rendering layer)\n            ColorMask 0 5\n            ColorMask 0 6\n\n            HLSLPROGRAM\n            #pragma target 4.5\n\n            // Deferred Rendering Path does not support the OpenGL-based graphics API:\n            // Desktop OpenGL, OpenGL ES 3.0, WebGL 2.0.\n            #pragma exclude_renderers gles3 glcore\n\n            #pragma vertex SplatmapVert\n            #pragma fragment SplatmapFragment\n\n            //Note that the GBuffer pass in TerrainLitAdd disables all of the lighting related features\n            //as any deferred lighting is calculated in the base pass or later in the lighting shaders\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN\n            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING\n            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH\n            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl\"\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING\n            #pragma multi_compile _ SHADOWS_SHADOWMASK\n            #pragma multi_compile _ DIRLIGHTMAP_COMBINED\n            #pragma multi_compile _ LIGHTMAP_ON\n            #pragma multi_compile_fragment _ LIGHTMAP_BICUBIC_SAMPLING\n            #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED\n\n            #pragma multi_compile_instancing\n            #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap\n\n            #pragma shader_feature_local _TERRAIN_BLEND_HEIGHT\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local _MASKMAP\n            // Sample normal in pixel shader when doing instancing\n            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL\n            #define TERRAIN_SPLAT_ADDPASS 1\n            #define TERRAIN_GBUFFER 1\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl\"\n            ENDHLSL\n        }\n    }\n    Fallback \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:39",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 39,
+      "hostEndLine": 43,
+      "contentStartLine": 40,
+      "contentEndLine": 42,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:55",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 55,
+      "hostEndLine": 102,
+      "contentStartLine": 56,
+      "contentEndLine": 101,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:124",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 124,
+      "hostEndLine": 169,
+      "contentStartLine": 125,
+      "contentEndLine": 168,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:39",
+      "embeddedStartLine": 40,
+      "hostStartLine": 40
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:55",
+      "embeddedStartLine": 56,
+      "hostStartLine": 56
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:124",
+      "embeddedStartLine": 125,
+      "hostStartLine": 125
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitAdd.shader",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitAdd.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 174,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 174,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 40,
+      "endLine": 42,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:39"
+    },
+    {
+      "startLine": 56,
+      "endLine": 101,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:55"
+    },
+    {
+      "startLine": 125,
+      "endLine": 168,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/Terrain/TerrainLitAdd.shader:124"
+    }
+  ],
+  "symbolIds": [
+    "sym:properties:Properties:<URP>/Shaders/Terrain/TerrainLitAdd.shader:3:5",
+    "sym:subshader:SubShader 1:<URP>/Shaders/Terrain/TerrainLitAdd.shader:45:5",
+    "sym:pass:Pass 1:<URP>/Shaders/Terrain/TerrainLitAdd.shader:49:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:75:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:76:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:84:36",
+    "sym:macro:TERRAIN_SPLAT_ADDPASS:<URP>/Shaders/Terrain/TerrainLitAdd.shader:94:21",
+    "sym:macro:SKIP_SHADOWS_LIGHT_INDEX_CHECK:<URP>/Shaders/Terrain/TerrainLitAdd.shader:97:21",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:100:23",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:101:23",
+    "sym:pass:Pass 2:<URP>/Shaders/Terrain/TerrainLitAdd.shader:105:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:142:36",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:152:36",
+    "sym:macro:TERRAIN_SPLAT_ADDPASS:<URP>/Shaders/Terrain/TerrainLitAdd.shader:164:21",
+    "sym:macro:TERRAIN_GBUFFER:<URP>/Shaders/Terrain/TerrainLitAdd.shader:165:21",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:167:23",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitAdd.shader:168:23",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:41:13",
+    "symv2:pragma:target:<URP>/Shaders/Terrain/TerrainLitAdd.shader:56:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitAdd.shader:58:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:59:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:63:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:64:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:65:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:66:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:67:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:68:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:69:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:70:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:71:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:72:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:73:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:74:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:80:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:81:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:82:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:83:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Terrain/TerrainLitAdd.shader:85:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Terrain/TerrainLitAdd.shader:86:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:87:21",
+    "symv2:pragma:shader_feature_local_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:89:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:90:21",
+    "symv2:pragma:shader_feature_local_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:91:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:93:21",
+    "symv2:pragma:target:<URP>/Shaders/Terrain/TerrainLitAdd.shader:125:21",
+    "symv2:pragma:exclude_renderers:<URP>/Shaders/Terrain/TerrainLitAdd.shader:129:21",
+    "symv2:pragma:vertex:<URP>/Shaders/Terrain/TerrainLitAdd.shader:131:21",
+    "symv2:pragma:fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:132:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:138:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:139:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:140:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:141:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:146:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:147:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:148:21",
+    "symv2:pragma:multi_compile:<URP>/Shaders/Terrain/TerrainLitAdd.shader:149:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:150:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:151:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:153:21",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/Terrain/TerrainLitAdd.shader:154:21",
+    "symv2:pragma:multi_compile_instancing:<URP>/Shaders/Terrain/TerrainLitAdd.shader:156:21",
+    "symv2:pragma:instancing_options:<URP>/Shaders/Terrain/TerrainLitAdd.shader:157:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:159:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:160:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:161:21",
+    "symv2:pragma:shader_feature_local:<URP>/Shaders/Terrain/TerrainLitAdd.shader:163:21"
+  ]
+}

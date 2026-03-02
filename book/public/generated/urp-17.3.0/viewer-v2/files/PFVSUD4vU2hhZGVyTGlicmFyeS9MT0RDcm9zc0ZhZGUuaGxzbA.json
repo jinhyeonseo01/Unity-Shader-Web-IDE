@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.330Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MT0RDcm9zc0ZhZGUuaGxzbA",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LODCrossFade.hlsl",
+  "language": "hlsl",
+  "lineCount": 27,
+  "source": "#ifndef UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED\n#define UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl\"\n\nfloat _DitheringTextureInvSize;\n\nTEXTURE2D(_DitheringTexture);\n\nhalf CopySign(half x, half s)\n{\n    return (s >= 0) ? abs(x) : -abs(x);\n}\n\nvoid LODFadeCrossFade(float4 positionCS)\n{\n    half2 uv = positionCS.xy * _DitheringTextureInvSize;\n\n    half d = SAMPLE_TEXTURE2D(_DitheringTexture, sampler_PointRepeat, uv).a;\n\n    d = unity_LODFade.x - CopySign(d, unity_LODFade.x);\n\n    clip(d);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 27,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:CopySign",
+      "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "startLine": 10,
+      "endLine": 13,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:LODFadeCrossFade",
+      "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/LODCrossFade.hlsl",
+      "startLine": 15,
+      "endLine": 24,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 27,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED:<URP>/ShaderLibrary/LODCrossFade.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/LODCrossFade.hlsl:4:11",
+    "sym:function:CopySign:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:6",
+    "sym:function:LODFadeCrossFade:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:6",
+    "symv2:variable:_DitheringTextureInvSize:<URP>/ShaderLibrary/LODCrossFade.hlsl:6:7",
+    "symv2:function:CopySign:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:6",
+    "symv2:parameter:x:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:20",
+    "symv2:parameter:s:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:28",
+    "symv2:function:LODFadeCrossFade:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:6",
+    "symv2:parameter:positionCS:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:30",
+    "symv2:variable:uv:<URP>/ShaderLibrary/LODCrossFade.hlsl:17:11",
+    "symv2:variable:d:<URP>/ShaderLibrary/LODCrossFade.hlsl:19:10"
+  ]
+}

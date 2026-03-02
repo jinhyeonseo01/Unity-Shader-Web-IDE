@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.335Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9QYXJ0aWNsZXNJbnN0YW5jaW5nLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ParticlesInstancing.hlsl",
+  "language": "hlsl",
+  "lineCount": 67,
+  "source": "#ifndef UNIVERSAL_PARTICLESINSTANCING_INCLUDED\n#define UNIVERSAL_PARTICLESINSTANCING_INCLUDED\n\n#if defined(UNITY_PROCEDURAL_INSTANCING_ENABLED) && !defined(SHADER_TARGET_SURFACE_ANALYSIS)\n#define UNITY_PARTICLE_INSTANCING_ENABLED\n#endif\n\n#if defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n\n#ifndef UNITY_PARTICLE_INSTANCE_DATA\n#define UNITY_PARTICLE_INSTANCE_DATA DefaultParticleInstanceData\n#endif\n\nstruct DefaultParticleInstanceData\n{\n    float3x4 transform;\n    uint color;\n    float animFrame;\n};\n\nStructuredBuffer<UNITY_PARTICLE_INSTANCE_DATA> unity_ParticleInstanceData;\nfloat4 unity_ParticleUVShiftData;\nhalf unity_ParticleUseMeshColors;\n\nvoid ParticleInstancingMatrices(out float4x4 objectToWorld, out float4x4 worldToObject)\n{\n    UNITY_PARTICLE_INSTANCE_DATA data = unity_ParticleInstanceData[unity_InstanceID];\n\n    // transform matrix\n    objectToWorld._11_21_31_41 = float4(data.transform._11_21_31, 0.0f);\n    objectToWorld._12_22_32_42 = float4(data.transform._12_22_32, 0.0f);\n    objectToWorld._13_23_33_43 = float4(data.transform._13_23_33, 0.0f);\n    objectToWorld._14_24_34_44 = float4(data.transform._14_24_34, 1.0f);\n\n    // inverse transform matrix (TODO: replace with a library implementation if/when available)\n    float3x3 worldToObject3x3;\n    worldToObject3x3[0] = objectToWorld[1].yzx * objectToWorld[2].zxy - objectToWorld[1].zxy * objectToWorld[2].yzx;\n    worldToObject3x3[1] = objectToWorld[0].zxy * objectToWorld[2].yzx - objectToWorld[0].yzx * objectToWorld[2].zxy;\n    worldToObject3x3[2] = objectToWorld[0].yzx * objectToWorld[1].zxy - objectToWorld[0].zxy * objectToWorld[1].yzx;\n\n    float det = dot(objectToWorld[0].xyz, worldToObject3x3[0]);\n\n    worldToObject3x3 = transpose(worldToObject3x3);\n\n    worldToObject3x3 *= rcp(det);\n\n    float3 worldToObjectPosition = mul(worldToObject3x3, -objectToWorld._14_24_34);\n\n    worldToObject._11_21_31_41 = float4(worldToObject3x3._11_21_31, 0.0f);\n    worldToObject._12_22_32_42 = float4(worldToObject3x3._12_22_32, 0.0f);\n    worldToObject._13_23_33_43 = float4(worldToObject3x3._13_23_33, 0.0f);\n    worldToObject._14_24_34_44 = float4(worldToObjectPosition, 1.0f);\n}\n\nvoid ParticleInstancingSetup()\n{\n    ParticleInstancingMatrices(UNITY_MATRIX_M, unity_WorldToObject);\n}\n\n#else\n\nvoid ParticleInstancingSetup() {}\n\n#endif\n\n#endif // UNIVERSAL_PARTICLESINSTANCING_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 67,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:DefaultParticleInstanceData",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "startLine": 14,
+      "endLine": 19,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:ParticleInstancingMatrices",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "startLine": 25,
+      "endLine": 53,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:55:ParticleInstancingSetup",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "startLine": 55,
+      "endLine": 58,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:62:ParticleInstancingSetup",
+      "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "parentScopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "startLine": 62,
+      "endLine": 62,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 67,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARTICLESINSTANCING_INCLUDED:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:2:9",
+    "sym:macro:UNITY_PARTICLE_INSTANCING_ENABLED:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:5:9",
+    "sym:macro:UNITY_PARTICLE_INSTANCE_DATA:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:11:9",
+    "sym:struct:DefaultParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8",
+    "sym:function:ParticleInstancingMatrices:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:6",
+    "sym:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:55:6",
+    "sym:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:62:6",
+    "symv2:struct:DefaultParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8",
+    "symv2:field:transform:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:16:14",
+    "symv2:field:color:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:17:10",
+    "symv2:field:animFrame:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:18:11",
+    "symv2:variable:transform:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:16:14",
+    "symv2:variable:color:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:17:10",
+    "symv2:variable:animFrame:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:18:11",
+    "symv2:variable:unity_ParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:21:48",
+    "symv2:variable:unity_ParticleUVShiftData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:22:8",
+    "symv2:variable:unity_ParticleUseMeshColors:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:23:6",
+    "symv2:function:ParticleInstancingMatrices:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:6",
+    "symv2:parameter:objectToWorld:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:46",
+    "symv2:parameter:worldToObject:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:74",
+    "symv2:variable:data:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:27:34",
+    "symv2:variable:worldToObject3x3:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:36:14",
+    "symv2:variable:det:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:41:11",
+    "symv2:variable:worldToObjectPosition:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:47:12",
+    "symv2:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:55:6",
+    "symv2:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:62:6"
+  ]
+}

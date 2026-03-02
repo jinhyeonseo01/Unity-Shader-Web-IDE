@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.253Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRmlsdGVyaW5nLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Filtering.hlsl",
+  "language": "hlsl",
+  "lineCount": 173,
+  "source": "#ifndef UNITY_FILTERING_INCLUDED\n#define UNITY_FILTERING_INCLUDED\n\n// Basic B-Spline of the 2nd degree (3rd order, support = 4).\n// The fractional coordinate of each part is assumed to be in the [0, 1] range.\n// https://www.desmos.com/calculator/479pgatwlt\n//\n// Sample use-case:\n// float2 xy = uv * resolution.xy;\n// float2 ic = floor(xy);    // Note-centered (primal grid)\n// float2 fc = 1 - frac(xy); // Inverse-translate the filter centered around 0.5\n// Then pass x = fc.\n//\nreal2 BSpline2Left(real2 x)\n{\n    return 0.5 * x * x;\n}\n\nreal2 BSpline2Middle(real2 x)\n{\n    return (1 - x) * x + 0.5;\n}\n\nreal2 BSpline2Right(real2 x)\n{\n    return (0.5 * x - 1) * x + 0.5;\n}\n\n// Basic B-Spline of the 3nd degree (4th order, support = 4).\n// The fractional coordinate of each part is assumed to be in the [0, 1] range.\n// https://www.desmos.com/calculator/479pgatwlt\n//\n// Sample use-case:\n// float2 xy = uv * resolution.xy;\n// float2 ic = round(xy) + 0.5; // Cell-centered (dual grid)\n// float2 fc = ic - xy;         // Inverse-translate the the filter around 0.5 with a wrap\n// Then pass x = fc.\n//\nreal2 BSpline3Leftmost(real2 x)\n{\n    return 0.16666667 * x * x * x;\n}\n\nreal2 BSpline3MiddleLeft(real2 x)\n{\n    return 0.16666667 + x * (0.5 + x * (0.5 - x * 0.5));\n}\n\nreal2 BSpline3MiddleRight(real2 x)\n{\n    return 0.66666667 + x * (-1.0 + 0.5 * x) * x;\n}\n\nreal2 BSpline3Rightmost(real2 x)\n{\n    return 0.16666667 + x * (-0.5 + x * (0.5 - x * 0.16666667));\n}\n\n// Compute weights & offsets for 4x bilinear taps for the bicubic B-Spline filter.\n// The fractional coordinate should be in the [0, 1] range (centered on 0.5).\n// Inspired by: http://vec3.ca/bicubic-filtering-in-fewer-taps/\nvoid BicubicFilter(float2 fracCoord, out float2 weights[2], out float2 offsets[2])\n{\n    float2 r  = BSpline3Rightmost(fracCoord);\n    float2 mr = BSpline3MiddleRight(fracCoord);\n    float2 ml = BSpline3MiddleLeft(fracCoord);\n    float2 l  = 1.0 - mr - ml - r;\n\n    weights[0] = r + mr;\n    weights[1] = ml + l;\n    offsets[0] = -1.0 + mr * rcp(weights[0]);\n    offsets[1] =  1.0 + l * rcp(weights[1]);\n}\n\n// Compute weights & offsets for 4x bilinear taps for the biquadratic B-Spline filter.\n// The fractional coordinate should be in the [0, 1] range (centered on 0.5).\n// Inspired by: http://vec3.ca/bicubic-filtering-in-fewer-taps/\nvoid BiquadraticFilter(float2 fracCoord, out float2 weights[2], out float2 offsets[2])\n{\n    float2 l = BSpline2Left(fracCoord);\n    float2 m = BSpline2Middle(fracCoord);\n    float2 r = 1.0 - l - m;\n\n    // Compute offsets for 4x bilinear taps for the quadratic B-Spline reconstruction kernel.\n    // 0: lerp between left and middle\n    // 1: lerp between middle and right\n    weights[0] = l + 0.5 * m;\n    weights[1] = r + 0.5 * m;\n    offsets[0] = -0.5 + 0.5 * m * rcp(weights[0]);\n    offsets[1] =  0.5 + r * rcp(weights[1]);\n}\n\n// texSize = (width, height, 1/width, 1/height)\nfloat4 SampleTexture2DBiquadratic(TEXTURE2D_PARAM(tex, smp), float2 coord, float4 texSize)\n{\n    float2 xy = coord * texSize.xy;\n    float2 ic = floor(xy);\n    float2 fc = frac(xy);\n\n    float2 weights[2], offsets[2];\n    BiquadraticFilter(1.0 - fc, weights, offsets); // Inverse-translate the filter centered around 0.5\n\n    // Apply the viewport scale right at the end.\n    return weights[0].x * weights[0].y * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[0].y)) * (texSize.zw * 1.0), 1.0), 0.0)  // Top left\n         + weights[1].x * weights[0].y * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[0].y)) * (texSize.zw * 1.0), 1.0), 0.0)  // Top right\n         + weights[0].x * weights[1].y * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[1].y)) * (texSize.zw * 1.0), 1.0), 0.0)  // Bottom left\n         + weights[1].x * weights[1].y * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[1].y)) * (texSize.zw * 1.0), 1.0), 0.0); // Bottom right\n}\n\n// texSize = (width, height, 1/width, 1/height)\nfloat4 SampleTexture2DBicubic(TEXTURE2D_PARAM(tex, smp), float2 coord, float4 texSize, float2 maxCoord, uint unused /* needed to match signature of texarray version below */)\n{\n    float2 xy = coord * texSize.xy + 0.5;\n    float2 ic = floor(xy);\n    float2 fc = frac(xy);\n\n    float2 weights[2], offsets[2];\n    BicubicFilter(fc, weights, offsets);\n\n    return weights[0].y * (weights[0].x * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[0].y) - 0.5) * texSize.zw, maxCoord), 0.0)  +\n                           weights[1].x * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[0].y) - 0.5) * texSize.zw, maxCoord), 0.0)) +\n           weights[1].y * (weights[0].x * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[1].y) - 0.5) * texSize.zw, maxCoord), 0.0)  +\n                           weights[1].x * SAMPLE_TEXTURE2D_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[1].y) - 0.5) * texSize.zw, maxCoord), 0.0));\n}\n\nfloat4 SampleTexture2DArrayBicubic(TEXTURE2D_ARRAY_PARAM(tex, smp), float2 coord, float slice, float4 texSize)\n{\n    float2 xy = coord * texSize.xy + 0.5;\n    float2 ic = floor(xy);\n    float2 fc = frac(xy);\n\n    float2 weights[2], offsets[2];\n    BicubicFilter(fc, weights, offsets);\n\n    return weights[0].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY(tex, smp, (ic + float2(offsets[0].x, offsets[0].y) - 0.5) * texSize.zw, slice).rgba  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY(tex, smp, (ic + float2(offsets[1].x, offsets[0].y) - 0.5) * texSize.zw, slice).rgba) +\n           weights[1].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY(tex, smp, (ic + float2(offsets[0].x, offsets[1].y) - 0.5) * texSize.zw, slice).rgba  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY(tex, smp, (ic + float2(offsets[1].x, offsets[1].y) - 0.5) * texSize.zw, slice).rgba);\n}\n\nfloat4 SampleTexture2DArrayBicubicLOD(TEXTURE2D_ARRAY_PARAM(tex, smp), float2 coord, float slice, float4 texSize, int lod)\n{\n    float2 xy = coord * texSize.xy + 0.5;\n    float2 ic = floor(xy);\n    float2 fc = frac(xy);\n\n    float2 weights[2], offsets[2];\n    BicubicFilter(fc, weights, offsets);\n\n    return weights[0].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, (ic + float2(offsets[0].x, offsets[0].y) - 0.5) * texSize.zw, slice, lod).rgba  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, (ic + float2(offsets[1].x, offsets[0].y) - 0.5) * texSize.zw, slice, lod).rgba) +\n           weights[1].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, (ic + float2(offsets[0].x, offsets[1].y) - 0.5) * texSize.zw, slice, lod).rgba  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, (ic + float2(offsets[1].x, offsets[1].y) - 0.5) * texSize.zw, slice, lod).rgba);\n}\n\n// texSize = (width, height, 1/width, 1/height)\n// texture array version for XR single-pass\nfloat4 SampleTexture2DBicubic(TEXTURE2D_ARRAY_PARAM(tex, smp), float2 coord, float4 texSize, float2 maxCoord, uint slice)\n{\n    float2 xy = coord * texSize.xy + 0.5;\n    float2 ic = floor(xy);\n    float2 fc = frac(xy);\n\n    float2 weights[2], offsets[2];\n    BicubicFilter(fc, weights, offsets);\n\n    return weights[0].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[0].y) - 0.5) * texSize.zw, maxCoord), slice, 0.0)  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[0].y) - 0.5) * texSize.zw, maxCoord), slice, 0.0)) +\n           weights[1].y * (weights[0].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, min((ic + float2(offsets[0].x, offsets[1].y) - 0.5) * texSize.zw, maxCoord), slice, 0.0)  +\n                           weights[1].x * SAMPLE_TEXTURE2D_ARRAY_LOD(tex, smp, min((ic + float2(offsets[1].x, offsets[1].y) - 0.5) * texSize.zw, maxCoord), slice, 0.0));\n}\n#endif // UNITY_FILTERING_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 173,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:14:BSpline2Left",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 14,
+      "endLine": 17,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:19:BSpline2Middle",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 19,
+      "endLine": 22,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:24:BSpline2Right",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 24,
+      "endLine": 27,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:39:BSpline3Leftmost",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 39,
+      "endLine": 42,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:44:BSpline3MiddleLeft",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 44,
+      "endLine": 47,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:49:BSpline3MiddleRight",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 49,
+      "endLine": 52,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:54:BSpline3Rightmost",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 54,
+      "endLine": 57,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:62:BicubicFilter",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 62,
+      "endLine": 73,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:78:BiquadraticFilter",
+      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Filtering.hlsl",
+      "startLine": 78,
+      "endLine": 91,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 173,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_FILTERING_INCLUDED:<CORE>/ShaderLibrary/Filtering.hlsl:2:9",
+    "sym:function:BSpline2Left:<CORE>/ShaderLibrary/Filtering.hlsl:14:7",
+    "sym:function:BSpline2Middle:<CORE>/ShaderLibrary/Filtering.hlsl:19:7",
+    "sym:function:BSpline2Right:<CORE>/ShaderLibrary/Filtering.hlsl:24:7",
+    "sym:function:BSpline3Leftmost:<CORE>/ShaderLibrary/Filtering.hlsl:39:7",
+    "sym:function:BSpline3MiddleLeft:<CORE>/ShaderLibrary/Filtering.hlsl:44:7",
+    "sym:function:BSpline3MiddleRight:<CORE>/ShaderLibrary/Filtering.hlsl:49:7",
+    "sym:function:BSpline3Rightmost:<CORE>/ShaderLibrary/Filtering.hlsl:54:7",
+    "sym:function:BicubicFilter:<CORE>/ShaderLibrary/Filtering.hlsl:62:6",
+    "sym:function:BiquadraticFilter:<CORE>/ShaderLibrary/Filtering.hlsl:78:6",
+    "sym:function:SampleTexture2DBiquadratic:<CORE>/ShaderLibrary/Filtering.hlsl:94:8",
+    "sym:function:SampleTexture2DBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:111:8",
+    "sym:function:SampleTexture2DArrayBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:126:8",
+    "sym:function:SampleTexture2DArrayBicubicLOD:<CORE>/ShaderLibrary/Filtering.hlsl:141:8",
+    "sym:function:SampleTexture2DBicubic:<CORE>/ShaderLibrary/Filtering.hlsl:158:8",
+    "symv2:function:BSpline2Left:<CORE>/ShaderLibrary/Filtering.hlsl:14:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:14:26",
+    "symv2:function:BSpline2Middle:<CORE>/ShaderLibrary/Filtering.hlsl:19:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:19:28",
+    "symv2:function:BSpline2Right:<CORE>/ShaderLibrary/Filtering.hlsl:24:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:24:27",
+    "symv2:function:BSpline3Leftmost:<CORE>/ShaderLibrary/Filtering.hlsl:39:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:39:30",
+    "symv2:function:BSpline3MiddleLeft:<CORE>/ShaderLibrary/Filtering.hlsl:44:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:44:32",
+    "symv2:function:BSpline3MiddleRight:<CORE>/ShaderLibrary/Filtering.hlsl:49:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:49:33",
+    "symv2:function:BSpline3Rightmost:<CORE>/ShaderLibrary/Filtering.hlsl:54:7",
+    "symv2:parameter:x:<CORE>/ShaderLibrary/Filtering.hlsl:54:31",
+    "symv2:function:BicubicFilter:<CORE>/ShaderLibrary/Filtering.hlsl:62:6",
+    "symv2:parameter:fracCoord:<CORE>/ShaderLibrary/Filtering.hlsl:62:27",
+    "symv2:variable:r:<CORE>/ShaderLibrary/Filtering.hlsl:64:12",
+    "symv2:variable:mr:<CORE>/ShaderLibrary/Filtering.hlsl:65:12",
+    "symv2:variable:ml:<CORE>/ShaderLibrary/Filtering.hlsl:66:12",
+    "symv2:variable:l:<CORE>/ShaderLibrary/Filtering.hlsl:67:6",
+    "symv2:function:BiquadraticFilter:<CORE>/ShaderLibrary/Filtering.hlsl:78:6",
+    "symv2:parameter:fracCoord:<CORE>/ShaderLibrary/Filtering.hlsl:78:31",
+    "symv2:variable:l:<CORE>/ShaderLibrary/Filtering.hlsl:80:6",
+    "symv2:variable:m:<CORE>/ShaderLibrary/Filtering.hlsl:81:12",
+    "symv2:variable:r:<CORE>/ShaderLibrary/Filtering.hlsl:82:12",
+    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:96:12",
+    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:97:12",
+    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:98:12",
+    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:113:12",
+    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:114:12",
+    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:115:12",
+    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:128:12",
+    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:129:12",
+    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:130:12",
+    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:143:12",
+    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:144:12",
+    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:145:12",
+    "symv2:variable:xy:<CORE>/ShaderLibrary/Filtering.hlsl:160:12",
+    "symv2:variable:ic:<CORE>/ShaderLibrary/Filtering.hlsl:161:12",
+    "symv2:variable:fc:<CORE>/ShaderLibrary/Filtering.hlsl:162:12"
+  ]
+}

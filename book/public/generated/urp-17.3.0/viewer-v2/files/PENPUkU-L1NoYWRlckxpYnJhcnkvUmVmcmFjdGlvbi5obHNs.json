@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.275Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmVmcmFjdGlvbi5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Refraction.hlsl",
+  "language": "hlsl",
+  "lineCount": 71,
+  "source": "#ifndef UNITY_REFRACTION_INCLUDED\n#define UNITY_REFRACTION_INCLUDED\n\n//-----------------------------------------------------------------------------\n// Util refraction\n//-----------------------------------------------------------------------------\n\nstruct RefractionModelResult\n{\n    real  dist;       // length of the transmission during refraction through the shape\n    float3 positionWS; // out ray position\n    real3 rayWS;      // out ray direction\n};\n\nRefractionModelResult RefractionModelSphere(real3 V, float3 positionWS, real3 normalWS, real ior, real thickness)\n{\n    // Sphere shape model:\n    //  We approximate locally the shape of the object as sphere, that is tangent to the shape.\n    //  The sphere has a diameter of {thickness}\n    //  The center of the sphere is at {positionWS} - {normalWS} * {thickness} * 0.5\n    //\n    //  So the light is refracted twice: in and out of the tangent sphere\n\n    // First refraction (tangent sphere in)\n    // Refracted ray\n    real3 R1 = refract(-V, normalWS, 1.0 / ior);\n    // Center of the tangent sphere\n    real3 C = positionWS - normalWS * thickness * 0.5;\n\n    // Second refraction (tangent sphere out)\n    real NoR1 = dot(normalWS, R1);\n    // Optical depth within the sphere\n    real dist = -NoR1 * thickness;\n    // Out hit point in the tangent sphere\n    real3 P1 = positionWS + R1 * dist;\n    // Out normal\n    real3 N1 = SafeNormalize(C - P1);\n    // Out refracted ray\n    real3 R2 = refract(R1, N1, ior);\n    real N1oR2 = dot(N1, R2);\n    real VoR1 = dot(V, R1);\n\n    RefractionModelResult result;\n    result.dist = dist;\n    result.positionWS = P1;\n    result.rayWS = R2;\n\n    return result;\n}\n\nRefractionModelResult RefractionModelBox(real3 V, float3 positionWS, real3 normalWS, real ior, real thickness)\n{\n    // Plane shape model:\n    //  We approximate locally the shape of the object as a plane with normal {normalWS} at {positionWS}\n    //  with a thickness {thickness}\n\n    // Refracted ray\n    real3 R = refract(-V, normalWS, 1.0 / ior);\n\n    // Optical depth within the thin plane\n    real dist = thickness / max(dot(R, -normalWS), 1e-5f);\n\n    RefractionModelResult result;\n    result.dist = dist;\n    result.positionWS = positionWS + R * dist;\n    result.rayWS = -V;\n\n    return result;\n}\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 71,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Refraction.hlsl:8:RefractionModelResult",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 8,
+      "endLine": 13,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:15:RefractionModelSphere",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 15,
+      "endLine": 49,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Refraction.hlsl:51:RefractionModelBox",
+      "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Refraction.hlsl",
+      "startLine": 51,
+      "endLine": 69,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 71,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNITY_REFRACTION_INCLUDED:<CORE>/ShaderLibrary/Refraction.hlsl:2:9",
+    "sym:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
+    "sym:function:RefractionModelSphere:<CORE>/ShaderLibrary/Refraction.hlsl:15:23",
+    "sym:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23",
+    "symv2:struct:RefractionModelResult:<CORE>/ShaderLibrary/Refraction.hlsl:8:8",
+    "symv2:field:dist:<CORE>/ShaderLibrary/Refraction.hlsl:10:11",
+    "symv2:field:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:11:12",
+    "symv2:field:rayWS:<CORE>/ShaderLibrary/Refraction.hlsl:12:11",
+    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:10:11",
+    "symv2:variable:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:11:12",
+    "symv2:variable:rayWS:<CORE>/ShaderLibrary/Refraction.hlsl:12:11",
+    "symv2:function:RefractionModelSphere:<CORE>/ShaderLibrary/Refraction.hlsl:15:23",
+    "symv2:parameter:V:<CORE>/ShaderLibrary/Refraction.hlsl:15:51",
+    "symv2:parameter:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:15:61",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/Refraction.hlsl:15:79",
+    "symv2:parameter:ior:<CORE>/ShaderLibrary/Refraction.hlsl:15:94",
+    "symv2:parameter:thickness:<CORE>/ShaderLibrary/Refraction.hlsl:15:104",
+    "symv2:variable:R1:<CORE>/ShaderLibrary/Refraction.hlsl:26:11",
+    "symv2:variable:C:<CORE>/ShaderLibrary/Refraction.hlsl:28:11",
+    "symv2:variable:NoR1:<CORE>/ShaderLibrary/Refraction.hlsl:31:10",
+    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:33:10",
+    "symv2:variable:P1:<CORE>/ShaderLibrary/Refraction.hlsl:35:11",
+    "symv2:variable:N1:<CORE>/ShaderLibrary/Refraction.hlsl:37:11",
+    "symv2:variable:R2:<CORE>/ShaderLibrary/Refraction.hlsl:39:11",
+    "symv2:variable:N1oR2:<CORE>/ShaderLibrary/Refraction.hlsl:40:10",
+    "symv2:variable:VoR1:<CORE>/ShaderLibrary/Refraction.hlsl:41:10",
+    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:43:27",
+    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:48:12",
+    "symv2:function:RefractionModelBox:<CORE>/ShaderLibrary/Refraction.hlsl:51:23",
+    "symv2:parameter:V:<CORE>/ShaderLibrary/Refraction.hlsl:51:48",
+    "symv2:parameter:positionWS:<CORE>/ShaderLibrary/Refraction.hlsl:51:58",
+    "symv2:parameter:normalWS:<CORE>/ShaderLibrary/Refraction.hlsl:51:76",
+    "symv2:parameter:ior:<CORE>/ShaderLibrary/Refraction.hlsl:51:91",
+    "symv2:parameter:thickness:<CORE>/ShaderLibrary/Refraction.hlsl:51:101",
+    "symv2:variable:R:<CORE>/ShaderLibrary/Refraction.hlsl:58:11",
+    "symv2:variable:dist:<CORE>/ShaderLibrary/Refraction.hlsl:61:10",
+    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:63:27",
+    "symv2:variable:result:<CORE>/ShaderLibrary/Refraction.hlsl:68:12"
+  ]
+}

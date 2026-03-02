@@ -48,6 +48,7 @@ Primary request flow:
 5. Global layout/UI shell is in `src/layouts/DocsLayout.astro`.
 6. On generated code pages, Shader Viewer client runtime is lazy-loaded from:
    - `src/scripts/shader-viewer/bootstrap.ts`
+   - `src/scripts/shader-viewer-v2/bootstrap.ts` (V2 route only)
    - `src/scripts/shader-viewer/languages.ts`
    - `src/scripts/shader-viewer/monaco-cdn.ts`
    - `src/scripts/shader-viewer/types.ts`
@@ -88,18 +89,30 @@ Helper libs:
 
 ## 5. Shader Viewer Data Contracts
 
-Versioned viewer root:
+Versioned viewer roots:
 
-- `book/public/generated/<version>/viewer/`
+- `book/public/generated/<version>/viewer/` (v1)
+- `book/public/generated/<version>/viewer-v2/` (v2)
 
-Key files:
+Key files (v1):
 
-- `manifest.json`
-  - File list, symbol chunk list, include graph, builtin docs.
-- `files/<fileKey>.json`
+- `viewer/manifest.json`
+  - File list, include graph, symbol chunk index path, builtin docs.
+- `viewer/files/<fileKey>.json`
   - Per-file source, outline, includes, embedded block mappings.
-- `symbols/all.json` (or chunks)
-  - Global symbol table + references.
+- `viewer/symbols/symbol-index.json` + `viewer/symbols/symbol-*.json`
+  - Global symbol/reference chunks + `buildVersion` cache validation metadata.
+
+Key files (v2):
+
+- `viewer-v2/manifest.json`
+  - File list, include graph, `languageCatalogPath`, `symbolIndexPath`.
+- `viewer-v2/files/<fileKey>.json`
+  - Per-file source + `blockMap/sourceMap/localScopes/tokenContexts`.
+- `viewer-v2/language-catalog.json`
+  - Keyword/extension/definition category catalog for tokenizer and providers.
+- `viewer-v2/symbols/symbol-index.json` + `viewer-v2/symbols/symbol-*.json`
+  - Chunked project symbol/reference store (`~1MB` target chunks).
 
 Coordinate convention:
 
@@ -181,6 +194,9 @@ If you need to change X, start here:
 - Shader viewer runtime features (goto/ref/hover/outline/history):
   - `src/scripts/shader-viewer/bootstrap.ts`
   - `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
+- Shader viewer V2 worker-intellisense runtime:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Viewer language/token styling:
   - `src/scripts/shader-viewer/languages.ts`
   - `src/styles/site.css`

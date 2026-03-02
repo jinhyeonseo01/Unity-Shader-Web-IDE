@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.503Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUlZpc2liaWxpdHlNZXNoSGVscGVyLmhsc2w",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+  "language": "hlsl",
+  "lineCount": 36,
+  "source": "// Helper include for using XRVisibilityMesh vertex shader \n#include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\nstruct AttributesXR\n{\n    float4 vertex : POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nVaryings VertVisibilityMeshXR(AttributesXR IN)\n{\n    Varyings OUT;\n    UNITY_SETUP_INSTANCE_ID(IN);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);\n\n    OUT.positionCS = mul(UNITY_MATRIX_M, float4(IN.vertex.xy * float2(2.0f, -2.0f) + float2(-1.0f, 1.0), UNITY_NEAR_CLIP_VALUE, 1.0f));\n    \n#if defined(UNITY_STEREO_INSTANCING_ENABLED)\n    OUT.stereoTargetEyeIndexAsRTArrayIdx = IN.vertex.z;    \n#elif defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n    if (unity_StereoEyeIndex != uint(IN.vertex.z))\n        OUT.positionCS = float4(0.0f, 0.0f, 0.0f, 0.0f);\n#endif\n\n    // Mimic same logic of GetFullScreenTriangleVertexPosition, where the v is flipped\n    // This matches the orientation of the screen to avoid additional y-flips\n#if UNITY_UV_STARTS_AT_TOP\n    OUT.texcoord.xy = DYNAMIC_SCALING_APPLY_SCALEBIAS((OUT.positionCS.xy) * float2(0.5f, -0.5f) + float2(0.5f, 0.5f));\n#else\n    OUT.texcoord.xy = DYNAMIC_SCALING_APPLY_SCALEBIAS((OUT.positionCS.xy) * float2(0.5f, 0.5f) + float2(0.5f, 0.5f));\n#endif\n    \n    return OUT;\n}\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 36,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:AttributesXR",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "startLine": 5,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:VertVisibilityMeshXR",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "startLine": 11,
+      "endLine": 35,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 36,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:2:11",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:3:11",
+    "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+    "sym:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10",
+    "symv2:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+    "symv2:field:vertex:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:7:12",
+    "symv2:function:VertVisibilityMeshXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:10",
+    "symv2:parameter:IN:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:44",
+    "symv2:variable:OUT:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:13:14",
+    "symv2:variable:OUT:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:34:12"
+  ]
+}

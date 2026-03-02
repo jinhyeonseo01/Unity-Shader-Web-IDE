@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.501Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/XR/XRMirrorView.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuc2hhZGVy",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.shader",
+  "language": "shaderlab",
+  "lineCount": 35,
+  "source": "Shader \"Hidden/Universal Render Pipeline/XR/XRMirrorView\"\n{\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        HLSLINCLUDE\n            // Foveated rendering currently not supported in dxc on metal\n            #pragma never_use_dxc metal\n        ENDHLSL\n\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinear\n                #pragma multi_compile_local_fragment _ HDR_COLORSPACE_CONVERSION_AND_ENCODING\n                #pragma multi_compile_fragment _ DISABLE_TEXTURE2D_X_ARRAY\n\n                #if defined(DISABLE_TEXTURE2D_X_ARRAY)\n                #define SRC_TEXTURE2D_X_ARRAY 0\n                #else\n                #define SRC_TEXTURE2D_X_ARRAY 1\n                #endif\n                #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRMirrorView.hlsl\"\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",
+  "blockMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:7",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 7,
+      "hostEndLine": 10,
+      "contentStartLine": 8,
+      "contentEndLine": 9,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:16",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 16,
+      "hostEndLine": 29,
+      "contentStartLine": 17,
+      "contentEndLine": 28,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:7",
+      "embeddedStartLine": 8,
+      "hostStartLine": 8
+    },
+    {
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:16",
+      "embeddedStartLine": 17,
+      "hostStartLine": 17
+    }
+  ],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.shader",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.shader",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 35,
+      "kind": "file"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 35,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 8,
+      "endLine": 9,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:7"
+    },
+    {
+      "startLine": 17,
+      "endLine": 28,
+      "languageContext": "embedded-hlsl",
+      "blockId": "blk:<URP>/Shaders/XR/XRMirrorView.shader:16"
+    }
+  ],
+  "symbolIds": [
+    "sym:subshader:SubShader 1:<URP>/Shaders/XR/XRMirrorView.shader:3:5",
+    "sym:pass:Pass 1:<URP>/Shaders/XR/XRMirrorView.shader:12:9",
+    "sym:macro:SRC_TEXTURE2D_X_ARRAY:<URP>/Shaders/XR/XRMirrorView.shader:23:25",
+    "sym:macro:SRC_TEXTURE2D_X_ARRAY:<URP>/Shaders/XR/XRMirrorView.shader:25:25",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl:<URP>/Shaders/XR/XRMirrorView.shader:27:40",
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRMirrorView.hlsl:<URP>/Shaders/XR/XRMirrorView.shader:28:27",
+    "symv2:pragma:never_use_dxc:<URP>/Shaders/XR/XRMirrorView.shader:9:21",
+    "symv2:pragma:vertex:<URP>/Shaders/XR/XRMirrorView.shader:17:25",
+    "symv2:pragma:fragment:<URP>/Shaders/XR/XRMirrorView.shader:18:25",
+    "symv2:pragma:multi_compile_local_fragment:<URP>/Shaders/XR/XRMirrorView.shader:19:25",
+    "symv2:pragma:multi_compile_fragment:<URP>/Shaders/XR/XRMirrorView.shader:20:25"
+  ]
+}

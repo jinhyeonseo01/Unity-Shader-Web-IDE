@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-03-02T07:21:10.407Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhPbmx5UGFzcy5obHNs",
+  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 64,
+  "source": "#ifndef UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED\n#define UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\nVaryingsDepthOnlyParticle DepthOnlyVertex(AttributesDepthOnlyParticle input)\n{\n    VaryingsDepthOnlyParticle output = (VaryingsDepthOnlyParticle)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.vertex.xyz);\n    output.clipPos = vertexInput.positionCS;\n\n    #if defined(_ALPHATEST_ON)\n        output.color = GetParticleColor(input.color);\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            #if defined(UNITY_PARTICLE_INSTANCING_ENABLED)\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords.xyxy, 0.0);\n            #else\n                GetParticleTexcoords(output.texcoord, output.texcoord2AndBlend, input.texcoords, input.texcoordBlend);\n            #endif\n        #else\n            GetParticleTexcoords(output.texcoord, input.texcoords.xy);\n        #endif\n    #endif\n\n    return output;\n}\n\nhalf DepthOnlyFragment(VaryingsDepthOnlyParticle input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    // Check if we need to discard...\n    #if defined(_ALPHATEST_ON)\n        float2 uv = input.texcoord;\n        half4 vertexColor = input.color;\n        half4 baseColor = _BaseColor;\n\n        #if defined(_FLIPBOOKBLENDING_ON)\n            float3 blendUv = input.texcoord2AndBlend;\n        #else\n            float3 blendUv = float3(0,0,0);\n        #endif\n\n        half4 albedo = BlendTexture(TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap), uv, blendUv) * baseColor;\n        half4 colorAddSubDiff = half4(0, 0, 0, 0);\n        #if defined (_COLORADDSUBDIFF_ON)\n            colorAddSubDiff = _BaseColorAddSubDiff;\n        #endif\n\n        albedo = MixParticleColor(albedo, vertexColor, colorAddSubDiff);\n        AlphaDiscard(albedo.a, _Cutoff);\n    #endif\n\n    return input.clipPos.z;\n}\n\n#endif // UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 64,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:DepthOnlyVertex",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "startLine": 6,
+      "endLine": 31,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 64,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "sym:macro:UNIVERSAL_PARTICLES_LIT_DEPTH_ONLY_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:2:9",
+    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:4:11",
+    "sym:function:DepthOnlyVertex:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27",
+    "sym:function:DepthOnlyFragment:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:6",
+    "symv2:function:DepthOnlyVertex:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:27",
+    "symv2:parameter:input:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:6:71",
+    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:8:31",
+    "symv2:variable:vertexInput:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:13:26",
+    "symv2:variable:output:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:30:12",
+    "symv2:variable:uv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:40:16",
+    "symv2:variable:vertexColor:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:41:15",
+    "symv2:variable:baseColor:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:42:15",
+    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:45:20",
+    "symv2:variable:blendUv:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:47:20",
+    "symv2:variable:albedo:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:50:15",
+    "symv2:variable:colorAddSubDiff:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:51:15"
+  ]
+}
