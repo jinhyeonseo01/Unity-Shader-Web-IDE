@@ -85,7 +85,19 @@ function collectValueCandidates(
     pushSymbolCompletion(out, symbol, "file symbol · ", 14, prefix);
   }
 
-  for (const symbol of store.getDomainSymbolsByPrefix("value", prefix, 1200)) {
+  for (const openDoc of store.getOpenDocuments()) {
+    if (openDoc.fileId === doc.fileId) continue;
+    if (!includeTargets.has(openDoc.fileId)) continue;
+    for (const symbol of openDoc.symbols) {
+      if (symbol.kind === "include" || symbol.kind === "pragma" || symbol.kind === "field" || symbol.kind === "parameter") continue;
+      pushSymbolCompletion(out, symbol, "include symbol · ", 18, prefix);
+    }
+  }
+
+  const projectValueSymbols = prefix
+    ? store.getDomainSymbolsByPrefix("value", prefix, 1200)
+    : store.getDomainSymbols("value").slice(0, 1200);
+  for (const symbol of projectValueSymbols) {
     if (symbol.fileId === doc.fileId) continue;
     if (includeTargets.has(symbol.fileId)) {
       pushSymbolCompletion(out, symbol, "include symbol · ", 20, prefix);

@@ -1,4 +1,4 @@
-import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
+import type { ViewerV2DomainKind, ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import { routeQueryContext } from "../router/context-router";
@@ -72,11 +72,30 @@ function scoreSymbol(symbol: ViewerV2Symbol, fileId: string, line: number, inclu
   return score;
 }
 
-function resolveDomainForContext(contextKind: ReturnType<typeof routeQueryContext>["kind"]): "macro" | "include" | "type" | "value" {
-  if (contextKind === "Directive") return "macro";
-  if (contextKind === "IncludeLiteral") return "include";
-  if (contextKind === "TypePos") return "type";
-  return "value";
+function resolveDomainsForContext(contextKind: ReturnType<typeof routeQueryContext>["kind"]): ViewerV2DomainKind[] {
+  if (contextKind === "Directive") return ["macro"];
+  if (contextKind === "IncludeLiteral") return ["include"];
+  if (contextKind === "TypePos") return ["type"];
+  // Macro invocation sites (e.g. FOO(...)) are routed as value positions in many cases.
+  // Query both domains to avoid missing goto-definition on macro calls.
+  return ["value", "macro"];
+}
+
+function mergeDomainSymbolsByName(
+  store: IndexStore,
+  domains: ViewerV2DomainKind[],
+  name: string,
+): ViewerV2Symbol[] {
+  const merged: ViewerV2Symbol[] = [];
+  const seen = new Set<string>();
+  for (const domain of domains) {
+    for (const symbol of store.getDomainSymbolsByName(domain, name)) {
+      if (seen.has(symbol.symbolId)) continue;
+      seen.add(symbol.symbolId);
+      merged.push(symbol);
+    }
+  }
+  return merged;
 }
 
 function resolveMemberDefinition(
@@ -132,13 +151,19 @@ export function resolveDefinitions(
   const binding = resolveIdentifierBinding(store, doc, word, position.line).binding;
   const includeTargets = store.getIncludeTargetsTransitive(fileId);
   includeTargets.add(fileId);
-  const domain = resolveDomainForContext(context.kind);
-  const domainSymbols = store.getDomainSymbolsByName(domain, word);
+  const domainSymbols = mergeDomainSymbolsByName(store, resolveDomainsForContext(context.kind), word);
   const mergedSymbols = [...domainSymbols];
   if (binding?.symbolId) {
     const symbol = store.getProjectSymbolById(binding.symbolId) || doc.symbols.find((item) => item.symbolId === binding.symbolId) || null;
     if (symbol) {
       mergedSymbols.unshift(symbol);
+    }
+  }
+  if (mergedSymbols.length === 0) {
+    // Final fallback for symbols that are present in project maps but were not selected by domain routing.
+    for (const symbol of store.getProjectSymbolsByName(word)) {
+      if (!includeTargets.has(symbol.fileId) && symbol.fileId !== fileId) continue;
+      mergedSymbols.push(symbol);
     }
   }
 

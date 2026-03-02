@@ -57,12 +57,44 @@ type ParsedFunction = {
 type ParsedFunctionParam = {
   name: string;
   typeName: string;
-  colOffset: number;
+  line: number;
+  col: number;
 };
 
-function parseFunctionParams(fn: ParsedFunction): ParsedFunctionParam[] {
+function isIdentifierBoundary(text: string, start: number, length: number): boolean {
+  const left = text[start - 1] || "";
+  const right = text[start + length] || "";
+  const isWord = (ch: string) => /[A-Za-z0-9_]/.test(ch);
+  return !isWord(left) && !isWord(right);
+}
+
+function findIdentifierInSignature(
+  lines: string[],
+  startLine: number,
+  endLine: number,
+  identifier: string,
+  cursorLine: number,
+  cursorCol: number,
+): { line: number; col: number } | null {
+  for (let lineNo = Math.max(startLine, cursorLine); lineNo <= endLine; lineNo += 1) {
+    const text = stripLineComment(lines[lineNo - 1] || "");
+    let searchStart = lineNo === cursorLine ? Math.max(0, cursorCol - 1) : 0;
+    while (searchStart < text.length) {
+      const found = text.indexOf(identifier, searchStart);
+      if (found < 0) break;
+      if (isIdentifierBoundary(text, found, identifier.length)) {
+        return { line: lineNo, col: found + 1 };
+      }
+      searchStart = found + identifier.length;
+    }
+  }
+  return null;
+}
+
+function parseFunctionParams(lines: string[], fn: ParsedFunction): ParsedFunctionParam[] {
   const out: ParsedFunctionParam[] = [];
-  let searchCursor = 0;
+  let cursorLine = fn.nameLine;
+  let cursorCol = fn.nameCol + fn.name.length;
   for (const segment of splitTopLevelCommaSegments(fn.params)) {
     let raw = segment.text.trim();
     if (!raw || raw === "void") continue;
@@ -81,19 +113,24 @@ function parseFunctionParams(fn: ParsedFunction): ParsedFunctionParam[] {
     const paramName = nameMatch[1];
     const typeName = raw.slice(0, nameMatch.index).trim();
     if (!typeName) continue;
-
-    let colOffset = fn.signature.indexOf(paramName, searchCursor);
-    if (colOffset < 0) {
-      colOffset = fn.signature.indexOf(paramName);
-    }
-    if (colOffset >= 0) {
-      searchCursor = colOffset + paramName.length;
+    const found = findIdentifierInSignature(
+      lines,
+      fn.nameLine,
+      fn.signatureEndLine,
+      paramName,
+      cursorLine,
+      cursorCol,
+    );
+    if (found) {
+      cursorLine = found.line;
+      cursorCol = found.col + paramName.length;
     }
 
     out.push({
       name: paramName,
       typeName,
-      colOffset: Math.max(0, colOffset),
+      line: found?.line || fn.nameLine,
+      col: Math.max(1, found?.col || fn.nameCol),
     });
   }
   return out;
@@ -679,14 +716,15 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         kind: "function",
       });
 
-      for (const param of parseFunctionParams(fn)) {
-        const paramCol = fn.nameCol + param.colOffset;
+      for (const param of parseFunctionParams(lines, fn)) {
+        const paramLine = param.line + lineOffset;
+        const paramCol = param.col;
         symbols.push({
-          symbolId: symbolId("parameter", param.name, fileId, fnLine, paramCol),
+          symbolId: symbolId("parameter", param.name, fileId, paramLine, paramCol),
           fileId,
           kind: "parameter",
           name: param.name,
-          range: makeRange(fnLine, paramCol, fnLine, paramCol + param.name.length),
+          range: makeRange(paramLine, paramCol, paramLine, paramCol + param.name.length),
           detail: param.typeName,
           scopeId: fnScopeId,
           containerSymbolId: fnId,

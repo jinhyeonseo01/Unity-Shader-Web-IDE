@@ -96,6 +96,39 @@ function trySetToken(target: Map<string, WeightedToken>, token: WeightedToken): 
   }
 }
 
+function collectKnownTypeNames(store: IndexStore, fileId: string): Set<string> {
+  const names = new Set<string>();
+  const push = (value: string | null | undefined) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    if (!normalized) return;
+    names.add(normalized);
+  };
+
+  for (const symbol of store.getDomainSymbols("type")) {
+    if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+    push(symbol.name);
+  }
+
+  const doc = store.getDocument(fileId);
+  if (doc) {
+    for (const symbol of doc.symbols) {
+      if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+      push(symbol.name);
+    }
+    const includeTargets = store.getIncludeTargetsTransitive(fileId);
+    includeTargets.add(fileId);
+    for (const openDoc of store.getOpenDocuments()) {
+      if (!includeTargets.has(openDoc.fileId)) continue;
+      for (const symbol of openDoc.symbols) {
+        if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+        push(symbol.name);
+      }
+    }
+  }
+
+  return names;
+}
+
 export function resolveSemanticTokens(
   store: IndexStore,
   fileId: string,
@@ -110,6 +143,7 @@ export function resolveSemanticTokens(
   }
 
   const lexicalSet = store.getLexicalSet();
+  const knownTypeNames = collectKnownTypeNames(store, fileId);
   const weighted = new Map<string, WeightedToken>();
   const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
 
@@ -162,6 +196,25 @@ export function resolveSemanticTokens(
       };
       trySetToken(weighted, weightedToken);
     }
+  }
+
+  // Keep lexical-first policy, but add semantic type overlays for user-defined
+  // struct/alias/cbuffer names (including include-chain/open-doc declarations).
+  // This makes parameter/local declaration type names consistently visible.
+  for (const token of doc.tokens) {
+    const lowered = token.name.toLowerCase();
+    if (!knownTypeNames.has(lowered)) continue;
+    if (lexicalSet.has(lowered)) continue;
+    if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
+    const weightedToken: WeightedToken = {
+      line: token.line,
+      startCol: token.startCol,
+      length: Math.max(1, token.endCol - token.startCol),
+      tokenType: "type",
+      tokenModifiers: [],
+      precedence: PRECEDENCE.declaration,
+    };
+    trySetToken(weighted, weightedToken);
   }
 
   const tokens = [...weighted.values()]

@@ -66,6 +66,7 @@ Monaco (Main Thread)
    - `include`, `pragma`, `macro`, `struct`, `field`, `cbuffer`, `function`, `parameter`, `variable`, `type-alias`
    - 전역 변수(`static/const` 포함) 선언은 multi-line initializer(`={...}`) 구문까지 추적해 수집한다.
    - 함수 파라미터는 semantic/default/attribute suffix를 제거한 뒤 이름/타입을 추출한다(예: `Varyings input : SV_Target`).
+   - 함수 파라미터 심볼 range는 정규화된 signature 문자열이 아니라 원본 signature line/column 좌표를 기준으로 기록한다(semantic token drift 방지).
    - 함수 본문 로컬 변수는 file-scope와 동일 선언 파서 경로를 재사용해 qualifier/멀티라인 선언을 수집한다.
    - `cbuffer` 내부 멤버도 `field` 심볼로 수집한다.
    - `struct/cbuffer` 본문에서 object-like `#define` 매크로 토큰만 있는 줄은 매크로 본문을 제한적(깊이 제한)으로 전개해 field 추출을 시도한다.
@@ -205,13 +206,15 @@ Monaco (Main Thread)
 5. `project`
 6. `builtin-fallback`
 7. include 지시문(`include`/`include_with_pragmas`)에서 F12는 `literal -> range -> same-line` 순으로 target을 탐색한다.
+8. 일반 식 컨텍스트(`ValuePos`)의 식별자도 매크로 호출 가능성을 고려해 `value + macro` 도메인을 함께 조회한다.
 
 자동완성 기본 규칙:
 1. 현재 문서 심볼 + include graph 연결 파일 심볼 + 프로젝트 전역 심볼(prefix match)을 병합한다.
 2. include graph 연결 파일 심볼을 일반 프로젝트 심볼보다 우선한다(직접 include + include 체인 transitive 포함).
 3. `Ctrl(Cmd)+Space`에서 스코프 체인(local/function -> file/global) 심볼을 키워드보다 우선 노출한다.
-4. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
-5. completion/definition/hover/signature/reference 질의 전에는 pending `updateDocument` 디바운스를 flush해 `.` 직후 stale 문서 질의 비율을 낮춘다.
+4. prefix가 비어 있는 강제 completion에서도 로컬/파일 전역/열린 include 문서/프로젝트 전역 심볼을 제한 수량으로 노출한다.
+5. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
+6. completion/definition/hover/signature/reference 질의 전에는 pending `updateDocument` 디바운스를 flush해 `.` 직후 stale 문서 질의 비율을 낮춘다.
 
 ## 8. UX 계약
 
@@ -243,6 +246,7 @@ Monaco (Main Thread)
    - 내장 키워드/타입/intrinsic 이름(`half`, `float`, `sin`, `atan2` 등)은 semantic overlay에서 제외하고 Monarch 토크나이저 색을 우선한다.
    - 전처리 라인(`#...`)은 lexical(Monarch) 우선으로 처리하며 semantic token은 발급하지 않는다.
    - `#define` 라인은 `#define` 접두어와 매크로 이름만 preprocessor/macro로 토큰화하고, 치환식 본문은 일반 lexical 규칙을 적용한다.
+   - 사용자 정의 타입(struct/type-alias/cbuffer) 이름은 include-chain/open document를 포함해 semantic `type` 토큰으로 오버레이해 함수 파라미터/로컬 선언 타입 하이라이트를 보강한다.
    - heuristic token fallback은 `degraded(token-only)` 모드에서만 허용한다.
 5. diagnostics provider는 `PARSE_* -> PREPROC_* -> SEMANTIC_*` 3-stage merge 순서를 고정한다.
 
