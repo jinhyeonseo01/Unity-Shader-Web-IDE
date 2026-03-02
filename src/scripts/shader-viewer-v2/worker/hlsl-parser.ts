@@ -126,6 +126,129 @@ function extractIdentifiers(line: string): Array<{ name: string; startCol: numbe
   return out;
 }
 
+type VariableDeclarationMatch = {
+  typeName: string;
+  names: Array<{ name: string; line: number; col: number }>;
+  endLine: number;
+};
+
+function escapeRegExp(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function collectStatement(lines: string[], startLine: number, endLine: number): { statement: string; endLine: number } | null {
+  let statement = "";
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  for (let lineNo = startLine; lineNo <= endLine; lineNo += 1) {
+    const text = stripLineComment(lines[lineNo - 1] || "");
+    for (let idx = 0; idx < text.length; idx += 1) {
+      const ch = text[idx];
+      if (ch === "(") paren += 1;
+      else if (ch === ")") paren = Math.max(0, paren - 1);
+      else if (ch === "[") bracket += 1;
+      else if (ch === "]") bracket = Math.max(0, bracket - 1);
+      else if (ch === "{") brace += 1;
+      else if (ch === "}") brace = Math.max(0, brace - 1);
+      statement += ch;
+      if (ch === ";" && paren === 0 && bracket === 0 && brace === 0) {
+        return { statement, endLine: lineNo };
+      }
+    }
+    statement += "\n";
+  }
+  return null;
+}
+
+function findTopLevelAssignmentIndex(input: string): number {
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  for (let idx = 0; idx < input.length; idx += 1) {
+    const ch = input[idx];
+    if (ch === "(") paren += 1;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+    else if (ch === "[") bracket += 1;
+    else if (ch === "]") bracket = Math.max(0, bracket - 1);
+    else if (ch === "{") brace += 1;
+    else if (ch === "}") brace = Math.max(0, brace - 1);
+    if (ch !== "=" || paren !== 0 || bracket !== 0 || brace !== 0) continue;
+    const prev = input[idx - 1] || "";
+    const next = input[idx + 1] || "";
+    if (next === "=" || /[=!<>+\-*/%&|]/.test(prev)) continue;
+    return idx;
+  }
+  return -1;
+}
+
+function findNamePosition(
+  lines: string[],
+  startLine: number,
+  endLine: number,
+  name: string,
+): { line: number; col: number } {
+  const regex = new RegExp(`\\b${escapeRegExp(name)}\\b`);
+  for (let lineNo = startLine; lineNo <= endLine; lineNo += 1) {
+    const text = stripLineComment(lines[lineNo - 1] || "");
+    const match = regex.exec(text);
+    if (!match) continue;
+    return { line: lineNo, col: match.index + 1 };
+  }
+  return { line: startLine, col: 1 };
+}
+
+function parseVariableDeclarationAtLine(
+  lines: string[],
+  startLine: number,
+  endLine: number,
+): VariableDeclarationMatch | null {
+  const headLine = stripLineComment(lines[startLine - 1] || "");
+  const headTrimmed = headLine.trim();
+  if (!headTrimmed) return null;
+  if (/^#/.test(headTrimmed)) return null;
+  if (/^\[/.test(headTrimmed)) return null;
+  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(headTrimmed)) return null;
+  if (/^(struct|cbuffer|typedef|namespace)\b/i.test(headTrimmed)) return null;
+
+  const statementResult = collectStatement(lines, startLine, endLine);
+  if (!statementResult) return null;
+  const statement = statementResult.statement.trim();
+  if (!statement.endsWith(";")) return null;
+
+  const noSemicolon = statement.slice(0, -1).trim();
+  if (!noSemicolon) return null;
+  const assignIndex = findTopLevelAssignmentIndex(noSemicolon);
+  const head = (assignIndex >= 0 ? noSemicolon.slice(0, assignIndex) : noSemicolon)
+    .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+    .trim();
+  if (!head || /[()]/.test(head)) return null;
+
+  const declMatch = /^\s*(.+?)\s+([A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]*\])?(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\[[^\]]*\])?)*)\s*$/
+    .exec(head);
+  if (!declMatch) return null;
+  const typeName = declMatch[1].trim();
+  if (!typeName) return null;
+  if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)$/i.test(typeName)) return null;
+
+  const names = declMatch[2]
+    .split(",")
+    .map((item) => item.trim())
+    .map((item) => /^([A-Za-z_][A-Za-z0-9_]*)/.exec(item)?.[1] || "")
+    .filter(Boolean)
+    .map((name) => {
+      const pos = findNamePosition(lines, startLine, statementResult.endLine, name);
+      return { name, line: pos.line, col: pos.col };
+    });
+  if (names.length === 0) return null;
+
+  return {
+    typeName,
+    names,
+    endLine: statementResult.endLine,
+  };
+}
+
 export type ParseHlslResult = {
   symbols: ViewerV2Symbol[];
   references: ViewerV2Reference[];
@@ -167,14 +290,16 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
 
   let i = lineStart;
   let braceBalance = 0;
+  let activeFunctionBodyEnd = 0;
   while (i <= lineEnd) {
     const lineRaw = lines[i - 1] || "";
     const line = stripLineComment(lineRaw);
     const effectiveLine = i + lineOffset;
 
-    const includeMatch = /^\s*#\s*include(?:_with_pragmas)?\s+"([^"]+)"/.exec(line);
+    const includeMatch = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
     if (includeMatch) {
-      const literal = includeMatch[1];
+      const literal = (includeMatch[1] || includeMatch[2] || "").trim();
+      if (literal) {
       const col = line.indexOf(literal) + 1;
       const sym: ViewerV2Symbol = {
         symbolId: symbolId("include", literal, fileId, effectiveLine, col),
@@ -198,6 +323,7 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         contextScopeId: rootScopeId,
       });
       outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
+      }
     }
 
     const pragmaMatch = /^\s*#\s*pragma\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(line);
@@ -440,9 +566,33 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       if (fnScope) {
         fnScope.endLine = fnEndLine + lineOffset;
       }
+      activeFunctionBodyEnd = Math.max(activeFunctionBodyEnd, fnEndLine);
 
       i = Math.max(i + 1, fn.signatureEndLine + 1);
       continue;
+    }
+
+    // File-scope variable extraction keeps Ctrl+Space useful even before full AST integration.
+    if (i > activeFunctionBodyEnd) {
+      const globalDecl = parseVariableDeclarationAtLine(lines, i, lineEnd);
+      if (globalDecl) {
+        for (const item of globalDecl.names) {
+          const symbolLine = item.line + lineOffset;
+          const symbolCol = item.col;
+          symbols.push({
+            symbolId: symbolId("variable", item.name, fileId, symbolLine, symbolCol),
+            fileId,
+            kind: "variable",
+            name: item.name,
+            range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
+            detail: globalDecl.typeName,
+            scopeId: rootScopeId,
+            sourceKind: "user",
+          });
+        }
+        i = globalDecl.endLine + 1;
+        continue;
+      }
     }
 
     for (const id of extractIdentifiers(lineRaw)) {
@@ -493,4 +643,3 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
     localScopes,
   };
 }
-

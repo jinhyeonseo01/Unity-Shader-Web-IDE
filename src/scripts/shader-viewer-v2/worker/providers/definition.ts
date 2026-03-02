@@ -2,30 +2,62 @@ import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { getWordAtPosition, locationFromSymbol } from "./shared";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
-import { inferCallArgCount, sortOverloads } from "../semantic/overload-resolver";
+import { inferCallArgCount, inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
 
 function includeLocationAtCursor(
   line: string,
-  lineNo: number,
   col: number,
 ): { literal: string; rangeStart: number; rangeEnd: number } | null {
-  const match = /^\s*#\s*include(?:_with_pragmas)?\s+"([^"]+)"/.exec(line);
+  const match = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
   if (!match) return null;
-  const literal = match[1];
+  const literal = (match[1] || match[2] || "").trim();
+  if (!literal) return null;
   const start = line.indexOf(literal) + 1;
   const end = start + literal.length;
-  if (lineNo < 1 || col < start || col > end) return null;
+  if (col < start || col > end) return null;
   return { literal, rangeStart: start, rangeEnd: end };
 }
 
-function resolveIncludeTarget(store: IndexStore, fileId: string, literal: string): string | null {
+function isCursorInRange(
+  range: { start: { line: number; col: number }; end: { line: number; col: number } } | undefined,
+  line: number,
+  col: number,
+): boolean {
+  if (!range) return false;
+  if (line < range.start.line || line > range.end.line) return false;
+  if (line === range.start.line && col < range.start.col) return false;
+  if (line === range.end.line && col > range.end.col) return false;
+  return true;
+}
+
+function resolveIncludeTarget(
+  store: IndexStore,
+  fileId: string,
+  position: { line: number; col: number },
+  literal?: string,
+): string | null {
   const config = store.getConfig();
-  const edge = config.includeGraph.find((item) => {
+  const exactEdge = literal ? config.includeGraph.find((item) => {
     const source = item.sourceFileId || item.fileId || "";
-    return source === fileId && item.literal === literal;
+    const includeLiteral = String(item.literal || "").trim();
+    return source === fileId && includeLiteral === literal;
+  }) : null;
+  if (exactEdge?.target) return exactEdge.target;
+
+  const rangedEdge = config.includeGraph.find((item) => {
+    const source = item.sourceFileId || item.fileId || "";
+    if (source !== fileId) return false;
+    return isCursorInRange(item.range, position.line, position.col);
   });
-  if (!edge) return null;
-  return edge.target || null;
+  if (rangedEdge?.target) return rangedEdge.target;
+
+  const sameLineEdge = config.includeGraph.find((item) => {
+    const source = item.sourceFileId || item.fileId || "";
+    if (source !== fileId) return false;
+    return Number(item.range?.start?.line || 0) === position.line;
+  });
+  if (!sameLineEdge) return null;
+  return sameLineEdge.target || null;
 }
 
 type CandidateContext = {
@@ -95,20 +127,18 @@ export function provideDefinitions(
   const doc = store.getDocument(fileId);
   if (!doc) return [];
   const line = doc.lines[position.line - 1] || "";
-  const include = includeLocationAtCursor(line, position.line, position.col);
-  if (include) {
-    const target = resolveIncludeTarget(store, fileId, include.literal);
-    if (target) {
-      return [{
-        fileId: target,
-        range: {
-          start: { line: 1, col: 1 },
-          end: { line: 1, col: 1 },
-        },
-        score: 2000,
-        reason: "include-target",
-      }];
-    }
+  const include = includeLocationAtCursor(line, position.col);
+  const includeTarget = resolveIncludeTarget(store, fileId, position, include?.literal);
+  if (includeTarget) {
+    return [{
+      fileId: includeTarget,
+      range: {
+        start: { line: 1, col: 1 },
+        end: { line: 1, col: 1 },
+      },
+      score: 2000,
+      reason: "include-target",
+    }];
   }
 
   const wordInfo = getWordAtPosition(doc, position.line, position.col);
@@ -122,7 +152,8 @@ export function provideDefinitions(
   let candidates = [...scopedCandidates, ...docCandidates, ...projectCandidates];
 
   const callArgCount = inferCallArgCount(line, position.col);
-  candidates = sortOverloads(candidates, fileId, position.line, callArgCount);
+  const callArgTypes = inferCallArgTypes(line, position.col, doc.symbols, position.line, scopeChain);
+  candidates = sortOverloads(candidates, fileId, position.line, callArgCount, callArgTypes);
   const scopedSymbolIds = new Set(scopedCandidates.map((symbol) => symbol.symbolId));
   const includeTargets = collectIncludeTargets(store, fileId);
   const context: CandidateContext = {

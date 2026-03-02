@@ -25,6 +25,8 @@ Monaco (Main Thread)
 2. 파일 로딩/세션 저장/내보내기
 3. Worker RPC 호출 및 Monaco provider 브릿지
 4. 진단 마커 표시
+5. 웹폰트 로드 완료 시 Monaco 폰트 메트릭 재측정(`remeasureFonts`)과 레이아웃 동기화를 수행한다.
+6. Monaco 테마는 `vs-dark`(VS Code Dark+ 팔레트) 기반으로 유지하며, 커스텀 토큰도 표준 색상군(keyword/type/function/string/number/comment)에 맞춰 매핑한다.
 
 ### 2.2 Worker 책임
 
@@ -58,6 +60,7 @@ Monaco (Main Thread)
 2. AST adapter 삽입 지점은 유지하며, 외부 grammar(tree-sitter) 연동 실패 시 fallback을 유지한다.
 3. 추출 심볼:
    - `include`, `pragma`, `macro`, `struct`, `field`, `cbuffer`, `function`, `parameter`, `variable`, `type-alias`
+   - 전역 변수(`static/const` 포함) 선언은 multi-line initializer(`={...}`) 구문까지 추적해 수집한다.
 4. reference 기본값:
    - 정의 지점 `refKind=definition`
 5. diagnostics:
@@ -83,6 +86,10 @@ Monaco (Main Thread)
    - HLSL attribute는 소문자/공식 allowlist 기준으로 정규화한다.
    - ShaderLab property attribute는 `Properties` 블록 컨텍스트 + 공식 allowlist를 우선한다.
    - 목적은 배열 인덱스(`foo[idx]`)를 attribute로 오인식하는 오탐 방지다.
+5. 토크나이저 fallback 규칙:
+   - 카탈로그 타입 목록 외에도 vector/matrix(`float4`, `half3x3`, `min16float4`) 패턴을 `type`으로 처리한다.
+   - 리소스 타입(`Texture*`, `RWTexture*`, `StructuredBuffer*`, `ByteAddressBuffer*`, `*Stream`)은 패턴 기반으로 `type` 처리한다.
+   - intrinsic 함수 fallback은 `src/scripts/shader-viewer-v2/language/hlsl-intrinsics.ts` 정본 목록(`atan2` 포함)으로 관리하며 `identifier.intrinsic` 토큰으로 처리한다.
 
 생성 스크립트:
 - `tools/collect-unity-language-catalog.mjs`
@@ -101,6 +108,7 @@ Monaco (Main Thread)
 5. `languageCatalogPath`
 6. `symbolIndexPath` (권장)
 7. `symbolTablePath` (legacy fallback, 선택)
+8. `includeGraph[*].literal`은 optional이며, 정의 이동 시 `range` 기반 fallback을 허용한다.
 
 ### 6.2 file payload
 
@@ -160,16 +168,37 @@ Monaco (Main Thread)
 4. `include-graph`
 5. `project`
 6. `builtin-fallback`
+7. include 지시문(`include`/`include_with_pragmas`)에서 F12는 `literal -> range -> same-line` 순으로 target을 탐색한다.
+
+자동완성 기본 규칙:
+1. 현재 문서 심볼 + include graph 연결 파일 심볼 + 프로젝트 전역 심볼(prefix match)을 병합한다.
+2. include graph 연결 파일 심볼을 일반 프로젝트 심볼보다 우선한다.
+3. `Ctrl(Cmd)+Space`에서 스코프 체인(local/function -> file/global) 심볼을 키워드보다 우선 노출한다.
+4. 멤버 completion은 `a.b.c` 체인 타입을 단계적으로 추론한 뒤 struct field 후보를 제시한다.
 
 ## 8. UX 계약
 
 1. 전체 화면 IDE 전용 루트 사용
 2. Files 상단 검색 유지
 3. Outline 기본 접힘
-4. 편집 가능 모드 기본값 `on`
+4. 편집 가능 모드 기본값은 `view(readOnly)`이며, `data-initial-editable`로 override 가능하다.
 5. session storage 자동 저장
 6. 현재 파일 export 버튼 제공
 7. 프로젝트 심볼 청크 로딩 동안 non-blocking loading popup을 표시한다.
+8. 정의 이동 내비게이션 히스토리(`Back`/`Forward`)를 유지하고 툴바 버튼으로 조작 가능해야 한다.
+9. 기본 단축키:
+   - 정의 이동: `F12`, `F2`, `Ctrl(Cmd)+Enter`, `Ctrl(Cmd)+Click`
+   - 내비게이션 히스토리: `Alt+Left`, `Alt+Right`
+   - 편집 모드 undo/redo: `Ctrl(Cmd)+Z`, `Ctrl(Cmd)+Shift+Z`, `Ctrl(Cmd)+Y`
+   - completion 강제 호출: `Ctrl(Cmd)+Space` (`editor.action.triggerSuggest`)
+10. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
+11. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
+
+## 11. 현재 휴리스틱 정책
+
+1. 오버로드 정렬은 인자 개수 + 경량 타입 거리(score) 기반이며, AST 미연동 상태에서는 best-effort로 동작한다.
+2. 매크로 토큰 하이라이팅은 `UNITY_*`/`SHADER_*` 계열로 제한해 all-caps 상수 오탐을 줄인다.
+3. edit 모드 진단은 기본 정적 규칙(include target 누락, undefined symbol/function, arg count mismatch, 기본 타입 mismatch)을 제공한다.
 
 ## 9. 검증 스크립트
 

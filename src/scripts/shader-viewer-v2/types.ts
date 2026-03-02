@@ -179,7 +179,7 @@ export type ViewerV2Manifest = {
   includeGraph: Array<{
     sourceFileId?: string;
     fileId?: string;
-    literal: string;
+    literal?: string;
     target: string;
     kind: "include" | "include_with_pragmas";
     languageContext: "hlsl" | "embedded-hlsl" | "shaderlab";

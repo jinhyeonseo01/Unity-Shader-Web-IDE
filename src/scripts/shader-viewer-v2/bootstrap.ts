@@ -21,6 +21,12 @@ import { renderOutlinePanel } from "./ui/outline-panel";
 
 type MonacoLike = any;
 
+type ViewerV2NavigationEntry = {
+  fileId: string;
+  line: number;
+  col: number;
+};
+
 type RuntimeState = {
   root: HTMLElement;
   monaco: MonacoLike;
@@ -41,6 +47,9 @@ type RuntimeState = {
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
+  navBack: ViewerV2NavigationEntry[];
+  navForward: ViewerV2NavigationEntry[];
+  currentNav: ViewerV2NavigationEntry | null;
 };
 
 function escapeHtml(value: string): string {
@@ -86,6 +95,18 @@ function safeSessionStorageSet(key: string, value: string): void {
 
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
+}
+
+function applyEditorModeState(state: RuntimeState, announce = false): void {
+  state.editor.updateOptions({
+    readOnly: !state.uiState.isEditable,
+    domReadOnly: !state.uiState.isEditable,
+    renderValidationDecorations: state.uiState.isEditable ? "on" : "off",
+  });
+  state.layout.modeToggleEl.textContent = state.uiState.isEditable ? "Edit" : "View";
+  if (announce) {
+    setStatus(state, state.uiState.isEditable ? "Edit mode enabled." : "View mode enabled.");
+  }
 }
 
 function formatCompactBytes(bytes: number): string {
@@ -148,6 +169,10 @@ function applyPanelCollapseState(state: RuntimeState): void {
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
   state.layout.filesToggleButtonEl.textContent = state.uiState.filesCollapsed ? "▶" : "◀";
   state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "◀" : "▶";
+  // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
+  window.requestAnimationFrame(() => {
+    state.editor.layout();
+  });
 }
 
 function getModelFileId(state: RuntimeState, model: any): string {
@@ -247,6 +272,10 @@ function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
 function applyDiagnosticsForFile(state: RuntimeState, fileId: string): void {
   const model = state.modelByFileId.get(fileId);
   if (!model) return;
+  if (!state.uiState.isEditable) {
+    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
+    return;
+  }
   const diagnostics = state.diagnosticsByFileId.get(fileId) || [];
   const markers = diagnostics.map((item) => ({
     severity:
@@ -273,6 +302,110 @@ function applyAllKnownDiagnostics(state: RuntimeState): void {
   }
 }
 
+async function refreshDiagnosticsForOpenDocuments(state: RuntimeState): Promise<void> {
+  const fileIds = [...state.modelByFileId.keys()];
+  for (const fileId of fileIds) {
+    try {
+      // Re-resolve diagnostics after project symbol hydration or mode toggles.
+      // eslint-disable-next-line no-await-in-loop
+      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId });
+      state.diagnosticsByFileId.set(fileId, diagnostics);
+      applyDiagnosticsForFile(state, fileId);
+    } catch (error) {
+      console.warn("[shader-viewer-v2] diagnostics refresh failed", { fileId, error });
+    }
+  }
+}
+
+function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
+  return {
+    fileId,
+    line: Math.max(1, Math.floor(Number(line || 1))),
+    col: Math.max(1, Math.floor(Number(col || 1))),
+  };
+}
+
+function isSameNavEntry(a: ViewerV2NavigationEntry | null, b: ViewerV2NavigationEntry | null): boolean {
+  if (!a || !b) return false;
+  return a.fileId === b.fileId && a.line === b.line && a.col === b.col;
+}
+
+function updateNavigationButtons(state: RuntimeState): void {
+  state.layout.navBackEl.disabled = state.navBack.length === 0;
+  state.layout.navForwardEl.disabled = state.navForward.length === 0;
+}
+
+function pushNavBack(state: RuntimeState, entry: ViewerV2NavigationEntry): void {
+  const MAX_NAV_STACK = 240;
+  state.navBack.push(entry);
+  if (state.navBack.length > MAX_NAV_STACK) {
+    state.navBack.splice(0, state.navBack.length - MAX_NAV_STACK);
+  }
+}
+
+function captureCurrentNavigationEntry(state: RuntimeState): ViewerV2NavigationEntry | null {
+  const model = state.editor.getModel();
+  const position = state.editor.getPosition();
+  if (!model || !position) {
+    return state.currentNav;
+  }
+  try {
+    const fileId = getModelFileId(state, model);
+    return normalizeNavEntry(fileId, position.lineNumber, position.column);
+  } catch {
+    return state.currentNav;
+  }
+}
+
+async function navigateToEntry(
+  state: RuntimeState,
+  entry: ViewerV2NavigationEntry,
+  options?: {
+    trackHistory?: boolean;
+    clearForward?: boolean;
+  },
+): Promise<void> {
+  const normalized = normalizeNavEntry(entry.fileId, entry.line, entry.col);
+  if (options?.trackHistory) {
+    const current = captureCurrentNavigationEntry(state);
+    if (current && !isSameNavEntry(current, normalized)) {
+      pushNavBack(state, current);
+      if (options?.clearForward !== false) {
+        state.navForward = [];
+      }
+    }
+  }
+  await openFile(state, normalized.fileId, normalized.line, normalized.col);
+  state.currentNav = normalized;
+  updateNavigationButtons(state);
+}
+
+async function navigateHistory(state: RuntimeState, direction: "back" | "forward"): Promise<void> {
+  const current = captureCurrentNavigationEntry(state);
+  if (direction === "back") {
+    const target = state.navBack.pop() || null;
+    if (!target) {
+      updateNavigationButtons(state);
+      return;
+    }
+    if (current && !isSameNavEntry(current, target)) {
+      state.navForward.push(current);
+    }
+    await navigateToEntry(state, target, { trackHistory: false, clearForward: false });
+    return;
+  }
+
+  const target = state.navForward.pop() || null;
+  if (!target) {
+    updateNavigationButtons(state);
+    return;
+  }
+  if (current && !isSameNavEntry(current, target)) {
+    pushNavBack(state, current);
+  }
+  await navigateToEntry(state, target, { trackHistory: false, clearForward: false });
+}
+
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
   const model = await ensureModel(state, fileId);
   state.editor.setModel(model);
@@ -282,6 +415,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   state.editor.revealPositionInCenter({ lineNumber: line, column: col });
   state.editor.setPosition({ lineNumber: line, column: col });
   state.editor.focus();
+  state.currentNav = normalizeNavEntry(fileId, line, col);
 
   const outline = await state.lsClient.request("getDocumentSymbols", { fileId });
   renderOutlinePanel({
@@ -307,6 +441,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
 
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
+  updateNavigationButtons(state);
 }
 
 function resolveInitialFileId(state: RuntimeState): string {
@@ -373,6 +508,9 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
       state,
       `Symbols ready · ${loaded.symbolCount} symbols · ${loaded.referenceCount} refs · ${sourceLabel}`,
     );
+    if (state.uiState.isEditable) {
+      void refreshDiagnosticsForOpenDocuments(state);
+    }
     scheduleActiveFileStatusRefresh(state, 1400);
   } catch (error) {
     state.projectSymbolsReady = false;
@@ -533,15 +671,23 @@ async function registerProviders(state: RuntimeState): Promise<void> {
   }
 }
 
-function maybeNavigateToLocation(state: RuntimeState, locations: ViewerV2Location[]): void {
+async function maybeNavigateToLocation(
+  state: RuntimeState,
+  locations: ViewerV2Location[],
+  options?: { trackHistory?: boolean },
+): Promise<void> {
   if (locations.length === 0) return;
   const first = [...locations].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
-  void openFile(state, first.fileId, first.range.start.line, first.range.start.col);
+  await navigateToEntry(
+    state,
+    normalizeNavEntry(first.fileId, first.range.start.line, first.range.start.col),
+    { trackHistory: options?.trackHistory === true, clearForward: true },
+  );
 }
 
 function registerEditorCommands(state: RuntimeState): void {
   const monaco = state.monaco;
-  state.editor.addCommand(monaco.KeyCode.F12, async () => {
+  const runGoToDefinition = async () => {
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
     if (!model || !position) return;
@@ -550,8 +696,91 @@ function registerEditorCommands(state: RuntimeState): void {
       fileId,
       position: toWorkerPosition(position),
     });
-    maybeNavigateToLocation(state, locations);
+    await maybeNavigateToLocation(state, locations, { trackHistory: true });
+  };
+
+  const runUndo = () => {
+    if (!state.uiState.isEditable) return;
+    state.editor.trigger("keyboard", "undo", null);
+  };
+
+  const runRedo = () => {
+    if (!state.uiState.isEditable) return;
+    state.editor.trigger("keyboard", "redo", null);
+  };
+
+  state.editor.addCommand(monaco.KeyCode.F12, () => {
+    void runGoToDefinition();
   });
+  state.editor.addCommand(monaco.KeyCode.F2, () => {
+    void runGoToDefinition();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+    void runGoToDefinition();
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.LeftArrow, () => {
+    void navigateHistory(state, "back");
+  });
+  state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.RightArrow, () => {
+    void navigateHistory(state, "forward");
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyZ, () => {
+    runUndo();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyZ, () => {
+    runRedo();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyY, () => {
+    runRedo();
+  });
+  state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Space, () => {
+    state.editor.trigger("keyboard", "editor.action.triggerSuggest", {});
+  });
+
+  state.editor.onMouseDown((event: any) => {
+    if (event.target?.type !== monaco.editor.MouseTargetType.CONTENT_TEXT) return;
+    const browserEvent = event.event?.browserEvent as MouseEvent | undefined;
+    const hasModifier = !!browserEvent && (browserEvent.ctrlKey || browserEvent.metaKey);
+    if (!hasModifier || !event.target.position) return;
+    browserEvent.preventDefault();
+    browserEvent.stopPropagation();
+    state.editor.setPosition(event.target.position);
+    void runGoToDefinition();
+  });
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      const inViewerContext = state.editor.hasTextFocus() || state.root.contains(document.activeElement);
+      if (!inViewerContext) return;
+
+      const isGoDef = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey
+        && (event.key === "F12" || event.key === "F2");
+      const isHistoryBack = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowLeft";
+      const isHistoryForward = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowRight";
+      if (!isGoDef && !isHistoryBack && !isHistoryForward) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (isGoDef) {
+        void runGoToDefinition();
+      } else if (isHistoryBack) {
+        void navigateHistory(state, "back");
+      } else {
+        void navigateHistory(state, "forward");
+      }
+    },
+    true,
+  );
+
+  state.layout.navBackEl.addEventListener("click", () => {
+    void navigateHistory(state, "back");
+  });
+  state.layout.navForwardEl.addEventListener("click", () => {
+    void navigateHistory(state, "forward");
+  });
+  updateNavigationButtons(state);
 }
 
 function registerUiBindings(state: RuntimeState): void {
@@ -581,9 +810,12 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.modeToggleEl.addEventListener("click", () => {
     state.uiState.isEditable = !state.uiState.isEditable;
-    state.editor.updateOptions({ readOnly: !state.uiState.isEditable, domReadOnly: !state.uiState.isEditable });
-    state.layout.modeToggleEl.textContent = state.uiState.isEditable ? "Edit" : "View";
-    setStatus(state, state.uiState.isEditable ? "Edit mode enabled." : "View mode enabled.");
+    applyEditorModeState(state, true);
+    if (state.uiState.isEditable) {
+      void refreshDiagnosticsForOpenDocuments(state);
+    } else {
+      applyAllKnownDiagnostics(state);
+    }
   });
 
   state.layout.exportButtonEl.addEventListener("click", () => {
@@ -620,6 +852,42 @@ function registerModelSync(state: RuntimeState): void {
   });
 }
 
+function registerEditorMetricsSync(state: RuntimeState): void {
+  const remeasure = () => {
+    try {
+      // Web-font load is async; force Monaco to re-measure glyph width/line metrics after it settles.
+      state.monaco.editor.remeasureFonts?.();
+    } catch {
+      // Ignore platform-specific font API failures.
+    }
+    state.editor.layout();
+  };
+
+  // Initial pass helps when editor mounts before font rendering stabilizes.
+  window.requestAnimationFrame(remeasure);
+
+  const fontSet = (document as any).fonts;
+  if (!fontSet) return;
+
+  if (typeof fontSet.ready?.then === "function") {
+    fontSet.ready
+      .then(() => {
+        window.requestAnimationFrame(remeasure);
+      })
+      .catch(() => {
+        // Ignore readiness errors and keep the current metrics.
+      });
+  }
+
+  if (typeof fontSet.addEventListener === "function") {
+    const onFontEvent = () => {
+      window.requestAnimationFrame(remeasure);
+    };
+    fontSet.addEventListener("loadingdone", onFontEvent);
+    fontSet.addEventListener("loadingerror", onFontEvent);
+  }
+}
+
 async function mountSingle(root: HTMLElement): Promise<void> {
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
@@ -640,8 +908,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     fontSize: 13,
     scrollBeyondLastLine: false,
     automaticLayout: true,
-    readOnly: false,
-    domReadOnly: false,
+    readOnly: !uiState.isEditable,
+    domReadOnly: !uiState.isEditable,
     tabSize: 2,
     insertSpaces: true,
   });
@@ -668,6 +936,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,
+    navBack: [],
+    navForward: [],
+    currentNav: null,
   };
 
   lsClient.onDiagnostics((fileId, diagnostics) => {
@@ -682,6 +953,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   registerEditorCommands(state);
   registerUiBindings(state);
   registerModelSync(state);
+  registerEditorMetricsSync(state);
+  applyEditorModeState(state, false);
   applyPanelCollapseState(state);
 
   renderFilesPanel({

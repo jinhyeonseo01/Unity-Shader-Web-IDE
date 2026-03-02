@@ -18,7 +18,7 @@ export function createInitialUiState(root: HTMLElement): ViewerV2UiState {
     filesCollapsed: parseCollapsedDataset(root.dataset.initialFilesCollapsed, false),
     outlineCollapsed: parseCollapsedDataset(root.dataset.initialOutlineCollapsed, true),
     filesQuery: "",
-    isEditable: true,
+    // Viewer V2 defaults to view mode; per-page override can use data-initial-editable.
+    isEditable: parseCollapsedDataset(root.dataset.initialEditable, false),
   };
 }
-

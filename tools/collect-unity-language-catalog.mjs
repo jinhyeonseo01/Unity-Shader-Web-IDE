@@ -46,6 +46,19 @@ function pushUnique(list, value) {
   }
 }
 
+function createNumericTypeVariants(base) {
+  const variants = [base];
+  for (let n = 2; n <= 4; n += 1) {
+    variants.push(`${base}${n}`);
+  }
+  for (let rows = 2; rows <= 4; rows += 1) {
+    for (let cols = 2; cols <= 4; cols += 1) {
+      variants.push(`${base}${rows}x${cols}`);
+    }
+  }
+  return variants;
+}
+
 const DEFAULT_HLSL_CORE = [
   "if",
   "else",
@@ -70,6 +83,7 @@ const DEFAULT_HLSL_QUALIFIERS = [
   "static",
   "inline",
   "extern",
+  "volatile",
   "groupshared",
   "shared",
   "register",
@@ -81,28 +95,71 @@ const DEFAULT_HLSL_QUALIFIERS = [
 
 const DEFAULT_HLSL_TYPES = [
   "void",
-  "bool",
-  "int",
-  "uint",
-  "half",
-  "float",
-  "double",
-  "real",
+  ...createNumericTypeVariants("bool"),
+  ...createNumericTypeVariants("int"),
+  ...createNumericTypeVariants("uint"),
+  ...createNumericTypeVariants("half"),
+  ...createNumericTypeVariants("float"),
+  ...createNumericTypeVariants("double"),
+  ...createNumericTypeVariants("real"),
+  ...createNumericTypeVariants("min16float"),
+  ...createNumericTypeVariants("min16int"),
+  ...createNumericTypeVariants("min16uint"),
+  ...createNumericTypeVariants("min10float"),
+  ...createNumericTypeVariants("snorm"),
+  ...createNumericTypeVariants("unorm"),
+  "float16_t",
+  "int16_t",
+  "uint16_t",
+  "int64_t",
+  "uint64_t",
+  "dword",
+  "sampler",
+  "sampler1D",
+  "sampler2D",
+  "sampler3D",
+  "samplerCUBE",
+  "Texture1D",
+  "Texture1DArray",
   "Texture2D",
   "Texture2DArray",
+  "Texture2DMS",
+  "Texture2DMSArray",
   "Texture3D",
   "TextureCube",
+  "TextureCubeArray",
+  "RWTexture1D",
+  "RWTexture1DArray",
   "RWTexture2D",
+  "RWTexture2DArray",
   "RWTexture3D",
+  "RasterizerOrderedTexture1D",
+  "RasterizerOrderedTexture1DArray",
+  "RasterizerOrderedTexture2D",
+  "RasterizerOrderedTexture2DArray",
+  "RasterizerOrderedTexture3D",
   "StructuredBuffer",
   "RWStructuredBuffer",
+  "AppendStructuredBuffer",
+  "ConsumeStructuredBuffer",
   "Buffer",
   "RWBuffer",
+  "ByteAddressBuffer",
+  "RWByteAddressBuffer",
+  "RasterizerOrderedBuffer",
+  "RasterizerOrderedByteAddressBuffer",
+  "RasterizerOrderedStructuredBuffer",
+  "InputPatch",
+  "OutputPatch",
+  "PointStream",
+  "LineStream",
+  "TriangleStream",
   "SamplerState",
   "SamplerComparisonState",
   "cbuffer",
   "struct",
   "typedef",
+  "namespace",
 ];
 
 const DEFAULT_HLSL_INTERPOLATION = ["centroid", "linear", "noperspective", "nointerpolation", "sample"];

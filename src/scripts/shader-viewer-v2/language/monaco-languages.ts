@@ -1,4 +1,5 @@
 import type { UnityLanguageCatalog } from "./catalog";
+import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
 
 type MonacoLike = {
   languages: {
@@ -14,6 +15,35 @@ type MonacoLike = {
 };
 
 export const SHADER_VIEWER_V2_THEME = "shader-v2-dark";
+
+// VS Code Dark+ baseline palette (Monaco `vs-dark` compatible).
+const VSC_DARK_PLUS = {
+  keyword: "C586C0",
+  type: "4EC9B0",
+  function: "DCDCAA",
+  variable: "9CDCFE",
+  string: "CE9178",
+  number: "B5CEA8",
+  comment: "6A9955",
+};
+
+const HLSL_DECLARATION_KEYWORDS = ["cbuffer", "struct", "typedef", "namespace", "true", "false"];
+
+const HLSL_SCALAR_BASES = [
+  "bool",
+  "int",
+  "uint",
+  "half",
+  "float",
+  "double",
+  "real",
+  "min16float",
+  "min16int",
+  "min16uint",
+  "min10float",
+  "snorm",
+  "unorm",
+];
 
 function ensureLanguage(monaco: MonacoLike, id: string): void {
   const has = monaco.languages.getLanguages().some((item) => item.id === id);
@@ -39,17 +69,23 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
     ...catalog.keywords.hlsl.core,
     ...catalog.keywords.hlsl.qualifiers,
     ...catalog.keywords.hlsl.interpolation,
+    ...HLSL_DECLARATION_KEYWORDS,
   ]);
   const shaderlabKeywords = unique([
     ...catalog.keywords.shaderlab.commands,
     ...catalog.keywords.shaderlab.propertyAttributes,
   ]);
   const keywords = languageId === "shaderlab" ? unique([...shaderlabKeywords, ...hlslKeywords]) : hlslKeywords;
-  const types = catalog.keywords.hlsl.types;
+  const types = unique(catalog.keywords.hlsl.types);
   const attributes = catalog.keywords.hlsl.attributes.map((item) => item.toLowerCase());
   const semantics = catalog.keywords.semantics;
   const pragmas = catalog.keywords.pragmaDirectives.map((item) => item.toLowerCase());
   const propertyAttributes = catalog.keywords.shaderlab.propertyAttributes;
+  const intrinsics = unique(HLSL_INTRINSIC_NAMES);
+  // Catalog can be incomplete for generated variants, so keep type fallback patterns in tokenizer.
+  const scalarBasePattern = `(?:${unique(HLSL_SCALAR_BASES).join("|")})`;
+  const vectorMatrixPattern = `${scalarBasePattern}(?:[2-4](?:x[2-4])?)`;
+  const resourceTypePattern = String.raw`(?:Texture(?:1D|1DArray|2D|2DArray|2DMS|2DMSArray|3D|Cube|CubeArray)|RWTexture(?:1D|1DArray|2D|2DArray|3D)|Buffer|RWBuffer|ByteAddressBuffer|RWByteAddressBuffer|StructuredBuffer|RWStructuredBuffer|AppendStructuredBuffer|ConsumeStructuredBuffer|InputPatch|OutputPatch|PointStream|LineStream|TriangleStream|RasterizerOrderedTexture(?:1D|1DArray|2D|2DArray|3D)|RasterizerOrderedBuffer|RasterizerOrderedByteAddressBuffer|RasterizerOrderedStructuredBuffer)`;
 
   return {
     defaultToken: "",
@@ -60,6 +96,7 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
     semantics,
     pragmas,
     propertyAttributes,
+    intrinsics,
     tokenizer: {
       root: [
         [
@@ -101,17 +138,35 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
         [/\d+\.\d+([eE][\-+]?\d+)?[fFhH]?/, "number.float"],
         [/0[xX][0-9a-fA-F]+/, "number.hex"],
         [/\d+[uUlL]?/, "number"],
+        [new RegExp(String.raw`\b${vectorMatrixPattern}\b`), "type"],
+        [/\b(?:float16_t|int16_t|uint16_t|int64_t|uint64_t|dword)\b/, "type"],
+        [new RegExp(String.raw`\b${resourceTypePattern}\b`), "type"],
+        [/\b(?:sampler|sampler1D|sampler2D|sampler3D|samplerCUBE|SamplerState|SamplerComparisonState)\b/, "type"],
         [
           /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
           ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
         ],
         [/[:;,.]/, "delimiter"],
+        // Keep macro coloring conservative to avoid treating all-caps constants as macro identifiers.
+        [/\b(?:UNITY_[A-Za-z0-9_]+|SHADER_[A-Za-z0-9_]+)\b/, "identifier.macro"],
+        [
+          /[A-Za-z_][\w]*(?=\s*\()/,
+          {
+            cases: {
+              "@keywords": "keyword",
+              "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
+              "@default": "identifier.function",
+            },
+          },
+        ],
         [
           /[A-Za-z_][\w]*/,
           {
             cases: {
               "@keywords": "keyword",
               "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
               "@default": "identifier",
             },
           },
@@ -142,18 +197,26 @@ export function registerShaderV2Languages(monaco: MonacoLike, catalog: UnityLang
     base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "keyword.preprocessor", foreground: "C792EA" },
-      { token: "keyword.directive", foreground: "D7BA7D", fontStyle: "bold" },
-      { token: "keyword.attribute", foreground: "C792EA", fontStyle: "bold" },
-      { token: "keyword.property-attribute", foreground: "9CDCFE", fontStyle: "bold" },
-      { token: "identifier.attribute", foreground: "9DA5B4" },
-      { token: "meta.attribute.args", foreground: "9DA5B4" },
-      { token: "type", foreground: "4EC9B0" },
-      { token: "identifier.semantic", foreground: "9CDCFE" },
-      { token: "string.include", foreground: "CE9178" },
+      { token: "comment", foreground: VSC_DARK_PLUS.comment },
+      { token: "keyword", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.preprocessor", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.directive", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.attribute", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.property-attribute", foreground: VSC_DARK_PLUS.keyword },
+      { token: "type", foreground: VSC_DARK_PLUS.type },
+      { token: "identifier.intrinsic", foreground: VSC_DARK_PLUS.function },
+      { token: "identifier.function", foreground: VSC_DARK_PLUS.function, fontStyle: "bold" },
+      { token: "identifier.attribute", foreground: VSC_DARK_PLUS.variable },
+      { token: "identifier.semantic", foreground: VSC_DARK_PLUS.variable },
+      { token: "identifier.macro", foreground: VSC_DARK_PLUS.keyword },
+      { token: "string", foreground: VSC_DARK_PLUS.string },
+      { token: "string.include", foreground: VSC_DARK_PLUS.string },
+      { token: "meta.attribute.args", foreground: VSC_DARK_PLUS.string },
+      { token: "number", foreground: VSC_DARK_PLUS.number },
+      { token: "number.float", foreground: VSC_DARK_PLUS.number },
+      { token: "number.hex", foreground: VSC_DARK_PLUS.number },
     ],
     colors: {},
   });
   monaco.editor.setTheme(SHADER_VIEWER_V2_THEME);
 }
-

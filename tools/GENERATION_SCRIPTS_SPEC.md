@@ -177,6 +177,7 @@ writes:
   - <repoRoot>/book/public/generated/<versionDir>/viewer-v2/language-catalog.json
 notes:
   - merges curated baseline with package scan results
+  - baseline `hlsl.types` includes scalar/vector/matrix families (`float4`, `half3x3`, `min16*`) and common resource/object types
   - keeps required keywords (`in/out/inout/uniform`, `[fastopt]`, `[unroll]`, pragma directives, semantics) even if package frequency is low
   - extracts only line-leading attribute blocks (`^[ ... ]`) to avoid false positives from array indexing
   - classifies attributes with HLSL/property allowlists + `Properties` block context

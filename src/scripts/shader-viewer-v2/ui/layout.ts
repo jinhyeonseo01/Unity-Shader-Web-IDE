@@ -9,6 +9,8 @@ export type ViewerV2Layout = {
   filesEmptyEl: HTMLElement;
   outlineListEl: HTMLElement;
   toolbarStatusEl: HTMLElement;
+  navBackEl: HTMLButtonElement;
+  navForwardEl: HTMLButtonElement;
   modeToggleEl: HTMLButtonElement;
   exportButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
@@ -48,6 +50,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
       <section class="shader-viewer-v2-main">
         <header class="shader-viewer-v2-toolbar">
           <div class="shader-viewer-v2-toolbar-left">
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="Navigate back (Alt+Left)">Back</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="Navigate forward (Alt+Right)">Forward</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-mode-toggle>Edit</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>Export</button>
           </div>
@@ -75,6 +79,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     filesEmptyEl: root.querySelector<HTMLElement>("[data-svv2-files-empty]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-svv2-outline-list]")!,
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-svv2-status]")!,
+    navBackEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-back]")!,
+    navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,
     modeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-mode-toggle]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,

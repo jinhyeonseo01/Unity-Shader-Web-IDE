@@ -167,6 +167,13 @@
     outline: none;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn:disabled {
+    opacity: 0.52;
+    cursor: default;
+    border-color: #4d5868;
+    background: #3a4554;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-status {
     margin: 0;
     color: var(--svv2-muted);
@@ -230,6 +237,25 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed.is-outline-collapsed {
     grid-template-columns: 2.5rem 2.5rem minmax(0, 1fr);
+  }
+
+  /* Keep expand buttons visible in collapsed sidebars. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-head,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-head {
+    justify-content: center;
+    padding: 0.34rem 0.24rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-title,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-title {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-btn,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-btn {
+    min-width: 1.72rem;
+    width: 1.72rem;
+    padding: 0;
   }
 
   /* Scope collapse visibility rules per-panel.
