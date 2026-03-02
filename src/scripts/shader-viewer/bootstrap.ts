@@ -103,6 +103,8 @@ type ViewerRuntimeState = {
   sortedOutlineByFileId: Map<string, ViewerOutlineItem[]>;
   legacyAnchorToSymbolId: Map<string, string>;
   filesListEl: HTMLElement;
+  filesSearchInputEl: HTMLInputElement;
+  filesSearchEmptyEl: HTMLElement;
   outlineListEl: HTMLElement;
   refsListEl: HTMLElement;
   statusEl: HTMLElement;
@@ -156,6 +158,8 @@ type MountedViewerLayout = {
   outlineSplitterEl: HTMLElement;
   refsSplitterEl: HTMLElement;
   filesListEl: HTMLElement;
+  filesSearchInputEl: HTMLInputElement;
+  filesSearchEmptyEl: HTMLElement;
   outlineListEl: HTMLElement;
   refsListEl: HTMLElement;
   statusEl: HTMLElement;
@@ -1029,8 +1033,21 @@ function updateFileList(state: ViewerRuntimeState): void {
     state.fileListInitialized = true;
   }
 
+  const query = state.filesSearchInputEl.value.trim().toLowerCase();
+  let visibleCount = 0;
   for (const [fileId, button] of state.fileListButtonsById.entries()) {
+    const isVisible = !query || fileId.toLowerCase().includes(query);
+    button.hidden = !isVisible;
+    if (isVisible) {
+      visibleCount += 1;
+    }
     button.classList.toggle("is-active", fileId === state.currentFileId);
+  }
+
+  const hasNoMatch = visibleCount === 0;
+  state.filesSearchEmptyEl.hidden = !hasNoMatch;
+  if (hasNoMatch) {
+    state.filesSearchEmptyEl.textContent = query ? "No matching files." : "No files.";
   }
 }
 
@@ -2323,6 +2340,40 @@ function setOutlineCollapsed(state: ViewerRuntimeState, collapsed: boolean): voi
   syncSplittersAvailability(state);
 }
 
+function parseDatasetBoolean(value: string | undefined, fallback: boolean): boolean {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (!normalized) {
+    return fallback;
+  }
+  if (normalized === "true" || normalized === "1" || normalized === "yes" || normalized === "on") {
+    return true;
+  }
+  if (normalized === "false" || normalized === "0" || normalized === "no" || normalized === "off") {
+    return false;
+  }
+  return fallback;
+}
+
+function resolveInitialPanelCollapsedState(root: HTMLElement, panel: "files" | "outline"): boolean {
+  if (panel === "files") {
+    return parseDatasetBoolean(root.dataset.initialFilesCollapsed, true);
+  }
+  return parseDatasetBoolean(root.dataset.initialOutlineCollapsed, true);
+}
+
+function registerFilesSearchControls(state: ViewerRuntimeState): void {
+  const searchInput = state.filesSearchInputEl;
+  searchInput.addEventListener("input", () => {
+    updateFileList(state);
+  });
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !searchInput.value) return;
+    event.preventDefault();
+    searchInput.value = "";
+    updateFileList(state);
+  });
+}
+
 // Attach pointer-driven splitters for files/outline side panels.
 function registerPanelResizers(state: ViewerRuntimeState): void {
   const attachResizeHandler = (panel: "files" | "outline", splitterEl: HTMLElement) => {
@@ -2461,9 +2512,10 @@ function registerLayoutControls(state: ViewerRuntimeState): void {
     observer.observe(state.shellEl);
   }
 
-  // Default both side panels to collapsed while keeping their titles visible.
-  setFilesCollapsed(state, true);
-  setOutlineCollapsed(state, true);
+  const initialFilesCollapsed = resolveInitialPanelCollapsedState(state.root, "files");
+  const initialOutlineCollapsed = resolveInitialPanelCollapsedState(state.root, "outline");
+  setFilesCollapsed(state, initialFilesCollapsed);
+  setOutlineCollapsed(state, initialOutlineCollapsed);
   recalcLayout();
 }
 
@@ -2822,7 +2874,19 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
             title="Expand files panel"
           >&gt;</button>
         </div>
+        <div class="shader-viewer-files-search" data-sv-files-search-wrap>
+          <input
+            type="search"
+            class="shader-viewer-files-search-input"
+            data-sv-files-search
+            placeholder="Search files"
+            aria-label="Search files"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </div>
         <div data-sv-files></div>
+        <p class="shader-viewer-empty shader-viewer-files-empty" data-sv-files-empty hidden>No matching files.</p>
       </aside>
       <div
         class="shader-viewer-splitter"
@@ -2973,6 +3037,8 @@ function mountLayout(root: HTMLElement): MountedViewerLayout {
     outlineSplitterEl: root.querySelector<HTMLElement>("[data-sv-outline-splitter]")!,
     refsSplitterEl: root.querySelector<HTMLElement>("[data-sv-refs-splitter]")!,
     filesListEl: root.querySelector<HTMLElement>("[data-sv-files]")!,
+    filesSearchInputEl: root.querySelector<HTMLInputElement>("[data-sv-files-search]")!,
+    filesSearchEmptyEl: root.querySelector<HTMLElement>("[data-sv-files-empty]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-sv-outline]")!,
     refsListEl: root.querySelector<HTMLElement>("[data-sv-refs]")!,
     statusEl: root.querySelector<HTMLElement>("[data-sv-status]")!,
@@ -3172,6 +3238,8 @@ function createViewerRuntimeState(params: {
     sortedOutlineByFileId: new Map(),
     legacyAnchorToSymbolId: new Map(),
     filesListEl: ui.filesListEl,
+    filesSearchInputEl: ui.filesSearchInputEl,
+    filesSearchEmptyEl: ui.filesSearchEmptyEl,
     outlineListEl: ui.outlineListEl,
     refsListEl: ui.refsListEl,
     statusEl: ui.statusEl,
@@ -3358,6 +3426,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   await registerProviders(state);
   registerLayoutControls(state);
+  registerFilesSearchControls(state);
   registerNavigationControls(state);
   registerInteractionBindings(state);
   registerLegacyAnchorBridge(state);

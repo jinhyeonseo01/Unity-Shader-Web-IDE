@@ -26,6 +26,8 @@
 1. `data-viewer-version` (`versionDir` 값, 예: `urp-17.3.0`)
 - 선택 dataset:
 1. `data-file-id` (초기 파일 강제)
+2. `data-initial-files-collapsed` (초기 Files 패널 접힘 상태 override, 기본 `true`)
+3. `data-initial-outline-collapsed` (초기 Outline 패널 접힘 상태 override, 기본 `true`)
 - `data-route-path`는 현재 `bootstrap.ts`에서 직접 사용하지 않는다.
 
 ### 2.2 네트워크 입력
@@ -101,7 +103,7 @@
 ### 3.1 UI 핸들
 
 - `root`, `shellEl`, `filesPanelEl`, `outlinePanelEl`, splitters
-- `filesListEl`, `outlineListEl`, `refsListEl`, `statusEl`
+- `filesListEl`, `filesSearchInputEl`, `filesSearchEmptyEl`, `outlineListEl`, `refsListEl`, `statusEl`
 - 툴바 버튼: back/forward/go-def/find-refs
 - 패널 토글 버튼: files/outline
 
@@ -128,7 +130,7 @@
 ### 3.3 뷰 상태
 
 - `currentFileId`, `activeSymbolId`
-- 패널 상태: `isFilesCollapsed`, `isOutlineCollapsed`
+- 패널 상태: `isFilesCollapsed`, `isOutlineCollapsed` (dataset override 없으면 둘 다 `true`)
 - 패널 폭: `filesWidth`, `outlineWidth`
 - 접힘 폭: `filesCollapsedWidth`, `outlineCollapsedWidth`
 - 네비게이션 히스토리: `navBack`, `navForward`, `currentNav`
@@ -145,6 +147,9 @@
 4. 언어 등록 (`registerShaderLanguages`)
    - `manifest.builtinDocs.intrinsics` key 목록을 토크나이저 intrinsic 키워드로 주입
    - 토크나이저 intrinsic 목록은 생성 JSON(`manifest`)을 소스 오브 트루스로 사용
+   - HLSL 파라미터/저장/보간 키워드(`in`, `out`, `inout`, `uniform`, `precise`, `groupshared`, `row_major` 등)는 기본 키워드 토큰으로 하이라이팅한다.
+   - HLSL 속성(`[branch]`, `[flatten]`, `[loop]`, `[unroll]`, `[fastopt]`, `[numthreads(...)]` 등)은 bracket + attribute 이름 + 인자 구간으로 분해 토큰화한다.
+   - ShaderLab 명령(`UsePass`, `GrabPass`, `PackageRequirements`, `ZClip`, `AlphaToMask`, `Conservative` 등)은 ShaderLab 키워드 토큰으로 하이라이팅한다.
 5. symbol chunk context 결정:
    - `resolveSymbolChunkContext()`로 `symbol-index -> cache -> manifest` 순서 fallback
    - chunk path dedupe + active build version 계산
@@ -192,6 +197,7 @@
 ### 5.3 뷰 렌더링 계층
 
 - 파일 패널: `updateFileList`
+  - 상단 검색 입력(`filesSearchInputEl`) 기준으로 파일 목록 필터링/빈 결과 메시지(`filesSearchEmptyEl`) 처리
 - 아웃라인: `updateOutline`
 - 참조 패널: `updateReferencesPanel`
 - 상태바: `setStatus`
@@ -216,6 +222,7 @@
 ### 5.6 레이아웃 계층
 
 - 접힘/펼침: `setFilesCollapsed`, `setOutlineCollapsed`
+- 파일 검색 입력 이벤트 바인딩: `registerFilesSearchControls`
 - 리사이즈 드래그: `registerPanelResizers`
 - 트랙 폭 계산/클램프: `clampExpandedPanelWidths`, `applyPanelTrackWidths`
 
@@ -335,6 +342,10 @@ F12가 브라우저에 의해 예약될 수 있어 capture 단계 keydown fallba
    - 호출부에서 인자 개수를 추정해 동일 이름 함수 후보 우선순위에 반영
    - 함수가 아닌 후보는 호출 문맥에서 후순위 처리
    - 동점일 때 파일 일치/라인 근접도 순으로 선택
+11. Files 검색 + 초기 패널 상태 override(2026-03-02):
+   - Files 패널에 상단 검색 입력을 추가하고, 파일 목록을 클라이언트 필터링한다.
+   - 검색 결과가 없으면 패널 내부에 빈 결과 메시지를 표시한다.
+   - `data-initial-files-collapsed` / `data-initial-outline-collapsed` dataset으로 초기 접힘 상태를 제어한다.
 
 ## 13. 안전한 리팩터링 분해안 (권장)
 

@@ -10,25 +10,102 @@ type MonacoLike = {
   };
 };
 
-const HLSL_KEYWORDS = [
-  "cbuffer",
-  "struct",
-  "return",
+function mergeUniqueTokens(...groups: ReadonlyArray<ReadonlyArray<string>>): string[] {
+  const seen = new Set<string>();
+  const output: string[] = [];
+  for (const group of groups) {
+    for (const raw of group) {
+      const value = String(raw || "").trim();
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      output.push(value);
+    }
+  }
+  return output;
+}
+
+// Keep HLSL keywords grouped by role so future doc-driven updates are local and reviewable.
+const HLSL_CONTROL_FLOW_KEYWORDS = [
   "if",
   "else",
   "for",
   "while",
+  "do",
   "switch",
   "case",
   "default",
   "break",
   "continue",
+  "return",
   "discard",
-  "inline",
-  "static",
-  "const",
-  "register",
 ];
+
+const HLSL_PARAMETER_AND_STORAGE_KEYWORDS = [
+  "in",
+  "out",
+  "inout",
+  "uniform",
+  "const",
+  "static",
+  "inline",
+  "extern",
+  "volatile",
+  "shared",
+  "groupshared",
+  "precise",
+  "register",
+  "packoffset",
+  "row_major",
+  "column_major",
+];
+
+const HLSL_INTERPOLATION_KEYWORDS = [
+  "centroid",
+  "linear",
+  "noperspective",
+  "nointerpolation",
+  "sample",
+];
+
+const HLSL_DECLARATION_KEYWORDS = [
+  "cbuffer",
+  "struct",
+  "typedef",
+  "namespace",
+  "true",
+  "false",
+];
+
+const HLSL_KEYWORDS = mergeUniqueTokens(
+  HLSL_CONTROL_FLOW_KEYWORDS,
+  HLSL_PARAMETER_AND_STORAGE_KEYWORDS,
+  HLSL_INTERPOLATION_KEYWORDS,
+  HLSL_DECLARATION_KEYWORDS,
+);
+
+const HLSL_BRANCHING_ATTRIBUTES = [
+  "branch",
+  "flatten",
+  "loop",
+  "unroll",
+  "fastopt",
+  "allow_uav_condition",
+];
+
+const HLSL_PIPELINE_ATTRIBUTES = [
+  "domain",
+  "earlydepthstencil",
+  "instance",
+  "maxtessfactor",
+  "maxvertexcount",
+  "numthreads",
+  "outputcontrolpoints",
+  "outputtopology",
+  "partitioning",
+  "patchconstantfunc",
+];
+
+const HLSL_ATTRIBUTES = mergeUniqueTokens(HLSL_BRANCHING_ATTRIBUTES, HLSL_PIPELINE_ATTRIBUTES);
 
 function createNumericTypeVariants(base: string): string[] {
   const variants: string[] = [base];
@@ -56,6 +133,17 @@ const HLSL_TYPES = [
   ...createNumericTypeVariants("min16int"),
   ...createNumericTypeVariants("min16uint"),
   ...createNumericTypeVariants("min10float"),
+  "float16_t",
+  "int16_t",
+  "uint16_t",
+  "int64_t",
+  "uint64_t",
+  "dword",
+  "sampler",
+  "sampler1D",
+  "sampler2D",
+  "sampler3D",
+  "samplerCUBE",
   "SamplerState",
   "SamplerComparisonState",
   "Buffer",
@@ -175,31 +263,51 @@ const HLSL_SEMANTICS = [
   "COLOR0",
   "COLOR1",
   "POSITION",
+  "POSITIONT",
   "NORMAL",
   "TANGENT",
+  "BINORMAL",
+  "BLENDINDICES",
+  "BLENDWEIGHT",
+  "TESSFACTOR",
+  "VFACE",
+  "VPOS",
+  "DEPTH",
+  "SAMPLE",
+  "FOG",
+  "PSIZE",
 ];
 
 const SHADERLAB_KEYWORDS = [
   "Shader",
   "Properties",
+  "Category",
   "SubShader",
   "Pass",
+  "UsePass",
+  "GrabPass",
   "Tags",
+  "PackageRequirements",
   "LOD",
   "Cull",
+  "ZClip",
   "Blend",
   "BlendOp",
+  "AlphaToMask",
+  "Conservative",
   "ColorMask",
   "ZTest",
   "ZWrite",
   "Offset",
   "Stencil",
   "HLSLINCLUDE",
+  "CGINCLUDE",
   "ENDHLSL",
   "HLSLPROGRAM",
   "CGPROGRAM",
   "ENDCG",
   "Fallback",
+  "FallBack",
   "CustomEditor",
   "Name",
 ];
@@ -209,6 +317,7 @@ export const SHADER_VIEWER_THEME = "shader-vs-dark";
 type TokenProviderConfig = {
   keywords: string[];
   types: string[];
+  attributes: string[];
   intrinsics: string[];
   semantics: string[];
 };
@@ -219,6 +328,7 @@ function createTokenProvider(config: TokenProviderConfig) {
     tokenPostfix: ".shader",
     keywords: config.keywords,
     types: config.types,
+    attributes: config.attributes,
     intrinsics: config.intrinsics,
     semantics: config.semantics,
     tokenizer: {
@@ -232,6 +342,18 @@ function createTokenProvider(config: TokenProviderConfig) {
           ["keyword.preprocessor", "white", "string.include"],
         ],
         [/^\s*#\s*\w+/, "keyword.preprocessor"],
+        // Highlight bracket-style HLSL attributes, including optional argument lists.
+        [
+          /(\[)(\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*(?:\([^\\\]]*\))?)(\s*)(\])/,
+          [
+            "delimiter",
+            "white",
+            { cases: { "@attributes": "keyword.attribute", "@default": "identifier.attribute" } },
+            "meta.attribute.args",
+            "white",
+            "delimiter",
+          ],
+        ],
         [/[{}()[\]]/, "@brackets"],
         [/[<>]/, "@brackets"],
         [
@@ -239,7 +361,7 @@ function createTokenProvider(config: TokenProviderConfig) {
           ["delimiter", "identifier.semantic"],
         ],
         [
-          /(:\s*)(TEXCOORD\d+|COLOR\d*|POSITION|NORMAL|TANGENT|BINORMAL|VFACE|FOG|PSIZE)/,
+          /(:\s*)(TEXCOORD\d+|COLOR\d*|POSITIONT?|NORMAL|TANGENT|BINORMAL|BLENDINDICES\d*|BLENDWEIGHT\d*|TESSFACTOR\d*|VFACE|VPOS|DEPTH\d*|SAMPLE\d*|FOG|PSIZE)/,
           ["delimiter", "identifier.semantic"],
         ],
         [
@@ -309,6 +431,7 @@ export function registerShaderLanguages(monaco: MonacoLike, options?: RegisterSh
     createTokenProvider({
       keywords: HLSL_KEYWORDS,
       types: HLSL_TYPES,
+      attributes: HLSL_ATTRIBUTES,
       intrinsics: intrinsicKeywords,
       semantics: HLSL_SEMANTICS,
     }),
@@ -318,6 +441,7 @@ export function registerShaderLanguages(monaco: MonacoLike, options?: RegisterSh
     createTokenProvider({
       keywords: [...SHADERLAB_KEYWORDS, ...HLSL_KEYWORDS],
       types: HLSL_TYPES,
+      attributes: HLSL_ATTRIBUTES,
       intrinsics: intrinsicKeywords,
       semantics: HLSL_SEMANTICS,
     }),
@@ -329,6 +453,9 @@ export function registerShaderLanguages(monaco: MonacoLike, options?: RegisterSh
     inherit: true,
     rules: [
       { token: "keyword.preprocessor", foreground: "C792EA" },
+      { token: "keyword.attribute", foreground: "C792EA", fontStyle: "bold" },
+      { token: "identifier.attribute", foreground: "9DA5B4" },
+      { token: "meta.attribute.args", foreground: "9DA5B4" },
       { token: "type", foreground: "4EC9B0" },
       { token: "identifier.function", foreground: "DCDCAA" },
       { token: "identifier.intrinsic", foreground: "4FC1FF" },

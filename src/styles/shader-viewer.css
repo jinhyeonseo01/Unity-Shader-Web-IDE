@@ -89,10 +89,44 @@
     color: var(--sv-muted);
     background: var(--sv-panel-header);
     border-color: var(--sv-border);
+    min-height: 2.05rem;
   }
 
   .shader-viewer-panel-title {
     white-space: nowrap;
+  }
+
+  .shader-viewer-files-search {
+    position: sticky;
+    top: 2.05rem;
+    z-index: 9;
+    padding: 0.48rem 0.62rem 0.5rem;
+    border-bottom: 1px solid var(--sv-border);
+    background: #252526;
+  }
+
+  .shader-viewer-files-search-input {
+    width: 100%;
+    min-width: 0;
+    height: 1.86rem;
+    border: 1px solid #4d4f56;
+    border-radius: 0.46rem;
+    background: #1f1f1f;
+    color: #e7edf9;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.2;
+    padding: 0.26rem 0.54rem;
+    outline: none;
+  }
+
+  .shader-viewer-files-search-input::placeholder {
+    color: #9ca5b5;
+  }
+
+  .shader-viewer-files-search-input:focus-visible {
+    border-color: #6d8db3;
+    box-shadow: 0 0 0 2px rgba(97, 140, 192, 0.24);
   }
 
   .shader-viewer-panel-toggle {
@@ -448,6 +482,8 @@
   }
 
   .shader-viewer-shell.is-files-collapsed .shader-viewer-files [data-sv-files],
+  .shader-viewer-shell.is-files-collapsed .shader-viewer-files [data-sv-files-search-wrap],
+  .shader-viewer-shell.is-files-collapsed .shader-viewer-files [data-sv-files-empty],
   .shader-viewer-shell.is-outline-collapsed .shader-viewer-outline [data-sv-outline] {
     display: none;
   }
@@ -508,6 +544,29 @@
     border-color: #6d3241;
     background: rgba(123, 40, 57, 0.24);
     color: #ffd6de;
+  }
+
+  .shader-viewer-ide-page {
+    margin: 0;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #1e1e1e;
+  }
+
+  .shader-code-viewer-root--fullscreen {
+    @apply my-0 rounded-none border-0 shadow-none;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+  }
+
+  .shader-viewer-ide-error-wrap {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: #1e1e1e;
   }
 
   .shader-viewer-legacy-anchors {
@@ -706,6 +765,12 @@
 
     .shader-viewer-toolbar-actions {
       @apply w-full justify-end;
+    }
+
+    .shader-code-viewer-root--fullscreen {
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: none;
     }
   }
 }
