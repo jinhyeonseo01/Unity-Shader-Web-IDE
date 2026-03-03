@@ -1,4 +1,4 @@
-export type ViewerV2WorkbenchPageId = "code" | "symbols" | "shortcuts";
+export type ViewerV2WorkbenchPageId = "code" | "edit";
 
 export type ViewerV2WorkbenchPage = {
   pageId: ViewerV2WorkbenchPageId;
@@ -9,18 +9,13 @@ export type ViewerV2WorkbenchPage = {
 export const VIEWER_V2_WORKBENCH_PAGES: ViewerV2WorkbenchPage[] = [
   {
     pageId: "code",
-    label: "Code",
-    description: "Open files and edit shader sources.",
+    label: "Shader Viewer",
+    description: "Browse URP/Core generated shader sources.",
   },
   {
-    pageId: "symbols",
-    label: "Symbols",
-    description: "Project-wide symbol index status.",
-  },
-  {
-    pageId: "shortcuts",
-    label: "Shortcuts",
-    description: "Keyboard command reference.",
+    pageId: "edit",
+    label: "Workspaces",
+    description: "Edit virtual shader workspace with folder/file and zip tools.",
   },
 ];
 
@@ -37,4 +32,3 @@ export function createInitialWorkbenchState(): ViewerV2WorkbenchState {
     activePageId: "code",
   };
 }
-

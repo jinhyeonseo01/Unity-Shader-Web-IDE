@@ -9,6 +9,14 @@ export type ViewerV2Layout = {
   shortcutsPageEl: HTMLElement;
   symbolsSummaryEl: HTMLElement;
   symbolsDetailEl: HTMLElement;
+  filesTitleEl: HTMLElement;
+  filesSelectionSummaryEl: HTMLElement;
+  filesActionsEl: HTMLElement;
+  filesCreateFolderEl: HTMLButtonElement;
+  filesCreateFileEl: HTMLButtonElement;
+  filesLoadZipEl: HTMLButtonElement;
+  filesExportZipEl: HTMLButtonElement;
+  filesZipInputEl: HTMLInputElement;
   filesToggleButtonEl: HTMLButtonElement;
   outlineToggleButtonEl: HTMLButtonElement;
   filesSearchInputEl: HTMLInputElement;
@@ -28,6 +36,7 @@ export type ViewerV2Layout = {
   loadingEl: HTMLElement;
   loadingTitleEl: HTMLElement;
   loadingDetailEl: HTMLElement;
+  workspaceContextMenuEl: HTMLElement;
 };
 
 export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
@@ -38,8 +47,18 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     <div class="shader-viewer-v2-shell" data-svv2-shell>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
-          <span class="shader-viewer-v2-panel-title">Files</span>
-          <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="Toggle files panel">◀</button>
+          <span class="shader-viewer-v2-panel-title" data-svv2-files-title>Files</span>
+          <div class="shader-viewer-v2-panel-head-right">
+            <span class="shader-viewer-v2-files-selection-summary" data-svv2-files-selection hidden>2 selected</span>
+            <div class="shader-viewer-v2-panel-actions" data-svv2-files-actions hidden>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-create-folder>Create Folder</button>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-create-file>Create File</button>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-load-zip>Load ZIP</button>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-export-zip>Export ZIP</button>
+              <input type="file" accept=".zip,application/zip" hidden data-svv2-zip-input />
+            </div>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="Toggle files panel">◀</button>
+          </div>
         </div>
         <div class="shader-viewer-v2-files-search">
           <input
@@ -66,7 +85,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
           <div class="shader-viewer-v2-toolbar-left">
             <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="Navigate back (Alt+Left)">Back</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="Navigate forward (Alt+Right)">Forward</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-mode-toggle>Edit</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-mode-toggle>View</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>Export</button>
           </div>
           <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
@@ -88,7 +107,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
                 <li><code>F12</code> / <code>Ctrl(Cmd)+Click</code> definition</li>
                 <li><code>Alt+Left/Right</code> navigate back/forward</li>
                 <li><code>Ctrl(Cmd)+Space</code> trigger completion</li>
-                <li><code>Ctrl(Cmd)+S</code> save session, <code>Ctrl(Cmd)+Shift+S</code> export file</li>
+                <li><code>Ctrl(Cmd)+S</code> save session, <code>Ctrl(Cmd)+Shift+S</code> export (file/workspace zip)</li>
                 <li><code>Ctrl(Cmd)+W</code> close current tab</li>
                 <li><code>Ctrl(Cmd)+Wheel</code> / <code>Ctrl(Cmd)+Plus/Minus</code> zoom</li>
               </ul>
@@ -118,6 +137,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
         <p class="shader-viewer-v2-loading-detail" data-svv2-loading-detail>Preparing project symbols...</p>
       </div>
     </div>
+    <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden></div>
   `;
 
   return {
@@ -131,6 +151,14 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
     symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,
     symbolsDetailEl: root.querySelector<HTMLElement>("[data-svv2-symbols-detail]")!,
+    filesTitleEl: root.querySelector<HTMLElement>("[data-svv2-files-title]")!,
+    filesSelectionSummaryEl: root.querySelector<HTMLElement>("[data-svv2-files-selection]")!,
+    filesActionsEl: root.querySelector<HTMLElement>("[data-svv2-files-actions]")!,
+    filesCreateFolderEl: root.querySelector<HTMLButtonElement>("[data-svv2-create-folder]")!,
+    filesCreateFileEl: root.querySelector<HTMLButtonElement>("[data-svv2-create-file]")!,
+    filesLoadZipEl: root.querySelector<HTMLButtonElement>("[data-svv2-load-zip]")!,
+    filesExportZipEl: root.querySelector<HTMLButtonElement>("[data-svv2-export-zip]")!,
+    filesZipInputEl: root.querySelector<HTMLInputElement>("[data-svv2-zip-input]")!,
     filesToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-files-toggle]")!,
     outlineToggleButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-outline-toggle]")!,
     filesSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-files-search]")!,
@@ -150,5 +178,6 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     loadingEl: root.querySelector<HTMLElement>("[data-svv2-loading]")!,
     loadingTitleEl: root.querySelector<HTMLElement>("[data-svv2-loading-title]")!,
     loadingDetailEl: root.querySelector<HTMLElement>("[data-svv2-loading-detail]")!,
+    workspaceContextMenuEl: root.querySelector<HTMLElement>("[data-svv2-workspace-context]")!,
   };
 }

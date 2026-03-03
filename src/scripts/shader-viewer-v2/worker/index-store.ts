@@ -195,18 +195,7 @@ export class ProjectStore {
       this.bindingsByFileId.set(binding.fileId, byFile);
     }
 
-    for (const edge of config.includeGraph) {
-      const source = edge.sourceFileId || edge.fileId || "";
-      const target = edge.target || "";
-      if (!source || !target) continue;
-      const targets = this.includeTargetsBySource.get(source) || new Set<string>();
-      targets.add(target);
-      this.includeTargetsBySource.set(source, targets);
-
-      const dependents = this.includeDependentsByTarget.get(target) || new Set<string>();
-      dependents.add(source);
-      this.includeDependentsByTarget.set(target, dependents);
-    }
+    this.rebuildIncludeGraphMaps(config.includeGraph || []);
   }
 
   hasConfig(): boolean {
@@ -218,6 +207,15 @@ export class ProjectStore {
       throw new Error("project is not configured");
     }
     return this.config;
+  }
+
+  setIncludeGraph(includeGraph: ProjectIndexConfig["includeGraph"]): void {
+    if (!this.config) return;
+    this.config = {
+      ...this.config,
+      includeGraph: [...(includeGraph || [])],
+    };
+    this.rebuildIncludeGraphMaps(this.config.includeGraph);
   }
 
   setDocument(index: DocumentIndex): void {
@@ -375,6 +373,23 @@ export class ProjectStore {
       for (const dep of dependents) queue.push(dep);
     }
     return [...out].filter((id) => open.has(id));
+  }
+
+  private rebuildIncludeGraphMaps(includeGraph: ProjectIndexConfig["includeGraph"]): void {
+    this.includeTargetsBySource.clear();
+    this.includeDependentsByTarget.clear();
+    for (const edge of includeGraph || []) {
+      const source = edge.sourceFileId || edge.fileId || "";
+      const target = edge.target || "";
+      if (!source || !target) continue;
+      const targets = this.includeTargetsBySource.get(source) || new Set<string>();
+      targets.add(target);
+      this.includeTargetsBySource.set(source, targets);
+
+      const dependents = this.includeDependentsByTarget.get(target) || new Set<string>();
+      dependents.add(source);
+      this.includeDependentsByTarget.set(target, dependents);
+    }
   }
 }
 

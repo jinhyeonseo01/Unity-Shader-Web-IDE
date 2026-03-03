@@ -51,6 +51,20 @@ export type LSRequestMap = {
     };
     result: { ok: true };
   };
+  setIncludeGraph: {
+    payload: {
+      includeGraph: Array<{
+        sourceFileId?: string;
+        fileId?: string;
+        literal?: string;
+        target: string;
+        kind: "include" | "include_with_pragmas";
+        languageContext: "hlsl" | "embedded-hlsl" | "shaderlab";
+        range: Range;
+      }>;
+    };
+    result: { ok: true };
+  };
   openDocument: {
     payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
     result: { ok: true };

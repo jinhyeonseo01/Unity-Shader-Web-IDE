@@ -63,6 +63,14 @@ function handleRequest(message: LSAnyRequest): void {
         respondOk(message.id, { ok: true });
         return;
       }
+      case "setIncludeGraph": {
+        store.setIncludeGraph(message.payload.includeGraph);
+        for (const doc of store.getOpenDocuments()) {
+          publishDiagnostics(doc.fileId);
+        }
+        respondOk(message.id, { ok: true });
+        return;
+      }
       case "openDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);

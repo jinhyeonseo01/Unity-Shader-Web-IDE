@@ -48,7 +48,7 @@ Primary request flow:
 5. Global layout/UI shell is in `src/layouts/DocsLayout.astro`.
 6. On generated code pages, Shader Viewer client runtime is lazy-loaded from:
    - `src/scripts/shader-viewer/bootstrap.ts`
-   - `src/scripts/shader-viewer-v2/bootstrap.ts` (V2 route only)
+   - `src/scripts/shader-viewer-v2/bootstrap.ts` (IDE route: `/ide`, `/en/ide`)
    - `src/scripts/shader-viewer/languages.ts`
    - `src/scripts/shader-viewer/monaco-cdn.ts`
    - `src/scripts/shader-viewer/types.ts`

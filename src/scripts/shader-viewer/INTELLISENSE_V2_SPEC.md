@@ -7,7 +7,7 @@
 1. 기존 `bootstrap.ts` 단일 구조를 분리하고 Worker 기반 Language Service를 도입한다.
 2. ShaderLab과 HLSL을 역할 분리한다.
 3. 뷰어를 읽기 전용에서 간이 편집기로 확장한다.
-4. v1은 유지하고 v2를 별도 라우트(`/viewer-v2`, `/en/viewer-v2`)로 운영한다.
+4. v1은 유지하고 v2를 별도 라우트(`/ide`, `/en/ide`)로 운영한다. (legacy `/viewer-v2`, `/en/viewer-v2`는 redirect)
 
 ## 2. 아키텍처
 
@@ -225,7 +225,7 @@ Monaco (Main Thread)
 1. 전체 화면 IDE 전용 루트 사용
 2. Files 상단 검색 유지
 3. Outline 기본 접힘
-4. 편집 가능 모드 기본값은 `view(readOnly)`이며, `data-initial-editable`로 override 가능하다.
+4. `Shader Viewer` 페이지는 항상 `view(readOnly)` 고정이며, `Workspaces` 페이지에서만 `data-initial-editable` override와 Edit 전환을 허용한다.
 5. session storage 자동 저장
 6. 현재 파일 export 버튼 제공
 7. 프로젝트 심볼 청크 로딩 동안 non-blocking loading popup을 표시한다.
@@ -249,8 +249,30 @@ Monaco (Main Thread)
 15. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
 16. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
 17. 상단에 VS/VSC 스타일 탭 스트립을 제공하고, 파일은 다중 탭으로 열고 닫을 수 있어야 한다(마지막 단일 탭은 보호).
-18. IDE 메뉴 스타일의 텍스트 기반 기능 네비(Code/Symbols/Shortcuts)는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, 페이지 전환은 독립 UI 상태로 관리한다.
-19. `Ctrl(Cmd)+W`는 현재 탭 닫기 동작으로 연결한다.
+18. 탭 순서는 drag-and-drop으로 재배치할 수 있어야 하며, middle-click으로 탭 닫기를 지원한다.
+19. 탭 드래그 시 마지막 탭 오른쪽의 빈 tail 영역 drop도 지원해 "맨 뒤로 이동"이 항상 가능해야 한다.
+20. IDE 메뉴 스타일의 텍스트 기반 기능 네비는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, `Shader Viewer`/`Workspaces` 2개 메뉴로 운영한다.
+21. top-nav 기능 네비는 버튼형 크롬(border/button fill)이 아닌 메뉴바형 시각 규칙(텍스트 중심 + 활성 인디케이터)으로 표시한다.
+22. `Workspaces` 모드에서는 Files 패널이 가상 워크스페이스 폴더 트리로 전환되고, 폴더/파일 생성(기본 `.hlsl`) 동작을 제공한다.
+23. Workspaces는 ZIP 내보내기(폴더 구조 유지)와 ZIP 불러오기(읽을 수 있는 확장자 선택 후 import)를 지원한다.
+24. Workspaces 파일은 기존 프로젝트 심볼 인덱스와 함께 동작해야 하며(확장), 가상 파일 include 관계도 별도 include graph로 worker에 동기화한다.
+25. `Ctrl(Cmd)+W`는 현재 탭 닫기 동작으로 연결한다.
+26. fullscreen IDE 라우트에서는 페이지(body) 세로 스크롤이 생기지 않아야 하며, 스크롤은 파일/아웃라인/에디터 내부 패널에서만 발생해야 한다.
+27. Workspaces 가상 루트 폴더 이름은 `Assets`로 고정한다.
+28. Workspaces ZIP export는 내부 저장 루트(`Assets/`)를 제거한 상대 폴더 구조로 기록하고, ZIP import는 `Assets/` 또는 legacy `workspace/` 유무와 무관하게 동일 구조로 복원해야 한다.
+29. Workspaces 파일 생성은 확장자 선택(`hlsl`, `hlsli`, `cginc`, `compute`, `shader`, `urtshader`, `txt`)을 지원해야 한다.
+30. Workspaces 가상 파일 간 `#include`는 상대 경로(`./`, `../`)를 포함해 해석되어 completion/definition/hover가 동작해야 한다.
+31. Workspaces Files 패널은 평면 목록이 아니라 계층 트리(explorer)여야 하며, 폴더별 접기/펼치기 상태를 저장해야 한다.
+32. Workspaces 트리의 우클릭 컨텍스트 메뉴에서 `New File`, `New Folder`, `Rename`, `Delete`, `Copy`, `Cut`, `Paste`를 지원해야 한다.
+33. `Copy/Cut/Paste`는 파일/폴더 단위로 동작하고, 폴더 붙여넣기 시 하위 트리 전체를 보존해야 한다.
+34. Workspaces/Shader Viewer 모두 동일 탭 상태 모듈을 사용해 탭 열기/재정렬(맨 뒤 drop 포함)/닫기 규칙을 일관되게 유지해야 한다.
+35. Workspaces 파일/폴더 구조 변경 시 열린 탭/현재 파일/include graph/worker 문서 인덱스를 함께 동기화해야 한다.
+36. 최상단 top-nav는 메뉴바 인지가 명확하도록 본문 툴바보다 큰 높이/폰트 스케일을 사용하고, 두 메뉴(`Shader Viewer`, `Workspaces`) 라벨의 가독성을 우선한다.
+37. Workspaces 페이지는 최초 진입 시 기본 편집 모드(`Edit`)로 시작해야 하며, Shader Viewer 페이지는 항상 read-only를 유지한다.
+38. Workspaces 트리는 일반 파일 탐색기처럼 `Ctrl(Cmd)+Click` 토글 선택과 `Shift+Click` 연속 구간 선택을 지원해야 한다(파일/폴더 공통).
+39. Workspaces에서 에디터 들여쓰기는 `tabSize=4`를 기본으로 사용하고, Shader Viewer 코드 페이지는 기존 `tabSize=2`를 유지한다.
+40. Workspaces `Create File` 동작은 허용 확장자 목록을 번호 선택형(choice list)으로 노출해 자유 입력 오타를 방지한다.
+41. Workspaces 트리는 다중 선택 시 Files 패널 헤더에 선택 개수 배지(`N selected`)를 표시해 현재 selection 상태를 즉시 확인할 수 있어야 한다.
 
 ## 9. 현재 휴리스틱 정책
 
@@ -277,5 +299,5 @@ Monaco (Main Thread)
 ## 11. 호환성
 
 1. v1 경로(`viewer/`)는 그대로 유지
-2. v2 경로(`viewer-v2/`)는 독립 산출물
+2. v2 URL 경로(`/ide`)는 독립 라우트이며, 데이터 산출물 경로(`viewer-v2/`)는 기존 계약을 유지한다.
 3. 실패 시 v1 런타임 영향이 없어야 한다

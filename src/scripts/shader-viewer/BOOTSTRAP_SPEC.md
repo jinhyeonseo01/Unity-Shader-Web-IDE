@@ -4,7 +4,7 @@
 
 ## V2 분리 명세
 
-- `viewer-v2` 라우트와 Worker 기반 인텔리센스 구조는 별도 정본 문서 `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`를 따른다.
+- v2 IDE 라우트(`/ide`, `/en/ide`)와 Worker 기반 인텔리센스 구조는 별도 정본 문서 `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`를 따른다.
 - 본 문서는 v1(`src/scripts/shader-viewer/bootstrap.ts`) 런타임 계약만 다룬다.
 
 ## 1. 파일 목적과 범위

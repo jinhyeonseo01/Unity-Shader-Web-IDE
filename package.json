@@ -29,6 +29,7 @@
     "check:cf-pages-limits:all": "node tools/check-cloudflare-pages-limits.mjs --dir dist --plan free --all"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.11.1",
     "lucide": "^0.575.0",

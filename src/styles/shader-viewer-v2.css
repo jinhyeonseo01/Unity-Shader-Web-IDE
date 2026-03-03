@@ -13,6 +13,8 @@
     --svv2-loading-bg: rgba(18, 21, 27, 0.92);
     --svv2-loading-border: #4a5566;
     --svv2-loading-glow: rgba(122, 163, 216, 0.26);
+    --svv2-topnav-height: 2.5rem;
+    --svv2-topnav-font-size: 0.78rem;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--svv2-bg);
@@ -23,18 +25,20 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 0.4rem;
+    gap: 0;
     min-width: 0;
-    padding: 0.38rem 0.58rem;
+    padding: 0 0.56rem;
+    min-height: var(--svv2-topnav-height);
     border-bottom: 1px solid var(--svv2-border);
-    background: #20252e;
+    background: #202327;
     font-family: var(--font-mono);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell {
     display: grid;
     grid-template-columns: minmax(15rem, 21rem) minmax(13rem, 18rem) minmax(0, 1fr);
-    height: auto;
+    /* Keep the workbench strictly inside fullscreen root to prevent page-level Y overflow. */
+    height: 100%;
     align-self: stretch;
     min-width: 0;
     min-height: 0;
@@ -45,6 +49,7 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-main {
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
+    height: 100%;
     min-width: 0;
     min-height: 0;
     border-left: 1px solid var(--svv2-border);
@@ -76,6 +81,36 @@
     font-size: 0.7rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-panel-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-selection-summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.26rem;
+    padding: 0 0.38rem;
+    border: 1px solid #506077;
+    border-radius: 999px;
+    background: #263141;
+    color: #dae5f7;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-width: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-panel-title {
@@ -162,13 +197,14 @@
     gap: 0.4rem;
     min-width: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     padding-bottom: 0.08rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav {
     display: inline-flex;
     align-items: center;
-    gap: 0.24rem;
+    gap: 0;
     flex: 0 0 auto;
     background: transparent;
     border: 0;
@@ -179,7 +215,9 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav--global {
     overflow-x: auto;
-    padding-bottom: 0.08rem;
+    overflow-y: hidden;
+    width: 100%;
+    min-height: var(--svv2-topnav-height);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-btn {
@@ -211,41 +249,224 @@
     background: #3a4554;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--subtle {
+    border-color: #4a5568;
+    background: #2a313c;
+    color: #d8e0ed;
+    min-width: auto;
+    height: 1.56rem;
+    padding: 0 0.42rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--subtle:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--subtle:focus-visible {
+    border-color: #6d84a4;
+    background: #354558;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-row {
+    display: grid;
+    grid-template-columns: 0.95rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.08rem;
+    padding-left: calc(var(--svv2-tree-depth, 0) * 0.92rem);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-item {
+    min-width: 0;
+    padding-left: 0.4rem;
+    padding-right: 0.38rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty {
+    border: 0;
+    background: transparent;
+    color: #9fb2cf;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1;
+    width: 0.95rem;
+    height: 1.2rem;
+    border-radius: 0.22rem;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty:focus-visible {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #dce8ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty:disabled {
+    cursor: default;
+    opacity: 0.35;
+    background: transparent;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty.is-static:disabled {
+    opacity: 0.95;
+    color: #b8c9e1;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-twisty--spacer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-folder {
+    color: #d8dfec;
+    font-weight: 500;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-folder.is-selected {
+    background: #3a4554;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-file {
+    font-weight: 400;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-file.is-selected {
+    background: #334252;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-file.is-selected.is-active {
+    background: #3a4554;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-list.shader-viewer-v2-list--workspace-tree {
+    display: block;
+    padding: 0.22rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu {
+    position: fixed;
+    z-index: 60;
+    min-width: 12.5rem;
+    max-width: min(20rem, calc(100vw - 1rem));
+    display: grid;
+    gap: 0.12rem;
+    border: 1px solid #4a5566;
+    border-radius: 0.4rem;
+    padding: 0.24rem;
+    background: #252a33;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item {
+    border: 0;
+    height: 1.8rem;
+    padding: 0 0.54rem;
+    border-radius: 0.28rem;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    color: #d8e2f0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item:focus-visible {
+    outline: none;
+    background: #355174;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item.is-danger {
+    color: #ffc3c3;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item.is-danger:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item.is-danger:focus-visible {
+    background: #6e3636;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-context-menu-item:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-tabs {
     display: flex;
     align-items: stretch;
-    gap: 0.2rem;
-    min-height: 2.2rem;
+    gap: 0;
+    min-height: 2.05rem;
     overflow-x: auto;
-    padding: 0.3rem 0.46rem 0.26rem;
+    overflow-y: hidden;
+    padding: 0;
     border-bottom: 1px solid var(--svv2-border);
-    background: #1f242c;
+    background: #252526;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-empty {
     margin: 0;
-    align-self: center;
+    padding: 0.5rem 0.7rem;
+    align-self: stretch;
     color: var(--svv2-muted);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.22rem;
+    gap: 0;
     min-width: 0;
-    border: 1px solid #4a5567;
-    border-radius: 0.4rem;
-    background: #252b35;
-    color: #dce5f5;
-    padding: 0 0.2rem 0 0.38rem;
+    max-width: 18rem;
+    border-right: 1px solid #363c48;
+    background: #2d2d2d;
+    color: #c8d0dd;
+    flex: 0 0 auto;
+    user-select: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: transparent;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-active {
-    border-color: #7392bd;
-    background: #2f3947;
+    background: #1e1e1e;
     color: #fff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-active::before {
+    background: #0e639c;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-dragging {
+    opacity: 0.55;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-drop-before {
+    box-shadow: inset 2px 0 0 #3794ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-drop-after {
+    box-shadow: inset -2px 0 0 #3794ff;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-select,
@@ -259,24 +480,36 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-select {
     min-width: 0;
-    max-width: 16rem;
-    height: 1.6rem;
-    font-size: 0.69rem;
+    max-width: 15.5rem;
+    height: 2.02rem;
+    font-size: 0.68rem;
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 0;
+    padding: 0 0.7rem;
+    cursor: pointer;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-close {
-    width: 1.3rem;
-    height: 1.3rem;
-    border-radius: 0.28rem;
-    font-size: 0.72rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-right: 0.34rem;
+    border-radius: 0.2rem;
+    font-size: 0.78rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab:hover .shader-viewer-v2-tab-close,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab:focus-within .shader-viewer-v2-tab-close,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tab.is-active .shader-viewer-v2-tab-close {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-select:hover,
@@ -285,11 +518,13 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-close:focus-visible {
     outline: none;
     color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tab-close:disabled {
-    opacity: 0.36;
+    opacity: 0.32;
     cursor: default;
+    pointer-events: none;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-workbench {
@@ -302,29 +537,54 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn {
-    border: 1px solid #495669;
-    background: #273140;
-    color: #d7e0f0;
-    border-radius: 0.34rem;
-    min-height: 1.54rem;
-    padding: 0 0.48rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #aeb6c3;
+    min-height: calc(var(--svv2-topnav-height) - 0.08rem);
+    padding: 0 0.9rem;
     text-align: center;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.03em;
+    font-size: var(--svv2-topnav-font-size);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
     white-space: nowrap;
     cursor: pointer;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn::before {
+    content: "";
+    position: absolute;
+    left: 0.16rem;
+    right: 0.16rem;
+    bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: transparent;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn.is-active {
-    border-color: #7aa3d8;
-    background: #324257;
+    background: #1f232b;
     color: #fff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn.is-active::before {
+    background: #0e639c;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn + .shader-viewer-v2-feature-btn {
+    border-left: 1px solid rgba(116, 126, 141, 0.26);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn:hover,
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn:focus-visible {
-    border-color: #7aa3d8;
+    color: #eff4ff;
+    background: #272c34;
     outline: none;
   }
 
@@ -522,6 +782,10 @@
     display: none;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-actions {
+    display: none;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-btn,
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-btn {
     min-width: 1.72rem;
@@ -558,12 +822,14 @@
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav {
-      gap: 0.22rem;
+      gap: 0;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn {
-      text-align: center;
-      min-height: 1.5rem;
+      text-align: left;
+      min-height: 2.1rem;
+      padding: 0 0.7rem;
+      font-size: 0.74rem;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-footer {
