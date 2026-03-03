@@ -27,6 +27,7 @@ Monaco (Main Thread)
 4. 진단 마커 표시
 5. 웹폰트 로드 완료 시 Monaco 폰트 메트릭 재측정(`remeasureFonts`)과 레이아웃 동기화를 수행한다.
 6. Monaco 테마는 `vs-dark`(VS Code Dark+ 팔레트) 기반으로 유지하며, 커스텀 토큰도 표준 색상군(keyword/type/function/string/number/comment)에 맞춰 매핑한다.
+7. Worker 생성은 `new Worker(new URL("./worker/ls-worker.ts", import.meta.url), { type: "module" })` 정적 패턴을 사용해 번들러가 JS worker chunk를 생성하도록 유지한다(배포 MIME 불일치 방지).
 
 ### 2.2 Worker 책임
 

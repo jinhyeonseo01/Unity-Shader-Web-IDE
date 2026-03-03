@@ -2733,6 +2733,11 @@ function registerEditorZoomControls(state: RuntimeState): void {
   syncEditorZoomUi(state);
 }
 
+function createLanguageServiceWorker(): Worker {
+  // Keep worker entry as a static `new URL()` expression so bundlers emit a JS worker chunk.
+  return new Worker(new URL("./worker/ls-worker.ts", import.meta.url), { type: "module" });
+}
+
 async function mountSingle(root: HTMLElement): Promise<void> {
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
@@ -2762,7 +2767,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     insertSpaces: true,
   });
 
-  const lsClient = new ShaderViewerV2LsClient(new URL("./worker/ls-worker.ts", import.meta.url));
+  const lsClient = new ShaderViewerV2LsClient(createLanguageServiceWorker());
   const documentState = createDocumentState(manifest);
   const workbenchState = createInitialWorkbenchState();
   const virtualWorkspace = createInitialVirtualWorkspaceState(manifest.versionDir);

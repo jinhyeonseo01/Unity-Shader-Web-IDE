@@ -26,8 +26,8 @@ export class ShaderViewerV2LsClient {
 
   private diagnosticsListener: LsDiagnosticsListener | null = null;
 
-  constructor(workerUrl: URL) {
-    this.worker = new Worker(workerUrl, { type: "module" });
+  constructor(worker: Worker) {
+    this.worker = worker;
     this.worker.addEventListener("message", (event: MessageEvent<LSWorkerIncoming>) => {
       this.handleMessage(event.data);
     });
