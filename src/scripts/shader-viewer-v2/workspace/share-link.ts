@@ -93,6 +93,7 @@ function parseWorkbenchPageId(value: string | null | undefined): ViewerV2Workben
   if (!normalized) return null;
   if (normalized === "code" || normalized === "viewer" || normalized === "shader-viewer") return "code";
   if (normalized === "edit" || normalized === "workspace" || normalized === "workspaces") return "edit";
+  if (normalized === "docs" || normalized === "document" || normalized === "documents") return "docs";
   return null;
 }
 

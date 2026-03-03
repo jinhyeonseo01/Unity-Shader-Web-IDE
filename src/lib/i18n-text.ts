@@ -18,6 +18,10 @@ const KO_TEXT = {
   "layout.chapterNav.next": "다음 글",
 
   "sidebar.nav.aria": "문서 내비게이션",
+  "sidebar.ideCta.badge": "MAIN",
+  "sidebar.ideCta.title": "Web Shader IDE",
+  "sidebar.ideCta.description": "실시간 인텔리센스와 워크스페이스를 제공하는 메인 IDE로 이동합니다.",
+  "sidebar.ideCta.action": "IDE 열기",
   "toc.ariaLabel": "문서 목차",
   "toc.empty": "표시할 목차가 없습니다.",
   "toc.title": "TOC",
@@ -71,6 +75,10 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "layout.chapterNav.next": "Next",
 
   "sidebar.nav.aria": "Documentation navigation",
+  "sidebar.ideCta.badge": "MAIN",
+  "sidebar.ideCta.title": "Web Shader IDE",
+  "sidebar.ideCta.description": "Open the primary IDE with live IntelliSense and workspace editing.",
+  "sidebar.ideCta.action": "Open IDE",
   "toc.ariaLabel": "Table of contents",
   "toc.empty": "No table of contents.",
   "toc.title": "TOC",

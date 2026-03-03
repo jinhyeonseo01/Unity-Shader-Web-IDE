@@ -33,6 +33,7 @@ import { createInitialUiState } from "./state/ui-state";
 import {
   createInitialWorkbenchState,
   VIEWER_V2_WORKBENCH_PAGES,
+  type ViewerV2WorkbenchPageId,
 } from "./state/workbench-state";
 import { ensureTabFileOpen, moveTabFileToEnd, reorderTabFiles } from "./state/tab-strip-state";
 import { mountViewerV2Layout } from "./ui/layout";
@@ -40,6 +41,14 @@ import { renderFeatureNav } from "./ui/feature-nav";
 import { renderFilesPanel } from "./ui/files-panel";
 import { renderOutlinePanel } from "./ui/outline-panel";
 import { renderTopTabs } from "./ui/top-tabs";
+import { renderDocsSitemap } from "./ui/docs-sitemap";
+import {
+  getViewerHelpCatalog,
+  type ViewerHelpCatalog,
+  type ViewerHelpDoc,
+  type ViewerHelpLocale,
+} from "./docs/help-docs";
+import { renderHelpMarkdown } from "./docs/markdown-renderer";
 import {
   renderVirtualWorkspacePanel,
   type VirtualWorkspaceContextTarget,
@@ -134,7 +143,7 @@ type ViewerV2NavigationEntry = {
 };
 
 type ViewerV2Locale = "ko" | "en";
-type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<"code" | "edit", string>>;
+type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<ViewerV2WorkbenchPageId, string>>;
 
 type RuntimeState = {
   root: HTMLElement;
@@ -142,7 +151,10 @@ type RuntimeState = {
   editor: any;
   locale: ViewerV2Locale;
   localeRoutes: ViewerV2LocaleRouteMap;
-  workbenchPageRoutes: Record<"code" | "edit", string>;
+  workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
+  helpCatalog: ViewerHelpCatalog;
+  helpDocsById: Map<string, ViewerHelpDoc>;
+  activeHelpDocId: string | null;
   manifest: ViewerV2Manifest;
   layout: ReturnType<typeof mountViewerV2Layout>;
   lsClient: ShaderViewerV2LsClient;
@@ -207,7 +219,7 @@ const WORKSPACE_EDITOR_TAB_SIZE = 4;
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
-const WORKBENCH_PAGE_IDS = new Set(["code", "edit"]);
+const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(["code", "edit", "docs"]);
 
 function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -217,26 +229,31 @@ function normalizeRoutePath(pathname: string): string {
   return `${noTrailingSlash || "/"}/`;
 }
 
-function parseWorkbenchPageId(value: unknown): "code" | "edit" | null {
+function parseWorkbenchPageId(value: unknown): ViewerV2WorkbenchPageId | null {
   const normalized = String(value || "").trim().toLowerCase();
   if (!normalized) return null;
   if (normalized === "viewer" || normalized === "shader-viewer") return "code";
   if (normalized === "workspace" || normalized === "workspaces") return "edit";
-  return WORKBENCH_PAGE_IDS.has(normalized) ? (normalized as "code" | "edit") : null;
+  if (normalized === "document" || normalized === "documents") return "docs";
+  return WORKBENCH_PAGE_IDS.has(normalized as ViewerV2WorkbenchPageId)
+    ? (normalized as ViewerV2WorkbenchPageId)
+    : null;
 }
 
-function parseViewerLocale(value: unknown): ViewerV2Locale {
+function parseViewerLocale(value: unknown): ViewerHelpLocale {
   return String(value || "").trim().toLowerCase() === "en" ? "en" : "ko";
 }
 
 function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
   const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
   const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
+  const koDocs = normalizeRoutePath(root.dataset.routeKoDocs || "/ide/docs/");
   const enCode = normalizeRoutePath(root.dataset.routeEnCode || "/en/ide/");
   const enEdit = normalizeRoutePath(root.dataset.routeEnEdit || "/en/ide/workspaces/");
+  const enDocs = normalizeRoutePath(root.dataset.routeEnDocs || "/en/ide/docs/");
   return {
-    ko: { code: koCode, edit: koEdit },
-    en: { code: enCode, edit: enEdit },
+    ko: { code: koCode, edit: koEdit, docs: koDocs },
+    en: { code: enCode, edit: enEdit, docs: enDocs },
   };
 }
 
@@ -246,7 +263,7 @@ function getActiveWorkbenchRoutePath(state: RuntimeState): string {
 
 function buildWorkbenchNavigationUrl(
   state: RuntimeState,
-  pageId: "code" | "edit",
+  pageId: ViewerV2WorkbenchPageId,
   options?: { fileId?: string | null; line?: number | null; col?: number | null },
 ): URL {
   const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
@@ -263,13 +280,20 @@ function buildWorkbenchNavigationUrl(
 }
 
 function syncActivePageRoutePath(state: RuntimeState): void {
+  const before = window.location.href;
   const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath(state));
   const currentUrl = new URL(window.location.href);
   const currentPath = normalizeRoutePath(currentUrl.pathname);
-  if (currentPath === targetPath) return;
-  currentUrl.pathname = targetPath;
   currentUrl.searchParams.delete(SHARE_PAGE_QUERY_PARAM);
-  window.history.replaceState(window.history.state, "", currentUrl.toString());
+  if (state.workbenchState.activePageId !== "docs") {
+    currentUrl.searchParams.delete("doc");
+  }
+  if (currentPath !== targetPath) {
+    currentUrl.pathname = targetPath;
+  }
+  const next = currentUrl.toString();
+  if (next === before) return;
+  window.history.replaceState(window.history.state, "", next);
 }
 
 function escapeHtml(value: string): string {
@@ -324,6 +348,11 @@ function safeSessionStorageRemove(key: string): void {
 // URL deep-link parsing and workspace payload codecs live in `workspace/share-link.ts`.
 function parseDeepLinkStateFromUrl(): ParsedDeepLinkState {
   return parseDeepLinkStateFromUrlCore();
+}
+
+function parseHelpDocIdFromUrl(url: URL = new URL(window.location.href)): string | null {
+  const raw = String(url.searchParams.get("doc") || "").trim();
+  return raw || null;
 }
 
 function resolveConfiguredSiteOrigin(): string {
@@ -530,6 +559,10 @@ function isEditWorkspacePageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "edit";
 }
 
+function isDocsPageActive(state: RuntimeState): boolean {
+  return state.workbenchState.activePageId === "docs";
+}
+
 function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
   const currentFileId = state.documentState.currentFileId;
   return !!currentFileId && isVirtualFileId(currentFileId);
@@ -541,18 +574,26 @@ function isEditorEditableContext(state: RuntimeState): boolean {
 
 function applyFilesPanelModeState(state: RuntimeState): void {
   const isEditPage = isEditWorkspacePageActive(state);
-  state.layout.filesTitleEl.textContent = isEditPage ? "Explorer" : "Files";
-  state.layout.filesSubtitleEl.textContent = isEditPage ? state.virtualWorkspace.rootPath : "Generated Source";
+  const isDocsPage = isDocsPageActive(state);
+  state.layout.filesTitleEl.textContent = isEditPage ? "Explorer" : (isDocsPage ? "Sitemap" : "Files");
+  state.layout.filesSubtitleEl.textContent = isEditPage
+    ? state.virtualWorkspace.rootPath
+    : (isDocsPage ? "Help Documents" : "Generated Source");
   state.layout.filesActionsEl.hidden = !isEditPage;
   state.layout.filesSearchInputEl.placeholder = isEditPage
     ? "Search workspace files/folders"
-    : "Search files (.shader / .hlsl / .compute)";
-  state.layout.exportButtonEl.textContent = isEditPage ? "Export ZIP" : "Export";
-  state.layout.exportButtonEl.title = isEditPage ? "Export workspace as ZIP" : "Export current file";
+    : (isDocsPage ? "Search help docs" : "Search files (.shader / .hlsl / .compute)");
+  state.layout.filesEmptyEl.textContent = isEditPage
+    ? "No workspace entries matched."
+    : (isDocsPage ? "No documents matched." : "No files matched.");
+  state.layout.exportButtonEl.textContent = isEditPage ? "Export ZIP" : (isDocsPage ? "Export MD" : "Export");
+  state.layout.exportButtonEl.title = isEditPage
+    ? "Export workspace as ZIP"
+    : (isDocsPage ? "Export current document markdown" : "Export current file");
   state.layout.shareButtonEl.textContent = "Share";
   state.layout.shareButtonEl.title = isEditPage
     ? "Copy link with compressed workspace snapshot"
-    : "Copy link to current code position";
+    : (isDocsPage ? "Copy link to current document" : "Copy link to current code position");
   updateWorkspaceSelectionBadge(state);
 }
 
@@ -1465,7 +1506,7 @@ function buildShareUrl(state: RuntimeState): {
   url: string;
   workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
 } {
-  const pageId = isEditWorkspacePageActive(state) ? "edit" : "code";
+  const pageId = state.workbenchState.activePageId;
   const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
   const model = state.editor.getModel();
   const position = state.editor.getPosition();
@@ -1500,6 +1541,13 @@ function buildShareUrl(state: RuntimeState): {
     };
   }
 
+  if (isDocsPageActive(state)) {
+    if (state.activeHelpDocId) {
+      url.searchParams.set("doc", state.activeHelpDocId);
+    }
+    return { url: url.toString(), workspaceMeta: null };
+  }
+
   let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
   if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
     shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
@@ -1526,10 +1574,56 @@ async function copyShareLink(state: RuntimeState): Promise<void> {
     );
     return;
   }
+  if (isDocsPageActive(state)) {
+    setStatus(state, "Share copied · current document");
+    return;
+  }
   setStatus(state, "Share copied · current code position");
 }
 
+function resolveHelpDocById(state: RuntimeState, docId: string | null): ViewerHelpDoc | null {
+  const key = String(docId || "").trim();
+  if (!key) return null;
+  return state.helpDocsById.get(key) || null;
+}
+
+function renderActiveHelpDoc(state: RuntimeState): void {
+  const active = resolveHelpDocById(state, state.activeHelpDocId)
+    || state.helpCatalog.sections.flatMap((section) => section.docs)[0]
+    || null;
+  if (!active) {
+    state.layout.docsContentEl.innerHTML = "<p>No help document found.</p>";
+    return;
+  }
+  state.activeHelpDocId = active.docId;
+  state.layout.docsContentEl.innerHTML = renderHelpMarkdown(active.markdown);
+  if (isDocsPageActive(state)) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("doc", active.docId);
+    window.history.replaceState(window.history.state, "", url.toString());
+  }
+}
+
 function renderFilesList(state: RuntimeState, activeFileId: string | null): void {
+  if (isDocsPageActive(state)) {
+    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
+    state.layout.filesListEl.oncontextmenu = null;
+    renderDocsSitemap({
+      sections: state.helpCatalog.sections,
+      query: state.uiState.filesQuery,
+      activeDocId: state.activeHelpDocId,
+      listEl: state.layout.filesListEl,
+      emptyEl: state.layout.filesEmptyEl,
+      onSelect: (docId) => {
+        state.activeHelpDocId = docId;
+        renderFilesList(state, state.documentState.currentFileId);
+        renderActiveHelpDoc(state);
+      },
+    });
+    updateWorkspaceSelectionBadge(state);
+    return;
+  }
+
   if (isEditWorkspacePageActive(state)) {
     normalizeRuntimeWorkspaceSelection(state);
     renderVirtualWorkspacePanel({
@@ -1658,10 +1752,14 @@ function ensureWorkspaceDefaultEditMode(state: RuntimeState): void {
 }
 
 function applyWorkbenchPageState(state: RuntimeState): void {
-  // Both "Shader Viewer" and "Workspaces" share the same editor surface.
+  // Shader Viewer/Workspaces use Monaco page. Documents uses markdown page.
   hideWorkspaceContextMenu(state);
-  state.layout.codePageEl.classList.add("is-active");
-  state.layout.codePageEl.hidden = false;
+  const isDocsPage = isDocsPageActive(state);
+  state.layout.codePageEl.classList.toggle("is-active", !isDocsPage);
+  state.layout.codePageEl.hidden = isDocsPage;
+  state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
+  state.layout.docsPageEl.hidden = !isDocsPage;
+  state.layout.tabStripEl.hidden = isDocsPage;
   state.layout.symbolsPageEl.classList.remove("is-active");
   state.layout.shortcutsPageEl.classList.remove("is-active");
   state.layout.symbolsPageEl.hidden = true;
@@ -1669,11 +1767,17 @@ function applyWorkbenchPageState(state: RuntimeState): void {
   ensureWorkspaceDefaultEditMode(state);
   applyFilesPanelModeState(state);
   applyEditorModeState(state, false);
-  applyAllKnownDiagnostics(state);
+  if (isDocsPage) {
+    renderActiveHelpDoc(state);
+  } else {
+    applyAllKnownDiagnostics(state);
+  }
   renderFilesList(state, state.documentState.currentFileId);
   // Page visibility changes impact Monaco viewport size.
   window.requestAnimationFrame(() => {
-    state.editor.layout();
+    if (!isDocsPage) {
+      state.editor.layout();
+    }
   });
 }
 
@@ -1700,10 +1804,12 @@ function buildLanguageSwitchUrl(state: RuntimeState, targetLocale: ViewerV2Local
 function syncLanguageSelector(state: RuntimeState): void {
   const selectEl = state.layout.languageSelectEl;
   selectEl.innerHTML = "";
-  const options: Array<{ value: ViewerV2Locale; label: string }> = [
-    { value: "ko", label: "한국어" },
-    { value: "en", label: "English" },
-  ];
+  const options = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
+    .map((locale) => ({
+      value: locale,
+      label: locale === "ko" ? "한국어" : "English",
+    }))
+    .sort((a, b) => (a.value === "ko" ? -1 : b.value === "ko" ? 1 : a.value.localeCompare(b.value)));
   for (const option of options) {
     const item = document.createElement("option");
     item.value = option.value;
@@ -1780,6 +1886,17 @@ function exportCurrentFile(state: RuntimeState): void {
   const fileId = getModelFileId(state, model);
   const content = String(model.getValue() || "");
   triggerFileDownload(fileId.split("/").at(-1) || "shader.hlsl", content);
+}
+
+function exportActiveHelpDoc(state: RuntimeState): void {
+  const active = resolveHelpDocById(state, state.activeHelpDocId);
+  if (!active) {
+    setStatus(state, "Export skipped · no document selected.");
+    return;
+  }
+  const fileName = `${active.docId || "document"}.md`;
+  triggerFileDownload(fileName, String(active.markdown || ""));
+  setStatus(state, `Document exported · ${fileName}`);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -1863,6 +1980,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
   const wantsEditMode = isEditWorkspacePageActive(state) && state.uiState.isEditable;
   const editable = isEditorEditableContext(state);
   const canToggleMode = isEditWorkspacePageActive(state);
+  const isDocsMode = isDocsPageActive(state);
   const tabSize = isEditWorkspacePageActive(state) ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
   state.editor.updateOptions({
     readOnly: !editable,
@@ -1883,7 +2001,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
         )
         : "Switch to edit mode"
     )
-    : "Shader Viewer page is read-only.";
+    : (isDocsMode ? "Documents page is read-only." : "Shader Viewer page is read-only.");
   if (announce) {
     if (wantsEditMode && !editable) {
       setStatus(state, "Built-in file is read-only. Use Localize To Workspace to edit.");
@@ -3028,7 +3146,7 @@ function registerUiBindings(state: RuntimeState): void {
     if (!isEditWorkspacePageActive(state)) {
       state.uiState.isEditable = false;
       applyEditorModeState(state, false);
-      setStatus(state, "Shader Viewer is read-only.");
+      setStatus(state, isDocsPageActive(state) ? "Documents is read-only." : "Shader Viewer is read-only.");
       applyAllKnownDiagnostics(state);
       return;
     }
@@ -3049,6 +3167,10 @@ function registerUiBindings(state: RuntimeState): void {
     hideWorkspaceContextMenu(state);
     if (isEditWorkspacePageActive(state)) {
       exportWorkspaceZip(state);
+      return;
+    }
+    if (isDocsPageActive(state)) {
+      exportActiveHelpDoc(state);
       return;
     }
     exportCurrentFile(state);
@@ -3238,6 +3360,17 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
   const catalog = await loadUnityLanguageCatalog(manifest);
   const deepLink = parseDeepLinkStateFromUrl();
+  const deepLinkHelpDocId = parseHelpDocIdFromUrl();
+  const helpCatalog = getViewerHelpCatalog(locale);
+  const helpDocsById = new Map<string, ViewerHelpDoc>();
+  for (const section of helpCatalog.sections) {
+    for (const doc of section.docs) {
+      helpDocsById.set(doc.docId, doc);
+    }
+  }
+  let activeHelpDocId = deepLinkHelpDocId && helpDocsById.has(deepLinkHelpDocId)
+    ? deepLinkHelpDocId
+    : (helpCatalog.sections.flatMap((section) => section.docs)[0]?.docId || null);
 
   registerShaderV2Languages(monaco, catalog);
   const layout = mountViewerV2Layout(root);
@@ -3271,6 +3404,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     locale,
     localeRoutes,
     workbenchPageRoutes,
+    helpCatalog,
+    helpDocsById,
+    activeHelpDocId,
     manifest,
     layout,
     lsClient,

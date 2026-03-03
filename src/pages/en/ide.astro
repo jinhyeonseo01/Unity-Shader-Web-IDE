@@ -2,35 +2,29 @@
 import "../../styles/site.css";
 import { resolveViewerPageContext } from "../../lib/viewer-page";
 import { getSiteName } from "../../lib/site-config";
+import {
+  buildIdeRootDataset,
+  getAlternateLocale,
+  getIdePageRoute,
+  toAbsoluteSeoUrl,
+  type IdeLocale,
+  type IdeWorkbenchPage,
+} from "../../lib/ide-page-config";
 
 let viewerVersion: string | null = null;
 let defaultFileId: string | null = null;
 let resolveError = "";
 
+const locale: IdeLocale = "en";
+const workbenchPage: IdeWorkbenchPage = "code";
+const rootDataset = buildIdeRootDataset(locale, workbenchPage);
 const seoTitle = "Unity Shader Web IDE | Shader Viewer V2";
 const seoDescription =
   "Unity Shader Web IDE for URP/Core shaders. Explore files with go-to-definition, completion, highlighting, and fast worker-based IntelliSense in Shader Viewer V2.";
-const canonicalPath = "/en/ide/";
-const koPath = "/ide/";
-const koCodePath = "/ide/";
-const koEditPath = "/ide/workspaces/";
-const enCodePath = "/en/ide/";
-const enEditPath = "/en/ide/workspaces/";
-const canonicalUrl = toAbsoluteSeoUrl(canonicalPath);
-const koUrl = toAbsoluteSeoUrl(koPath);
-
-function normalizeSeoPath(pathname: string): string {
-  const normalized = String(pathname || "/").trim();
-  if (!normalized || normalized === "/") return "/";
-  return `${normalized.replace(/\/+$/, "")}/`;
-}
-
-function toAbsoluteSeoUrl(pathname: string): string {
-  const normalizedPath = normalizeSeoPath(pathname);
-  return Astro.site
-    ? new URL(normalizedPath, Astro.site).toString()
-    : new URL(normalizedPath, Astro.url).toString();
-}
+const canonicalPath = getIdePageRoute(locale, workbenchPage);
+const koPath = getIdePageRoute(getAlternateLocale(locale), workbenchPage);
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url);
+const koUrl = toAbsoluteSeoUrl(koPath, Astro.site, Astro.url);
 
 try {
   const context = resolveViewerPageContext();
@@ -74,12 +68,14 @@ try {
         <div
           data-shader-viewer-v2-root
           data-viewer-version={viewerVersion}
-          data-locale="en"
-          data-workbench-page="code"
-          data-route-ko-code={koCodePath}
-          data-route-ko-edit={koEditPath}
-          data-route-en-code={enCodePath}
-          data-route-en-edit={enEditPath}
+          data-locale={rootDataset.locale}
+          data-workbench-page={rootDataset.workbenchPage}
+          data-route-ko-code={rootDataset.routeKoCode}
+          data-route-ko-edit={rootDataset.routeKoEdit}
+          data-route-ko-docs={rootDataset.routeKoDocs}
+          data-route-en-code={rootDataset.routeEnCode}
+          data-route-en-edit={rootDataset.routeEnEdit}
+          data-route-en-docs={rootDataset.routeEnDocs}
           data-file-id={defaultFileId || undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"

@@ -55,6 +55,8 @@ export type ViewerV2Layout = {
   languageLabelEl: HTMLElement;
   languageSelectEl: HTMLSelectElement;
   codePageEl: HTMLElement;
+  docsPageEl: HTMLElement;
+  docsContentEl: HTMLElement;
   symbolsPageEl: HTMLElement;
   shortcutsPageEl: HTMLElement;
   symbolsSummaryEl: HTMLElement;
@@ -201,6 +203,9 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
             <section class="shader-viewer-v2-page is-active" data-svv2-page-code>
               <div class="shader-viewer-v2-editor" data-svv2-editor></div>
             </section>
+            <section class="shader-viewer-v2-page shader-viewer-v2-docs-page" data-svv2-page-docs>
+              <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
+            </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-symbols>
               <h2 class="shader-viewer-v2-info-title">Project Symbols</h2>
               <p class="shader-viewer-v2-info-text" data-svv2-symbols-summary>Project symbols are loading in background...</p>
@@ -257,6 +262,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     languageLabelEl: root.querySelector<HTMLElement>("[data-svv2-language-label]")!,
     languageSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-language-select]")!,
     codePageEl: root.querySelector<HTMLElement>("[data-svv2-page-code]")!,
+    docsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-docs]")!,
+    docsContentEl: root.querySelector<HTMLElement>("[data-svv2-docs-content]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,
     shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
     symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,

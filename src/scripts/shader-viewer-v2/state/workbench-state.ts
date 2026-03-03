@@ -1,4 +1,4 @@
-export type ViewerV2WorkbenchPageId = "code" | "edit";
+export type ViewerV2WorkbenchPageId = "code" | "edit" | "docs";
 
 export type ViewerV2WorkbenchPage = {
   pageId: ViewerV2WorkbenchPageId;
@@ -16,6 +16,11 @@ export const VIEWER_V2_WORKBENCH_PAGES: ViewerV2WorkbenchPage[] = [
     pageId: "edit",
     label: "Workspaces",
     description: "Edit virtual shader workspace with folder/file and zip tools.",
+  },
+  {
+    pageId: "docs",
+    label: "Documents",
+    description: "Read IDE help docs rendered from markdown.",
   },
 ];
 

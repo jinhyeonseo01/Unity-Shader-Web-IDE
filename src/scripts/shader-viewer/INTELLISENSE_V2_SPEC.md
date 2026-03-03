@@ -7,7 +7,7 @@
 1. 기존 `bootstrap.ts` 단일 구조를 분리하고 Worker 기반 Language Service를 도입한다.
 2. ShaderLab과 HLSL을 역할 분리한다.
 3. 뷰어를 읽기 전용에서 간이 편집기로 확장한다.
-4. v1은 유지하고 v2를 별도 라우트(`/ide`, `/ide/workspaces`, `/en/ide`, `/en/ide/workspaces`)로 운영한다. (legacy `/viewer-v2`, `/en/viewer-v2`는 redirect)
+4. v1은 유지하고 v2를 별도 라우트(`/ide`, `/ide/workspaces`, `/ide/docs`, `/en/ide`, `/en/ide/workspaces`, `/en/ide/docs`)로 운영한다. (legacy `/viewer-v2`, `/en/viewer-v2`는 redirect)
 
 ## 2. 아키텍처
 
@@ -275,9 +275,9 @@ Monaco (Main Thread)
 19. 상단에 VS/VSC 스타일 탭 스트립을 제공하고, 파일은 다중 탭으로 열고 닫을 수 있어야 한다(마지막 단일 탭은 보호).
 20. 탭 순서는 drag-and-drop으로 재배치할 수 있어야 하며, middle-click으로 탭 닫기를 지원한다.
 21. 탭 드래그 시 마지막 탭 오른쪽의 빈 tail 영역 drop도 지원해 "맨 뒤로 이동"이 항상 가능해야 한다.
-22. IDE 메뉴 스타일의 텍스트 기반 기능 네비는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, `Shader Viewer`/`Workspaces` 2개 메뉴로 운영한다.
+22. IDE 메뉴 스타일의 텍스트 기반 기능 네비는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, `Shader Viewer`/`Workspaces`/`Documents` 3개 메뉴로 운영한다.
 23. top-nav 기능 네비는 버튼형 크롬(border/button fill)이 아닌 메뉴바형 시각 규칙(텍스트 중심 + 활성 인디케이터)으로 표시한다.
-24. `Shader Viewer`/`Workspaces` 탭은 내부 상태 토글이 아니라 별도 상대 URL 경로 링크로 동작해야 한다 (`/ide/`, `/ide/workspaces/`, `/en/ide/`, `/en/ide/workspaces/`).
+24. `Shader Viewer`/`Workspaces`/`Documents` 탭은 내부 상태 토글이 아니라 별도 상대 URL 경로 링크로 동작해야 한다 (`/ide/`, `/ide/workspaces/`, `/ide/docs/`, `/en/ide/`, `/en/ide/workspaces/`, `/en/ide/docs/`).
 25. top-nav 최우측에는 언어 선택 셀렉터를 두고, 현재 활성 페이지(`code/edit`)를 유지한 채 locale 경로로 이동해야 한다.
 26. `Workspaces` 모드에서는 Files 패널이 가상 워크스페이스 폴더 트리로 전환되고, 폴더/파일 생성(기본 `.hlsl`) 동작을 제공한다.
 27. Workspaces는 ZIP 내보내기(폴더 구조 유지)와 ZIP 불러오기(읽을 수 있는 확장자 선택 후 import)를 지원한다.
@@ -291,29 +291,31 @@ Monaco (Main Thread)
 35. Workspaces Files 헤더 액션(`Create Folder`, `Create File`, `Load ZIP`, `Export ZIP`)은 아이콘 버튼으로 제공하고 `title/aria-label`을 유지해야 한다.
 36. 툴바 `Share`는 Shader Viewer 페이지에서 현재 커서 위치(`file/line/col`) 공유 링크를 복사해야 한다.
 37. Workspaces 페이지에서 `Share`는 폴더 구조/파일 내용 전체를 압축(`svws`)해 URL query로 포함하고, 링크 진입 시 가상 워크스페이스를 복원해야 한다.
-38. Workspaces Files 패널은 평면 목록이 아니라 계층 트리(explorer)여야 하며, 폴더별 접기/펼치기 상태를 저장해야 한다.
-39. Workspaces 트리의 우클릭 컨텍스트 메뉴에서 `Open`, `New File`, `New Folder`, `Duplicate`, `Copy Relative Path`, `Rename`, `Delete`, `Copy`, `Cut`, `Paste`, `Collapse All`, `Expand All`을 지원해야 한다.
-40. `Copy/Cut/Paste`는 파일/폴더 단위로 동작하고, 폴더 붙여넣기 시 하위 트리 전체를 보존해야 한다.
-41. Workspaces/Shader Viewer 모두 동일 탭 상태 모듈을 사용해 탭 열기/재정렬(맨 뒤 drop 포함)/닫기 규칙을 일관되게 유지해야 한다.
-42. Workspaces 파일/폴더 구조 변경 시 열린 탭/현재 파일/include graph/worker 문서 인덱스를 함께 동기화해야 한다.
-43. 최상단 top-nav는 메뉴바 인지가 명확하도록 본문 툴바보다 큰 높이/폰트 스케일을 사용하고, 두 메뉴(`Shader Viewer`, `Workspaces`) 라벨의 가독성을 우선한다.
-44. Workspaces 페이지는 최초 진입 시 기본 편집 모드(`Edit`)로 시작해야 하며, Shader Viewer 페이지는 항상 read-only를 유지한다.
-45. Workspaces 트리는 일반 파일 탐색기처럼 `Ctrl(Cmd)+Click` 토글 선택과 `Shift+Click` 연속 구간 선택을 지원해야 한다(파일/폴더 공통).
-46. Workspaces에서 에디터 들여쓰기는 `tabSize=4`를 기본으로 사용하고, Shader Viewer 코드 페이지는 기존 `tabSize=2`를 유지한다.
-47. Workspaces `Create File` 동작은 허용 확장자 목록을 번호 선택형(choice list)으로 노출해 자유 입력 오타를 방지한다.
-48. Workspaces 트리는 다중 선택 시 Files 패널 헤더에 선택 개수 배지(`N selected`)를 표시해 현재 selection 상태를 즉시 확인할 수 있어야 한다.
-49. Workspaces Files 패널은 IDE Explorer 스타일(2-line 헤더: `Explorer` + 루트 서브타이틀, 아이콘 액션, 검색 아이콘)을 기본 UI 규칙으로 사용한다.
-50. Workspaces 트리 항목은 folder/file 아이콘과 file extension 메타 배지를 표시하고, 선택/활성 상태는 VS 계열 대비가 높은 고정 팔레트를 사용한다.
-51. Workspaces `Create File`은 확장자별 Unity 기본 템플릿을 자동 주입해야 한다 (`shader`, `urtshader`, `hlsl`, `hlsli`, `cginc`, `compute`, `txt`).
-52. Workspaces 트리 항목(파일/폴더)은 drag-and-drop으로 다른 폴더로 이동할 수 있어야 하며, 자기 자신/자식 폴더로의 이동은 금지해야 한다.
-53. Workspaces 트리는 drag 중 유효 drop target/금지 target을 시각적으로 구분해야 하며, 빈 영역 drop 시 현재 선택 폴더(없으면 루트)를 대상 폴더로 사용한다.
-54. Workspaces Explorer 포커스에서 단축키 `F2`(rename), `Delete/Backspace`(delete), `Ctrl(Cmd)+C/X/V`(copy/cut/paste), `Ctrl(Cmd)+D`(duplicate), `Ctrl(Cmd)+Shift+C`(copy relative path)를 지원해야 한다.
-55. 기본 제공(비-virtual) Viewer 파일은 항상 read-only로 유지해야 하며, Workspaces 페이지에서도 직접 수정할 수 없어야 한다.
-56. Viewer의 Files 패널/상단 탭 우클릭 메뉴는 `Copy Relative Path`, `Export File`, `Localize To Workspace`를 제공해야 하며, 로컬화 후에는 Workspaces 편집 모드로 전환해 수정 가능해야 한다.
-57. Workspaces `Create File`의 파일명 입력칸은 확장자 없는 base name만 받으며, 확장자는 별도 선택 단계에서만 결정해야 한다.
-58. Workspaces `.shader` 템플릿은 URP 기본 실전 구조를 반영해 `UniversalForward + ShadowCaster + DepthOnly` 패스를 포함해야 한다.
-59. Workspaces `.urtshader` 파일은 가상 워크스페이스 언어 분류에서 `shaderlab`으로 처리해 tokenizing/embedded HLSL 라우팅이 일관되게 동작해야 한다.
-60. 프로젝트 심볼 로딩이 완료되기 전에는 툴바에 `Loading symbols... IntelliSense limited` 배지를 고정 표시하고, `Symbols ready` 이후 자동 숨김해야 한다.
+38. Documents 페이지는 좌측 Files 패널을 문서 사이트맵으로 사용하고, 본문은 markdown 렌더링으로 표시해야 한다.
+39. Documents 도움말 markdown은 사이트 i18n 지원 언어(현재 ko/en)에 맞춰 locale별 내용을 제공해야 한다.
+40. Workspaces Files 패널은 평면 목록이 아니라 계층 트리(explorer)여야 하며, 폴더별 접기/펼치기 상태를 저장해야 한다.
+41. Workspaces 트리의 우클릭 컨텍스트 메뉴에서 `Open`, `New File`, `New Folder`, `Duplicate`, `Copy Relative Path`, `Rename`, `Delete`, `Copy`, `Cut`, `Paste`, `Collapse All`, `Expand All`을 지원해야 한다.
+42. `Copy/Cut/Paste`는 파일/폴더 단위로 동작하고, 폴더 붙여넣기 시 하위 트리 전체를 보존해야 한다.
+43. Workspaces/Shader Viewer 모두 동일 탭 상태 모듈을 사용해 탭 열기/재정렬(맨 뒤 drop 포함)/닫기 규칙을 일관되게 유지해야 한다.
+44. Workspaces 파일/폴더 구조 변경 시 열린 탭/현재 파일/include graph/worker 문서 인덱스를 함께 동기화해야 한다.
+45. 최상단 top-nav는 메뉴바 인지가 명확하도록 본문 툴바보다 큰 높이/폰트 스케일을 사용하고, 메뉴 라벨의 가독성을 우선한다.
+46. Workspaces 페이지는 최초 진입 시 기본 편집 모드(`Edit`)로 시작해야 하며, Shader Viewer/Document 페이지는 read-only를 유지한다.
+47. Workspaces 트리는 일반 파일 탐색기처럼 `Ctrl(Cmd)+Click` 토글 선택과 `Shift+Click` 연속 구간 선택을 지원해야 한다(파일/폴더 공통).
+48. Workspaces에서 에디터 들여쓰기는 `tabSize=4`를 기본으로 사용하고, Shader Viewer 코드 페이지는 기존 `tabSize=2`를 유지한다.
+49. Workspaces `Create File` 동작은 허용 확장자 목록을 번호 선택형(choice list)으로 노출해 자유 입력 오타를 방지한다.
+50. Workspaces 트리는 다중 선택 시 Files 패널 헤더에 선택 개수 배지(`N selected`)를 표시해 현재 selection 상태를 즉시 확인할 수 있어야 한다.
+51. Workspaces Files 패널은 IDE Explorer 스타일(2-line 헤더: `Explorer` + 루트 서브타이틀, 아이콘 액션, 검색 아이콘)을 기본 UI 규칙으로 사용한다.
+52. Workspaces 트리 항목은 folder/file 아이콘과 file extension 메타 배지를 표시하고, 선택/활성 상태는 VS 계열 대비가 높은 고정 팔레트를 사용한다.
+53. Workspaces `Create File`은 확장자별 Unity 기본 템플릿을 자동 주입해야 한다 (`shader`, `urtshader`, `hlsl`, `hlsli`, `cginc`, `compute`, `txt`).
+54. Workspaces 트리 항목(파일/폴더)은 drag-and-drop으로 다른 폴더로 이동할 수 있어야 하며, 자기 자신/자식 폴더로의 이동은 금지해야 한다.
+55. Workspaces 트리는 drag 중 유효 drop target/금지 target을 시각적으로 구분해야 하며, 빈 영역 drop 시 현재 선택 폴더(없으면 루트)를 대상 폴더로 사용한다.
+56. Workspaces Explorer 포커스에서 단축키 `F2`(rename), `Delete/Backspace`(delete), `Ctrl(Cmd)+C/X/V`(copy/cut/paste), `Ctrl(Cmd)+D`(duplicate), `Ctrl(Cmd)+Shift+C`(copy relative path)를 지원해야 한다.
+57. 기본 제공(비-virtual) Viewer 파일은 항상 read-only로 유지해야 하며, Workspaces 페이지에서도 직접 수정할 수 없어야 한다.
+58. Viewer의 Files 패널/상단 탭 우클릭 메뉴는 `Copy Relative Path`, `Export File`, `Localize To Workspace`를 제공해야 하며, 로컬화 후에는 Workspaces 편집 모드로 전환해 수정 가능해야 한다.
+59. Workspaces `Create File`의 파일명 입력칸은 확장자 없는 base name만 받으며, 확장자는 별도 선택 단계에서만 결정해야 한다.
+60. Workspaces `.shader` 템플릿은 URP 기본 실전 구조를 반영해 `UniversalForward + ShadowCaster + DepthOnly` 패스를 포함해야 한다.
+61. Workspaces `.urtshader` 파일은 가상 워크스페이스 언어 분류에서 `shaderlab`으로 처리해 tokenizing/embedded HLSL 라우팅이 일관되게 동작해야 한다.
+62. 프로젝트 심볼 로딩이 완료되기 전에는 툴바에 `Loading symbols... IntelliSense limited` 배지를 고정 표시하고, `Symbols ready` 이후 자동 숨김해야 한다.
 
 ## 9. 현재 휴리스틱 정책
 

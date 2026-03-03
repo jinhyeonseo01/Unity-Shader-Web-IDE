@@ -100,6 +100,7 @@ const nextChapterDoc =
 const prevChapterHref = prevChapterDoc ? withLocalePrefix(prevChapterDoc.routePath, locale) : null;
 const nextChapterHref = nextChapterDoc ? withLocalePrefix(nextChapterDoc.routePath, locale) : null;
 const showChapterNavigation = chapterDocIndex >= 0 && (!!prevChapterDoc || !!nextChapterDoc);
+const showPrimaryIdeCta = baseRoutePath === "/";
 
 function toAbsoluteSeoUrl(pathname: string): string {
   const normalizedPath = normalizeSeoPath(pathname);
@@ -265,7 +266,12 @@ function isChapterDocRelativePath(relativePath: string): boolean {
           </div>
         </div>
 
-          <SidebarNav sections={sections} currentRoute={currentRoute} locale={locale} />
+          <SidebarNav
+            sections={sections}
+            currentRoute={currentRoute}
+            locale={locale}
+            showPrimaryIdeCta={showPrimaryIdeCta}
+          />
         </aside>
         <div
           class="sidebar-resize-handle hidden lg:block"
