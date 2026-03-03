@@ -21,11 +21,23 @@ function toCompletion(
   };
 }
 
+function toFunctionCompletionLabel(symbol: ViewerV2Symbol): string {
+  const signature = String(symbol.signature || "").trim();
+  if (!signature) return `${symbol.name}(...)`;
+  const open = signature.indexOf("(");
+  const close = signature.lastIndexOf(")");
+  if (open < 0 || close <= open) return `${symbol.name}(...)`;
+  const params = signature.slice(open + 1, close).trim();
+  return `${symbol.name}(${params})`;
+}
+
 function dedupe(items: ViewerV2CompletionItem[]): ViewerV2CompletionItem[] {
   const seen = new Set<string>();
   const out: ViewerV2CompletionItem[] = [];
   for (const item of items) {
-    const key = `${item.kind}:${item.label.toLowerCase()}`;
+    const key = item.kind === "function"
+      ? `${item.kind}:${item.label.toLowerCase()}:${String(item.detail || "").toLowerCase()}`
+      : `${item.kind}:${item.label.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(item);
@@ -54,7 +66,17 @@ function pushSymbolCompletion(
   prefix: string,
 ): void {
   if (!matchesPrefix(symbol.name, prefix)) return;
-  out.push(toCompletion(symbol.name, toSymbolCompletionKind(symbol), `${detailPrefix}${symbol.fileId}`, priority));
+  const kind = toSymbolCompletionKind(symbol);
+  if (kind === "function") {
+    const signature = String(symbol.signature || `${symbol.name}(...)`).trim();
+    out.push({
+      ...toCompletion(toFunctionCompletionLabel(symbol), kind, `${signature} · ${detailPrefix}${symbol.fileId}`, priority),
+      // Keep insertion stable (`GetMainLight`) while showing overload-disambiguated labels in the list.
+      insertText: symbol.name,
+    });
+    return;
+  }
+  out.push(toCompletion(symbol.name, kind, `${detailPrefix}${symbol.fileId}`, priority));
 }
 
 function collectScopedDocSymbols(doc: DocumentIndex, line: number): ViewerV2Symbol[] {

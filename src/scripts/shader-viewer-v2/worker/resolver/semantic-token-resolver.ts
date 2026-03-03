@@ -1,5 +1,12 @@
 import type { ViewerV2SemanticToken, ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
+import {
+  collectReachableFunctionNameSet,
+  collectReachableMacroNameSet,
+  collectReachableTypeNameSet,
+} from "../semantic/intellisense-context";
+import { getLexicalContextAtPosition } from "../semantic/text-mask";
+import { createIdentifierResolverContext, resolveIdentifierBinding } from "./type-resolver";
 
 const TOKEN_TYPES = [
   "namespace",
@@ -29,7 +36,17 @@ type WeightedToken = ViewerV2SemanticToken & {
   precedence: number;
 };
 
-const knownTypeNamesCache = new Map<string, { key: string; names: Set<string> }>();
+type ScannedToken = {
+  name: string;
+  lowered: string;
+  line: number;
+  startCol: number;
+  endCol: number;
+  length: number;
+  hint: "value" | "type" | "function" | "macro" | "semantic" | "pragma" | "include" | "attribute";
+  lineText: string;
+  callLike: boolean;
+};
 
 function isPreprocessorLine(lineText: string): boolean {
   return /^\s*#/.test(String(lineText || ""));
@@ -42,8 +59,9 @@ function symbolTokenType(symbol: ViewerV2Symbol): string | null {
   if (symbol.kind === "parameter") return "parameter";
   if (symbol.kind === "field") return "property";
   if (symbol.kind === "variable") return "variable";
+  if (symbol.kind === "macro") return "macro";
   // Preprocessor/include directives stay lexical-only to avoid Monarch clashes.
-  if (symbol.kind === "macro" || symbol.kind === "pragma" || symbol.kind === "include") return null;
+  if (symbol.kind === "pragma" || symbol.kind === "include") return null;
   return null;
 }
 
@@ -125,50 +143,19 @@ function trySetToken(target: Map<string, WeightedToken>, token: WeightedToken): 
   }
 }
 
-function collectKnownTypeNames(store: IndexStore, fileId: string): Set<string> {
-  const doc = store.getDocument(fileId);
-  if (!doc) return new Set<string>();
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
-  const openDocs = store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId));
-  const cacheKey = [
-    `doc:${doc.version}`,
-    `projectType:${store.getDomainSymbols("type").length}`,
-    ...openDocs
-      .map((openDoc) => `${openDoc.fileId}@${openDoc.version}`)
-      .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
-  ].join("|");
-  const cached = knownTypeNamesCache.get(fileId);
-  if (cached && cached.key === cacheKey) {
-    return cached.names;
-  }
+function tokenTypeFromBindingDeclKind(declKind: string | null | undefined): string | null {
+  if (declKind === "function") return "function";
+  if (declKind === "param") return "parameter";
+  if (declKind === "field") return "property";
+  if (declKind === "local") return "variable";
+  if (declKind === "macro") return "macro";
+  if (declKind === "type") return "type";
+  return null;
+}
 
-  const names = new Set<string>();
-  const push = (value: string | null | undefined) => {
-    const normalized = String(value || "").trim().toLowerCase();
-    if (!normalized) return;
-    names.add(normalized);
-  };
-
-  for (const symbol of store.getDomainSymbols("type")) {
-    if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-    push(symbol.name);
-  }
-
-  for (const symbol of doc.symbols) {
-    if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-    push(symbol.name);
-  }
-  for (const openDoc of openDocs) {
-    if (openDoc.fileId === doc.fileId) continue;
-    for (const symbol of openDoc.symbols) {
-      if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-      push(symbol.name);
-    }
-  }
-
-  knownTypeNamesCache.set(fileId, { key: cacheKey, names });
-  return names;
+function isLikelyFunctionCallToken(lineText: string, tokenEndCol: number): boolean {
+  const tail = String(lineText || "").slice(Math.max(0, tokenEndCol - 1));
+  return /^\s*\(/.test(tail);
 }
 
 export function resolveSemanticTokens(
@@ -185,14 +172,54 @@ export function resolveSemanticTokens(
   }
 
   const lexicalSet = store.getLexicalSet();
-  const knownTypeNames = collectKnownTypeNames(store, fileId);
+  const knownTypeNames = collectReachableTypeNameSet(store, doc);
+  const knownMacroNames = collectReachableMacroNameSet(store, doc);
+  const knownFunctionNames = collectReachableFunctionNameSet(store, doc);
   const weighted = new Map<string, WeightedToken>();
   const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
+  const lexicalContextCache = new Map<string, ReturnType<typeof getLexicalContextAtPosition>>();
+  const bindingDeclKindCache = new Map<string, string | null>();
+  const identifierResolverContext = createIdentifierResolverContext(store, doc);
+
+  const isMaskedByLexicalContext = (line: number, col: number) => {
+    const key = `${line}:${col}`;
+    const cached = lexicalContextCache.get(key);
+    const context = cached || getLexicalContextAtPosition(doc.source, line, col);
+    if (!cached) lexicalContextCache.set(key, context);
+    return context.inLineComment || context.inBlockComment || context.inString;
+  };
+
+  const scannedTokens: ScannedToken[] = [];
+  for (const token of doc.tokens) {
+    const lineText = doc.lines[token.line - 1] || "";
+    const lowered = token.name.toLowerCase();
+    if (lexicalSet.has(lowered)) continue;
+    if (isPreprocessorLine(lineText)) continue;
+    if (isMaskedByLexicalContext(token.line, token.startCol)) continue;
+    const clamped = clampTokenRange(
+      lineText,
+      token.startCol,
+      Math.max(1, token.endCol - token.startCol),
+    );
+    if (!clamped) continue;
+    scannedTokens.push({
+      name: token.name,
+      lowered,
+      line: token.line,
+      startCol: clamped.startCol,
+      endCol: token.endCol,
+      length: clamped.length,
+      hint: token.hint,
+      lineText,
+      callLike: isLikelyFunctionCallToken(lineText, token.endCol),
+    });
+  }
 
   for (const symbol of doc.symbols) {
     const lowered = symbol.name.toLowerCase();
     if (lexicalSet.has(lowered)) continue;
     if (isPreprocessorLine(doc.lines[symbol.range.start.line - 1] || "")) continue;
+    if (isMaskedByLexicalContext(symbol.range.start.line, symbol.range.start.col)) continue;
     const token = tokenFromSymbol(symbol, PRECEDENCE.declaration, doc.lines[symbol.range.start.line - 1] || "");
     if (!token) continue;
     trySetToken(weighted, token);
@@ -205,6 +232,7 @@ export function resolveSemanticTokens(
       const lowered = target.name.toLowerCase();
       if (lexicalSet.has(lowered)) continue;
       if (isPreprocessorLine(doc.lines[use.range.start.line - 1] || "")) continue;
+      if (isMaskedByLexicalContext(use.range.start.line, use.range.start.col)) continue;
       const tokenType = symbolTokenType(target);
       if (!tokenType) continue;
       const clamped = clampTokenRange(
@@ -227,22 +255,13 @@ export function resolveSemanticTokens(
 
   if (doc.degradedMode) {
     // In degraded mode we allow token-hint fallback so users keep baseline colors.
-    for (const token of doc.tokens) {
-      const lowered = token.name.toLowerCase();
-      if (lexicalSet.has(lowered)) continue;
-      if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
+    for (const token of scannedTokens) {
       const tokenType = fallbackTokenTypeFromHint(token.hint);
       if (!tokenType) continue;
-      const clamped = clampTokenRange(
-        doc.lines[token.line - 1] || "",
-        token.startCol,
-        Math.max(1, token.endCol - token.startCol),
-      );
-      if (!clamped) continue;
       const weightedToken: WeightedToken = {
         line: token.line,
-        startCol: clamped.startCol,
-        length: clamped.length,
+        startCol: token.startCol,
+        length: token.length,
         tokenType,
         tokenModifiers: [],
         precedence: PRECEDENCE.read,
@@ -251,27 +270,70 @@ export function resolveSemanticTokens(
     }
   }
 
+  // Macro use-site highlight from indexed define symbols.
+  // Preprocessor declaration lines remain lexical-only (`#define` group tokens).
+  for (const token of scannedTokens) {
+    if (!knownMacroNames.has(token.lowered)) continue;
+    const weightedToken: WeightedToken = {
+      line: token.line,
+      startCol: token.startCol,
+      length: token.length,
+      tokenType: "macro",
+      tokenModifiers: [],
+      precedence: PRECEDENCE.read,
+    };
+    trySetToken(weighted, weightedToken);
+  }
+
   // Keep lexical-first policy, but add semantic type overlays for user-defined
   // struct/alias/cbuffer names (including include-chain/open-doc declarations).
   // This makes parameter/local declaration type names consistently visible.
-  for (const token of doc.tokens) {
-    const lowered = token.name.toLowerCase();
-    if (!knownTypeNames.has(lowered)) continue;
-    if (lexicalSet.has(lowered)) continue;
-    if (isPreprocessorLine(doc.lines[token.line - 1] || "")) continue;
-    const clamped = clampTokenRange(
-      doc.lines[token.line - 1] || "",
-      token.startCol,
-      Math.max(1, token.endCol - token.startCol),
-    );
-    if (!clamped) continue;
+  for (const token of scannedTokens) {
+    if (!knownTypeNames.has(token.lowered)) continue;
     const weightedToken: WeightedToken = {
       line: token.line,
-      startCol: clamped.startCol,
-      length: clamped.length,
+      startCol: token.startCol,
+      length: token.length,
       tokenType: "type",
       tokenModifiers: [],
       precedence: PRECEDENCE.declaration,
+    };
+    trySetToken(weighted, weightedToken);
+  }
+
+  // Identifier usage classification aligned with resolver policy:
+  // function/value/type/macro token kinds are inferred with include-reachable binding lookup.
+  for (const token of scannedTokens) {
+    if (token.callLike && knownFunctionNames.has(token.lowered)) {
+      const weightedToken: WeightedToken = {
+        line: token.line,
+        startCol: token.startCol,
+        length: token.length,
+        tokenType: "function",
+        tokenModifiers: [],
+        precedence: PRECEDENCE.call,
+      };
+      trySetToken(weighted, weightedToken);
+      continue;
+    }
+
+    const bindingKey = `${token.line}:${token.name}`;
+    let declKind: string | null = null;
+    if (bindingDeclKindCache.has(bindingKey)) {
+      declKind = bindingDeclKindCache.get(bindingKey) || null;
+    } else {
+      declKind = resolveIdentifierBinding(store, doc, token.name, token.line, identifierResolverContext).binding?.declKind || null;
+      bindingDeclKindCache.set(bindingKey, declKind);
+    }
+    const tokenType = tokenTypeFromBindingDeclKind(declKind);
+    if (!tokenType) continue;
+    const weightedToken: WeightedToken = {
+      line: token.line,
+      startCol: token.startCol,
+      length: token.length,
+      tokenType,
+      tokenModifiers: [],
+      precedence: tokenType === "function" ? PRECEDENCE.call : PRECEDENCE.read,
     };
     trySetToken(weighted, weightedToken);
   }

@@ -1,5 +1,6 @@
 import type { ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
+import { collectReachableFileIds as collectReachableFileIdsFromContext } from "../semantic/intellisense-context";
 import type { DocumentIndex } from "../types";
 
 function pushUniqueSymbol(out: ViewerV2Symbol[], seen: Set<string>, symbol: ViewerV2Symbol): void {
@@ -9,9 +10,7 @@ function pushUniqueSymbol(out: ViewerV2Symbol[], seen: Set<string>, symbol: View
 }
 
 export function collectReachableFileIds(store: IndexStore, fileId: string): Set<string> {
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
-  return includeTargets;
+  return collectReachableFileIdsFromContext(store, fileId);
 }
 
 export function collectReachableSymbolsByName(

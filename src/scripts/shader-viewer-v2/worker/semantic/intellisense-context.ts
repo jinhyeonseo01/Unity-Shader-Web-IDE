@@ -1,0 +1,190 @@
+import type { ViewerV2Symbol } from "../../types";
+import { IndexStore } from "../index-store";
+import type { DocumentIndex } from "../types";
+
+function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
+  const out: ViewerV2Symbol[] = [];
+  const seenSignature = new Set<string>();
+  const seenSymbol = new Set<string>();
+  for (const symbol of symbols) {
+    if (symbol.kind !== "function") continue;
+    if (seenSymbol.has(symbol.symbolId)) continue;
+    seenSymbol.add(symbol.symbolId);
+    const signatureKey = `${symbol.name}::${String(symbol.signature || "").trim()}`;
+    if (seenSignature.has(signatureKey)) continue;
+    seenSignature.add(signatureKey);
+    out.push(symbol);
+  }
+  return out;
+}
+
+type NameSetCacheEntry = {
+  key: string;
+  names: Set<string>;
+};
+
+const reachableTypeNameSetCache = new Map<string, NameSetCacheEntry>();
+const reachableMacroNameSetCache = new Map<string, NameSetCacheEntry>();
+const reachableFunctionNameSetCache = new Map<string, NameSetCacheEntry>();
+
+function collectReachableOpenDocuments(store: IndexStore, fileId: string): DocumentIndex[] {
+  const reachable = collectReachableFileIds(store, fileId);
+  return store.getOpenDocuments().filter((doc) => reachable.has(doc.fileId));
+}
+
+function buildReachableSetCacheKey(
+  store: IndexStore,
+  doc: DocumentIndex,
+  domain: "type" | "macro" | "value",
+): string {
+  const openDocs = collectReachableOpenDocuments(store, doc.fileId);
+  return [
+    `doc:${doc.version}`,
+    `domain:${domain}:${store.getDomainSymbols(domain).length}`,
+    ...openDocs
+      .map((openDoc) => `${openDoc.fileId}@${openDoc.version}`)
+      .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
+  ].join("|");
+}
+
+function readCachedNameSet(
+  cache: Map<string, NameSetCacheEntry>,
+  fileId: string,
+  key: string,
+): Set<string> | null {
+  const cached = cache.get(fileId);
+  if (!cached || cached.key !== key) return null;
+  return cached.names;
+}
+
+function writeCachedNameSet(
+  cache: Map<string, NameSetCacheEntry>,
+  fileId: string,
+  key: string,
+  names: Set<string>,
+): Set<string> {
+  cache.set(fileId, { key, names });
+  return names;
+}
+
+export function collectKnownTypeSet(store: IndexStore, doc: DocumentIndex | null): Set<string> {
+  const set = new Set<string>(store.getTypeKeywordSet());
+  if (doc) {
+    for (const symbol of doc.symbols) {
+      if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
+        set.add(symbol.name.toLowerCase());
+      }
+    }
+  }
+  for (const symbol of store.getDomainSymbols("type")) {
+    if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
+      set.add(symbol.name.toLowerCase());
+    }
+  }
+  return set;
+}
+
+export function collectReachableFileIds(store: IndexStore, fileId: string): Set<string> {
+  const includeTargets = store.getIncludeTargetsTransitive(fileId);
+  includeTargets.add(fileId);
+  return includeTargets;
+}
+
+export function collectReachableFunctionCandidates(
+  store: IndexStore,
+  doc: DocumentIndex,
+  functionName: string,
+): ViewerV2Symbol[] {
+  const reachable = collectReachableFileIds(store, doc.fileId);
+  const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === functionName);
+  const project = store.getDomainSymbolsByName("value", functionName)
+    .filter((symbol) => symbol.kind === "function" && reachable.has(symbol.fileId));
+  return dedupeBySignature([...local, ...project]);
+}
+
+export function collectReachableTypeNameSet(store: IndexStore, doc: DocumentIndex): Set<string> {
+  const key = buildReachableSetCacheKey(store, doc, "type");
+  const cached = readCachedNameSet(reachableTypeNameSetCache, doc.fileId, key);
+  if (cached) return cached;
+
+  const reachable = collectReachableFileIds(store, doc.fileId);
+  const names = new Set<string>();
+  const push = (value: string | null | undefined) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    if (!normalized) return;
+    names.add(normalized);
+  };
+
+  for (const fileId of reachable) {
+    for (const symbol of store.getDomainSymbolsByFileId("type", fileId)) {
+      if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+      push(symbol.name);
+    }
+  }
+  for (const openDoc of collectReachableOpenDocuments(store, doc.fileId)) {
+    for (const symbol of openDoc.symbols) {
+      if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+      push(symbol.name);
+    }
+  }
+
+  return writeCachedNameSet(reachableTypeNameSetCache, doc.fileId, key, names);
+}
+
+export function collectReachableMacroNameSet(store: IndexStore, doc: DocumentIndex): Set<string> {
+  const key = buildReachableSetCacheKey(store, doc, "macro");
+  const cached = readCachedNameSet(reachableMacroNameSetCache, doc.fileId, key);
+  if (cached) return cached;
+
+  const reachable = collectReachableFileIds(store, doc.fileId);
+  const names = new Set<string>();
+  const push = (value: string | null | undefined) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    if (!normalized) return;
+    names.add(normalized);
+  };
+
+  for (const fileId of reachable) {
+    for (const symbol of store.getDomainSymbolsByFileId("macro", fileId)) {
+      if (symbol.kind !== "macro") continue;
+      push(symbol.name);
+    }
+  }
+  for (const openDoc of collectReachableOpenDocuments(store, doc.fileId)) {
+    for (const symbol of openDoc.symbols) {
+      if (symbol.kind !== "macro") continue;
+      push(symbol.name);
+    }
+  }
+
+  return writeCachedNameSet(reachableMacroNameSetCache, doc.fileId, key, names);
+}
+
+export function collectReachableFunctionNameSet(store: IndexStore, doc: DocumentIndex): Set<string> {
+  const key = buildReachableSetCacheKey(store, doc, "value");
+  const cached = readCachedNameSet(reachableFunctionNameSetCache, doc.fileId, key);
+  if (cached) return cached;
+
+  const reachable = collectReachableFileIds(store, doc.fileId);
+  const names = new Set<string>();
+  const push = (value: string | null | undefined) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    if (!normalized) return;
+    names.add(normalized);
+  };
+
+  for (const fileId of reachable) {
+    for (const symbol of store.getDomainSymbolsByFileId("value", fileId)) {
+      if (symbol.kind !== "function" && symbol.kind !== "intrinsic") continue;
+      push(symbol.name);
+    }
+  }
+  for (const openDoc of collectReachableOpenDocuments(store, doc.fileId)) {
+    for (const symbol of openDoc.symbols) {
+      if (symbol.kind !== "function" && symbol.kind !== "intrinsic") continue;
+      push(symbol.name);
+    }
+  }
+
+  return writeCachedNameSet(reachableFunctionNameSetCache, doc.fileId, key, names);
+}

@@ -5,6 +5,8 @@ export type RenderTopTabsOptions = {
   activeFileId: string | null;
   filesById: Map<string, ViewerV2FileEntry>;
   containerEl: HTMLElement;
+  tabLabelById?: Record<string, string>;
+  isTabClosable?: (fileId: string, tabCount: number) => boolean;
   labels?: {
     emptyText: string;
     closeTabTitle: string;
@@ -82,6 +84,8 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
 
   for (const fileId of tabFileIds) {
     const fileEntry = filesById.get(fileId);
+    const tabLabel = options.tabLabelById?.[fileId] || toTabLabel(fileId);
+    const canClose = options.isTabClosable ? options.isTabClosable(fileId, tabFileIds.length) : true;
     const item = document.createElement("div");
     item.className = `shader-viewer-v2-tab${fileId === activeFileId ? " is-active" : ""}`;
     item.draggable = true;
@@ -90,9 +94,9 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     const selectButton = document.createElement("button");
     selectButton.type = "button";
     selectButton.className = "shader-viewer-v2-tab-select";
-    selectButton.textContent = toTabLabel(fileId);
+    selectButton.textContent = tabLabel;
     selectButton.draggable = false;
-    selectButton.title = fileEntry?.fileId || fileId;
+    selectButton.title = fileEntry?.fileId || tabLabel;
     selectButton.addEventListener("click", () => {
       options.onSelect(fileId);
     });
@@ -104,6 +108,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     closeButton.textContent = "×";
     closeButton.ariaLabel = labels.closeTabAria(selectButton.textContent || "");
     closeButton.title = labels.closeTabTitle;
+    closeButton.disabled = !canClose;
     closeButton.draggable = false;
     closeButton.addEventListener("click", (event) => {
       event.preventDefault();

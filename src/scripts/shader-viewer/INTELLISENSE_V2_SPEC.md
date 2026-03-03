@@ -119,6 +119,12 @@ Providers must call resolver APIs only (no direct raw symbol scans):
 - `resolveDiagnostics(docId)`
 
 Member completion (`a.b.c`) must be chain-resolved by type transitions through `StructRegistry`.
+Function completion must preserve overload entries (same name, different signatures) and dedupe only exact signature duplicates.
+Function completion labels should expose parameter signatures while keeping insertion text as the plain function name.
+SignatureHelp overload ranking must prioritize exact argument-count matches before type-distance scoring.
+Call argument type inference used by overload ranking must use semantic expression typing (`inferExpressionTypeAtLine`) with project/include-aware symbols, not local-regex-only fallback.
+Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
+Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 
 ## 7. Runtime Data Contract (Schema 3.0)
 
@@ -165,13 +171,18 @@ Notifications:
 - Workspaces (`/ide/workspaces`) is editable virtual project mode.
 - Editor mode selection uses a toolbar list UI (`View` / `Edit`) instead of a toggle button.
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
-- If no editor tab is open on Shader Viewer page, show a quick-start surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
+- On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
+- Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
+- Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick-start surface layout uses vertical category sections with horizontally arranged file-action buttons.
-- Files panel on Shader Viewer page includes a quick-start virtual section at top for opening representative files.
+- Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
+- Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
 - Workspace include resolution supports relative paths between virtual files.
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
+- ShaderLab `Properties` block declarations are indexed as document-local symbols so `_BaseMap`/`_BaseColor` style names resolve in embedded HLSL usage.
 - Documents (`/ide/docs`) markdown content is sourced from physical files:
   - `src/scripts/shader-viewer-v2/docs/content/<locale>/*.md`
   - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
@@ -180,9 +191,23 @@ Notifications:
 
 - Lexical-first baseline for keywords/types/intrinsics/directives.
 - Semantic tokens only for reliable identifier categories (decl/use/member/call).
+- `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
 - No semantic token override on preprocessor lines or comments.
 - Comment context suppresses hover/completion/definition/reference/signature.
+- Semantic token resolver must use the same include-reachable symbol visibility model as definition/completion (type/macro/function sets filtered by include graph reachability).
+- Semantic token overlays must skip comment/string positions via lexical-context guard (no identifier semantic coloring in masked comment/string spans).
+- Identifier usage token classes (`function`/`parameter`/`variable`/`property`/`type`/`macro`) should prefer binding-resolution results so highlight categories track symbol resolution behavior.
+- Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
+- Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
+- For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
+- Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
+
+## 10.2 Performance Data Structures
+
+- `IndexStore` should maintain domain/global `symbolsByFileId` maps in addition to `symbolsByName` maps.
+- Include-reachable symbol-set builders (type/macro/function) should iterate by reachable file ids using file-index maps, not full-domain scans.
+- Caches for reachable name sets must be keyed by `doc.version + relevant domain counts + open include document versions` so speedups never bypass accuracy after edits.
 
 ## 10.1 Editor Context Menu Positioning
 

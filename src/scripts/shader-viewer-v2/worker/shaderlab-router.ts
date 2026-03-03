@@ -42,6 +42,57 @@ function toId(prefix: string, fileId: string, line: number, col: number): string
   return `symv2:${prefix}:${fileId}:${line}:${col}`;
 }
 
+function extractShaderPropertyName(line: string): { name: string; startCol: number; endCol: number } | null {
+  // Accept common ShaderLab property forms:
+  // [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+  // _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.5
+  const match = /^\s*(?:\[[^\]\r\n]*\]\s*)*([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(line);
+  if (!match) return null;
+  const name = match[1];
+  const start = line.indexOf(name);
+  if (start < 0) return null;
+  return {
+    name,
+    startCol: start + 1,
+    endCol: start + name.length + 1,
+  };
+}
+
+function collectPropertySymbols(
+  fileId: string,
+  lines: string[],
+  startLine: number,
+  endLine: number,
+  scopeId: string,
+  containerSymbolId: string,
+): ViewerV2Symbol[] {
+  const symbols: ViewerV2Symbol[] = [];
+  for (let lineNo = Math.max(1, startLine + 1); lineNo <= Math.max(startLine + 1, endLine - 1); lineNo += 1) {
+    const lineRaw = lines[lineNo - 1] || "";
+    const line = trimLineComment(lineRaw);
+    if (!line.trim() || /^\s*[{}]\s*$/.test(line)) continue;
+    const property = extractShaderPropertyName(line);
+    if (!property) continue;
+
+    symbols.push({
+      symbolId: toId("property", fileId, lineNo, property.startCol),
+      fileId,
+      kind: "variable",
+      name: property.name,
+      range: makeRange(lineNo, property.startCol, lineNo, property.endCol),
+      detail: "ShaderLab property",
+      scopeId,
+      containerSymbolId,
+      overloadGroupId: null,
+      signatureHash: null,
+      stageMask: ["any"],
+      sourceKind: "user",
+      typeRefId: null,
+    });
+  }
+  return symbols;
+}
+
 export type ShaderLabRouterResult = {
   blockMap: ViewerV2BlockMapEntry[];
   sourceMap: ViewerV2SourceMapEntry[];
@@ -145,6 +196,9 @@ export function parseShaderLabScopeRouter(fileId: string, source: string): Shade
         name: symbol.name,
         range: symbol.range,
       });
+      if (candidate.kind === "properties") {
+        shaderlabSymbols.push(...collectPropertySymbols(fileId, lines, lineNo, endLine, symbol.scopeId || "", symbolId));
+      }
       localScopes.push({
         scopeId: symbol.scopeId || `scope:${candidate.kind}:${fileId}:${lineNo}`,
         fileId,

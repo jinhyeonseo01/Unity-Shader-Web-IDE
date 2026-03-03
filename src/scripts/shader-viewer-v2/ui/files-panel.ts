@@ -10,7 +10,9 @@ export type RenderFilesPanelOptions = {
   onContextMenu?: (fileId: string, point: { x: number; y: number }) => void;
   quickStart?: {
     title: string;
-    fileIds: string[];
+    label: string;
+    active: boolean;
+    onSelect: () => void;
   };
 };
 
@@ -20,7 +22,6 @@ function normalize(value: string): string {
 
 export function renderFilesPanel(options: RenderFilesPanelOptions): void {
   const query = normalize(options.query);
-  const filesById = new Map(options.files.map((file) => [file.fileId, file]));
   const filtered = !query
     ? options.files
     : options.files.filter((file) => {
@@ -30,7 +31,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     });
 
   options.listEl.innerHTML = "";
-  if (options.quickStart && options.quickStart.fileIds.length > 0) {
+  if (options.quickStart) {
     const section = document.createElement("section");
     section.className = "shader-viewer-v2-quickstart-list";
     const heading = document.createElement("p");
@@ -38,26 +39,13 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     heading.textContent = options.quickStart.title;
     section.appendChild(heading);
 
-    const group = document.createElement("div");
-    group.className = "shader-viewer-v2-quickstart-list-items";
-    for (const fileId of options.quickStart.fileIds) {
-      const file = filesById.get(fileId);
-      if (!file) continue;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `shader-viewer-v2-item shader-viewer-v2-item--quickstart${file.fileId === options.activeFileId ? " is-active" : ""}`;
-      button.textContent = file.fileId;
-      button.title = file.fileId;
-      button.addEventListener("click", () => options.onSelect(file.fileId));
-      if (options.onContextMenu) {
-        button.addEventListener("contextmenu", (event) => {
-          event.preventDefault();
-          options.onContextMenu?.(file.fileId, { x: event.clientX, y: event.clientY });
-        });
-      }
-      group.appendChild(button);
-    }
-    section.appendChild(group);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `shader-viewer-v2-item shader-viewer-v2-item--quickstart${options.quickStart.active ? " is-active" : ""}`;
+    button.textContent = options.quickStart.label;
+    button.title = options.quickStart.label;
+    button.addEventListener("click", () => options.quickStart?.onSelect());
+    section.appendChild(button);
     options.listEl.appendChild(section);
   }
 

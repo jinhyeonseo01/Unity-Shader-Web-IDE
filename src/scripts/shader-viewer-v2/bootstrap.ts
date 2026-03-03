@@ -229,6 +229,7 @@ const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
+const QUICK_START_TAB_ID = "__svv2_quick_start__";
 
 function toLowerPath(path: string): string {
   return String(path || "").replace(/\\/g, "/").toLowerCase();
@@ -318,18 +319,8 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
   ];
 }
 
-function flattenQuickStartFileIds(groups: QuickStartGroup[], maxCount = 8): string[] {
-  const merged: string[] = [];
-  const seen = new Set<string>();
-  for (const group of groups) {
-    for (const fileId of group.fileIds) {
-      if (seen.has(fileId)) continue;
-      seen.add(fileId);
-      merged.push(fileId);
-      if (merged.length >= maxCount) return merged;
-    }
-  }
-  return merged;
+function isQuickStartTabId(fileId: string | null | undefined): boolean {
+  return String(fileId || "") === QUICK_START_TAB_ID;
 }
 
 function normalizeRoutePath(pathname: string): string {
@@ -543,7 +534,7 @@ function getQuickStartGroupTitle(state: RuntimeState, kind: QuickStartGroup["kin
 }
 
 function renderEditorQuickStart(state: RuntimeState): void {
-  const showQuickStart = state.workbenchState.activePageId === "code" && state.workbenchState.openTabFileIds.length === 0;
+  const showQuickStart = state.workbenchState.activePageId === "code" && isQuickStartTabId(state.workbenchState.activeTabFileId);
   state.layout.quickStartEl.hidden = !showQuickStart;
   state.layout.editorEl.hidden = showQuickStart;
   if (!showQuickStart) {
@@ -613,6 +604,32 @@ function renderEditorQuickStart(state: RuntimeState): void {
     card.appendChild(groupsWrap);
   }
   container.appendChild(card);
+}
+
+function activateQuickStartTab(
+  state: RuntimeState,
+  options?: { ensureTab?: boolean; focusEditor?: boolean },
+): void {
+  if (options?.ensureTab !== false) {
+    ensureTabFileOpen(state.workbenchState.openTabFileIds, QUICK_START_TAB_ID);
+  }
+  state.workbenchState.activeTabFileId = QUICK_START_TAB_ID;
+  state.documentState.currentFileId = null;
+  state.currentNav = null;
+  state.editor.setModel(null);
+  renderOutlinePanel({
+    outline: [],
+    listEl: state.layout.outlineListEl,
+    emptyText: getViewerV2Text(state.locale, "outline.empty"),
+    onSelect: () => {},
+  });
+  renderTabStrip(state);
+  renderFilesList(state, null);
+  syncActiveFileQueryParam(state, null);
+  updateNavigationButtons(state);
+  if (options?.focusEditor) {
+    state.editor.focus();
+  }
 }
 
 function updateSymbolLoadIndicator(state: RuntimeState): void {
@@ -1291,8 +1308,12 @@ async function syncVirtualWorkspaceRuntime(
   }
 
   state.workbenchState.openTabFileIds = state.workbenchState.openTabFileIds
-    .filter((fileId) => state.documentState.filesById.has(fileId));
-  if (state.workbenchState.activeTabFileId && !state.documentState.filesById.has(state.workbenchState.activeTabFileId)) {
+    .filter((fileId) => isQuickStartTabId(fileId) || state.documentState.filesById.has(fileId));
+  if (
+    state.workbenchState.activeTabFileId
+    && !isQuickStartTabId(state.workbenchState.activeTabFileId)
+    && !state.documentState.filesById.has(state.workbenchState.activeTabFileId)
+  ) {
     state.workbenchState.activeTabFileId = state.workbenchState.openTabFileIds[0] || null;
   }
 
@@ -1327,6 +1348,10 @@ async function syncVirtualWorkspaceRuntime(
     || state.manifest.initialFileId
     || state.manifest.files[0]?.fileId
     || null;
+  if (isQuickStartTabId(fallback)) {
+    activateQuickStartTab(state, { ensureTab: false });
+    return;
+  }
   if (fallback && state.documentState.filesById.has(fallback)) {
     await openFile(state, fallback);
   }
@@ -1507,7 +1532,9 @@ async function runWorkspaceContextAction(
     case "copy-relative-path": {
       if (target.kind === "empty") return;
       const absolutePath = target.kind === "file" ? target.filePath : target.folderPath;
-      const relativePath = toWorkspaceRelativePath(absolutePath) || ".";
+      // Workspace copy path keeps the root folder name so pasted include paths stay explicit (`Assets/...`).
+      const normalizedPath = String(absolutePath || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+      const relativePath = normalizedPath || state.virtualWorkspace.rootPath;
       hideWorkspaceContextMenu(state);
       const copied = await copyText(relativePath);
       if (!copied) {
@@ -2049,7 +2076,11 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
     emptyEl: state.layout.filesEmptyEl,
     quickStart: {
       title: text(state, "quickstart.files.title"),
-      fileIds: flattenQuickStartFileIds(state.quickStartGroups),
+      label: text(state, "quickstart.tab.label"),
+      active: isQuickStartTabId(state.workbenchState.activeTabFileId),
+      onSelect: () => {
+        activateQuickStartTab(state, { ensureTab: true, focusEditor: true });
+      },
     },
     onSelect: (fileId) => {
       void openFile(state, fileId);
@@ -2083,12 +2114,21 @@ function reorderOpenTabsToEnd(state: RuntimeState, draggedFileId: string): void 
 }
 
 function renderTabStrip(state: RuntimeState): void {
+  const quickStartLabel = text(state, "quickstart.tab.label");
   renderTopTabs({
     tabFileIds: state.workbenchState.openTabFileIds,
     activeFileId: state.workbenchState.activeTabFileId,
     filesById: state.documentState.filesById,
     containerEl: state.layout.tabStripEl,
+    tabLabelById: {
+      [QUICK_START_TAB_ID]: quickStartLabel,
+    },
+    isTabClosable: (fileId, tabCount) => !isQuickStartTabId(fileId) || tabCount > 1,
     onSelect: (fileId) => {
+      if (isQuickStartTabId(fileId)) {
+        activateQuickStartTab(state, { ensureTab: false, focusEditor: true });
+        return;
+      }
       void openFile(state, fileId);
     },
     onClose: (fileId) => {
@@ -2353,10 +2393,10 @@ function collectTransitiveIncludeTargets(
 }
 
 function applyEditorModeState(state: RuntimeState, announce = false): void {
-  const wantsEditMode = isEditWorkspacePageActive(state) && state.uiState.isEditable;
-  const editable = isEditorEditableContext(state);
+  const canToggleMode = isEditWorkspacePageActive(state) && isCurrentFileLocalizableVirtual(state);
+  const wantsEditMode = canToggleMode && state.uiState.isEditable;
+  const editable = wantsEditMode;
   const diagnosticsEnabled = isEditWorkspacePageActive(state) && state.uiState.isEditable;
-  const canToggleMode = isEditWorkspacePageActive(state);
   const isDocsMode = isDocsPageActive(state);
   const tabSize = isEditWorkspacePageActive(state) ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
   state.editor.updateOptions({
@@ -2376,12 +2416,16 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
           editable
             ? text(state, "editor.mode.switchToView")
             : text(state, "editor.mode.viewerReadOnlyHint")
-        )
+          )
         : text(state, "editor.mode.switchToEdit")
     )
-    : (isDocsMode ? text(state, "editor.mode.docsReadOnly") : text(state, "editor.mode.codeReadOnly"));
+    : (
+      isEditWorkspacePageActive(state)
+        ? text(state, "editor.mode.viewerReadOnlyHint")
+        : (isDocsMode ? text(state, "editor.mode.docsReadOnly") : text(state, "editor.mode.codeReadOnly"))
+    );
   if (announce) {
-    if (wantsEditMode && !editable) {
+    if (state.uiState.isEditable && !canToggleMode) {
       setStatus(state, text(state, "editor.mode.viewerReadOnlyHint"));
       return;
     }
@@ -2798,21 +2842,7 @@ async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> 
 
   tabs.splice(index, 1);
   if (tabs.length === 0) {
-    state.workbenchState.activeTabFileId = null;
-    state.documentState.currentFileId = null;
-    state.currentNav = null;
-    state.editor.setModel(null);
-    renderOutlinePanel({
-      outline: [],
-      listEl: state.layout.outlineListEl,
-      emptyText: getViewerV2Text(state.locale, "outline.empty"),
-      onSelect: () => {},
-    });
-    renderTabStrip(state);
-    renderFilesList(state, null);
-    syncActiveFileQueryParam(state, null);
-    setStatus(state, text(state, "tabs.empty"));
-    updateNavigationButtons(state);
+    activateQuickStartTab(state, { ensureTab: true });
     return;
   }
 
@@ -2825,8 +2855,11 @@ async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> 
   const fallbackIndex = Math.max(0, Math.min(index, tabs.length - 1));
   const nextFileId = tabs[fallbackIndex] || tabs[0];
   if (!nextFileId) {
-    state.workbenchState.activeTabFileId = null;
-    renderTabStrip(state);
+    activateQuickStartTab(state, { ensureTab: true });
+    return;
+  }
+  if (isQuickStartTabId(nextFileId)) {
+    activateQuickStartTab(state, { ensureTab: false, focusEditor: true });
     return;
   }
   await openFile(state, nextFileId);
@@ -4003,7 +4036,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
     ? state.workbenchState.activeTabFileId
     : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
-  const shouldAutoOpenInitialFile = hasExplicitLocationRequest || !!preferredTabFileId || isEditWorkspacePageActive(state);
+  // Workspaces should start with no forced file open unless URL/session explicitly requested one.
+  const shouldAutoOpenInitialFile = hasExplicitLocationRequest || !!preferredTabFileId;
   const initialFileId = shouldAutoOpenInitialFile
     ? (preferredTabFileId || resolveInitialFileId(state, preferredDeepLinkFileId))
     : null;
@@ -4012,14 +4046,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     await openFile(state, initialFileId, deepLink.line || undefined, deepLink.col || undefined);
     applyAllKnownDiagnostics(state);
   } else {
-    state.editor.setModel(null);
-    state.documentState.currentFileId = null;
-    state.workbenchState.activeTabFileId = null;
-    state.currentNav = null;
-    renderTabStrip(state);
-    renderFilesList(state, null);
-    syncActiveFileQueryParam(state, null);
-    setStatus(state, text(state, "tabs.empty"));
+    if (state.workbenchState.activePageId === "code") {
+      activateQuickStartTab(state, { ensureTab: true });
+      setStatus(state, text(state, "quickstart.tab.label"));
+    } else {
+      renderTabStrip(state);
+      renderFilesList(state, null);
+      syncActiveFileQueryParam(state, null);
+    }
   }
 
   void hydrateProjectSymbolsInBackground(state, catalog);

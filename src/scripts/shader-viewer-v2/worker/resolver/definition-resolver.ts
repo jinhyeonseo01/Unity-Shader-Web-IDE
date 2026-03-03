@@ -2,7 +2,9 @@ import type { ViewerV2DomainKind, ViewerV2Location, ViewerV2Symbol } from "../..
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import { routeQueryContext } from "../router/context-router";
+import { collectKnownTypeSet } from "../semantic/intellisense-context";
 import { inferCallArgCount, inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
+import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "./type-resolver";
 import { collectReachableFileIds, collectReachableSymbolsByName } from "./symbol-query";
 
@@ -204,7 +206,13 @@ export function resolveDefinitions(
   }
 
   const callArgCount = inferCallArgCount(context.lineText, position.col);
-  const callArgTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, []);
+  const scope = findInnermostScope(doc.localScopes, position.line);
+  const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
+  const callArgTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, scopeChain, {
+    store,
+    doc,
+    typeSet: collectKnownTypeSet(store, doc),
+  });
   const sorted = sortOverloads(
     mergedSymbols,
     fileId,

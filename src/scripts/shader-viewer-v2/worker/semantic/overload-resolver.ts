@@ -1,4 +1,7 @@
 import type { ViewerV2Symbol } from "../../types";
+import type { IndexStore } from "../index-store";
+import type { DocumentIndex } from "../types";
+import { inferExpressionTypeAtLine } from "./expression-type";
 import { inferBaseIdentifierType, normalizeTypeName } from "./type-inference";
 import { stripOuterParens, typeDistance } from "./type-system";
 import {
@@ -6,6 +9,12 @@ import {
   parseParamTypesFromSignature,
   splitTopLevelCommaSegments,
 } from "./signature-utils";
+
+type ArgTypeResolveContext = {
+  store: IndexStore;
+  doc: DocumentIndex;
+  typeSet: Set<string>;
+};
 
 function findCallOpenIndex(lineText: string, cursorCol: number): number {
   const left = lineText.slice(0, Math.max(0, cursorCol - 1));
@@ -28,11 +37,24 @@ function inferExpressionType(
   symbols: ViewerV2Symbol[],
   line: number,
   scopeChain?: string[] | null,
+  context?: ArgTypeResolveContext,
 ): string | null {
   let expr = stripOuterParens(expression.trim());
   if (!expr) return null;
   expr = expr.replace(/^[!~+\-]+/, "").trim();
   if (!expr) return null;
+
+  if (context) {
+    const semanticType = inferExpressionTypeAtLine({
+      store: context.store,
+      doc: context.doc,
+      expression: expr,
+      lineNo: line,
+      scopeChain: scopeChain || [],
+      typeSet: context.typeSet,
+    });
+    if (semanticType) return semanticType;
+  }
 
   if (/^(true|false)$/i.test(expr)) return "bool";
   if (/^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?h$/i.test(expr)) return "half";
@@ -74,6 +96,7 @@ export function inferCallArgTypes(
   symbols: ViewerV2Symbol[],
   line: number,
   scopeChain?: string[] | null,
+  context?: ArgTypeResolveContext,
 ): Array<string | null> | null {
   const left = lineText.slice(0, Math.max(0, cursorCol - 1));
   const open = findCallOpenIndex(lineText, cursorCol);
@@ -83,7 +106,7 @@ export function inferCallArgTypes(
   return splitTopLevelCommaSegments(inside)
     .map((item) => item.text.trim())
     .filter((item) => item.length > 0)
-    .map((expression) => inferExpressionType(expression, symbols, line, scopeChain));
+    .map((expression) => inferExpressionType(expression, symbols, line, scopeChain, context));
 }
 
 // Stable overload ordering: mismatch score first, then lexical locality.
@@ -116,7 +139,8 @@ function overloadMismatch(
   if (argCount === null || symbol.kind !== "function") return 0;
   const params = parseParamCountFromSignature(symbol.signature);
   if (params === null) return 50;
-  if (params !== argCount) return 10 + Math.abs(params - argCount);
+  // Keep argument-count match as the primary selector for stable IntelliSense UX.
+  if (params !== argCount) return 100 + (Math.abs(params - argCount) * 10);
   if (!argTypes || argTypes.length === 0) return 0;
   const paramTypes = parseParamTypesFromSignature(symbol.signature);
   if (paramTypes.length !== argTypes.length) return 18;

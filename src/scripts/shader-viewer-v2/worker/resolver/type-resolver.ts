@@ -10,6 +10,13 @@ export type IdentifierResolveResult = {
   scopeChain: string[];
 };
 
+export type IdentifierResolverContext = {
+  includeTargets: Set<string>;
+  openIncludeDocuments: DocumentIndex[];
+  openIncludeBindingsByName: Map<string, ViewerV2Binding[]>;
+  projectBindingsByName: Map<string, ViewerV2Binding[]>;
+};
+
 function toRuntimeTypeRef(record: any): ViewerV2TypeRef {
   return {
     typeRefId: record.typeRefId,
@@ -30,6 +37,20 @@ function collectOpenIncludeDocuments(store: IndexStore, doc: DocumentIndex): Doc
   const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
   includeTargets.add(doc.fileId);
   return store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId));
+}
+
+export function createIdentifierResolverContext(
+  store: IndexStore,
+  doc: DocumentIndex,
+): IdentifierResolverContext {
+  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
+  includeTargets.add(doc.fileId);
+  return {
+    includeTargets,
+    openIncludeDocuments: store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId)),
+    openIncludeBindingsByName: new Map<string, ViewerV2Binding[]>(),
+    projectBindingsByName: new Map<string, ViewerV2Binding[]>(),
+  };
 }
 
 function compareScopeDistance(scopeChain: string[], scopeId: string): number {
@@ -168,11 +189,15 @@ function resolveBindingCandidates(
   doc: DocumentIndex,
   name: string,
   line: number,
+  context?: IdentifierResolverContext,
 ): ViewerV2Binding[] {
   const scope = findInnermostScope(doc.localScopes, line);
   const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
-  includeTargets.add(doc.fileId);
+  const includeTargets = context?.includeTargets || (() => {
+    const targets = store.getIncludeTargetsTransitive(doc.fileId);
+    targets.add(doc.fileId);
+    return targets;
+  })();
 
   const local = (doc.semanticIr.bindingsByName.get(name) || [])
     .filter((binding) => binding.declRange.start.line <= line)
@@ -183,8 +208,17 @@ function resolveBindingCandidates(
       return b.declRange.start.line - a.declRange.start.line;
     });
 
-  const project = store.getProjectBindingsByName(name)
-    .filter((binding) => includeTargets.has(binding.fileId))
+  const projectBase = context
+    ? (() => {
+      const cached = context.projectBindingsByName.get(name);
+      if (cached) return cached;
+      const resolved = store.getProjectBindingsByName(name)
+        .filter((binding) => includeTargets.has(binding.fileId));
+      context.projectBindingsByName.set(name, resolved);
+      return resolved;
+    })()
+    : store.getProjectBindingsByName(name).filter((binding) => includeTargets.has(binding.fileId));
+  const project = [...projectBase]
     .sort((a, b) => {
       const sameFileA = a.fileId === doc.fileId ? 0 : 1;
       const sameFileB = b.fileId === doc.fileId ? 0 : 1;
@@ -192,23 +226,50 @@ function resolveBindingCandidates(
       return Math.abs(a.declRange.start.line - line) - Math.abs(b.declRange.start.line - line);
     });
 
-  const openIncludeBindings: ViewerV2Binding[] = [];
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
-    const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
-    for (const entry of entries) {
-      openIncludeBindings.push({
-        bindingId: entry.bindingId,
-        fileId: entry.fileId,
-        name: entry.name,
-        scopeId: entry.scopeId,
-        declKind: entry.declKind,
-        typeRefId: entry.typeRefId,
-        declRange: entry.declRange,
-        symbolId: entry.symbolId ?? null,
-      });
-    }
-  }
+  const openIncludeBindings = context
+    ? (() => {
+      const cached = context.openIncludeBindingsByName.get(name);
+      if (cached) return cached;
+      const resolved: ViewerV2Binding[] = [];
+      for (const openDoc of context.openIncludeDocuments) {
+        if (openDoc.fileId === doc.fileId) continue;
+        const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
+        for (const entry of entries) {
+          resolved.push({
+            bindingId: entry.bindingId,
+            fileId: entry.fileId,
+            name: entry.name,
+            scopeId: entry.scopeId,
+            declKind: entry.declKind,
+            typeRefId: entry.typeRefId,
+            declRange: entry.declRange,
+            symbolId: entry.symbolId ?? null,
+          });
+        }
+      }
+      context.openIncludeBindingsByName.set(name, resolved);
+      return resolved;
+    })()
+    : (() => {
+      const resolved: ViewerV2Binding[] = [];
+      for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
+        if (openDoc.fileId === doc.fileId) continue;
+        const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
+        for (const entry of entries) {
+          resolved.push({
+            bindingId: entry.bindingId,
+            fileId: entry.fileId,
+            name: entry.name,
+            scopeId: entry.scopeId,
+            declKind: entry.declKind,
+            typeRefId: entry.typeRefId,
+            declRange: entry.declRange,
+            symbolId: entry.symbolId ?? null,
+          });
+        }
+      }
+      return resolved;
+    })();
 
   const merged = [...local];
   const seen = new Set(local.map((item) => item.bindingId));
@@ -230,10 +291,11 @@ export function resolveIdentifierBinding(
   doc: DocumentIndex,
   name: string,
   line: number,
+  context?: IdentifierResolverContext,
 ): IdentifierResolveResult {
   const scope = findInnermostScope(doc.localScopes, line);
   const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const candidates = resolveBindingCandidates(store, doc, name, line);
+  const candidates = resolveBindingCandidates(store, doc, name, line, context);
   return {
     binding: candidates[0] || null,
     scopeChain,

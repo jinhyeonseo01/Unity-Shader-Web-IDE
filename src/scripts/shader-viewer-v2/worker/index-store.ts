@@ -12,6 +12,7 @@ type DomainRuntime = {
   symbols: ViewerV2Symbol[];
   references: ViewerV2Reference[];
   symbolsByName: Map<string, ViewerV2Symbol[]>;
+  symbolsByFileId: Map<string, ViewerV2Symbol[]>;
   symbolsById: Map<string, ViewerV2Symbol>;
   referencesBySymbolId: Map<string, ViewerV2Reference[]>;
 };
@@ -25,6 +26,7 @@ function createEmptyDomainRuntime(): DomainRuntime {
     symbols: [],
     references: [],
     symbolsByName: new Map<string, ViewerV2Symbol[]>(),
+    symbolsByFileId: new Map<string, ViewerV2Symbol[]>(),
     symbolsById: new Map<string, ViewerV2Symbol>(),
     referencesBySymbolId: new Map<string, ViewerV2Reference[]>(),
   };
@@ -68,6 +70,8 @@ export class ProjectStore {
 
   private readonly symbolsByName = new Map<string, ViewerV2Symbol[]>();
 
+  private readonly symbolsByFileId = new Map<string, ViewerV2Symbol[]>();
+
   private readonly symbolsById = new Map<string, ViewerV2Symbol>();
 
   private readonly referencesBySymbolId = new Map<string, ViewerV2Reference[]>();
@@ -102,6 +106,7 @@ export class ProjectStore {
     this.config = config;
     this.domainRuntime = createDomainRuntimeMap();
     this.symbolsByName.clear();
+    this.symbolsByFileId.clear();
     this.symbolsById.clear();
     this.referencesBySymbolId.clear();
     this.structSymbolsByName.clear();
@@ -128,11 +133,17 @@ export class ProjectStore {
         const byName = runtime.symbolsByName.get(symbol.name) || [];
         byName.push(symbol);
         runtime.symbolsByName.set(symbol.name, byName);
+        const byFile = runtime.symbolsByFileId.get(symbol.fileId) || [];
+        byFile.push(symbol);
+        runtime.symbolsByFileId.set(symbol.fileId, byFile);
         runtime.symbolsById.set(symbol.symbolId, symbol);
 
         const globalByName = this.symbolsByName.get(symbol.name) || [];
         globalByName.push(symbol);
         this.symbolsByName.set(symbol.name, globalByName);
+        const globalByFile = this.symbolsByFileId.get(symbol.fileId) || [];
+        globalByFile.push(symbol);
+        this.symbolsByFileId.set(symbol.fileId, globalByFile);
         this.symbolsById.set(symbol.symbolId, symbol);
 
         if (symbol.kind === "struct") {
@@ -246,6 +257,10 @@ export class ProjectStore {
     return this.domainRuntime[domain].symbolsByName.get(name) || [];
   }
 
+  getDomainSymbolsByFileId(domain: ViewerV2DomainKind, fileId: string): ViewerV2Symbol[] {
+    return this.domainRuntime[domain].symbolsByFileId.get(fileId) || [];
+  }
+
   getDomainSymbolsByPrefix(
     domain: ViewerV2DomainKind,
     prefix: string,
@@ -273,6 +288,10 @@ export class ProjectStore {
 
   getProjectSymbolsByName(name: string): ViewerV2Symbol[] {
     return this.symbolsByName.get(name) || [];
+  }
+
+  getProjectSymbolsByFileId(fileId: string): ViewerV2Symbol[] {
+    return this.symbolsByFileId.get(fileId) || [];
   }
 
   getProjectSymbolsByPrefix(prefix: string, limit = 400, options?: PrefixQueryOptions): ViewerV2Symbol[] {

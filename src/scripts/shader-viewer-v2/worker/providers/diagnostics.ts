@@ -5,6 +5,7 @@ import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { inferBaseIdentifierType, normalizeTypeName } from "../semantic/type-inference";
 import { typeDistance } from "../semantic/type-system";
 import { inferExpressionTypeAtLine } from "../semantic/expression-type";
+import { collectReachableFileIds } from "../semantic/intellisense-context";
 import {
   parseParamCountFromSignature,
   parseParamTypesFromSignature,
@@ -18,6 +19,7 @@ import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 // 3) semantic checks (include/call/identifier resolution)
 const IDENTIFIER_REGEX = /\b[A-Za-z_][A-Za-z0-9_]*\b/g;
 const TYPE_SET_CACHE = new Map<string, { version: number; set: Set<string> }>();
+const MACRO_SET_CACHE = new Map<string, { version: number; projectMacroCount: number; set: Set<string> }>();
 
 function makeRange(line: number, startCol: number, endCol: number) {
   return {
@@ -120,12 +122,52 @@ function isLineAnalyzable(doc: DocumentIndex, lineNo: number): boolean {
   return doc.preprocess.activeLines.has(lineNo);
 }
 
+function collectSemanticLineSet(doc: DocumentIndex, lineCount: number): Set<number> {
+  // ShaderLab host lines should not go through HLSL undefined-symbol diagnostics.
+  // Only embedded HLSL content ranges are semantic-analysis targets.
+  if (doc.language !== "shaderlab") {
+    const all = new Set<number>();
+    for (let lineNo = 1; lineNo <= lineCount; lineNo += 1) all.add(lineNo);
+    return all;
+  }
+  const set = new Set<number>();
+  for (const block of doc.blockMap || []) {
+    const start = Math.max(1, Number(block.contentStartLine || 0));
+    const end = Math.min(lineCount, Math.max(start, Number(block.contentEndLine || 0)));
+    for (let lineNo = start; lineNo <= end; lineNo += 1) {
+      set.add(lineNo);
+    }
+  }
+  return set;
+}
+
+function collectMacroSet(store: IndexStore, doc: DocumentIndex): Set<string> {
+  const projectMacroCount = store.getDomainSymbols("macro").length;
+  const cached = MACRO_SET_CACHE.get(doc.fileId);
+  if (cached && cached.version === doc.version && cached.projectMacroCount === projectMacroCount) {
+    return cached.set;
+  }
+
+  const set = new Set<string>();
+  for (const symbol of doc.symbols) {
+    if (symbol.kind !== "macro") continue;
+    set.add(symbol.name.toLowerCase());
+  }
+  for (const symbol of store.getDomainSymbols("macro")) {
+    if (symbol.kind !== "macro") continue;
+    set.add(symbol.name.toLowerCase());
+  }
+  MACRO_SET_CACHE.set(doc.fileId, { version: doc.version, projectMacroCount, set });
+  return set;
+}
+
 function isResolvableIdentifier(
   store: IndexStore,
   doc: DocumentIndex,
   name: string,
   lineNo: number,
   scopeChain: string[],
+  reachableFileIds: ReadonlySet<string>,
   keywordSet: ReadonlySet<string>,
   intrinsicSet: ReadonlySet<string>,
 ): boolean {
@@ -134,10 +176,32 @@ function isResolvableIdentifier(
   if (/^SV_/i.test(name)) return true;
   if (normalizeTypeName(inferBaseIdentifierType(name, doc.symbols, lineNo, scopeChain))) return true;
   if (hasSymbolName(doc.symbols, name)) return true;
-  return store.getProjectSymbolsByName(name).length > 0;
+  return store.getProjectSymbolsByName(name).some((symbol) => reachableFileIds.has(symbol.fileId));
 }
 
-function shouldSkipSemanticLine(doc: DocumentIndex, lineNo: number, line: string): boolean {
+function collectFunctionCandidatesForCall(
+  store: IndexStore,
+  doc: DocumentIndex,
+  callee: string,
+  reachableFileIds: ReadonlySet<string>,
+): ViewerV2Symbol[] {
+  const merged = [
+    ...doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === callee),
+    ...store.getProjectSymbolsByName(callee).filter((symbol) => symbol.kind === "function" && reachableFileIds.has(symbol.fileId)),
+  ];
+  const out: ViewerV2Symbol[] = [];
+  const seen = new Set<string>();
+  for (const symbol of merged) {
+    const key = `${symbol.name}::${String(symbol.signature || "").trim()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(symbol);
+  }
+  return out;
+}
+
+function shouldSkipSemanticLine(doc: DocumentIndex, lineNo: number, line: string, semanticLines: ReadonlySet<number>): boolean {
+  if (!semanticLines.has(lineNo)) return true;
   if (!isLineAnalyzable(doc, lineNo)) return true;
   if (/^\s*#/.test(line)) return true;
   return false;
@@ -194,16 +258,19 @@ function collectCallDiagnostics(
   store: IndexStore,
   doc: DocumentIndex,
   lines: string[],
+  semanticLines: ReadonlySet<number>,
+  macroSet: ReadonlySet<string>,
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
   keywordSet: ReadonlySet<string>,
   intrinsicSet: ReadonlySet<string>,
   typeSet: Set<string>,
 ): void {
+  const reachableFileIds = collectReachableFileIds(store, doc.fileId);
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
-    if (shouldSkipSemanticLine(doc, lineNo, line)) continue;
+    if (shouldSkipSemanticLine(doc, lineNo, line, semanticLines)) continue;
 
     const scope = findInnermostScope(doc.localScopes, lineNo);
     const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
@@ -232,6 +299,7 @@ function collectCallDiagnostics(
       if (keywordSet.has(normalizedCallee) || intrinsicSet.has(normalizedCallee) || isTypeCtor) {
         continue;
       }
+      if (macroSet.has(normalizedCallee)) continue;
       if (/^_?[A-Z][A-Z0-9_]*$/.test(callee)) {
         continue;
       }
@@ -239,8 +307,7 @@ function collectCallDiagnostics(
       const argText = line.slice(openIdx + 1, closeIdx);
       const argSegments = splitTopLevelCommaSegments(argText).filter((segment) => segment.text.trim().length > 0);
       const argCount = argSegments.length;
-      const functionCandidates = [...doc.symbols.filter((symbol) => symbol.name === callee), ...store.getProjectSymbolsByName(callee)]
-        .filter((symbol) => symbol.kind === "function");
+      const functionCandidates = collectFunctionCandidatesForCall(store, doc, callee, reachableFileIds);
       if (functionCandidates.length === 0) {
         pushDiagnostic(output, seen, {
           code: "SEMANTIC_UNDEFINED_FUNCTION",
@@ -316,12 +383,15 @@ function collectUndefinedIdentifierDiagnostics(
   store: IndexStore,
   doc: DocumentIndex,
   lines: string[],
+  semanticLines: ReadonlySet<number>,
+  macroSet: ReadonlySet<string>,
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
   keywordSet: ReadonlySet<string>,
   intrinsicSet: ReadonlySet<string>,
   typeSet: Set<string>,
 ): void {
+  const reachableFileIds = collectReachableFileIds(store, doc.fileId);
   const definitionPos = new Set(
     doc.symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`),
   );
@@ -329,17 +399,26 @@ function collectUndefinedIdentifierDiagnostics(
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     const raw = lines[lineNo - 1] || "";
     const line = maskQuotedStrings(stripLineComment(raw));
-    if (shouldSkipSemanticLine(doc, lineNo, line)) continue;
+    if (shouldSkipSemanticLine(doc, lineNo, line, semanticLines)) continue;
 
     const scope = findInnermostScope(doc.localScopes, lineNo);
     const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
     const callNameRanges: Array<{ start: number; end: number }> = [];
+    const macroArgRanges: Array<{ start: number; end: number }> = [];
     const callRegex = /\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
     let callMatch: RegExpExecArray | null = null;
     while ((callMatch = callRegex.exec(line)) !== null) {
       const start = callMatch.index;
       const end = callMatch.index + callMatch[1].length;
       callNameRanges.push({ start, end });
+
+      const callee = callMatch[1];
+      const looksLikeMacroCall = /^_?[A-Z][A-Z0-9_]*$/.test(callee);
+      if (!macroSet.has(callee.toLowerCase()) && !looksLikeMacroCall) continue;
+      const openIdx = callMatch.index + callMatch[0].lastIndexOf("(");
+      const closeIdx = findMatchingParen(line, openIdx);
+      if (openIdx < 0 || closeIdx < 0 || closeIdx <= openIdx) continue;
+      macroArgRanges.push({ start: openIdx + 1, end: closeIdx });
     }
 
     IDENTIFIER_REGEX.lastIndex = 0;
@@ -355,14 +434,16 @@ function collectUndefinedIdentifierDiagnostics(
       const lower = name.toLowerCase();
 
       if (callNameRanges.some((range) => start >= range.start && end <= range.end)) continue;
+      if (macroArgRanges.some((range) => start >= range.start && end <= range.end)) continue;
       if (prev === "." || prev === ":" || prev === "#") continue;
       if (/^_?[A-Z][A-Z0-9_]*$/.test(name)) continue;
+      if (macroSet.has(lower)) continue;
       if (/^SV_/i.test(name)) continue;
       if (lower === "include" && /^\s*#/.test(line)) continue;
       if (definitionPos.has(`${lineNo}:${startCol}:${name}`)) continue;
       if (/\w/.test(prev) || /\w/.test(next)) continue;
       if (typeSet.has(lower)) continue;
-      if (isResolvableIdentifier(store, doc, name, lineNo, scopeChain, keywordSet, intrinsicSet)) continue;
+      if (isResolvableIdentifier(store, doc, name, lineNo, scopeChain, reachableFileIds, keywordSet, intrinsicSet)) continue;
 
       pushDiagnostic(output, seen, {
         code: "SEMANTIC_UNDEFINED_SYMBOL",
@@ -383,10 +464,12 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
   const doc = store.getDocument(fileId);
   if (!doc) return [];
   const maskedLines = maskCommentsPreserveLayout(doc.source).split("\n");
+  const semanticLines = collectSemanticLineSet(doc, maskedLines.length);
 
   const keywordSet = collectKeywordSet(store);
   const intrinsicSet = collectIntrinsicSet(store);
   const typeSet = collectTypeSet(store, doc);
+  const macroSet = collectMacroSet(store, doc);
   const seen = new Set<string>();
   const merged: ViewerV2Diagnostic[] = [];
 
@@ -410,8 +493,19 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
 
   // Stage 3: semantic checks (include/function/identifier resolution).
   collectIncludeDiagnostics(store, doc, merged, seen);
-  collectCallDiagnostics(store, doc, maskedLines, merged, seen, keywordSet, intrinsicSet, typeSet);
-  collectUndefinedIdentifierDiagnostics(store, doc, maskedLines, merged, seen, keywordSet, intrinsicSet, typeSet);
+  collectCallDiagnostics(store, doc, maskedLines, semanticLines, macroSet, merged, seen, keywordSet, intrinsicSet, typeSet);
+  collectUndefinedIdentifierDiagnostics(
+    store,
+    doc,
+    maskedLines,
+    semanticLines,
+    macroSet,
+    merged,
+    seen,
+    keywordSet,
+    intrinsicSet,
+    typeSet,
+  );
 
   return merged
     .sort((a, b) => {

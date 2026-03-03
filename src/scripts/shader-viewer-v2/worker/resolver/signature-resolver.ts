@@ -1,11 +1,12 @@
 import type { ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
+import { collectKnownTypeSet, collectReachableFunctionCandidates } from "../semantic/intellisense-context";
 import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { inferCallArgTypes, sortOverloads } from "../semantic/overload-resolver";
 import { splitTopLevelCommaSegments } from "../semantic/signature-utils";
 import { routeQueryContext } from "../router/context-router";
 
-function findCallContext(line: string, col: number): { name: string; argIndex: number } | null {
+function findCallContext(line: string, col: number): { name: string; argIndex: number; argCount: number } | null {
   const left = line.slice(0, Math.max(0, col - 1));
   type CallFrame = {
     name: string | null;
@@ -97,10 +98,11 @@ function findCallContext(line: string, col: number): { name: string; argIndex: n
     const frame = frames[i];
     if (!frame.name) continue;
     const argIndex = frame.commaCount;
+    const argCount = frame.hasAnyArgToken ? frame.commaCount + 1 : 0;
     if (!frame.hasAnyArgToken && frame.commaCount === 0) {
-      return { name: frame.name, argIndex: 0 };
+      return { name: frame.name, argIndex: 0, argCount: 0 };
     }
-    return { name: frame.name, argIndex: Math.max(0, argIndex) };
+    return { name: frame.name, argIndex: Math.max(0, argIndex), argCount: Math.max(0, argCount) };
   }
   return null;
 }
@@ -133,16 +135,16 @@ export function resolveSignatureHelp(
   const call = findCallContext(context.lineText, position.col);
   if (!call) return null;
 
-  const includeTargets = store.getIncludeTargetsTransitive(fileId);
-  includeTargets.add(fileId);
-  const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === call.name);
-  const project = store.getDomainSymbolsByName("value", call.name)
-    .filter((symbol) => symbol.kind === "function" && includeTargets.has(symbol.fileId));
+  const candidates = collectReachableFunctionCandidates(store, doc, call.name);
 
   const scope = findInnermostScope(doc.localScopes, position.line);
   const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const argTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, scopeChain);
-  const sorted = sortOverloads([...local, ...project], fileId, position.line, call.argIndex + 1, argTypes);
+  const argTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, scopeChain, {
+    store,
+    doc,
+    typeSet: collectKnownTypeSet(store, doc),
+  });
+  const sorted = sortOverloads(candidates, fileId, position.line, call.argCount, argTypes);
   if (sorted.length === 0) return null;
 
   return {
