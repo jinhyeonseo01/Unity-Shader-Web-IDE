@@ -1,9 +1,9 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:50.478Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.712Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-04T05:48",
-  "kind": "shader-viewer-binding-table-chunk-v3",
+  "buildVersion": "2026-03-04T07:24",
+  "kind": "shader-viewer-binding-table-chunk-v4",
   "chunkKey": "binding-table-0003",
   "bindingCount": 1910,
   "bindings": [

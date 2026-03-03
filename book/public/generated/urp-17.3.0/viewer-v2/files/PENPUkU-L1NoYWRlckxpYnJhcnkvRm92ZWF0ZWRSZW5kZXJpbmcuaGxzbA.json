@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.718Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.838Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmcuaGxzbA",
@@ -272,7 +272,9 @@
     "sym:macro:UNITY_FOVEATED_RENDERING_INCLUDED:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:2:9:UNITY_FOVEATED_RENDERING_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15",
+    "symv2gen:include:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:11:15:Packages/com.unity.render-pipelines.ps5/ShaderLibrary/API/FoveatedRendering_PSSL.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15",
+    "symv2gen:include:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:15:15:Packages/com.unity.render-pipelines.core/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
     "sym:macro:FOVEATED_FLIP_Y:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:19:9:FOVEATED_FLIP_Y",
     "sym:function:FoveatedRemapLinearToNonUniform:<CORE>/ShaderLibrary/FoveatedRendering.hlsl:20:8",

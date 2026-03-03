@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.744Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.877Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs",
@@ -48,7 +48,9 @@
     "sym:macro:UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:2:9:UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:3:11",
+    "symv2gen:include:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:3:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:4:11",
+    "symv2gen:include:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl",
     "symv2gen:variable:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:8:8:_CameraOpaqueTexture_TexelSize",
     "sym:function:SampleSceneColor:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8",
     "symv2gen:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:8:SampleSceneColor",

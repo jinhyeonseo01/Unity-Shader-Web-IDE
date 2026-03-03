@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.781Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.971Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w",
@@ -37,6 +37,7 @@
     "symv2gen:macro:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:6:9:SPEEDTREE_ALPHATEST",
     "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:7:6:_Cutoff",
     "sym:include:SpeedTree7CommonInput.hlsl:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11",
+    "symv2gen:include:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:9:11:SpeedTree7CommonInput.hlsl",
     "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:12:8:unity_BillboardNormal",
     "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:13:8:unity_BillboardTangent",
     "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl:14:8:unity_BillboardCameraParams",

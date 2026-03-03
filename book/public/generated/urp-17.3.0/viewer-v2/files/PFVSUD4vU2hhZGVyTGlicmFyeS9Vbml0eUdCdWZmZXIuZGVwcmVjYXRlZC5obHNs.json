@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.758Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.903Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuZGVwcmVjYXRlZC5obHNs",
@@ -112,6 +112,7 @@
     "sym:macro:UNIVERSAL_GBUFFERUTIL_INCLUDED:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:3:9",
     "symv2gen:macro:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:3:9:UNIVERSAL_GBUFFERUTIL_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:5:11",
+    "symv2gen:include:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl",
     "sym:macro:kLightingInvalid:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:8:9",
     "symv2gen:macro:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:8:9:kLightingInvalid",
     "sym:macro:kLightingLit:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:11:9",

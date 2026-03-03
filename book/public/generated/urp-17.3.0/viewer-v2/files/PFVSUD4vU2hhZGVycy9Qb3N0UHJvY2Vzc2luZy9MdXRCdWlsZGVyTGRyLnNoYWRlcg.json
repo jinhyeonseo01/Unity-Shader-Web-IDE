@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.799Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.991Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVyTGRyLnNoYWRlcg",
@@ -90,8 +90,11 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:4:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:4:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:5:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:5:19:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:6:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:6:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:8:16:_Lut_Params",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:9:16:_ColorBalance",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:10:15:_ColorFilter",

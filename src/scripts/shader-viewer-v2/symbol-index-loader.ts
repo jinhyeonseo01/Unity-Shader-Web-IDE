@@ -55,7 +55,7 @@ export type ViewerV2LoadedProjectSymbols = {
   typeCount: number;
   bindingCount: number;
   chunkCount: number;
-  source: "schema-3.0";
+  source: "schema-4.0";
 };
 
 export type ViewerV2SymbolLoadMessages = {
@@ -66,8 +66,8 @@ export type ViewerV2SymbolLoadMessages = {
 
 const SYMBOL_TABLE_CACHE_NAME = "shader-viewer.symbol-table.v2";
 const SYMBOL_TABLE_CACHE_TTL_MS = 60 * 60 * 1000;
-const INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema3/index/";
-const CHUNK_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema3/chunk/";
+const INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema4/index/";
+const CHUNK_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema4/chunk/";
 const DEFAULT_CHUNK_FETCH_CONCURRENCY = 6;
 
 function canUseCacheApi(): boolean {
@@ -501,6 +501,6 @@ export async function loadProjectSymbolsWithCache(
     typeCount: types.length,
     bindingCount: bindings.length,
     chunkCount: totalChunks,
-    source: "schema-3.0",
+    source: "schema-4.0",
   };
 }

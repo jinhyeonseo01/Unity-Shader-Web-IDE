@@ -102,7 +102,7 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
   }
 
   const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
-  if (index.kind !== "shader-viewer-domain-index-v3") {
+  if (index.kind !== "shader-viewer-domain-index-v4") {
     throw new Error(`unexpected domain index kind '${index.kind}' (${versionDir})`);
   }
   if (index.domain !== domain) {
@@ -127,7 +127,7 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
     if (!(await exists(chunkPath))) throw new Error(`missing domain chunk ${chunkPathRel} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
     const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
-    if (chunk.kind !== "shader-viewer-domain-chunk-v3") {
+    if (chunk.kind !== "shader-viewer-domain-chunk-v4") {
       throw new Error(`unexpected domain chunk kind '${chunk.kind}' at ${chunkPathRel} (${versionDir})`);
     }
     if (chunk.domain !== domain) {
@@ -158,8 +158,8 @@ async function verifyVersion(generatedRoot, versionDir) {
   const root = path.join(generatedRoot, versionDir, "viewer-v2");
   const manifestPath = path.join(root, "manifest.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-  if (manifest.schemaVersion !== "3.0") {
-    throw new Error(`schemaVersion must be 3.0 (${versionDir})`);
+  if (manifest.schemaVersion !== "4.0") {
+    throw new Error(`schemaVersion must be 4.0 (${versionDir})`);
   }
   if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
     throw new Error(`no files in manifest (${versionDir})`);
@@ -206,7 +206,7 @@ async function verifyVersion(generatedRoot, versionDir) {
       publicRoot,
       indexPathRel: typeIndexPath,
       versionDir,
-      expectedKind: "shader-viewer-type-table-index-v3",
+      expectedKind: "shader-viewer-type-table-index-v4",
       countField: "typeCount",
     });
     totalTypeChunks += stats.chunkCount;
@@ -221,7 +221,7 @@ async function verifyVersion(generatedRoot, versionDir) {
       publicRoot,
       indexPathRel: bindingIndexPath,
       versionDir,
-      expectedKind: "shader-viewer-binding-table-index-v3",
+      expectedKind: "shader-viewer-binding-table-index-v4",
       countField: "bindingCount",
     });
     totalBindingChunks += stats.chunkCount;

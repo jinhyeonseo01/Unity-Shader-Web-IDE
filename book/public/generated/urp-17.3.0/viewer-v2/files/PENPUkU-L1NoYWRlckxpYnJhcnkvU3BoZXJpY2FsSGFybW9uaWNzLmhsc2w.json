@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.732Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.859Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BoZXJpY2FsSGFybW9uaWNzLmhsc2w",
@@ -120,6 +120,7 @@
     "sym:macro:UNITY_SPHERICAL_HARMONICS_INCLUDED:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:2:9:UNITY_SPHERICAL_HARMONICS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:5:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:5:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:macro:kSHBasis0:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:9:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:9:9:kSHBasis0",
     "sym:macro:kSHBasis1:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:10:9",

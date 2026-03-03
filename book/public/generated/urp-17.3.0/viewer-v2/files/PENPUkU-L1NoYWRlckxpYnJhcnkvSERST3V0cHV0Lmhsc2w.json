@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.721Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.842Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvSERST3V0cHV0Lmhsc2w",
@@ -504,6 +504,7 @@
     "sym:macro:HDROUTPUT_INCLUDED:<CORE>/ShaderLibrary/HDROutput.hlsl:3:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/HDROutput.hlsl:3:9:HDROUTPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/HDROutputDefines.cs.hlsl:<CORE>/ShaderLibrary/HDROutput.hlsl:5:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/HDROutput.hlsl:5:11:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/HDROutputDefines.cs.hlsl",
     "sym:macro:HDR_COLORSPACE_CONVERSION:<CORE>/ShaderLibrary/HDROutput.hlsl:8:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/HDROutput.hlsl:8:9:HDR_COLORSPACE_CONVERSION",
     "sym:macro:HDR_ENCODING:<CORE>/ShaderLibrary/HDROutput.hlsl:9:9",

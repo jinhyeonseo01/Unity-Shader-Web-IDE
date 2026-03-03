@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.749Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.884Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZUlucHV0Lmhsc2w",
@@ -120,7 +120,9 @@
     "sym:macro:UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:2:9:UNIVERSAL_LIGHT_COOKIE_INPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:4:11",
+    "symv2gen:include:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieTypes.hlsl:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:5:11",
+    "symv2gen:include:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LightCookie/LightCookieTypes.hlsl",
     "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:19:14:_MainLightWorldToLight",
     "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:21:11:_MainLightCookieTextureFormat",
     "symv2gen:variable:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl:22:11:_AdditionalLightsCookieAtlasTextureFormat",

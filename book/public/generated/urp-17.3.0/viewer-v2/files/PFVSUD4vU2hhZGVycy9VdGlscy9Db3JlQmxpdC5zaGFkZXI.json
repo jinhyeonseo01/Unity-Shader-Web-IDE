@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.819Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.015Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdC5zaGFkZXI",
@@ -602,9 +602,13 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:8:19",
+    "symv2gen:include:<URP>/Shaders/Utils/CoreBlit.shader:8:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:9:19",
+    "symv2gen:include:<URP>/Shaders/Utils/CoreBlit.shader:9:19:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:11:19",
+    "symv2gen:include:<URP>/Shaders/Utils/CoreBlit.shader:11:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Utils/CoreBlit.shader:13:19",
+    "symv2gen:include:<URP>/Shaders/Utils/CoreBlit.shader:13:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:function:FragmentURPBlit:<URP>/Shaders/Utils/CoreBlit.shader:17:15",
     "symv2gen:function:<URP>/Shaders/Utils/CoreBlit.shader:17:15:FragmentURPBlit",
     "symv2gen:parameter:<URP>/Shaders/Utils/CoreBlit.shader:17:40:input",

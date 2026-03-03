@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.807Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.999Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ1dpcmVmcmFtZS5zaGFkZXI",
@@ -104,6 +104,7 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/SpatialMappingWireframe.shader:7:5",
     "sym:pass:Pass 1:<URP>/Shaders/SpatialMappingWireframe.shader:12:9",
     "sym:include:UnlitInput.hlsl:<URP>/Shaders/SpatialMappingWireframe.shader:30:23",
+    "symv2gen:include:<URP>/Shaders/SpatialMappingWireframe.shader:30:23:UnlitInput.hlsl",
     "symv2gen:variable:<URP>/Shaders/SpatialMappingWireframe.shader:32:19:_WireThickness",
     "sym:struct:Attributes:<URP>/Shaders/SpatialMappingWireframe.shader:34:20",
     "symv2gen:struct:<URP>/Shaders/SpatialMappingWireframe.shader:34:20:Attributes",

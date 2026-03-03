@@ -213,7 +213,7 @@ const SEMANTIC_TOKEN_LEGEND = {
     "string",
     "number",
   ],
-  tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary"],
+  tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary", "inactive"],
 } as const;
 
 const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
@@ -2746,6 +2746,18 @@ async function refreshDiagnosticsForOpenDocuments(state: RuntimeState): Promise<
   }
 }
 
+function refreshSemanticTokensForActiveModel(state: RuntimeState): void {
+  const model = state.editor.getModel();
+  if (!model) return;
+  const viewState = state.editor.saveViewState();
+  state.editor.setModel(null);
+  state.editor.setModel(model);
+  if (viewState) {
+    state.editor.restoreViewState(viewState);
+  }
+  state.editor.focus();
+}
+
 function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
   return {
     fileId,
@@ -2989,7 +3001,7 @@ async function configureProjectState(
   // Snapshot-replace project index in worker.
   // This keeps the main thread simple and allows reconfigure after background symbol hydration.
   await state.lsClient.request("configureProject", {
-    schemaVersion: "3.0",
+    schemaVersion: "4.0",
     catalog,
     files: toProjectFileDescriptors(state),
     domains: payload.domains,
@@ -3031,7 +3043,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
 
-    const sourceLabel = loaded.source === "schema-3.0"
+    const sourceLabel = loaded.source === "schema-4.0"
       ? text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
       : loaded.source;
     setStatus(state, text(state, "status.symbol.ready", {
@@ -3042,6 +3054,9 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     if (isEditorEditableContext(state)) {
       void refreshDiagnosticsForOpenDocuments(state);
     }
+    window.requestAnimationFrame(() => {
+      refreshSemanticTokensForActiveModel(state);
+    });
     scheduleActiveFileStatusRefresh(state, 1400);
   } catch (error) {
     state.projectSymbolsReady = false;

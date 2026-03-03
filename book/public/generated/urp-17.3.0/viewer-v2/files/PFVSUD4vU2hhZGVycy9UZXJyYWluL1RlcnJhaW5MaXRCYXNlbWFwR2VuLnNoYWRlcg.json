@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.810Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.003Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg",
@@ -135,7 +135,9 @@
     "sym:macro:_TERRAIN_BASEMAP_GEN:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:37:17",
     "symv2gen:macro:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:37:17:_TERRAIN_BASEMAP_GEN",
     "sym:include:TerrainLitInput.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:42:19",
+    "symv2gen:include:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:42:19:TerrainLitInput.hlsl",
     "sym:include:TerrainLitPasses.hlsl:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:43:19",
+    "symv2gen:include:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:43:19:TerrainLitPasses.hlsl",
     "sym:pass:Pass 1:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:47:9",
     "sym:function:Vert:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22",
     "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader:63:22:Vert",

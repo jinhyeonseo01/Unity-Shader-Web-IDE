@@ -44,6 +44,7 @@ export type ViewerV2SymbolKind =
 export type ViewerV2ReferenceKind = "definition" | "read" | "write" | "call" | "include" | "attribute";
 
 export type ViewerV2SourceKind = "user" | "builtin" | "generated";
+export type ViewerV2BranchState = "active" | "inactive" | "unknown";
 
 export type ViewerV2TypeRefKind =
   | "primitive"
@@ -93,6 +94,7 @@ export type ViewerV2Binding = {
 
 export type ViewerV2Symbol = {
   symbolId: string;
+  symbolKey?: string;
   fileId: string;
   kind: ViewerV2SymbolKind;
   name: string;
@@ -108,6 +110,12 @@ export type ViewerV2Symbol = {
   sourceKind?: ViewerV2SourceKind;
   typeRefId?: string | null;
   builtin?: boolean;
+  guardExpr?: string | null;
+  branchState?: ViewerV2BranchState;
+  declContext?: {
+    phase: "declaration" | "definition" | "unknown";
+    scopePath?: string[];
+  } | null;
 };
 
 export type ViewerV2Reference = {
@@ -119,6 +127,10 @@ export type ViewerV2Reference = {
   refKind: ViewerV2ReferenceKind;
   accessMode: "read" | "write" | "call" | "definition" | "include" | "attribute";
   contextScopeId?: string | null;
+  callsiteId?: string | null;
+  resolvedSymbolId?: string | null;
+  resolvedOverloadKey?: string | null;
+  branchState?: ViewerV2BranchState;
 };
 
 export type ViewerV2BlockKind = "embedded-hlsl";
@@ -214,33 +226,33 @@ export type ViewerV2ChunkEntry = {
 };
 
 export type ViewerV2TypeTableIndex = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-type-table-index-v3";
+  kind: "shader-viewer-type-table-index-v4";
   typeCount: number;
   chunkTargetBytes?: number;
   chunks: ViewerV2ChunkEntry[];
 };
 
 export type ViewerV2BindingTableIndex = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-binding-table-index-v3";
+  kind: "shader-viewer-binding-table-index-v4";
   bindingCount: number;
   chunkTargetBytes?: number;
   chunks: ViewerV2ChunkEntry[];
 };
 
 export type ViewerV2DomainIndex = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-domain-index-v3";
+  kind: "shader-viewer-domain-index-v4";
   domain: ViewerV2DomainKind;
   symbolCount: number;
   referenceCount: number;
@@ -249,33 +261,33 @@ export type ViewerV2DomainIndex = {
 };
 
 export type ViewerV2TypeTableChunk = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-type-table-chunk-v3";
+  kind: "shader-viewer-type-table-chunk-v4";
   chunkKey: string;
   typeCount: number;
   types: ViewerV2TypeRef[];
 };
 
 export type ViewerV2BindingTableChunk = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-binding-table-chunk-v3";
+  kind: "shader-viewer-binding-table-chunk-v4";
   chunkKey: string;
   bindingCount: number;
   bindings: ViewerV2Binding[];
 };
 
 export type ViewerV2DomainChunk = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   buildVersion?: string;
-  kind: "shader-viewer-domain-chunk-v3";
+  kind: "shader-viewer-domain-chunk-v4";
   domain: ViewerV2DomainKind;
   chunkKey: string;
   symbolCount: number;
@@ -298,7 +310,7 @@ export type ViewerV2SymbolsChunk = {
 };
 
 export type ViewerV2Manifest = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
   kind: "shader-viewer-index-v2";

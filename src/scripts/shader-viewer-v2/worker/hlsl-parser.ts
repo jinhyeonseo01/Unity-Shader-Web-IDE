@@ -227,6 +227,89 @@ function extractIdentifiers(line: string): Array<{ name: string; startCol: numbe
   return out;
 }
 
+const IDENTIFIER_SKIP_SET = new Set<string>([
+  "if",
+  "else",
+  "for",
+  "while",
+  "switch",
+  "case",
+  "return",
+  "break",
+  "continue",
+  "discard",
+  "do",
+  "sizeof",
+  "true",
+  "false",
+  "defined",
+]);
+
+function findInnermostScope(localScopes: ViewerV2LocalScope[], line: number): ViewerV2LocalScope | null {
+  let best: ViewerV2LocalScope | null = null;
+  for (const scope of localScopes) {
+    if (line < scope.startLine || line > scope.endLine) continue;
+    if (!best) {
+      best = scope;
+      continue;
+    }
+    const bestSpan = Math.max(1, best.endLine - best.startLine);
+    const span = Math.max(1, scope.endLine - scope.startLine);
+    if (span < bestSpan) best = scope;
+  }
+  return best;
+}
+
+function collectScopeChain(localScopes: ViewerV2LocalScope[], scopeId: string | null): string[] {
+  if (!scopeId) return [];
+  const byId = new Map(localScopes.map((scope) => [scope.scopeId, scope]));
+  const out: string[] = [];
+  let cursor: string | null = scopeId;
+  while (cursor) {
+    out.push(cursor);
+    cursor = byId.get(cursor)?.parentScopeId || null;
+  }
+  return out;
+}
+
+function resolveUsageSymbol(params: {
+  symbols: ViewerV2Symbol[];
+  name: string;
+  line: number;
+  scopeChain: string[];
+}): ViewerV2Symbol | null {
+  const candidates = params.symbols.filter((symbol) => (
+    symbol.name === params.name
+    && symbol.range.start.line <= params.line
+  ));
+  if (candidates.length === 0) return null;
+
+  const scopeIndex = new Map(params.scopeChain.map((scopeId, index) => [scopeId, index]));
+  candidates.sort((a, b) => {
+    const aDist = scopeIndex.has(String(a.scopeId || "")) ? scopeIndex.get(String(a.scopeId || ""))! : Number.MAX_SAFE_INTEGER;
+    const bDist = scopeIndex.has(String(b.scopeId || "")) ? scopeIndex.get(String(b.scopeId || ""))! : Number.MAX_SAFE_INTEGER;
+    if (aDist !== bDist) return aDist - bDist;
+    const aLineDelta = Math.abs(params.line - a.range.start.line);
+    const bLineDelta = Math.abs(params.line - b.range.start.line);
+    if (aLineDelta !== bLineDelta) return aLineDelta - bLineDelta;
+    return a.symbolId.localeCompare(b.symbolId);
+  });
+  return candidates[0] || null;
+}
+
+function inferAccessMode(lineText: string, startCol: number, endCol: number): "read" | "write" | "call" {
+  const left = lineText.slice(0, Math.max(0, startCol - 1));
+  const right = lineText.slice(Math.max(0, endCol - 1));
+  if (/^\s*\(/.test(right)) return "call";
+  if (/^\s*(\+\+|--)/.test(right)) return "write";
+  if (/(?:\+\+|--)\s*$/.test(left)) return "write";
+  const assignment = /^\s*([+\-*/%&|^]?=)/.exec(right);
+  if (assignment && !/^(==|!=|<=|>=)$/.test(assignment[1])) {
+    return "write";
+  }
+  return "read";
+}
+
 type VariableDeclarationMatch = {
   typeName: string;
   names: Array<{ name: string; line: number; col: number }>;
@@ -372,6 +455,28 @@ function parseDefineDirectiveAtLine(
     body: bodyParts.join("\n").trim(),
     endLine: lineNo,
   };
+}
+
+function parseStructHeaderAtLine(line: string): { isTypedef: boolean; tagName: string | null } | null {
+  const match = /^\s*(?:\[[^\]]+\]\s*)*(typedef\s+)?struct\b(?:\s+([A-Za-z_][A-Za-z0-9_]*))?/.exec(String(line || ""));
+  if (!match) return null;
+  return {
+    isTypedef: Boolean(match[1]),
+    tagName: match[2] ? String(match[2]).trim() : null,
+  };
+}
+
+function parseTypedefStructAliasFromRange(
+  lines: string[],
+  startLine: number,
+  endLine: number,
+): string | null {
+  const block = lines
+    .slice(Math.max(0, startLine - 1), Math.max(startLine - 1, endLine))
+    .map((text) => stripLineComment(text || ""))
+    .join("\n");
+  const match = /}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;/.exec(block);
+  return match?.[1] ? String(match[1]).trim() : null;
 }
 
 function parseStructLikeFieldStatement(statement: string): ParsedStructLikeField[] {
@@ -573,9 +678,9 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       continue;
     }
 
-    const structMatch = /^\s*struct\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
-    if (structMatch) {
-      const name = structMatch[1];
+    const structHeader = parseStructHeaderAtLine(line);
+    if (structHeader) {
+      let name = String(structHeader.tagName || "").trim();
       const nameCol = line.indexOf(name) + 1;
       let blockEnd = i;
       let depth = 0;
@@ -589,7 +694,20 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         }
       }
 
-      const structId = symbolId("struct", name, fileId, effectiveLine, nameCol);
+      if (structHeader.isTypedef) {
+        const aliasName = parseTypedefStructAliasFromRange(lines, i, blockEnd);
+        if (aliasName) {
+          name = aliasName;
+        }
+      }
+      if (!name) {
+        name = `anonymous_struct_${effectiveLine}`;
+      }
+      const namePos = findNamePosition(lines, i, blockEnd, name);
+      const symbolLine = namePos.line + lineOffset;
+      const computedNameCol = Math.max(1, namePos.col || nameCol || 1);
+
+      const structId = symbolId("struct", name, fileId, symbolLine, computedNameCol);
       const structScopeId = `scope:struct:${fileId}:${effectiveLine}`;
       const structSymbol: ViewerV2Symbol = {
         symbolId: structId,
@@ -597,8 +715,8 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         kind: "struct",
         name,
         range: makeRange(
-          effectiveLine,
-          nameCol,
+          symbolLine,
+          computedNameCol,
           blockEnd + lineOffset,
           (lines[blockEnd - 1] || "").length + 1,
         ),
@@ -884,6 +1002,54 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
     });
   }
 
+  const declarationPosition = new Set(
+    symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`),
+  );
+  const usageRefKey = new Set<string>();
+  for (const token of tokens) {
+    const lowered = token.name.toLowerCase();
+    if (IDENTIFIER_SKIP_SET.has(lowered)) continue;
+    if (declarationPosition.has(`${token.line}:${token.startCol}:${token.name}`)) continue;
+    const rawLineNo = token.line - lineOffset;
+    if (rawLineNo < 1 || rawLineNo > lines.length) continue;
+    const lineText = lines[rawLineNo - 1] || "";
+    if (/^\s*#/.test(lineText)) continue;
+    const prevChar = lineText[token.startCol - 2] || "";
+    if (prevChar === "." || prevChar === ":" || prevChar === "#") continue;
+
+    const scope = findInnermostScope(localScopes, token.line);
+    const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
+    const resolved = resolveUsageSymbol({
+      symbols,
+      name: token.name,
+      line: token.line,
+      scopeChain,
+    });
+    if (!resolved) continue;
+    const accessMode = inferAccessMode(lineText, token.startCol, token.endCol);
+    const refKind = accessMode === "call"
+      ? "call"
+      : accessMode === "write"
+        ? "write"
+        : "read";
+    const refId = `refv2:use:${resolved.symbolId}:${fileId}:${token.line}:${token.startCol}:${refKind}`;
+    if (usageRefKey.has(refId)) continue;
+    usageRefKey.add(refId);
+    references.push({
+      refId,
+      symbolId: resolved.symbolId,
+      fileId,
+      name: token.name,
+      range: makeRange(token.line, token.startCol, token.line, token.endCol),
+      refKind,
+      accessMode,
+      contextScopeId: scope?.scopeId || rootScopeId,
+      callsiteId: refKind === "call" ? `callsite:${fileId}:${token.line}:${token.startCol}:${token.name}` : null,
+      resolvedSymbolId: resolved.symbolId,
+      resolvedOverloadKey: resolved.signatureHash || null,
+    });
+  }
+
   for (const sym of symbols) {
     references.push({
       refId: `refv2:def:${sym.symbolId}`,
@@ -894,6 +1060,8 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       refKind: "definition",
       accessMode: "definition",
       contextScopeId: sym.scopeId || rootScopeId,
+      resolvedSymbolId: sym.symbolId,
+      resolvedOverloadKey: sym.signatureHash || null,
     });
   }
 

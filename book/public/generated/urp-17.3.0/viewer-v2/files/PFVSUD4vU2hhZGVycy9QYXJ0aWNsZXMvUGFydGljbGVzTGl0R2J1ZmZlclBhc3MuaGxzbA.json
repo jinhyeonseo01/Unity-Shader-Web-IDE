@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.788Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.980Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0R2J1ZmZlclBhc3MuaGxzbA",
@@ -56,7 +56,9 @@
     "sym:macro:UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:2:9:UNIVERSAL_PARTICLES_GBUFFER_LIT_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:4:11",
+    "symv2gen:include:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:5:11",
+    "symv2gen:include:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl",
     "sym:function:InitializeInputData:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6",
     "symv2gen:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:6:InitializeInputData",
     "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:7:43:input",

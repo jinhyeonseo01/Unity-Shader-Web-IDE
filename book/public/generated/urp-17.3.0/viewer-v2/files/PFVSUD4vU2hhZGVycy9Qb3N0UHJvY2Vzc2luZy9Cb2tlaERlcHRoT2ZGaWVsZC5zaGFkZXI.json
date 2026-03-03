@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.793Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.986Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Cb2tlaERlcHRoT2ZGaWVsZC5zaGFkZXI",
@@ -311,9 +311,13 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:6:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:6:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:7:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:7:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:8:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:8:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:9:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:9:19:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
     "sym:macro:SAMPLE_COUNT:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:12:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:12:17:SAMPLE_COUNT",
     "sym:macro:COC_LUMA_WEIGHTING:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:16:17",

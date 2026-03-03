@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:50.929Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:23.512Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-04T05:48",
+  "buildVersion": "2026-03-04T07:24",
   "kind": "shader-viewer-index-v2",
   "files": [
     {
@@ -22,7 +22,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/AmbientProbe.hlsl",
       "language": "hlsl",
       "lineCount": 97,
-      "symbolCount": 33,
+      "symbolCount": 34,
       "outlineCount": 8,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w.json"
@@ -165,7 +165,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/BSDF.hlsl",
       "language": "hlsl",
       "lineCount": 666,
-      "symbolCount": 412,
+      "symbolCount": 413,
       "outlineCount": 56,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvQlNERi5obHNs.json"
@@ -176,7 +176,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Color.hlsl",
       "language": "hlsl",
       "lineCount": 737,
-      "symbolCount": 357,
+      "symbolCount": 358,
       "outlineCount": 81,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvQ29sb3IuaGxzbA.json"
@@ -187,7 +187,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Common.hlsl",
       "language": "hlsl",
       "lineCount": 1742,
-      "symbolCount": 929,
+      "symbolCount": 945,
       "outlineCount": 302,
       "includesCount": 16,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uLmhsc2w.json"
@@ -253,7 +253,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Debug.hlsl",
       "language": "hlsl",
       "lineCount": 474,
-      "symbolCount": 246,
+      "symbolCount": 248,
       "outlineCount": 56,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWcuaGxzbA.json"
@@ -264,7 +264,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl",
       "language": "hlsl",
       "lineCount": 772,
-      "symbolCount": 426,
+      "symbolCount": 427,
       "outlineCount": 95,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmcuaGxzbA.json"
@@ -308,7 +308,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/EntityLighting.hlsl",
       "language": "hlsl",
       "lineCount": 349,
-      "symbolCount": 217,
+      "symbolCount": 221,
       "outlineCount": 52,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvRW50aXR5TGlnaHRpbmcuaGxzbA.json"
@@ -330,7 +330,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRendering.hlsl",
       "language": "hlsl",
       "lineCount": 219,
-      "symbolCount": 150,
+      "symbolCount": 152,
       "outlineCount": 34,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmcuaGxzbA.json"
@@ -396,7 +396,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/HDROutput.hlsl",
       "language": "hlsl",
       "lineCount": 866,
-      "symbolCount": 331,
+      "symbolCount": 332,
       "outlineCount": 77,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvSERST3V0cHV0Lmhsc2w.json"
@@ -407,7 +407,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ImageBasedLighting.hlsl",
       "language": "hlsl",
       "lineCount": 704,
-      "symbolCount": 271,
+      "symbolCount": 276,
       "outlineCount": 29,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvSW1hZ2VCYXNlZExpZ2h0aW5nLmhsc2w.json"
@@ -429,7 +429,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/MetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 189,
-      "symbolCount": 86,
+      "symbolCount": 88,
       "outlineCount": 17,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvTWV0YVBhc3MuaGxzbA.json"
@@ -539,7 +539,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl",
       "language": "hlsl",
       "lineCount": 445,
-      "symbolCount": 17,
+      "symbolCount": 18,
       "outlineCount": 6,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvSGFtbWVyc2xleS5obHNs.json"
@@ -550,7 +550,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
       "language": "hlsl",
       "lineCount": 76,
-      "symbolCount": 59,
+      "symbolCount": 63,
       "outlineCount": 27,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nLmhsc2w.json"
@@ -561,7 +561,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl",
       "language": "hlsl",
       "lineCount": 65,
-      "symbolCount": 34,
+      "symbolCount": 37,
       "outlineCount": 17,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nSW50ZXJuYWwuaGxzbA.json"
@@ -583,7 +583,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/Sampling.hlsl",
       "language": "hlsl",
       "lineCount": 329,
-      "symbolCount": 150,
+      "symbolCount": 152,
       "outlineCount": 23,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxpbmcuaGxzbA.json"
@@ -671,7 +671,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SphericalHarmonics.hlsl",
       "language": "hlsl",
       "lineCount": 213,
-      "symbolCount": 113,
+      "symbolCount": 114,
       "outlineCount": 22,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvU3BoZXJpY2FsSGFybW9uaWNzLmhsc2w.json"
@@ -704,7 +704,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/TextureStack.hlsl",
       "language": "hlsl",
       "lineCount": 472,
-      "symbolCount": 186,
+      "symbolCount": 188,
       "outlineCount": 63,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZVN0YWNrLmhsc2w.json"
@@ -726,7 +726,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Threading.hlsl",
       "language": "hlsl",
       "lineCount": 201,
-      "symbolCount": 23,
+      "symbolCount": 26,
       "outlineCount": 10,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w.json"
@@ -770,7 +770,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/UnityInstancing.hlsl",
       "language": "hlsl",
       "lineCount": 505,
-      "symbolCount": 301,
+      "symbolCount": 302,
       "outlineCount": 148,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvVW5pdHlJbnN0YW5jaW5nLmhsc2w.json"
@@ -803,7 +803,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VirtualTexturing.hlsl",
       "language": "hlsl",
       "lineCount": 221,
-      "symbolCount": 71,
+      "symbolCount": 72,
       "outlineCount": 16,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvVmlydHVhbFRleHR1cmluZy5obHNs.json"
@@ -814,7 +814,7 @@
       "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VolumeRendering.hlsl",
       "language": "hlsl",
       "lineCount": 457,
-      "symbolCount": 257,
+      "symbolCount": 258,
       "outlineCount": 39,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PENPUkU-L1NoYWRlckxpYnJhcnkvVm9sdW1lUmVuZGVyaW5nLmhsc2w.json"
@@ -825,7 +825,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/AmbientOcclusion.hlsl",
       "language": "hlsl",
       "lineCount": 69,
-      "symbolCount": 28,
+      "symbolCount": 30,
       "outlineCount": 9,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9BbWJpZW50T2NjbHVzaW9uLmhsc2w.json"
@@ -836,7 +836,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/BRDF.hlsl",
       "language": "hlsl",
       "lineCount": 253,
-      "symbolCount": 134,
+      "symbolCount": 138,
       "outlineCount": 23,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9CUkRGLmhsc2w.json"
@@ -847,7 +847,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Clustering.hlsl",
       "language": "hlsl",
       "lineCount": 154,
-      "symbolCount": 44,
+      "symbolCount": 46,
       "outlineCount": 9,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9DbHVzdGVyaW5nLmhsc2w.json"
@@ -858,7 +858,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Core.hlsl",
       "language": "hlsl",
       "lineCount": 278,
-      "symbolCount": 215,
+      "symbolCount": 223,
       "outlineCount": 108,
       "includesCount": 8,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Db3JlLmhsc2w.json"
@@ -869,7 +869,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DBuffer.hlsl",
       "language": "hlsl",
       "lineCount": 214,
-      "symbolCount": 84,
+      "symbolCount": 88,
       "outlineCount": 30,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EQnVmZmVyLmhsc2w.json"
@@ -880,7 +880,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/Debugging2D.hlsl",
       "language": "hlsl",
       "lineCount": 165,
-      "symbolCount": 59,
+      "symbolCount": 62,
       "outlineCount": 17,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmcyRC5obHNs.json"
@@ -891,7 +891,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/Debugging3D.hlsl",
       "language": "hlsl",
       "lineCount": 397,
-      "symbolCount": 119,
+      "symbolCount": 125,
       "outlineCount": 30,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmczRC5obHNs.json"
@@ -902,7 +902,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl",
       "language": "hlsl",
       "lineCount": 301,
-      "symbolCount": 110,
+      "symbolCount": 114,
       "outlineCount": 20,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdDb21tb24uaGxzbA.json"
@@ -913,7 +913,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
       "language": "hlsl",
       "lineCount": 215,
-      "symbolCount": 35,
+      "symbolCount": 37,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w.json"
@@ -946,7 +946,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareDepthTexture.hlsl",
       "language": "hlsl",
       "lineCount": 28,
-      "symbolCount": 16,
+      "symbolCount": 18,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlRGVwdGhUZXh0dXJlLmhsc2w.json"
@@ -957,7 +957,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl",
       "language": "hlsl",
       "lineCount": 44,
-      "symbolCount": 22,
+      "symbolCount": 24,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlTm9ybWFsc1RleHR1cmUuaGxzbA.json"
@@ -968,7 +968,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl",
       "language": "hlsl",
       "lineCount": 21,
-      "symbolCount": 11,
+      "symbolCount": 13,
       "outlineCount": 5,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs.json"
@@ -979,7 +979,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
       "language": "hlsl",
       "lineCount": 12,
-      "symbolCount": 6,
+      "symbolCount": 7,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlUmVuZGVyaW5nTGF5ZXJUZXh0dXJlLmhsc2w.json"
@@ -1012,7 +1012,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Fog.hlsl",
       "language": "hlsl",
       "lineCount": 10,
-      "symbolCount": 1,
+      "symbolCount": 2,
       "outlineCount": 1,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Gb2cuaGxzbA.json"
@@ -1034,7 +1034,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferCommon.hlsl",
       "language": "hlsl",
       "lineCount": 145,
-      "symbolCount": 95,
+      "symbolCount": 97,
       "outlineCount": 39,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyQ29tbW9uLmhsc2w.json"
@@ -1045,7 +1045,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferInput.hlsl",
       "language": "hlsl",
       "lineCount": 192,
-      "symbolCount": 45,
+      "symbolCount": 49,
       "outlineCount": 10,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVySW5wdXQuaGxzbA.json"
@@ -1056,7 +1056,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferOutput.hlsl",
       "language": "hlsl",
       "lineCount": 130,
-      "symbolCount": 30,
+      "symbolCount": 33,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyT3V0cHV0Lmhsc2w.json"
@@ -1067,7 +1067,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GlobalIllumination.hlsl",
       "language": "hlsl",
       "lineCount": 616,
-      "symbolCount": 322,
+      "symbolCount": 328,
       "outlineCount": 55,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9HbG9iYWxJbGx1bWluYXRpb24uaGxzbA.json"
@@ -1078,7 +1078,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Input.hlsl",
       "language": "hlsl",
       "lineCount": 240,
-      "symbolCount": 152,
+      "symbolCount": 160,
       "outlineCount": 51,
       "includesCount": 8,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9JbnB1dC5obHNs.json"
@@ -1089,7 +1089,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl",
       "language": "hlsl",
       "lineCount": 118,
-      "symbolCount": 50,
+      "symbolCount": 53,
       "outlineCount": 10,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZS5obHNs.json"
@@ -1100,7 +1100,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
       "language": "hlsl",
       "lineCount": 127,
-      "symbolCount": 46,
+      "symbolCount": 48,
       "outlineCount": 14,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZUlucHV0Lmhsc2w.json"
@@ -1111,7 +1111,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl",
       "language": "hlsl",
       "lineCount": 14,
-      "symbolCount": 11,
+      "symbolCount": 12,
       "outlineCount": 6,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZVR5cGVzLmhsc2w.json"
@@ -1122,7 +1122,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl",
       "language": "hlsl",
       "lineCount": 526,
-      "symbolCount": 223,
+      "symbolCount": 229,
       "outlineCount": 37,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodGluZy5obHNs.json"
@@ -1133,7 +1133,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LODCrossFade.hlsl",
       "language": "hlsl",
       "lineCount": 27,
-      "symbolCount": 13,
+      "symbolCount": 14,
       "outlineCount": 4,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9MT0RDcm9zc0ZhZGUuaGxzbA.json"
@@ -1144,7 +1144,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MetaInput.hlsl",
       "language": "hlsl",
       "lineCount": 15,
-      "symbolCount": 16,
+      "symbolCount": 19,
       "outlineCount": 7,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9NZXRhSW5wdXQuaGxzbA.json"
@@ -1155,7 +1155,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MotionVectorsCommon.hlsl",
       "language": "hlsl",
       "lineCount": 75,
-      "symbolCount": 24,
+      "symbolCount": 25,
       "outlineCount": 5,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Nb3Rpb25WZWN0b3JzQ29tbW9uLmhsc2w.json"
@@ -1166,7 +1166,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/NormalReconstruction.hlsl",
       "language": "hlsl",
       "lineCount": 191,
-      "symbolCount": 96,
+      "symbolCount": 97,
       "outlineCount": 15,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Ob3JtYWxSZWNvbnN0cnVjdGlvbi5obHNs.json"
@@ -1177,7 +1177,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ObjectMotionVectors.hlsl",
       "language": "hlsl",
       "lineCount": 117,
-      "symbolCount": 21,
+      "symbolCount": 27,
       "outlineCount": 11,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9PYmplY3RNb3Rpb25WZWN0b3JzLmhsc2w.json"
@@ -1188,7 +1188,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Particles.hlsl",
       "language": "hlsl",
       "lineCount": 239,
-      "symbolCount": 121,
+      "symbolCount": 129,
       "outlineCount": 27,
       "includesCount": 8,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9QYXJ0aWNsZXMuaGxzbA.json"
@@ -1221,7 +1221,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl",
       "language": "hlsl",
       "lineCount": 301,
-      "symbolCount": 122,
+      "symbolCount": 127,
       "outlineCount": 27,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9SZWFsdGltZUxpZ2h0cy5obHNs.json"
@@ -1243,7 +1243,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl",
       "language": "hlsl",
       "lineCount": 152,
-      "symbolCount": 74,
+      "symbolCount": 78,
       "outlineCount": 27,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJHcmFwaEZ1bmN0aW9ucy5obHNs.json"
@@ -1265,7 +1265,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 18,
-      "symbolCount": 7,
+      "symbolCount": 8,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuZGVwcmVjYXRlZC5obHNs.json"
@@ -1276,7 +1276,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl",
       "language": "hlsl",
       "lineCount": 625,
-      "symbolCount": 188,
+      "symbolCount": 190,
       "outlineCount": 53,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuaGxzbA.json"
@@ -1298,7 +1298,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.hlsl",
       "language": "hlsl",
       "lineCount": 630,
-      "symbolCount": 267,
+      "symbolCount": 273,
       "outlineCount": 65,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmhsc2w.json"
@@ -1309,7 +1309,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SixWayLighting.hlsl",
       "language": "hlsl",
       "lineCount": 179,
-      "symbolCount": 80,
+      "symbolCount": 87,
       "outlineCount": 15,
       "includesCount": 7,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TaXhXYXlMaWdodGluZy5obHNs.json"
@@ -1320,7 +1320,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SSAO.hlsl",
       "language": "hlsl",
       "lineCount": 656,
-      "symbolCount": 267,
+      "symbolCount": 272,
       "outlineCount": 44,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TU0FPLmhsc2w.json"
@@ -1342,7 +1342,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SurfaceInput.hlsl",
       "language": "hlsl",
       "lineCount": 63,
-      "symbolCount": 26,
+      "symbolCount": 31,
       "outlineCount": 10,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlSW5wdXQuaGxzbA.json"
@@ -1353,7 +1353,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 159,
-      "symbolCount": 70,
+      "symbolCount": 71,
       "outlineCount": 17,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuZGVwcmVjYXRlZC5obHNs.json"
@@ -1364,7 +1364,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityGBuffer.hlsl",
       "language": "hlsl",
       "lineCount": 3,
-      "symbolCount": 1,
+      "symbolCount": 2,
       "outlineCount": 1,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuaGxzbA.json"
@@ -1408,7 +1408,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UniversalMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 47,
-      "symbolCount": 15,
+      "symbolCount": 16,
       "outlineCount": 6,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml2ZXJzYWxNZXRhUGFzcy5obHNs.json"
@@ -1419,7 +1419,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Unlit.hlsl",
       "language": "hlsl",
       "lineCount": 47,
-      "symbolCount": 18,
+      "symbolCount": 21,
       "outlineCount": 6,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVyTGlicmFyeS9VbmxpdC5obHNs.json"
@@ -1452,7 +1452,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
       "language": "hlsl",
       "lineCount": 107,
-      "symbolCount": 41,
+      "symbolCount": 44,
       "outlineCount": 5,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvbWJpbmVkU2hhcGVMaWdodFNoYXJlZC5obHNs.json"
@@ -1463,7 +1463,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Core2D.hlsl",
       "language": "hlsl",
       "lineCount": 109,
-      "symbolCount": 60,
+      "symbolCount": 65,
       "outlineCount": 22,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvcmUyRC5obHNs.json"
@@ -1496,7 +1496,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Lit2DCommon.hlsl",
       "language": "hlsl",
       "lineCount": 53,
-      "symbolCount": 16,
+      "symbolCount": 17,
       "outlineCount": 4,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0xpdDJEQ29tbW9uLmhsc2w.json"
@@ -1507,7 +1507,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Normals2DCommon.hlsl",
       "language": "hlsl",
       "lineCount": 36,
-      "symbolCount": 13,
+      "symbolCount": 14,
       "outlineCount": 4,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHMyRENvbW1vbi5obHNs.json"
@@ -1584,7 +1584,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Light2D.shader",
       "language": "shaderlab",
       "lineCount": 260,
-      "symbolCount": 60,
+      "symbolCount": 63,
       "outlineCount": 14,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9MaWdodDJELnNoYWRlcg.json"
@@ -1595,7 +1595,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Mesh2D-Lit-Default.shader",
       "language": "shaderlab",
       "lineCount": 147,
-      "symbolCount": 45,
+      "symbolCount": 52,
       "outlineCount": 24,
       "includesCount": 7,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtTGl0LURlZmF1bHQuc2hhZGVy.json"
@@ -1606,7 +1606,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Mesh2D-Unlit-Default.shader",
       "language": "shaderlab",
       "lineCount": 69,
-      "symbolCount": 17,
+      "symbolCount": 19,
       "outlineCount": 10,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtVW5saXQtRGVmYXVsdC5zaGFkZXI.json"
@@ -1617,7 +1617,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/RenderAs2D-Flattening.shader",
       "language": "shaderlab",
       "lineCount": 185,
-      "symbolCount": 47,
+      "symbolCount": 51,
       "outlineCount": 21,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9SZW5kZXJBczJELUZsYXR0ZW5pbmcuc2hhZGVy.json"
@@ -1628,7 +1628,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Projected.shader",
       "language": "shaderlab",
       "lineCount": 114,
-      "symbolCount": 30,
+      "symbolCount": 34,
       "outlineCount": 12,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1Qcm9qZWN0ZWQuc2hhZGVy.json"
@@ -1639,7 +1639,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
       "language": "shaderlab",
       "lineCount": 55,
-      "symbolCount": 15,
+      "symbolCount": 16,
       "outlineCount": 8,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctR2VvbWV0cnkuc2hhZGVy.json"
@@ -1650,7 +1650,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
       "language": "shaderlab",
       "lineCount": 68,
-      "symbolCount": 19,
+      "symbolCount": 20,
       "outlineCount": 8,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctU3ByaXRlLnNoYWRlcg.json"
@@ -1661,7 +1661,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
       "language": "shaderlab",
       "lineCount": 113,
-      "symbolCount": 30,
+      "symbolCount": 32,
       "outlineCount": 14,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1HZW9tZXRyeS5zaGFkZXI.json"
@@ -1672,7 +1672,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
       "language": "shaderlab",
       "lineCount": 144,
-      "symbolCount": 38,
+      "symbolCount": 40,
       "outlineCount": 14,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1TcHJpdGUuc2hhZGVy.json"
@@ -1683,7 +1683,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Lit-Default.shader",
       "language": "shaderlab",
       "lineCount": 187,
-      "symbolCount": 48,
+      "symbolCount": 55,
       "outlineCount": 24,
       "includesCount": 7,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTGl0LURlZmF1bHQuc2hhZGVy.json"
@@ -1694,7 +1694,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Mask.shader",
       "language": "shaderlab",
       "lineCount": 64,
-      "symbolCount": 9,
+      "symbolCount": 13,
       "outlineCount": 9,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTWFzay5zaGFkZXI.json"
@@ -1705,7 +1705,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Unlit-Default.shader",
       "language": "shaderlab",
       "lineCount": 75,
-      "symbolCount": 17,
+      "symbolCount": 19,
       "outlineCount": 9,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtVW5saXQtRGVmYXVsdC5zaGFkZXI.json"
@@ -1716,7 +1716,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLit.shader",
       "language": "shaderlab",
       "lineCount": 356,
-      "symbolCount": 39,
+      "symbolCount": 64,
       "outlineCount": 37,
       "includesCount": 25,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CYWtlZExpdC5zaGFkZXI.json"
@@ -1727,7 +1727,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 101,
-      "symbolCount": 31,
+      "symbolCount": 33,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CYWtlZExpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA.json"
@@ -1738,7 +1738,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 182,
-      "symbolCount": 37,
+      "symbolCount": 39,
       "outlineCount": 8,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CYWtlZExpdEZvcndhcmRQYXNzLmhsc2w.json"
@@ -1749,7 +1749,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 55,
-      "symbolCount": 30,
+      "symbolCount": 32,
       "outlineCount": 10,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CYWtlZExpdElucHV0Lmhsc2w.json"
@@ -1760,7 +1760,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 7,
-      "symbolCount": 3,
+      "symbolCount": 4,
       "outlineCount": 2,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w.json"
@@ -1771,7 +1771,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BRGPicking.shader",
       "language": "shaderlab",
       "lineCount": 144,
-      "symbolCount": 39,
+      "symbolCount": 43,
       "outlineCount": 18,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9CUkdQaWNraW5nLnNoYWRlcg.json"
@@ -1782,7 +1782,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/CameraMotionVectors.shader",
       "language": "shaderlab",
       "lineCount": 129,
-      "symbolCount": 31,
+      "symbolCount": 36,
       "outlineCount": 11,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9DYW1lcmFNb3Rpb25WZWN0b3JzLnNoYWRlcg.json"
@@ -1793,7 +1793,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ComplexLit.shader",
       "language": "shaderlab",
       "lineCount": 539,
-      "symbolCount": 43,
+      "symbolCount": 73,
       "outlineCount": 42,
       "includesCount": 30,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Db21wbGV4TGl0LnNoYWRlcg.json"
@@ -1804,7 +1804,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/DebugReplacement.shader",
       "language": "shaderlab",
       "lineCount": 118,
-      "symbolCount": 20,
+      "symbolCount": 25,
       "outlineCount": 12,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9EZWJ1Zy9EZWJ1Z1JlcGxhY2VtZW50LnNoYWRlcg.json"
@@ -1815,7 +1815,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/HDRDebugView.shader",
       "language": "shaderlab",
       "lineCount": 264,
-      "symbolCount": 87,
+      "symbolCount": 95,
       "outlineCount": 22,
       "includesCount": 8,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9EZWJ1Zy9IRFJEZWJ1Z1ZpZXcuc2hhZGVy.json"
@@ -1826,7 +1826,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
       "language": "hlsl",
       "lineCount": 27,
-      "symbolCount": 14,
+      "symbolCount": 19,
       "outlineCount": 6,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9EZWJ1Zy9Qcm9iZVZvbHVtZVNhbXBsaW5nRGVidWdQb3NpdGlvbk5vcm1hbC5jb21wdXRl.json"
@@ -1837,7 +1837,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/DepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 84,
-      "symbolCount": 24,
+      "symbolCount": 27,
       "outlineCount": 8,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9EZXB0aE5vcm1hbHNQYXNzLmhsc2w.json"
@@ -1848,7 +1848,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/DepthOnlyPass.hlsl",
       "language": "hlsl",
       "lineCount": 56,
-      "symbolCount": 15,
+      "symbolCount": 17,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9EZXB0aE9ubHlQYXNzLmhsc2w.json"
@@ -1859,7 +1859,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Lit.shader",
       "language": "shaderlab",
       "lineCount": 535,
-      "symbolCount": 45,
+      "symbolCount": 77,
       "outlineCount": 44,
       "includesCount": 32,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXQuc2hhZGVy.json"
@@ -1870,7 +1870,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 151,
-      "symbolCount": 44,
+      "symbolCount": 46,
       "outlineCount": 11,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w.json"
@@ -1881,7 +1881,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 273,
-      "symbolCount": 48,
+      "symbolCount": 50,
       "outlineCount": 11,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXRGb3J3YXJkUGFzcy5obHNs.json"
@@ -1892,7 +1892,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 249,
-      "symbolCount": 46,
+      "symbolCount": 49,
       "outlineCount": 12,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXRHQnVmZmVyUGFzcy5obHNs.json"
@@ -1903,7 +1903,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitInput.hlsl",
       "language": "hlsl",
       "lineCount": 292,
-      "symbolCount": 120,
+      "symbolCount": 126,
       "outlineCount": 34,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXRJbnB1dC5obHNs.json"
@@ -1914,7 +1914,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 20,
-      "symbolCount": 9,
+      "symbolCount": 10,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9MaXRNZXRhUGFzcy5obHNs.json"
@@ -1925,7 +1925,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7.shader",
       "language": "shaderlab",
       "lineCount": 241,
-      "symbolCount": 55,
+      "symbolCount": 72,
       "outlineCount": 40,
       "includesCount": 17,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlNy5zaGFkZXI.json"
@@ -1936,7 +1936,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Billboard.shader",
       "language": "shaderlab",
       "lineCount": 175,
-      "symbolCount": 39,
+      "symbolCount": 51,
       "outlineCount": 29,
       "includesCount": 12,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZC5zaGFkZXI.json"
@@ -1947,7 +1947,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
       "language": "hlsl",
       "lineCount": 28,
-      "symbolCount": 20,
+      "symbolCount": 21,
       "outlineCount": 7,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w.json"
@@ -1958,7 +1958,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
       "language": "hlsl",
       "lineCount": 204,
-      "symbolCount": 62,
+      "symbolCount": 64,
       "outlineCount": 8,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZFBhc3Nlcy5obHNs.json"
@@ -1969,7 +1969,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl",
       "language": "hlsl",
       "lineCount": 49,
-      "symbolCount": 30,
+      "symbolCount": 34,
       "outlineCount": 14,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vbklucHV0Lmhsc2w.json"
@@ -1980,7 +1980,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
       "language": "hlsl",
       "lineCount": 287,
-      "symbolCount": 49,
+      "symbolCount": 54,
       "outlineCount": 13,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vblBhc3Nlcy5obHNs.json"
@@ -1991,7 +1991,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Input.hlsl",
       "language": "hlsl",
       "lineCount": 30,
-      "symbolCount": 15,
+      "symbolCount": 16,
       "outlineCount": 6,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0lucHV0Lmhsc2w.json"
@@ -2002,7 +2002,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Passes.hlsl",
       "language": "hlsl",
       "lineCount": 240,
-      "symbolCount": 45,
+      "symbolCount": 47,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN1Bhc3Nlcy5obHNs.json"
@@ -2013,7 +2013,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8.shader",
       "language": "shaderlab",
       "lineCount": 275,
-      "symbolCount": 57,
+      "symbolCount": 74,
       "outlineCount": 41,
       "includesCount": 17,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOC5zaGFkZXI.json"
@@ -2024,7 +2024,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8Input.hlsl",
       "language": "hlsl",
       "lineCount": 72,
-      "symbolCount": 39,
+      "symbolCount": 43,
       "outlineCount": 14,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOElucHV0Lmhsc2w.json"
@@ -2035,7 +2035,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8Passes.hlsl",
       "language": "hlsl",
       "lineCount": 607,
-      "symbolCount": 123,
+      "symbolCount": 128,
       "outlineCount": 19,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOFBhc3Nlcy5obHNs.json"
@@ -2057,7 +2057,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ObjectMotionVectorFallback.shader",
       "language": "shaderlab",
       "lineCount": 39,
-      "symbolCount": 7,
+      "symbolCount": 9,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9PYmplY3RNb3Rpb25WZWN0b3JGYWxsYmFjay5zaGFkZXI.json"
@@ -2068,7 +2068,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 99,
-      "symbolCount": 26,
+      "symbolCount": 27,
       "outlineCount": 4,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhOb3JtYWxzUGFzcy5obHNs.json"
@@ -2079,7 +2079,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
       "language": "hlsl",
       "lineCount": 64,
-      "symbolCount": 18,
+      "symbolCount": 19,
       "outlineCount": 4,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhPbmx5UGFzcy5obHNs.json"
@@ -2090,7 +2090,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesEditorPass.hlsl",
       "language": "hlsl",
       "lineCount": 73,
-      "symbolCount": 26,
+      "symbolCount": 28,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRWRpdG9yUGFzcy5obHNs.json"
@@ -2101,7 +2101,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesInput.hlsl",
       "language": "hlsl",
       "lineCount": 154,
-      "symbolCount": 16,
+      "symbolCount": 17,
       "outlineCount": 8,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzSW5wdXQuaGxzbA.json"
@@ -2112,7 +2112,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLit.shader",
       "language": "shaderlab",
       "lineCount": 450,
-      "symbolCount": 36,
+      "symbolCount": 59,
       "outlineCount": 34,
       "includesCount": 23,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0LnNoYWRlcg.json"
@@ -2123,7 +2123,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 144,
-      "symbolCount": 27,
+      "symbolCount": 29,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0Rm9yd2FyZFBhc3MuaGxzbA.json"
@@ -2134,7 +2134,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 150,
-      "symbolCount": 28,
+      "symbolCount": 30,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0R2J1ZmZlclBhc3MuaGxzbA.json"
@@ -2145,7 +2145,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 167,
-      "symbolCount": 68,
+      "symbolCount": 71,
       "outlineCount": 14,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0SW5wdXQuaGxzbA.json"
@@ -2156,7 +2156,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLit.shader",
       "language": "shaderlab",
       "lineCount": 458,
-      "symbolCount": 41,
+      "symbolCount": 65,
       "outlineCount": 37,
       "includesCount": 24,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0LnNoYWRlcg.json"
@@ -2167,7 +2167,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 154,
-      "symbolCount": 32,
+      "symbolCount": 34,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0Rm9yd2FyZFBhc3MuaGxzbA.json"
@@ -2178,7 +2178,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 164,
-      "symbolCount": 32,
+      "symbolCount": 35,
       "outlineCount": 8,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0R0J1ZmZlclBhc3MuaGxzbA.json"
@@ -2189,7 +2189,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 99,
-      "symbolCount": 49,
+      "symbolCount": 52,
       "outlineCount": 12,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0SW5wdXQuaGxzbA.json"
@@ -2200,7 +2200,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlit.shader",
       "language": "shaderlab",
       "lineCount": 311,
-      "symbolCount": 28,
+      "symbolCount": 45,
       "outlineCount": 26,
       "includesCount": 17,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXQuc2hhZGVy.json"
@@ -2211,7 +2211,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 167,
-      "symbolCount": 36,
+      "symbolCount": 38,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRGb3J3YXJkUGFzcy5obHNs.json"
@@ -2222,7 +2222,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl",
       "language": "hlsl",
       "lineCount": 85,
-      "symbolCount": 41,
+      "symbolCount": 44,
       "outlineCount": 11,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRJbnB1dC5obHNs.json"
@@ -2233,7 +2233,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/Bloom.shader",
       "language": "shaderlab",
       "lineCount": 328,
-      "symbolCount": 144,
+      "symbolCount": 152,
       "outlineCount": 36,
       "includesCount": 8,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9CbG9vbS5zaGFkZXI.json"
@@ -2244,7 +2244,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/BokehDepthOfField.shader",
       "language": "shaderlab",
       "lineCount": 361,
-      "symbolCount": 117,
+      "symbolCount": 121,
       "outlineCount": 28,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Cb2tlaERlcHRoT2ZGaWVsZC5zaGFkZXI.json"
@@ -2255,7 +2255,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/CameraMotionBlur.shader",
       "language": "shaderlab",
       "lineCount": 229,
-      "symbolCount": 90,
+      "symbolCount": 95,
       "outlineCount": 27,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9DYW1lcmFNb3Rpb25CbHVyLnNoYWRlcg.json"
@@ -2266,7 +2266,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/Common.hlsl",
       "language": "hlsl",
       "lineCount": 264,
-      "symbolCount": 102,
+      "symbolCount": 105,
       "outlineCount": 22,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Db21tb24uaGxzbA.json"
@@ -2277,7 +2277,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
       "language": "shaderlab",
       "lineCount": 68,
-      "symbolCount": 20,
+      "symbolCount": 25,
       "outlineCount": 10,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9FZGdlQWRhcHRpdmVTcGF0aWFsVXBzYW1wbGluZy5zaGFkZXI.json"
@@ -2288,7 +2288,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/FinalPost.shader",
       "language": "shaderlab",
       "lineCount": 226,
-      "symbolCount": 64,
+      "symbolCount": 74,
       "outlineCount": 31,
       "includesCount": 10,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9GaW5hbFBvc3Quc2hhZGVy.json"
@@ -2310,7 +2310,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/GaussianDepthOfField.shader",
       "language": "shaderlab",
       "lineCount": 292,
-      "symbolCount": 80,
+      "symbolCount": 85,
       "outlineCount": 22,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9HYXVzc2lhbkRlcHRoT2ZGaWVsZC5zaGFkZXI.json"
@@ -2321,7 +2321,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LensFlareDataDriven.shader",
       "language": "shaderlab",
       "lineCount": 181,
-      "symbolCount": 43,
+      "symbolCount": 70,
       "outlineCount": 38,
       "includesCount": 27,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MZW5zRmxhcmVEYXRhRHJpdmVuLnNoYWRlcg.json"
@@ -2332,7 +2332,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LensFlareScreenSpace.shader",
       "language": "shaderlab",
       "lineCount": 160,
-      "symbolCount": 46,
+      "symbolCount": 76,
       "outlineCount": 41,
       "includesCount": 30,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MZW5zRmxhcmVTY3JlZW5TcGFjZS5zaGFkZXI.json"
@@ -2343,7 +2343,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LutBuilderHdr.shader",
       "language": "shaderlab",
       "lineCount": 262,
-      "symbolCount": 85,
+      "symbolCount": 90,
       "outlineCount": 18,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVySGRyLnNoYWRlcg.json"
@@ -2354,7 +2354,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LutBuilderLdr.shader",
       "language": "shaderlab",
       "lineCount": 162,
-      "symbolCount": 53,
+      "symbolCount": 56,
       "outlineCount": 7,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVyTGRyLnNoYWRlcg.json"
@@ -2365,7 +2365,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/PaniniProjection.shader",
       "language": "shaderlab",
       "lineCount": 131,
-      "symbolCount": 36,
+      "symbolCount": 39,
       "outlineCount": 8,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9QYW5pbmlQcm9qZWN0aW9uLnNoYWRlcg.json"
@@ -2376,7 +2376,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/ScalingSetup.shader",
       "language": "shaderlab",
       "lineCount": 100,
-      "symbolCount": 23,
+      "symbolCount": 27,
       "outlineCount": 11,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TY2FsaW5nU2V0dXAuc2hhZGVy.json"
@@ -2387,7 +2387,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/StopNaN.shader",
       "language": "shaderlab",
       "lineCount": 42,
-      "symbolCount": 11,
+      "symbolCount": 13,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdG9wTmFOLnNoYWRlcg.json"
@@ -2409,7 +2409,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
       "language": "shaderlab",
       "lineCount": 72,
-      "symbolCount": 10,
+      "symbolCount": 13,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy.json"
@@ -2420,7 +2420,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
       "language": "hlsl",
       "lineCount": 139,
-      "symbolCount": 62,
+      "symbolCount": 66,
       "outlineCount": 25,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmdCcmlkZ2UuaGxzbA.json"
@@ -2431,7 +2431,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/TemporalAA.hlsl",
       "language": "hlsl",
       "lineCount": 386,
-      "symbolCount": 179,
+      "symbolCount": 183,
       "outlineCount": 29,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9UZW1wb3JhbEFBLmhsc2w.json"
@@ -2442,7 +2442,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/TemporalAA.shader",
       "language": "shaderlab",
       "lineCount": 121,
-      "symbolCount": 35,
+      "symbolCount": 41,
       "outlineCount": 21,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9UZW1wb3JhbEFBLnNoYWRlcg.json"
@@ -2453,7 +2453,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/UberPost.shader",
       "language": "shaderlab",
       "lineCount": 360,
-      "symbolCount": 139,
+      "symbolCount": 151,
       "outlineCount": 55,
       "includesCount": 12,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9VYmVyUG9zdC5zaGFkZXI.json"
@@ -2464,7 +2464,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl",
       "language": "hlsl",
       "lineCount": 79,
-      "symbolCount": 26,
+      "symbolCount": 29,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaGFkb3dDYXN0ZXJQYXNzLmhsc2w.json"
@@ -2475,7 +2475,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLit.shader",
       "language": "shaderlab",
       "lineCount": 477,
-      "symbolCount": 47,
+      "symbolCount": 77,
       "outlineCount": 44,
       "includesCount": 30,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXQuc2hhZGVy.json"
@@ -2486,7 +2486,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 114,
-      "symbolCount": 29,
+      "symbolCount": 31,
       "outlineCount": 8,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w.json"
@@ -2497,7 +2497,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 232,
-      "symbolCount": 37,
+      "symbolCount": 39,
       "outlineCount": 9,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRGb3J3YXJkUGFzcy5obHNs.json"
@@ -2508,7 +2508,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 210,
-      "symbolCount": 35,
+      "symbolCount": 38,
       "outlineCount": 10,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRHQnVmZmVyUGFzcy5obHNs.json"
@@ -2519,7 +2519,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 93,
-      "symbolCount": 43,
+      "symbolCount": 46,
       "outlineCount": 13,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRJbnB1dC5obHNs.json"
@@ -2530,7 +2530,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 16,
-      "symbolCount": 8,
+      "symbolCount": 9,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs.json"
@@ -2541,7 +2541,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SpatialMappingOcclusion.shader",
       "language": "shaderlab",
       "lineCount": 68,
-      "symbolCount": 15,
+      "symbolCount": 16,
       "outlineCount": 7,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ09jY2x1c2lvbi5zaGFkZXI.json"
@@ -2552,7 +2552,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SpatialMappingWireframe.shader",
       "language": "shaderlab",
       "lineCount": 154,
-      "symbolCount": 38,
+      "symbolCount": 39,
       "outlineCount": 10,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ1dpcmVmcmFtZS5zaGFkZXI.json"
@@ -2563,7 +2563,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLit.shader",
       "language": "shaderlab",
       "lineCount": 263,
-      "symbolCount": 49,
+      "symbolCount": 64,
       "outlineCount": 27,
       "includesCount": 15,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXQuc2hhZGVy.json"
@@ -2574,7 +2574,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 6,
-      "symbolCount": 2,
+      "symbolCount": 3,
       "outlineCount": 1,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXRJbnB1dC5obHNs.json"
@@ -2585,7 +2585,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
       "language": "hlsl",
       "lineCount": 218,
-      "symbolCount": 56,
+      "symbolCount": 60,
       "outlineCount": 13,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXRQYXNzZXMuaGxzbA.json"
@@ -2596,7 +2596,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLit.shader",
       "language": "shaderlab",
       "lineCount": 305,
-      "symbolCount": 50,
+      "symbolCount": 71,
       "outlineCount": 40,
       "includesCount": 21,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXQuc2hhZGVy.json"
@@ -2607,7 +2607,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitAdd.shader",
       "language": "shaderlab",
       "lineCount": 174,
-      "symbolCount": 21,
+      "symbolCount": 30,
       "outlineCount": 17,
       "includesCount": 9,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRBZGQuc2hhZGVy.json"
@@ -2618,7 +2618,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitBase.shader",
       "language": "shaderlab",
       "lineCount": 240,
-      "symbolCount": 43,
+      "symbolCount": 58,
       "outlineCount": 33,
       "includesCount": 15,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlLnNoYWRlcg.json"
@@ -2629,7 +2629,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitBasemapGen.shader",
       "language": "shaderlab",
       "lineCount": 208,
-      "symbolCount": 47,
+      "symbolCount": 49,
       "outlineCount": 13,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg.json"
@@ -2640,7 +2640,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 110,
-      "symbolCount": 30,
+      "symbolCount": 31,
       "outlineCount": 6,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w.json"
@@ -2651,7 +2651,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 176,
-      "symbolCount": 108,
+      "symbolCount": 112,
       "outlineCount": 19,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRJbnB1dC5obHNs.json"
@@ -2662,7 +2662,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 26,
-      "symbolCount": 12,
+      "symbolCount": 13,
       "outlineCount": 5,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRNZXRhUGFzcy5obHNs.json"
@@ -2673,7 +2673,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitPasses.hlsl",
       "language": "hlsl",
       "lineCount": 591,
-      "symbolCount": 106,
+      "symbolCount": 109,
       "outlineCount": 21,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRQYXNzZXMuaGxzbA.json"
@@ -2695,7 +2695,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrass.shader",
       "language": "shaderlab",
       "lineCount": 194,
-      "symbolCount": 33,
+      "symbolCount": 48,
       "outlineCount": 27,
       "includesCount": 15,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzLnNoYWRlcg.json"
@@ -2706,7 +2706,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassBillboard.shader",
       "language": "shaderlab",
       "lineCount": 168,
-      "symbolCount": 29,
+      "symbolCount": 40,
       "outlineCount": 23,
       "includesCount": 11,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzQmlsbGJvYXJkLnNoYWRlcg.json"
@@ -2728,7 +2728,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassInput.hlsl",
       "language": "hlsl",
       "lineCount": 117,
-      "symbolCount": 55,
+      "symbolCount": 58,
       "outlineCount": 8,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzSW5wdXQuaGxzbA.json"
@@ -2739,7 +2739,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassPasses.hlsl",
       "language": "hlsl",
       "lineCount": 306,
-      "symbolCount": 66,
+      "symbolCount": 69,
       "outlineCount": 17,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzUGFzc2VzLmhsc2w.json"
@@ -2750,7 +2750,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Unlit.shader",
       "language": "shaderlab",
       "lineCount": 305,
-      "symbolCount": 33,
+      "symbolCount": 55,
       "outlineCount": 32,
       "includesCount": 22,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdC5zaGFkZXI.json"
@@ -2761,7 +2761,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 84,
-      "symbolCount": 22,
+      "symbolCount": 24,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA.json"
@@ -2772,7 +2772,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 174,
-      "symbolCount": 37,
+      "symbolCount": 40,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdEZvcndhcmRQYXNzLmhsc2w.json"
@@ -2783,7 +2783,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 104,
-      "symbolCount": 30,
+      "symbolCount": 33,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdEdCdWZmZXJQYXNzLmhsc2w.json"
@@ -2794,7 +2794,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitInput.hlsl",
       "language": "hlsl",
       "lineCount": 44,
-      "symbolCount": 22,
+      "symbolCount": 24,
       "outlineCount": 8,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdElucHV0Lmhsc2w.json"
@@ -2805,7 +2805,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 14,
-      "symbolCount": 7,
+      "symbolCount": 8,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VbmxpdE1ldGFQYXNzLmhsc2w.json"
@@ -2816,7 +2816,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Blit.shader",
       "language": "shaderlab",
       "lineCount": 55,
-      "symbolCount": 12,
+      "symbolCount": 16,
       "outlineCount": 7,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0LnNoYWRlcg.json"
@@ -2827,7 +2827,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/BlitHDROverlay.shader",
       "language": "shaderlab",
       "lineCount": 116,
-      "symbolCount": 40,
+      "symbolCount": 45,
       "outlineCount": 16,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0SERST3ZlcmxheS5zaGFkZXI.json"
@@ -2838,7 +2838,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 191,
-      "symbolCount": 55,
+      "symbolCount": 61,
       "outlineCount": 12,
       "includesCount": 6,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuaGxzbA.json"
@@ -2849,7 +2849,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.shader",
       "language": "shaderlab",
       "lineCount": 188,
-      "symbolCount": 22,
+      "symbolCount": 29,
       "outlineCount": 17,
       "includesCount": 7,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuc2hhZGVy.json"
@@ -2860,7 +2860,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CopyDepth.shader",
       "language": "shaderlab",
       "lineCount": 28,
-      "symbolCount": 3,
+      "symbolCount": 4,
       "outlineCount": 3,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGguc2hhZGVy.json"
@@ -2871,7 +2871,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CopyDepthPass.hlsl",
       "language": "hlsl",
       "lineCount": 71,
-      "symbolCount": 42,
+      "symbolCount": 44,
       "outlineCount": 20,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGhQYXNzLmhsc2w.json"
@@ -2882,7 +2882,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlit.shader",
       "language": "shaderlab",
       "lineCount": 368,
-      "symbolCount": 53,
+      "symbolCount": 57,
       "outlineCount": 38,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdC5zaGFkZXI.json"
@@ -2893,7 +2893,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlitColorAndDepth.shader",
       "language": "shaderlab",
       "lineCount": 54,
-      "symbolCount": 5,
+      "symbolCount": 6,
       "outlineCount": 5,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdENvbG9yQW5kRGVwdGguc2hhZGVy.json"
@@ -2904,7 +2904,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FallbackError.shader",
       "language": "shaderlab",
       "lineCount": 68,
-      "symbolCount": 16,
+      "symbolCount": 19,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0Vycm9yLnNoYWRlcg.json"
@@ -2915,7 +2915,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FallbackLoading.shader",
       "language": "shaderlab",
       "lineCount": 69,
-      "symbolCount": 16,
+      "symbolCount": 19,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0xvYWRpbmcuc2hhZGVy.json"
@@ -2926,7 +2926,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FogDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 50,
-      "symbolCount": 21,
+      "symbolCount": 23,
       "outlineCount": 7,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs.json"
@@ -2937,7 +2937,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/MaterialError.shader",
       "language": "shaderlab",
       "lineCount": 62,
-      "symbolCount": 16,
+      "symbolCount": 19,
       "outlineCount": 9,
       "includesCount": 3,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9NYXRlcmlhbEVycm9yLnNoYWRlcg.json"
@@ -2948,7 +2948,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Sampling.shader",
       "language": "shaderlab",
       "lineCount": 46,
-      "symbolCount": 11,
+      "symbolCount": 13,
       "outlineCount": 5,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TYW1wbGluZy5zaGFkZXI.json"
@@ -2959,7 +2959,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
       "language": "shaderlab",
       "lineCount": 219,
-      "symbolCount": 46,
+      "symbolCount": 69,
       "outlineCount": 37,
       "includesCount": 23,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZUFtYmllbnRPY2NsdXNpb24uc2hhZGVy.json"
@@ -2970,7 +2970,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ScreenSpaceShadows.shader",
       "language": "shaderlab",
       "lineCount": 57,
-      "symbolCount": 16,
+      "symbolCount": 23,
       "outlineCount": 10,
       "includesCount": 7,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZVNoYWRvd3Muc2hhZGVy.json"
@@ -2981,7 +2981,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 349,
-      "symbolCount": 110,
+      "symbolCount": 115,
       "outlineCount": 16,
       "includesCount": 5,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGVmZXJyZWQuaGxzbA.json"
@@ -2992,7 +2992,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDeferred.shader",
       "language": "shaderlab",
       "lineCount": 434,
-      "symbolCount": 40,
+      "symbolCount": 55,
       "outlineCount": 32,
       "includesCount": 15,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGVmZXJyZWQuc2hhZGVy.json"
@@ -3003,7 +3003,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDitherMaskSeed.shader",
       "language": "shaderlab",
       "lineCount": 62,
-      "symbolCount": 11,
+      "symbolCount": 13,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGl0aGVyTWFza1NlZWQuc2hhZGVy.json"
@@ -3025,7 +3025,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.hlsl",
       "language": "hlsl",
       "lineCount": 97,
-      "symbolCount": 25,
+      "symbolCount": 29,
       "outlineCount": 8,
       "includesCount": 4,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuaGxzbA.json"
@@ -3036,7 +3036,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.shader",
       "language": "shaderlab",
       "lineCount": 35,
-      "symbolCount": 8,
+      "symbolCount": 10,
       "outlineCount": 6,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuc2hhZGVy.json"
@@ -3047,7 +3047,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMotionVector.shader",
       "language": "shaderlab",
       "lineCount": 104,
-      "symbolCount": 19,
+      "symbolCount": 20,
       "outlineCount": 7,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9YUi9YUk1vdGlvblZlY3Rvci5zaGFkZXI.json"
@@ -3058,7 +3058,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XROcclusionMesh.shader",
       "language": "shaderlab",
       "lineCount": 72,
-      "symbolCount": 17,
+      "symbolCount": 18,
       "outlineCount": 9,
       "includesCount": 1,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy.json"
@@ -3069,7 +3069,7 @@
       "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl",
       "language": "hlsl",
       "lineCount": 36,
-      "symbolCount": 8,
+      "symbolCount": 10,
       "outlineCount": 4,
       "includesCount": 2,
       "filePath": "/generated/urp-17.3.0/viewer-v2/files/PFVSUD4vU2hhZGVycy9YUi9YUlZpc2liaWxpdHlNZXNoSGVscGVyLmhsc2w.json"

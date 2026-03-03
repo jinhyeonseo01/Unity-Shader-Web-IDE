@@ -65,6 +65,8 @@ pnpm dev
   - `pnpm check:refgraph-layout`
 - Reference Graph 대표 간선 비교 검증(권장):
   - `pnpm check:refgraph-primary`
+- Shader Viewer V2 IntelliSense 정합성 검증(권장):
+  - `pnpm check:intellisense-v2`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`

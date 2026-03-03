@@ -1,115 +1,241 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:50.478Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.712Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-04T05:48",
-  "kind": "shader-viewer-domain-index-v3",
+  "buildVersion": "2026-03-04T07:24",
+  "kind": "shader-viewer-domain-index-v4",
   "domain": "value",
   "symbolCount": 13762,
-  "referenceCount": 20579,
+  "referenceCount": 46897,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
       "chunkKey": "value-0000",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0000.json",
-      "entryCount": 2822,
-      "byteSize": 1528902
+      "entryCount": 2161,
+      "byteSize": 1484623
     },
     {
       "chunkKey": "value-0001",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0001.json",
-      "entryCount": 2311,
-      "byteSize": 1440182
+      "entryCount": 2001,
+      "byteSize": 1449028
     },
     {
       "chunkKey": "value-0002",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0002.json",
-      "entryCount": 2202,
-      "byteSize": 1424547
+      "entryCount": 1659,
+      "byteSize": 1373508
     },
     {
       "chunkKey": "value-0003",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0003.json",
-      "entryCount": 2018,
-      "byteSize": 1390488
+      "entryCount": 1747,
+      "byteSize": 1393056
     },
     {
       "chunkKey": "value-0004",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0004.json",
-      "entryCount": 1903,
-      "byteSize": 1370442
+      "entryCount": 1753,
+      "byteSize": 1396565
     },
     {
       "chunkKey": "value-0005",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0005.json",
-      "entryCount": 1984,
-      "byteSize": 1385726
+      "entryCount": 1771,
+      "byteSize": 1400802
     },
     {
       "chunkKey": "value-0006",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0006.json",
-      "entryCount": 2062,
-      "byteSize": 1401452
+      "entryCount": 1587,
+      "byteSize": 1362411
     },
     {
       "chunkKey": "value-0007",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0007.json",
-      "entryCount": 1980,
-      "byteSize": 1385008
+      "entryCount": 1619,
+      "byteSize": 1369259
     },
     {
       "chunkKey": "value-0008",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0008.json",
-      "entryCount": 1929,
-      "byteSize": 1375505
+      "entryCount": 1544,
+      "byteSize": 1351280
     },
     {
       "chunkKey": "value-0009",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0009.json",
-      "entryCount": 1939,
-      "byteSize": 1374565
+      "entryCount": 1532,
+      "byteSize": 1351410
     },
     {
       "chunkKey": "value-0010",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0010.json",
-      "entryCount": 1965,
-      "byteSize": 1377137
+      "entryCount": 1507,
+      "byteSize": 1345820
     },
     {
       "chunkKey": "value-0011",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0011.json",
-      "entryCount": 2118,
-      "byteSize": 1404878
+      "entryCount": 1599,
+      "byteSize": 1366785
     },
     {
       "chunkKey": "value-0012",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0012.json",
-      "entryCount": 2075,
-      "byteSize": 1401039
+      "entryCount": 1585,
+      "byteSize": 1358219
     },
     {
       "chunkKey": "value-0013",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0013.json",
-      "entryCount": 1973,
-      "byteSize": 1382760
+      "entryCount": 1579,
+      "byteSize": 1361093
     },
     {
       "chunkKey": "value-0014",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0014.json",
-      "entryCount": 1897,
-      "byteSize": 1364844
+      "entryCount": 1674,
+      "byteSize": 1379376
     },
     {
       "chunkKey": "value-0015",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0015.json",
-      "entryCount": 2000,
-      "byteSize": 1388463
+      "entryCount": 1513,
+      "byteSize": 1340973
     },
     {
       "chunkKey": "value-0016",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0016.json",
-      "entryCount": 1163,
-      "byteSize": 788723
+      "entryCount": 1543,
+      "byteSize": 1353686
+    },
+    {
+      "chunkKey": "value-0017",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0017.json",
+      "entryCount": 1528,
+      "byteSize": 1348609
+    },
+    {
+      "chunkKey": "value-0018",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0018.json",
+      "entryCount": 1499,
+      "byteSize": 1342273
+    },
+    {
+      "chunkKey": "value-0019",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0019.json",
+      "entryCount": 1559,
+      "byteSize": 1355707
+    },
+    {
+      "chunkKey": "value-0020",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0020.json",
+      "entryCount": 1503,
+      "byteSize": 1344682
+    },
+    {
+      "chunkKey": "value-0021",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0021.json",
+      "entryCount": 1545,
+      "byteSize": 1339857
+    },
+    {
+      "chunkKey": "value-0022",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0022.json",
+      "entryCount": 1567,
+      "byteSize": 1358013
+    },
+    {
+      "chunkKey": "value-0023",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0023.json",
+      "entryCount": 1507,
+      "byteSize": 1348375
+    },
+    {
+      "chunkKey": "value-0024",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0024.json",
+      "entryCount": 1725,
+      "byteSize": 1388799
+    },
+    {
+      "chunkKey": "value-0025",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0025.json",
+      "entryCount": 1597,
+      "byteSize": 1358780
+    },
+    {
+      "chunkKey": "value-0026",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0026.json",
+      "entryCount": 1635,
+      "byteSize": 1372702
+    },
+    {
+      "chunkKey": "value-0027",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0027.json",
+      "entryCount": 1636,
+      "byteSize": 1369963
+    },
+    {
+      "chunkKey": "value-0028",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0028.json",
+      "entryCount": 1566,
+      "byteSize": 1357132
+    },
+    {
+      "chunkKey": "value-0029",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0029.json",
+      "entryCount": 1517,
+      "byteSize": 1347841
+    },
+    {
+      "chunkKey": "value-0030",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0030.json",
+      "entryCount": 1536,
+      "byteSize": 1326355
+    },
+    {
+      "chunkKey": "value-0031",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0031.json",
+      "entryCount": 1611,
+      "byteSize": 1365404
+    },
+    {
+      "chunkKey": "value-0032",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0032.json",
+      "entryCount": 1529,
+      "byteSize": 1347013
+    },
+    {
+      "chunkKey": "value-0033",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0033.json",
+      "entryCount": 1325,
+      "byteSize": 1309453
+    },
+    {
+      "chunkKey": "value-0034",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0034.json",
+      "entryCount": 1594,
+      "byteSize": 1364383
+    },
+    {
+      "chunkKey": "value-0035",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0035.json",
+      "entryCount": 1574,
+      "byteSize": 1359880
+    },
+    {
+      "chunkKey": "value-0036",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0036.json",
+      "entryCount": 1608,
+      "byteSize": 1368117
+    },
+    {
+      "chunkKey": "value-0037",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/value-0037.json",
+      "entryCount": 1124,
+      "byteSize": 946117
     }
   ]
 }

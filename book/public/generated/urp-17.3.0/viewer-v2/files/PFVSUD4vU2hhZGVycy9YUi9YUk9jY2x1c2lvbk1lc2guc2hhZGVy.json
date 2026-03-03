@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.826Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.023Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy",
@@ -106,6 +106,7 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XROcclusionMesh.shader:4:19",
+    "symv2gen:include:<URP>/Shaders/XR/XROcclusionMesh.shader:4:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25",
     "symv2gen:macro:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW",
     "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25",

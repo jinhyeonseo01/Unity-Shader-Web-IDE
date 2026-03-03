@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.805Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.997Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRGb3J3YXJkUGFzcy5obHNs",
@@ -80,7 +80,9 @@
     "sym:macro:UNIVERSAL_SIMPLE_LIT_PASS_INCLUDED:<URP>/Shaders/SimpleLitForwardPass.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/SimpleLitForwardPass.hlsl:2:9:UNIVERSAL_SIMPLE_LIT_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/Shaders/SimpleLitForwardPass.hlsl:4:11",
+    "symv2gen:include:<URP>/Shaders/SimpleLitForwardPass.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/SimpleLitForwardPass.hlsl:6:15",
+    "symv2gen:include:<URP>/Shaders/SimpleLitForwardPass.hlsl:6:15:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
     "sym:struct:Attributes:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8",
     "symv2gen:struct:<URP>/Shaders/SimpleLitForwardPass.hlsl:9:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/SimpleLitForwardPass.hlsl:20:8",

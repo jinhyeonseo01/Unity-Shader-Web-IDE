@@ -1,25 +1,33 @@
 import type { PreprocessState } from "../types";
-import type { Range } from "../../types";
 import { maskCommentsPreserveLayout } from "../semantic/text-mask";
-
-type IncludeEdge = {
-  sourceFileId?: string;
-  fileId?: string;
-  literal?: string;
-  target: string;
-  kind: "include" | "include_with_pragmas";
-  range: Range;
-};
+import { buildIncludeLookup, resolveIncludeTargetFromLookup, type IncludeGraphEdge } from "../include-graph-utils";
 
 type ConditionalFrame = {
   parentActive: boolean;
   branchTaken: boolean;
   currentActive: boolean;
+  activeGuardExpr: string | null;
+  takenExprs: string[];
 };
 
 function stripLineComment(line: string): string {
   const idx = line.indexOf("//");
   return idx >= 0 ? line.slice(0, idx) : line;
+}
+
+function normalizeGuardExpr(expr: string | null | undefined): string | null {
+  const normalized = String(expr || "").trim().replace(/\s+/g, " ");
+  return normalized ? normalized : null;
+}
+
+function mergeGuardExpr(stack: ConditionalFrame[]): string | null {
+  const clauses = stack.map((item) => item.activeGuardExpr).filter((item): item is string => Boolean(item));
+  if (clauses.length === 0) return null;
+  return clauses.join(" && ");
+}
+
+function toBranchState(active: boolean): "active" | "inactive" {
+  return active ? "active" : "inactive";
 }
 
 function evaluateIfExpression(rawExpr: string, defines: Set<string>): boolean {
@@ -79,33 +87,20 @@ function evaluateIfExpression(rawExpr: string, defines: Set<string>): boolean {
   return parseOr();
 }
 
-function resolveIncludeTarget(
-  includeGraph: IncludeEdge[],
-  fileId: string,
-  line: number,
-  literal: string,
-): string | null {
-  const sourceMatch = includeGraph.filter((edge) => {
-    const source = edge.sourceFileId || edge.fileId || "";
-    return source === fileId;
-  });
-  const literalMatch = sourceMatch.find((edge) => String(edge.literal || "").trim() === literal);
-  if (literalMatch?.target) return literalMatch.target;
-  const lineMatch = sourceMatch.find((edge) => Number(edge.range?.start?.line || 0) === line);
-  return lineMatch?.target || null;
-}
-
 export function preprocessHlslSource(params: {
   fileId: string;
   source: string;
-  includeGraph?: IncludeEdge[];
+  includeGraph?: IncludeGraphEdge[];
 }): PreprocessState {
   const lines = maskCommentsPreserveLayout(params.source).split("\n");
   const activeLines = new Set<number>();
   const inactiveLines = new Set<number>();
   const includeGraph = params.includeGraph || [];
+  const includeLookup = buildIncludeLookup(includeGraph, params.fileId);
   const defines = new Set<string>();
   const includeDirectives: PreprocessState["includeDirectives"] = [];
+  const lineStates: PreprocessState["lineStates"] = new Map();
+  const branchFrames: PreprocessState["branchFrames"] = [];
 
   const stack: ConditionalFrame[] = [];
   let currentActive = true;
@@ -115,6 +110,11 @@ export function preprocessHlslSource(params: {
     const raw = lines[lineNo - 1] || "";
     const text = stripLineComment(raw).trim();
     const directive = /^#\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$/.exec(text);
+    lineStates.set(lineNo, {
+      line: lineNo,
+      branchState: toBranchState(currentActive),
+      guardExpr: mergeGuardExpr(stack),
+    });
     if (!directive) {
       if (currentActive) activeLines.add(lineNo);
       else inactiveLines.add(lineNo);
@@ -147,39 +147,50 @@ export function preprocessHlslSource(params: {
         literal,
         kind: lowered === "include_with_pragmas" ? "include_with_pragmas" : "include",
         active: currentActive,
-        targetFileId: currentActive ? resolveIncludeTarget(includeGraph, params.fileId, lineNo, literal) : null,
+        targetFileId: currentActive
+          ? resolveIncludeTargetFromLookup(includeLookup, { line: lineNo, col: 1 }, literal)
+          : null,
       });
       continue;
     }
     if (lowered === "ifdef") {
       const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body)?.[1] || "";
+      const guardExpr = normalizeGuardExpr(`defined(${name})`);
       const branchActive: boolean = currentActive && defines.has(name);
       stack.push({
         parentActive: currentActive,
         branchTaken: branchActive,
         currentActive: branchActive,
+        activeGuardExpr: guardExpr,
+        takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
       continue;
     }
     if (lowered === "ifndef") {
       const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body)?.[1] || "";
+      const guardExpr = normalizeGuardExpr(`!defined(${name})`);
       const branchActive: boolean = currentActive && !defines.has(name);
       stack.push({
         parentActive: currentActive,
         branchTaken: branchActive,
         currentActive: branchActive,
+        activeGuardExpr: guardExpr,
+        takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
       continue;
     }
     if (lowered === "if") {
+      const guardExpr = normalizeGuardExpr(body) || "0";
       const value = evaluateIfExpression(body, defines);
       const branchActive: boolean = currentActive && value;
       stack.push({
         parentActive: currentActive,
         branchTaken: branchActive,
         currentActive: branchActive,
+        activeGuardExpr: guardExpr,
+        takenExprs: [guardExpr],
       });
       currentActive = branchActive;
       continue;
@@ -189,6 +200,11 @@ export function preprocessHlslSource(params: {
       if (!frame) {
         hasUnbalancedConditionals = true;
         continue;
+      }
+      const guardExpr = normalizeGuardExpr(body) || "0";
+      frame.activeGuardExpr = guardExpr;
+      if (!frame.takenExprs.includes(guardExpr)) {
+        frame.takenExprs.push(guardExpr);
       }
       if (!frame.parentActive || frame.branchTaken) {
         frame.currentActive = false;
@@ -207,6 +223,10 @@ export function preprocessHlslSource(params: {
         hasUnbalancedConditionals = true;
         continue;
       }
+      const fallbackGuard = frame.takenExprs.length > 0
+        ? `!(${frame.takenExprs.join(" || ")})`
+        : null;
+      frame.activeGuardExpr = normalizeGuardExpr(fallbackGuard);
       frame.currentActive = frame.parentActive && !frame.branchTaken;
       frame.branchTaken = true;
       currentActive = frame.currentActive;
@@ -227,11 +247,45 @@ export function preprocessHlslSource(params: {
     hasUnbalancedConditionals = true;
   }
 
+  let rangeStart = 1;
+  let previous = lineStates.get(1) || {
+    line: 1,
+    branchState: "active" as const,
+    guardExpr: null,
+  };
+  for (let lineNo = 2; lineNo <= lines.length; lineNo += 1) {
+    const state = lineStates.get(lineNo);
+    if (!state) continue;
+    if (state.branchState === previous.branchState && state.guardExpr === previous.guardExpr) {
+      continue;
+    }
+    branchFrames.push({
+      startLine: rangeStart,
+      endLine: lineNo - 1,
+      directive: "region",
+      guardExpr: previous.guardExpr,
+      branchState: previous.branchState,
+    });
+    rangeStart = lineNo;
+    previous = state;
+  }
+  if (lines.length > 0) {
+    branchFrames.push({
+      startLine: rangeStart,
+      endLine: lines.length,
+      directive: "region",
+      guardExpr: previous.guardExpr,
+      branchState: previous.branchState,
+    });
+  }
+
   return {
     activeLines,
     inactiveLines,
     defines,
     includeDirectives,
     hasUnbalancedConditionals,
+    branchFrames,
+    lineStates,
   };
 }

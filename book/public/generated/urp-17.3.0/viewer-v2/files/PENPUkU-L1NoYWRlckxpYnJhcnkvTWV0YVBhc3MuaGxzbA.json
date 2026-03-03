@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.723Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.844Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/MetaPass.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTWV0YVBhc3MuaGxzbA",
@@ -88,7 +88,9 @@
     "sym:macro:UNITY_META_PASS_INCLUDED:<CORE>/ShaderLibrary/MetaPass.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/MetaPass.hlsl:2:9:UNITY_META_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<CORE>/ShaderLibrary/MetaPass.hlsl:4:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/MetaPass.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl:<CORE>/ShaderLibrary/MetaPass.hlsl:5:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/MetaPass.hlsl:5:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl",
     "symv2gen:variable:<CORE>/ShaderLibrary/MetaPass.hlsl:10:11:unity_MetaVertexControl",
     "symv2gen:variable:<CORE>/ShaderLibrary/MetaPass.hlsl:14:11:unity_MetaFragmentControl",
     "symv2gen:variable:<CORE>/ShaderLibrary/MetaPass.hlsl:18:9:unity_VisualizationMode",

@@ -1,0 +1,2510 @@
+{
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.712Z",
+  "versionDir": "urp-17.3.0",
+  "buildVersion": "2026-03-04T07:24",
+  "kind": "shader-viewer-domain-chunk-v4",
+  "domain": "type",
+  "chunkKey": "type-0002",
+  "symbolCount": 27,
+  "referenceCount": 78,
+  "symbols": [
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "symbolKey": "struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:PunctualLightData:101",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "struct",
+      "name": "PunctualLightData",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 8
+        },
+        "end": {
+          "line": 111,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:PunctualLightData"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:103:12:posWS",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:posWS:103",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "posWS",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 12
+        },
+        "end": {
+          "line": 103,
+          "col": 17
+        }
+      },
+      "detail": "float3",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float3"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:104:11:radius2",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:radius2:104",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "radius2",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 11
+        },
+        "end": {
+          "line": 104,
+          "col": 18
+        }
+      },
+      "detail": "float",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:105:12:color",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:color:105",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "color",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 12
+        },
+        "end": {
+          "line": 105,
+          "col": 17
+        }
+      },
+      "detail": "float4",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float4"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:106:12:attenuation",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:attenuation:106",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "attenuation",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 12
+        },
+        "end": {
+          "line": 106,
+          "col": 23
+        }
+      },
+      "detail": "float4",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float4"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:107:12:spotDirection",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:spotDirection:107",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "spotDirection",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 12
+        },
+        "end": {
+          "line": 107,
+          "col": 25
+        }
+      },
+      "detail": "float3",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float3"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:108:9:flags",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:flags:108",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "flags",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 9
+        },
+        "end": {
+          "line": 108,
+          "col": 14
+        }
+      },
+      "detail": "int",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:int"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:109:12:occlusionProbeInfo",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:occlusionProbeInfo:109",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "occlusionProbeInfo",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 12
+        },
+        "end": {
+          "line": 109,
+          "col": 30
+        }
+      },
+      "detail": "float4",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:float4"
+    },
+    {
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:110:10:layerMask",
+      "symbolKey": "field:<URP>/Shaders/Utils/StencilDeferred.hlsl:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:layerMask:110",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "field",
+      "name": "layerMask",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 10
+        },
+        "end": {
+          "line": 110,
+          "col": 19
+        }
+      },
+      "detail": "uint",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "containerSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:uint"
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "symbolKey": "struct:<URP>/Shaders/Utils/Universal2D.hlsl:Attributes:::",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Attributes",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "symbolKey": "struct:<URP>/Shaders/Utils/Universal2D.hlsl:Attributes:4",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Attributes"
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "symbolKey": "struct:<URP>/Shaders/Utils/Universal2D.hlsl:Varyings:::",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "symbolKey": "struct:<URP>/Shaders/Utils/Universal2D.hlsl:Varyings:11",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Varyings"
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMirrorView.hlsl:Attributes:::",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Attributes",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMirrorView.hlsl:Attributes:21",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Attributes"
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMirrorView.hlsl:Varyings:::",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 30,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMirrorView.hlsl:Varyings:26",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 30,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Varyings"
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMotionVector.shader:Attributes:::",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Attributes",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMotionVector.shader:Attributes:43",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:43",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Attributes"
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMotionVector.shader:Varyings:::",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRMotionVector.shader:Varyings:49",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:49",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Varyings"
+    },
+    {
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "symbolKey": "struct:<URP>/Shaders/XR/XROcclusionMesh.shader:Attributes:::",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 16
+        },
+        "end": {
+          "line": 20,
+          "col": 11
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Attributes",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Attributes",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "symbolKey": "struct:<URP>/Shaders/XR/XROcclusionMesh.shader:Attributes:17",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "kind": "struct",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 16
+        },
+        "end": {
+          "line": 20,
+          "col": 11
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Attributes"
+    },
+    {
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "symbolKey": "struct:<URP>/Shaders/XR/XROcclusionMesh.shader:Varyings:::",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 29,
+          "col": 11
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct Varyings",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "symbolKey": "struct:<URP>/Shaders/XR/XROcclusionMesh.shader:Varyings:22",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "kind": "struct",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 29,
+          "col": 11
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:Varyings"
+    },
+    {
+      "symbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:AttributesXR:::",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "kind": "struct",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "signature": "",
+      "hover": "struct AttributesXR",
+      "scopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "user",
+      "typeRefId": "type:AttributesXR",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "symbolKey": "struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:AttributesXR:5",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "kind": "struct",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "detail": "Struct",
+      "scopeId": "scope:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5",
+      "sourceKind": "generated",
+      "branchState": "unknown",
+      "typeRefId": "type:AttributesXR"
+    }
+  ],
+  "references": [
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "PunctualLightData",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 8
+        },
+        "end": {
+          "line": 111,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:113:60:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "PunctualLightData",
+      "range": {
+        "start": {
+          "line": 113,
+          "col": 60
+        },
+        "end": {
+          "line": 113,
+          "col": 77
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:113:UnityLightFromPunctualLightDataAndWorldSpacePosition",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData:223:9:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "PunctualLightData",
+      "range": {
+        "start": {
+          "line": 223,
+          "col": 9
+        },
+        "end": {
+          "line": 223,
+          "col": 26
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101:8:PunctualLightData",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:103:12:posWS",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:103:12:posWS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "posWS",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 12
+        },
+        "end": {
+          "line": 103,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:103:12:posWS",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:104:11:radius2",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:104:11:radius2",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "radius2",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 11
+        },
+        "end": {
+          "line": 104,
+          "col": 18
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:104:11:radius2",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:105:12:color",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:105:12:color",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "color",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 12
+        },
+        "end": {
+          "line": 105,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:105:12:color",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:106:12:attenuation",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:106:12:attenuation",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "attenuation",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 12
+        },
+        "end": {
+          "line": 106,
+          "col": 23
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:106:12:attenuation",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:107:12:spotDirection",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:107:12:spotDirection",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "spotDirection",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 12
+        },
+        "end": {
+          "line": 107,
+          "col": 25
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:107:12:spotDirection",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:108:9:flags",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:108:9:flags",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "flags",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 9
+        },
+        "end": {
+          "line": 108,
+          "col": 14
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:108:9:flags",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:109:12:occlusionProbeInfo",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:109:12:occlusionProbeInfo",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "occlusionProbeInfo",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 12
+        },
+        "end": {
+          "line": 109,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:109:12:occlusionProbeInfo",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:110:10:layerMask",
+      "symbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:110:10:layerMask",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "layerMask",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 10
+        },
+        "end": {
+          "line": 110,
+          "col": 19
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/StencilDeferred.hlsl:101",
+      "resolvedSymbolId": "symv2gen:field:<URP>/Shaders/Utils/StencilDeferred.hlsl:110:10:layerMask",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:<URP>/Shaders/Utils/Universal2D.hlsl:18:15",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 15
+        },
+        "end": {
+          "line": 18,
+          "col": 25
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes:18:15:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 15
+        },
+        "end": {
+          "line": 18,
+          "col": 25
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/2D/Include/2DCommon.hlsl:8:1",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 1
+        },
+        "end": {
+          "line": 8,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/2D/Include/2DCommon.hlsl:10:5",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 5
+        },
+        "end": {
+          "line": 10,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/2D/Include/2DCommon.hlsl:10:19",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 19
+        },
+        "end": {
+          "line": 10,
+          "col": 27
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/2DCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/LitMetaPass.hlsl:6:32",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 32
+        },
+        "end": {
+          "line": 6,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/LitMetaPass.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/PostProcessing/StopNaN.shader:11:27",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/PostProcessing/StopNaN.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 27
+        },
+        "end": {
+          "line": 11,
+          "col": 35
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/StopNaN.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/SimpleLitMetaPass.hlsl:6:35",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 35
+        },
+        "end": {
+          "line": 6,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/SimpleLitMetaPass.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:6:1",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 1
+        },
+        "end": {
+          "line": 6,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl:8:5",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 5
+        },
+        "end": {
+          "line": 8,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/UnlitMetaPass.hlsl:6:34",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/UnlitMetaPass.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 34
+        },
+        "end": {
+          "line": 6,
+          "col": 42
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/UnlitMetaPass.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Utils/Universal2D.hlsl:18:1",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 1
+        },
+        "end": {
+          "line": 18,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Utils/Universal2D.hlsl:20:5",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 5
+        },
+        "end": {
+          "line": 20,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Utils/Universal2D.hlsl:20:24",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 24
+        },
+        "end": {
+          "line": 20,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/Utils/Universal2D.hlsl:32:12",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 12
+        },
+        "end": {
+          "line": 32,
+          "col": 20
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Universal2D.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:1",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 1
+        },
+        "end": {
+          "line": 11,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 8
+        },
+        "end": {
+          "line": 16,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings:18:1:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 1
+        },
+        "end": {
+          "line": 18,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings:20:5:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 5
+        },
+        "end": {
+          "line": 20,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings:20:24:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 24
+        },
+        "end": {
+          "line": 20,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings:32:12:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 12
+        },
+        "end": {
+          "line": 32,
+          "col": 20
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/Universal2D.hlsl:32:frag",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:<URP>/Shaders/XR/XRMirrorView.hlsl:32:19",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 19
+        },
+        "end": {
+          "line": 32,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 21,
+          "col": 8
+        },
+        "end": {
+          "line": 24,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes:32:19:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 19
+        },
+        "end": {
+          "line": 32,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMirrorView.hlsl:32:VertQuad",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:21:8:Attributes",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl:27:29",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 29
+        },
+        "end": {
+          "line": 27,
+          "col": 37
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/PostProcessing/TemporalAA.shader:27:31",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 31
+        },
+        "end": {
+          "line": 27,
+          "col": 39
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/TemporalAA.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/Utils/Sampling.shader:27:37",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/Utils/Sampling.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 37
+        },
+        "end": {
+          "line": 27,
+          "col": 45
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/Sampling.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 30,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/XR/XRMirrorView.hlsl:32:1",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 1
+        },
+        "end": {
+          "line": 32,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/XR/XRMirrorView.hlsl:34:5",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 5
+        },
+        "end": {
+          "line": 34,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:<URP>/Shaders/XR/XRMirrorView.hlsl:48:21",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 21
+        },
+        "end": {
+          "line": 48,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 8
+        },
+        "end": {
+          "line": 30,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings:32:1:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 1
+        },
+        "end": {
+          "line": 32,
+          "col": 9
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMirrorView.hlsl:32:VertQuad",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings:34:5:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 5
+        },
+        "end": {
+          "line": 34,
+          "col": 13
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMirrorView.hlsl:32:VertQuad",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings:48:21:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 21
+        },
+        "end": {
+          "line": 48,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMirrorView.hlsl:48:FragBilinear",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMirrorView.hlsl:26:8:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20:<URP>/Shaders/XR/XRMotionVector.shader:59:27",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 27
+        },
+        "end": {
+          "line": 59,
+          "col": 37
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XRMotionVector.shader:43:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 20
+        },
+        "end": {
+          "line": 47,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:43",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes:59:27:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 27
+        },
+        "end": {
+          "line": 59,
+          "col": 37
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:59:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:43:20:Attributes",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20:<URP>/Shaders/XR/XRMotionVector.shader:59:13",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 13
+        },
+        "end": {
+          "line": 59,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20:<URP>/Shaders/XR/XRMotionVector.shader:61:17",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 61,
+          "col": 17
+        },
+        "end": {
+          "line": 61,
+          "col": 25
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20:<URP>/Shaders/XR/XRMotionVector.shader:81:24",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 24
+        },
+        "end": {
+          "line": 81,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRMotionVector.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XRMotionVector.shader:49:20",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 20
+        },
+        "end": {
+          "line": 55,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XRMotionVector.shader:49",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings:59:13:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 13
+        },
+        "end": {
+          "line": 59,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:59:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings:61:17:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 61,
+          "col": 17
+        },
+        "end": {
+          "line": 61,
+          "col": 25
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:59:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings:81:24:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 24
+        },
+        "end": {
+          "line": 81,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRMotionVector.shader:81:Frag",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRMotionVector.shader:49:20:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:17:5",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "fileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 5
+        },
+        "end": {
+          "line": 17,
+          "col": 15
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:18:21",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "fileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 21
+        },
+        "end": {
+          "line": 18,
+          "col": 31
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 16
+        },
+        "end": {
+          "line": 20,
+          "col": 11
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:<URP>/Shaders/XR/XROcclusionMesh.shader:31:23",
+      "symbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 23
+        },
+        "end": {
+          "line": 31,
+          "col": 33
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 16
+        },
+        "end": {
+          "line": 20,
+          "col": 11
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes:31:23:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Attributes",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 23
+        },
+        "end": {
+          "line": 31,
+          "col": 33
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 29,
+          "col": 11
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:<URP>/Shaders/XR/XROcclusionMesh.shader:31:9",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 17
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:<URP>/Shaders/XR/XROcclusionMesh.shader:33:13",
+      "symbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 13
+        },
+        "end": {
+          "line": 33,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 16
+        },
+        "end": {
+          "line": 29,
+          "col": 11
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings:31:9:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 17
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings:33:13:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
+      "name": "Varyings",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 13
+        },
+        "end": {
+          "line": 33,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:Vert",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:def:sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "symbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "ref:sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:31",
+      "symbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 31
+        },
+        "end": {
+          "line": 11,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:file:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "sym:struct:AttributesXR:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8
+        },
+        "end": {
+          "line": 9,
+          "col": 3
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5",
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "resolvedOverloadKey": null,
+      "callsiteId": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR:11:31:read",
+      "symbolId": "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "name": "AttributesXR",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 31
+        },
+        "end": {
+          "line": 11,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:11:VertVisibilityMeshXR",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:struct:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:5:8:AttributesXR",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    }
+  ]
+}

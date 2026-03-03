@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.738Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.869Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9BbWJpZW50T2NjbHVzaW9uLmhsc2w",
@@ -72,7 +72,9 @@
     "sym:macro:AMBIENT_OCCLUSION_INCLUDED:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:2:9:AMBIENT_OCCLUSION_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:4:11",
+    "symv2gen:include:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:5:11",
+    "symv2gen:include:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl",
     "sym:macro:sampler_ScreenSpaceOcclusionTexture:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:11:9",
     "symv2gen:macro:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:11:9:sampler_ScreenSpaceOcclusionTexture",
     "sym:struct:AmbientOcclusionFactor:<URP>/ShaderLibrary/AmbientOcclusion.hlsl:13:8",

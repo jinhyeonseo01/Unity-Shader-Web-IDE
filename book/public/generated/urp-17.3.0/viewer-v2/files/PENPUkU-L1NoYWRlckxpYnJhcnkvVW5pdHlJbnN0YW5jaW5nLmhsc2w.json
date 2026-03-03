@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.736Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.865Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVW5pdHlJbnN0YW5jaW5nLmhsc2w",
@@ -190,6 +190,7 @@
     "sym:macro:UNITY_ACCESS_INSTANCED_PROP:<CORE>/ShaderLibrary/UnityInstancing.hlsl:276:13",
     "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:276:13:UNITY_ACCESS_INSTANCED_PROP",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityDOTSInstancing.hlsl:<CORE>/ShaderLibrary/UnityInstancing.hlsl:278:15",
+    "symv2gen:include:<CORE>/ShaderLibrary/UnityInstancing.hlsl:278:15:Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityDOTSInstancing.hlsl",
     "sym:macro:UNITY_SETUP_INSTANCE_ID:<CORE>/ShaderLibrary/UnityInstancing.hlsl:281:17",
     "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:281:17:UNITY_SETUP_INSTANCE_ID",
     "sym:macro:UNITY_INSTANCING_BUFFER_START:<CORE>/ShaderLibrary/UnityInstancing.hlsl:292:13",

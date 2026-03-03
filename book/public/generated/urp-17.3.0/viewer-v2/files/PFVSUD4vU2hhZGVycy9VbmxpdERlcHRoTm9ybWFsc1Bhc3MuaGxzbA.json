@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.815Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.009Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA",
@@ -64,7 +64,9 @@
     "sym:macro:UNIVERSAL_UNLIT_DEPTH_NORMALS_PASS_INCLUDED:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:2:9:UNIVERSAL_UNLIT_DEPTH_NORMALS_PASS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:4:11",
+    "symv2gen:include:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:6:15",
+    "symv2gen:include:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:6:15:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
     "sym:struct:Attributes:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:9:8",
     "symv2gen:struct:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:9:8:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:18:8",

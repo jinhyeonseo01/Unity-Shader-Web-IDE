@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.737Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.867Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVydGV4Q3ViZVNsaWNpbmcuaGxzbA",

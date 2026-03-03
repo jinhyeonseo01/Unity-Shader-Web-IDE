@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
-description: Canonical architecture and contracts for Worker-based IDE runtime (schema 3.0).
+description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-04
-spec_version: 3
+spec_version: 4
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -30,6 +30,7 @@ Monaco Main Thread
   -> Language Service Core
      -> ShaderLab Scope Router
      -> HLSL Parser + Semantic IR
+     -> Query Engine (single source of resolution/ranking truth)
      -> Domain Index + Context Router
      -> Resolver API
 ```
@@ -108,7 +109,8 @@ Query rule: route first, then resolve only in routed domain(s).
 
 ## 6. Resolver API Contract
 
-Providers must call resolver APIs only (no direct raw symbol scans):
+Providers must call resolver APIs only (no direct raw symbol scans).  
+Resolvers must delegate symbol/call/member/include decisions to the shared query engine:
 
 - `resolveCompletions(queryContext)`
 - `resolveDefinition(queryContext)`
@@ -124,9 +126,10 @@ Function completion labels should expose parameter signatures while keeping inse
 SignatureHelp overload ranking must prioritize exact argument-count matches before type-distance scoring.
 Call argument type inference used by overload ranking must use semantic expression typing (`inferExpressionTypeAtLine`) with project/include-aware symbols, not local-regex-only fallback.
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
+Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 
-## 7. Runtime Data Contract (Schema 3.0)
+## 7. Runtime Data Contract (Schema 4.0)
 
 Root: `book/public/generated/<version>/viewer-v2/**`
 
@@ -134,7 +137,7 @@ Root: `book/public/generated/<version>/viewer-v2/**`
 
 Required fields:
 
-- `schemaVersion: "3.0"`
+- `schemaVersion: "4.0"`
 - `files[]`
 - `includeGraph[]`
 - `languageCatalogPath`
@@ -192,11 +195,13 @@ Notifications:
 - Lexical-first baseline for keywords/types/intrinsics/directives.
 - Semantic tokens only for reliable identifier categories (decl/use/member/call).
 - `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
-- No semantic token override on preprocessor lines or comments.
+- Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` only to known macro identifiers.
+- No semantic token override in comments.
 - Comment context suppresses hover/completion/definition/reference/signature.
 - Semantic token resolver must use the same include-reachable symbol visibility model as definition/completion (type/macro/function sets filtered by include graph reachability).
 - Semantic token overlays must skip comment/string positions via lexical-context guard (no identifier semantic coloring in masked comment/string spans).
 - Identifier usage token classes (`function`/`parameter`/`variable`/`property`/`type`/`macro`) should prefer binding-resolution results so highlight categories track symbol resolution behavior.
+- Type-name fallback overlays should be low-priority and preserve struct-class tokens (`struct` preferred over generic `type` when both apply).
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
 - Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
@@ -208,6 +213,8 @@ Notifications:
 - `IndexStore` should maintain domain/global `symbolsByFileId` maps in addition to `symbolsByName` maps.
 - Include-reachable symbol-set builders (type/macro/function) should iterate by reachable file ids using file-index maps, not full-domain scans.
 - Caches for reachable name sets must be keyed by `doc.version + relevant domain counts + open include document versions` so speedups never bypass accuracy after edits.
+- Include graph resolution in query/preprocess hot paths should use prebuilt lookup maps (`byLiteral`, `byLine`, `range`) scoped by source file, not repeated full includeGraph scans.
+- Transitive include-target closure should use memoized BFS per source file and invalidate on include graph updates.
 
 ## 10.1 Editor Context Menu Positioning
 
@@ -220,7 +227,7 @@ Notifications:
 1. v1 runtime/outputs remain isolated and unaffected.
 2. Worker state is document-version aware; stale updates must not overwrite newer versions.
 3. Include graph and preprocessor active-branch must participate in definition/completion filtering.
-4. Schema 3.0 paths are canonical for v2 runtime.
+4. Schema 4.0 paths are canonical for v2 runtime.
 5. Deep-link query `file` + `line` + `col` must position Monaco cursor to the requested location on initial load.
 6. On tab switch and file-id remap (move/rename), runtime must keep URL `?file=` synced with current editor file.
 

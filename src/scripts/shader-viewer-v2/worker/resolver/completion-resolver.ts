@@ -2,10 +2,8 @@ import type { ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
 import { HLSL_INTRINSIC_NAMES } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
-import { normalizeTypeName } from "../semantic/type-system";
 import type { DocumentIndex } from "../types";
-import { routeQueryContext } from "../router/context-router";
-import { collectStructFieldSymbols, resolveMemberChain } from "./type-resolver";
+import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
 
 function toCompletion(
   label: string,
@@ -220,38 +218,14 @@ function collectSemanticCandidates(store: IndexStore, prefix: string): ViewerV2C
 }
 
 function collectMemberCandidates(
-  store: IndexStore,
-  doc: DocumentIndex,
+  engine: QueryEngine,
   expression: string,
   prefix: string,
   line: number,
+  col: number,
 ): ViewerV2CompletionItem[] {
-  const resolved = resolveMemberChain(store, doc, expression, line);
-  let fields = resolved.ok
-    ? collectStructFieldSymbols(store, doc, resolved.structTypeRefId || resolved.typeRefId || null)
-    : [];
-  if (!resolved.ok && fields.length === 0) {
-    const root = String(expression || "").split(".")[0]?.trim() || "";
-    // Fallback only after primary member-chain resolution fails.
-    // 1) Try explicit type name access (`TypeName.`)
-    if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(root)) {
-      fields = collectStructFieldSymbols(store, doc, `type:${root}`);
-    }
-    // 2) Try local symbol detail -> inferred type (`varName.`) when binding lookup is temporarily stale.
-    if (fields.length === 0 && root) {
-      const nearest = doc.symbols
-        .filter((symbol) => (
-          (symbol.kind === "variable" || symbol.kind === "parameter")
-          && symbol.name === root
-          && symbol.range.start.line <= line
-        ))
-        .sort((a, b) => b.range.start.line - a.range.start.line)[0] || null;
-      const inferredType = normalizeTypeName(nearest?.detail || null);
-      if (inferredType) {
-        fields = collectStructFieldSymbols(store, doc, `type:${inferredType}`);
-      }
-    }
-  }
+  const memberName = String(prefix || "").trim();
+  const fields = engine.resolveMemberCandidates({ line, col }, expression, memberName);
   if (fields.length === 0) return [];
   const out: ViewerV2CompletionItem[] = [];
   for (const field of fields) {
@@ -269,9 +243,10 @@ export function resolveCompletions(
   fileId: string,
   position: { line: number; col: number },
 ): ViewerV2CompletionItem[] {
-  const doc = store.getDocument(fileId);
-  if (!doc) return [];
-  const context = routeQueryContext(doc, position);
+  const engine = createQueryEngine(store, fileId);
+  if (!engine) return [];
+  const doc = engine.doc;
+  const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
 
   if (context.kind === "IncludeLiteral") {
@@ -287,7 +262,7 @@ export function resolveCompletions(
     return collectSemanticCandidates(store, context.activePrefix);
   }
   if (context.kind === "MemberAccess" && context.memberExpression) {
-    return collectMemberCandidates(store, doc, context.memberExpression, context.activePrefix, position.line);
+    return collectMemberCandidates(engine, context.memberExpression, context.activePrefix, position.line, position.col);
   }
   if (context.kind === "TypePos") {
     return collectTypeCandidates(store, doc, context.activePrefix);

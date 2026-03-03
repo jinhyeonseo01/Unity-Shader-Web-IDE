@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.738Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.868Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVm9sdW1lUmVuZGVyaW5nLmhsc2w",
@@ -328,6 +328,7 @@
     "sym:macro:UNITY_VOLUME_RENDERING_INCLUDED:<CORE>/ShaderLibrary/VolumeRendering.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/VolumeRendering.hlsl:2:9:UNITY_VOLUME_RENDERING_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonLighting.hlsl:<CORE>/ShaderLibrary/VolumeRendering.hlsl:4:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/VolumeRendering.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonLighting.hlsl",
     "sym:function:TransmittanceFromOpticalDepth:<CORE>/ShaderLibrary/VolumeRendering.hlsl:12:7",
     "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:12:7:TransmittanceFromOpticalDepth",
     "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:12:43:opticalDepth",

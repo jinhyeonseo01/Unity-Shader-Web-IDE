@@ -23,7 +23,19 @@ type NameSetCacheEntry = {
   names: Set<string>;
 };
 
+export type ReachableTypeNameBuckets = {
+  allNames: Set<string>;
+  structNames: Set<string>;
+  aliasOrCbufferNames: Set<string>;
+};
+
+type TypeBucketCacheEntry = {
+  key: string;
+  buckets: ReachableTypeNameBuckets;
+};
+
 const reachableTypeNameSetCache = new Map<string, NameSetCacheEntry>();
+const reachableTypeBucketCache = new Map<string, TypeBucketCacheEntry>();
 const reachableMacroNameSetCache = new Map<string, NameSetCacheEntry>();
 const reachableFunctionNameSetCache = new Map<string, NameSetCacheEntry>();
 
@@ -103,32 +115,47 @@ export function collectReachableFunctionCandidates(
 }
 
 export function collectReachableTypeNameSet(store: IndexStore, doc: DocumentIndex): Set<string> {
+  return collectReachableTypeNameBuckets(store, doc).allNames;
+}
+
+export function collectReachableTypeNameBuckets(store: IndexStore, doc: DocumentIndex): ReachableTypeNameBuckets {
   const key = buildReachableSetCacheKey(store, doc, "type");
-  const cached = readCachedNameSet(reachableTypeNameSetCache, doc.fileId, key);
-  if (cached) return cached;
+  const cachedBucket = reachableTypeBucketCache.get(doc.fileId);
+  if (cachedBucket && cachedBucket.key === key) return cachedBucket.buckets;
 
   const reachable = collectReachableFileIds(store, doc.fileId);
-  const names = new Set<string>();
-  const push = (value: string | null | undefined) => {
+  const allNames = new Set<string>();
+  const structNames = new Set<string>();
+  const aliasOrCbufferNames = new Set<string>();
+  const push = (kind: ViewerV2Symbol["kind"], value: string | null | undefined) => {
     const normalized = String(value || "").trim().toLowerCase();
     if (!normalized) return;
-    names.add(normalized);
+    allNames.add(normalized);
+    if (kind === "struct") structNames.add(normalized);
+    else if (kind === "type-alias" || kind === "cbuffer") aliasOrCbufferNames.add(normalized);
   };
 
   for (const fileId of reachable) {
     for (const symbol of store.getDomainSymbolsByFileId("type", fileId)) {
       if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-      push(symbol.name);
+      push(symbol.kind, symbol.name);
     }
   }
   for (const openDoc of collectReachableOpenDocuments(store, doc.fileId)) {
     for (const symbol of openDoc.symbols) {
       if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
-      push(symbol.name);
+      push(symbol.kind, symbol.name);
     }
   }
 
-  return writeCachedNameSet(reachableTypeNameSetCache, doc.fileId, key, names);
+  const buckets: ReachableTypeNameBuckets = {
+    allNames,
+    structNames,
+    aliasOrCbufferNames,
+  };
+  reachableTypeBucketCache.set(doc.fileId, { key, buckets });
+  writeCachedNameSet(reachableTypeNameSetCache, doc.fileId, key, allNames);
+  return buckets;
 }
 
 export function collectReachableMacroNameSet(store: IndexStore, doc: DocumentIndex): Set<string> {

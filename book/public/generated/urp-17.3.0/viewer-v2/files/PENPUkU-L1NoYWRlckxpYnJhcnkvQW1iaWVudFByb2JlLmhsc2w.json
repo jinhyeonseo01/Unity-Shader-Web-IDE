@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.703Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.819Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w",
@@ -80,6 +80,7 @@
     "sym:macro:__AMBIENTPROBE_HLSL__:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/AmbientProbe.hlsl:2:9:__AMBIENTPROBE_HLSL__",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/AmbientProbe.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/SphericalHarmonics.hlsl",
     "sym:function:ReconvolveAmbientProbeWithPower:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6",
     "symv2gen:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:6:ReconvolveAmbientProbeWithPower",
     "symv2gen:parameter:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:44:diffusePower",

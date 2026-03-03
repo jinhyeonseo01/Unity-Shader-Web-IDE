@@ -3,6 +3,7 @@ import { parseShaderLabScopeRouter } from "./shaderlab-router";
 import { parseHlslWithAstAdapter } from "./ast/hlsl-ast-adapter";
 import { preprocessHlslSource } from "./preprocess/hlsl-preprocessor";
 import { buildSemanticIr } from "./semantic-ir/builder";
+import type { ViewerV2Reference, ViewerV2Symbol } from "../types";
 
 function hashString(input: string): string {
   let hash = 2166136261;
@@ -30,16 +31,24 @@ function parseTokenOnlyDocument(params: {
   }> = [];
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     const line = lines[lineNo - 1] || "";
+    const preprocessor = /^\s*#/.test(line);
+    const directive = /^\s*#\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(line);
+    const directiveName = String(directive?.[1] || "").toLowerCase();
     const regex = /\b[A-Za-z_][A-Za-z0-9_]*\b/g;
     let match: RegExpExecArray | null = null;
     while ((match = regex.exec(line)) !== null) {
       const name = match[0];
+      const lowered = name.toLowerCase();
+      const tail = line.slice(match.index + name.length);
+      const hint = preprocessor
+        ? ((lowered === directiveName || lowered === "defined") ? "pragma" : "macro")
+        : (/^\s*\(/.test(tail) ? "function" : (/[A-Z]/.test(name[0]) ? "type" : "value"));
       tokens.push({
         name,
         line: lineNo,
         startCol: match.index + 1,
         endCol: match.index + name.length + 1,
-        hint: /[A-Z]/.test(name[0]) ? "type" : "value",
+        hint,
       });
     }
   }
@@ -78,6 +87,8 @@ function parseTokenOnlyDocument(params: {
       defines: new Set<string>(),
       includeDirectives: [],
       hasUnbalancedConditionals: false,
+      branchFrames: [],
+      lineStates: new Map(),
     },
     source,
     lines,
@@ -93,6 +104,71 @@ function parseTokenOnlyDocument(params: {
     degradedMode: true,
     degradedReason: "parse-failed",
   };
+}
+
+function branchStateAtLine(
+  preprocess: DocumentIndex["preprocess"],
+  lineNo: number,
+): { branchState: "active" | "inactive" | "unknown"; guardExpr: string | null } {
+  const lineState = preprocess.lineStates.get(lineNo);
+  if (lineState) {
+    return {
+      branchState: lineState.branchState,
+      guardExpr: lineState.guardExpr || null,
+    };
+  }
+  if (preprocess.activeLines.has(lineNo)) return { branchState: "active", guardExpr: null };
+  if (preprocess.inactiveLines.has(lineNo)) return { branchState: "inactive", guardExpr: null };
+  return { branchState: "unknown", guardExpr: null };
+}
+
+function buildSymbolKey(symbol: ViewerV2Symbol): string {
+  const signature = String(symbol.signature || "").trim();
+  const container = String(symbol.containerSymbolId || "");
+  const scope = String(symbol.scopeId || "");
+  return `${symbol.kind}:${symbol.fileId}:${symbol.name}:${signature}:${container}:${scope}`;
+}
+
+function annotateSymbols(
+  symbols: ViewerV2Symbol[],
+  preprocess: DocumentIndex["preprocess"],
+): ViewerV2Symbol[] {
+  return symbols.map((symbol) => {
+    const lineState = branchStateAtLine(preprocess, symbol.range.start.line);
+    const phase = symbol.kind === "function" || symbol.kind === "struct" || symbol.kind === "cbuffer"
+      ? "definition"
+      : "declaration";
+    return {
+      ...symbol,
+      symbolKey: symbol.symbolKey || buildSymbolKey(symbol),
+      branchState: symbol.branchState || lineState.branchState,
+      guardExpr: symbol.guardExpr ?? lineState.guardExpr,
+      declContext: symbol.declContext || {
+        phase,
+        scopePath: symbol.scopeId ? [symbol.scopeId] : undefined,
+      },
+    };
+  });
+}
+
+function annotateReferences(
+  references: ViewerV2Reference[],
+  preprocess: DocumentIndex["preprocess"],
+  symbolsById: Map<string, ViewerV2Symbol>,
+): ViewerV2Reference[] {
+  return references.map((reference) => {
+    const lineState = branchStateAtLine(preprocess, reference.range.start.line);
+    const target = symbolsById.get(reference.symbolId);
+    return {
+      ...reference,
+      resolvedSymbolId: reference.resolvedSymbolId || target?.symbolId || null,
+      resolvedOverloadKey: reference.resolvedOverloadKey || target?.signatureHash || null,
+      branchState: reference.branchState || lineState.branchState,
+      callsiteId: reference.callsiteId || (reference.refKind === "call"
+        ? `callsite:${reference.fileId}:${reference.range.start.line}:${reference.range.start.col}:${reference.name}`
+        : null),
+    };
+  });
 }
 
 export function parseDocument(params: {
@@ -130,10 +206,13 @@ export function parseDocument(params: {
         lineLimit: null,
         previousAst: params.previousAst || null,
       });
+      const symbols = annotateSymbols(hlsl.symbols, preprocess);
+      const symbolById = new Map(symbols.map((item) => [item.symbolId, item]));
+      const references = annotateReferences(hlsl.references, preprocess, symbolById);
       const semanticIr = buildSemanticIr({
         fileId: params.fileId,
-        symbols: hlsl.symbols,
-        references: hlsl.references,
+        symbols,
+        references,
         localScopes: hlsl.localScopes,
       });
       return {
@@ -144,8 +223,8 @@ export function parseDocument(params: {
         preprocess,
         source: normalizedSource,
         lines,
-        symbols: hlsl.symbols,
-        references: hlsl.references,
+        symbols,
+        references,
         diagnostics: hlsl.diagnostics,
         outline: hlsl.outline,
         tokens: hlsl.tokens,
@@ -193,10 +272,13 @@ export function parseDocument(params: {
       allScopes.push(...hlsl.localScopes);
     }
 
+    const symbols = annotateSymbols(allSymbols, preprocess);
+    const symbolById = new Map(symbols.map((item) => [item.symbolId, item]));
+    const references = annotateReferences(allReferences, preprocess, symbolById);
     const semanticIr = buildSemanticIr({
       fileId: params.fileId,
-      symbols: allSymbols,
-      references: allReferences,
+      symbols,
+      references,
       localScopes: allScopes,
     });
 
@@ -208,8 +290,8 @@ export function parseDocument(params: {
       preprocess,
       source: normalizedSource,
       lines,
-      symbols: allSymbols,
-      references: allReferences,
+      symbols,
+      references,
       diagnostics: allDiagnostics,
       outline: allOutline,
       tokens: allTokens,

@@ -1,5 +1,6 @@
 import type {
   ViewerV2Binding,
+  ViewerV2BranchState,
   ViewerV2Diagnostic,
   ViewerV2DomainKind,
   ViewerV2LocalScope,
@@ -36,12 +37,28 @@ export type PreprocessIncludeDirective = {
   targetFileId?: string | null;
 };
 
+export type PreprocessBranchFrame = {
+  startLine: number;
+  endLine: number;
+  directive: "if" | "ifdef" | "ifndef" | "elif" | "else" | "region";
+  guardExpr: string | null;
+  branchState: ViewerV2BranchState;
+};
+
+export type PreprocessLineState = {
+  line: number;
+  branchState: ViewerV2BranchState;
+  guardExpr: string | null;
+};
+
 export type PreprocessState = {
   activeLines: Set<number>;
   inactiveLines: Set<number>;
   defines: Set<string>;
   includeDirectives: PreprocessIncludeDirective[];
   hasUnbalancedConditionals: boolean;
+  branchFrames: PreprocessBranchFrame[];
+  lineStates: Map<number, PreprocessLineState>;
 };
 
 export type SemanticTokenEntry = {
@@ -74,7 +91,7 @@ export type DocumentIndex = {
 };
 
 export type ProjectIndexConfig = {
-  schemaVersion: "3.0";
+  schemaVersion: "4.0";
   catalog: UnityLanguageCatalog;
   files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
   domains: Record<ViewerV2DomainKind, {

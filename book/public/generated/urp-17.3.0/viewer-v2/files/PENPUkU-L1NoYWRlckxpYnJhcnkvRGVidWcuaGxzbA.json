@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.715Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.833Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWcuaGxzbA",
@@ -232,7 +232,9 @@
     "sym:macro:UNITY_DEBUG_INCLUDED:<CORE>/ShaderLibrary/Debug.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:2:9:UNITY_DEBUG_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<CORE>/ShaderLibrary/Debug.hlsl:4:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/Debug.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<CORE>/ShaderLibrary/Debug.hlsl:5:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/Debug.hlsl:5:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
     "sym:macro:DEBUG_COLORS_COUNT:<CORE>/ShaderLibrary/Debug.hlsl:8:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:8:9:DEBUG_COLORS_COUNT",
     "sym:macro:kDebugColorBlack:<CORE>/ShaderLibrary/Debug.hlsl:9:9",

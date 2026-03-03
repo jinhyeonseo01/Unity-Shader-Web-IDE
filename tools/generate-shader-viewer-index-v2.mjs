@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectUnityLanguageCatalog } from "./collect-unity-language-catalog.mjs";
 
-const SCHEMA_VERSION = "3.0";
+const SCHEMA_VERSION = "4.0";
 const DEFAULT_CHUNK_TARGET_BYTES = 1024 * 1024;
 const CHUNK_TARGET_BYTES = Number.isInteger(Number(process.env.SHADER_VIEWER_V2_CHUNK_TARGET_BYTES))
   && Number(process.env.SHADER_VIEWER_V2_CHUNK_TARGET_BYTES) >= 128 * 1024
@@ -34,6 +34,22 @@ const HLSL_FUNCTION_QUALIFIERS = new Set([
   "UNITY_NOINLINE",
   "UNITY_FLATTEN",
   "UNITY_BRANCH",
+]);
+const IDENTIFIER_SKIP_KEYWORDS = new Set([
+  "if",
+  "else",
+  "for",
+  "while",
+  "switch",
+  "case",
+  "return",
+  "break",
+  "continue",
+  "discard",
+  "do",
+  "true",
+  "false",
+  "defined",
 ]);
 
 function parseCliArgs(argv) {
@@ -483,6 +499,7 @@ function emitStructLikeFields({
       const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
       symbolSink.push({
         symbolId: generatedSymbolId("field", fileId, fieldLine, fieldCol, field.name),
+        symbolKey: `field:${fileId}:${containerSymbolId}:${field.name}:${fieldLine}`,
         fileId,
         kind: "field",
         name: field.name,
@@ -491,6 +508,7 @@ function emitStructLikeFields({
         scopeId,
         containerSymbolId,
         sourceKind: "generated",
+        branchState: "unknown",
       });
     }
   }
@@ -514,6 +532,7 @@ function emitStructLikeBlock({
   const scopeId = `scope:${kind}:${fileId}:${lineNo}`;
   symbolSink.push({
     symbolId,
+    symbolKey: `${kind}:${fileId}:${name}:${lineNo}`,
     fileId,
     kind,
     name,
@@ -521,6 +540,7 @@ function emitStructLikeBlock({
     detail,
     scopeId,
     sourceKind: "generated",
+    branchState: "unknown",
   });
   scopeSink.push({
     scopeId,
@@ -563,12 +583,35 @@ function parseHlslRegionSymbols(params) {
       continue;
     }
 
+    const includeMatch = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
+    if (includeMatch) {
+      const literal = (includeMatch[1] || includeMatch[2] || "").trim();
+      if (literal) {
+        const col = line.indexOf(literal) + 1;
+        symbolSink.push({
+          symbolId: generatedSymbolId("include", fileId, i, col, literal),
+          symbolKey: `include:${fileId}:${literal}`,
+          fileId,
+          kind: "include",
+          name: literal,
+          range: makeRange(i, col, i, col + literal.length),
+          detail: "include",
+          scopeId: rootScopeId,
+          sourceKind: "generated",
+          branchState: "unknown",
+        });
+      }
+      i += 1;
+      continue;
+    }
+
     const defineMatch = /^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(line);
     if (defineMatch) {
       const name = defineMatch[1];
       const col = line.indexOf(name) + 1;
       symbolSink.push({
         symbolId: generatedSymbolId("macro", fileId, i, col, name),
+        symbolKey: `macro:${fileId}:${name}`,
         fileId,
         kind: "macro",
         name,
@@ -578,6 +621,7 @@ function parseHlslRegionSymbols(params) {
         hover: trimmed,
         scopeId: rootScopeId,
         sourceKind: "generated",
+        branchState: "unknown",
       });
       i += 1;
       continue;
@@ -631,6 +675,7 @@ function parseHlslRegionSymbols(params) {
       const fnScopeId = `scope:function:${fileId}:${fn.nameLine}:${fn.name}`;
       symbolSink.push({
         symbolId: fnSymbolId,
+        symbolKey: `function:${fileId}:${fn.name}:${String(fn.signature || "").trim()}`,
         fileId,
         kind: "function",
         name: fn.name,
@@ -641,6 +686,7 @@ function parseHlslRegionSymbols(params) {
         overloadGroupId: `ovl:${fileId}:${fn.name}`,
         signatureHash: hashString(fn.signature || `${fn.name}()`),
         sourceKind: "generated",
+        branchState: "unknown",
       });
       scopeSink.push({
         scopeId: fnScopeId,
@@ -653,6 +699,7 @@ function parseHlslRegionSymbols(params) {
       for (const param of parseFunctionParams(lines, fn)) {
         symbolSink.push({
           symbolId: generatedSymbolId("parameter", fileId, param.line, param.col, param.name),
+          symbolKey: `parameter:${fileId}:${fn.name}:${param.name}:${param.line}`,
           fileId,
           kind: "parameter",
           name: param.name,
@@ -661,6 +708,7 @@ function parseHlslRegionSymbols(params) {
           scopeId: fnScopeId,
           containerSymbolId: fnSymbolId,
           sourceKind: "generated",
+          branchState: "unknown",
         });
       }
 
@@ -691,6 +739,7 @@ function parseHlslRegionSymbols(params) {
         for (const decl of localDecl.names) {
           symbolSink.push({
             symbolId: generatedSymbolId("variable", fileId, decl.line, decl.col, decl.name),
+            symbolKey: `variable:${fileId}:${decl.name}:${decl.line}:${decl.col}`,
             fileId,
             kind: "variable",
             name: decl.name,
@@ -699,6 +748,7 @@ function parseHlslRegionSymbols(params) {
             scopeId: fnScopeId,
             containerSymbolId: fnSymbolId,
             sourceKind: "generated",
+            branchState: "unknown",
           });
         }
         localLine = Math.max(localLine + 1, localDecl.endLine + 1);
@@ -713,6 +763,7 @@ function parseHlslRegionSymbols(params) {
         for (const decl of globalDecl.names) {
           symbolSink.push({
             symbolId: generatedSymbolId("variable", fileId, decl.line, decl.col, decl.name),
+            symbolKey: `variable:${fileId}:${decl.name}:${decl.line}:${decl.col}`,
             fileId,
             kind: "variable",
             name: decl.name,
@@ -720,6 +771,7 @@ function parseHlslRegionSymbols(params) {
             detail: globalDecl.typeName,
             scopeId: rootScopeId,
             sourceKind: "generated",
+            branchState: "unknown",
           });
         }
         i = globalDecl.endLine + 1;
@@ -729,6 +781,76 @@ function parseHlslRegionSymbols(params) {
 
     i += 1;
   }
+}
+
+function extractIdentifiers(line) {
+  const cleaned = stripLineComment(line);
+  const out = [];
+  const regex = /\b[A-Za-z_][A-Za-z0-9_]*\b/g;
+  let match = null;
+  while ((match = regex.exec(cleaned)) !== null) {
+    out.push({
+      name: match[0],
+      startCol: match.index + 1,
+      endCol: match.index + match[0].length + 1,
+    });
+  }
+  return out;
+}
+
+function findInnermostScope(localScopes, line) {
+  let best = null;
+  for (const scope of localScopes) {
+    if (line < scope.startLine || line > scope.endLine) continue;
+    if (!best) {
+      best = scope;
+      continue;
+    }
+    const bestSpan = Math.max(1, best.endLine - best.startLine);
+    const span = Math.max(1, scope.endLine - scope.startLine);
+    if (span < bestSpan) best = scope;
+  }
+  return best;
+}
+
+function collectScopeChain(localScopes, scopeId) {
+  if (!scopeId) return [];
+  const byId = new Map(localScopes.map((scope) => [scope.scopeId, scope]));
+  const out = [];
+  let cursor = scopeId;
+  while (cursor) {
+    out.push(cursor);
+    cursor = byId.get(cursor)?.parentScopeId || null;
+  }
+  return out;
+}
+
+function resolveUsageSymbol(symbols, name, line, scopeChain) {
+  const candidates = symbols
+    .filter((symbol) => symbol.name === name && symbol.range.start.line <= line);
+  if (candidates.length === 0) return null;
+  const scopeIndex = new Map(scopeChain.map((scopeId, index) => [scopeId, index]));
+  candidates.sort((a, b) => {
+    const aDist = scopeIndex.has(String(a.scopeId || "")) ? scopeIndex.get(String(a.scopeId || "")) : Number.MAX_SAFE_INTEGER;
+    const bDist = scopeIndex.has(String(b.scopeId || "")) ? scopeIndex.get(String(b.scopeId || "")) : Number.MAX_SAFE_INTEGER;
+    if (aDist !== bDist) return aDist - bDist;
+    const aLineDelta = Math.abs(line - a.range.start.line);
+    const bLineDelta = Math.abs(line - b.range.start.line);
+    if (aLineDelta !== bLineDelta) return aLineDelta - bLineDelta;
+    return String(a.symbolId || "").localeCompare(String(b.symbolId || ""), "en", { sensitivity: "base" });
+  });
+  return candidates[0] || null;
+}
+
+function inferAccessMode(lineText, startCol, endCol) {
+  const left = lineText.slice(0, Math.max(0, startCol - 1));
+  const right = lineText.slice(Math.max(0, endCol - 1));
+  if (/^\s*\(/.test(right)) return "call";
+  if (/^\s*(\+\+|--)/.test(right)) return "write";
+  if (/(?:\+\+|--)\s*$/.test(left)) return "write";
+  const assignment = /^\s*([+\-*/%&|^]?=)/.exec(right);
+  if (assignment && !/^(==|!=|<=|>=)$/.test(assignment[1])) return "write";
+  return "read";
 }
 
 function extractFallbackSemanticFromSource({ fileId, language, source, embeddedBlocks }) {
@@ -771,20 +893,103 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
     }
   }
 
-  const references = symbols.map((symbol) => ({
-    refId: `refv2gen:def:${symbol.symbolId}`,
-    symbolId: symbol.symbolId,
-    fileId: symbol.fileId,
-    name: symbol.name,
-    range: symbol.range,
-    refKind: "definition",
-    accessMode: "definition",
-    contextScopeId: symbol.scopeId || rootScopeId,
-  }));
+  const declarationPos = new Set(symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`));
+  const references = symbols.map((symbol) => {
+    const isInclude = symbol.kind === "include";
+    return {
+      refId: isInclude ? `refv2gen:include:${symbol.symbolId}` : `refv2gen:def:${symbol.symbolId}`,
+      symbolId: symbol.symbolId,
+      fileId: symbol.fileId,
+      name: symbol.name,
+      range: symbol.range,
+      refKind: isInclude ? "include" : "definition",
+      accessMode: isInclude ? "include" : "definition",
+      contextScopeId: symbol.scopeId || rootScopeId,
+      resolvedSymbolId: symbol.symbolId,
+      resolvedOverloadKey: symbol.signatureHash || null,
+      callsiteId: null,
+      branchState: "unknown",
+    };
+  });
+
+  const scanRanges = language === "hlsl"
+    ? [{ startLine: 1, endLine: lines.length }]
+    : (embeddedBlocks || []).map((block) => ({
+      startLine: Math.max(1, Number(block.contentStartLine || 1)),
+      endLine: Math.min(lines.length, Math.max(1, Number(block.contentEndLine || 1))),
+    }));
+
+  const usageRefSeen = new Set(references.map((ref) => ref.refId));
+  for (const range of scanRanges) {
+    for (let lineNo = range.startLine; lineNo <= range.endLine; lineNo += 1) {
+      const lineRaw = lines[lineNo - 1] || "";
+      if (/^\s*#/.test(lineRaw)) continue;
+      for (const identifier of extractIdentifiers(lineRaw)) {
+        const lowered = identifier.name.toLowerCase();
+        if (IDENTIFIER_SKIP_KEYWORDS.has(lowered)) continue;
+        if (declarationPos.has(`${lineNo}:${identifier.startCol}:${identifier.name}`)) continue;
+        const prevChar = lineRaw[identifier.startCol - 2] || "";
+        if (prevChar === "." || prevChar === ":" || prevChar === "#") continue;
+
+        const scope = findInnermostScope(localScopes, lineNo);
+        const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
+        const resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain);
+        if (!resolved) continue;
+        const accessMode = inferAccessMode(lineRaw, identifier.startCol, identifier.endCol);
+        const refKind = accessMode === "call" ? "call" : accessMode === "write" ? "write" : "read";
+        const refId = `refv2gen:use:${resolved.symbolId}:${lineNo}:${identifier.startCol}:${refKind}`;
+        if (usageRefSeen.has(refId)) continue;
+        usageRefSeen.add(refId);
+        references.push({
+          refId,
+          symbolId: resolved.symbolId,
+          fileId,
+          name: identifier.name,
+          range: makeRange(lineNo, identifier.startCol, lineNo, identifier.endCol),
+          refKind,
+          accessMode,
+          contextScopeId: scope?.scopeId || rootScopeId,
+          callsiteId: refKind === "call" ? `callsite:${fileId}:${lineNo}:${identifier.startCol}:${identifier.name}` : null,
+          resolvedSymbolId: resolved.symbolId,
+          resolvedOverloadKey: resolved.signatureHash || null,
+          branchState: "unknown",
+        });
+      }
+
+      const attrRegex = /\[\s*([A-Za-z_][A-Za-z0-9_]*)/g;
+      let attrMatch = null;
+      while ((attrMatch = attrRegex.exec(lineRaw)) !== null) {
+        const name = attrMatch[1];
+        const startCol = attrMatch.index + attrMatch[0].indexOf(name) + 1;
+        if (declarationPos.has(`${lineNo}:${startCol}:${name}`)) continue;
+        const scope = findInnermostScope(localScopes, lineNo);
+        const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
+        const resolved = resolveUsageSymbol(symbols, name, lineNo, scopeChain);
+        if (!resolved) continue;
+        const refId = `refv2gen:attr:${resolved.symbolId}:${lineNo}:${startCol}`;
+        if (usageRefSeen.has(refId)) continue;
+        usageRefSeen.add(refId);
+        references.push({
+          refId,
+          symbolId: resolved.symbolId,
+          fileId,
+          name,
+          range: makeRange(lineNo, startCol, lineNo, startCol + name.length),
+          refKind: "attribute",
+          accessMode: "attribute",
+          contextScopeId: scope?.scopeId || rootScopeId,
+          callsiteId: null,
+          resolvedSymbolId: resolved.symbolId,
+          resolvedOverloadKey: resolved.signatureHash || null,
+          branchState: "unknown",
+        });
+      }
+    }
+  }
 
   return {
     symbols: dedupeBy(symbols, (symbol) => symbol.symbolId),
-    references,
+    references: dedupeBy(references, (reference) => reference.refId),
     localScopes: dedupeBy(localScopes, (scope) => scope.scopeId),
   };
 }
@@ -803,8 +1008,12 @@ function normalizeTypeName(typeName) {
 }
 
 function normalizeV1Symbol(symbol) {
+  const signature = String(symbol.signature || "").trim();
+  const symbolKey = symbol.symbolKey
+    || `${symbol.kind}:${symbol.fileId}:${symbol.name}:${signature}:${String(symbol.scopeId || "")}:${String(symbol.containerSymbolId || "")}`;
   return {
     symbolId: symbol.symbolId,
+    symbolKey,
     fileId: symbol.fileId,
     kind: symbol.kind,
     name: symbol.name,
@@ -820,6 +1029,9 @@ function normalizeV1Symbol(symbol) {
     sourceKind: symbol.sourceKind || (symbol.fileId === "__builtin__" || symbol.builtin ? "builtin" : "user"),
     typeRefId: symbol.typeRefId || null,
     builtin: !!symbol.builtin,
+    guardExpr: symbol.guardExpr || null,
+    branchState: symbol.branchState || "unknown",
+    declContext: symbol.declContext || null,
   };
 }
 
@@ -834,6 +1046,10 @@ function normalizeV1Reference(reference) {
     refKind: reference.refKind || (isDefinition ? "definition" : "read"),
     accessMode: reference.accessMode || (isDefinition ? "definition" : "read"),
     contextScopeId: reference.contextScopeId || `scope:file:${reference.fileId}`,
+    callsiteId: reference.callsiteId || null,
+    resolvedSymbolId: reference.resolvedSymbolId || reference.symbolId || null,
+    resolvedOverloadKey: reference.resolvedOverloadKey || null,
+    branchState: reference.branchState || "unknown",
   };
 }
 
@@ -1312,7 +1528,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
         generatedAt,
         versionDir,
         buildVersion,
-        kind: "shader-viewer-domain-chunk-v3",
+        kind: "shader-viewer-domain-chunk-v4",
         domain,
         chunkKey: chunk.chunkKey,
         symbolCount: chunk.symbols.length,
@@ -1338,7 +1554,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       generatedAt,
       versionDir,
       buildVersion,
-      kind: "shader-viewer-domain-index-v3",
+      kind: "shader-viewer-domain-index-v4",
       domain,
       symbolCount: symbolsByDomain[domain].length,
       referenceCount: referencesByDomain[domain].length,
@@ -1359,7 +1575,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       generatedAt,
       versionDir,
       buildVersion,
-      kind: "shader-viewer-type-table-chunk-v3",
+      kind: "shader-viewer-type-table-chunk-v4",
       chunkKey,
       typeCount: typeChunks[i].length,
       types: typeChunks[i],
@@ -1384,7 +1600,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       generatedAt,
       versionDir,
       buildVersion,
-      kind: "shader-viewer-type-table-index-v3",
+      kind: "shader-viewer-type-table-index-v4",
       typeCount: typeData.types.length,
       chunkTargetBytes: CHUNK_TARGET_BYTES,
       chunks: typeChunkEntries,
@@ -1402,7 +1618,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       generatedAt,
       versionDir,
       buildVersion,
-      kind: "shader-viewer-binding-table-chunk-v3",
+      kind: "shader-viewer-binding-table-chunk-v4",
       chunkKey,
       bindingCount: bindingChunks[i].length,
       bindings: bindingChunks[i],
@@ -1427,7 +1643,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       generatedAt,
       versionDir,
       buildVersion,
-      kind: "shader-viewer-binding-table-index-v3",
+      kind: "shader-viewer-binding-table-index-v4",
       bindingCount: bindings.length,
       chunkTargetBytes: CHUNK_TARGET_BYTES,
       chunks: bindingChunkEntries,

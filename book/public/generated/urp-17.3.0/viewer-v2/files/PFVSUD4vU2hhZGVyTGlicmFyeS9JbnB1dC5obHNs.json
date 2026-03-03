@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.748Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.883Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Input.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9JbnB1dC5obHNs",
@@ -40,6 +40,7 @@
     "sym:macro:UNIVERSAL_INPUT_INCLUDED:<URP>/ShaderLibrary/Input.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/Input.hlsl:2:9:UNIVERSAL_INPUT_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl:<URP>/ShaderLibrary/Input.hlsl:6:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:6:11:Packages/com.unity.render-pipelines.universal-config/Runtime/ShaderConfig.cs.hlsl",
     "sym:macro:MAX_VISIBLE_LIGHTS_UBO:<URP>/ShaderLibrary/Input.hlsl:8:9",
     "symv2gen:macro:<URP>/ShaderLibrary/Input.hlsl:8:9:MAX_VISIBLE_LIGHTS_UBO",
     "sym:macro:MAX_VISIBLE_LIGHTS_SSBO:<URP>/ShaderLibrary/Input.hlsl:9:9",
@@ -47,7 +48,9 @@
     "sym:macro:USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA:<URP>/ShaderLibrary/Input.hlsl:12:9",
     "symv2gen:macro:<URP>/ShaderLibrary/Input.hlsl:12:9:USE_STRUCTURED_BUFFER_FOR_LIGHT_DATA",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderTypes.cs.hlsl:<URP>/ShaderLibrary/Input.hlsl:14:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:14:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderTypes.cs.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl:<URP>/ShaderLibrary/Input.hlsl:15:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:15:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl",
     "sym:macro:MAX_VISIBLE_LIGHTS:<URP>/ShaderLibrary/Input.hlsl:19:13",
     "symv2gen:macro:<URP>/ShaderLibrary/Input.hlsl:19:13:MAX_VISIBLE_LIGHTS",
     "sym:macro:MAX_VISIBLE_LIGHTS:<URP>/ShaderLibrary/Input.hlsl:22:13",
@@ -185,9 +188,14 @@
     "sym:macro:UNITY_PREV_MATRIX_I_M:<URP>/ShaderLibrary/Input.hlsl:222:9",
     "symv2gen:macro:<URP>/ShaderLibrary/Input.hlsl:222:9:UNITY_PREV_MATRIX_I_M",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl:<URP>/ShaderLibrary/Input.hlsl:228:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:228:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl:<URP>/ShaderLibrary/Input.hlsl:229:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:229:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalDOTSInstancing.hlsl:<URP>/ShaderLibrary/Input.hlsl:230:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:230:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalDOTSInstancing.hlsl",
     "sym:include:Packages/com.unity.visualeffectgraph/Shaders/VFXMatricesOverride.hlsl:<URP>/ShaderLibrary/Input.hlsl:234:11",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl:<URP>/ShaderLibrary/Input.hlsl:237:11"
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:234:11:Packages/com.unity.visualeffectgraph/Shaders/VFXMatricesOverride.hlsl",
+    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl:<URP>/ShaderLibrary/Input.hlsl:237:11",
+    "symv2gen:include:<URP>/ShaderLibrary/Input.hlsl:237:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl"
   ]
 }

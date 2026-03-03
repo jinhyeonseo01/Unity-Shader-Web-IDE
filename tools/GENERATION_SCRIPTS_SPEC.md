@@ -23,7 +23,7 @@ This document defines only structural contracts for generation scripts.
   - `tools/generate-all.mjs`
 - v1 runtime JSON:
   - `tools/generate-shader-viewer-index.mjs`
-- v2 runtime JSON (schema 3.0):
+- v2 runtime JSON (schema 4.0):
   - `tools/generate-shader-viewer-index-v2.mjs`
 - v2 catalog:
   - `tools/collect-unity-language-catalog.mjs`
@@ -55,7 +55,7 @@ Related docs generation:
 - `symbols/symbol-index.json`
 - `symbols/symbol-*.json`
 
-### 4.2 v2 Viewer (Schema 3.0)
+### 4.2 v2 Viewer (Schema 4.0)
 
 `book/public/generated/<version>/viewer-v2/**`
 
@@ -77,11 +77,13 @@ Chunking target: about 1MB per chunk with stable ordering.
   - `pnpm gen:shader-viewer-index-v2`
 - v2 verify:
   - `pnpm check:shader-viewer-index-v2`
+- v2 intellisense consistency check:
+  - `pnpm check:intellisense-v2`
 
 ## 6. Invariants
 
 1. `manifest.json` is global runtime index.
-2. v2 runtime consumes schema `3.0` contracts from `viewer-v2/**`.
+2. v2 runtime consumes schema `4.0` contracts from `viewer-v2/**`.
 3. Validation must run after generation before deploy.
 4. v1 and v2 outputs are independent and both must remain buildable.
 

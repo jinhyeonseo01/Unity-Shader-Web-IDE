@@ -84,6 +84,8 @@ export class ProjectStore {
 
   private readonly includeDependentsByTarget = new Map<string, Set<string>>();
 
+  private readonly includeTargetsTransitiveCache = new Map<string, Set<string>>();
+
   private readonly typeRefById = new Map<string, ViewerV2TypeRef>();
 
   private readonly typeRefIdsByName = new Map<string, string[]>();
@@ -113,6 +115,7 @@ export class ProjectStore {
     this.fieldsByContainerSymbolId.clear();
     this.includeTargetsBySource.clear();
     this.includeDependentsByTarget.clear();
+    this.includeTargetsTransitiveCache.clear();
     this.typeRefById.clear();
     this.typeRefIdsByName.clear();
     this.bindingsByName.clear();
@@ -365,6 +368,9 @@ export class ProjectStore {
   }
 
   getIncludeTargetsTransitive(fileId: string): Set<string> {
+    const cached = this.includeTargetsTransitiveCache.get(fileId);
+    if (cached) return new Set(cached);
+
     const out = new Set<string>();
     const queue = [...(this.includeTargetsBySource.get(fileId) || [])];
     while (queue.length > 0) {
@@ -375,6 +381,7 @@ export class ProjectStore {
       if (!children) continue;
       for (const child of children) queue.push(child);
     }
+    this.includeTargetsTransitiveCache.set(fileId, new Set(out));
     return out;
   }
 
@@ -397,6 +404,7 @@ export class ProjectStore {
   private rebuildIncludeGraphMaps(includeGraph: ProjectIndexConfig["includeGraph"]): void {
     this.includeTargetsBySource.clear();
     this.includeDependentsByTarget.clear();
+    this.includeTargetsTransitiveCache.clear();
     for (const edge of includeGraph || []) {
       const source = edge.sourceFileId || edge.fileId || "";
       const target = edge.target || "";

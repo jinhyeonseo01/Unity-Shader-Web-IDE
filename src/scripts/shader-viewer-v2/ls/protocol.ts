@@ -30,7 +30,7 @@ export type LSMapResponse = {
 export type LSRequestMap = {
   configureProject: {
     payload: {
-      schemaVersion: "3.0";
+      schemaVersion: "4.0";
       catalog: UnityLanguageCatalog;
       files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
       domains: Record<ViewerV2DomainKind, {

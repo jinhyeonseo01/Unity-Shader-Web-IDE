@@ -1,25 +1,37 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:50.478Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.712Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-04T05:48",
-  "kind": "shader-viewer-domain-index-v3",
+  "buildVersion": "2026-03-04T07:24",
+  "kind": "shader-viewer-domain-index-v4",
   "domain": "include",
-  "symbolCount": 981,
-  "referenceCount": 981,
+  "symbolCount": 1960,
+  "referenceCount": 1960,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
       "chunkKey": "include-0000",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0000.json",
-      "entryCount": 1530,
-      "byteSize": 1348097
+      "entryCount": 1268,
+      "byteSize": 1310045
     },
     {
       "chunkKey": "include-0001",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0001.json",
-      "entryCount": 432,
-      "byteSize": 386099
+      "entryCount": 1244,
+      "byteSize": 1304432
+    },
+    {
+      "chunkKey": "include-0002",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0002.json",
+      "entryCount": 1226,
+      "byteSize": 1300259
+    },
+    {
+      "chunkKey": "include-0003",
+      "path": "/generated/urp-17.3.0/viewer-v2/domains/include-0003.json",
+      "entryCount": 182,
+      "byteSize": 194177
     }
   ]
 }

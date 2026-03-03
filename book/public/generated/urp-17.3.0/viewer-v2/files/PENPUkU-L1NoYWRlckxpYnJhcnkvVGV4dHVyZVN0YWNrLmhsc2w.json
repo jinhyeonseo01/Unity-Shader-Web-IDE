@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.733Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.861Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZVN0YWNrLmhsc2w",
@@ -154,7 +154,9 @@
     "sym:macro:GRA_NO_UNORM:<CORE>/ShaderLibrary/TextureStack.hlsl:9:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/TextureStack.hlsl:9:9:GRA_NO_UNORM",
     "sym:include:VirtualTexturing.hlsl:<CORE>/ShaderLibrary/TextureStack.hlsl:11:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/TextureStack.hlsl:11:11:VirtualTexturing.hlsl",
     "sym:include:Packing.hlsl:<CORE>/ShaderLibrary/TextureStack.hlsl:12:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/TextureStack.hlsl:12:11:Packing.hlsl",
     "symv2gen:variable:<CORE>/ShaderLibrary/TextureStack.hlsl:16:14:information",
     "symv2gen:variable:<CORE>/ShaderLibrary/TextureStack.hlsl:16:27:visit",
     "sym:struct:StackInfo:<CORE>/ShaderLibrary/TextureStack.hlsl:21:16",

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.734Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.862Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w",
@@ -56,6 +56,7 @@
     "sym:macro:THREADING:<CORE>/ShaderLibrary/Threading.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:2:9:THREADING",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:31:11",
+    "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:31:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
     "sym:macro:_THREADING_IS_HW_SUPPORTED:<CORE>/ShaderLibrary/Threading.hlsl:43:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:43:9:_THREADING_IS_HW_SUPPORTED",
     "sym:macro:_THREADING_ENABLE_WAVE_EMULATION:<CORE>/ShaderLibrary/Threading.hlsl:44:9",
@@ -75,6 +76,8 @@
     "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:113:12:Group",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:121:18:wave",
     "sym:include:ThreadingEmuImpl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:195:15",
-    "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15"
+    "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:195:15:ThreadingEmuImpl.hlsl",
+    "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15",
+    "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:197:15:ThreadingSM6Impl.hlsl"
   ]
 }

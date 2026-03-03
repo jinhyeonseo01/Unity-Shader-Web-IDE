@@ -1,12 +1,12 @@
 import type { ViewerV2SemanticToken, ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import {
-  collectReachableFunctionNameSet,
   collectReachableMacroNameSet,
-  collectReachableTypeNameSet,
+  collectReachableTypeNameBuckets,
 } from "../semantic/intellisense-context";
 import { getLexicalContextAtPosition } from "../semantic/text-mask";
 import { createIdentifierResolverContext, resolveIdentifierBinding } from "./type-resolver";
+import { createQueryEngine } from "../semantic/query-engine";
 
 const TOKEN_TYPES = [
   "namespace",
@@ -22,7 +22,7 @@ const TOKEN_TYPES = [
   "number",
 ] as const;
 
-const TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary"] as const;
+const TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary", "inactive"] as const;
 
 const PRECEDENCE: Record<string, number> = {
   declaration: 5,
@@ -50,6 +50,10 @@ type ScannedToken = {
 
 function isPreprocessorLine(lineText: string): boolean {
   return /^\s*#/.test(String(lineText || ""));
+}
+
+function isConditionalPreprocessorLine(lineText: string): boolean {
+  return /^\s*#\s*(if|elif|ifdef|ifndef)\b/.test(String(lineText || ""));
 }
 
 function symbolTokenType(symbol: ViewerV2Symbol): string | null {
@@ -153,33 +157,50 @@ function tokenTypeFromBindingDeclKind(declKind: string | null | undefined): stri
   return null;
 }
 
-function isLikelyFunctionCallToken(lineText: string, tokenEndCol: number): boolean {
+function isLikelyFunctionCallToken(
+  lineText: string,
+  tokenEndCol: number,
+  nextLineText: string,
+): boolean {
   const tail = String(lineText || "").slice(Math.max(0, tokenEndCol - 1));
-  return /^\s*\(/.test(tail);
+  if (/^\s*\(/.test(tail)) return true;
+  return /^\s*$/.test(tail) && /^\s*\(/.test(String(nextLineText || ""));
 }
 
 export function resolveSemanticTokens(
   store: IndexStore,
   fileId: string,
 ): ViewerV2SemanticTokens {
-  const doc = store.getDocument(fileId);
-  if (!doc) {
+  const engine = createQueryEngine(store, fileId);
+  if (!engine) {
     return {
       tokenTypes: [...TOKEN_TYPES],
       tokenModifiers: [...TOKEN_MODIFIERS],
       tokens: [],
     };
   }
+  const doc = engine.doc;
 
   const lexicalSet = store.getLexicalSet();
-  const knownTypeNames = collectReachableTypeNameSet(store, doc);
+  const knownTypeBuckets = collectReachableTypeNameBuckets(store, doc);
+  const knownTypeNames = knownTypeBuckets.allNames;
+  const knownStructTypeNames = knownTypeBuckets.structNames;
+  const knownAliasLikeTypeNames = knownTypeBuckets.aliasOrCbufferNames;
   const knownMacroNames = collectReachableMacroNameSet(store, doc);
-  const knownFunctionNames = collectReachableFunctionNameSet(store, doc);
   const weighted = new Map<string, WeightedToken>();
   const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
   const lexicalContextCache = new Map<string, ReturnType<typeof getLexicalContextAtPosition>>();
   const bindingDeclKindCache = new Map<string, string | null>();
+  const callResolutionCache = new Map<string, ReturnType<NonNullable<typeof engine>["resolveCall"]>>();
   const identifierResolverContext = createIdentifierResolverContext(store, doc);
+
+  const attachBranchModifier = (line: number, input: string[] | undefined): string[] => {
+    const out = [...(input || [])];
+    if (engine.lineBranchState(line) === "inactive") {
+      out.push("inactive");
+    }
+    return [...new Set(out)];
+  };
 
   const isMaskedByLexicalContext = (line: number, col: number) => {
     const key = `${line}:${col}`;
@@ -190,11 +211,11 @@ export function resolveSemanticTokens(
   };
 
   const scannedTokens: ScannedToken[] = [];
+  const preprocessorTokens: ScannedToken[] = [];
   for (const token of doc.tokens) {
     const lineText = doc.lines[token.line - 1] || "";
     const lowered = token.name.toLowerCase();
     if (lexicalSet.has(lowered)) continue;
-    if (isPreprocessorLine(lineText)) continue;
     if (isMaskedByLexicalContext(token.line, token.startCol)) continue;
     const clamped = clampTokenRange(
       lineText,
@@ -202,7 +223,8 @@ export function resolveSemanticTokens(
       Math.max(1, token.endCol - token.startCol),
     );
     if (!clamped) continue;
-    scannedTokens.push({
+    const created = (isPreprocessorLine(lineText) ? preprocessorTokens : scannedTokens);
+    created.push({
       name: token.name,
       lowered,
       line: token.line,
@@ -211,7 +233,7 @@ export function resolveSemanticTokens(
       length: clamped.length,
       hint: token.hint,
       lineText,
-      callLike: isLikelyFunctionCallToken(lineText, token.endCol),
+      callLike: isLikelyFunctionCallToken(lineText, token.endCol, doc.lines[token.line] || ""),
     });
   }
 
@@ -222,6 +244,7 @@ export function resolveSemanticTokens(
     if (isMaskedByLexicalContext(symbol.range.start.line, symbol.range.start.col)) continue;
     const token = tokenFromSymbol(symbol, PRECEDENCE.declaration, doc.lines[symbol.range.start.line - 1] || "");
     if (!token) continue;
+    token.tokenModifiers = attachBranchModifier(token.line, token.tokenModifiers);
     trySetToken(weighted, token);
   }
 
@@ -246,7 +269,7 @@ export function resolveSemanticTokens(
         startCol: clamped.startCol,
         length: clamped.length,
         tokenType,
-        tokenModifiers: [],
+        tokenModifiers: attachBranchModifier(use.range.start.line, []),
         precedence: PRECEDENCE[use.useKind] || PRECEDENCE.read,
       };
       trySetToken(weighted, token);
@@ -255,7 +278,7 @@ export function resolveSemanticTokens(
 
   if (doc.degradedMode) {
     // In degraded mode we allow token-hint fallback so users keep baseline colors.
-    for (const token of scannedTokens) {
+    for (const token of [...scannedTokens, ...preprocessorTokens]) {
       const tokenType = fallbackTokenTypeFromHint(token.hint);
       if (!tokenType) continue;
       const weightedToken: WeightedToken = {
@@ -263,7 +286,7 @@ export function resolveSemanticTokens(
         startCol: token.startCol,
         length: token.length,
         tokenType,
-        tokenModifiers: [],
+        tokenModifiers: attachBranchModifier(token.line, []),
         precedence: PRECEDENCE.read,
       };
       trySetToken(weighted, weightedToken);
@@ -271,7 +294,8 @@ export function resolveSemanticTokens(
   }
 
   // Macro use-site highlight from indexed define symbols.
-  // Preprocessor declaration lines remain lexical-only (`#define` group tokens).
+  // Preprocessor declaration lines remain lexical-only (`#define` group tokens),
+  // but conditional directives (#if/#elif/#ifdef/#ifndef) may mark known macro identifiers.
   for (const token of scannedTokens) {
     if (!knownMacroNames.has(token.lowered)) continue;
     const weightedToken: WeightedToken = {
@@ -279,24 +303,44 @@ export function resolveSemanticTokens(
       startCol: token.startCol,
       length: token.length,
       tokenType: "macro",
-      tokenModifiers: [],
+      tokenModifiers: attachBranchModifier(token.line, []),
+      precedence: PRECEDENCE.read,
+    };
+    trySetToken(weighted, weightedToken);
+  }
+  for (const token of preprocessorTokens) {
+    if (!isConditionalPreprocessorLine(token.lineText)) continue;
+    if (!knownMacroNames.has(token.lowered)) continue;
+    const lowered = token.lowered;
+    if (lowered === "if" || lowered === "elif" || lowered === "ifdef" || lowered === "ifndef" || lowered === "defined") {
+      continue;
+    }
+    const weightedToken: WeightedToken = {
+      line: token.line,
+      startCol: token.startCol,
+      length: token.length,
+      tokenType: "macro",
+      tokenModifiers: attachBranchModifier(token.line, []),
       precedence: PRECEDENCE.read,
     };
     trySetToken(weighted, weightedToken);
   }
 
-  // Keep lexical-first policy, but add semantic type overlays for user-defined
-  // struct/alias/cbuffer names (including include-chain/open-doc declarations).
-  // This makes parameter/local declaration type names consistently visible.
+  // Keep lexical-first policy, but add low-priority semantic type overlays.
+  // Struct names keep their own token class; aliases/cbuffers stay `type`.
   for (const token of scannedTokens) {
     if (!knownTypeNames.has(token.lowered)) continue;
+    const tokenType = knownStructTypeNames.has(token.lowered)
+      ? "struct"
+      : (knownAliasLikeTypeNames.has(token.lowered) ? "type" : "type");
     const weightedToken: WeightedToken = {
       line: token.line,
       startCol: token.startCol,
       length: token.length,
-      tokenType: "type",
-      tokenModifiers: [],
-      precedence: PRECEDENCE.declaration,
+      tokenType,
+      tokenModifiers: attachBranchModifier(token.line, []),
+      // Keep this fallback lower than binding/use classifications.
+      precedence: PRECEDENCE.member,
     };
     trySetToken(weighted, weightedToken);
   }
@@ -304,17 +348,25 @@ export function resolveSemanticTokens(
   // Identifier usage classification aligned with resolver policy:
   // function/value/type/macro token kinds are inferred with include-reachable binding lookup.
   for (const token of scannedTokens) {
-    if (token.callLike && knownFunctionNames.has(token.lowered)) {
-      const weightedToken: WeightedToken = {
-        line: token.line,
-        startCol: token.startCol,
-        length: token.length,
-        tokenType: "function",
-        tokenModifiers: [],
-        precedence: PRECEDENCE.call,
-      };
-      trySetToken(weighted, weightedToken);
-      continue;
+    if (token.callLike) {
+      const callKey = `${token.line}:${token.endCol}`;
+      let callResolution = callResolutionCache.get(callKey);
+      if (!callResolution) {
+        callResolution = engine.resolveCall({ line: token.line, col: token.endCol + 1 });
+        callResolutionCache.set(callKey, callResolution);
+      }
+      if (callResolution?.best && callResolution.call.name === token.name) {
+        const weightedToken: WeightedToken = {
+          line: token.line,
+          startCol: token.startCol,
+          length: token.length,
+          tokenType: "function",
+          tokenModifiers: attachBranchModifier(token.line, []),
+          precedence: PRECEDENCE.call,
+        };
+        trySetToken(weighted, weightedToken);
+        continue;
+      }
     }
 
     const bindingKey = `${token.line}:${token.name}`;
@@ -332,7 +384,7 @@ export function resolveSemanticTokens(
       startCol: token.startCol,
       length: token.length,
       tokenType,
-      tokenModifiers: [],
+      tokenModifiers: attachBranchModifier(token.line, []),
       precedence: tokenType === "function" ? PRECEDENCE.call : PRECEDENCE.read,
     };
     trySetToken(weighted, weightedToken);

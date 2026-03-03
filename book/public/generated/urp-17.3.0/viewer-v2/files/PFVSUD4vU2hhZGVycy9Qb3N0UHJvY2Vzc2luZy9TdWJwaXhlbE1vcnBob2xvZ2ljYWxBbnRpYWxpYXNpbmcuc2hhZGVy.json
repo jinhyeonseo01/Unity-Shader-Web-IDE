@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.801Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.993Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy",
@@ -119,11 +119,14 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:13:5",
     "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:18:9",
     "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:32:27",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:32:27:SubpixelMorphologicalAntialiasingBridge.hlsl",
     "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:38:9",
     "sym:macro:USE_FULL_PRECISION_BLIT_TEXTURE:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:51:25:USE_FULL_PRECISION_BLIT_TEXTURE",
     "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:54:27",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:54:27:SubpixelMorphologicalAntialiasingBridge.hlsl",
     "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:60:9",
-    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27"
+    "sym:include:SubpixelMorphologicalAntialiasingBridge.hlsl:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader:66:27:SubpixelMorphologicalAntialiasingBridge.hlsl"
   ]
 }

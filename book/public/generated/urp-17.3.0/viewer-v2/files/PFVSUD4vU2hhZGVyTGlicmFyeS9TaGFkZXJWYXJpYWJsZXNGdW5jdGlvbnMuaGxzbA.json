@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.756Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.899Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuaGxzbA",
@@ -400,7 +400,9 @@
     "sym:macro:UNITY_SHADER_VARIABLES_FUNCTIONS_INCLUDED:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:2:9:UNITY_SHADER_VARIABLES_FUNCTIONS_INCLUDED",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:4:11",
+    "symv2gen:include:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:5:11",
+    "symv2gen:include:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingCommon.hlsl",
     "sym:function:GetVertexPositionInputs:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:22",
     "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:22:GetVertexPositionInputs",
     "symv2gen:parameter:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:53:positionOS",

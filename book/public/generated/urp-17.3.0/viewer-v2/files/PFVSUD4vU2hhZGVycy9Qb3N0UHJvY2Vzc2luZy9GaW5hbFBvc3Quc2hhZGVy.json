@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.796Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.988Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/FinalPost.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9GaW5hbFBvc3Quc2hhZGVy",
@@ -145,14 +145,21 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:16:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:16:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:17:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:17:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:18:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:18:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/ScreenCoordOverride.hlsl",
     "sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/FinalPost.shader:20:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/FinalPost.shader:20:17:HDR_INPUT",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:21:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:21:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:23:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:23:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:24:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:24:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:25:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:25:19:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/FinalPost.shader:31:16:_SourceSize",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/FinalPost.shader:32:16:_Grain_Params",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/FinalPost.shader:33:16:_Grain_TilingParams",
@@ -186,6 +193,7 @@
     "sym:macro:FSR_EASU_ONE_OVER_PAPER_WHITE:<URP>/Shaders/PostProcessing/FinalPost.shader:57:21",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/FinalPost.shader:57:21:FSR_EASU_ONE_OVER_PAPER_WHITE",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/FSRCommon.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:58:23",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:58:23:Packages/com.unity.render-pipelines.core/Runtime/PostProcessing/Shaders/FSRCommon.hlsl",
     "sym:function:FragFinalPost:<URP>/Shaders/PostProcessing/FinalPost.shader:61:15",
     "symv2gen:function:<URP>/Shaders/PostProcessing/FinalPost.shader:61:15:FragFinalPost",
     "symv2gen:parameter:<URP>/Shaders/PostProcessing/FinalPost.shader:61:38:input",
@@ -204,9 +212,11 @@
     "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/FinalPost.shader:166:9",
     "sym:pass:Pass 2:<URP>/Shaders/PostProcessing/FinalPost.shader:178:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:185:27",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:185:27:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl",
     "sym:subshader:SubShader 2:<URP>/Shaders/PostProcessing/FinalPost.shader:195:5",
     "sym:pass:Pass 3:<URP>/Shaders/PostProcessing/FinalPost.shader:199:9",
     "sym:pass:Pass 4:<URP>/Shaders/PostProcessing/FinalPost.shader:211:9",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:218:27"
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl:<URP>/Shaders/PostProcessing/FinalPost.shader:218:27",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/FinalPost.shader:218:27:Packages/com.unity.render-pipelines.universal/Shaders/XR/XRVisibilityMeshHelper.hlsl"
   ]
 }

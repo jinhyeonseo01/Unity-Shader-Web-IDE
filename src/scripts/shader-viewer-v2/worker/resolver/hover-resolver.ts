@@ -1,9 +1,7 @@
 import type { ViewerV2Hover, ViewerV2Symbol } from "../../types";
-import { getWordAtPosition, makeRange } from "../providers/shared";
+import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
-import { routeQueryContext } from "../router/context-router";
-import { resolveIdentifierBinding } from "./type-resolver";
-import { collectReachableSymbolsByName, collectReachableFileIds } from "./symbol-query";
+import { createQueryEngine } from "../semantic/query-engine";
 
 function symbolMarkdown(symbol: ViewerV2Symbol): string[] {
   const lines: string[] = [];
@@ -22,29 +20,10 @@ function symbolMarkdown(symbol: ViewerV2Symbol): string[] {
   } else {
     lines.push(`kind: \`${symbol.kind}\` · file: \`${symbol.fileId}\``);
   }
-  return lines;
-}
-
-function resolveWordSymbol(
-  store: IndexStore,
-  fileId: string,
-  line: number,
-  word: string,
-): ViewerV2Symbol | null {
-  const doc = store.getDocument(fileId);
-  if (!doc) return null;
-  const binding = resolveIdentifierBinding(store, doc, word, line).binding;
-  if (binding?.symbolId) {
-    const exact = store.getProjectSymbolById(binding.symbolId) || doc.symbols.find((item) => item.symbolId === binding.symbolId);
-    if (exact) {
-      const reachable = collectReachableFileIds(store, fileId);
-      if (exact.fileId === fileId || reachable.has(exact.fileId)) {
-        return exact;
-      }
-    }
+  if (symbol.branchState && symbol.branchState !== "active") {
+    lines.push(`branch: \`${symbol.branchState}\``);
   }
-  const candidates = collectReachableSymbolsByName(store, doc, fileId, word);
-  return candidates[0] || null;
+  return lines;
 }
 
 export function resolveHover(
@@ -52,13 +31,14 @@ export function resolveHover(
   fileId: string,
   position: { line: number; col: number },
 ): ViewerV2Hover | null {
-  const doc = store.getDocument(fileId);
-  if (!doc) return null;
-  const context = routeQueryContext(doc, position);
+  const engine = createQueryEngine(store, fileId);
+  if (!engine) return null;
+  const context = engine.getContext(position);
   if (context.kind === "Comment") return null;
-  const wordInfo = getWordAtPosition(doc, position.line, position.col);
+
+  const wordInfo = engine.getWord(position);
   if (!wordInfo) return null;
-  const symbol = resolveWordSymbol(store, fileId, position.line, wordInfo.word);
+  const symbol = engine.resolveIdentifierCandidates(position, wordInfo.word)[0];
   if (!symbol) return null;
   return {
     range: makeRange(position.line, wordInfo.startCol, position.line, wordInfo.endCol),

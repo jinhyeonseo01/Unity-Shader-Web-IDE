@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.800Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.992Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/StopNaN.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdG9wTmFOLnNoYWRlcg",
@@ -82,7 +82,9 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/StopNaN.shader:6:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/StopNaN.shader:6:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/PostProcessing/StopNaN.shader:7:19",
+    "symv2gen:include:<URP>/Shaders/PostProcessing/StopNaN.shader:7:19:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
     "sym:macro:NAN_COLOR:<URP>/Shaders/PostProcessing/StopNaN.shader:9:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/StopNaN.shader:9:17:NAN_COLOR",
     "sym:function:FragStopNaN:<URP>/Shaders/PostProcessing/StopNaN.shader:11:15",

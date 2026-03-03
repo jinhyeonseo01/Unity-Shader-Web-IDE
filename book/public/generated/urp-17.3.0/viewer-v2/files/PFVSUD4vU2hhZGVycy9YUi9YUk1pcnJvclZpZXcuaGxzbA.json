@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.825Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:22.021Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuaGxzbA",
@@ -62,9 +62,13 @@
   ],
   "symbolIds": [
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XRMirrorView.hlsl:1:11",
+    "symv2gen:include:<URP>/Shaders/XR/XRMirrorView.hlsl:1:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/XR/XRMirrorView.hlsl:2:11",
+    "symv2gen:include:<URP>/Shaders/XR/XRMirrorView.hlsl:2:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl:<URP>/Shaders/XR/XRMirrorView.hlsl:3:11",
+    "symv2gen:include:<URP>/Shaders/XR/XRMirrorView.hlsl:3:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl",
     "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:<URP>/Shaders/XR/XRMirrorView.hlsl:4:11",
+    "symv2gen:include:<URP>/Shaders/XR/XRMirrorView.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl",
     "symv2gen:variable:<URP>/Shaders/XR/XRMirrorView.hlsl:12:14:_SourceTexArraySlice",
     "symv2gen:variable:<URP>/Shaders/XR/XRMirrorView.hlsl:13:14:_SRGBRead",
     "symv2gen:variable:<URP>/Shaders/XR/XRMirrorView.hlsl:14:14:_SRGBWrite",

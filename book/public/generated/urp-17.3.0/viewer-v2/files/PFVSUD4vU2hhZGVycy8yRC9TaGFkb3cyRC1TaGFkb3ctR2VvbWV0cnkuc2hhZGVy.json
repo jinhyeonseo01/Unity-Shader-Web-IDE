@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.769Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.919Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctR2VvbWV0cnkuc2hhZGVy",
@@ -88,6 +88,7 @@
     "sym:subshader:SubShader 1:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:7:5",
     "sym:pass:Pass 1:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:18:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:28:23",
+    "symv2gen:include:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:28:23:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:struct:Attributes:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:30:20",
     "symv2gen:struct:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:30:20:Attributes",
     "sym:struct:Varyings:<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader:35:20",

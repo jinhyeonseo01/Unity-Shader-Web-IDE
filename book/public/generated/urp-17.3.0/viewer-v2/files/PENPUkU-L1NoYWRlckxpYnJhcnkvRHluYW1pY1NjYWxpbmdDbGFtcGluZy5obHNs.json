@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.717Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.836Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmdDbGFtcGluZy5obHNs",

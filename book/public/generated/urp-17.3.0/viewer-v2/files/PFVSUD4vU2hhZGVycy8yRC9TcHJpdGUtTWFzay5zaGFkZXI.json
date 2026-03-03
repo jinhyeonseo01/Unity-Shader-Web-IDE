@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "3.0",
-  "generatedAt": "2026-03-03T20:48:49.771Z",
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-03T22:24:21.922Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Sprite-Mask.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTWFzay5zaGFkZXI",
@@ -117,12 +117,16 @@
   "symbolIds": [
     "sym:properties:Properties:<URP>/Shaders/2D/Sprite-Mask.shader:3:5",
     "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:10:15",
+    "symv2gen:include:<URP>/Shaders/2D/Sprite-Mask.shader:10:15:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
     "sym:subshader:SubShader 1:<URP>/Shaders/2D/Sprite-Mask.shader:13:5",
     "sym:pass:Pass 1:<URP>/Shaders/2D/Sprite-Mask.shader:31:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:38:23",
+    "symv2gen:include:<URP>/Shaders/2D/Sprite-Mask.shader:38:23:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl",
     "sym:pass:Pass 2:<URP>/Shaders/2D/Sprite-Mask.shader:41:9",
     "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:48:23",
+    "symv2gen:include:<URP>/Shaders/2D/Sprite-Mask.shader:48:23:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl",
     "sym:pass:Pass 3:<URP>/Shaders/2D/Sprite-Mask.shader:51:9",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:58:23"
+    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl:<URP>/Shaders/2D/Sprite-Mask.shader:58:23",
+    "symv2gen:include:<URP>/Shaders/2D/Sprite-Mask.shader:58:23:Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SpriteMaskShared.hlsl"
   ]
 }
