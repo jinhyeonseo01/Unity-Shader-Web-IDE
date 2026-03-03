@@ -1,45 +1,52 @@
+---
+title: AI Spec Index
+description: Entry point for agents to understand project structure and canonical specs.
+updated: 2026-03-04
+doc_type: agent-index
+---
+
 # AI Spec Index
 
-This file is the single entry point for AI/code agents to find project specs quickly.
+This is the single entry point for AI/code agents.
 
 ## Read Order
 
 1. `PROJECT_STRUCTURE.md`
-2. `README.md`
-3. Domain specs listed below
+2. `README.md` (AI Spec Index section)
+3. Domain specs below (only when needed)
 
-## Domain Specs
+## Domain Specs (Canonical)
 
 1. `src/scripts/shader-viewer/BOOTSTRAP_SPEC.md`
-   - Canonical runtime spec for Shader Code Viewer bootstrap flow, data contracts, and cache policy.
 2. `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
-   - Canonical runtime spec for Shader Viewer V2 Worker LS architecture, data contracts, and routing semantics.
 3. `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
-   - Canonical runtime/interaction spec for Reference Graph Viewer.
 4. `tools/GENERATION_SCRIPTS_SPEC.md`
-   - Source-of-truth behavior spec for generation scripts (`tools/*.mjs`).
 5. `tools/PACKAGE_FALLBACK_POLICY.md`
-   - Required package resolution/copy policy when root `Packages/` is incomplete.
 6. `tools/SITE_COUNTER_SPEC.md`
-   - Cloudflare Pages + D1 site counter API/data/cache policy.
+
+## Workflow Skills (Optional Runbooks)
+
+1. `docs/skills/SHADER_VIEWER_WORKFLOWS.md`
+   - Task-oriented checklists and operation flows extracted from core specs.
+   - Not canonical for runtime contracts.
 
 ## Compatibility Note
 
-1. `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md` is a compatibility pointer only.
-2. Use `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md` as the canonical graph spec.
+1. `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md` is a pointer-only file.
+2. Canonical graph spec is `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`.
 
-## Generated vs Source-of-Truth
+## Source Of Truth Rule
 
-1. Generated content (`book/generated/**`, `book/public/generated/**`, `dist/**`) is not canonical source.
-2. Runtime and tooling behavior must be updated in source files/specs first, then regenerated if needed.
+1. Generated outputs (`book/generated/**`, `book/public/generated/**`, `dist/**`) are artifacts.
+2. Change behavior in source/spec first, then regenerate.
 
 ## Maintenance Rule
 
-When a new spec is added or an existing spec is renamed, update this file and the README "AI Spec Index" section in the same change.
+When adding/renaming specs, update this file and README `AI Spec Index` in the same change.
 
 ## Agent Working Rules
 
-1. Leave lightweight code comments as feature/intent hints where behavior is not obvious.
-2. For each behavior-changing task, update the relevant spec in the same change.
-3. Before implementation or investigation, scan the specs in the Read Order first.
-4. After reading specs, scan the code paths referenced by those specs before editing.
+1. Read this index before investigation or implementation.
+2. Leave lightweight intent comments where behavior is non-obvious.
+3. For behavior changes, update relevant canonical specs in the same change.
+4. Scan referenced code paths after reading the spec and before editing.

@@ -29,6 +29,7 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 - 생성 스크립트 명세(정본, mjs): `tools/GENERATION_SCRIPTS_SPEC.md`
 - 패키지 fallback 정책: `tools/PACKAGE_FALLBACK_POLICY.md`
 - Cloudflare Pages + D1 카운터 명세: `tools/SITE_COUNTER_SPEC.md`
+- 워크플로우 런북(스킬형 문서): `docs/skills/SHADER_VIEWER_WORKFLOWS.md`
 
 참고:
 - `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md`는 호환용 포인터 문서입니다.

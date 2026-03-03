@@ -58,6 +58,12 @@ export type ViewerV2LoadedProjectSymbols = {
   source: "schema-3.0";
 };
 
+export type ViewerV2SymbolLoadMessages = {
+  indexMetadata: (loaded: number, total: number) => string;
+  chunkPayloads: () => string;
+  chunks: (loaded: number, total: number) => string;
+};
+
 const SYMBOL_TABLE_CACHE_NAME = "shader-viewer.symbol-table.v2";
 const SYMBOL_TABLE_CACHE_TTL_MS = 60 * 60 * 1000;
 const INDEX_CACHE_KEY_PREFIX = "https://shader-viewer.local/v2/schema3/index/";
@@ -285,7 +291,14 @@ function toDomainBuckets(): Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol
 export async function loadProjectSymbolsWithCache(
   manifest: ViewerV2Manifest,
   onProgress?: (progress: ViewerV2SymbolLoadProgress) => void,
+  messages?: ViewerV2SymbolLoadMessages,
 ): Promise<ViewerV2LoadedProjectSymbols> {
+  const progressMessage = {
+    indexMetadata: messages?.indexMetadata || ((loaded: number, total: number) => `Loading index metadata (${loaded}/${total})`),
+    chunkPayloads: messages?.chunkPayloads || (() => "Loading chunk payloads..."),
+    chunks: messages?.chunks || ((loaded: number, total: number) => `Loading chunks (${loaded}/${total})`),
+  };
+
   const cache = await openCache();
 
   const domainIndexEntries = Object.entries(manifest.domainIndexPaths || {}) as Array<[ViewerV2DomainKind, string]>;
@@ -318,7 +331,7 @@ export async function loadProjectSymbolsWithCache(
       totalChunks: totalIndexCount,
       loadedBytes: 0,
       totalBytes: 0,
-      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
+      message: progressMessage.indexMetadata(loadedIndexCount, totalIndexCount),
     });
   }
 
@@ -334,7 +347,7 @@ export async function loadProjectSymbolsWithCache(
       totalChunks: totalIndexCount,
       loadedBytes: 0,
       totalBytes: 0,
-      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
+      message: progressMessage.indexMetadata(loadedIndexCount, totalIndexCount),
     });
   }
 
@@ -350,7 +363,7 @@ export async function loadProjectSymbolsWithCache(
       totalChunks: totalIndexCount,
       loadedBytes: 0,
       totalBytes: 0,
-      message: `Loading index metadata (${loadedIndexCount}/${totalIndexCount})`,
+      message: progressMessage.indexMetadata(loadedIndexCount, totalIndexCount),
     });
   }
 
@@ -398,7 +411,7 @@ export async function loadProjectSymbolsWithCache(
     totalChunks,
     loadedBytes: 0,
     totalBytes,
-    message: "Loading chunk payloads...",
+    message: progressMessage.chunkPayloads(),
   });
 
   const chunkResults = await mapWithConcurrency(tasks, DEFAULT_CHUNK_FETCH_CONCURRENCY, async (task) => {
@@ -412,7 +425,7 @@ export async function loadProjectSymbolsWithCache(
         totalChunks,
         loadedBytes,
         totalBytes,
-        message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+        message: progressMessage.chunks(loadedChunks, totalChunks),
       });
       return { task, chunk };
     }
@@ -426,7 +439,7 @@ export async function loadProjectSymbolsWithCache(
         totalChunks,
         loadedBytes,
         totalBytes,
-        message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+        message: progressMessage.chunks(loadedChunks, totalChunks),
       });
       return { task, chunk };
     }
@@ -439,7 +452,7 @@ export async function loadProjectSymbolsWithCache(
       totalChunks,
       loadedBytes,
       totalBytes,
-      message: `Loading chunks (${loadedChunks}/${totalChunks})`,
+      message: progressMessage.chunks(loadedChunks, totalChunks),
     });
     return { task, chunk };
   });

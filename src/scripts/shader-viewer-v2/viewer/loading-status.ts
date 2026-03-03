@@ -1,5 +1,6 @@
 import type { ViewerV2SymbolLoadProgress } from "../symbol-index-loader";
 import type { ViewerV2Layout } from "../ui/layout";
+import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 export type ViewerSymbolSnapshot = {
   projectSymbolsReady: boolean;
@@ -18,14 +19,15 @@ export function buildFileStatusMessage(
   fileId: string,
   lineCount: number,
   symbolSnapshot: ViewerSymbolSnapshot,
+  locale: ViewerV2Locale,
 ): string {
   if (symbolSnapshot.projectSymbolsReady) {
-    return `${fileId} (${lineCount} lines)`;
+    return getViewerV2Text(locale, "status.file.symbolsReady", { fileId, lineCount });
   }
   if (symbolSnapshot.projectSymbolsFailed) {
-    return `${fileId} (${lineCount} lines) · symbols unavailable`;
+    return getViewerV2Text(locale, "status.file.symbolsUnavailable", { fileId, lineCount });
   }
-  return `${fileId} (${lineCount} lines) · symbols loading...`;
+  return getViewerV2Text(locale, "status.file.symbolsLoading", { fileId, lineCount });
 }
 
 export function setLoadingPopup(layout: Pick<ViewerV2Layout, "loadingEl" | "loadingTitleEl" | "loadingDetailEl">, title: string, detail: string): void {
@@ -38,12 +40,17 @@ export function hideLoadingPopup(layout: Pick<ViewerV2Layout, "loadingEl">): voi
   layout.loadingEl.hidden = true;
 }
 
-export function buildLoadingPopupContent(progress: ViewerV2SymbolLoadProgress): { title: string; detail: string } {
-  const title = progress.phase === "index" ? "Loading Symbol Index" : "Loading Project Symbols";
+export function buildLoadingPopupContent(
+  progress: ViewerV2SymbolLoadProgress,
+  locale: ViewerV2Locale,
+): { title: string; detail: string } {
+  const title = progress.phase === "index"
+    ? getViewerV2Text(locale, "loading.popup.indexTitle")
+    : getViewerV2Text(locale, "loading.popup.projectTitle");
   const bytesLabel =
     progress.totalBytes > 0 ? ` · ${formatCompactBytes(progress.loadedBytes)} / ${formatCompactBytes(progress.totalBytes)}` : "";
   const chunksLabel =
     progress.totalChunks > 0 ? ` · chunks ${progress.loadedChunks}/${progress.totalChunks}` : "";
-  const detail = `${progress.message || "Loading..."}${chunksLabel}${bytesLabel}`;
+  const detail = `${progress.message || getViewerV2Text(locale, "loading.popup.defaultMessage")}${chunksLabel}${bytesLabel}`;
   return { title, detail };
 }

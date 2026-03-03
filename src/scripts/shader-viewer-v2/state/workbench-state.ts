@@ -6,23 +6,7 @@ export type ViewerV2WorkbenchPage = {
   description: string;
 };
 
-export const VIEWER_V2_WORKBENCH_PAGES: ViewerV2WorkbenchPage[] = [
-  {
-    pageId: "code",
-    label: "Shader Viewer",
-    description: "Browse URP/Core generated shader sources.",
-  },
-  {
-    pageId: "edit",
-    label: "Workspaces",
-    description: "Edit virtual shader workspace with folder/file and zip tools.",
-  },
-  {
-    pageId: "docs",
-    label: "Documents",
-    description: "Read IDE help docs rendered from markdown.",
-  },
-];
+export const VIEWER_V2_WORKBENCH_PAGE_IDS: ViewerV2WorkbenchPageId[] = ["code", "edit", "docs"];
 
 export type ViewerV2WorkbenchState = {
   openTabFileIds: string[];

@@ -1,4 +1,5 @@
-import { Download, FilePlus, FolderOpen, FolderPlus } from "lucide";
+import { Download, FilePlus, FolderOpen, FolderPlus, Languages } from "lucide";
+import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
 
@@ -32,8 +33,9 @@ function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement 
   return iconEl;
 }
 
-function mountWorkspaceActionIcons(root: HTMLElement): void {
+function mountLayoutIcons(root: HTMLElement): void {
   const iconHosts: Array<[selector: string, icon: IconNode]> = [
+    ["[data-svv2-icon-language]", Languages as IconNode],
     ["[data-svv2-icon-create-folder]", FolderPlus as IconNode],
     ["[data-svv2-icon-create-file]", FilePlus as IconNode],
     ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
@@ -80,10 +82,11 @@ export type ViewerV2Layout = {
   toolbarStatusEl: HTMLElement;
   navBackEl: HTMLButtonElement;
   navForwardEl: HTMLButtonElement;
-  modeToggleEl: HTMLButtonElement;
+  modeSelectEl: HTMLSelectElement;
   exportButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
+  quickStartEl: HTMLElement;
   zoomOutEl: HTMLButtonElement;
   zoomInEl: HTMLButtonElement;
   zoomResetEl: HTMLButtonElement;
@@ -94,17 +97,21 @@ export type ViewerV2Layout = {
   workspaceContextMenuEl: HTMLElement;
 };
 
-export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
+export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): ViewerV2Layout {
+  const text = (key: Parameters<typeof getViewerV2Text>[1], params?: Record<string, string | number>) =>
+    getViewerV2Text(locale, key, params);
+
   root.innerHTML = `
     <header class="shader-viewer-v2-topbar">
-      <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="Feature pages"></nav>
+      <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="${text("layout.featureNav.aria")}"></nav>
       <div class="shader-viewer-v2-topbar-right">
         <label class="shader-viewer-v2-language-label" data-svv2-language-label>
-          <span class="shader-viewer-v2-language-label-text">Language</span>
+          <span class="shader-viewer-v2-language-icon-slot" data-svv2-icon-language aria-hidden="true"></span>
+          <span class="shader-viewer-v2-language-label-text">${text("language.label")}</span>
         <select
           class="shader-viewer-v2-language-select"
           data-svv2-language-select
-          aria-label="Language selection"
+          aria-label="${text("language.label")}"
         ></select>
         </label>
       </div>
@@ -113,18 +120,18 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
           <div class="shader-viewer-v2-panel-head-left">
-            <span class="shader-viewer-v2-panel-title" data-svv2-files-title>Files</span>
-            <span class="shader-viewer-v2-panel-subtitle" data-svv2-files-subtitle>Generated Source</span>
+            <span class="shader-viewer-v2-panel-title" data-svv2-files-title>${text("layout.files.title")}</span>
+            <span class="shader-viewer-v2-panel-subtitle" data-svv2-files-subtitle>${text("layout.files.subtitle.generated")}</span>
           </div>
           <div class="shader-viewer-v2-panel-head-right">
-            <span class="shader-viewer-v2-files-selection-summary" data-svv2-files-selection hidden>2 selected</span>
+            <span class="shader-viewer-v2-files-selection-summary" data-svv2-files-selection hidden>${text("layout.files.selection.default")}</span>
             <div class="shader-viewer-v2-panel-actions" data-svv2-files-actions hidden>
               <button
                 type="button"
                 class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
                 data-svv2-create-folder
-                title="Create folder"
-                aria-label="Create folder"
+                title="${text("layout.workspaceAction.createFolder.title")}"
+                aria-label="${text("layout.workspaceAction.createFolder.aria")}"
               >
                 <span class="shader-viewer-v2-icon-slot" data-svv2-icon-create-folder></span>
               </button>
@@ -132,8 +139,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
                 type="button"
                 class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
                 data-svv2-create-file
-                title="Create file"
-                aria-label="Create file"
+                title="${text("layout.workspaceAction.createFile.title")}"
+                aria-label="${text("layout.workspaceAction.createFile.aria")}"
               >
                 <span class="shader-viewer-v2-icon-slot" data-svv2-icon-create-file></span>
               </button>
@@ -141,8 +148,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
                 type="button"
                 class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
                 data-svv2-load-zip
-                title="Load ZIP"
-                aria-label="Load ZIP"
+                title="${text("layout.workspaceAction.loadZip.title")}"
+                aria-label="${text("layout.workspaceAction.loadZip.aria")}"
               >
                 <span class="shader-viewer-v2-icon-slot" data-svv2-icon-load-zip></span>
               </button>
@@ -150,14 +157,14 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
                 type="button"
                 class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
                 data-svv2-export-zip
-                title="Export ZIP"
-                aria-label="Export ZIP"
+                title="${text("layout.workspaceAction.exportZip.title")}"
+                aria-label="${text("layout.workspaceAction.exportZip.aria")}"
               >
                 <span class="shader-viewer-v2-icon-slot" data-svv2-icon-export-zip></span>
               </button>
               <input type="file" accept=".zip,application/zip" hidden data-svv2-zip-input />
             </div>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="Toggle files panel">◀</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="${text("layout.files.toggle.aria")}">◀</button>
           </div>
         </div>
         <div class="shader-viewer-v2-files-search">
@@ -166,35 +173,42 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
             type="search"
             class="shader-viewer-v2-search-input"
             data-svv2-files-search
-            placeholder="Search files (.shader / .hlsl / .compute)"
+            placeholder="${text("layout.files.search.generated")}"
             spellcheck="false"
             autocomplete="off"
           />
         </div>
         <div class="shader-viewer-v2-list" data-svv2-files-list></div>
-        <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>No files matched.</p>
+        <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>${text("layout.files.empty.generated")}</p>
       </aside>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-outline" data-svv2-outline-panel>
         <div class="shader-viewer-v2-panel-head">
-          <span class="shader-viewer-v2-panel-title">Outline</span>
-          <button type="button" class="shader-viewer-v2-btn" data-svv2-outline-toggle aria-label="Toggle outline panel">▶</button>
+          <span class="shader-viewer-v2-panel-title">${text("layout.outline.title")}</span>
+          <button type="button" class="shader-viewer-v2-btn" data-svv2-outline-toggle aria-label="${text("layout.outline.toggle.aria")}">▶</button>
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>
       </aside>
       <section class="shader-viewer-v2-main">
         <header class="shader-viewer-v2-toolbar">
           <div class="shader-viewer-v2-toolbar-left">
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="Navigate back (Alt+Left)">Back</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="Navigate forward (Alt+Right)">Forward</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-mode-toggle>View</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-export>Export</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-share>Share</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="${text("layout.toolbar.back.title")}">${text("layout.toolbar.back")}</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="${text("layout.toolbar.forward.title")}">${text("layout.toolbar.forward")}</button>
+            <select
+              class="shader-viewer-v2-mode-select"
+              data-svv2-mode-select
+              aria-label="${text("layout.toolbar.mode.view")}"
+            >
+              <option value="view">${text("editor.mode.view")}</option>
+              <option value="edit">${text("editor.mode.edit")}</option>
+            </select>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-export>${text("layout.toolbar.export")}</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-share>${text("layout.toolbar.share")}</button>
           </div>
           <div class="shader-viewer-v2-toolbar-right">
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
-              Loading symbols... IntelliSense limited
+              ${text("layout.symbols.loading")}
             </span>
-            <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
+            <p class="shader-viewer-v2-status" data-svv2-status>${text("layout.status.ready")}</p>
           </div>
         </header>
         <div class="shader-viewer-v2-tabs" data-svv2-tab-strip></div>
@@ -202,56 +216,57 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
           <div class="shader-viewer-v2-pages">
             <section class="shader-viewer-v2-page is-active" data-svv2-page-code>
               <div class="shader-viewer-v2-editor" data-svv2-editor></div>
+              <section class="shader-viewer-v2-quick-start" data-svv2-quick-start hidden></section>
             </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-docs-page" data-svv2-page-docs>
               <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
             </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-symbols>
-              <h2 class="shader-viewer-v2-info-title">Project Symbols</h2>
-              <p class="shader-viewer-v2-info-text" data-svv2-symbols-summary>Project symbols are loading in background...</p>
-              <p class="shader-viewer-v2-info-text" data-svv2-symbols-detail>Language service merges macro/include/type/value domains after chunk hydration.</p>
+              <h2 class="shader-viewer-v2-info-title">${text("layout.symbols.title")}</h2>
+              <p class="shader-viewer-v2-info-text" data-svv2-symbols-summary>${text("layout.symbols.summary.loading")}</p>
+              <p class="shader-viewer-v2-info-text" data-svv2-symbols-detail>${text("layout.symbols.detail.loading")}</p>
             </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-shortcuts>
-              <h2 class="shader-viewer-v2-info-title">Shortcuts</h2>
+              <h2 class="shader-viewer-v2-info-title">${text("layout.shortcuts.title")}</h2>
               <ul class="shader-viewer-v2-shortcut-list">
-                <li><code>F12</code> / <code>Ctrl(Cmd)+Click</code> definition</li>
-                <li><code>Alt+Left/Right</code> navigate back/forward</li>
-                <li><code>Ctrl(Cmd)+Space</code> trigger completion</li>
-                <li><code>Ctrl(Cmd)+S</code> save session, <code>Ctrl(Cmd)+Shift+S</code> export (file/workspace zip)</li>
-                <li><code>Ctrl(Cmd)+W</code> close current tab</li>
-                <li><code>Ctrl(Cmd)+Wheel</code> / <code>Ctrl(Cmd)+Plus/Minus</code> zoom</li>
+                <li><code>${text("layout.shortcuts.definition")}</code></li>
+                <li><code>${text("layout.shortcuts.history")}</code></li>
+                <li><code>${text("layout.shortcuts.completion")}</code></li>
+                <li><code>${text("layout.shortcuts.export")}</code></li>
+                <li><code>${text("layout.shortcuts.closeTab")}</code></li>
+                <li><code>${text("layout.shortcuts.zoom")}</code></li>
               </ul>
             </section>
           </div>
         </div>
         <footer class="shader-viewer-v2-footer">
-          <div class="shader-viewer-v2-zoom" role="group" aria-label="Editor zoom controls">
-            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="Zoom out">-</button>
+          <div class="shader-viewer-v2-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
+            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="${text("layout.zoom.out.aria")}">-</button>
             <button
               type="button"
               class="shader-viewer-v2-zoom-value"
               data-svv2-zoom-reset
-              title="Reset zoom to 100%"
-              aria-label="Reset zoom"
+              title="${text("layout.zoom.reset.title")}"
+              aria-label="${text("layout.zoom.reset.aria")}"
             >
               <span data-svv2-zoom-value>100%</span>
             </button>
-            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-in aria-label="Zoom in">+</button>
+            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-in aria-label="${text("layout.zoom.in.aria")}">+</button>
           </div>
         </footer>
       </section>
     </div>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
       <div class="shader-viewer-v2-loading-card">
-        <p class="shader-viewer-v2-loading-title" data-svv2-loading-title>Loading...</p>
-        <p class="shader-viewer-v2-loading-detail" data-svv2-loading-detail>Preparing project symbols...</p>
+        <p class="shader-viewer-v2-loading-title" data-svv2-loading-title>${text("layout.loading.title")}</p>
+        <p class="shader-viewer-v2-loading-detail" data-svv2-loading-detail>${text("layout.loading.detail")}</p>
       </div>
     </div>
-    <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden></div>
+    <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden aria-label="${text("layout.context.workspace.aria")}"></div>
   `;
 
-  // Keep Workspaces action controls icon-driven without adding extra UI dependencies.
-  mountWorkspaceActionIcons(root);
+  // Keep topbar/workspace controls icon-driven without adding extra UI dependencies.
+  mountLayoutIcons(root);
 
   return {
     shellEl: root.querySelector<HTMLElement>("[data-svv2-shell]")!,
@@ -287,10 +302,11 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-svv2-status]")!,
     navBackEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-back]")!,
     navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,
-    modeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-mode-toggle]")!,
+    modeSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-mode-select]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-share]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,
+    quickStartEl: root.querySelector<HTMLElement>("[data-svv2-quick-start]")!,
     zoomOutEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-out]")!,
     zoomInEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-in]")!,
     zoomResetEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-reset]")!,

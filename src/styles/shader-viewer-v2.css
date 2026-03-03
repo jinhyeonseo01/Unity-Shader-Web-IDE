@@ -15,10 +15,15 @@
     --svv2-loading-glow: rgba(122, 163, 216, 0.26);
     --svv2-topnav-height: 2.5rem;
     --svv2-topnav-font-size: 0.78rem;
+    --svv2-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--svv2-bg);
     position: relative;
+  }
+
+  .shader-code-viewer-root--v2[data-svv2-locale="ko"] {
+    --svv2-ui-font: "Noto Sans KR", "Noto Sans", sans-serif;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-topbar {
@@ -31,7 +36,7 @@
     min-height: var(--svv2-topnav-height);
     border-bottom: 1px solid var(--svv2-border);
     background: #2d2d30;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell {
@@ -77,7 +82,7 @@
     padding: 0.45rem 0.54rem;
     border-bottom: 1px solid var(--svv2-border);
     background: var(--svv2-panel-header);
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.67rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -108,7 +113,7 @@
     border-radius: 999px;
     background: #24334f;
     color: #dbe9ff;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.58rem;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -163,7 +168,7 @@
     background: #1f1f1f;
     color: #d7d7d7;
     padding: 0.18rem 0.44rem 0.18rem 1.36rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.67rem;
     outline: none;
   }
@@ -187,7 +192,7 @@
     text-align: left;
     background: transparent;
     color: var(--svv2-text);
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.68rem;
     border-radius: 0.2rem;
     padding: 0.26rem 0.42rem;
@@ -205,12 +210,46 @@
     background: var(--svv2-active);
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quickstart-list {
+    display: grid;
+    gap: 0.24rem;
+    padding: 0.16rem 0.18rem 0.3rem;
+    margin: 0 0 0.22rem;
+    border-bottom: 1px solid rgba(122, 138, 162, 0.24);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quickstart-list-title {
+    margin: 0;
+    color: #92aacf;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 0.14rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quickstart-list-items {
+    display: grid;
+    gap: 0.08rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-item--quickstart {
+    background: rgba(50, 78, 112, 0.28);
+    border: 1px solid rgba(88, 122, 166, 0.35);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-item--quickstart:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-item--quickstart:focus-visible {
+    background: rgba(62, 98, 138, 0.42);
+    border-color: rgba(112, 151, 199, 0.64);
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-empty {
     margin: 0;
     padding: 0.45rem 0.58rem;
     color: var(--svv2-muted);
     font-size: 0.72rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
@@ -221,7 +260,7 @@
     padding: 0.42rem 0.58rem;
     border-bottom: 1px solid var(--svv2-border);
     background: var(--svv2-panel-header);
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar-left {
@@ -301,6 +340,22 @@
     text-transform: uppercase;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-icon-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.88rem;
+    height: 0.88rem;
+    color: #c4d8ff;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-icon-slot .shader-viewer-v2-action-icon {
+    width: 0.88rem;
+    height: 0.88rem;
+    stroke-width: 2;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-language-select {
     border: 1px solid #4d5564;
     background: #1e232c;
@@ -309,7 +364,7 @@
     height: 1.52rem;
     min-width: 5.4rem;
     padding: 0 0.44rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.66rem;
     text-transform: none;
     letter-spacing: 0.01em;
@@ -330,7 +385,7 @@
     height: 1.66rem;
     min-width: 1.66rem;
     padding: 0 0.5rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.66rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -368,6 +423,33 @@
     border-color: #6d84a4;
     background: #354558;
     color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-mode-select {
+    border: 1px solid #4d5564;
+    background: #1e232c;
+    color: #e7edf8;
+    border-radius: 0.32rem;
+    height: 1.66rem;
+    min-width: 5.9rem;
+    padding: 0 0.46rem;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-mode-select:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-mode-select:focus-visible {
+    border-color: #7aa3d8;
+    box-shadow: inset 0 0 0 1px #7aa3d8;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-mode-select:disabled {
+    opacity: 0.62;
+    border-color: #4d5868;
+    background: #2f3948;
+    color: #aeb8c7;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tree-row {
@@ -450,7 +532,7 @@
     border: 0;
     background: transparent;
     color: #9a9a9a;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.68rem;
     line-height: 1;
     width: 0.88rem;
@@ -564,7 +646,7 @@
     padding: 0 0.54rem;
     border-radius: 0.2rem;
     text-align: left;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.66rem;
     color: #d8d8d8;
     background: transparent;
@@ -609,7 +691,7 @@
     padding: 0.5rem 0.7rem;
     align-self: stretch;
     color: var(--svv2-muted);
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.68rem;
   }
 
@@ -663,7 +745,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     cursor: pointer;
   }
 
@@ -737,7 +819,7 @@
     min-height: calc(var(--svv2-topnav-height) - 0.08rem);
     padding: 0 0.9rem;
     text-align: center;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: var(--svv2-topnav-font-size);
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -820,72 +902,181 @@
     min-width: 0;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: radial-gradient(circle at 6% 8%, rgba(59, 88, 123, 0.35), rgba(25, 30, 38, 0.95) 58%);
+    padding: clamp(1.1rem, 2.2vw, 1.8rem);
+    box-sizing: border-box;
+    font-family: var(--svv2-ui-font);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-card {
+    max-width: min(60rem, 100%);
+    border: 1px solid #3a4a5f;
+    background: linear-gradient(180deg, rgba(22, 29, 38, 0.96), rgba(18, 23, 31, 0.96));
+    border-radius: 0.56rem;
+    padding: clamp(1rem, 2vw, 1.4rem);
+    box-shadow: 0 16px 36px rgba(6, 10, 15, 0.34);
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-title {
+    margin: 0;
+    color: #f4f8ff;
+    font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+    letter-spacing: -0.01em;
+    font-family: var(--svv2-ui-font);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-description {
+    margin: 0;
+    color: #b9c9e0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.72rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-group {
+    display: grid;
+    gap: 0.5rem;
+    border: 1px solid rgba(86, 104, 131, 0.45);
+    border-radius: 0.46rem;
+    background: rgba(27, 34, 44, 0.88);
+    padding: 0.66rem 0.64rem 0.72rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-group-title {
+    margin: 0;
+    color: #9db6db;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.34rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn {
+    border: 1px solid #4c6484;
+    background: linear-gradient(180deg, #2d3f56 0%, #243447 100%);
+    color: #e7f0ff;
+    border-radius: 0.36rem;
+    min-height: 2rem;
+    text-align: left;
+    padding: 0.4rem 0.58rem;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.74rem;
+    line-height: 1.34;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 1 auto;
+    max-width: min(19.5rem, 100%);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn:focus-visible {
+    outline: none;
+    border-color: #7ea5d6;
+    background: linear-gradient(180deg, #365177 0%, #294566 100%);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-empty {
+    margin: 0;
+    color: #a8b9d3;
+    font-size: 0.86rem;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-info-page {
     overflow: auto;
     padding: 0.9rem 1rem;
     background: #1d2128;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-page {
     overflow: auto;
-    background: #1d2128;
+    background: linear-gradient(180deg, #1b2028 0%, #171b22 100%);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content {
-    max-width: min(60rem, 100%);
+    max-width: min(72rem, 100%);
     margin: 0 auto;
-    padding: 1.05rem 1.2rem 1.35rem;
-    color: #d6deeb;
-    font-family: var(--font-mono);
-    line-height: 1.62;
-    word-break: keep-all;
+    padding: clamp(1rem, 1.6vw, 1.4rem) clamp(1.1rem, 2.2vw, 2rem) clamp(1.4rem, 2.4vw, 2rem);
+    color: #dbe3f1;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 1.72;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(h1, h2, h3, h4) {
-    color: #eff4ff;
-    margin: 1.2rem 0 0.56rem;
-    line-height: 1.34;
+    color: #f3f7ff;
+    margin: 1.45rem 0 0.66rem;
+    line-height: 1.32;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content h1 {
-    font-size: 1.02rem;
-    margin-top: 0.2rem;
+    font-size: clamp(1.24rem, 2vw, 1.5rem);
+    margin-top: 0.24rem;
+    padding-bottom: 0.26rem;
+    border-bottom: 1px solid rgba(143, 163, 195, 0.24);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content h2 {
-    font-size: 0.9rem;
+    font-size: clamp(1.02rem, 1.5vw, 1.18rem);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content h3 {
-    font-size: 0.82rem;
+    font-size: clamp(0.94rem, 1.25vw, 1.05rem);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol) {
-    margin: 0 0 0.58rem;
-    font-size: 0.72rem;
+    margin: 0 0 0.72rem;
+    font-size: 0.93rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content ul,
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content ol {
-    padding-left: 1.2rem;
+    padding-left: 1.34rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content code {
-    background: #252d39;
-    color: #f5f7ff;
-    border: 1px solid #3f4a5a;
-    border-radius: 0.2rem;
-    padding: 0.03rem 0.26rem;
-    font-size: 0.66rem;
+    background: #273242;
+    color: #f7fbff;
+    border: 1px solid #3f4f66;
+    border-radius: 0.26rem;
+    padding: 0.1rem 0.34rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content pre {
-    margin: 0.62rem 0 0.78rem;
-    background: #161d27;
-    border: 1px solid #354154;
-    border-radius: 0.36rem;
-    padding: 0.62rem 0.7rem;
+    margin: 0.82rem 0 1rem;
+    background: #141c27;
+    border: 1px solid #33445e;
+    border-radius: 0.5rem;
+    padding: 0.8rem 0.9rem;
     overflow: auto;
   }
 
@@ -893,54 +1084,120 @@
     background: transparent;
     border: 0;
     padding: 0;
-    color: #d8e3f4;
+    color: #deebff;
+    font-size: 0.83rem;
+    line-height: 1.58;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content blockquote {
+    margin: 0.85rem 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid #467cb8;
+    background: rgba(70, 124, 184, 0.11);
+    color: #d6e6ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content hr {
+    margin: 1.1rem 0;
+    border: 0;
+    border-top: 1px solid rgba(127, 147, 176, 0.34);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.86rem 0 1rem;
+    font-size: 0.88rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content th,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content td {
+    border: 1px solid #39485e;
+    padding: 0.38rem 0.46rem;
+    text-align: left;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content thead th {
+    background: #253143;
+    color: #eff6ff;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content a {
-    color: #8fc3ff;
+    color: #8ec4ff;
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content a:hover {
-    color: #b8d8ff;
+    color: #bbdcff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-list.shader-viewer-v2-list--docs-sitemap {
+    display: block;
+    padding: 0.3rem 0.28rem 0.42rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-group {
     display: grid;
-    gap: 0.2rem;
-    margin-bottom: 0.44rem;
+    gap: 0.22rem;
+    margin: 0 0 0.52rem;
+    padding: 0.2rem 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-group-title {
     margin: 0;
-    padding: 0.18rem 0.42rem 0.12rem;
-    color: #8fa2be;
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
+    padding: 0.1rem 0.44rem 0.16rem;
+    color: #95abcf;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.62rem;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
+    border-bottom: 1px solid rgba(122, 138, 162, 0.22);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-group-list {
     display: grid;
-    gap: 0.06rem;
+    gap: 0.14rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item {
     display: grid;
-    gap: 0.1rem;
+    gap: 0.16rem;
     white-space: normal;
-    line-height: 1.3;
+    line-height: 1.34;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 0.34rem;
+    background: rgba(45, 56, 72, 0.28);
+    padding: 0.5rem 0.56rem;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item:focus-visible {
+    background: rgba(63, 86, 117, 0.42);
+    border-color: #4a6688;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item.is-active {
+    border-color: #4e86c3;
+    background: rgba(46, 99, 154, 0.46);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item-title {
-    font-size: 0.68rem;
-    color: #dce3f0;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #e8efff;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-item-summary {
-    font-size: 0.6rem;
-    color: #92a2ba;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: #a6b7cf;
+    white-space: normal;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-info-title {
@@ -998,7 +1255,7 @@
     color: #e8eefc;
     border-radius: 0.3rem;
     height: 1.48rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
     font-size: 0.68rem;
     line-height: 1;
     cursor: pointer;
@@ -1081,7 +1338,7 @@
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--svv2-loading-glow);
     display: grid;
     gap: 0.26rem;
-    font-family: var(--font-mono);
+    font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-title {
@@ -1216,3 +1473,4 @@
     }
   }
 }
+

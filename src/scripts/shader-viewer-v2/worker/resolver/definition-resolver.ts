@@ -19,10 +19,14 @@ function includeLocationAtCursor(
   const openIndex = line.indexOf(openChar, match.index);
   const closeIndex = line.indexOf(closeChar, openIndex + 1);
   if (openIndex < 0 || closeIndex < 0 || closeIndex < openIndex) return null;
-  const start = openIndex + 2; // 1-based start column inside literal
+  const start = openIndex + 1; // include opening delimiter for right-click edge cases
   const end = closeIndex + 1; // include closing delimiter for empty literal cursor match
   if (col < start || col > end) return null;
-  return { literal };
+  return { literal: literal.trim().replace(/\\/g, "/") };
+}
+
+function normalizeIncludeLiteral(value: string | undefined): string {
+  return String(value || "").trim().replace(/\\/g, "/");
 }
 
 function isCursorInRange(
@@ -44,10 +48,11 @@ function resolveIncludeTarget(
   literal?: string,
 ): string | null {
   const config = store.getConfig();
+  const normalizedLiteral = normalizeIncludeLiteral(literal);
   const exactEdge = literal ? config.includeGraph.find((item) => {
     const source = item.sourceFileId || item.fileId || "";
-    const includeLiteral = String(item.literal || "").trim();
-    return source === fileId && includeLiteral === literal;
+    const includeLiteral = normalizeIncludeLiteral(item.literal);
+    return source === fileId && includeLiteral === normalizedLiteral;
   }) : null;
   if (exactEdge?.target) return exactEdge.target;
 
@@ -63,7 +68,34 @@ function resolveIncludeTarget(
     if (source !== fileId) return false;
     return Number(item.range?.start?.line || 0) === position.line;
   });
-  return sameLineEdge?.target || null;
+  if (sameLineEdge?.target) return sameLineEdge.target;
+
+  if (!normalizedLiteral) return null;
+  const literalBase = normalizedLiteral.split("/").pop() || normalizedLiteral;
+  const literalMatches = config.includeGraph.filter((item) => {
+    const includeLiteral = normalizeIncludeLiteral(item.literal);
+    if (!includeLiteral) return false;
+    const includeBase = includeLiteral.split("/").pop() || includeLiteral;
+    return (
+      includeLiteral === normalizedLiteral
+      || includeLiteral.endsWith(`/${normalizedLiteral}`)
+      || normalizedLiteral.endsWith(`/${includeLiteral}`)
+      || includeBase === literalBase
+    );
+  });
+  if (literalMatches.length === 0) return null;
+  literalMatches.sort((a, b) => {
+    const aLiteral = normalizeIncludeLiteral(a.literal);
+    const bLiteral = normalizeIncludeLiteral(b.literal);
+    const aExact = aLiteral === normalizedLiteral ? 1 : 0;
+    const bExact = bLiteral === normalizedLiteral ? 1 : 0;
+    if (aExact !== bExact) return bExact - aExact;
+    const aSuffix = aLiteral.endsWith(`/${normalizedLiteral}`) ? 1 : 0;
+    const bSuffix = bLiteral.endsWith(`/${normalizedLiteral}`) ? 1 : 0;
+    if (aSuffix !== bSuffix) return bSuffix - aSuffix;
+    return aLiteral.localeCompare(bLiteral);
+  });
+  return literalMatches[0]?.target || null;
 }
 
 function scoreSymbol(symbol: ViewerV2Symbol, fileId: string, line: number, includeTargets: Set<string>): number {

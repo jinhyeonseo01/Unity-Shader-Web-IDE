@@ -5,6 +5,11 @@ export type RenderTopTabsOptions = {
   activeFileId: string | null;
   filesById: Map<string, ViewerV2FileEntry>;
   containerEl: HTMLElement;
+  labels?: {
+    emptyText: string;
+    closeTabTitle: string;
+    closeTabAria: (tabLabel: string) => string;
+  };
   onSelect: (fileId: string) => void;
   onClose: (fileId: string) => void;
   onReorder: (draggedFileId: string, targetFileId: string, placement: "before" | "after") => void;
@@ -20,6 +25,11 @@ function toTabLabel(fileId: string): string {
 
 export function renderTopTabs(options: RenderTopTabsOptions): void {
   const { tabFileIds, activeFileId, filesById, containerEl } = options;
+  const labels = options.labels || {
+    emptyText: "No file opened.",
+    closeTabTitle: "Close tab",
+    closeTabAria: (tabLabel: string) => `Close ${tabLabel}`,
+  };
   containerEl.innerHTML = "";
   let draggedFileId: string | null = null;
 
@@ -39,7 +49,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   if (tabFileIds.length === 0) {
     const empty = document.createElement("p");
     empty.className = "shader-viewer-v2-tabs-empty";
-    empty.textContent = "No file opened.";
+    empty.textContent = labels.emptyText;
     containerEl.appendChild(empty);
     return;
   }
@@ -70,7 +80,6 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     draggedFileId = null;
   });
 
-  const isSingleTab = tabFileIds.length <= 1;
   for (const fileId of tabFileIds) {
     const fileEntry = filesById.get(fileId);
     const item = document.createElement("div");
@@ -93,9 +102,8 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     closeButton.type = "button";
     closeButton.className = "shader-viewer-v2-tab-close";
     closeButton.textContent = "×";
-    closeButton.ariaLabel = `Close ${selectButton.textContent}`;
-    closeButton.title = "Close tab";
-    closeButton.disabled = isSingleTab;
+    closeButton.ariaLabel = labels.closeTabAria(selectButton.textContent || "");
+    closeButton.title = labels.closeTabTitle;
     closeButton.draggable = false;
     closeButton.addEventListener("click", (event) => {
       event.preventDefault();
@@ -106,7 +114,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
 
     // Middle-click close behavior to align with common desktop IDE tabs.
     item.addEventListener("auxclick", (event) => {
-      if (event.button !== 1 || closeButton.disabled) return;
+      if (event.button !== 1) return;
       event.preventDefault();
       event.stopPropagation();
       options.onClose(fileId);

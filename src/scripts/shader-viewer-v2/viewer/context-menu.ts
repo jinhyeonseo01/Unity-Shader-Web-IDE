@@ -1,3 +1,5 @@
+import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
+
 export type ViewerContextActionId =
   | "copy-relative-path"
   | "export-file"
@@ -9,11 +11,15 @@ export type ViewerContextAction = {
   enabled: boolean;
 };
 
-export function getViewerContextActions(canLocalize: boolean): ViewerContextAction[] {
+export function getViewerContextActions(locale: ViewerV2Locale, canLocalize: boolean): ViewerContextAction[] {
   return [
-    { id: "copy-relative-path", label: "Copy Relative Path", enabled: true },
-    { id: "export-file", label: "Export File", enabled: true },
-    { id: "localize-to-workspace", label: "Localize To Workspace", enabled: canLocalize },
+    { id: "copy-relative-path", label: getViewerV2Text(locale, "context.viewer.copy-relative-path"), enabled: true },
+    { id: "export-file", label: getViewerV2Text(locale, "context.viewer.export-file"), enabled: true },
+    {
+      id: "localize-to-workspace",
+      label: getViewerV2Text(locale, "context.viewer.localize-to-workspace"),
+      enabled: canLocalize,
+    },
   ];
 }
 

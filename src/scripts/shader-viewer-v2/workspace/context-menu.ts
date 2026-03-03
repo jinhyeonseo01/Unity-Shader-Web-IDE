@@ -1,5 +1,6 @@
 import { getVirtualFileParentPath } from "../state/virtual-workspace-state";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
+import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 export type WorkspaceClipboard = {
   mode: "copy" | "cut";
@@ -51,6 +52,7 @@ export function getWorkspaceContextActions(
   rootPath: string,
   target: VirtualWorkspaceContextTarget,
   hasClipboard: boolean,
+  locale: ViewerV2Locale,
 ): WorkspaceContextAction[] {
   const isRootFolder = target.kind === "folder" && isWorkspaceRootFolder(rootPath, target.folderPath);
   const canDuplicate = target.kind !== "empty" && !isRootFolder;
@@ -60,31 +62,35 @@ export function getWorkspaceContextActions(
   const actions: WorkspaceContextAction[] = [];
 
   if (target.kind === "file") {
-    actions.push({ id: "open-file", label: "Open", enabled: true });
+    actions.push({ id: "open-file", label: getViewerV2Text(locale, "context.workspace.open-file"), enabled: true });
   }
   if (target.kind !== "file") {
-    actions.push({ id: "new-file", label: "New File...", enabled: true });
-    actions.push({ id: "new-folder", label: "New Folder...", enabled: true });
-    actions.push({ id: "collapse-all", label: "Collapse All", enabled: true });
-    actions.push({ id: "expand-all", label: "Expand All", enabled: true });
+    actions.push({ id: "new-file", label: getViewerV2Text(locale, "context.workspace.new-file"), enabled: true });
+    actions.push({ id: "new-folder", label: getViewerV2Text(locale, "context.workspace.new-folder"), enabled: true });
+    actions.push({ id: "collapse-all", label: getViewerV2Text(locale, "context.workspace.collapse-all"), enabled: true });
+    actions.push({ id: "expand-all", label: getViewerV2Text(locale, "context.workspace.expand-all"), enabled: true });
   }
   if (canDuplicate) {
-    actions.push({ id: "duplicate", label: "Duplicate", enabled: true });
+    actions.push({ id: "duplicate", label: getViewerV2Text(locale, "context.workspace.duplicate"), enabled: true });
   }
   if (target.kind !== "empty") {
-    actions.push({ id: "copy-relative-path", label: "Copy Relative Path", enabled: true });
+    actions.push({
+      id: "copy-relative-path",
+      label: getViewerV2Text(locale, "context.workspace.copy-relative-path"),
+      enabled: true,
+    });
   }
   if (canRename) {
-    actions.push({ id: "rename", label: "Rename...", enabled: true });
+    actions.push({ id: "rename", label: getViewerV2Text(locale, "context.workspace.rename"), enabled: true });
   }
   if (canDelete) {
-    actions.push({ id: "delete", label: "Delete", enabled: true, danger: true });
+    actions.push({ id: "delete", label: getViewerV2Text(locale, "context.workspace.delete"), enabled: true, danger: true });
   }
   if (canCopyCut) {
-    actions.push({ id: "copy", label: "Copy", enabled: true });
-    actions.push({ id: "cut", label: "Cut", enabled: true });
+    actions.push({ id: "copy", label: getViewerV2Text(locale, "context.workspace.copy"), enabled: true });
+    actions.push({ id: "cut", label: getViewerV2Text(locale, "context.workspace.cut"), enabled: true });
   }
-  actions.push({ id: "paste", label: "Paste", enabled: hasClipboard });
+  actions.push({ id: "paste", label: getViewerV2Text(locale, "context.workspace.paste"), enabled: hasClipboard });
   return actions;
 }
 
