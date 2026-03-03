@@ -56,6 +56,15 @@ function resolveTypeNameByTypeRefId(store: IndexStore, doc: DocumentIndex, typeR
   return null;
 }
 
+function tryResolveTypeFromBindingList(
+  store: IndexStore,
+  doc: DocumentIndex,
+  bindings: Array<{ typeRefId: string }>,
+): string | null {
+  if (!bindings || bindings.length === 0) return null;
+  return resolveTypeNameByTypeRefId(store, doc, bindings[0].typeRefId);
+}
+
 export function inferExpressionTypeAtLine(params: {
   store: IndexStore;
   doc: DocumentIndex;
@@ -135,10 +144,8 @@ export function inferExpressionTypeAtLine(params: {
       if (distA !== distB) return distA - distB;
       return b.declRange.start.line - a.declRange.start.line;
     });
-  if (localBindings.length > 0) {
-    const localTypeByBinding = resolveTypeNameByTypeRefId(params.store, params.doc, localBindings[0].typeRefId);
-    if (localTypeByBinding) return localTypeByBinding;
-  }
+  const localTypeByBinding = tryResolveTypeFromBindingList(params.store, params.doc, localBindings);
+  if (localTypeByBinding) return localTypeByBinding;
 
   const localType = normalizeTypeName(inferBaseIdentifierType(name, params.doc.symbols, params.lineNo, params.scopeChain));
   if (localType) return localType;
@@ -150,10 +157,8 @@ export function inferExpressionTypeAtLine(params: {
       if (sameFileA !== sameFileB) return sameFileA - sameFileB;
       return Math.abs(a.declRange.start.line - params.lineNo) - Math.abs(b.declRange.start.line - params.lineNo);
     });
-  if (projectBindings.length > 0) {
-    const projectTypeByBinding = resolveTypeNameByTypeRefId(params.store, params.doc, projectBindings[0].typeRefId);
-    if (projectTypeByBinding) return projectTypeByBinding;
-  }
+  const projectTypeByBinding = tryResolveTypeFromBindingList(params.store, params.doc, projectBindings);
+  if (projectTypeByBinding) return projectTypeByBinding;
 
   const projectTyped = collectSymbolsByName(params.store, params.doc, name).find(
     (symbol) => symbol.kind === "variable" || symbol.kind === "parameter" || symbol.kind === "field",

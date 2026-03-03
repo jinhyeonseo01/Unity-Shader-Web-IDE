@@ -449,6 +449,99 @@ function countBraces(line) {
   return { open, close };
 }
 
+function generatedSymbolId(kind, fileId, line, col, name) {
+  return `symv2gen:${kind}:${fileId}:${line}:${col}:${name}`;
+}
+
+function findBraceBlockEnd(lines, startLine, lineEnd) {
+  let blockEnd = startLine;
+  let depth = 0;
+  for (let lineNo = startLine; lineNo <= lineEnd; lineNo += 1) {
+    const segment = stripLineComment(lines[lineNo - 1] || "");
+    depth += (segment.match(/\{/g) || []).length;
+    depth -= (segment.match(/\}/g) || []).length;
+    if (depth <= 0 && lineNo > startLine) {
+      blockEnd = lineNo;
+      break;
+    }
+  }
+  return blockEnd;
+}
+
+function emitStructLikeFields({
+  fileId,
+  lines,
+  lineStart,
+  lineEnd,
+  scopeId,
+  containerSymbolId,
+  symbolSink,
+}) {
+  for (let fieldLine = lineStart; fieldLine <= lineEnd; fieldLine += 1) {
+    const parsedFields = collectStructLikeFieldsFromText(stripLineComment(lines[fieldLine - 1] || ""));
+    for (const field of parsedFields) {
+      const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
+      symbolSink.push({
+        symbolId: generatedSymbolId("field", fileId, fieldLine, fieldCol, field.name),
+        fileId,
+        kind: "field",
+        name: field.name,
+        range: makeRange(fieldLine, fieldCol, fieldLine, fieldCol + field.name.length),
+        detail: field.typeName,
+        scopeId,
+        containerSymbolId,
+        sourceKind: "generated",
+      });
+    }
+  }
+}
+
+function emitStructLikeBlock({
+  kind,
+  detail,
+  fileId,
+  lines,
+  lineNo,
+  lineEnd,
+  name,
+  col,
+  rootScopeId,
+  symbolSink,
+  scopeSink,
+}) {
+  const blockEnd = findBraceBlockEnd(lines, lineNo, lineEnd);
+  const symbolId = generatedSymbolId(kind, fileId, lineNo, col, name);
+  const scopeId = `scope:${kind}:${fileId}:${lineNo}`;
+  symbolSink.push({
+    symbolId,
+    fileId,
+    kind,
+    name,
+    range: makeRange(lineNo, col, blockEnd, (lines[blockEnd - 1] || "").length + 1),
+    detail,
+    scopeId,
+    sourceKind: "generated",
+  });
+  scopeSink.push({
+    scopeId,
+    fileId,
+    parentScopeId: rootScopeId,
+    startLine: lineNo,
+    endLine: blockEnd,
+    kind,
+  });
+  emitStructLikeFields({
+    fileId,
+    lines,
+    lineStart: lineNo + 1,
+    lineEnd: blockEnd,
+    scopeId,
+    containerSymbolId: symbolId,
+    symbolSink,
+  });
+  return blockEnd;
+}
+
 function parseHlslRegionSymbols(params) {
   const {
     fileId,
@@ -475,7 +568,7 @@ function parseHlslRegionSymbols(params) {
       const name = defineMatch[1];
       const col = line.indexOf(name) + 1;
       symbolSink.push({
-        symbolId: `symv2gen:macro:${fileId}:${i}:${col}:${name}`,
+        symbolId: generatedSymbolId("macro", fileId, i, col, name),
         fileId,
         kind: "macro",
         name,
@@ -494,54 +587,19 @@ function parseHlslRegionSymbols(params) {
     if (structMatch) {
       const name = structMatch[1];
       const col = line.indexOf(name) + 1;
-      let blockEnd = i;
-      let depth = 0;
-      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
-        const segment = stripLineComment(lines[lineNo - 1] || "");
-        depth += (segment.match(/\{/g) || []).length;
-        depth -= (segment.match(/\}/g) || []).length;
-        if (depth <= 0 && lineNo > i) {
-          blockEnd = lineNo;
-          break;
-        }
-      }
-      const structSymbolId = `symv2gen:struct:${fileId}:${i}:${col}:${name}`;
-      const structScopeId = `scope:struct:${fileId}:${i}`;
-      symbolSink.push({
-        symbolId: structSymbolId,
-        fileId,
+      const blockEnd = emitStructLikeBlock({
         kind: "struct",
-        name,
-        range: makeRange(i, col, blockEnd, (lines[blockEnd - 1] || "").length + 1),
         detail: "Struct",
-        scopeId: structScopeId,
-        sourceKind: "generated",
-      });
-      scopeSink.push({
-        scopeId: structScopeId,
         fileId,
-        parentScopeId: rootScopeId,
-        startLine: i,
-        endLine: blockEnd,
-        kind: "struct",
+        lines,
+        lineNo: i,
+        lineEnd,
+        name,
+        col,
+        rootScopeId,
+        symbolSink,
+        scopeSink,
       });
-      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
-        const parsedFields = collectStructLikeFieldsFromText(stripLineComment(lines[fieldLine - 1] || ""));
-        for (const field of parsedFields) {
-          const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
-          symbolSink.push({
-            symbolId: `symv2gen:field:${fileId}:${fieldLine}:${fieldCol}:${field.name}`,
-            fileId,
-            kind: "field",
-            name: field.name,
-            range: makeRange(fieldLine, fieldCol, fieldLine, fieldCol + field.name.length),
-            detail: field.typeName,
-            scopeId: structScopeId,
-            containerSymbolId: structSymbolId,
-            sourceKind: "generated",
-          });
-        }
-      }
       i = blockEnd + 1;
       continue;
     }
@@ -550,61 +608,26 @@ function parseHlslRegionSymbols(params) {
     if (cbufferMatch) {
       const name = cbufferMatch[1];
       const col = line.indexOf(name) + 1;
-      let blockEnd = i;
-      let depth = 0;
-      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
-        const segment = stripLineComment(lines[lineNo - 1] || "");
-        depth += (segment.match(/\{/g) || []).length;
-        depth -= (segment.match(/\}/g) || []).length;
-        if (depth <= 0 && lineNo > i) {
-          blockEnd = lineNo;
-          break;
-        }
-      }
-      const cbufferSymbolId = `symv2gen:cbuffer:${fileId}:${i}:${col}:${name}`;
-      const cbufferScopeId = `scope:cbuffer:${fileId}:${i}`;
-      symbolSink.push({
-        symbolId: cbufferSymbolId,
-        fileId,
+      const blockEnd = emitStructLikeBlock({
         kind: "cbuffer",
-        name,
-        range: makeRange(i, col, blockEnd, (lines[blockEnd - 1] || "").length + 1),
         detail: "Constant buffer",
-        scopeId: cbufferScopeId,
-        sourceKind: "generated",
-      });
-      scopeSink.push({
-        scopeId: cbufferScopeId,
         fileId,
-        parentScopeId: rootScopeId,
-        startLine: i,
-        endLine: blockEnd,
-        kind: "cbuffer",
+        lines,
+        lineNo: i,
+        lineEnd,
+        name,
+        col,
+        rootScopeId,
+        symbolSink,
+        scopeSink,
       });
-      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
-        const parsedFields = collectStructLikeFieldsFromText(stripLineComment(lines[fieldLine - 1] || ""));
-        for (const field of parsedFields) {
-          const fieldCol = Math.max(1, (lines[fieldLine - 1] || "").indexOf(field.name) + 1);
-          symbolSink.push({
-            symbolId: `symv2gen:field:${fileId}:${fieldLine}:${fieldCol}:${field.name}`,
-            fileId,
-            kind: "field",
-            name: field.name,
-            range: makeRange(fieldLine, fieldCol, fieldLine, fieldCol + field.name.length),
-            detail: field.typeName,
-            scopeId: cbufferScopeId,
-            containerSymbolId: cbufferSymbolId,
-            sourceKind: "generated",
-          });
-        }
-      }
       i = blockEnd + 1;
       continue;
     }
 
     const fn = parseFunctionAtLine(lines, i, lineEnd);
     if (fn) {
-      const fnSymbolId = `symv2gen:function:${fileId}:${fn.nameLine}:${fn.nameCol}:${fn.name}`;
+      const fnSymbolId = generatedSymbolId("function", fileId, fn.nameLine, fn.nameCol, fn.name);
       const fnScopeId = `scope:function:${fileId}:${fn.nameLine}:${fn.name}`;
       symbolSink.push({
         symbolId: fnSymbolId,
@@ -629,7 +652,7 @@ function parseHlslRegionSymbols(params) {
       });
       for (const param of parseFunctionParams(lines, fn)) {
         symbolSink.push({
-          symbolId: `symv2gen:parameter:${fileId}:${param.line}:${param.col}:${param.name}`,
+          symbolId: generatedSymbolId("parameter", fileId, param.line, param.col, param.name),
           fileId,
           kind: "parameter",
           name: param.name,
@@ -667,7 +690,7 @@ function parseHlslRegionSymbols(params) {
         }
         for (const decl of localDecl.names) {
           symbolSink.push({
-            symbolId: `symv2gen:variable:${fileId}:${decl.line}:${decl.col}:${decl.name}`,
+            symbolId: generatedSymbolId("variable", fileId, decl.line, decl.col, decl.name),
             fileId,
             kind: "variable",
             name: decl.name,
@@ -689,7 +712,7 @@ function parseHlslRegionSymbols(params) {
       if (globalDecl) {
         for (const decl of globalDecl.names) {
           symbolSink.push({
-            symbolId: `symv2gen:variable:${fileId}:${decl.line}:${decl.col}:${decl.name}`,
+            symbolId: generatedSymbolId("variable", fileId, decl.line, decl.col, decl.name),
             fileId,
             kind: "variable",
             name: decl.name,

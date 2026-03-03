@@ -130,19 +130,26 @@ function resolveFieldTypeFromStruct(
   structTypeName: string,
   memberName: string,
 ): string | null {
+  const findFieldType = (
+    entries: Array<{ fields: Array<{ name: string; typeRefId: string }> }>,
+    field: string,
+  ): string | null => {
+    for (const entry of entries) {
+      const matched = entry.fields.find((item) => item.name === field);
+      if (matched) return matched.typeRefId;
+    }
+    return null;
+  };
+
   const localStructs = doc.semanticIr.structByName.get(structTypeName) || [];
-  for (const entry of localStructs) {
-    const field = entry.fields.find((item) => item.name === memberName);
-    if (field) return field.typeRefId;
-  }
+  const localFieldType = findFieldType(localStructs, memberName);
+  if (localFieldType) return localFieldType;
 
   for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
     if (openDoc.fileId === doc.fileId) continue;
     const openStructs = openDoc.semanticIr.structByName.get(structTypeName) || [];
-    for (const entry of openStructs) {
-      const field = entry.fields.find((item) => item.name === memberName);
-      if (field) return field.typeRefId;
-    }
+    const openFieldType = findFieldType(openStructs, memberName);
+    if (openFieldType) return openFieldType;
   }
 
   const projectStructs = store.getStructSymbolsByName(structTypeName);
@@ -326,29 +333,32 @@ export function collectStructFieldSymbols(
   const out: ViewerV2Symbol[] = [];
   const seen = new Set<string>();
 
-  const localStructs = doc.semanticIr.structByTypeRefId.get(structTypeRefId) || [];
-  for (const localStruct of localStructs) {
-    for (const field of localStruct.fields) {
-      if (!field.symbolId || seen.has(field.symbolId)) continue;
-      const symbol = doc.symbols.find((item) => item.symbolId === field.symbolId);
-      if (!symbol) continue;
-      seen.add(symbol.symbolId);
-      out.push(symbol);
-    }
-  }
-
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
-    const openStructs = openDoc.semanticIr.structByTypeRefId.get(structTypeRefId) || [];
-    for (const openStruct of openStructs) {
-      for (const field of openStruct.fields) {
+  const appendStructFieldSymbols = (
+    structs: Array<{ fields: Array<{ symbolId?: string | null }> }>,
+    resolver: (symbolId: string) => ViewerV2Symbol | undefined,
+  ) => {
+    for (const entry of structs) {
+      for (const field of entry.fields) {
         if (!field.symbolId || seen.has(field.symbolId)) continue;
-        const symbol = openDoc.symbols.find((item) => item.symbolId === field.symbolId);
+        const symbol = resolver(field.symbolId);
         if (!symbol) continue;
         seen.add(symbol.symbolId);
         out.push(symbol);
       }
     }
+  };
+
+  appendStructFieldSymbols(
+    doc.semanticIr.structByTypeRefId.get(structTypeRefId) || [],
+    (symbolId) => doc.symbols.find((item) => item.symbolId === symbolId),
+  );
+
+  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
+    if (openDoc.fileId === doc.fileId) continue;
+    appendStructFieldSymbols(
+      openDoc.semanticIr.structByTypeRefId.get(structTypeRefId) || [],
+      (symbolId) => openDoc.symbols.find((item) => item.symbolId === symbolId),
+    );
   }
 
   const typeRef = resolveTypeRefById(store, doc, structTypeRefId);
@@ -356,16 +366,10 @@ export function collectStructFieldSymbols(
   if (!typeName) return out;
   for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
     if (openDoc.fileId === doc.fileId) continue;
-    const openStructs = openDoc.semanticIr.structByName.get(typeName) || [];
-    for (const openStruct of openStructs) {
-      for (const field of openStruct.fields) {
-        if (!field.symbolId || seen.has(field.symbolId)) continue;
-        const symbol = openDoc.symbols.find((item) => item.symbolId === field.symbolId);
-        if (!symbol) continue;
-        seen.add(symbol.symbolId);
-        out.push(symbol);
-      }
-    }
+    appendStructFieldSymbols(
+      openDoc.semanticIr.structByName.get(typeName) || [],
+      (symbolId) => openDoc.symbols.find((item) => item.symbolId === symbolId),
+    );
   }
   for (const structSymbol of store.getStructSymbolsByName(typeName)) {
     for (const field of store.getFieldsByContainerSymbolId(structSymbol.symbolId)) {
