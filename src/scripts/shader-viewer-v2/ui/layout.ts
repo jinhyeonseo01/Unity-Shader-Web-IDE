@@ -52,6 +52,8 @@ export type ViewerV2Layout = {
   outlinePanelEl: HTMLElement;
   tabStripEl: HTMLElement;
   featureNavEl: HTMLElement;
+  languageLabelEl: HTMLElement;
+  languageSelectEl: HTMLSelectElement;
   codePageEl: HTMLElement;
   symbolsPageEl: HTMLElement;
   shortcutsPageEl: HTMLElement;
@@ -72,6 +74,7 @@ export type ViewerV2Layout = {
   filesListEl: HTMLElement;
   filesEmptyEl: HTMLElement;
   outlineListEl: HTMLElement;
+  symbolLoadIndicatorEl: HTMLElement;
   toolbarStatusEl: HTMLElement;
   navBackEl: HTMLButtonElement;
   navForwardEl: HTMLButtonElement;
@@ -93,6 +96,16 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
   root.innerHTML = `
     <header class="shader-viewer-v2-topbar">
       <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="Feature pages"></nav>
+      <div class="shader-viewer-v2-topbar-right">
+        <label class="shader-viewer-v2-language-label" data-svv2-language-label>
+          <span class="shader-viewer-v2-language-label-text">Language</span>
+        <select
+          class="shader-viewer-v2-language-select"
+          data-svv2-language-select
+          aria-label="Language selection"
+        ></select>
+        </label>
+      </div>
     </header>
     <div class="shader-viewer-v2-shell" data-svv2-shell>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
@@ -175,7 +188,12 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>Export</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-share>Share</button>
           </div>
-          <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
+          <div class="shader-viewer-v2-toolbar-right">
+            <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
+              Loading symbols... IntelliSense limited
+            </span>
+            <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
+          </div>
         </header>
         <div class="shader-viewer-v2-tabs" data-svv2-tab-strip></div>
         <div class="shader-viewer-v2-workbench">
@@ -236,6 +254,8 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     outlinePanelEl: root.querySelector<HTMLElement>("[data-svv2-outline-panel]")!,
     tabStripEl: root.querySelector<HTMLElement>("[data-svv2-tab-strip]")!,
     featureNavEl: root.querySelector<HTMLElement>("[data-svv2-feature-nav]")!,
+    languageLabelEl: root.querySelector<HTMLElement>("[data-svv2-language-label]")!,
+    languageSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-language-select]")!,
     codePageEl: root.querySelector<HTMLElement>("[data-svv2-page-code]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,
     shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
@@ -256,6 +276,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     filesListEl: root.querySelector<HTMLElement>("[data-svv2-files-list]")!,
     filesEmptyEl: root.querySelector<HTMLElement>("[data-svv2-files-empty]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-svv2-outline-list]")!,
+    symbolLoadIndicatorEl: root.querySelector<HTMLElement>("[data-svv2-symbol-load]")!,
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-svv2-status]")!,
     navBackEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-back]")!,
     navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,

@@ -7,6 +7,7 @@ export type RenderFilesPanelOptions = {
   listEl: HTMLElement;
   emptyEl: HTMLElement;
   onSelect: (fileId: string) => void;
+  onContextMenu?: (fileId: string, point: { x: number; y: number }) => void;
 };
 
 function normalize(value: string): string {
@@ -31,6 +32,12 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     button.textContent = file.fileId;
     button.title = file.fileId;
     button.addEventListener("click", () => options.onSelect(file.fileId));
+    if (options.onContextMenu) {
+      button.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        options.onContextMenu?.(file.fileId, { x: event.clientX, y: event.clientY });
+      });
+    }
     options.listEl.appendChild(button);
   }
 

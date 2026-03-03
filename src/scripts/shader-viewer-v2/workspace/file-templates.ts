@@ -33,13 +33,17 @@ function toShaderPathName(fileName: string, prefix: string): string {
   return `${prefix}/${stem}`;
 }
 
+// URP starter with practical pass layout (Forward + ShadowCaster + DepthOnly)
+// so new `.shader` files behave closer to built-in URP shader structure.
 function buildShaderTemplate(fileName: string): string {
   const shaderName = toShaderPathName(fileName, "Custom");
   return `Shader "${shaderName}"
 {
 ${INDENT}Properties
 ${INDENT}{
-${INDENT}${INDENT}_BaseColor("Base Color", Color) = (1, 1, 1, 1)
+${INDENT}${INDENT}[MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+${INDENT}${INDENT}[MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+${INDENT}${INDENT}_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
 ${INDENT}}
 
 ${INDENT}SubShader
@@ -47,64 +51,276 @@ ${INDENT}{
 ${INDENT}${INDENT}Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
 ${INDENT}${INDENT}Pass
 ${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "Forward"
+${INDENT}${INDENT}${INDENT}Name "UniversalForward"
 ${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "UniversalForward" }
+${INDENT}${INDENT}${INDENT}Cull Back
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ZTest LEqual
 
 ${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma vertex Vert
-${INDENT}${INDENT}${INDENT}#pragma fragment Frag
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex ForwardVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment ForwardFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SHADOWS_SOFT
 ${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
 
 ${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
 ${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}half _Cutoff;
 ${INDENT}${INDENT}${INDENT}CBUFFER_END
 
 ${INDENT}${INDENT}${INDENT}struct Attributes
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 normalOS : NORMAL;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
 ${INDENT}${INDENT}${INDENT}};
 
 ${INDENT}${INDENT}${INDENT}struct Varyings
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 normalWS : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD1;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 positionWS : TEXCOORD2;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings ForwardVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+${INDENT}${INDENT}${INDENT}${INDENT}VertexPositionInputs posInput = GetVertexPositionInputs(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}VertexNormalInputs nrmInput = GetVertexNormalInputs(input.normalOS);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = posInput.positionCS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionWS = posInput.positionWS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.normalWS = nrmInput.normalWS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 ForwardFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}clip(baseSample.a - _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}half3 normalWS = NormalizeNormalPerPixel(input.normalWS);
+${INDENT}${INDENT}${INDENT}${INDENT}Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+${INDENT}${INDENT}${INDENT}${INDENT}half ndl = saturate(dot(normalWS, mainLight.direction));
+${INDENT}${INDENT}${INDENT}${INDENT}half3 diffuse = baseSample.rgb * (0.2h + ndl * mainLight.shadowAttenuation * mainLight.color);
+${INDENT}${INDENT}${INDENT}${INDENT}return half4(diffuse, baseSample.a);
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "ShadowCaster"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "ShadowCaster" }
+${INDENT}${INDENT}${INDENT}Cull Back
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ZTest LEqual
+${INDENT}${INDENT}${INDENT}ColorMask 0
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex ShadowVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment ShadowFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}half _Cutoff;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings ShadowVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 ShadowFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
+${INDENT}${INDENT}${INDENT}${INDENT}clip(alpha - _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}return 0;
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthOnly"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthOnly" }
+${INDENT}${INDENT}${INDENT}Cull Back
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ColorMask 0
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthOnlyVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthOnlyFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}half _Cutoff;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings DepthOnlyVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 DepthOnlyFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
+${INDENT}${INDENT}${INDENT}${INDENT}clip(alpha - _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}return 0;
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}}
+
+${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
+}
+`;
+}
+
+// Keep `.urtshader` aligned with ShaderLab-style URP pass structure as well.
+function buildUrtShaderTemplate(fileName: string): string {
+  const shaderName = toShaderPathName(fileName, "Custom/URT");
+  return `Shader "${shaderName}"
+{
+${INDENT}Properties
+${INDENT}{
+${INDENT}${INDENT}_Tint("Tint", Color) = (1, 1, 1, 1)
+${INDENT}}
+
+${INDENT}SubShader
+${INDENT}{
+${INDENT}${INDENT}Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "UniversalForward"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "UniversalForward" }
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex Vert
+${INDENT}${INDENT}${INDENT}#pragma fragment Frag
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _Tint;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
 ${INDENT}${INDENT}${INDENT}};
 
 ${INDENT}${INDENT}${INDENT}Varyings Vert(Attributes input)
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
-${INDENT}${INDENT}${INDENT}${INDENT}VertexPositionInputs pos = GetVertexPositionInputs(input.positionOS.xyz);
-${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = pos.positionCS;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
 ${INDENT}${INDENT}${INDENT}${INDENT}return output;
 ${INDENT}${INDENT}${INDENT}}
 
 ${INDENT}${INDENT}${INDENT}half4 Frag(Varyings input) : SV_Target
 ${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}return _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}return _Tint;
 ${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
-${INDENT}}
-}
-`;
-}
 
-function buildUrtShaderTemplate(fileName: string): string {
-  const shaderName = toShaderPathName(fileName, "Custom/URT");
-  return `Shader "${shaderName}"
-{
-${INDENT}SubShader
-${INDENT}{
-${INDENT}${INDENT}Tags { "RenderPipeline" = "UniversalPipeline" }
 ${INDENT}${INDENT}Pass
 ${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "ShadowCaster"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "ShadowCaster" }
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ColorMask 0
+
 ${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma vertex Vert
-${INDENT}${INDENT}${INDENT}#pragma fragment Frag
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex ShadowVert
+${INDENT}${INDENT}${INDENT}#pragma fragment ShadowFrag
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
 ${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 ${INDENT}${INDENT}${INDENT}struct Attributes
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
 ${INDENT}${INDENT}${INDENT}};
 
 ${INDENT}${INDENT}${INDENT}struct Varyings
@@ -112,21 +328,23 @@ ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
 ${INDENT}${INDENT}${INDENT}};
 
-${INDENT}${INDENT}${INDENT}Varyings Vert(Attributes input)
+${INDENT}${INDENT}${INDENT}Varyings ShadowVert(Attributes input)
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
-${INDENT}${INDENT}${INDENT}${INDENT}VertexPositionInputs pos = GetVertexPositionInputs(input.positionOS.xyz);
-${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = pos.positionCS;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
 ${INDENT}${INDENT}${INDENT}${INDENT}return output;
 ${INDENT}${INDENT}${INDENT}}
 
-${INDENT}${INDENT}${INDENT}half4 Frag(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}half4 ShadowFrag(Varyings input) : SV_Target
 ${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}return half4(1, 1, 1, 1);
+${INDENT}${INDENT}${INDENT}${INDENT}return 0;
 ${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
 ${INDENT}}
+
+${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
 }
 `;
 }

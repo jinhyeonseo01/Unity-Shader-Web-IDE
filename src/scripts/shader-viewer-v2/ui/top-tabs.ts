@@ -9,6 +9,7 @@ export type RenderTopTabsOptions = {
   onClose: (fileId: string) => void;
   onReorder: (draggedFileId: string, targetFileId: string, placement: "before" | "after") => void;
   onReorderToEnd: (draggedFileId: string) => void;
+  onContextMenu?: (fileId: string, point: { x: number; y: number }) => void;
 };
 
 function toTabLabel(fileId: string): string {
@@ -110,6 +111,13 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
       event.stopPropagation();
       options.onClose(fileId);
     });
+
+    if (options.onContextMenu) {
+      item.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        options.onContextMenu?.(fileId, { x: event.clientX, y: event.clientY });
+      });
+    }
 
     // HTML5 drag-and-drop reorder: source tab id is tracked in-memory.
     item.addEventListener("dragstart", (event) => {

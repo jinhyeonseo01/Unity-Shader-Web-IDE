@@ -23,24 +23,22 @@ export function promptWorkspaceFileNameWithExtension(options: {
   const {
     defaultFilename = "new-file.hlsl",
     supportedExtensions,
-    importExtensions,
     dialog = defaultDialogApi(),
   } = options;
 
-  const stemPrompt = dialog.prompt("File name", defaultFilename);
+  const defaultBaseName = String(defaultFilename || "new-file")
+    .trim()
+    .replace(/\.[A-Za-z0-9_-]+$/, "");
+  const stemPrompt = dialog.prompt("File name (without extension)", defaultBaseName || "new-file");
   if (stemPrompt === null) return null;
   const raw = String(stemPrompt || "").trim();
   if (!raw) return null;
 
-  let stem = raw;
-  let extGuess = "hlsl";
-  const dot = raw.lastIndexOf(".");
-  if (dot > 0 && dot < raw.length - 1) {
-    stem = raw.slice(0, dot);
-    extGuess = raw.slice(dot + 1).toLowerCase();
-  }
+  // Filename input is extension-free; extension is selected only in the next step.
+  const stem = raw.replace(/\.[A-Za-z0-9_-]+$/, "").trim();
+  if (!stem) return null;
 
-  const extDefault = importExtensions.has(extGuess) ? extGuess : "hlsl";
+  const extDefault = "hlsl";
   const defaultIndex = Math.max(0, supportedExtensions.indexOf(extDefault));
   const optionLines = supportedExtensions.map((ext, index) => `${index + 1}. .${ext}`).join("\n");
   const extPrompt = dialog.prompt(

@@ -24,8 +24,8 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-topbar {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 0;
+    justify-content: space-between;
+    gap: 0.6rem;
     min-width: 0;
     padding: 0 0.56rem;
     min-height: var(--svv2-topnav-height);
@@ -234,6 +234,35 @@
     padding-bottom: 0.08rem;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar-right {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.44rem;
+    justify-content: flex-end;
+    flex: 1 1 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-symbol-load-indicator {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #705020;
+    background: #3e2f17;
+    color: #ffd58a;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    padding: 0.16rem 0.48rem;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-symbol-load-indicator.is-error {
+    border-color: #7b3b3b;
+    background: #4c2525;
+    color: #ffc6c6;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav {
     display: inline-flex;
     align-items: center;
@@ -249,8 +278,48 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav--global {
     overflow-x: auto;
     overflow-y: hidden;
-    width: 100%;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: var(--svv2-topnav-height);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    color: #d3d3d3;
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-select {
+    border: 1px solid #4d5564;
+    background: #1e232c;
+    color: #e7edf8;
+    border-radius: 0.24rem;
+    height: 1.52rem;
+    min-width: 5.4rem;
+    padding: 0 0.44rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-select:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-language-select:focus-visible {
+    border-color: #7aa3d8;
+    box-shadow: inset 0 0 0 1px #7aa3d8;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-btn {
@@ -675,6 +744,11 @@
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
+    text-decoration: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn:visited {
+    color: #aeb6c3;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn::before {
@@ -733,6 +807,7 @@
     margin: 0;
     color: var(--svv2-muted);
     font-size: 0.7rem;
+    max-width: min(36rem, 42vw);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -983,6 +1058,20 @@
       min-height: 2.1rem;
       padding: 0 0.7rem;
       font-size: 0.74rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-right {
+      gap: 0.26rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-language-label-text {
+      display: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-language-select {
+      min-width: 4.6rem;
+      height: 1.42rem;
+      font-size: 0.64rem;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-footer {

@@ -23,6 +23,11 @@ import {
   hideLoadingPopup as hideLoadingPopupUi,
   setLoadingPopup,
 } from "./viewer/loading-status";
+import {
+  getViewerContextActions,
+  showViewerContextMenu,
+  type ViewerContextActionId,
+} from "./viewer/context-menu";
 import { createDocumentState } from "./state/document-state";
 import { createInitialUiState } from "./state/ui-state";
 import {
@@ -105,6 +110,7 @@ import {
   selectVirtualWorkspaceFolder,
   toggleVirtualWorkspaceFolderCollapsed,
   updateVirtualFileSource,
+  VIRTUAL_WORKSPACE_ROOT_PATH,
   type VirtualWorkspaceFileRemap,
   type VirtualWorkspaceState,
   type VirtualWorkspaceFile,
@@ -127,10 +133,16 @@ type ViewerV2NavigationEntry = {
   col: number;
 };
 
+type ViewerV2Locale = "ko" | "en";
+type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<"code" | "edit", string>>;
+
 type RuntimeState = {
   root: HTMLElement;
   monaco: MonacoLike;
   editor: any;
+  locale: ViewerV2Locale;
+  localeRoutes: ViewerV2LocaleRouteMap;
+  workbenchPageRoutes: Record<"code" | "edit", string>;
   manifest: ViewerV2Manifest;
   layout: ReturnType<typeof mountViewerV2Layout>;
   lsClient: ShaderViewerV2LsClient;
@@ -195,6 +207,70 @@ const WORKSPACE_EDITOR_TAB_SIZE = 4;
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
+const WORKBENCH_PAGE_IDS = new Set(["code", "edit"]);
+
+function normalizeRoutePath(pathname: string): string {
+  const normalized = String(pathname || "").trim().replace(/\\/g, "/");
+  if (!normalized) return "/";
+  const withLeadingSlash = normalized.startsWith("/") ? normalized : `/${normalized}`;
+  const noTrailingSlash = withLeadingSlash.replace(/\/+$/, "");
+  return `${noTrailingSlash || "/"}/`;
+}
+
+function parseWorkbenchPageId(value: unknown): "code" | "edit" | null {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (!normalized) return null;
+  if (normalized === "viewer" || normalized === "shader-viewer") return "code";
+  if (normalized === "workspace" || normalized === "workspaces") return "edit";
+  return WORKBENCH_PAGE_IDS.has(normalized) ? (normalized as "code" | "edit") : null;
+}
+
+function parseViewerLocale(value: unknown): ViewerV2Locale {
+  return String(value || "").trim().toLowerCase() === "en" ? "en" : "ko";
+}
+
+function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
+  const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
+  const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
+  const enCode = normalizeRoutePath(root.dataset.routeEnCode || "/en/ide/");
+  const enEdit = normalizeRoutePath(root.dataset.routeEnEdit || "/en/ide/workspaces/");
+  return {
+    ko: { code: koCode, edit: koEdit },
+    en: { code: enCode, edit: enEdit },
+  };
+}
+
+function getActiveWorkbenchRoutePath(state: RuntimeState): string {
+  return state.workbenchPageRoutes[state.workbenchState.activePageId];
+}
+
+function buildWorkbenchNavigationUrl(
+  state: RuntimeState,
+  pageId: "code" | "edit",
+  options?: { fileId?: string | null; line?: number | null; col?: number | null },
+): URL {
+  const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
+  if (options?.fileId) {
+    url.searchParams.set("file", String(options.fileId));
+  }
+  if (options?.line && Number.isFinite(options.line) && options.line > 0) {
+    url.searchParams.set("line", String(Math.max(1, Math.floor(options.line))));
+  }
+  if (options?.col && Number.isFinite(options.col) && options.col > 0) {
+    url.searchParams.set("col", String(Math.max(1, Math.floor(options.col))));
+  }
+  return url;
+}
+
+function syncActivePageRoutePath(state: RuntimeState): void {
+  const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath(state));
+  const currentUrl = new URL(window.location.href);
+  const currentPath = normalizeRoutePath(currentUrl.pathname);
+  if (currentPath === targetPath) return;
+  currentUrl.pathname = targetPath;
+  currentUrl.searchParams.delete(SHARE_PAGE_QUERY_PARAM);
+  window.history.replaceState(window.history.state, "", currentUrl.toString());
+}
 
 function escapeHtml(value: string): string {
   return String(value)
@@ -283,6 +359,25 @@ async function copyText(text: string): Promise<boolean> {
 
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
+}
+
+function updateSymbolLoadIndicator(state: RuntimeState): void {
+  const indicator = state.layout.symbolLoadIndicatorEl;
+  if (state.projectSymbolsReady) {
+    indicator.hidden = true;
+    indicator.classList.remove("is-error");
+    return;
+  }
+  indicator.hidden = false;
+  if (state.projectSymbolsFailed) {
+    indicator.classList.add("is-error");
+    indicator.textContent = "Symbol load failed · IntelliSense limited";
+    indicator.title = "Project symbol loading failed. Cross-file IntelliSense is limited.";
+    return;
+  }
+  indicator.classList.remove("is-error");
+  indicator.textContent = "Loading symbols... IntelliSense limited";
+  indicator.title = "Project symbols are loading. Workspace->Viewer completion/definition can be limited until ready.";
 }
 
 function normalizeIncludeLiteral(value: string): string {
@@ -435,8 +530,13 @@ function isEditWorkspacePageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "edit";
 }
 
+function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
+  const currentFileId = state.documentState.currentFileId;
+  return !!currentFileId && isVirtualFileId(currentFileId);
+}
+
 function isEditorEditableContext(state: RuntimeState): boolean {
-  return isEditWorkspacePageActive(state) && state.uiState.isEditable;
+  return isEditWorkspacePageActive(state) && state.uiState.isEditable && isCurrentFileLocalizableVirtual(state);
 }
 
 function applyFilesPanelModeState(state: RuntimeState): void {
@@ -535,6 +635,128 @@ function showWorkspaceContextMenu(
     point,
     onAction: (actionId) => {
       void runWorkspaceContextAction(state, actionId, target);
+    },
+  });
+}
+
+function toViewerRelativePathForFileId(fileId: string): string {
+  if (!isVirtualFileId(fileId)) return fileId;
+  const virtualPath = getVirtualFilePathFromId(fileId);
+  if (!virtualPath) return fileId;
+  return toWorkspaceRelativePath(virtualPath) || virtualPath;
+}
+
+function toLocalizedWorkspacePath(fileId: string): string {
+  const normalized = String(fileId || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+  const withoutMarker = normalized
+    .replace(/^<([^>]+)>\//, "$1/")
+    .replace(/^<([^>]+)>$/, "$1");
+  const relative = withoutMarker || "localized.hlsl";
+  return `${VIRTUAL_WORKSPACE_ROOT_PATH}/Localized/${relative}`;
+}
+
+function activateWorkspacePageForEditing(state: RuntimeState, fileId?: string): boolean {
+  if (state.workbenchState.activePageId !== "edit") {
+    const url = buildWorkbenchNavigationUrl(state, "edit", {
+      fileId: fileId || null,
+      line: 1,
+      col: 1,
+    });
+    window.location.assign(url.toString());
+    return false;
+  }
+  state.workspaceEditModeInitialized = true;
+  state.uiState.isEditable = true;
+  applyWorkbenchPageState(state);
+  return true;
+}
+
+async function localizeViewerFileToWorkspace(state: RuntimeState, fileId: string): Promise<void> {
+  if (isVirtualFileId(fileId)) {
+    const canStay = activateWorkspacePageForEditing(state, fileId);
+    if (!canStay) return;
+    await openFile(state, fileId);
+    setStatus(state, "Already localized · opened in Workspaces");
+    return;
+  }
+  const entry = state.documentState.filesById.get(fileId);
+  if (!entry) {
+    setStatus(state, "Localize failed · file not found.");
+    return;
+  }
+  const payload = await loadFilePayload(state, fileId);
+  const localizedPath = toLocalizedWorkspacePath(fileId);
+  const existing = getVirtualFileByPath(state.virtualWorkspace, localizedPath);
+  if (existing) {
+    const canStay = activateWorkspacePageForEditing(state, existing.fileId);
+    if (!canStay) return;
+    await openFile(state, existing.fileId);
+    setStatus(state, `Already localized · ${existing.path}`);
+    return;
+  }
+
+  const parentPath = getVirtualFileParentPath(localizedPath);
+  const filename = localizedPath.split("/").pop() || "localized.hlsl";
+  const ensured = ensureVirtualFolderPath(state, parentPath);
+  if (!ensured) {
+    setStatus(state, "Localize failed · workspace folder creation failed.");
+    return;
+  }
+  const created = createVirtualFile(state.virtualWorkspace, parentPath, filename, String(payload.source || ""));
+  if (!created.ok) {
+    setStatus(state, `Localize failed · ${created.reason}`);
+    return;
+  }
+  await finalizeWorkspaceMutation(state, {
+    syncOptions: { preferredOpenFileId: created.file.fileId },
+    statusText: `Localized to Workspaces · ${created.file.path}`,
+  });
+  const canStay = activateWorkspacePageForEditing(state, created.file.fileId);
+  if (!canStay) return;
+  await openFile(state, created.file.fileId);
+}
+
+async function runViewerContextAction(
+  state: RuntimeState,
+  actionId: ViewerContextActionId,
+  fileId: string,
+): Promise<void> {
+  if (actionId === "copy-relative-path") {
+    const includePath = toViewerRelativePathForFileId(fileId);
+    hideWorkspaceContextMenu(state);
+    const copied = await copyText(includePath);
+    if (!copied) {
+      setStatus(state, `Copy relative path failed · ${includePath}`);
+      return;
+    }
+    setStatus(state, `Relative path copied · ${includePath}`);
+    return;
+  }
+  if (actionId === "export-file") {
+    hideWorkspaceContextMenu(state);
+    await exportFileById(state, fileId);
+    return;
+  }
+  if (actionId === "localize-to-workspace") {
+    hideWorkspaceContextMenu(state);
+    await localizeViewerFileToWorkspace(state, fileId);
+  }
+}
+
+function showViewerFileContextMenu(
+  state: RuntimeState,
+  fileId: string,
+  point: { x: number; y: number },
+): void {
+  const entry = state.documentState.filesById.get(fileId);
+  if (!entry) return;
+  const canLocalize = !isVirtualFileId(fileId);
+  showViewerContextMenu({
+    menuEl: state.layout.workspaceContextMenuEl,
+    actions: getViewerContextActions(canLocalize),
+    point,
+    onAction: (actionId) => {
+      void runViewerContextAction(state, actionId, fileId);
     },
   });
 }
@@ -1243,7 +1465,8 @@ function buildShareUrl(state: RuntimeState): {
   url: string;
   workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
 } {
-  const url = new URL(window.location.pathname, resolveConfiguredSiteOrigin());
+  const pageId = isEditWorkspacePageActive(state) ? "edit" : "code";
+  const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
   const model = state.editor.getModel();
   const position = state.editor.getPosition();
   const currentModelFileId = model ? getModelFileId(state, model) : null;
@@ -1253,7 +1476,6 @@ function buildShareUrl(state: RuntimeState): {
   if (isEditWorkspacePageActive(state)) {
     const payload = buildWorkspaceSharePayload(state);
     const encoded = encodeWorkspaceSharePayload(payload);
-    url.searchParams.set(SHARE_PAGE_QUERY_PARAM, "edit");
     url.searchParams.set(SHARE_WORKSPACE_QUERY_PARAM, encoded.encoded);
     let shareFileId = currentModelFileId && isVirtualFileId(currentModelFileId) ? currentModelFileId : null;
     if (!shareFileId && state.workbenchState.activeTabFileId && isVirtualFileId(state.workbenchState.activeTabFileId)) {
@@ -1278,7 +1500,6 @@ function buildShareUrl(state: RuntimeState): {
     };
   }
 
-  url.searchParams.set(SHARE_PAGE_QUERY_PARAM, "code");
   let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
   if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
     shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
@@ -1376,6 +1597,9 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
     onSelect: (fileId) => {
       void openFile(state, fileId);
     },
+    onContextMenu: (fileId, point) => {
+      showViewerFileContextMenu(state, fileId, point);
+    },
   });
 }
 
@@ -1419,6 +1643,9 @@ function renderTabStrip(state: RuntimeState): void {
     onReorderToEnd: (draggedFileId) => {
       reorderOpenTabsToEnd(state, draggedFileId);
     },
+    onContextMenu: (fileId, point) => {
+      showViewerFileContextMenu(state, fileId, point);
+    },
   });
 }
 
@@ -1454,17 +1681,44 @@ function renderFeatureNavigation(state: RuntimeState): void {
   renderFeatureNav({
     pages: VIEWER_V2_WORKBENCH_PAGES,
     activePageId: state.workbenchState.activePageId,
+    pageRoutes: state.workbenchPageRoutes,
     containerEl: state.layout.featureNavEl,
-    onSelect: (pageId) => {
-      if (state.workbenchState.activePageId === pageId) return;
-      state.workbenchState.activePageId = pageId;
-      renderFeatureNavigation(state);
-      applyWorkbenchPageState(state);
-    },
   });
 }
 
+function buildLanguageSwitchUrl(state: RuntimeState, targetLocale: ViewerV2Locale): URL {
+  const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
+  const nextUrl = new URL(targetPath, resolveConfiguredSiteOrigin());
+  const currentUrl = new URL(window.location.href);
+  currentUrl.searchParams.forEach((value, key) => {
+    if (key === SHARE_PAGE_QUERY_PARAM) return;
+    nextUrl.searchParams.append(key, value);
+  });
+  return nextUrl;
+}
+
+function syncLanguageSelector(state: RuntimeState): void {
+  const selectEl = state.layout.languageSelectEl;
+  selectEl.innerHTML = "";
+  const options: Array<{ value: ViewerV2Locale; label: string }> = [
+    { value: "ko", label: "한국어" },
+    { value: "en", label: "English" },
+  ];
+  for (const option of options) {
+    const item = document.createElement("option");
+    item.value = option.value;
+    item.textContent = option.label;
+    if (option.value === state.locale) item.selected = true;
+    selectEl.appendChild(item);
+  }
+  const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-viewer-v2-language-label-text");
+  if (labelTextEl) {
+    labelTextEl.textContent = state.locale === "en" ? "Language" : "언어";
+  }
+}
+
 function updateSymbolsPageState(state: RuntimeState): void {
+  updateSymbolLoadIndicator(state);
   if (state.projectSymbolsReady) {
     state.layout.symbolsSummaryEl.textContent =
       `${state.projectSymbolCount} symbols, ${state.projectReferenceCount} refs loaded.`;
@@ -1492,20 +1746,40 @@ function focusFilesSearch(state: RuntimeState): void {
   state.layout.filesSearchInputEl.select();
 }
 
+function triggerFileDownload(fileName: string, content: string): void {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function exportFileById(state: RuntimeState, fileId: string): Promise<void> {
+  const entry = state.documentState.filesById.get(fileId);
+  if (!entry) {
+    setStatus(state, `Export failed · file not found (${fileId})`);
+    return;
+  }
+  const model = state.modelByFileId.get(fileId);
+  const content = model
+    ? String(model.getValue() || "")
+    : String((await loadFilePayload(state, fileId)).source || "");
+  const sourcePath = isVirtualFileId(fileId) ? (getVirtualFilePathFromId(fileId) || fileId) : fileId;
+  const fileName = sourcePath.split("/").at(-1) || "shader.hlsl";
+  triggerFileDownload(fileName, content);
+  setStatus(state, `File exported · ${fileName}`);
+}
+
 function exportCurrentFile(state: RuntimeState): void {
   const model = state.editor.getModel();
   if (!model) return;
   const fileId = getModelFileId(state, model);
   const content = String(model.getValue() || "");
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileId.split("/").at(-1) || "shader.hlsl";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+  triggerFileDownload(fileId.split("/").at(-1) || "shader.hlsl", content);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -1586,6 +1860,7 @@ function collectTransitiveIncludeTargets(
 }
 
 function applyEditorModeState(state: RuntimeState, announce = false): void {
+  const wantsEditMode = isEditWorkspacePageActive(state) && state.uiState.isEditable;
   const editable = isEditorEditableContext(state);
   const canToggleMode = isEditWorkspacePageActive(state);
   const tabSize = isEditWorkspacePageActive(state) ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
@@ -1596,13 +1871,25 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
     renderValidationDecorations: editable ? "on" : "off",
     "semanticHighlighting.enabled": true,
   });
-  state.layout.modeToggleEl.textContent = editable ? "Edit" : "View";
+  state.layout.modeToggleEl.textContent = wantsEditMode ? "Edit" : "View";
   state.layout.modeToggleEl.disabled = !canToggleMode;
   state.layout.modeToggleEl.title = canToggleMode
-    ? (editable ? "Switch to view mode" : "Switch to edit mode")
+    ? (
+      wantsEditMode
+        ? (
+          editable
+            ? "Switch to view mode"
+            : "Built-in viewer files are read-only. Localize to Workspaces to edit."
+        )
+        : "Switch to edit mode"
+    )
     : "Shader Viewer page is read-only.";
   if (announce) {
-    setStatus(state, editable ? "Edit mode enabled." : "View mode enabled.");
+    if (wantsEditMode && !editable) {
+      setStatus(state, "Built-in file is read-only. Use Localize To Workspace to edit.");
+      return;
+    }
+    setStatus(state, wantsEditMode ? "Edit mode enabled." : "View mode enabled.");
   }
 }
 
@@ -2683,6 +2970,13 @@ function registerEditorCommands(state: RuntimeState): void {
 }
 
 function registerUiBindings(state: RuntimeState): void {
+  state.layout.languageSelectEl.addEventListener("change", () => {
+    const nextLocale = parseViewerLocale(state.layout.languageSelectEl.value);
+    if (nextLocale === state.locale) return;
+    const url = buildLanguageSwitchUrl(state, nextLocale);
+    window.location.assign(url.toString());
+  });
+
   state.layout.filesSearchInputEl.addEventListener("input", () => {
     hideWorkspaceContextMenu(state);
     state.uiState.filesQuery = state.layout.filesSearchInputEl.value || "";
@@ -2740,6 +3034,10 @@ function registerUiBindings(state: RuntimeState): void {
     }
     state.uiState.isEditable = !state.uiState.isEditable;
     applyEditorModeState(state, true);
+    if (state.uiState.isEditable && !isEditorEditableContext(state)) {
+      applyAllKnownDiagnostics(state);
+      return;
+    }
     if (isEditorEditableContext(state)) {
       void refreshDiagnosticsForOpenDocuments(state);
     } else {
@@ -2932,6 +3230,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   if (!versionDir) {
     throw new Error("Missing data-viewer-version for viewer-v2 root.");
   }
+  const locale = parseViewerLocale(root.dataset.locale);
+  const localeRoutes = resolveLocaleRouteMap(root);
+  const routePageId = parseWorkbenchPageId(root.dataset.workbenchPage) || "code";
+  const workbenchPageRoutes = localeRoutes[locale];
 
   const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
   const catalog = await loadUnityLanguageCatalog(manifest);
@@ -2960,11 +3262,15 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const lsClient = new ShaderViewerV2LsClient(createLanguageServiceWorker());
   const documentState = createDocumentState(manifest);
   const workbenchState = createInitialWorkbenchState();
+  workbenchState.activePageId = routePageId;
   const virtualWorkspace = createInitialVirtualWorkspaceState(manifest.versionDir);
   const state: RuntimeState = {
     root,
     monaco,
     editor,
+    locale,
+    localeRoutes,
+    workbenchPageRoutes,
     manifest,
     layout,
     lsClient,
@@ -3021,6 +3327,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   } else if (deepLink.pageId) {
     state.workbenchState.activePageId = deepLink.pageId;
   }
+  syncActivePageRoutePath(state);
 
   registerVirtualWorkspaceFiles(state);
   rebuildAllVirtualIncludeEdges(state);
@@ -3052,6 +3359,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   applyEditorModeState(state, false);
   applyPanelCollapseState(state);
   renderFeatureNavigation(state);
+  syncLanguageSelector(state);
   applyWorkbenchPageState(state);
   renderTabStrip(state);
   renderFilesList(state, null);

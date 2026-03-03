@@ -12,6 +12,10 @@ const seoDescription =
   "Unity Shader Web IDE. URP/Core 셰이더를 웹에서 탐색하고, 정의 이동·자동완성·하이라이팅을 포함한 인텔리센스로 빠르게 확인할 수 있는 Shader Viewer V2.";
 const canonicalPath = "/ide/";
 const enPath = "/en/ide/";
+const koCodePath = "/ide/";
+const koEditPath = "/ide/workspaces/";
+const enCodePath = "/en/ide/";
+const enEditPath = "/en/ide/workspaces/";
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath);
 const enUrl = toAbsoluteSeoUrl(enPath);
 
@@ -70,6 +74,12 @@ try {
         <div
           data-shader-viewer-v2-root
           data-viewer-version={viewerVersion}
+          data-locale="ko"
+          data-workbench-page="code"
+          data-route-ko-code={koCodePath}
+          data-route-ko-edit={koEditPath}
+          data-route-en-code={enCodePath}
+          data-route-en-edit={enEditPath}
           data-file-id={defaultFileId || undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
