@@ -94,6 +94,26 @@ Monaco (Main Thread)
    - provider가 직접 심볼 배열을 스캔하지 않고 resolver-only 경로를 사용한다.
    - `hover/reference/definition` 공통 후보 수집은 include graph transitive 범위를 동일하게 적용하는 shared symbol-query 헬퍼를 사용한다.
 
+### 4.2 Workspace 모듈 분리
+
+1. `src/scripts/shader-viewer-v2/workspace/share-link.ts`
+   - Workspaces 공유 URL 인코딩/디코딩(`svws`)과 payload 복원 로직의 단일 소스.
+2. `src/scripts/shader-viewer-v2/workspace/zip-paths.ts`
+   - ZIP import/export 경로 정규화, 확장자 추출, 루트 경로 매핑 정책의 단일 소스.
+3. `src/scripts/shader-viewer-v2/workspace/context-menu.ts`
+   - Workspaces 우클릭 메뉴 액션 집합/표시 위치 보정/클립보드 모델(`copy/cut`)의 단일 소스.
+4. `src/scripts/shader-viewer-v2/workspace/file-prompts.ts`
+   - 파일 생성 확장자 선택, ZIP import 확장자 필터 프롬프트 규칙의 단일 소스.
+5. `src/scripts/shader-viewer-v2/workspace/zip-transfer.ts`
+   - ZIP 바이트 직렬화/파싱/읽기 가능한 엔트리 후보 추출의 단일 소스.
+6. `bootstrap.ts`는 위 모듈을 호출하는 오케스트레이션만 담당한다.
+
+### 4.3 Viewer 모듈 분리
+
+1. `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
+   - Viewer 상태바 메시지(`symbols loading/ready/failed`)와 심볼 로딩 popup title/detail 포맷 규칙의 단일 소스.
+2. `bootstrap.ts`는 popup DOM 제어/상태 표시를 위 모듈 호출로만 수행한다.
+
 ## 5. 카탈로그 계약
 
 `/generated/<version>/viewer-v2/language-catalog.json`
@@ -230,8 +250,9 @@ Monaco (Main Thread)
 5. session storage 자동 저장
 6. 현재 파일 export 버튼 제공
 7. 프로젝트 심볼 청크 로딩 동안 non-blocking loading popup을 표시한다.
-8. 정의 이동 내비게이션 히스토리(`Back`/`Forward`)를 유지하고 툴바 버튼으로 조작 가능해야 한다.
-9. 기본 단축키:
+8. 심볼 로딩 popup은 Viewer 상단 중앙(anchor-top-center)에 표시하고, title/detail 폰트는 기본 상태 메시지보다 큰 가독성 스케일을 사용한다.
+9. 정의 이동 내비게이션 히스토리(`Back`/`Forward`)를 유지하고 툴바 버튼으로 조작 가능해야 한다.
+10. 기본 단축키:
    - 정의 이동: `F12`, `F2`, `Ctrl(Cmd)+Enter`, `Ctrl(Cmd)+Click`
    - 피크/참조: `Alt+F12`(peek definition), `Shift+F12`(find references)
    - 내비게이션 히스토리: `Alt+Left`, `Alt+Right`
@@ -242,38 +263,48 @@ Monaco (Main Thread)
    - 편집 보조: `Ctrl(Cmd)+/`(comment line, edit mode), `Alt+Up/Down`(line move), `Shift+Alt+Up/Down`(line copy), `Ctrl(Cmd)+Shift+K`(line delete)
    - 줌: `Ctrl(Cmd)+Wheel`, `Ctrl(Cmd)+Plus/Minus`, `Ctrl(Cmd)+0`(100% reset)
    - completion 강제 호출: `Ctrl(Cmd)+Space` (`editor.action.triggerSuggest`)
-10. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
-11. Files/Outline 토글 아이콘은 "접힘 상태에서 펼칠 방향"을 가리키도록 표시한다.
-12. 하단 footer에 간략한 zoom UI(`-`, `%`, `+`)를 제공한다.
-13. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
-14. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
-15. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
-16. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
-17. 상단에 VS/VSC 스타일 탭 스트립을 제공하고, 파일은 다중 탭으로 열고 닫을 수 있어야 한다(마지막 단일 탭은 보호).
-18. 탭 순서는 drag-and-drop으로 재배치할 수 있어야 하며, middle-click으로 탭 닫기를 지원한다.
-19. 탭 드래그 시 마지막 탭 오른쪽의 빈 tail 영역 drop도 지원해 "맨 뒤로 이동"이 항상 가능해야 한다.
-20. IDE 메뉴 스타일의 텍스트 기반 기능 네비는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, `Shader Viewer`/`Workspaces` 2개 메뉴로 운영한다.
-21. top-nav 기능 네비는 버튼형 크롬(border/button fill)이 아닌 메뉴바형 시각 규칙(텍스트 중심 + 활성 인디케이터)으로 표시한다.
-22. `Workspaces` 모드에서는 Files 패널이 가상 워크스페이스 폴더 트리로 전환되고, 폴더/파일 생성(기본 `.hlsl`) 동작을 제공한다.
-23. Workspaces는 ZIP 내보내기(폴더 구조 유지)와 ZIP 불러오기(읽을 수 있는 확장자 선택 후 import)를 지원한다.
-24. Workspaces 파일은 기존 프로젝트 심볼 인덱스와 함께 동작해야 하며(확장), 가상 파일 include 관계도 별도 include graph로 worker에 동기화한다.
-25. `Ctrl(Cmd)+W`는 현재 탭 닫기 동작으로 연결한다.
-26. fullscreen IDE 라우트에서는 페이지(body) 세로 스크롤이 생기지 않아야 하며, 스크롤은 파일/아웃라인/에디터 내부 패널에서만 발생해야 한다.
-27. Workspaces 가상 루트 폴더 이름은 `Assets`로 고정한다.
-28. Workspaces ZIP export는 내부 저장 루트(`Assets/`)를 제거한 상대 폴더 구조로 기록하고, ZIP import는 `Assets/` 또는 legacy `workspace/` 유무와 무관하게 동일 구조로 복원해야 한다.
-29. Workspaces 파일 생성은 확장자 선택(`hlsl`, `hlsli`, `cginc`, `compute`, `shader`, `urtshader`, `txt`)을 지원해야 한다.
-30. Workspaces 가상 파일 간 `#include`는 상대 경로(`./`, `../`)를 포함해 해석되어 completion/definition/hover가 동작해야 한다.
-31. Workspaces Files 패널은 평면 목록이 아니라 계층 트리(explorer)여야 하며, 폴더별 접기/펼치기 상태를 저장해야 한다.
-32. Workspaces 트리의 우클릭 컨텍스트 메뉴에서 `New File`, `New Folder`, `Rename`, `Delete`, `Copy`, `Cut`, `Paste`를 지원해야 한다.
-33. `Copy/Cut/Paste`는 파일/폴더 단위로 동작하고, 폴더 붙여넣기 시 하위 트리 전체를 보존해야 한다.
-34. Workspaces/Shader Viewer 모두 동일 탭 상태 모듈을 사용해 탭 열기/재정렬(맨 뒤 drop 포함)/닫기 규칙을 일관되게 유지해야 한다.
-35. Workspaces 파일/폴더 구조 변경 시 열린 탭/현재 파일/include graph/worker 문서 인덱스를 함께 동기화해야 한다.
-36. 최상단 top-nav는 메뉴바 인지가 명확하도록 본문 툴바보다 큰 높이/폰트 스케일을 사용하고, 두 메뉴(`Shader Viewer`, `Workspaces`) 라벨의 가독성을 우선한다.
-37. Workspaces 페이지는 최초 진입 시 기본 편집 모드(`Edit`)로 시작해야 하며, Shader Viewer 페이지는 항상 read-only를 유지한다.
-38. Workspaces 트리는 일반 파일 탐색기처럼 `Ctrl(Cmd)+Click` 토글 선택과 `Shift+Click` 연속 구간 선택을 지원해야 한다(파일/폴더 공통).
-39. Workspaces에서 에디터 들여쓰기는 `tabSize=4`를 기본으로 사용하고, Shader Viewer 코드 페이지는 기존 `tabSize=2`를 유지한다.
-40. Workspaces `Create File` 동작은 허용 확장자 목록을 번호 선택형(choice list)으로 노출해 자유 입력 오타를 방지한다.
-41. Workspaces 트리는 다중 선택 시 Files 패널 헤더에 선택 개수 배지(`N selected`)를 표시해 현재 selection 상태를 즉시 확인할 수 있어야 한다.
+11. Files/Outline 접힘 상태 전환 시 editor 레이아웃을 즉시 재계산해 커서 hit-test 오차를 방지한다.
+12. Files/Outline 토글 아이콘은 "접힘 상태에서 펼칠 방향"을 가리키도록 표시한다.
+13. 하단 footer에 간략한 zoom UI(`-`, `%`, `+`)를 제공한다.
+14. 초기 텍스트 배율 기본값은 `100%`이며, 저장 키 버전이 바뀐 경우(마이그레이션)에도 첫 진입은 `100%`로 시작한다.
+15. diagnostics red-squiggle은 edit 모드에서만 노출하고(view 모드에서는 marker hidden), worker 분석은 유지한다.
+16. 주석 컨텍스트(`//`, `/* */`)에서는 completion/hover/definition/reference/signature help를 반환하지 않는다.
+17. 주석 컨텍스트는 semantic token/diagnostics 분석에서도 제외되어야 한다.
+18. 활성 파일을 열면 include graph transitive 대상 문서를 worker에 백그라운드 선인덱싱해(include chain) 멤버 completion/정의 이동의 include 의존성을 줄인다.
+19. 상단에 VS/VSC 스타일 탭 스트립을 제공하고, 파일은 다중 탭으로 열고 닫을 수 있어야 한다(마지막 단일 탭은 보호).
+20. 탭 순서는 drag-and-drop으로 재배치할 수 있어야 하며, middle-click으로 탭 닫기를 지원한다.
+21. 탭 드래그 시 마지막 탭 오른쪽의 빈 tail 영역 drop도 지원해 "맨 뒤로 이동"이 항상 가능해야 한다.
+22. IDE 메뉴 스타일의 텍스트 기반 기능 네비는 툴바 내부가 아니라 레이아웃 최상단 전용 행(top-nav)에 배치하고, `Shader Viewer`/`Workspaces` 2개 메뉴로 운영한다.
+23. top-nav 기능 네비는 버튼형 크롬(border/button fill)이 아닌 메뉴바형 시각 규칙(텍스트 중심 + 활성 인디케이터)으로 표시한다.
+24. `Workspaces` 모드에서는 Files 패널이 가상 워크스페이스 폴더 트리로 전환되고, 폴더/파일 생성(기본 `.hlsl`) 동작을 제공한다.
+25. Workspaces는 ZIP 내보내기(폴더 구조 유지)와 ZIP 불러오기(읽을 수 있는 확장자 선택 후 import)를 지원한다.
+26. Workspaces 파일은 기존 프로젝트 심볼 인덱스와 함께 동작해야 하며(확장), 가상 파일 include 관계도 별도 include graph로 worker에 동기화한다.
+27. `Ctrl(Cmd)+W`는 현재 탭 닫기 동작으로 연결한다.
+28. fullscreen IDE 라우트에서는 페이지(body) 세로 스크롤이 생기지 않아야 하며, 스크롤은 파일/아웃라인/에디터 내부 패널에서만 발생해야 한다.
+29. Workspaces 가상 루트 폴더 이름은 `Assets`로 고정한다.
+30. Workspaces ZIP export는 내부 저장 루트(`Assets/`)를 제거한 상대 폴더 구조로 기록하고, ZIP import는 `Assets/` 또는 legacy `workspace/` 유무와 무관하게 동일 구조로 복원해야 한다.
+31. Workspaces 파일 생성은 확장자 선택(`hlsl`, `hlsli`, `cginc`, `compute`, `shader`, `urtshader`, `txt`)을 지원해야 한다.
+32. Workspaces 가상 파일 간 `#include`는 상대 경로(`./`, `../`)를 포함해 해석되어 completion/definition/hover가 동작해야 한다.
+33. Workspaces Files 헤더 액션(`Create Folder`, `Create File`, `Load ZIP`, `Export ZIP`)은 아이콘 버튼으로 제공하고 `title/aria-label`을 유지해야 한다.
+34. 툴바 `Share`는 Viewer(`page=code`)에서 현재 커서 위치(`file/line/col`) 공유 링크를 복사해야 한다.
+35. Workspaces(`page=edit`)에서 `Share`는 폴더 구조/파일 내용 전체를 압축(`svws`)해 URL query로 포함하고, 링크 진입 시 가상 워크스페이스를 복원해야 한다.
+36. Workspaces Files 패널은 평면 목록이 아니라 계층 트리(explorer)여야 하며, 폴더별 접기/펼치기 상태를 저장해야 한다.
+37. Workspaces 트리의 우클릭 컨텍스트 메뉴에서 `Open`, `New File`, `New Folder`, `Duplicate`, `Copy Relative Path`, `Rename`, `Delete`, `Copy`, `Cut`, `Paste`, `Collapse All`, `Expand All`을 지원해야 한다.
+38. `Copy/Cut/Paste`는 파일/폴더 단위로 동작하고, 폴더 붙여넣기 시 하위 트리 전체를 보존해야 한다.
+39. Workspaces/Shader Viewer 모두 동일 탭 상태 모듈을 사용해 탭 열기/재정렬(맨 뒤 drop 포함)/닫기 규칙을 일관되게 유지해야 한다.
+40. Workspaces 파일/폴더 구조 변경 시 열린 탭/현재 파일/include graph/worker 문서 인덱스를 함께 동기화해야 한다.
+41. 최상단 top-nav는 메뉴바 인지가 명확하도록 본문 툴바보다 큰 높이/폰트 스케일을 사용하고, 두 메뉴(`Shader Viewer`, `Workspaces`) 라벨의 가독성을 우선한다.
+42. Workspaces 페이지는 최초 진입 시 기본 편집 모드(`Edit`)로 시작해야 하며, Shader Viewer 페이지는 항상 read-only를 유지한다.
+43. Workspaces 트리는 일반 파일 탐색기처럼 `Ctrl(Cmd)+Click` 토글 선택과 `Shift+Click` 연속 구간 선택을 지원해야 한다(파일/폴더 공통).
+44. Workspaces에서 에디터 들여쓰기는 `tabSize=4`를 기본으로 사용하고, Shader Viewer 코드 페이지는 기존 `tabSize=2`를 유지한다.
+45. Workspaces `Create File` 동작은 허용 확장자 목록을 번호 선택형(choice list)으로 노출해 자유 입력 오타를 방지한다.
+46. Workspaces 트리는 다중 선택 시 Files 패널 헤더에 선택 개수 배지(`N selected`)를 표시해 현재 selection 상태를 즉시 확인할 수 있어야 한다.
+47. Workspaces Files 패널은 IDE Explorer 스타일(2-line 헤더: `Explorer` + 루트 서브타이틀, 아이콘 액션, 검색 아이콘)을 기본 UI 규칙으로 사용한다.
+48. Workspaces 트리 항목은 folder/file 아이콘과 file extension 메타 배지를 표시하고, 선택/활성 상태는 VS 계열 대비가 높은 고정 팔레트를 사용한다.
+49. Workspaces `Create File`은 확장자별 Unity 기본 템플릿을 자동 주입해야 한다 (`shader`, `urtshader`, `hlsl`, `hlsli`, `cginc`, `compute`, `txt`).
+50. Workspaces 트리 항목(파일/폴더)은 drag-and-drop으로 다른 폴더로 이동할 수 있어야 하며, 자기 자신/자식 폴더로의 이동은 금지해야 한다.
+51. Workspaces 트리는 drag 중 유효 drop target/금지 target을 시각적으로 구분해야 하며, 빈 영역 drop 시 현재 선택 폴더(없으면 루트)를 대상 폴더로 사용한다.
+52. Workspaces Explorer 포커스에서 단축키 `F2`(rename), `Delete/Backspace`(delete), `Ctrl(Cmd)+C/X/V`(copy/cut/paste), `Ctrl(Cmd)+D`(duplicate), `Ctrl(Cmd)+Shift+C`(copy relative path)를 지원해야 한다.
 
 ## 9. 현재 휴리스틱 정책
 

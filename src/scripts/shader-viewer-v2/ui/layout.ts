@@ -1,3 +1,51 @@
+import { Download, FilePlus, FolderOpen, FolderPlus } from "lucide";
+
+type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
+  return document.createElementNS(SVG_NS, tagName);
+}
+
+function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement {
+  const iconEl = createSvgElement("svg");
+  iconEl.setAttribute("viewBox", "0 0 24 24");
+  iconEl.setAttribute("fill", "none");
+  iconEl.setAttribute("stroke", "currentColor");
+  iconEl.setAttribute("stroke-width", "2");
+  iconEl.setAttribute("stroke-linecap", "round");
+  iconEl.setAttribute("stroke-linejoin", "round");
+  iconEl.setAttribute("aria-hidden", "true");
+  iconEl.setAttribute("focusable", "false");
+  iconEl.setAttribute("class", className);
+
+  for (const [tagName, attrs] of iconNode) {
+    const child = document.createElementNS(SVG_NS, tagName);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === undefined) continue;
+      child.setAttribute(name, String(value));
+    }
+    iconEl.appendChild(child);
+  }
+
+  return iconEl;
+}
+
+function mountWorkspaceActionIcons(root: HTMLElement): void {
+  const iconHosts: Array<[selector: string, icon: IconNode]> = [
+    ["[data-svv2-icon-create-folder]", FolderPlus as IconNode],
+    ["[data-svv2-icon-create-file]", FilePlus as IconNode],
+    ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
+    ["[data-svv2-icon-export-zip]", Download as IconNode],
+  ];
+  for (const [selector, icon] of iconHosts) {
+    const host = root.querySelector<HTMLElement>(selector);
+    if (!host) continue;
+    host.replaceChildren(createLucideIcon(icon, "shader-viewer-v2-action-icon"));
+  }
+}
+
 export type ViewerV2Layout = {
   shellEl: HTMLElement;
   filesPanelEl: HTMLElement;
@@ -10,6 +58,7 @@ export type ViewerV2Layout = {
   symbolsSummaryEl: HTMLElement;
   symbolsDetailEl: HTMLElement;
   filesTitleEl: HTMLElement;
+  filesSubtitleEl: HTMLElement;
   filesSelectionSummaryEl: HTMLElement;
   filesActionsEl: HTMLElement;
   filesCreateFolderEl: HTMLButtonElement;
@@ -28,6 +77,7 @@ export type ViewerV2Layout = {
   navForwardEl: HTMLButtonElement;
   modeToggleEl: HTMLButtonElement;
   exportButtonEl: HTMLButtonElement;
+  shareButtonEl: HTMLButtonElement;
   editorEl: HTMLElement;
   zoomOutEl: HTMLButtonElement;
   zoomInEl: HTMLButtonElement;
@@ -47,20 +97,56 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     <div class="shader-viewer-v2-shell" data-svv2-shell>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
-          <span class="shader-viewer-v2-panel-title" data-svv2-files-title>Files</span>
+          <div class="shader-viewer-v2-panel-head-left">
+            <span class="shader-viewer-v2-panel-title" data-svv2-files-title>Files</span>
+            <span class="shader-viewer-v2-panel-subtitle" data-svv2-files-subtitle>Generated Source</span>
+          </div>
           <div class="shader-viewer-v2-panel-head-right">
             <span class="shader-viewer-v2-files-selection-summary" data-svv2-files-selection hidden>2 selected</span>
             <div class="shader-viewer-v2-panel-actions" data-svv2-files-actions hidden>
-              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-create-folder>Create Folder</button>
-              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-create-file>Create File</button>
-              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-load-zip>Load ZIP</button>
-              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-export-zip>Export ZIP</button>
+              <button
+                type="button"
+                class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                data-svv2-create-folder
+                title="Create folder"
+                aria-label="Create folder"
+              >
+                <span class="shader-viewer-v2-icon-slot" data-svv2-icon-create-folder></span>
+              </button>
+              <button
+                type="button"
+                class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                data-svv2-create-file
+                title="Create file"
+                aria-label="Create file"
+              >
+                <span class="shader-viewer-v2-icon-slot" data-svv2-icon-create-file></span>
+              </button>
+              <button
+                type="button"
+                class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                data-svv2-load-zip
+                title="Load ZIP"
+                aria-label="Load ZIP"
+              >
+                <span class="shader-viewer-v2-icon-slot" data-svv2-icon-load-zip></span>
+              </button>
+              <button
+                type="button"
+                class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                data-svv2-export-zip
+                title="Export ZIP"
+                aria-label="Export ZIP"
+              >
+                <span class="shader-viewer-v2-icon-slot" data-svv2-icon-export-zip></span>
+              </button>
               <input type="file" accept=".zip,application/zip" hidden data-svv2-zip-input />
             </div>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="Toggle files panel">◀</button>
           </div>
         </div>
         <div class="shader-viewer-v2-files-search">
+          <span class="shader-viewer-v2-search-icon" aria-hidden="true">⌕</span>
           <input
             type="search"
             class="shader-viewer-v2-search-input"
@@ -87,6 +173,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
             <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="Navigate forward (Alt+Right)">Forward</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-mode-toggle>View</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>Export</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-share>Share</button>
           </div>
           <p class="shader-viewer-v2-status" data-svv2-status>Ready.</p>
         </header>
@@ -140,6 +227,9 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden></div>
   `;
 
+  // Keep Workspaces action controls icon-driven without adding extra UI dependencies.
+  mountWorkspaceActionIcons(root);
+
   return {
     shellEl: root.querySelector<HTMLElement>("[data-svv2-shell]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-svv2-files-panel]")!,
@@ -152,6 +242,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,
     symbolsDetailEl: root.querySelector<HTMLElement>("[data-svv2-symbols-detail]")!,
     filesTitleEl: root.querySelector<HTMLElement>("[data-svv2-files-title]")!,
+    filesSubtitleEl: root.querySelector<HTMLElement>("[data-svv2-files-subtitle]")!,
     filesSelectionSummaryEl: root.querySelector<HTMLElement>("[data-svv2-files-selection]")!,
     filesActionsEl: root.querySelector<HTMLElement>("[data-svv2-files-actions]")!,
     filesCreateFolderEl: root.querySelector<HTMLButtonElement>("[data-svv2-create-folder]")!,
@@ -170,6 +261,7 @@ export function mountViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,
     modeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-mode-toggle]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
+    shareButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-share]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,
     zoomOutEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-out]")!,
     zoomInEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-in]")!,

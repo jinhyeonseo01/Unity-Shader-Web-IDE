@@ -12,6 +12,10 @@ export type VirtualWorkspaceContextTarget =
   | { kind: "folder"; folderPath: string }
   | { kind: "file"; fileId: string; filePath: string };
 
+export type VirtualWorkspaceDragEntry =
+  | { kind: "folder"; folderPath: string }
+  | { kind: "file"; fileId: string; filePath: string };
+
 export type RenderVirtualWorkspacePanelOptions = {
   folders: string[];
   files: VirtualWorkspaceFile[];
@@ -31,6 +35,7 @@ export type RenderVirtualWorkspacePanelOptions = {
   onSelectFolder: (folderPath: string) => void;
   onSelectFile: (fileId: string) => void;
   onContextMenu: (target: VirtualWorkspaceContextTarget, point: { x: number; y: number }) => void;
+  onDropEntry: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => void;
 };
 
 type TreeRow =
@@ -47,6 +52,8 @@ type TreeRow =
     depth: number;
   };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 function normalize(value: string): string {
   return String(value || "").trim().toLowerCase();
 }
@@ -61,6 +68,68 @@ function parentPath(path: string): string | null {
   const index = normalized.lastIndexOf("/");
   if (index <= 0) return null;
   return normalized.slice(0, index);
+}
+
+function isFolderDescendantOrSelf(path: string, rootPath: string): boolean {
+  return path === rootPath || path.startsWith(`${rootPath}/`);
+}
+
+function resolveFileExtension(path: string): string {
+  const normalized = String(path || "");
+  const index = normalized.lastIndexOf(".");
+  if (index < 0 || index >= normalized.length - 1) return "";
+  return normalized.slice(index + 1).toLowerCase();
+}
+
+function createTreeIconSvg(pathData: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", pathData);
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "1.35");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(path);
+  return svg;
+}
+
+function createTreeGlyph(kind: "folder" | "folder-root" | "file"): HTMLElement {
+  const wrap = document.createElement("span");
+  wrap.className = `shader-viewer-v2-tree-icon shader-viewer-v2-tree-icon--${kind}`;
+  const pathData = kind === "file"
+    ? "M4 1.75h5l3 3V14.25H4z M9 1.75v3h3"
+    : kind === "folder-root"
+      ? "M1.75 5h12.5v8.5H1.75z M1.75 5h4l1.2-2h7.3v2"
+      : "M1.75 4.5h4l1.2-2h7.3v9.75H1.75z";
+  wrap.appendChild(createTreeIconSvg(pathData));
+  return wrap;
+}
+
+function buildTreeItemContent(
+  labelText: string,
+  kind: "folder" | "folder-root" | "file",
+  metaText: string,
+): HTMLElement {
+  const content = document.createElement("span");
+  content.className = "shader-viewer-v2-tree-item-content";
+
+  const icon = createTreeGlyph(kind);
+  const label = document.createElement("span");
+  label.className = "shader-viewer-v2-tree-label";
+  label.textContent = labelText;
+
+  content.appendChild(icon);
+  content.appendChild(label);
+  if (metaText) {
+    const meta = document.createElement("span");
+    meta.className = "shader-viewer-v2-tree-meta";
+    meta.textContent = metaText;
+    content.appendChild(meta);
+  }
+  return content;
 }
 
 export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanelOptions): void {
@@ -137,8 +206,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
   const rows = collectRows(rootPath);
   options.listEl.innerHTML = "";
+  options.listEl.setAttribute("role", "tree");
+  options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
   let liveSelection = new Set<VirtualWorkspaceEntryKey>(options.selectedEntryKeys);
   let liveAnchor = options.selectionAnchorKey;
+  let draggingEntry: VirtualWorkspaceDragEntry | null = null;
   const orderedEntryKeys: VirtualWorkspaceEntryKey[] = rows.map((row) => (
     row.kind === "folder" ? toWorkspaceFolderSelectionKey(row.path) : toWorkspaceFileSelectionKey(row.file.fileId)
   ));
@@ -181,12 +253,67 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     applySelectionClasses(next);
   };
 
+  const clearDropHints = () => {
+    options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
+    const rowsEls = options.listEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tree-row");
+    for (const rowEl of rowsEls) {
+      rowEl.classList.remove("is-drop-target", "is-drop-forbidden", "is-dragging");
+    }
+    const dragItems = options.listEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tree-item.is-dragging");
+    for (const item of dragItems) {
+      item.classList.remove("is-dragging");
+    }
+  };
+
+  const canDropEntryToFolder = (entry: VirtualWorkspaceDragEntry, targetFolderPath: string): boolean => {
+    if (entry.kind === "file") {
+      const sourceParent = parentPath(entry.filePath) || rootPath;
+      return sourceParent !== targetFolderPath;
+    }
+    const sourceParent = parentPath(entry.folderPath) || rootPath;
+    if (sourceParent === targetFolderPath) return false;
+    if (isFolderDescendantOrSelf(targetFolderPath, entry.folderPath)) return false;
+    return true;
+  };
+
+  const bindDropTarget = (targetEl: HTMLElement, targetFolderPath: string) => {
+    targetEl.addEventListener("dragover", (event) => {
+      if (!draggingEntry) return;
+      const allowed = canDropEntryToFolder(draggingEntry, targetFolderPath);
+      if (allowed) {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      } else if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = "none";
+      }
+      targetEl.classList.toggle("is-drop-target", allowed);
+      targetEl.classList.toggle("is-drop-forbidden", !allowed);
+    });
+    targetEl.addEventListener("dragleave", () => {
+      targetEl.classList.remove("is-drop-target", "is-drop-forbidden");
+    });
+    targetEl.addEventListener("drop", (event) => {
+      if (!draggingEntry) return;
+      const entry = draggingEntry;
+      const allowed = canDropEntryToFolder(entry, targetFolderPath);
+      event.preventDefault();
+      event.stopPropagation();
+      clearDropHints();
+      draggingEntry = null;
+      if (!allowed) return;
+      options.onDropEntry(entry, targetFolderPath);
+    });
+  };
+
   for (const row of rows) {
     if (row.kind === "folder") {
       const wrap = document.createElement("div");
       wrap.className = "shader-viewer-v2-tree-row shader-viewer-v2-tree-row--folder";
       wrap.style.setProperty("--svv2-tree-depth", String(row.depth));
       const isRootRow = row.path === rootPath;
+      if (isRootRow) {
+        wrap.classList.add("is-root");
+      }
       const canToggle = row.hasChildren && !isRootRow;
 
       const twisty = document.createElement("button");
@@ -212,7 +339,17 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
       }`;
       button.dataset.entryKey = folderEntryKey;
-      button.textContent = getVirtualFolderDisplayName(row.path);
+      button.setAttribute("role", "treeitem");
+      button.setAttribute("aria-selected", options.selectedEntryKeys.has(folderEntryKey) ? "true" : "false");
+      button.setAttribute("aria-expanded", row.isCollapsed ? "false" : "true");
+      const folderLabel = getVirtualFolderDisplayName(row.path);
+      button.replaceChildren(
+        buildTreeItemContent(
+          folderLabel,
+          isRootRow ? "folder-root" : "folder",
+          isRootRow ? "workspace" : "",
+        ),
+      );
       button.title = row.path;
       button.addEventListener("click", (event) => {
         selectWithGesture(folderEntryKey, event);
@@ -228,6 +365,25 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         options.onSelectFolder(row.path);
         options.onContextMenu({ kind: "folder", folderPath: row.path }, { x: event.clientX, y: event.clientY });
       });
+
+      if (!isRootRow) {
+        button.draggable = true;
+        button.addEventListener("dragstart", (event) => {
+          draggingEntry = { kind: "folder", folderPath: row.path };
+          button.classList.add("is-dragging");
+          wrap.classList.add("is-dragging");
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", row.path);
+          }
+        });
+        button.addEventListener("dragend", () => {
+          draggingEntry = null;
+          clearDropHints();
+        });
+      }
+
+      bindDropTarget(wrap, row.path);
       wrap.appendChild(button);
       options.listEl.appendChild(wrap);
       continue;
@@ -252,7 +408,15 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       row.file.fileId === options.activeFileId ? " is-active" : ""
     }`;
     button.dataset.entryKey = fileEntryKey;
-    button.textContent = getVirtualFileDisplayName(row.file.path);
+    button.setAttribute("role", "treeitem");
+    button.setAttribute("aria-selected", isSelected ? "true" : "false");
+    button.replaceChildren(
+      buildTreeItemContent(
+        getVirtualFileDisplayName(row.file.path),
+        "file",
+        resolveFileExtension(row.file.path),
+      ),
+    );
     button.title = row.file.path;
     button.addEventListener("click", (event) => {
       const selection = selectWithGesture(fileEntryKey, event);
@@ -269,6 +433,21 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         { x: event.clientX, y: event.clientY },
       );
     });
+    button.draggable = true;
+    button.addEventListener("dragstart", (event) => {
+      draggingEntry = { kind: "file", fileId: row.file.fileId, filePath: row.file.path };
+      button.classList.add("is-dragging");
+      wrap.classList.add("is-dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", row.file.path);
+      }
+    });
+    button.addEventListener("dragend", () => {
+      draggingEntry = null;
+      clearDropHints();
+    });
+    bindDropTarget(wrap, parentPath(row.file.path) || rootPath);
     wrap.appendChild(button);
     options.listEl.appendChild(wrap);
   }
@@ -279,6 +458,37 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     event.preventDefault();
     const fallbackFolder = options.selectedFolderPath || rootPath;
     options.onContextMenu({ kind: "empty", folderPath: fallbackFolder }, { x: event.clientX, y: event.clientY });
+  };
+  options.listEl.ondragover = (event) => {
+    if (!draggingEntry) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".shader-viewer-v2-tree-row")) return;
+    const fallbackFolder = options.selectedFolderPath || rootPath;
+    const allowed = canDropEntryToFolder(draggingEntry, fallbackFolder);
+    if (allowed) {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+    } else if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "none";
+    }
+    options.listEl.classList.toggle("is-drop-target", allowed);
+    options.listEl.classList.toggle("is-drop-forbidden", !allowed);
+  };
+  options.listEl.ondragleave = () => {
+    options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
+  };
+  options.listEl.ondrop = (event) => {
+    if (!draggingEntry) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".shader-viewer-v2-tree-row")) return;
+    const fallbackFolder = options.selectedFolderPath || rootPath;
+    const entry = draggingEntry;
+    const allowed = canDropEntryToFolder(entry, fallbackFolder);
+    event.preventDefault();
+    clearDropHints();
+    draggingEntry = null;
+    if (!allowed) return;
+    options.onDropEntry(entry, fallbackFolder);
   };
 
   options.emptyEl.hidden = rows.length > 0;

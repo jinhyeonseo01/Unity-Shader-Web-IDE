@@ -17,6 +17,12 @@ import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
 import { ShaderViewerV2LsClient } from "./ls/client";
 import { loadProjectSymbolsWithCache, type ViewerV2SymbolLoadProgress } from "./symbol-index-loader";
+import {
+  buildFileStatusMessage,
+  buildLoadingPopupContent,
+  hideLoadingPopup as hideLoadingPopupUi,
+  setLoadingPopup,
+} from "./viewer/loading-status";
 import { createDocumentState } from "./state/document-state";
 import { createInitialUiState } from "./state/ui-state";
 import {
@@ -29,8 +35,51 @@ import { renderFeatureNav } from "./ui/feature-nav";
 import { renderFilesPanel } from "./ui/files-panel";
 import { renderOutlinePanel } from "./ui/outline-panel";
 import { renderTopTabs } from "./ui/top-tabs";
-import { renderVirtualWorkspacePanel, type VirtualWorkspaceContextTarget } from "./ui/virtual-workspace-panel";
-import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import {
+  renderVirtualWorkspacePanel,
+  type VirtualWorkspaceContextTarget,
+  type VirtualWorkspaceDragEntry,
+} from "./ui/virtual-workspace-panel";
+import {
+  applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
+  buildWorkspaceSharePayload as buildWorkspaceSharePayloadCore,
+  encodeWorkspaceSharePayload,
+  parseDeepLinkStateFromUrl as parseDeepLinkStateFromUrlCore,
+  resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore,
+  resolveSharedWorkspaceFileId as resolveSharedWorkspaceFileIdCore,
+  SHARE_PAGE_QUERY_PARAM,
+  SHARE_WORKSPACE_QUERY_PARAM,
+  toWorkspaceRelativePath,
+  type ParsedDeepLinkState,
+  type WorkspaceSharePayloadV1,
+} from "./workspace/share-link";
+import {
+  getPathExtension as getPathExtensionCore,
+  normalizeZipEntryPath as normalizeZipEntryPathCore,
+  toWorkspaceExportPath as toWorkspaceExportPathCore,
+  toWorkspaceImportPath as toWorkspaceImportPathCore,
+} from "./workspace/zip-paths";
+import {
+  createWorkspaceClipboard,
+  getWorkspaceContextActions as getWorkspaceContextActionsCore,
+  getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
+  hideWorkspaceContextMenu as hideWorkspaceContextMenuCore,
+  isWorkspaceRootFolder as isWorkspaceRootFolderCore,
+  showWorkspaceContextMenu as showWorkspaceContextMenuCore,
+  type WorkspaceClipboard,
+  type WorkspaceContextActionId,
+} from "./workspace/context-menu";
+import {
+  promptWorkspaceFileNameWithExtension as promptWorkspaceFileNameWithExtensionCore,
+  promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore,
+} from "./workspace/file-prompts";
+import { buildWorkspaceFileTemplate } from "./workspace/file-templates";
+import {
+  buildWorkspaceZipBytes,
+  collectWorkspaceZipCandidates,
+  tryReadWorkspaceZipArchive,
+  type WorkspaceZipCandidate,
+} from "./workspace/zip-transfer";
 import {
   createInitialVirtualWorkspaceState,
   copyVirtualFile,
@@ -40,9 +89,10 @@ import {
   deleteVirtualFile,
   deleteVirtualFolder,
   getVirtualFileById,
-  getVirtualFileParentPath,
   getVirtualFileByPath,
   getVirtualFilePathFromId,
+  getVirtualFileParentPath,
+  getVirtualFolderParentPath,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
   listVirtualWorkspaceFolders,
@@ -116,30 +166,6 @@ type RuntimeState = {
   workspaceEditModeInitialized: boolean;
 };
 
-type WorkspaceClipboard = {
-  mode: "copy" | "cut";
-  kind: "file" | "folder";
-  fileId?: string;
-  path: string;
-};
-
-type WorkspaceContextActionId =
-  | "open-file"
-  | "new-file"
-  | "new-folder"
-  | "rename"
-  | "delete"
-  | "copy"
-  | "cut"
-  | "paste";
-
-type WorkspaceContextAction = {
-  id: WorkspaceContextActionId;
-  label: string;
-  enabled: boolean;
-  danger?: boolean;
-};
-
 const SEMANTIC_TOKEN_LEGEND = {
   tokenTypes: [
     "namespace",
@@ -165,7 +191,8 @@ const DEFAULT_EDITOR_FONT_SIZE_PX = 13;
 const MIN_EDITOR_FONT_SIZE_PX = 8;
 const CODE_VIEWER_TAB_SIZE = 2;
 const WORKSPACE_EDITOR_TAB_SIZE = 4;
-const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent";
+// Bump storage key to reset legacy persisted zoom and ensure default starts at 100%.
+const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 
@@ -216,6 +243,42 @@ function safeSessionStorageRemove(key: string): void {
   } catch {
     // Ignore storage failures in private mode or strict browser settings.
   }
+}
+
+// URL deep-link parsing and workspace payload codecs live in `workspace/share-link.ts`.
+function parseDeepLinkStateFromUrl(): ParsedDeepLinkState {
+  return parseDeepLinkStateFromUrlCore();
+}
+
+function resolveConfiguredSiteOrigin(): string {
+  return resolveConfiguredSiteOriginCore();
+}
+
+async function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback
+    }
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "true");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  textarea.remove();
+  return copied;
 }
 
 function setStatus(state: RuntimeState, text: string): void {
@@ -378,23 +441,27 @@ function isEditorEditableContext(state: RuntimeState): boolean {
 
 function applyFilesPanelModeState(state: RuntimeState): void {
   const isEditPage = isEditWorkspacePageActive(state);
-  state.layout.filesTitleEl.textContent = isEditPage ? "Workspace" : "Files";
+  state.layout.filesTitleEl.textContent = isEditPage ? "Explorer" : "Files";
+  state.layout.filesSubtitleEl.textContent = isEditPage ? state.virtualWorkspace.rootPath : "Generated Source";
   state.layout.filesActionsEl.hidden = !isEditPage;
   state.layout.filesSearchInputEl.placeholder = isEditPage
     ? "Search workspace files/folders"
     : "Search files (.shader / .hlsl / .compute)";
   state.layout.exportButtonEl.textContent = isEditPage ? "Export ZIP" : "Export";
   state.layout.exportButtonEl.title = isEditPage ? "Export workspace as ZIP" : "Export current file";
+  state.layout.shareButtonEl.textContent = "Share";
+  state.layout.shareButtonEl.title = isEditPage
+    ? "Copy link with compressed workspace snapshot"
+    : "Copy link to current code position";
   updateWorkspaceSelectionBadge(state);
 }
 
 function hideWorkspaceContextMenu(state: RuntimeState): void {
-  state.layout.workspaceContextMenuEl.hidden = true;
-  state.layout.workspaceContextMenuEl.innerHTML = "";
+  hideWorkspaceContextMenuCore(state.layout.workspaceContextMenuEl);
 }
 
 function isWorkspaceRootFolder(state: RuntimeState, folderPath: string): boolean {
-  return folderPath === state.virtualWorkspace.rootPath;
+  return isWorkspaceRootFolderCore(state.virtualWorkspace.rootPath, folderPath);
 }
 
 function normalizeRuntimeWorkspaceSelection(state: RuntimeState): void {
@@ -446,38 +513,14 @@ function toSingleFileRemap(
 }
 
 function getTargetFolderPath(state: RuntimeState, target: VirtualWorkspaceContextTarget): string {
-  if (target.kind === "folder") return target.folderPath;
-  if (target.kind === "empty") return target.folderPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-  return getVirtualFileParentPath(target.filePath);
+  return getWorkspaceContextTargetFolderPathCore(
+    target,
+    state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
+  );
 }
 
-function getWorkspaceContextActions(state: RuntimeState, target: VirtualWorkspaceContextTarget): WorkspaceContextAction[] {
-  const hasClipboard = !!state.workspaceClipboard;
-  const isRootFolder = target.kind === "folder" && isWorkspaceRootFolder(state, target.folderPath);
-  const canRename = target.kind !== "empty" && !isRootFolder;
-  const canDelete = target.kind !== "empty" && !isRootFolder;
-  const canCopyCut = target.kind !== "empty" && !isRootFolder;
-  const actions: WorkspaceContextAction[] = [];
-
-  if (target.kind === "file") {
-    actions.push({ id: "open-file", label: "Open", enabled: true });
-  }
-  if (target.kind !== "file") {
-    actions.push({ id: "new-file", label: "New File...", enabled: true });
-    actions.push({ id: "new-folder", label: "New Folder...", enabled: true });
-  }
-  if (canRename) {
-    actions.push({ id: "rename", label: "Rename...", enabled: true });
-  }
-  if (canDelete) {
-    actions.push({ id: "delete", label: "Delete", enabled: true, danger: true });
-  }
-  if (canCopyCut) {
-    actions.push({ id: "copy", label: "Copy", enabled: true });
-    actions.push({ id: "cut", label: "Cut", enabled: true });
-  }
-  actions.push({ id: "paste", label: "Paste", enabled: hasClipboard });
-  return actions;
+function getWorkspaceContextActions(state: RuntimeState, target: VirtualWorkspaceContextTarget) {
+  return getWorkspaceContextActionsCore(state.virtualWorkspace.rootPath, target, !!state.workspaceClipboard);
 }
 
 function showWorkspaceContextMenu(
@@ -486,37 +529,59 @@ function showWorkspaceContextMenu(
   point: { x: number; y: number },
 ): void {
   if (!isEditWorkspacePageActive(state)) return;
-  const menu = state.layout.workspaceContextMenuEl;
-  const actions = getWorkspaceContextActions(state, target);
-  menu.innerHTML = "";
-  for (const action of actions) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `shader-viewer-v2-context-menu-item${action.danger ? " is-danger" : ""}`;
-    button.textContent = action.label;
-    button.disabled = !action.enabled;
-    button.dataset.actionId = action.id;
-    button.addEventListener("click", () => {
-      void runWorkspaceContextAction(state, action.id, target);
-    });
-    menu.appendChild(button);
-  }
+  showWorkspaceContextMenuCore({
+    menuEl: state.layout.workspaceContextMenuEl,
+    actions: getWorkspaceContextActions(state, target),
+    point,
+    onAction: (actionId) => {
+      void runWorkspaceContextAction(state, actionId, target);
+    },
+  });
+}
 
-  menu.hidden = false;
-  menu.style.left = `${Math.max(6, Math.floor(point.x))}px`;
-  menu.style.top = `${Math.max(6, Math.floor(point.y))}px`;
-  const rect = menu.getBoundingClientRect();
-  let left = rect.left;
-  let top = rect.top;
-  const margin = 8;
-  if (left + rect.width > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - rect.width - margin);
+function resolveWorkspaceTargetFromSelectionKey(
+  state: RuntimeState,
+  key: VirtualWorkspaceEntryKey,
+): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null {
+  if (key.startsWith("file:")) {
+    const fileId = key.slice("file:".length);
+    const file = getVirtualFileById(state.virtualWorkspace, fileId);
+    if (!file) return null;
+    return { kind: "file", fileId, filePath: file.path };
   }
-  if (top + rect.height > window.innerHeight - margin) {
-    top = Math.max(margin, window.innerHeight - rect.height - margin);
+  if (key.startsWith("folder:")) {
+    const folderPath = key.slice("folder:".length);
+    if (!state.virtualWorkspace.folders.has(folderPath)) return null;
+    return { kind: "folder", folderPath };
   }
-  menu.style.left = `${Math.round(left)}px`;
-  menu.style.top = `${Math.round(top)}px`;
+  return null;
+}
+
+function resolvePrimaryWorkspaceSelectionTarget(
+  state: RuntimeState,
+): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null {
+  normalizeRuntimeWorkspaceSelection(state);
+  const anchorKey = state.workspaceSelectionAnchorKey;
+  if (anchorKey && state.workspaceSelectedEntryKeys.has(anchorKey)) {
+    const fromAnchor = resolveWorkspaceTargetFromSelectionKey(state, anchorKey);
+    if (fromAnchor) return fromAnchor;
+  }
+  for (const key of state.workspaceSelectedEntryKeys) {
+    const target = resolveWorkspaceTargetFromSelectionKey(state, key);
+    if (target) return target;
+  }
+  return null;
+}
+
+function setAllWorkspaceFoldersCollapsed(state: RuntimeState, collapsed: boolean): void {
+  const rootPath = state.virtualWorkspace.rootPath;
+  state.virtualWorkspace.collapsedFolderPaths.clear();
+  if (!collapsed) return;
+  // Keep root visible and collapse only descendants to match IDE explorer behavior.
+  for (const folderPath of listVirtualWorkspaceFolders(state.virtualWorkspace)) {
+    if (folderPath === rootPath) continue;
+    state.virtualWorkspace.collapsedFolderPaths.add(folderPath);
+  }
 }
 
 function applyFileRemapsToState(
@@ -618,6 +683,7 @@ async function syncVirtualWorkspaceRuntime(
   },
 ): Promise<void> {
   const remaps = options?.fileRemaps || [];
+  // Rename/move can change virtual file IDs; remap open tabs/history before syncing live docs.
   applyFileRemapsToState(state, remaps);
 
   const virtualFiles = listVirtualWorkspaceFiles(state.virtualWorkspace);
@@ -688,6 +754,7 @@ async function finalizeWorkspaceMutation(
     refreshFilesListOnly?: boolean;
   },
 ): Promise<void> {
+  // Persist first so reload/share keeps the latest workspace mutation.
   persistVirtualWorkspaceState(state.virtualWorkspace);
   if (options.syncOptions) {
     await syncVirtualWorkspaceRuntime(state, options.syncOptions);
@@ -705,9 +772,7 @@ function setWorkspaceClipboard(
   mode: "copy" | "cut",
   target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>,
 ): void {
-  state.workspaceClipboard = target.kind === "file"
-    ? { mode, kind: "file", fileId: target.fileId, path: target.filePath }
-    : { mode, kind: "folder", path: target.folderPath };
+  state.workspaceClipboard = createWorkspaceClipboard(mode, target);
 }
 
 function resolveWorkspaceClipboardFileSource(state: RuntimeState): VirtualWorkspaceFile | null {
@@ -720,36 +785,11 @@ function resolveWorkspaceClipboardFileSource(state: RuntimeState): VirtualWorksp
 }
 
 function promptWorkspaceFileNameWithExtension(defaultFilename = "new-file.hlsl"): string | null {
-  const stemPrompt = window.prompt("File name", defaultFilename);
-  if (stemPrompt === null) return null;
-  const raw = String(stemPrompt || "").trim();
-  if (!raw) return null;
-
-  let stem = raw;
-  let extGuess = "hlsl";
-  const dot = raw.lastIndexOf(".");
-  if (dot > 0 && dot < raw.length - 1) {
-    stem = raw.slice(0, dot);
-    extGuess = raw.slice(dot + 1).toLowerCase();
-  }
-
-  const extDefault = WORKSPACE_IMPORT_EXTENSIONS.has(extGuess) ? extGuess : "hlsl";
-  const options = WORKSPACE_FILE_EXTENSIONS;
-  const defaultIndex = Math.max(0, options.indexOf(extDefault));
-  const optionLines = options.map((ext, index) => `${index + 1}. .${ext}`).join("\n");
-  const extPrompt = window.prompt(
-    `Select extension by number:\n${optionLines}`,
-    String(defaultIndex + 1),
-  );
-  if (extPrompt === null) return null;
-
-  const pickedIndex = Number.parseInt(String(extPrompt || "").trim(), 10) - 1;
-  if (!Number.isFinite(pickedIndex) || pickedIndex < 0 || pickedIndex >= options.length) {
-    window.alert(`Invalid extension selection. Enter a number between 1 and ${options.length}.`);
-    return null;
-  }
-  const extension = options[pickedIndex];
-  return `${stem}.${extension}`;
+  return promptWorkspaceFileNameWithExtensionCore({
+    defaultFilename,
+    supportedExtensions: WORKSPACE_FILE_EXTENSIONS,
+    importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
+  });
 }
 
 async function createWorkspaceFolderAt(state: RuntimeState, parentPath: string): Promise<void> {
@@ -771,7 +811,8 @@ async function createWorkspaceFileAt(state: RuntimeState, parentPath: string): P
   const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
   const input = promptWorkspaceFileNameWithExtension("new-file.hlsl");
   if (input === null) return;
-  const created = createVirtualFile(state.virtualWorkspace, parent, input, "");
+  const initialSource = buildWorkspaceFileTemplate(input);
+  const created = createVirtualFile(state.virtualWorkspace, parent, input, initialSource);
   if (!created.ok) {
     setStatus(state, `Create file failed · ${created.reason}`);
     return;
@@ -779,6 +820,39 @@ async function createWorkspaceFileAt(state: RuntimeState, parentPath: string): P
   await finalizeWorkspaceMutation(state, {
     syncOptions: { preferredOpenFileId: created.file.fileId },
     statusText: `File created · ${created.file.path}`,
+  });
+}
+
+async function moveWorkspaceEntryByDrag(
+  state: RuntimeState,
+  entry: VirtualWorkspaceDragEntry,
+  targetFolderPath: string,
+): Promise<void> {
+  // DnD in explorer is modeled as move-only to stay consistent with VS Code file tree drag behavior.
+  if (entry.kind === "file") {
+    const moved = moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath);
+    if (!moved.ok) {
+      setStatus(state, `Move failed · ${moved.reason}`);
+      return;
+    }
+    await finalizeWorkspaceMutation(state, {
+      syncOptions: {
+        preferredOpenFileId: moved.file.fileId,
+        fileRemaps: toSingleFileRemap(moved.previousFileId, moved.previousPath, moved.file),
+      },
+      statusText: `Moved file · ${moved.file.path}`,
+    });
+    return;
+  }
+
+  const moved = moveVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
+  if (!moved.ok) {
+    setStatus(state, `Move failed · ${moved.reason}`);
+    return;
+  }
+  await finalizeWorkspaceMutation(state, {
+    syncOptions: { fileRemaps: moved.fileRemaps },
+    statusText: `Moved folder · ${moved.folderPath}`,
   });
 }
 
@@ -801,6 +875,56 @@ async function runWorkspaceContextAction(
     }
     case "new-file": {
       await createWorkspaceFileAt(state, targetFolder);
+      return;
+    }
+    case "duplicate": {
+      if (target.kind === "empty") return;
+      if (target.kind === "file") {
+        const parentPath = getVirtualFileParentPath(target.filePath);
+        const copied = copyVirtualFile(state.virtualWorkspace, target.fileId, parentPath);
+        if (!copied.ok) {
+          setStatus(state, `Duplicate failed · ${copied.reason}`);
+          return;
+        }
+        await finalizeWorkspaceMutation(state, {
+          syncOptions: { preferredOpenFileId: copied.file.fileId },
+          statusText: `Duplicated file · ${copied.file.path}`,
+        });
+        return;
+      }
+      if (isWorkspaceRootFolder(state, target.folderPath)) return;
+      const parentPath = getVirtualFolderParentPath(target.folderPath) || state.virtualWorkspace.rootPath;
+      const copied = copyVirtualFolder(state.virtualWorkspace, target.folderPath, parentPath);
+      if (!copied.ok) {
+        setStatus(state, `Duplicate failed · ${copied.reason}`);
+        return;
+      }
+      await finalizeWorkspaceMutation(state, {
+        syncOptions: { preferredOpenFileId: copied.files[0]?.fileId || null },
+        statusText: `Duplicated folder · ${copied.folderPath}`,
+      });
+      return;
+    }
+    case "copy-relative-path": {
+      if (target.kind === "empty") return;
+      const absolutePath = target.kind === "file" ? target.filePath : target.folderPath;
+      const relativePath = toWorkspaceRelativePath(absolutePath) || ".";
+      hideWorkspaceContextMenu(state);
+      const copied = await copyText(relativePath);
+      if (!copied) {
+        setStatus(state, `Copy path failed · ${relativePath}`);
+        return;
+      }
+      setStatus(state, `Path copied · ${relativePath}`);
+      return;
+    }
+    case "collapse-all":
+    case "expand-all": {
+      setAllWorkspaceFoldersCollapsed(state, actionId === "collapse-all");
+      await finalizeWorkspaceMutation(state, {
+        refreshFilesListOnly: true,
+        statusText: actionId === "collapse-all" ? "Folders collapsed" : "Folders expanded",
+      });
       return;
     }
     case "copy":
@@ -949,41 +1073,19 @@ async function runWorkspaceContextAction(
 }
 
 function normalizeZipEntryPath(path: string): string {
-  const normalized = String(path || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
-  if (!normalized) return "";
-  const segments = normalized.split("/").filter((segment) => segment && segment !== "." && segment !== "..");
-  return segments.join("/");
+  return normalizeZipEntryPathCore(path);
 }
 
 function getPathExtension(path: string): string {
-  const normalized = normalizeZipEntryPath(path);
-  const index = normalized.lastIndexOf(".");
-  if (index < 0) return "";
-  return normalized.slice(index + 1).toLowerCase();
+  return getPathExtensionCore(path);
 }
 
 function toWorkspaceImportPath(state: RuntimeState, entryPath: string): string | null {
-  const normalized = normalizeZipEntryPath(entryPath);
-  if (!normalized || normalized.endsWith("/")) return null;
-  const root = String(state.virtualWorkspace.rootPath || "Assets");
-  const normalizedLower = normalized.toLowerCase();
-  const rootLower = root.toLowerCase();
-  if (normalizedLower === rootLower || normalizedLower.startsWith(`${rootLower}/`)) return normalized;
-  if (normalizedLower === "workspace" || normalizedLower.startsWith("workspace/")) {
-    const suffix = normalized.slice("workspace".length).replace(/^\/+/, "");
-    return suffix ? `${root}/${suffix}` : root;
-  }
-  return `${root}/${normalized}`;
+  return toWorkspaceImportPathCore(state.virtualWorkspace.rootPath, entryPath);
 }
 
 function toWorkspaceExportPath(state: RuntimeState, workspacePath: string): string {
-  const normalized = normalizeZipEntryPath(workspacePath);
-  const root = `${state.virtualWorkspace.rootPath}/`;
-  if (normalized.toLowerCase().startsWith(root.toLowerCase())) {
-    const relative = normalized.slice(root.length);
-    return relative || "untitled.hlsl";
-  }
-  return normalized || "untitled.hlsl";
+  return toWorkspaceExportPathCore(state.virtualWorkspace.rootPath, workspacePath);
 }
 
 function ensureVirtualFolderPath(state: RuntimeState, folderPath: string): boolean {
@@ -1011,13 +1113,12 @@ function exportWorkspaceZip(state: RuntimeState): void {
     setStatus(state, "Workspace export skipped · no files.");
     return;
   }
-  const entries: Record<string, Uint8Array> = {};
-  for (const file of files) {
-    const zipPath = toWorkspaceExportPath(state, file.path);
-    entries[zipPath] = strToU8(String(file.source || ""));
-  }
-  const zipped = zipSync(entries, { level: 6 });
-  const blob = new Blob([Uint8Array.from(zipped)], { type: "application/zip" });
+  const zipped = buildWorkspaceZipBytes(
+    files.map((file) => ({ path: file.path, source: String(file.source || "") })),
+    (workspacePath) => toWorkspaceExportPath(state, workspacePath),
+  );
+  const blobBytes = new Uint8Array(zipped);
+  const blob = new Blob([blobBytes], { type: "application/zip" });
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
   const filename = `${state.manifest.versionDir}-workspace-${stamp}.zip`;
   const url = URL.createObjectURL(blob);
@@ -1031,72 +1132,25 @@ function exportWorkspaceZip(state: RuntimeState): void {
   setStatus(state, `Workspace ZIP exported · ${files.length} files`);
 }
 
-type WorkspaceZipCandidate = {
-  zipPath: string;
-  workspacePath: string;
-  extension: string;
-  source: string;
-};
-
 function promptWorkspaceImportExtensions(candidates: WorkspaceZipCandidate[]): Set<string> | null {
-  const counts = new Map<string, number>();
-  for (const candidate of candidates) {
-    counts.set(candidate.extension, (counts.get(candidate.extension) || 0) + 1);
-  }
-  const available = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-  const summary = available.map((ext) => `.${ext}(${counts.get(ext) || 0})`).join(", ");
-  const input = window.prompt(
-    `Readable entries: ${candidates.length}\nExtensions: ${summary}\nEnter extensions to import (comma).\nExamples: hlsl,hlsli or all`,
-    "all",
-  );
-  if (input === null) return null;
-  const normalized = String(input || "").trim().toLowerCase();
-  if (!normalized || normalized === "all" || normalized === "*") {
-    return new Set<string>(available);
-  }
-  const requested = normalized
-    .split(",")
-    .map((item) => item.trim().replace(/^\./, ""))
-    .filter((item) => item.length > 0);
-  const selected = new Set<string>();
-  for (const ext of requested) {
-    if (counts.has(ext)) selected.add(ext);
-  }
-  return selected.size > 0 ? selected : null;
+  return promptWorkspaceImportExtensionsCore(candidates);
 }
 
 async function importWorkspaceZip(state: RuntimeState, file: File): Promise<void> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  let archive: Record<string, Uint8Array>;
-  try {
-    archive = unzipSync(bytes) as Record<string, Uint8Array>;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    setStatus(state, `ZIP import failed · ${message}`);
+  const readArchive = tryReadWorkspaceZipArchive(bytes);
+  if (!readArchive.ok || !readArchive.archive) {
+    setStatus(state, `ZIP import failed · ${readArchive.error || "Invalid ZIP archive."}`);
     return;
   }
 
-  const candidates: WorkspaceZipCandidate[] = [];
-  for (const [zipPath, content] of Object.entries(archive)) {
-    const normalizedZipPath = normalizeZipEntryPath(zipPath);
-    if (!normalizedZipPath || normalizedZipPath.endsWith("/")) continue;
-    const extension = getPathExtension(normalizedZipPath);
-    if (!WORKSPACE_IMPORT_EXTENSIONS.has(extension)) continue;
-    const workspacePath = toWorkspaceImportPath(state, normalizedZipPath);
-    if (!workspacePath) continue;
-    let source = "";
-    try {
-      source = strFromU8(content);
-    } catch {
-      continue;
-    }
-    candidates.push({
-      zipPath: normalizedZipPath,
-      workspacePath,
-      extension,
-      source,
-    });
-  }
+  const candidates = collectWorkspaceZipCandidates({
+    archive: readArchive.archive,
+    importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
+    normalizeZipEntryPath,
+    getPathExtension,
+    toWorkspaceImportPath: (zipPath) => toWorkspaceImportPath(state, zipPath),
+  });
 
   if (candidates.length === 0) {
     setStatus(state, "ZIP import skipped · no readable shader/text files.");
@@ -1150,6 +1204,110 @@ async function importWorkspaceZip(state: RuntimeState, file: File): Promise<void
   setStatus(state, `ZIP imported · ${importedIds.length} files (${file.name})`);
 }
 
+// Build/share/apply workspace snapshots through the dedicated workspace share module.
+function buildWorkspaceSharePayload(state: RuntimeState): WorkspaceSharePayloadV1 {
+  return buildWorkspaceSharePayloadCore({
+    workspace: state.virtualWorkspace,
+    openTabFileIds: state.workbenchState.openTabFileIds,
+    activeTabFileId: state.workbenchState.activeTabFileId,
+  });
+}
+
+function resolveSharedWorkspaceFileId(state: RuntimeState, pathOrId: string): string | null {
+  return resolveSharedWorkspaceFileIdCore(state.virtualWorkspace, pathOrId);
+}
+
+function applyWorkspaceSharePayload(
+  state: RuntimeState,
+  payload: WorkspaceSharePayloadV1,
+): { restored: boolean; preferredFileId: string | null; fileCount: number } {
+  const restored = applyWorkspaceSharePayloadCore(state.virtualWorkspace, payload);
+  state.workbenchState.openTabFileIds = [...restored.openTabFileIds];
+  state.workbenchState.activeTabFileId = restored.activeTabFileId;
+  state.documentState.currentFileId = restored.preferredFileId;
+  state.workspaceSelectedEntryKeys = new Set<VirtualWorkspaceEntryKey>([
+    toWorkspaceFolderSelectionKey(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath),
+  ]);
+  state.workspaceSelectionAnchorKey = toWorkspaceFolderSelectionKey(
+    state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
+  );
+  persistVirtualWorkspaceState(state.virtualWorkspace);
+  return {
+    restored: restored.restored,
+    preferredFileId: restored.preferredFileId,
+    fileCount: restored.fileCount,
+  };
+}
+
+function buildShareUrl(state: RuntimeState): {
+  url: string;
+  workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
+} {
+  const url = new URL(window.location.pathname, resolveConfiguredSiteOrigin());
+  const model = state.editor.getModel();
+  const position = state.editor.getPosition();
+  const currentModelFileId = model ? getModelFileId(state, model) : null;
+  const currentLine = Math.max(1, position?.lineNumber || 1);
+  const currentCol = Math.max(1, position?.column || 1);
+
+  if (isEditWorkspacePageActive(state)) {
+    const payload = buildWorkspaceSharePayload(state);
+    const encoded = encodeWorkspaceSharePayload(payload);
+    url.searchParams.set(SHARE_PAGE_QUERY_PARAM, "edit");
+    url.searchParams.set(SHARE_WORKSPACE_QUERY_PARAM, encoded.encoded);
+    let shareFileId = currentModelFileId && isVirtualFileId(currentModelFileId) ? currentModelFileId : null;
+    if (!shareFileId && state.workbenchState.activeTabFileId && isVirtualFileId(state.workbenchState.activeTabFileId)) {
+      shareFileId = state.workbenchState.activeTabFileId;
+    }
+    if (!shareFileId) {
+      shareFileId = listVirtualWorkspaceFiles(state.virtualWorkspace)[0]?.fileId || null;
+    }
+    if (shareFileId) {
+      url.searchParams.set("file", shareFileId);
+      const isCurrentFile = currentModelFileId === shareFileId;
+      url.searchParams.set("line", String(isCurrentFile ? currentLine : 1));
+      url.searchParams.set("col", String(isCurrentFile ? currentCol : 1));
+    }
+    return {
+      url: url.toString(),
+      workspaceMeta: {
+        fileCount: payload.f.length,
+        rawBytes: encoded.rawBytes,
+        compressedBytes: encoded.compressedBytes,
+      },
+    };
+  }
+
+  url.searchParams.set(SHARE_PAGE_QUERY_PARAM, "code");
+  let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
+  if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
+    shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
+  }
+  if (shareFileId) {
+    url.searchParams.set("file", shareFileId);
+    url.searchParams.set("line", String(currentLine));
+    url.searchParams.set("col", String(currentCol));
+  }
+  return { url: url.toString(), workspaceMeta: null };
+}
+
+async function copyShareLink(state: RuntimeState): Promise<void> {
+  const share = buildShareUrl(state);
+  const copied = await copyText(share.url);
+  if (!copied) {
+    setStatus(state, `Share copy failed · ${share.url}`);
+    return;
+  }
+  if (share.workspaceMeta) {
+    setStatus(
+      state,
+      `Share copied · workspace ${share.workspaceMeta.fileCount} files · ${share.workspaceMeta.compressedBytes}B compressed`,
+    );
+    return;
+  }
+  setStatus(state, "Share copied · current code position");
+}
+
 function renderFilesList(state: RuntimeState, activeFileId: string | null): void {
   if (isEditWorkspacePageActive(state)) {
     normalizeRuntimeWorkspaceSelection(state);
@@ -1197,6 +1355,9 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
       },
       onContextMenu: (target, point) => {
         showWorkspaceContextMenu(state, target, point);
+      },
+      onDropEntry: (entry, targetFolderPath) => {
+        void moveWorkspaceEntryByDrag(state, entry, targetFolderPath);
       },
     });
     updateWorkspaceSelectionBadge(state);
@@ -1445,25 +1606,11 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
   }
 }
 
-function formatCompactBytes(bytes: number): string {
-  const safe = Math.max(0, Number(bytes || 0));
-  if (safe < 1024) return `${safe} B`;
-  if (safe < 1024 * 1024) return `${(safe / 1024).toFixed(1)} KB`;
-  return `${(safe / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function buildFileStatus(state: RuntimeState, fileId: string, lineCount: number): string {
-  if (state.projectSymbolsReady) {
-    return `${fileId} (${lineCount} lines)`;
-  }
-  if (state.projectSymbolsFailed) {
-    return `${fileId} (${lineCount} lines) · symbols unavailable`;
-  }
-  return `${fileId} (${lineCount} lines) · symbols loading...`;
-}
-
 function setFileStatus(state: RuntimeState, fileId: string, lineCount: number): void {
-  setStatus(state, buildFileStatus(state, fileId, lineCount));
+  setStatus(state, buildFileStatusMessage(fileId, lineCount, {
+    projectSymbolsReady: state.projectSymbolsReady,
+    projectSymbolsFailed: state.projectSymbolsFailed,
+  }));
 }
 
 function refreshActiveFileStatus(state: RuntimeState): void {
@@ -1480,24 +1627,9 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
   }, Math.max(0, delayMs));
 }
 
-function showLoadingPopup(state: RuntimeState, title: string, detail: string): void {
-  state.layout.loadingTitleEl.textContent = title;
-  state.layout.loadingDetailEl.textContent = detail;
-  state.layout.loadingEl.hidden = false;
-}
-
-function hideLoadingPopup(state: RuntimeState): void {
-  state.layout.loadingEl.hidden = true;
-}
-
 function updateLoadingPopupFromProgress(state: RuntimeState, progress: ViewerV2SymbolLoadProgress): void {
-  const title = progress.phase === "index" ? "Loading Symbol Index" : "Loading Project Symbols";
-  const bytesLabel =
-    progress.totalBytes > 0 ? ` · ${formatCompactBytes(progress.loadedBytes)} / ${formatCompactBytes(progress.totalBytes)}` : "";
-  const chunksLabel =
-    progress.totalChunks > 0 ? ` · chunks ${progress.loadedChunks}/${progress.totalChunks}` : "";
-  const detail = `${progress.message || "Loading..."}${chunksLabel}${bytesLabel}`;
-  showLoadingPopup(state, title, detail);
+  const content = buildLoadingPopupContent(progress);
+  setLoadingPopup(state.layout, content.title, content.detail);
 }
 
 function applyPanelCollapseState(state: RuntimeState): void {
@@ -1925,7 +2057,8 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   updateNavigationButtons(state);
 }
 
-function resolveInitialFileId(state: RuntimeState): string {
+function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {
+  if (preferredFileId && state.documentState.filesById.has(preferredFileId)) return preferredFileId;
   const fromDataset = state.root.dataset.fileId || "";
   if (fromDataset && state.documentState.filesById.has(fromDataset)) return fromDataset;
   if (state.manifest.initialFileId && state.documentState.filesById.has(state.manifest.initialFileId)) {
@@ -1980,7 +2113,7 @@ async function configureProjectState(
 
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
   // Non-blocking initialization: editor is already usable while project-wide symbols stream in.
-  showLoadingPopup(state, "Loading Project Symbols", "Preparing project symbol chunks...");
+  setLoadingPopup(state.layout, "Loading Project Symbols", "Preparing project symbol chunks...");
   updateSymbolsPageState(state);
   try {
     const loaded = await loadProjectSymbolsWithCache(state.manifest, (progress) => {
@@ -1998,7 +2131,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectSymbolCount = loaded.symbolCount;
     state.projectReferenceCount = loaded.referenceCount;
     state.projectChunkCount = loaded.chunkCount;
-    hideLoadingPopup(state);
+    hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
 
     const sourceLabel = loaded.source === "schema-3.0" ? `${loaded.chunkCount} chunks` : loaded.source;
@@ -2016,7 +2149,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectSymbolCount = 0;
     state.projectReferenceCount = 0;
     state.projectChunkCount = 0;
-    hideLoadingPopup(state);
+    hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
     const message = error instanceof Error ? error.message : String(error);
     setStatus(state, `Symbol load failed · ${message}`);
@@ -2623,8 +2756,64 @@ function registerUiBindings(state: RuntimeState): void {
     exportCurrentFile(state);
   });
 
+  state.layout.shareButtonEl.addEventListener("click", () => {
+    hideWorkspaceContextMenu(state);
+    void copyShareLink(state);
+  });
+
   state.layout.filesListEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
+  });
+
+  state.layout.filesPanelEl.addEventListener("keydown", (event) => {
+    if (!isEditWorkspacePageActive(state)) return;
+    if (!state.layout.filesListEl.classList.contains("shader-viewer-v2-list--workspace-tree")) return;
+    const targetEl = event.target as HTMLElement | null;
+    const isTextInput = !!targetEl
+      && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);
+    if (isTextInput) return;
+
+    const lower = event.key.toLowerCase();
+    const hasPrimaryModifier = event.ctrlKey || event.metaKey;
+    const isRename = !hasPrimaryModifier && !event.altKey && !event.shiftKey && event.key === "F2";
+    const isDelete = !hasPrimaryModifier && !event.altKey && !event.shiftKey
+      && (event.key === "Delete" || event.key === "Backspace");
+    const isCopy = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "c";
+    const isCut = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "x";
+    const isPaste = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "v";
+    const isDuplicate = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "d";
+    const isCopyRelativePath = hasPrimaryModifier && !event.altKey && event.shiftKey && lower === "c";
+    if (
+      !isRename
+      && !isDelete
+      && !isCopy
+      && !isCut
+      && !isPaste
+      && !isDuplicate
+      && !isCopyRelativePath
+    ) return;
+
+    const selectedTarget = resolvePrimaryWorkspaceSelectionTarget(state);
+    const fallbackEmptyTarget: VirtualWorkspaceContextTarget = {
+      kind: "empty",
+      folderPath: state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
+    };
+    const actionTarget = selectedTarget || fallbackEmptyTarget;
+    let actionId: WorkspaceContextActionId | null = null;
+    if (isRename) actionId = "rename";
+    if (isDelete) actionId = "delete";
+    if (isCopy) actionId = "copy";
+    if (isCut) actionId = "cut";
+    if (isPaste) actionId = "paste";
+    if (isDuplicate) actionId = "duplicate";
+    if (isCopyRelativePath) actionId = "copy-relative-path";
+    if (!actionId) return;
+    if (actionTarget.kind === "empty" && actionId !== "paste") return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    hideWorkspaceContextMenu(state);
+    void runWorkspaceContextAction(state, actionId, actionTarget);
   });
 
   document.addEventListener("click", (event) => {
@@ -2746,6 +2935,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
   const catalog = await loadUnityLanguageCatalog(manifest);
+  const deepLink = parseDeepLinkStateFromUrl();
 
   registerShaderV2Languages(monaco, catalog);
   const layout = mountViewerV2Layout(root);
@@ -2814,6 +3004,24 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     workspaceEditModeInitialized: false,
   };
 
+  let preferredDeepLinkFileId = deepLink.fileId;
+  if (deepLink.workspacePayload) {
+    const restored = applyWorkspaceSharePayload(state, deepLink.workspacePayload);
+    if (restored.restored) {
+      // Shared workspace links should land in Workspaces with editable context.
+      state.workbenchState.activePageId = "edit";
+      state.uiState.isEditable = true;
+      if (!preferredDeepLinkFileId && restored.preferredFileId) {
+        preferredDeepLinkFileId = restored.preferredFileId;
+      }
+      setStatus(state, `Shared workspace restored · ${restored.fileCount} files`);
+    } else {
+      console.warn("[shader-viewer-v2] workspace share payload decode failed");
+    }
+  } else if (deepLink.pageId) {
+    state.workbenchState.activePageId = deepLink.pageId;
+  }
+
   registerVirtualWorkspaceFiles(state);
   rebuildAllVirtualIncludeEdges(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
@@ -2849,8 +3057,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   renderFilesList(state, null);
   updateSymbolsPageState(state);
 
-  const initialFileId = resolveInitialFileId(state);
-  await openFile(state, initialFileId);
+  if (preferredDeepLinkFileId && !state.documentState.filesById.has(preferredDeepLinkFileId)) {
+    const workspaceResolved = resolveSharedWorkspaceFileId(state, preferredDeepLinkFileId);
+    if (workspaceResolved) {
+      preferredDeepLinkFileId = workspaceResolved;
+    }
+  }
+  const initialFileId = resolveInitialFileId(state, preferredDeepLinkFileId);
+  await openFile(state, initialFileId, deepLink.line || undefined, deepLink.col || undefined);
   applyAllKnownDiagnostics(state);
 
   void hydrateProjectSymbolsInBackground(state, catalog);
