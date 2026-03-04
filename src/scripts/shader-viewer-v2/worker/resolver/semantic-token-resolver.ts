@@ -32,6 +32,8 @@ const PRECEDENCE: Record<string, number> = {
   member: 1,
 };
 
+const IDENTIFIER_PATTERN = /\b[A-Za-z_][A-Za-z0-9_]*\b/g;
+
 type WeightedToken = ViewerV2SemanticToken & {
   precedence: number;
 };
@@ -54,6 +56,12 @@ function isPreprocessorLine(lineText: string): boolean {
 
 function isConditionalPreprocessorLine(lineText: string): boolean {
   return /^\s*#\s*(if|elif|ifdef|ifndef)\b/.test(String(lineText || ""));
+}
+
+function isLikelyPreprocessorMacroIdentifier(name: string): boolean {
+  // Keep unknown conditional identifiers visually macro-like when they follow
+  // common shader keyword/macro naming (UPPER_SNAKE_CASE).
+  return /^[A-Z_][A-Z0-9_]*$/.test(String(name || ""));
 }
 
 function symbolTokenType(symbol: ViewerV2Symbol): string | null {
@@ -81,8 +89,8 @@ function symbolTokenModifiers(symbol: ViewerV2Symbol): string[] {
   return [...new Set(mods)];
 }
 
-function rangeKey(line: number, startCol: number, length: number): string {
-  return `${line}:${startCol}:${length}`;
+function rangeKey(line: number, startCol: number): string {
+  return `${line}:${startCol}`;
 }
 
 function clampTokenRange(
@@ -110,10 +118,18 @@ function tokenFromSymbol(
 ): WeightedToken | null {
   const tokenType = symbolTokenType(symbol);
   if (!tokenType) return null;
+  const sameLineRangeLength = symbol.range.end.line === symbol.range.start.line
+    ? symbol.range.end.col - symbol.range.start.col
+    : 0;
+  // Declaration highlighting should target the identifier text itself.
+  // Multi-line symbols (for example `struct` blocks) can have end-col from a
+  // later line, which collapses to 1-char if we naively subtract columns.
+  const preferredLength = Math.max(1, String(symbol.name || "").length);
+  const effectiveLength = Math.max(1, Math.max(sameLineRangeLength, preferredLength));
   const clamped = clampTokenRange(
     lineText,
     symbol.range.start.col,
-    Math.max(1, symbol.range.end.col - symbol.range.start.col),
+    effectiveLength,
   );
   if (!clamped) return null;
   return {
@@ -140,9 +156,17 @@ function fallbackTokenTypeFromHint(
 }
 
 function trySetToken(target: Map<string, WeightedToken>, token: WeightedToken): void {
-  const key = rangeKey(token.line, token.startCol, token.length);
+  const key = rangeKey(token.line, token.startCol);
   const existing = target.get(key);
-  if (!existing || token.precedence > existing.precedence) {
+  if (!existing) {
+    target.set(key, token);
+    return;
+  }
+  if (token.precedence > existing.precedence) {
+    target.set(key, token);
+    return;
+  }
+  if (token.precedence === existing.precedence && token.length > existing.length) {
     target.set(key, token);
   }
 }
@@ -157,14 +181,70 @@ function tokenTypeFromBindingDeclKind(declKind: string | null | undefined): stri
   return null;
 }
 
-function isLikelyFunctionCallToken(
-  lineText: string,
-  tokenEndCol: number,
-  nextLineText: string,
-): boolean {
-  const tail = String(lineText || "").slice(Math.max(0, tokenEndCol - 1));
+function tailLooksLikeCall(tail: string, nextLineText: string): boolean {
   if (/^\s*\(/.test(tail)) return true;
   return /^\s*$/.test(tail) && /^\s*\(/.test(String(nextLineText || ""));
+}
+
+function isLikelyFunctionCallToken(
+  lines: string[],
+  line: number,
+  tokenStartCol: number,
+  tokenLength: number,
+  tokenEndCol: number,
+): boolean {
+  const startLineIndex = Math.max(0, Math.floor(line) - 1);
+  if (startLineIndex >= lines.length) return false;
+
+  const firstLine = String(lines[startLineIndex] || "");
+  const computedTailStart = Math.max(0, Math.floor(tokenStartCol) - 1 + Math.max(1, Math.floor(tokenLength)));
+  const reportedTailStart = Math.max(0, Math.floor(tokenEndCol) - 1);
+  const immediateStart = Math.min(computedTailStart, reportedTailStart);
+  if (tailLooksLikeCall(firstLine.slice(immediateStart), String(lines[startLineIndex + 1] || ""))) {
+    return true;
+  }
+
+  // Robust lookahead:
+  // tolerate whitespace/comments/newline gaps between callee and `(`.
+  let lineIndex = startLineIndex;
+  let colIndex = immediateStart;
+  let inBlockComment = false;
+  const maxLookaheadLines = 3;
+  for (let step = 0; step < maxLookaheadLines && lineIndex < lines.length; step += 1) {
+    const text = String(lines[lineIndex] || "");
+    let i = Math.max(0, colIndex);
+    while (i < text.length) {
+      const ch = text[i];
+      const next = text[i + 1] || "";
+      if (inBlockComment) {
+        if (ch === "*" && next === "/") {
+          inBlockComment = false;
+          i += 2;
+          continue;
+        }
+        i += 1;
+        continue;
+      }
+      if (ch === "/" && next === "*") {
+        inBlockComment = true;
+        i += 2;
+        continue;
+      }
+      if (ch === "/" && next === "/") {
+        // Rest of line is a comment; continue on next line.
+        i = text.length;
+        break;
+      }
+      if (/\s/.test(ch)) {
+        i += 1;
+        continue;
+      }
+      return ch === "(";
+    }
+    lineIndex += 1;
+    colIndex = 0;
+  }
+  return false;
 }
 
 export function resolveSemanticTokens(
@@ -192,6 +272,7 @@ export function resolveSemanticTokens(
   const lexicalContextCache = new Map<string, ReturnType<typeof getLexicalContextAtPosition>>();
   const bindingDeclKindCache = new Map<string, string | null>();
   const callResolutionCache = new Map<string, ReturnType<NonNullable<typeof engine>["resolveCall"]>>();
+  const callDefinitionCache = new Map<string, boolean>();
   const identifierResolverContext = createIdentifierResolverContext(store, doc);
 
   const attachBranchModifier = (line: number, input: string[] | undefined): string[] => {
@@ -223,18 +304,62 @@ export function resolveSemanticTokens(
       Math.max(1, token.endCol - token.startCol),
     );
     if (!clamped) continue;
+    const endCol = clamped.startCol + clamped.length;
     const created = (isPreprocessorLine(lineText) ? preprocessorTokens : scannedTokens);
     created.push({
       name: token.name,
       lowered,
       line: token.line,
       startCol: clamped.startCol,
-      endCol: token.endCol,
+      endCol,
       length: clamped.length,
       hint: token.hint,
       lineText,
-      callLike: isLikelyFunctionCallToken(lineText, token.endCol, doc.lines[token.line] || ""),
+      callLike: isLikelyFunctionCallToken(
+        doc.lines,
+        token.line,
+        clamped.startCol,
+        clamped.length,
+        endCol,
+      ),
     });
+  }
+  const preprocessorTokenIdentity = (line: number, startCol: number, length: number, name: string): string =>
+    `${line}:${startCol}:${length}:${name}`;
+  const existingPreprocessorTokens = new Set<string>(
+    preprocessorTokens.map((token) => preprocessorTokenIdentity(token.line, token.startCol, token.length, token.name)),
+  );
+  // Fallback preprocessor token scan:
+  // Some parser branches (for example struct/cbuffer block extraction) skip
+  // raw token emission for `#ifdef` lines, so semantic macro highlighting would
+  // otherwise miss those lines.
+  for (let lineNo = 1; lineNo <= doc.lines.length; lineNo += 1) {
+    const lineText = doc.lines[lineNo - 1] || "";
+    if (!isConditionalPreprocessorLine(lineText)) continue;
+    IDENTIFIER_PATTERN.lastIndex = 0;
+    let match: RegExpExecArray | null = null;
+    while ((match = IDENTIFIER_PATTERN.exec(lineText)) !== null) {
+      const name = match[0];
+      const lowered = name.toLowerCase();
+      if (lexicalSet.has(lowered)) continue;
+      const startCol = match.index + 1;
+      if (isMaskedByLexicalContext(lineNo, startCol)) continue;
+      const length = name.length;
+      const tokenId = preprocessorTokenIdentity(lineNo, startCol, length, name);
+      if (existingPreprocessorTokens.has(tokenId)) continue;
+      existingPreprocessorTokens.add(tokenId);
+      preprocessorTokens.push({
+        name,
+        lowered,
+        line: lineNo,
+        startCol,
+        endCol: startCol + length,
+        length,
+        hint: "macro",
+        lineText,
+        callLike: false,
+      });
+    }
   }
 
   for (const symbol of doc.symbols) {
@@ -250,6 +375,7 @@ export function resolveSemanticTokens(
 
   if (!doc.degradedMode) {
     for (const use of doc.semanticIr.uses) {
+      if (use.useKind === "definition") continue;
       const target = use.targetId ? symbolById.get(use.targetId) : null;
       if (!target) continue;
       const lowered = target.name.toLowerCase();
@@ -310,11 +436,11 @@ export function resolveSemanticTokens(
   }
   for (const token of preprocessorTokens) {
     if (!isConditionalPreprocessorLine(token.lineText)) continue;
-    if (!knownMacroNames.has(token.lowered)) continue;
     const lowered = token.lowered;
     if (lowered === "if" || lowered === "elif" || lowered === "ifdef" || lowered === "ifndef" || lowered === "defined") {
       continue;
     }
+    if (!knownMacroNames.has(lowered) && !isLikelyPreprocessorMacroIdentifier(token.name)) continue;
     const weightedToken: WeightedToken = {
       line: token.line,
       startCol: token.startCol,
@@ -329,6 +455,8 @@ export function resolveSemanticTokens(
   // Keep lexical-first policy, but add low-priority semantic type overlays.
   // Struct names keep their own token class; aliases/cbuffers stay `type`.
   for (const token of scannedTokens) {
+    // Promotion-only rule: unresolved call-like identifiers should keep lexical function-style color.
+    if (token.callLike) continue;
     if (!knownTypeNames.has(token.lowered)) continue;
     const tokenType = knownStructTypeNames.has(token.lowered)
       ? "struct"
@@ -367,6 +495,35 @@ export function resolveSemanticTokens(
         trySetToken(weighted, weightedToken);
         continue;
       }
+      const callDefKey = `${token.line}:${token.startCol}:${token.name}`;
+      let hasCallableDefinition = callDefinitionCache.get(callDefKey);
+      if (hasCallableDefinition === undefined) {
+        const callableDefinitions = engine.resolveIdentifierCandidates(
+          { line: token.line, col: token.startCol + 1 },
+          token.name,
+        );
+        hasCallableDefinition = callableDefinitions.some((candidate) => (
+          (candidate.kind === "function" || candidate.kind === "intrinsic")
+          && candidate.name === token.name
+        ));
+        callDefinitionCache.set(callDefKey, hasCallableDefinition);
+      }
+      if (hasCallableDefinition) {
+        const weightedToken: WeightedToken = {
+          line: token.line,
+          startCol: token.startCol,
+          length: token.length,
+          tokenType: "function",
+          tokenModifiers: attachBranchModifier(token.line, []),
+          precedence: PRECEDENCE.call,
+        };
+        trySetToken(weighted, weightedToken);
+        continue;
+      }
+      // Promotion-only rule for call-like identifiers:
+      // if call resolution fails, do not downgrade to variable/type via binding fallback.
+      // This keeps lexical highlighting stable instead of "losing" function color after strict semantic pass.
+      continue;
     }
 
     const bindingKey = `${token.line}:${token.name}`;

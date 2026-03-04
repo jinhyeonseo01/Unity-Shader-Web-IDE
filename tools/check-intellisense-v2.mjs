@@ -86,6 +86,10 @@ async function verifyRuntimeSource(repoRoot) {
     "semantic token resolver must support conditional preprocessor macro highlighting",
   );
   assert(
+    semanticSource.includes("Fallback preprocessor token scan"),
+    "semantic token resolver must keep fallback conditional-preprocessor token scan",
+  );
+  assert(
     semanticSource.includes("knownStructTypeNames"),
     "semantic token resolver must keep struct-priority type overlays",
   );

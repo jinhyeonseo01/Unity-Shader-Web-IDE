@@ -128,6 +128,8 @@ Call argument type inference used by overload ranking must use semantic expressi
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
+Call-context detection must tolerate whitespace/comment/newline gaps between callee identifier and `(` so multiline call formatting does not drop function-class resolution.
+Function binding resolution must allow forward references (callee declared later in file) while keeping value-like bindings line-gated by declaration order.
 
 ## 7. Runtime Data Contract (Schema 4.0)
 
@@ -195,15 +197,20 @@ Notifications:
 - Lexical-first baseline for keywords/types/intrinsics/directives.
 - Semantic tokens only for reliable identifier categories (decl/use/member/call).
 - `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
-- Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` only to known macro identifiers.
+- Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and to unresolved UPPER_SNAKE_CASE macro-like identifiers (highlight-only fallback).
+- Semantic `inactive` modifier remains emitted from preprocessor branch analysis, but visual dimming is disabled by default; theme may opt in via runtime option (`dimInactiveSemanticTokens`).
+- Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.
 - Comment context suppresses hover/completion/definition/reference/signature.
 - Semantic token resolver must use the same include-reachable symbol visibility model as definition/completion (type/macro/function sets filtered by include graph reachability).
 - Semantic token overlays must skip comment/string positions via lexical-context guard (no identifier semantic coloring in masked comment/string spans).
 - Identifier usage token classes (`function`/`parameter`/`variable`/`property`/`type`/`macro`) should prefer binding-resolution results so highlight categories track symbol resolution behavior.
+- Call-like identifiers must follow promotion-only classification: unresolved call-sites should not be downgraded to non-function semantic classes (keep lexical baseline).
+- If call-overload resolution fails but definition-resolution still yields callable symbols at that token position, semantic highlighting should still promote the token as `function`.
 - Type-name fallback overlays should be low-priority and preserve struct-class tokens (`struct` preferred over generic `type` when both apply).
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
 - Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
+- Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards and reuse the latest non-stale encoded token buffer for that file.
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
 - For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
 - Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.

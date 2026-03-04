@@ -34,7 +34,7 @@ import {
   type ViewerContextActionId,
 } from "./viewer/context-menu";
 import { createDocumentState } from "./state/document-state";
-import { createInitialUiState } from "./state/ui-state";
+import { createInitialUiState, parseCollapsedDataset } from "./state/ui-state";
 import {
   createInitialWorkbenchState,
   VIEWER_V2_WORKBENCH_PAGE_IDS,
@@ -188,6 +188,9 @@ type RuntimeState = {
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
+  projectConfigEpoch: number;
+  projectConfigInFlight: boolean;
+  semanticTokenCacheByFileId: Map<string, Uint32Array>;
   codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];
   navForward: ViewerV2NavigationEntry[];
@@ -226,6 +229,8 @@ const CODE_VIEWER_TAB_SIZE = 2;
 const WORKSPACE_EDITOR_TAB_SIZE = 4;
 // Bump storage key to reset legacy persisted zoom and ensure default starts at 100%.
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
+const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
+const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
@@ -1226,6 +1231,7 @@ async function dropRuntimeFile(state: RuntimeState, fileId: string): Promise<voi
   state.filePayloadPromises.delete(fileId);
   state.documentState.filePayloadCache.delete(fileId);
   state.diagnosticsByFileId.delete(fileId);
+  state.semanticTokenCacheByFileId.delete(fileId);
   state.virtualIncludeEdgesBySource.delete(fileId);
   state.includePreloadPromises.delete(fileId);
   state.indexedWorkerDocsByFileId.delete(fileId);
@@ -2332,6 +2338,21 @@ function editorFontSizeFromZoomPercent(percent: number): number {
   );
 }
 
+function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
+  const datasetValue = root.dataset.semanticInactiveDimming;
+  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
+    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_SEMANTIC_DIMMING);
+  }
+  try {
+    return parseCollapsedDataset(
+      window.localStorage.getItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY),
+      DEFAULT_INACTIVE_SEMANTIC_DIMMING,
+    );
+  } catch {
+    return DEFAULT_INACTIVE_SEMANTIC_DIMMING;
+  }
+}
+
 function loadStoredEditorZoomPercent(): number {
   try {
     return normalizeEditorZoomPercent(window.localStorage.getItem(EDITOR_ZOOM_STORAGE_KEY));
@@ -2999,16 +3020,23 @@ async function configureProjectState(
   },
 ): Promise<void> {
   // Snapshot-replace project index in worker.
-  // This keeps the main thread simple and allows reconfigure after background symbol hydration.
-  await state.lsClient.request("configureProject", {
-    schemaVersion: "4.0",
-    catalog,
-    files: toProjectFileDescriptors(state),
-    domains: payload.domains,
-    types: payload.types,
-    bindings: payload.bindings,
-    includeGraph: composeIncludeGraph(state),
-  });
+  // Keep a monotonic epoch so stale semantic-token responses are discarded after hydration/reconfigure.
+  state.projectConfigInFlight = true;
+  state.projectConfigEpoch += 1;
+  try {
+    await state.lsClient.request("configureProject", {
+      schemaVersion: "4.0",
+      catalog,
+      files: toProjectFileDescriptors(state),
+      domains: payload.domains,
+      types: payload.types,
+      bindings: payload.bindings,
+      includeGraph: composeIncludeGraph(state),
+    });
+  } finally {
+    state.projectConfigInFlight = false;
+    state.projectConfigEpoch += 1;
+  }
 }
 
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
@@ -3265,10 +3293,33 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       }),
       provideDocumentSemanticTokens: async (model: any) => {
         const fileId = getModelFileId(state, model);
-        const semantic = await state.lsClient.request("getSemanticTokens", { fileId });
-        return {
-          data: encodeSemanticTokens(semantic),
-        };
+        const requestEpoch = state.projectConfigEpoch;
+        const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
+        const requestUri = String(model?.uri || "");
+        try {
+          const semantic = await state.lsClient.request("getSemanticTokens", { fileId });
+          const encoded = encodeSemanticTokens(semantic);
+          const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
+          const currentFileIdByUri = state.modelFileIdByUri.get(requestUri) || fileId;
+          const stale = state.projectConfigInFlight
+            || requestEpoch !== state.projectConfigEpoch
+            || requestVersion !== currentVersion
+            || currentFileIdByUri !== fileId;
+          if (stale) {
+            return {
+              data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array(),
+            };
+          }
+          state.semanticTokenCacheByFileId.set(fileId, encoded);
+          return {
+            data: encoded,
+          };
+        } catch (error) {
+          console.warn("[shader-viewer-v2] semantic token request failed", { fileId, error });
+          return {
+            data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array(),
+          };
+        }
       },
       releaseDocumentSemanticTokens: () => {},
     });
@@ -3803,6 +3854,7 @@ function registerModelSync(state: RuntimeState): void {
     const model = state.editor.getModel();
     if (!model) return;
     const fileId = getModelFileId(state, model);
+    state.semanticTokenCacheByFileId.delete(fileId);
     debounceUpdateDocument(state, fileId);
   });
 }
@@ -3906,8 +3958,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   let activeHelpDocId = deepLinkHelpDocId && helpDocsById.has(deepLinkHelpDocId)
     ? deepLinkHelpDocId
     : (helpCatalog.sections.flatMap((section) => section.docs)[0]?.docId || null);
+  const dimInactiveSemanticTokens = resolveInactiveSemanticDimmingEnabled(root);
 
-  registerShaderV2Languages(monaco, catalog);
+  registerShaderV2Languages(monaco, catalog, { dimInactiveSemanticTokens });
   const layout = mountViewerV2Layout(root, locale);
   const uiState = createInitialUiState(root);
   const initialZoomPercent = loadStoredEditorZoomPercent();
@@ -3971,6 +4024,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,
+    projectConfigEpoch: 0,
+    projectConfigInFlight: false,
+    semanticTokenCacheByFileId: new Map(),
     codeZoomPercent: initialZoomPercent,
     navBack: [],
     navForward: [],

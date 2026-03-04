@@ -177,10 +177,16 @@ export function collectReachableMacroNameSet(store: IndexStore, doc: DocumentInd
       push(symbol.name);
     }
   }
+  for (const defineName of doc.preprocess.defines) {
+    push(defineName);
+  }
   for (const openDoc of collectReachableOpenDocuments(store, doc.fileId)) {
     for (const symbol of openDoc.symbols) {
       if (symbol.kind !== "macro") continue;
       push(symbol.name);
+    }
+    for (const defineName of openDoc.preprocess.defines) {
+      push(defineName);
     }
   }
 

@@ -80,8 +80,7 @@ function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
   return out;
 }
 
-function findCallContext(line: string, col: number): { name: string; argIndex: number; argCount: number } | null {
-  const left = line.slice(0, Math.max(0, col - 1));
+function findCallContextFromLeft(left: string): { name: string; argIndex: number; argCount: number } | null {
   type CallFrame = {
     name: string | null;
     commaCount: number;
@@ -91,14 +90,16 @@ function findCallContext(line: string, col: number): { name: string; argIndex: n
   let inString = false;
   let stringQuote = "";
   let escaped = false;
+  let inLineComment = false;
   let inBlockComment = false;
 
   for (let i = 0; i < left.length; i += 1) {
     const ch = left[i];
     const next = left[i + 1] || "";
 
-    if (!inString && !inBlockComment && ch === "/" && next === "/") {
-      break;
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false;
+      continue;
     }
     if (inBlockComment) {
       if (ch === "*" && next === "/") {
@@ -120,6 +121,11 @@ function findCallContext(line: string, col: number): { name: string; argIndex: n
         inString = false;
         stringQuote = "";
       }
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 1;
       continue;
     }
     if (ch === "/" && next === "*") {
@@ -170,6 +176,49 @@ function findCallContext(line: string, col: number): { name: string; argIndex: n
       return { name: frame.name, argIndex: 0, argCount: 0 };
     }
     return { name: frame.name, argIndex: Math.max(0, argIndex), argCount: Math.max(0, argCount) };
+  }
+  return null;
+}
+
+function findCallContext(line: string, col: number): { name: string; argIndex: number; argCount: number } | null {
+  return findCallContextFromLeft(line.slice(0, Math.max(0, col - 1)));
+}
+
+function collectCallLeftWindow(
+  lines: string[],
+  line: number,
+  col: number,
+  lookbackLines = 2,
+): string {
+  if (line < 1 || line > lines.length) return "";
+  const startLine = Math.max(1, line - Math.max(0, lookbackLines));
+  const parts: string[] = [];
+  for (let lineNo = startLine; lineNo < line; lineNo += 1) {
+    parts.push(lines[lineNo - 1] || "");
+  }
+  parts.push((lines[line - 1] || "").slice(0, Math.max(0, col - 1)));
+  return parts.join("\n");
+}
+
+function findSameLineCallOpenCol(lineText: string, fromCol: number): number | null {
+  let i = Math.max(0, fromCol - 1);
+  while (i < lineText.length) {
+    const ch = lineText[i];
+    const next = lineText[i + 1] || "";
+    if (/\s/.test(ch)) {
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      return null;
+    }
+    if (ch === "/" && next === "*") {
+      const end = lineText.indexOf("*/", i + 2);
+      if (end < 0) return null;
+      i = end + 2;
+      continue;
+    }
+    return ch === "(" ? i + 1 : null;
   }
   return null;
 }
@@ -258,11 +307,33 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
   const resolveCall: QueryEngine["resolveCall"] = (position) => {
     const context = routeQueryContext(doc, position);
     if (context.kind === "Comment") return null;
-    const call = findCallContext(context.lineText, position.col)
+    let resolvedCall = findCallContext(context.lineText, position.col)
       || findCallContext(context.lineText, position.col + 1);
-    if (!call) return null;
-    const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === call.name);
-    const project = store.getProjectSymbolsByName(call.name)
+    if (!resolvedCall) {
+      const openCol = findSameLineCallOpenCol(context.lineText, position.col);
+      if (openCol) {
+        resolvedCall = findCallContext(context.lineText, openCol + 1);
+      }
+    }
+    if (!resolvedCall) {
+      const right = context.lineText.slice(Math.max(0, position.col - 1));
+      const nextLine = doc.lines[position.line] || "";
+      const nextLineOpen = /^(\s*)\(/.exec(nextLine);
+      if (/^\s*$/.test(right) && nextLineOpen && position.line < doc.lines.length) {
+        const nextCol = nextLineOpen[1].length + 2;
+        resolvedCall = findCallContextFromLeft(
+          collectCallLeftWindow(doc.lines, position.line + 1, nextCol, 3),
+        );
+      }
+    }
+    if (!resolvedCall) {
+      resolvedCall = findCallContextFromLeft(
+        collectCallLeftWindow(doc.lines, position.line, position.col + 1, 3),
+      );
+    }
+    if (!resolvedCall) return null;
+    const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === resolvedCall.name);
+    const project = store.getProjectSymbolsByName(resolvedCall.name)
       .filter((symbol) => (
         (symbol.kind === "function" || symbol.kind === "intrinsic")
         // Intrinsics stay globally visible even when they are not in include reachability.
@@ -277,10 +348,10 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
       doc,
       typeSet: collectKnownTypeSet(store, doc),
     });
-    const ranked = rankOverloads(candidates, position, call.argCount, argTypes);
+    const ranked = rankOverloads(candidates, position, resolvedCall.argCount, argTypes);
     return {
       call: {
-        ...call,
+        ...resolvedCall,
         lineText: context.lineText,
       },
       argTypes,

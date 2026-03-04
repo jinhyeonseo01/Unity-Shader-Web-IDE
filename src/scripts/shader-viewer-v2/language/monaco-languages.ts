@@ -15,6 +15,9 @@ type MonacoLike = {
 };
 
 export const SHADER_VIEWER_V2_THEME = "shader-v2-dark";
+export type ShaderV2ThemeOptions = {
+  dimInactiveSemanticTokens?: boolean;
+};
 
 // VS Code Dark+ baseline palette (Monaco `vs-dark` compatible).
 const VSC_DARK_PLUS = {
@@ -26,6 +29,34 @@ const VSC_DARK_PLUS = {
   number: "B5CEA8",
   comment: "6A9955",
 };
+
+const DEFAULT_THEME_OPTIONS: Required<ShaderV2ThemeOptions> = {
+  dimInactiveSemanticTokens: false,
+};
+
+function createSemanticTokenColors(
+  options: Required<ShaderV2ThemeOptions>,
+): Record<string, string | { foreground: string }> {
+  const colors: Record<string, string | { foreground: string }> = {
+    namespace: `#${VSC_DARK_PLUS.type}`,
+    type: `#${VSC_DARK_PLUS.type}`,
+    struct: `#${VSC_DARK_PLUS.type}`,
+    function: `#${VSC_DARK_PLUS.function}`,
+    variable: `#${VSC_DARK_PLUS.variable}`,
+    parameter: `#${VSC_DARK_PLUS.variable}`,
+    property: `#${VSC_DARK_PLUS.variable}`,
+    macro: `#${VSC_DARK_PLUS.keyword}`,
+    keyword: `#${VSC_DARK_PLUS.keyword}`,
+    string: `#${VSC_DARK_PLUS.string}`,
+    number: `#${VSC_DARK_PLUS.number}`,
+  };
+  if (options.dimInactiveSemanticTokens) {
+    colors["*.inactive"] = {
+      foreground: "#777777",
+    };
+  }
+  return colors;
+}
 
 const HLSL_DECLARATION_KEYWORDS = ["cbuffer", "struct", "typedef", "namespace", "true", "false"];
 
@@ -191,7 +222,15 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
   };
 }
 
-export function registerShaderV2Languages(monaco: MonacoLike, catalog: UnityLanguageCatalog): void {
+export function registerShaderV2Languages(
+  monaco: MonacoLike,
+  catalog: UnityLanguageCatalog,
+  options?: ShaderV2ThemeOptions,
+): void {
+  const resolvedThemeOptions: Required<ShaderV2ThemeOptions> = {
+    ...DEFAULT_THEME_OPTIONS,
+    ...(options || {}),
+  };
   ensureLanguage(monaco, "hlsl");
   ensureLanguage(monaco, "shaderlab");
 
@@ -220,8 +259,34 @@ export function registerShaderV2Languages(monaco: MonacoLike, catalog: UnityLang
       { token: "number", foreground: VSC_DARK_PLUS.number },
       { token: "number.float", foreground: VSC_DARK_PLUS.number },
       { token: "number.hex", foreground: VSC_DARK_PLUS.number },
+      // Semantic token classes (worker legend):
+      // keep explicit rules so semantic overlay does not fall back to default text color.
+      { token: "namespace", foreground: VSC_DARK_PLUS.type },
+      { token: "type", foreground: VSC_DARK_PLUS.type },
+      { token: "struct", foreground: VSC_DARK_PLUS.type },
+      { token: "function", foreground: VSC_DARK_PLUS.function },
+      { token: "variable", foreground: VSC_DARK_PLUS.variable },
+      { token: "parameter", foreground: VSC_DARK_PLUS.variable },
+      { token: "property", foreground: VSC_DARK_PLUS.variable },
+      { token: "macro", foreground: VSC_DARK_PLUS.keyword },
+      { token: "string", foreground: VSC_DARK_PLUS.string },
+      { token: "number", foreground: VSC_DARK_PLUS.number },
+      ...(resolvedThemeOptions.dimInactiveSemanticTokens
+        ? [
+            { token: "namespace.inactive", foreground: "777777" },
+            { token: "type.inactive", foreground: "777777" },
+            { token: "struct.inactive", foreground: "777777" },
+            { token: "function.inactive", foreground: "777777" },
+            { token: "variable.inactive", foreground: "777777" },
+            { token: "parameter.inactive", foreground: "777777" },
+            { token: "property.inactive", foreground: "777777" },
+            { token: "macro.inactive", foreground: "777777" },
+          ]
+        : []),
     ],
     colors: {},
-  });
+    semanticHighlighting: true,
+    semanticTokenColors: createSemanticTokenColors(resolvedThemeOptions),
+  } as unknown as Record<string, unknown>);
   monaco.editor.setTheme(SHADER_VIEWER_V2_THEME);
 }

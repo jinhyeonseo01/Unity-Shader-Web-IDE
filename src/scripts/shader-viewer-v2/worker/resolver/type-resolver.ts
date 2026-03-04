@@ -200,11 +200,19 @@ function resolveBindingCandidates(
   })();
 
   const local = (doc.semanticIr.bindingsByName.get(name) || [])
-    .filter((binding) => binding.declRange.start.line <= line)
+    // Functions can be forward-referenced in HLSL/C-style languages.
+    // Keep line-gating for value-like bindings, but allow function bindings regardless of declaration line.
+    .filter((binding) => binding.declKind === "function" || binding.declRange.start.line <= line)
     .sort((a, b) => {
       const aScope = compareScopeDistance(scopeChain, a.scopeId);
       const bScope = compareScopeDistance(scopeChain, b.scopeId);
       if (aScope !== bScope) return aScope - bScope;
+      const aForward = a.declKind === "function" ? 0 : (a.declRange.start.line <= line ? 0 : 1);
+      const bForward = b.declKind === "function" ? 0 : (b.declRange.start.line <= line ? 0 : 1);
+      if (aForward !== bForward) return aForward - bForward;
+      if (a.declKind === "function" && b.declKind === "function") {
+        return Math.abs(a.declRange.start.line - line) - Math.abs(b.declRange.start.line - line);
+      }
       return b.declRange.start.line - a.declRange.start.line;
     });
 
