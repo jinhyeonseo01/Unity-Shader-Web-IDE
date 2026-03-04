@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.853Z",
+  "generatedAt": "2026-03-04T02:38:02.994Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nTm9ybWFsSW50ZXJuYWwuaGxzbA",
@@ -37,7 +37,6 @@
     }
   ],
   "symbolIds": [
-    "sym:function:ADD_FUNC_SUFFIX:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:7:ADD_FUNC_SUFFIX",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:151:param",
     "symv2gen:variable:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:5:15:triplanarWeights",

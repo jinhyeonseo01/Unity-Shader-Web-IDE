@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.824Z",
+  "generatedAt": "2026-03-04T02:38:02.970Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/API/Validate.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1ZhbGlkYXRlLmhsc2w",
@@ -29,17 +29,11 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:REQUIRE_DEFINED:<CORE>/ShaderLibrary/API/Validate.hlsl:3:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:3:9:REQUIRE_DEFINED",
-    "sym:macro:UNITY_BRANCH:<CORE>/ShaderLibrary/API/Validate.hlsl:25:12",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:25:12:UNITY_BRANCH",
-    "sym:macro:UNITY_FLATTEN:<CORE>/ShaderLibrary/API/Validate.hlsl:28:12",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:28:12:UNITY_FLATTEN",
-    "sym:macro:UNITY_UNROLL:<CORE>/ShaderLibrary/API/Validate.hlsl:31:12",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:31:12:UNITY_UNROLL",
-    "sym:macro:UNITY_UNROLLX:<CORE>/ShaderLibrary/API/Validate.hlsl:34:12",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:34:12:UNITY_UNROLLX",
-    "sym:macro:UNITY_LOOP:<CORE>/ShaderLibrary/API/Validate.hlsl:37:12",
     "symv2gen:macro:<CORE>/ShaderLibrary/API/Validate.hlsl:37:12:UNITY_LOOP"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.887Z",
+  "generatedAt": "2026-03-04T02:38:03.020Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/MetaInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9NZXRhSW5wdXQuaGxzbA",
@@ -37,19 +37,12 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_META_INPUT_INCLUDED:<URP>/ShaderLibrary/MetaInput.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/MetaInput.hlsl:2:9:UNIVERSAL_META_INPUT_INCLUDED",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/MetaPass.hlsl:<URP>/ShaderLibrary/MetaInput.hlsl:4:11",
     "symv2gen:include:<URP>/ShaderLibrary/MetaInput.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/MetaPass.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl:<URP>/ShaderLibrary/MetaInput.hlsl:5:11",
     "symv2gen:include:<URP>/ShaderLibrary/MetaInput.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/ShaderLibrary/MetaInput.hlsl:6:11",
     "symv2gen:include:<URP>/ShaderLibrary/MetaInput.hlsl:6:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
-    "sym:macro:MetaInput:<URP>/ShaderLibrary/MetaInput.hlsl:8:9",
     "symv2gen:macro:<URP>/ShaderLibrary/MetaInput.hlsl:8:9:MetaInput",
-    "sym:macro:MetaFragment:<URP>/ShaderLibrary/MetaInput.hlsl:9:9",
     "symv2gen:macro:<URP>/ShaderLibrary/MetaInput.hlsl:9:9:MetaFragment",
-    "sym:function:MetaVertexPosition:<URP>/ShaderLibrary/MetaInput.hlsl:10:8",
     "symv2gen:function:<URP>/ShaderLibrary/MetaInput.hlsl:10:8:MetaVertexPosition",
     "symv2gen:parameter:<URP>/ShaderLibrary/MetaInput.hlsl:10:34:positionOS",
     "symv2gen:parameter:<URP>/ShaderLibrary/MetaInput.hlsl:10:53:uv1",

@@ -354,18 +354,7 @@ async function fetchJson<T>(path: string): Promise<T> {
 }
 
 async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
-  const v2Path = `/generated/${versionDir}/viewer-v2/manifest.json`;
-  try {
-    return await fetchJson<ReferenceGraphManifest>(v2Path);
-  } catch (error) {
-    // Compatibility fallback for older generated outputs that still expose include graph in v1 manifest.
-    const v1Path = `/generated/${versionDir}/viewer/manifest.json`;
-    try {
-      return await fetchJson<ReferenceGraphManifest>(v1Path);
-    } catch {
-      throw error;
-    }
-  }
+  return fetchJson<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
 }
 
 function renderError(root: HTMLElement, message: string): void {

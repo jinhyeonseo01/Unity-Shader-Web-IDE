@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.902Z",
+  "generatedAt": "2026-03-04T02:38:03.030Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlRGF0YS5obHNs",
@@ -37,9 +37,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_SURFACE_DATA_INCLUDED:<URP>/ShaderLibrary/SurfaceData.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/SurfaceData.hlsl:2:9:UNIVERSAL_SURFACE_DATA_INCLUDED",
-    "sym:struct:SurfaceData:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8",
     "symv2gen:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5:8:SurfaceData",
     "symv2gen:field:<URP>/ShaderLibrary/SurfaceData.hlsl:7:11:albedo",
     "symv2gen:field:<URP>/ShaderLibrary/SurfaceData.hlsl:8:11:specular",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.019Z",
+  "generatedAt": "2026-03-04T02:38:03.111Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZVNoYWRvd3Muc2hhZGVy",
@@ -81,28 +81,18 @@
     }
   ],
   "symbolIds": [
-    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:3:5",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:10:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:10:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:11:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:11:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/ImageBasedLighting.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:12:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:12:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/ImageBasedLighting.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:14:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:14:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:15:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:15:19:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:16:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:16:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:17:19",
     "symv2gen:include:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:17:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl",
-    "sym:function:Fragment:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:15",
     "symv2gen:function:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:15:Fragment",
     "symv2gen:parameter:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:19:33:input",
     "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:23:19:deviceDepth",
     "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:29:20:wpos",
     "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:30:20:coords",
-    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:33:18:realtimeShadow",
-    "sym:pass:Pass 1:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:40:9"
+    "symv2gen:variable:<URP>/Shaders/Utils/ScreenSpaceShadows.shader:33:18:realtimeShadow"
   ]
 }

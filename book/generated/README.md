@@ -44,7 +44,7 @@ node tools/generate-all.mjs --unity-project-root "D:\Files\_Projects\_Github IOs
 - `book/generated/urp-17.3.0/code/index.md`
 - `book/generated/graph-view/index.md`
 - `book/i18n/en/generated/graph-view/index.md` (EN)
-- `book/public/generated/urp-17.3.0/viewer/manifest.json`
+- `book/public/generated/urp-17.3.0/viewer-v2/manifest.json`
 
 ## 빠른 Shader Viewer
 

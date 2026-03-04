@@ -1,23 +1,17 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.712Z",
+  "generatedAt": "2026-03-04T02:38:03.494Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-04T07:24",
+  "buildVersion": "2026-03-04T11:38",
   "kind": "shader-viewer-type-table-index-v4",
-  "typeCount": 4055,
+  "typeCount": 2137,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
       "chunkKey": "type-table-0000",
       "path": "/generated/urp-17.3.0/viewer-v2/types/type-table-0000.json",
-      "entryCount": 3741,
-      "byteSize": 1314741
-    },
-    {
-      "chunkKey": "type-table-0001",
-      "path": "/generated/urp-17.3.0/viewer-v2/types/type-table-0001.json",
-      "entryCount": 314,
-      "byteSize": 116622
+      "entryCount": 2137,
+      "byteSize": 776301
     }
   ]
 }

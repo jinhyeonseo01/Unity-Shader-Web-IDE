@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.992Z",
+  "generatedAt": "2026-03-04T02:38:03.084Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/ScalingSetup.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TY2FsaW5nU2V0dXAuc2hhZGVy",
@@ -81,32 +81,21 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:_GAMMA_20:<URP>/Shaders/PostProcessing/ScalingSetup.shader:9:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/ScalingSetup.shader:9:17:_GAMMA_20",
-    "sym:macro:HDR_INPUT:<URP>/Shaders/PostProcessing/ScalingSetup.shader:10:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/ScalingSetup.shader:10:17:HDR_INPUT",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/PostProcessing/ScalingSetup.shader:13:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/ScalingSetup.shader:13:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/ScalingSetup.shader:14:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/ScalingSetup.shader:14:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/ScalingSetup.shader:15:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/ScalingSetup.shader:15:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/ScalingSetup.shader:16:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/ScalingSetup.shader:16:19:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:18:16:_SourceSize",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:19:16:_HDROutputLuminanceParams",
-    "sym:macro:PaperWhite:<URP>/Shaders/PostProcessing/ScalingSetup.shader:20:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/ScalingSetup.shader:20:17:PaperWhite",
-    "sym:macro:OneOverPaperWhite:<URP>/Shaders/PostProcessing/ScalingSetup.shader:21:17",
     "symv2gen:macro:<URP>/Shaders/PostProcessing/ScalingSetup.shader:21:17:OneOverPaperWhite",
-    "sym:function:FragScalingSetup:<URP>/Shaders/PostProcessing/ScalingSetup.shader:23:15",
     "symv2gen:function:<URP>/Shaders/PostProcessing/ScalingSetup.shader:23:15:FragScalingSetup",
     "symv2gen:parameter:<URP>/Shaders/PostProcessing/ScalingSetup.shader:23:41:input",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:27:20:uv",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:28:20:positionNDC",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:29:20:positionSS",
-    "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:31:19:color",
-    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/ScalingSetup.shader:83:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/ScalingSetup.shader:89:9"
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/ScalingSetup.shader:31:19:color"
   ]
 }

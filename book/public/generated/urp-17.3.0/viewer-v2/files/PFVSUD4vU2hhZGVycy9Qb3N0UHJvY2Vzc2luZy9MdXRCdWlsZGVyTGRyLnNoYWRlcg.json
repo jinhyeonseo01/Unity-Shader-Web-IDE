@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.991Z",
+  "generatedAt": "2026-03-04T02:38:03.083Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVyTGRyLnNoYWRlcg",
@@ -89,11 +89,8 @@
     }
   ],
   "symbolIds": [
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:4:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:4:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:5:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:5:19:Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:6:19",
     "symv2gen:include:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:6:19:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:8:16:_Lut_Params",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:9:16:_ColorBalance",
@@ -111,11 +108,9 @@
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:21:16:_ShaHiLimits",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:22:15:_SplitShadows",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:23:15:_SplitHighlights",
-    "sym:function:EvaluateCurve:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:35:14",
     "symv2gen:function:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:35:14:EvaluateCurve",
     "symv2gen:parameter:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:35:52:t",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:37:18:x",
-    "sym:function:FragLutBuilderLdr:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:15",
     "symv2gen:function:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:15:FragLutBuilderLdr",
     "symv2gen:parameter:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:42:input",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:43:20:colorLinear",
@@ -142,8 +137,6 @@
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:129:23:mb",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:134:23:r",
     "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:135:23:g",
-    "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:136:23:b",
-    "sym:subshader:SubShader 1:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:145:5",
-    "sym:pass:Pass 1:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:151:9"
+    "symv2gen:variable:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:136:23:b"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.892Z",
+  "generatedAt": "2026-03-04T02:38:03.024Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9QYXJ0aWNsZXNJbnN0YW5jaW5nLmhsc2w",
@@ -61,13 +61,9 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_PARTICLESINSTANCING_INCLUDED:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:2:9:UNIVERSAL_PARTICLESINSTANCING_INCLUDED",
-    "sym:macro:UNITY_PARTICLE_INSTANCING_ENABLED:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:5:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:5:9:UNITY_PARTICLE_INSTANCING_ENABLED",
-    "sym:macro:UNITY_PARTICLE_INSTANCE_DATA:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:11:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:11:9:UNITY_PARTICLE_INSTANCE_DATA",
-    "sym:struct:DefaultParticleInstanceData:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8",
     "symv2gen:struct:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:14:8:DefaultParticleInstanceData",
     "symv2gen:field:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:16:14:transform",
     "symv2gen:field:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:17:10:color",
@@ -75,7 +71,6 @@
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:21:48:unity_ParticleInstanceData",
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:22:8:unity_ParticleUVShiftData",
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:23:6:unity_ParticleUseMeshColors",
-    "sym:function:ParticleInstancingMatrices:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:6",
     "symv2gen:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:6:ParticleInstancingMatrices",
     "symv2gen:parameter:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:46:objectToWorld",
     "symv2gen:parameter:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:25:74:worldToObject",
@@ -83,9 +78,7 @@
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:36:14:worldToObject3x3",
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:41:11:det",
     "symv2gen:variable:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:47:12:worldToObjectPosition",
-    "sym:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:55:6",
     "symv2gen:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:55:6:ParticleInstancingSetup",
-    "sym:function:ParticleInstancingSetup:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:62:6",
     "symv2gen:function:<URP>/ShaderLibrary/ParticlesInstancing.hlsl:62:6:ParticleInstancingSetup"
   ]
 }

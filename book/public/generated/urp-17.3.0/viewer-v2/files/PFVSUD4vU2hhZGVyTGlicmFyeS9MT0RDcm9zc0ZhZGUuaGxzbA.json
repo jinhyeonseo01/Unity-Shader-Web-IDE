@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.886Z",
+  "generatedAt": "2026-03-04T02:38:03.020Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MT0RDcm9zc0ZhZGUuaGxzbA",
@@ -45,16 +45,12 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED:<URP>/ShaderLibrary/LODCrossFade.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/LODCrossFade.hlsl:2:9:UNIVERSAL_PIPELINE_LODCROSSFADE_INCLUDED",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl:<URP>/ShaderLibrary/LODCrossFade.hlsl:4:11",
     "symv2gen:include:<URP>/ShaderLibrary/LODCrossFade.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/GlobalSamplers.hlsl",
     "symv2gen:variable:<URP>/ShaderLibrary/LODCrossFade.hlsl:6:7:_DitheringTextureInvSize",
-    "sym:function:CopySign:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:6",
     "symv2gen:function:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:6:CopySign",
     "symv2gen:parameter:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:20:x",
     "symv2gen:parameter:<URP>/ShaderLibrary/LODCrossFade.hlsl:10:28:s",
-    "sym:function:LODFadeCrossFade:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:6",
     "symv2gen:function:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:6:LODFadeCrossFade",
     "symv2gen:parameter:<URP>/ShaderLibrary/LODCrossFade.hlsl:15:30:positionCS",
     "symv2gen:variable:<URP>/ShaderLibrary/LODCrossFade.hlsl:17:11:uv",

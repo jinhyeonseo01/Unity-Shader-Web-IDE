@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.898Z",
+  "generatedAt": "2026-03-04T02:38:03.026Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs",
@@ -37,9 +37,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:SHADERTYPES_CS_HLSL:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:6:9:SHADERTYPES_CS_HLSL",
-    "sym:struct:LightData:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8",
     "symv2gen:struct:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:9:8:LightData",
     "symv2gen:field:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:11:12:position",
     "symv2gen:field:<URP>/ShaderLibrary/ShaderTypes.cs.hlsl:12:12:color",

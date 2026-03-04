@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.909Z",
+  "generatedAt": "2026-03-04T02:38:03.038Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0lucHV0RGF0YTJELmhsc2w",
@@ -53,9 +53,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:INPUT_DATA_2D_INCLUDED:<URP>/Shaders/2D/Include/InputData2D.hlsl:3:9",
     "symv2gen:macro:<URP>/Shaders/2D/Include/InputData2D.hlsl:3:9:INPUT_DATA_2D_INCLUDED",
-    "sym:struct:InputData2D:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8",
     "symv2gen:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:8:InputData2D",
     "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:7:12:uv",
     "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:8:11:lightingUV",
@@ -65,12 +63,10 @@
     "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:16:12:mipInfo",
     "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:17:12:streamInfo",
     "symv2gen:field:<URP>/Shaders/2D/Include/InputData2D.hlsl:18:10:mipCount",
-    "sym:function:InitializeInputData:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:6",
     "symv2gen:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:6:InitializeInputData",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:33:uv",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:43:lightingUV",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:22:71:inputData",
-    "sym:function:InitializeInputData:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:6",
     "symv2gen:function:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:6:InitializeInputData",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:33:uv",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/InputData2D.hlsl:30:53:inputData"

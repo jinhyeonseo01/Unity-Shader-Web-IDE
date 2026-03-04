@@ -19,7 +19,6 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - Canonical source: `book/public/generated/<version>/viewer-v2/manifest.json`
   - `files[]`
   - `includeGraph[]`
-- Compatibility fallback: `book/public/generated/<version>/viewer/manifest.json` may be used only when v2 manifest is unavailable.
 - Does not use symbol chunk indexes.
 
 ## 3. Module Ownership
@@ -63,7 +62,6 @@ Compatibility pointer:
 1. Must not mutate source manifest.
 2. Rendering should degrade gracefully for dense graphs (no hard failure).
 3. Root/history transitions must preserve consistent graph state.
-4. Compatibility routes importing legacy shader-viewer graph modules must keep working.
 
 ## 8. Validation Commands
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.914Z",
+  "generatedAt": "2026-03-04T02:38:03.043Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1Nwcml0ZU1hc2tTaGFyZWQuaGxzbA",
@@ -61,18 +61,13 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:SPRITE_MASK_SHARED:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:3:9",
     "symv2gen:macro:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:3:9:SPRITE_MASK_SHARED",
     "symv2gen:variable:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:7:7:_Cutoff",
-    "sym:struct:Attributes:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:12:8",
     "symv2gen:struct:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:12:8:Attributes",
-    "sym:struct:Varyings:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:18:8",
     "symv2gen:struct:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:18:8:Varyings",
-    "sym:function:MaskRenderingVertex:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:24:10",
     "symv2gen:function:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:24:10:MaskRenderingVertex",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:24:41:input",
     "symv2gen:variable:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:26:14:output",
-    "sym:function:MaskRenderingFragment:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:34:7",
     "symv2gen:function:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:34:7:MaskRenderingFragment",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:34:38:input",
     "symv2gen:variable:<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl:36:11:c"

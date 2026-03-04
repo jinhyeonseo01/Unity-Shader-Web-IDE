@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.879Z",
+  "generatedAt": "2026-03-04T02:38:03.015Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Gb3J3YXJkUGx1c0tleXdvcmQuZGVwcmVjYXRlZC5obHNs",
@@ -29,13 +29,9 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_FORWARD_PLUS_KEYWORD_DEPRECATED_INCLUDED:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:2:9:UNIVERSAL_FORWARD_PLUS_KEYWORD_DEPRECATED_INCLUDED",
-    "sym:macro:USE_FORWARD_PLUS:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:17:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:17:9:USE_FORWARD_PLUS",
-    "sym:macro:FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:18:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:18:9:FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK",
-    "sym:macro:_CLUSTER_LIGHT_LOOP:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:20:9",
     "symv2gen:macro:<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:20:9:_CLUSTER_LIGHT_LOOP"
   ]
 }

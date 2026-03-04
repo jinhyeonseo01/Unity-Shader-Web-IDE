@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.851Z",
+  "generatedAt": "2026-03-04T02:38:02.993Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvSGFtbWVyc2xleS5obHNs",
@@ -61,21 +61,15 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_HAMMERSLEY_INCLUDED:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:2:9:UNITY_HAMMERSLEY_INCLUDED",
-    "sym:function:ReverseBits32:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:6",
     "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:6:ReverseBits32",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:9:25:bits",
-    "sym:function:VanDerCorputBase2:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:6",
     "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:6:VanDerCorputBase2",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:23:29:i",
-    "sym:function:Hammersley2dSeq:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:7:Hammersley2dSeq",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:28:i",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:28:36:sequenceLength",
-    "sym:include:Packages/com.unity.render-pipelines.core/Runtime/ShaderLibrary/Sampling/Hammersley.cs.hlsl:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:34:15",
     "symv2gen:include:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:34:15:Packages/com.unity.render-pipelines.core/Runtime/ShaderLibrary/Sampling/Hammersley.cs.hlsl",
-    "sym:function:Hammersley2d:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:7:Hammersley2d",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:25:i",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl:421:33:sampleCount"

@@ -18,7 +18,7 @@ export type ViewerPageContext = {
 };
 
 function hasViewerManifest(versionDir: string): boolean {
-  return fs.existsSync(path.join(generatedRoot, versionDir, "viewer", "manifest.json"));
+  return fs.existsSync(path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json"));
 }
 
 function listViewerVersionDirs(): string[] {
@@ -34,7 +34,7 @@ function listViewerVersionDirs(): string[] {
 }
 
 function resolveDefaultFileId(versionDir: string): string | null {
-  const manifestPath = path.join(generatedRoot, versionDir, "viewer", "manifest.json");
+  const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
   try {
     const raw = fs.readFileSync(manifestPath, "utf8");
     const manifest = JSON.parse(raw) as ViewerManifestShape;
@@ -49,7 +49,7 @@ export function resolveViewerPageContext(): ViewerPageContext {
   const versionDirs = listViewerVersionDirs();
   if (versionDirs.length === 0) {
     throw new Error(
-      `Viewer manifest not found under ${generatedRoot}. Run \`pnpm gen:shader-viewer-index\` first.`,
+      `Viewer V2 manifest not found under ${generatedRoot}. Run \`pnpm gen:shader-viewer-index-v2\` first.`,
     );
   }
 

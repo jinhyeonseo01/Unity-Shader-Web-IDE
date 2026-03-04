@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.855Z",
+  "generatedAt": "2026-03-04T02:38:02.996Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU0RGMkQuaGxzbA",
@@ -53,18 +53,14 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_SDF2D_INCLUDED:<CORE>/ShaderLibrary/SDF2D.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/SDF2D.hlsl:2:9:UNITY_SDF2D_INCLUDED",
-    "sym:function:CircleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7",
     "symv2gen:function:<CORE>/ShaderLibrary/SDF2D.hlsl:6:7:CircleSDF",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:6:24:position",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:6:40:radius",
-    "sym:function:RectangleSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7",
     "symv2gen:function:<CORE>/ShaderLibrary/SDF2D.hlsl:11:7:RectangleSDF",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:11:27:position",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:11:44:bound",
     "symv2gen:variable:<CORE>/ShaderLibrary/SDF2D.hlsl:13:12:d",
-    "sym:function:EllipseSDF:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7",
     "symv2gen:function:<CORE>/ShaderLibrary/SDF2D.hlsl:17:7:EllipseSDF",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:17:25:position",
     "symv2gen:parameter:<CORE>/ShaderLibrary/SDF2D.hlsl:17:42:r",

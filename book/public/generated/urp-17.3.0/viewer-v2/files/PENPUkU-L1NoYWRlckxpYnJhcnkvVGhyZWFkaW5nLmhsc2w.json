@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.862Z",
+  "generatedAt": "2026-03-04T02:38:03.001Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w",
@@ -53,31 +53,21 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:THREADING:<CORE>/ShaderLibrary/Threading.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:2:9:THREADING",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:31:11",
     "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:31:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
-    "sym:macro:_THREADING_IS_HW_SUPPORTED:<CORE>/ShaderLibrary/Threading.hlsl:43:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:43:9:_THREADING_IS_HW_SUPPORTED",
-    "sym:macro:_THREADING_ENABLE_WAVE_EMULATION:<CORE>/ShaderLibrary/Threading.hlsl:44:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:44:9:_THREADING_ENABLE_WAVE_EMULATION",
-    "sym:macro:_THREADING_GROUP_BALLOT_DWORDS:<CORE>/ShaderLibrary/Threading.hlsl:45:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Threading.hlsl:45:9:_THREADING_GROUP_BALLOT_DWORDS",
-    "sym:struct:Wave:<CORE>/ShaderLibrary/Threading.hlsl:49:12",
     "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:49:12:Wave",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:52:14:indexG",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:53:14:indexW",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:55:14:indexL",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:56:14:offset",
-    "sym:struct:GroupBallot:<CORE>/ShaderLibrary/Threading.hlsl:95:12",
     "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:95:12:GroupBallot",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:97:14:dwords",
-    "sym:struct:Group:<CORE>/ShaderLibrary/Threading.hlsl:113:12",
     "symv2gen:struct:<CORE>/ShaderLibrary/Threading.hlsl:113:12:Group",
     "symv2gen:field:<CORE>/ShaderLibrary/Threading.hlsl:121:18:wave",
-    "sym:include:ThreadingEmuImpl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:195:15",
     "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:195:15:ThreadingEmuImpl.hlsl",
-    "sym:include:ThreadingSM6Impl.hlsl:<CORE>/ShaderLibrary/Threading.hlsl:197:15",
     "symv2gen:include:<CORE>/ShaderLibrary/Threading.hlsl:197:15:ThreadingSM6Impl.hlsl"
   ]
 }

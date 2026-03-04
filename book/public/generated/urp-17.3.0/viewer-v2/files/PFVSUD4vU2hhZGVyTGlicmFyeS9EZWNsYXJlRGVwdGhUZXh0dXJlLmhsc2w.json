@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.875Z",
+  "generatedAt": "2026-03-04T02:38:03.011Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlRGVwdGhUZXh0dXJlLmhsc2w",
@@ -53,22 +53,15 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:2:9:UNITY_DECLARE_DEPTH_TEXTURE_INCLUDED",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:3:11",
     "symv2gen:include:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:3:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:4:11",
     "symv2gen:include:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl",
     "symv2gen:variable:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:7:8:_CameraDepthTexture_TexelSize",
-    "sym:macro:sampler_CameraDepthTexture:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:10:9",
     "symv2gen:macro:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:10:9:sampler_CameraDepthTexture",
-    "sym:function:SampleSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:12:7",
     "symv2gen:function:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:12:7:SampleSceneDepth",
     "symv2gen:parameter:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:12:31:uv",
-    "sym:function:SampleSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:7",
     "symv2gen:function:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:7:SampleSceneDepth",
     "symv2gen:parameter:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:18:31:uv",
-    "sym:function:LoadSceneDepth:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:7",
     "symv2gen:function:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:7:LoadSceneDepth",
     "symv2gen:parameter:<URP>/ShaderLibrary/DeclareDepthTexture.hlsl:23:28:pixelCoords"
   ]

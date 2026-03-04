@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.928Z",
+  "generatedAt": "2026-03-04T02:38:03.056Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9Qcm9iZVZvbHVtZVNhbXBsaW5nRGVidWdQb3NpdGlvbk5vcm1hbC5jb21wdXRl",
@@ -37,19 +37,13 @@
     }
   ],
   "symbolIds": [
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:2:11",
     "symv2gen:include:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:2:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:3:11",
     "symv2gen:include:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:3:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:4:11",
     "symv2gen:include:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:4:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:5:11",
     "symv2gen:include:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:6:11",
     "symv2gen:include:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:6:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl",
     "symv2gen:variable:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:11:28:_ResultBuffer",
     "symv2gen:variable:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:12:16:_positionSS",
-    "sym:function:ComputePositionNormal:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:6",
     "symv2gen:function:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:6:ComputePositionNormal",
     "symv2gen:parameter:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:15:35:id",
     "symv2gen:variable:<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute:17:12:deviceDepth",

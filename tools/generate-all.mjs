@@ -146,7 +146,6 @@ async function main() {
   const xrefDir = path.join(versionRoot, "xref");
   const codeDir = path.join(versionRoot, "code");
   const publicGeneratedRoot = path.join(repoRoot, ...pipelineConfig.publicGeneratedRoot.split("/"));
-  const viewerDir = path.join(publicGeneratedRoot, urpDirName, "viewer");
 
   await ensureDir(versionRoot);
   await ensureDir(symbolsDir);
@@ -186,7 +185,6 @@ async function main() {
     "--output-path",
     path.join(xrefDir, "lit-key-symbols.md"),
   ]);
-  runNodeScript(repoRoot, "generate-shader-viewer-index.mjs");
   runNodeScript(repoRoot, "generate-shader-viewer-index-v2.mjs", [
     "--unity-project-root",
     projectRoot,
@@ -257,7 +255,6 @@ async function main() {
   md.push(`- \`${generatedRootLabel}/${urpDirName}/code/index.md\``);
   md.push(`- \`${generatedRootLabel}/graph-view/index.md\``);
   md.push("- `book/i18n/en/generated/graph-view/index.md` (EN)");
-  md.push(`- \`${publicGeneratedRootLabel}/${urpDirName}/viewer/manifest.json\``);
   md.push(`- \`${publicGeneratedRootLabel}/${urpDirName}/viewer-v2/manifest.json\``);
   md.push("");
   md.push("## 빠른 Shader Viewer");
@@ -286,7 +283,6 @@ async function main() {
   process.stdout.write(` - ${codeDir}\n`);
   process.stdout.write(` - ${graphViewDocPath}\n`);
   process.stdout.write(` - ${graphViewDocPathEn}\n`);
-  process.stdout.write(` - ${viewerDir}\n`);
   process.stdout.write(` - ${path.join(publicGeneratedRoot, urpDirName, "viewer-v2")}\n`);
 }
 

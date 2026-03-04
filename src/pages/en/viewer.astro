@@ -1,67 +1,16 @@
 ---
-import "../../styles/site.css";
-import { resolveViewerPageContext } from "../../lib/viewer-page";
-
-let viewerVersion: string | null = null;
-let defaultFileId: string | null = null;
-let resolveError = "";
-
-try {
-  const context = resolveViewerPageContext();
-  viewerVersion = context.versionDir;
-  defaultFileId = context.defaultFileId;
-} catch (error: unknown) {
-  resolveError = error instanceof Error ? error.message : String(error);
-}
+const target = "/en/ide/";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Unity URP shader code viewer IDE page. Fullscreen Monaco viewer with file navigation and outline."
-    />
-    <title>Shader Code Viewer IDE</title>
+    <title>Redirecting to IDE</title>
   </head>
-  <body class="shader-viewer-ide-page">
-    {
-      viewerVersion ? (
-        <div
-          data-shader-viewer-root
-          data-viewer-version={viewerVersion}
-          data-file-id={defaultFileId || undefined}
-          data-initial-files-collapsed="false"
-          data-initial-outline-collapsed="true"
-          class="shader-code-viewer-root shader-code-viewer-root--fullscreen"
-        ></div>
-      ) : (
-        <main class="shader-viewer-ide-error-wrap">
-          <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>
-        </main>
-      )
-    }
-
-    {
-      viewerVersion && (
-        <script>
-          const shaderViewerRoots = Array.from(
-            document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
-          );
-
-          if (shaderViewerRoots.length > 0) {
-            import("../../scripts/shader-viewer/bootstrap")
-              .then(({ mountShaderCodeViewers }) => {
-                mountShaderCodeViewers(shaderViewerRoots);
-              })
-              .catch((error: unknown) => {
-                console.error("[shader-viewer] bootstrap failed", error);
-              });
-          }
-        </script>
-      )
-    }
+  <body>
+    <p>Redirecting to <a href={target}>{target}</a>...</p>
   </body>
 </html>

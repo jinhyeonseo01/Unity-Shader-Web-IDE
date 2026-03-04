@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.904Z",
+  "generatedAt": "2026-03-04T02:38:03.031Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UnityGBuffer.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuaGxzbA",
@@ -29,7 +29,6 @@
     }
   ],
   "symbolIds": [
-    "sym:include:UnityGBuffer.deprecated.hlsl:<URP>/ShaderLibrary/UnityGBuffer.hlsl:2:11",
     "symv2gen:include:<URP>/ShaderLibrary/UnityGBuffer.hlsl:2:11:UnityGBuffer.deprecated.hlsl"
   ]
 }

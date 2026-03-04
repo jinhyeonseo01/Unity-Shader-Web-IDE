@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.875Z",
+  "generatedAt": "2026-03-04T02:38:03.011Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNhbElucHV0Lmhsc2w",
@@ -37,9 +37,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_DECAL_INPUT_INCLUDED:<URP>/ShaderLibrary/DecalInput.hlsl:2:9",
     "symv2gen:macro:<URP>/ShaderLibrary/DecalInput.hlsl:2:9:UNIVERSAL_DECAL_INPUT_INCLUDED",
-    "sym:struct:DecalSurfaceData:<URP>/ShaderLibrary/DecalInput.hlsl:4:8",
     "symv2gen:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4:8:DecalSurfaceData",
     "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:6:11:baseColor",
     "symv2gen:field:<URP>/ShaderLibrary/DecalInput.hlsl:7:11:normalWS",

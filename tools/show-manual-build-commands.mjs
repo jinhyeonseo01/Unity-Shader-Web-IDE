@@ -4,7 +4,8 @@ const manualSteps = [
 ];
 
 const optionalChecks = [
-  "pnpm check:shader-viewer-index",
+  "pnpm check:shader-viewer-index-v2",
+  "pnpm check:intellisense-v2",
   "pnpm check:cf-pages-limits",
   "pnpm check",
 ];

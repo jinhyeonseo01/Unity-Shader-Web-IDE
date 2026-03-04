@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.911Z",
+  "generatedAt": "2026-03-04T02:38:03.041Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHNSZW5kZXJpbmdTaGFyZWQuaGxzbA",
@@ -37,9 +37,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:NORMALS_RENDERING_PASS:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:2:9:NORMALS_RENDERING_PASS",
-    "sym:function:NormalsRenderingShared:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7",
     "symv2gen:function:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:7:NormalsRenderingShared",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:36:color",
     "symv2gen:parameter:<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl:4:49:normalTS",

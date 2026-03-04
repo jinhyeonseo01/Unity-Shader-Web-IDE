@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.023Z",
+  "generatedAt": "2026-03-04T02:38:03.115Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy",
@@ -105,23 +105,14 @@
     }
   ],
   "symbolIds": [
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl:<URP>/Shaders/XR/XROcclusionMesh.shader:4:19",
     "symv2gen:include:<URP>/Shaders/XR/XROcclusionMesh.shader:4:19:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
-    "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25",
     "symv2gen:macro:<URP>/Shaders/XR/XROcclusionMesh.shader:11:25:USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW",
-    "sym:macro:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25",
     "symv2gen:macro:<URP>/Shaders/XR/XROcclusionMesh.shader:13:25:USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX",
-    "sym:struct:Attributes:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16",
     "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:17:16:Attributes",
-    "sym:struct:Varyings:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16",
     "symv2gen:struct:<URP>/Shaders/XR/XROcclusionMesh.shader:22:16:Varyings",
-    "sym:function:Vert:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18",
     "symv2gen:function:<URP>/Shaders/XR/XROcclusionMesh.shader:31:18:Vert",
     "symv2gen:parameter:<URP>/Shaders/XR/XROcclusionMesh.shader:31:34:input",
     "symv2gen:variable:<URP>/Shaders/XR/XROcclusionMesh.shader:33:22:output",
-    "sym:function:Frag:<URP>/Shaders/XR/XROcclusionMesh.shader:48:16",
-    "symv2gen:function:<URP>/Shaders/XR/XROcclusionMesh.shader:48:16:Frag",
-    "sym:subshader:SubShader 1:<URP>/Shaders/XR/XROcclusionMesh.shader:55:5",
-    "sym:pass:Pass 1:<URP>/Shaders/XR/XROcclusionMesh.shader:59:9"
+    "symv2gen:function:<URP>/Shaders/XR/XROcclusionMesh.shader:48:16:Frag"
   ]
 }

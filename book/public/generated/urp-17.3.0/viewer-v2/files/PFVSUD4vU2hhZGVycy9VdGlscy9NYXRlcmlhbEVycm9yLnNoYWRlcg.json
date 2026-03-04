@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.017Z",
+  "generatedAt": "2026-03-04T02:38:03.110Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9NYXRlcmlhbEVycm9yLnNoYWRlcg",
@@ -84,23 +84,14 @@
     }
   ],
   "symbolIds": [
-    "sym:subshader:SubShader 1:<URP>/Shaders/Utils/MaterialError.shader:3:5",
-    "sym:pass:Pass 1:<URP>/Shaders/Utils/MaterialError.shader:5:9",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl:<URP>/Shaders/Utils/MaterialError.shader:27:36",
     "symv2gen:include:<URP>/Shaders/Utils/MaterialError.shader:27:36:Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl:<URP>/Shaders/Utils/MaterialError.shader:31:23",
     "symv2gen:include:<URP>/Shaders/Utils/MaterialError.shader:31:23:Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl:<URP>/Shaders/Utils/MaterialError.shader:32:23",
     "symv2gen:include:<URP>/Shaders/Utils/MaterialError.shader:32:23:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl",
-    "sym:struct:appdata_t:<URP>/Shaders/Utils/MaterialError.shader:34:20",
     "symv2gen:struct:<URP>/Shaders/Utils/MaterialError.shader:34:20:appdata_t",
-    "sym:struct:v2f:<URP>/Shaders/Utils/MaterialError.shader:39:20",
     "symv2gen:struct:<URP>/Shaders/Utils/MaterialError.shader:39:20:v2f",
-    "sym:function:vert:<URP>/Shaders/Utils/MaterialError.shader:44:17",
     "symv2gen:function:<URP>/Shaders/Utils/MaterialError.shader:44:17:vert",
     "symv2gen:parameter:<URP>/Shaders/Utils/MaterialError.shader:44:33:v",
     "symv2gen:variable:<URP>/Shaders/Utils/MaterialError.shader:46:21:o",
-    "sym:function:frag:<URP>/Shaders/Utils/MaterialError.shader:53:20",
     "symv2gen:function:<URP>/Shaders/Utils/MaterialError.shader:53:20:frag",
     "symv2gen:parameter:<URP>/Shaders/Utils/MaterialError.shader:53:30:i"
   ]

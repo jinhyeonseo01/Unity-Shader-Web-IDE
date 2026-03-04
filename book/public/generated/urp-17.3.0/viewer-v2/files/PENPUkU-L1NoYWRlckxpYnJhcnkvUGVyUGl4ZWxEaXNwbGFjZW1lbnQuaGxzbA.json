@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.847Z",
+  "generatedAt": "2026-03-04T02:38:02.990Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGVyUGl4ZWxEaXNwbGFjZW1lbnQuaGxzbA",
@@ -29,9 +29,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:POM_USER_DATA_PARAMETERS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:11:13",
     "symv2gen:macro:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:11:13:POM_USER_DATA_PARAMETERS",
-    "sym:macro:POM_USER_DATA_ARGUMENTS:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:15:13",
     "symv2gen:macro:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:15:13:POM_USER_DATA_ARGUMENTS",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:27:10:stepSize",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:35:11:parallaxMaxOffsetTS",
@@ -40,7 +38,6 @@
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:40:10:prevHeight",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:42:10:currHeight",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:43:10:rayHeight",
-    "sym:macro:POM_SECANT_METHOD:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:63:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:63:9:POM_SECANT_METHOD",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:66:10:pt0",
     "symv2gen:variable:<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl:67:10:pt1",

@@ -93,6 +93,13 @@ async function exists(targetPath) {
   }
 }
 
+function resolveGeneratedPublicPath(generatedRoot, publicPath) {
+  const normalized = String(publicPath || "").trim().replace(/^\/+/, "");
+  if (!normalized) return null;
+  if (!normalized.startsWith("generated/")) return null;
+  return path.join(path.resolve(generatedRoot, ".."), normalized);
+}
+
 function hashString(input) {
   let hash = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -919,6 +926,40 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
       endLine: Math.min(lines.length, Math.max(1, Number(block.contentEndLine || 1))),
     }));
 
+  const builtinIntrinsicByName = new Map();
+  function ensureBuiltinIntrinsic(name) {
+    const normalizedName = String(name || "").trim();
+    if (!normalizedName) return null;
+    const existing = builtinIntrinsicByName.get(normalizedName);
+    if (existing) return existing;
+    const signature = `${normalizedName}(...)`;
+    const symbol = {
+      symbolId: `builtin:intrinsic:${normalizedName}`,
+      symbolKey: `intrinsic:__builtin__:${normalizedName}:::`,
+      fileId: "__builtin__",
+      kind: "intrinsic",
+      name: normalizedName,
+      range: makeRange(1, 1, 1, 1),
+      detail: "HLSL intrinsic",
+      signature,
+      hover: `HLSL intrinsic function: ${normalizedName}.`,
+      scopeId: "scope:file:__builtin__",
+      containerSymbolId: null,
+      overloadGroupId: `ovl:__builtin__:${normalizedName}`,
+      signatureHash: hashString(signature),
+      stageMask: ["any"],
+      sourceKind: "builtin",
+      typeRefId: "type:intrinsic",
+      builtin: true,
+      guardExpr: null,
+      branchState: "unknown",
+      declContext: null,
+    };
+    symbols.push(symbol);
+    builtinIntrinsicByName.set(normalizedName, symbol);
+    return symbol;
+  }
+
   const usageRefSeen = new Set(references.map((ref) => ref.refId));
   for (const range of scanRanges) {
     for (let lineNo = range.startLine; lineNo <= range.endLine; lineNo += 1) {
@@ -933,9 +974,12 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
 
         const scope = findInnermostScope(localScopes, lineNo);
         const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
-        const resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain);
-        if (!resolved) continue;
         const accessMode = inferAccessMode(lineRaw, identifier.startCol, identifier.endCol);
+        let resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain);
+        if (!resolved && accessMode === "call") {
+          resolved = ensureBuiltinIntrinsic(identifier.name);
+        }
+        if (!resolved) continue;
         const refKind = accessMode === "call" ? "call" : accessMode === "write" ? "write" : "read";
         const refId = `refv2gen:use:${resolved.symbolId}:${lineNo}:${identifier.startCol}:${refKind}`;
         if (usageRefSeen.has(refId)) continue;
@@ -1305,45 +1349,46 @@ async function listVersionDirs(generatedRoot, requestedVersionDir) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     if (!/^urp-[^/]+$/i.test(entry.name)) continue;
-    const v1ManifestPath = path.join(generatedRoot, entry.name, "viewer", "manifest.json");
+    const v2ManifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
     // eslint-disable-next-line no-await-in-loop
-    if (await exists(v1ManifestPath)) out.push(entry.name);
+    if (await exists(v2ManifestPath)) out.push(entry.name);
   }
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-async function loadAllV1Symbols(viewerV1Root, manifest) {
-  const symbolIndexPath = manifest.symbolIndexPath
-    ? path.join(viewerV1Root, path.basename(path.dirname(manifest.symbolIndexPath)), path.basename(manifest.symbolIndexPath))
-    : path.join(viewerV1Root, "symbols", "symbol-index.json");
-  let chunkEntries = [];
-  if (await exists(symbolIndexPath)) {
-    const index = JSON.parse(await fs.readFile(symbolIndexPath, "utf8"));
-    chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
-  } else {
-    chunkEntries = manifest.symbolChunks || [];
-  }
+async function loadAllLegacyDomainSymbols(viewerV2Root, generatedRoot, manifest) {
+  const domainIndexPaths = Object.values(manifest.domainIndexPaths || {}).filter((item) => typeof item === "string");
   const symbols = [];
   const references = [];
-  for (const entry of chunkEntries) {
-    const rel = String(entry.path || "").replace(/^\/+/, "");
-    const chunkPath = path.join(path.resolve(viewerV1Root, "..", "..", ".."), rel);
-    if (!(await exists(chunkPath))) continue;
+
+  for (const indexPathRel of domainIndexPaths) {
+    const indexPath = resolveGeneratedPublicPath(generatedRoot, indexPathRel)
+      || path.join(viewerV2Root, "domains", path.basename(String(indexPathRel)));
     // eslint-disable-next-line no-await-in-loop
-    const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
-    if (Array.isArray(chunk.symbols)) symbols.push(...chunk.symbols);
-    if (Array.isArray(chunk.references)) references.push(...chunk.references);
+    if (!(await exists(indexPath))) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+    const chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
+    for (const entry of chunkEntries) {
+      const chunkPath = resolveGeneratedPublicPath(generatedRoot, entry.path)
+        || path.join(path.dirname(indexPath), path.basename(String(entry.path || "")));
+      // eslint-disable-next-line no-await-in-loop
+      if (!(await exists(chunkPath))) continue;
+      // eslint-disable-next-line no-await-in-loop
+      const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+      if (Array.isArray(chunk.symbols)) symbols.push(...chunk.symbols);
+      if (Array.isArray(chunk.references)) references.push(...chunk.references);
+    }
   }
   return { symbols, references };
 }
 
 async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, versionDir }) {
-  const viewerV1Root = path.join(generatedRoot, versionDir, "viewer");
-  const v1ManifestPath = path.join(viewerV1Root, "manifest.json");
-  if (!(await exists(v1ManifestPath))) return { ok: false, reason: "missing v1 manifest" };
-
-  const v1Manifest = JSON.parse(await fs.readFile(v1ManifestPath, "utf8"));
   const v2Root = path.join(generatedRoot, versionDir, "viewer-v2");
+  const sourceManifestPath = path.join(v2Root, "manifest.json");
+  if (!(await exists(sourceManifestPath))) return { ok: false, reason: "missing v2 manifest" };
+
+  const sourceManifest = JSON.parse(await fs.readFile(sourceManifestPath, "utf8"));
   const v2FilesRoot = path.join(v2Root, "files");
   const v2DomainsRoot = path.join(v2Root, "domains");
   const v2TypesRoot = path.join(v2Root, "types");
@@ -1352,39 +1397,42 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   await fs.mkdir(v2DomainsRoot, { recursive: true });
   await fs.mkdir(v2TypesRoot, { recursive: true });
   await fs.mkdir(v2BindingsRoot, { recursive: true });
-  await clearFiles(v2DomainsRoot, (name) => /-index\.json$|-\d+\.json$/i.test(name));
-  await clearFiles(v2TypesRoot, (name) => /^type-table-(index|\d+)\.json$/i.test(name));
-  await clearFiles(v2BindingsRoot, (name) => /^binding-table-(index|\d+)\.json$/i.test(name));
-  await clearFiles(path.join(v2Root, "symbols"), (name) => /^symbol-(index|\d+)\.json$/i.test(name));
 
   const catalogPath = await collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir });
   const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
 
-  const loaded = await loadAllV1Symbols(viewerV1Root, v1Manifest);
+  const loaded = await loadAllLegacyDomainSymbols(v2Root, generatedRoot, sourceManifest);
+  await clearFiles(v2DomainsRoot, (name) => /-index\.json$|-\d+\.json$/i.test(name));
+  await clearFiles(v2TypesRoot, (name) => /^type-table-(index|\d+)\.json$/i.test(name));
+  await clearFiles(v2BindingsRoot, (name) => /^binding-table-(index|\d+)\.json$/i.test(name));
+  await clearFiles(path.join(v2Root, "symbols"), (name) => /^symbol-(index|\d+)\.json$/i.test(name));
   const legacySymbols = dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId);
   const legacyReferences = dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId);
   const generatedSymbols = [];
   const generatedReferences = [];
   const filePayloadPlans = [];
-  for (const file of v1Manifest.files || []) {
-    const v1FilePath = path.join(viewerV1Root, "files", `${file.fileKey}.json`);
-    if (!(await exists(v1FilePath))) continue;
+  for (const file of sourceManifest.files || []) {
+    const v2FilePath = resolveGeneratedPublicPath(generatedRoot, file.filePath)
+      || path.join(v2FilesRoot, `${file.fileKey}.json`);
     // eslint-disable-next-line no-await-in-loop
-    const filePayload = JSON.parse(await fs.readFile(v1FilePath, "utf8"));
+    if (!(await exists(v2FilePath))) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const filePayload = JSON.parse(await fs.readFile(v2FilePath, "utf8"));
     const source = String(filePayload.source || "");
     const lines = source.replace(/\r\n/g, "\n").split("\n");
-    const embeddedBlocks = Array.isArray(filePayload.embeddedBlocks)
-      ? filePayload.embeddedBlocks.map((block) => ({
-        blockId: block.blockId,
-        kind: "embedded-hlsl",
-        hostStartLine: block.hostRange?.start?.line || block.contentStartLine || 1,
-        hostEndLine: block.hostRange?.end?.line || block.contentEndLine || lines.length,
-        contentStartLine: block.contentStartLine || 1,
-        contentEndLine: block.contentEndLine || lines.length,
-        startKeyword: block.startKeyword || "HLSLPROGRAM",
-        endKeyword: block.endKeyword || "ENDHLSL",
-      }))
-      : [];
+    const rawBlocks = Array.isArray(filePayload.blockMap)
+      ? filePayload.blockMap
+      : (Array.isArray(filePayload.embeddedBlocks) ? filePayload.embeddedBlocks : []);
+    const embeddedBlocks = rawBlocks.map((block) => ({
+      blockId: block.blockId,
+      kind: "embedded-hlsl",
+      hostStartLine: block.hostStartLine || block.hostRange?.start?.line || block.contentStartLine || 1,
+      hostEndLine: block.hostEndLine || block.hostRange?.end?.line || block.contentEndLine || lines.length,
+      contentStartLine: block.contentStartLine || 1,
+      contentEndLine: block.contentEndLine || lines.length,
+      startKeyword: block.startKeyword || "HLSLPROGRAM",
+      endKeyword: block.endKeyword || "ENDHLSL",
+    }));
     const sourceMap = embeddedBlocks.map((block) => ({
       blockId: block.blockId,
       embeddedStartLine: block.contentStartLine,
@@ -1474,8 +1522,12 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       language: plan.file.language,
       lineCount: plan.file.lineCount,
       symbolCount: symbolIds.length,
-      outlineCount: Array.isArray(plan.filePayload.outline) ? plan.filePayload.outline.length : 0,
-      includesCount: Array.isArray(plan.filePayload.includes) ? plan.filePayload.includes.length : 0,
+      outlineCount: Number.isFinite(Number(plan.file.outlineCount))
+        ? Number(plan.file.outlineCount)
+        : (Array.isArray(plan.filePayload.outline) ? plan.filePayload.outline.length : 0),
+      includesCount: Number.isFinite(Number(plan.file.includesCount))
+        ? Number(plan.file.includesCount)
+        : (Array.isArray(plan.filePayload.includes) ? plan.filePayload.includes.length : 0),
       filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "files", `${plan.file.fileKey}.json`))}`,
     });
   }
@@ -1659,12 +1711,12 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     buildVersion,
     kind: "shader-viewer-index-v2",
     files: fileEntries,
-    includeGraph: Array.isArray(v1Manifest.includeGraph) ? v1Manifest.includeGraph : [],
+    includeGraph: Array.isArray(sourceManifest.includeGraph) ? sourceManifest.includeGraph : [],
     languageCatalogPath: catalogRel,
     domainIndexPaths,
     typeTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "types", typeIndexName))}`],
     bindingTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "bindings", bindingIndexName))}`],
-    initialFileId: fileEntries[0]?.fileId || null,
+    initialFileId: sourceManifest.initialFileId || fileEntries[0]?.fileId || null,
   };
   const manifestPath = path.join(v2Root, "manifest.json");
   await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");

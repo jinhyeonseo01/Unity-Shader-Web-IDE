@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.011Z",
+  "generatedAt": "2026-03-04T02:38:03.104Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/UnlitInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdElucHV0Lmhsc2w",
@@ -37,11 +37,8 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_UNLIT_INPUT_INCLUDED:<URP>/Shaders/UnlitInput.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/UnlitInput.hlsl:2:9:UNIVERSAL_UNLIT_INPUT_INCLUDED",
-    "sym:include:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl:<URP>/Shaders/UnlitInput.hlsl:4:11",
     "symv2gen:include:<URP>/Shaders/UnlitInput.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl",
-    "sym:include:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl:<URP>/Shaders/UnlitInput.hlsl:5:11",
     "symv2gen:include:<URP>/Shaders/UnlitInput.hlsl:5:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
     "symv2gen:variable:<URP>/Shaders/UnlitInput.hlsl:8:12:_BaseMap_ST",
     "symv2gen:variable:<URP>/Shaders/UnlitInput.hlsl:9:12:_BaseMap_TexelSize",
@@ -51,15 +48,10 @@
     "symv2gen:variable:<URP>/Shaders/UnlitInput.hlsl:23:15:unity_DOTS_Sampled_BaseColor",
     "symv2gen:variable:<URP>/Shaders/UnlitInput.hlsl:24:15:unity_DOTS_Sampled_Cutoff",
     "symv2gen:variable:<URP>/Shaders/UnlitInput.hlsl:25:15:unity_DOTS_Sampled_Surface",
-    "sym:function:SetupDOTSUnlitMaterialPropertyCaches:<URP>/Shaders/UnlitInput.hlsl:27:6",
     "symv2gen:function:<URP>/Shaders/UnlitInput.hlsl:27:6:SetupDOTSUnlitMaterialPropertyCaches",
-    "sym:macro:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES:<URP>/Shaders/UnlitInput.hlsl:35:9",
     "symv2gen:macro:<URP>/Shaders/UnlitInput.hlsl:35:9:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES",
-    "sym:macro:_BaseColor:<URP>/Shaders/UnlitInput.hlsl:37:9",
     "symv2gen:macro:<URP>/Shaders/UnlitInput.hlsl:37:9:_BaseColor",
-    "sym:macro:_Cutoff:<URP>/Shaders/UnlitInput.hlsl:38:9",
     "symv2gen:macro:<URP>/Shaders/UnlitInput.hlsl:38:9:_Cutoff",
-    "sym:macro:_Surface:<URP>/Shaders/UnlitInput.hlsl:39:9",
     "symv2gen:macro:<URP>/Shaders/UnlitInput.hlsl:39:9:_Surface"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.859Z",
+  "generatedAt": "2026-03-04T02:38:02.999Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Tessellation.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGVzc2VsbGF0aW9uLmhsc2w",
@@ -61,9 +61,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:TESSELLATION_INTERPOLATE_BARY:<CORE>/ShaderLibrary/Tessellation.hlsl:1:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/Tessellation.hlsl:1:9:TESSELLATION_INTERPOLATE_BARY",
-    "sym:function:PhongTessellation:<CORE>/ShaderLibrary/Tessellation.hlsl:5:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Tessellation.hlsl:5:7:PhongTessellation",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:5:31:positionWS",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:5:49:p0",
@@ -78,7 +76,6 @@
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:8:11:c1",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:9:11:c2",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:11:11:phongPositionWS",
-    "sym:function:GetScreenSpaceTessFactor:<CORE>/ShaderLibrary/Tessellation.hlsl:19:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Tessellation.hlsl:19:7:GetScreenSpaceTessFactor",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:19:38:p0",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:19:48:p1",
@@ -91,7 +88,6 @@
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:24:11:edgeScreenPosition2",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:26:10:EdgeScale",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:27:11:tessFactor",
-    "sym:function:GetDistanceBasedTessFactor:<CORE>/ShaderLibrary/Tessellation.hlsl:35:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Tessellation.hlsl:35:7:GetDistanceBasedTessFactor",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:35:40:p0",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:35:50:p1",
@@ -107,7 +103,6 @@
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:45:10:dist2",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:48:10:fadeDist",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:49:11:tessFactor",
-    "sym:function:CalcTriTessFactorsFromEdgeTessFactors:<CORE>/ShaderLibrary/Tessellation.hlsl:57:7",
     "symv2gen:function:<CORE>/ShaderLibrary/Tessellation.hlsl:57:7:CalcTriTessFactorsFromEdgeTessFactors",
     "symv2gen:parameter:<CORE>/ShaderLibrary/Tessellation.hlsl:57:51:triVertexFactors",
     "symv2gen:variable:<CORE>/ShaderLibrary/Tessellation.hlsl:59:11:tess"

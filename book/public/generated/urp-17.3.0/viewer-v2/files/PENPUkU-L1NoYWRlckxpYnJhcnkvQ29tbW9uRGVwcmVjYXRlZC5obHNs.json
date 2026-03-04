@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:21.830Z",
+  "generatedAt": "2026-03-04T02:38:02.975Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uRGVwcmVjYXRlZC5obHNs",
@@ -37,9 +37,7 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNITY_COMMON_DEPRECATED_INCLUDED:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:2:9",
     "symv2gen:macro:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:2:9:UNITY_COMMON_DEPRECATED_INCLUDED",
-    "sym:function:LODDitheringTransition:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:6",
     "symv2gen:function:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:6:LODDitheringTransition",
     "symv2gen:parameter:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:35:fadeMaskSeed",
     "symv2gen:parameter:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:55:ditherFactor",

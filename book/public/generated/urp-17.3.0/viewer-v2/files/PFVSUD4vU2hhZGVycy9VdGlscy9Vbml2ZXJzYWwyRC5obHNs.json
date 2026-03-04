@@ -1,6 +1,6 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-03T22:24:22.020Z",
+  "generatedAt": "2026-03-04T02:38:03.113Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
@@ -61,18 +61,13 @@
     }
   ],
   "symbolIds": [
-    "sym:macro:UNIVERSAL_FALLBACK_2D_INCLUDED:<URP>/Shaders/Utils/Universal2D.hlsl:2:9",
     "symv2gen:macro:<URP>/Shaders/Utils/Universal2D.hlsl:2:9:UNIVERSAL_FALLBACK_2D_INCLUDED",
-    "sym:struct:Attributes:<URP>/Shaders/Utils/Universal2D.hlsl:4:8",
     "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:4:8:Attributes",
-    "sym:struct:Varyings:<URP>/Shaders/Utils/Universal2D.hlsl:11:8",
     "symv2gen:struct:<URP>/Shaders/Utils/Universal2D.hlsl:11:8:Varyings",
-    "sym:function:vert:<URP>/Shaders/Utils/Universal2D.hlsl:18:10",
     "symv2gen:function:<URP>/Shaders/Utils/Universal2D.hlsl:18:10:vert",
     "symv2gen:parameter:<URP>/Shaders/Utils/Universal2D.hlsl:18:26:input",
     "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:20:14:output",
     "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:25:26:vertexInput",
-    "sym:function:frag:<URP>/Shaders/Utils/Universal2D.hlsl:32:7",
     "symv2gen:function:<URP>/Shaders/Utils/Universal2D.hlsl:32:7:frag",
     "symv2gen:parameter:<URP>/Shaders/Utils/Universal2D.hlsl:32:21:input",
     "symv2gen:variable:<URP>/Shaders/Utils/Universal2D.hlsl:35:11:uv",
