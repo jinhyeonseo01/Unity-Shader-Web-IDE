@@ -157,6 +157,7 @@ import {
 import {
   dispatchShaderRefGraphSetRoot,
 } from "./graph/events";
+import { fetchJsonNoStore } from "../shared/http/fetch-json";
 
 type MonacoLike = any;
 
@@ -3033,16 +3034,8 @@ function getModelFileId(state: RuntimeState, model: any): string {
   return fileId;
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`failed to load ${url} (${response.status})`);
-  }
-  return (await response.json()) as T;
-}
-
 async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
-  return fetchJson<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
+  return fetchJsonNoStore<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
 }
 
 function toModelUri(monaco: MonacoLike, fileId: string): any {

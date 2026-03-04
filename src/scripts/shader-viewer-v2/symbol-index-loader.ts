@@ -13,6 +13,7 @@ import type {
   ViewerV2TypeTableChunk,
   ViewerV2TypeTableIndex,
 } from "./types";
+import { fetchJsonWithRetry, isRetryableHttpStatusDefault } from "../shared/http/fetch-json";
 
 type CachedJsonEntry<T> = {
   data: T;
@@ -92,17 +93,6 @@ const DEFAULT_CHUNK_FETCH_CONCURRENCY = 6;
 const DEFAULT_NETWORK_RETRY_COUNT = 2;
 const NETWORK_RETRY_BASE_DELAY_MS = 180;
 
-function isRetryableHttpStatus(status: number): boolean {
-  return status === 408 || status === 425 || status === 429 || status >= 500;
-}
-
-function waitRetryDelay(attempt: number): Promise<void> {
-  const delayMs = NETWORK_RETRY_BASE_DELAY_MS * Math.max(1, attempt);
-  return new Promise((resolve) => {
-    globalThis.setTimeout(resolve, delayMs);
-  });
-}
-
 function canUseCacheApi(): boolean {
   return typeof window !== "undefined" && typeof window.caches !== "undefined";
 }
@@ -162,38 +152,13 @@ function resolveBuildVersion(
 }
 
 async function fetchJson<T>(requestPath: string, init?: RequestInit, retryCount = 0): Promise<T> {
-  const totalRetries = Math.max(0, Math.floor(retryCount));
-  for (let attempt = 0; attempt <= totalRetries; attempt += 1) {
-    let response: Response;
-    try {
-      response = await fetch(requestPath, { credentials: "same-origin", ...(init || {}) });
-    } catch (error) {
-      if (attempt >= totalRetries) throw error;
-      // Handle transient network interruptions while keeping retry budget bounded.
-      // eslint-disable-next-line no-await-in-loop
-      await waitRetryDelay(attempt + 1);
-      continue;
-    }
-
-    if (!response.ok) {
-      if (attempt >= totalRetries || !isRetryableHttpStatus(response.status)) {
-        throw new Error(`failed to fetch: ${requestPath} (${response.status})`);
-      }
-      // eslint-disable-next-line no-await-in-loop
-      await waitRetryDelay(attempt + 1);
-      continue;
-    }
-
-    try {
-      return (await response.json()) as T;
-    } catch (error) {
-      if (attempt >= totalRetries) throw error;
-      // eslint-disable-next-line no-await-in-loop
-      await waitRetryDelay(attempt + 1);
-    }
-  }
-
-  throw new Error(`failed to fetch: ${requestPath}`);
+  return fetchJsonWithRetry<T>(requestPath, {
+    init,
+    cache: "no-store",
+    retryCount,
+    retryBaseDelayMs: NETWORK_RETRY_BASE_DELAY_MS,
+    isRetryableStatus: isRetryableHttpStatusDefault,
+  });
 }
 
 async function openCache(): Promise<Cache | null> {

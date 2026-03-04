@@ -1,16 +1,5 @@
 ---
-import IdeLayout from "../../../layouts/IdeLayout.astro";
-import { getIdeSeo } from "../../../lib/ide-seo";
-
-const locale = "en";
-const workbenchPage = "edit";
-const seo = getIdeSeo(locale, workbenchPage);
+import IdePage from "..\..\..\components\IdePage.astro";
 ---
 
-<IdeLayout
-  locale={locale}
-  workbenchPage={workbenchPage}
-  seoTitle={seo.title}
-  seoDescription={seo.description}
-  initialEditable={true}
-/>
+<IdePage locale="en" workbenchPage="edit" initialEditable={true} />

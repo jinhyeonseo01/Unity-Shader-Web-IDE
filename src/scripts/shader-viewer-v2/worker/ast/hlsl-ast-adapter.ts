@@ -1,5 +1,6 @@
-import { parseHlslWithFallback, type ParseHlslResult } from "../hlsl-parser";
+import type { ParseHlslResult } from "../hlsl-parser";
 import type { AstSnapshot } from "../types";
+import { resolveHlslParserBackend, type HlslParserBackendId } from "./parser-backends";
 
 function hashString(input: string): string {
   let hash = 2166136261;
@@ -16,6 +17,7 @@ export type HlslAstParseOptions = {
   version: number;
   lineOffset?: number;
   lineLimit?: { start: number; end: number } | null;
+  parserBackend?: HlslParserBackendId | null;
   previousAst?: AstSnapshot | null;
 };
 
@@ -27,14 +29,15 @@ export type HlslAstParseResult = ParseHlslResult & {
 // Current runtime keeps regex fallback parser but returns stable AST snapshot metadata.
 export function parseHlslWithAstAdapter(options: HlslAstParseOptions): HlslAstParseResult {
   const source = options.source.replace(/\r\n/g, "\n");
-  const parsed = parseHlslWithFallback({
+  const backend = resolveHlslParserBackend(options.parserBackend || null);
+  const parsed = backend.parse({
     fileId: options.fileId,
     source,
     lineOffset: options.lineOffset || 0,
     lineLimit: options.lineLimit || null,
   });
   const ast: AstSnapshot = {
-    parser: "fallback-regex",
+    parser: backend.id,
     sourceHash: hashString(source),
     lineCount: source.split("\n").length,
     version: options.version,

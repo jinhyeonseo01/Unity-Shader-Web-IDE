@@ -1,0 +1,27 @@
+---
+import IdeLayout from "../layouts/IdeLayout.astro";
+import { getIdeSeo } from "../lib/ide-seo";
+import type { IdeLocale, IdeWorkbenchPage } from "../lib/ide-page-config";
+
+interface Props {
+  locale: IdeLocale;
+  workbenchPage: IdeWorkbenchPage;
+  initialEditable?: boolean;
+}
+
+const {
+  locale,
+  workbenchPage,
+  initialEditable = false,
+} = Astro.props as Props;
+
+const seo = getIdeSeo(locale, workbenchPage);
+---
+
+<IdeLayout
+  locale={locale}
+  workbenchPage={workbenchPage}
+  seoTitle={seo.title}
+  seoDescription={seo.description}
+  initialEditable={initialEditable}
+/>

@@ -57,6 +57,7 @@ import {
   SHADER_REFGRAPH_SET_ROOT_EVENT,
   type ShaderRefGraphSetRootDetail,
 } from "../shader-viewer-v2/graph/events";
+import { fetchJsonNoStore } from "../shared/http/fetch-json";
 
 // Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
 
@@ -593,16 +594,8 @@ function mountControlIcons(root: HTMLElement): void {
   }
 }
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(path, { credentials: "same-origin" });
-  if (!response.ok) {
-    throw new Error(`failed to fetch: ${path} (${response.status})`);
-  }
-  return (await response.json()) as T;
-}
-
 async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
-  return fetchJson<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
+  return fetchJsonNoStore<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
 }
 
 function renderError(root: HTMLElement, message: string): void {
