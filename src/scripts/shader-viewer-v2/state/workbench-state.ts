@@ -1,4 +1,4 @@
-export type ViewerV2WorkbenchPageId = "code" | "edit" | "docs";
+export type ViewerV2WorkbenchPageId = "code" | "edit" | "index" | "docs";
 
 export type ViewerV2WorkbenchPage = {
   pageId: ViewerV2WorkbenchPageId;
@@ -6,7 +6,7 @@ export type ViewerV2WorkbenchPage = {
   description: string;
 };
 
-export const VIEWER_V2_WORKBENCH_PAGE_IDS: ViewerV2WorkbenchPageId[] = ["code", "edit", "docs"];
+export const VIEWER_V2_WORKBENCH_PAGE_IDS: ViewerV2WorkbenchPageId[] = ["code", "edit", "index", "docs"];
 
 export type ViewerV2WorkbenchState = {
   openTabFileIds: string[];

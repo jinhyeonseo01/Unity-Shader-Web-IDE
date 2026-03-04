@@ -45,9 +45,11 @@ This document keeps only the information needed to understand project architectu
 ### 3.3 Web Shader IDE / Viewer v2 Runtime
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
+- Index page modules: `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`, `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
 - Contract spec: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/docs` (+ `/en/...` variants)
 
 ### 3.4 Reference Graph Runtime
 

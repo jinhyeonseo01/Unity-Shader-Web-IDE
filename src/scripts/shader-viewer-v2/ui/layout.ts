@@ -57,6 +57,14 @@ export type ViewerV2Layout = {
   languageLabelEl: HTMLElement;
   languageSelectEl: HTMLSelectElement;
   codePageEl: HTMLElement;
+  indexPageEl: HTMLElement;
+  indexTitleEl: HTMLElement;
+  indexDescriptionEl: HTMLElement;
+  indexSearchInputEl: HTMLInputElement;
+  indexKindSelectEl: HTMLSelectElement;
+  indexSummaryEl: HTMLElement;
+  indexListEl: HTMLElement;
+  indexEmptyEl: HTMLElement;
   docsPageEl: HTMLElement;
   docsContentEl: HTMLElement;
   symbolsPageEl: HTMLElement;
@@ -218,6 +226,31 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
               <div class="shader-viewer-v2-editor" data-svv2-editor></div>
               <section class="shader-viewer-v2-quick-start" data-svv2-quick-start hidden></section>
             </section>
+            <section class="shader-viewer-v2-page shader-viewer-v2-index-page" data-svv2-page-index>
+              <div class="shader-viewer-v2-index-shell">
+                <header class="shader-viewer-v2-index-header">
+                  <h2 class="shader-viewer-v2-info-title shader-viewer-v2-index-title" data-svv2-index-title>${text("index.title")}</h2>
+                  <p class="shader-viewer-v2-info-text shader-viewer-v2-index-description" data-svv2-index-description>${text("index.description")}</p>
+                </header>
+                <div class="shader-viewer-v2-index-controls">
+                  <div class="shader-viewer-v2-files-search shader-viewer-v2-files-search--index">
+                    <span class="shader-viewer-v2-search-icon" aria-hidden="true">⌕</span>
+                    <input
+                      type="search"
+                      class="shader-viewer-v2-search-input"
+                      data-svv2-index-search
+                      placeholder="${text("index.search.placeholder")}"
+                      spellcheck="false"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <select class="shader-viewer-v2-mode-select shader-viewer-v2-index-kind-select" data-svv2-index-kind aria-label="${text("index.kind.all")}"></select>
+                </div>
+                <p class="shader-viewer-v2-info-text shader-viewer-v2-index-summary" data-svv2-index-summary>${text("index.summary.loading")}</p>
+                <div class="shader-viewer-v2-index-list" data-svv2-index-list></div>
+                <p class="shader-viewer-v2-empty shader-viewer-v2-index-empty" data-svv2-index-empty hidden>${text("index.empty.loading")}</p>
+              </div>
+            </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-docs-page" data-svv2-page-docs>
               <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
             </section>
@@ -277,6 +310,14 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     languageLabelEl: root.querySelector<HTMLElement>("[data-svv2-language-label]")!,
     languageSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-language-select]")!,
     codePageEl: root.querySelector<HTMLElement>("[data-svv2-page-code]")!,
+    indexPageEl: root.querySelector<HTMLElement>("[data-svv2-page-index]")!,
+    indexTitleEl: root.querySelector<HTMLElement>("[data-svv2-index-title]")!,
+    indexDescriptionEl: root.querySelector<HTMLElement>("[data-svv2-index-description]")!,
+    indexSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-index-search]")!,
+    indexKindSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-index-kind]")!,
+    indexSummaryEl: root.querySelector<HTMLElement>("[data-svv2-index-summary]")!,
+    indexListEl: root.querySelector<HTMLElement>("[data-svv2-index-list]")!,
+    indexEmptyEl: root.querySelector<HTMLElement>("[data-svv2-index-empty]")!,
     docsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-docs]")!,
     docsContentEl: root.querySelector<HTMLElement>("[data-svv2-docs-content]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,

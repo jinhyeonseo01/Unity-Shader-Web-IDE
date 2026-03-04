@@ -48,6 +48,14 @@ import { renderOutlinePanel } from "./ui/outline-panel";
 import { renderTopTabs } from "./ui/top-tabs";
 import { renderDocsSitemap } from "./ui/docs-sitemap";
 import {
+  renderSymbolIndexPage,
+  type ViewerV2IndexSymbolEntry,
+} from "./ui/symbol-index-page";
+import {
+  buildProjectIndexEntries as buildProjectIndexEntriesFromDomains,
+  collectIndexKindOptions,
+} from "./index/symbol-index-model";
+import {
   getViewerHelpCatalog,
   type ViewerHelpCatalog,
   type ViewerHelpDoc,
@@ -202,6 +210,9 @@ type RuntimeState = {
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
+  projectIndexEntries: ViewerV2IndexSymbolEntry[];
+  indexQuery: string;
+  indexKindFilter: string;
   projectConfigEpoch: number;
   projectConfigInFlight: boolean;
   semanticTokenCacheByFileId: Map<string, Uint32Array>;
@@ -251,6 +262,7 @@ const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
 const QUICK_START_TAB_ID = "__svv2_quick_start__";
+const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
 
 function toLowerPath(path: string): string {
   return String(path || "").replace(/\\/g, "/").toLowerCase();
@@ -403,6 +415,7 @@ function parseWorkbenchPageId(value: unknown): ViewerV2WorkbenchPageId | null {
   if (!normalized) return null;
   if (normalized === "viewer" || normalized === "shader-viewer") return "code";
   if (normalized === "workspace" || normalized === "workspaces") return "edit";
+  if (normalized === "idx" || normalized === "symbol-index" || normalized === "symbols") return "index";
   if (normalized === "document" || normalized === "documents") return "docs";
   return WORKBENCH_PAGE_IDS.has(normalized as ViewerV2WorkbenchPageId)
     ? (normalized as ViewerV2WorkbenchPageId)
@@ -416,13 +429,15 @@ function parseViewerLocale(value: unknown): ViewerV2Locale {
 function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
   const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
   const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
+  const koIndex = normalizeRoutePath(root.dataset.routeKoIndex || "/ide/index/");
   const koDocs = normalizeRoutePath(root.dataset.routeKoDocs || "/ide/docs/");
   const enCode = normalizeRoutePath(root.dataset.routeEnCode || "/en/ide/");
   const enEdit = normalizeRoutePath(root.dataset.routeEnEdit || "/en/ide/workspaces/");
+  const enIndex = normalizeRoutePath(root.dataset.routeEnIndex || "/en/ide/index/");
   const enDocs = normalizeRoutePath(root.dataset.routeEnDocs || "/en/ide/docs/");
   return {
-    ko: { code: koCode, edit: koEdit, docs: koDocs },
-    en: { code: enCode, edit: enEdit, docs: enDocs },
+    ko: { code: koCode, edit: koEdit, index: koIndex, docs: koDocs },
+    en: { code: enCode, edit: enEdit, index: enIndex, docs: enDocs },
   };
 }
 
@@ -454,7 +469,7 @@ function syncActivePageRoutePath(state: RuntimeState): void {
   const currentUrl = new URL(window.location.href);
   const currentPath = normalizeRoutePath(currentUrl.pathname);
   currentUrl.searchParams.delete(SHARE_PAGE_QUERY_PARAM);
-  if (state.workbenchState.activePageId !== "docs") {
+  if (!isDocsPageActive(state)) {
     currentUrl.searchParams.delete("doc");
   }
   if (currentPath !== targetPath) {
@@ -473,7 +488,7 @@ function syncActiveFileQueryParam(state: RuntimeState, fileId: string | null): v
   if (currentPath !== targetPath) {
     currentUrl.pathname = targetPath;
   }
-  if (state.workbenchState.activePageId === "docs") {
+  if (!isEditorWorkbenchPage(state.workbenchState.activePageId)) {
     currentUrl.searchParams.delete("file");
   } else if (fileId && state.documentState.filesById.has(fileId)) {
     currentUrl.searchParams.set("file", fileId);
@@ -608,7 +623,7 @@ function persistWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
 ): void {
-  if (pageId === "docs") return;
+  if (!isEditorWorkbenchPage(pageId)) return;
   const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
   const snapshot = buildWorkbenchSessionSnapshot(state, pageId);
   safeSessionStorageSet(key, JSON.stringify(snapshot));
@@ -618,7 +633,7 @@ function readWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId,
 ): WorkbenchSessionSnapshotV1 | null {
-  if (pageId === "docs") return null;
+  if (!isEditorWorkbenchPage(pageId)) return null;
   const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
   const raw = safeSessionStorageGet(key);
   if (!raw) return null;
@@ -649,7 +664,7 @@ function restoreWorkbenchSessionSnapshot(
   state: RuntimeState,
   snapshot: WorkbenchSessionSnapshotV1,
 ): boolean {
-  if (!snapshot || snapshot.pageId === "docs") return false;
+  if (!snapshot || !isEditorWorkbenchPage(snapshot.pageId)) return false;
   const openTabFileIds: string[] = [];
   const seen = new Set<string>();
   for (const fileId of snapshot.openTabFileIds || []) {
@@ -1098,8 +1113,16 @@ function isEditWorkspacePageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "edit";
 }
 
+function isIndexPageActive(state: RuntimeState): boolean {
+  return state.workbenchState.activePageId === "index";
+}
+
 function isDocsPageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "docs";
+}
+
+function isEditorWorkbenchPage(pageId: ViewerV2WorkbenchPageId): boolean {
+  return pageId === "code" || pageId === "edit";
 }
 
 function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
@@ -1113,6 +1136,7 @@ function isEditorEditableContext(state: RuntimeState): boolean {
 
 function applyFilesPanelModeState(state: RuntimeState): void {
   const isEditPage = isEditWorkspacePageActive(state);
+  const isIndexPage = isIndexPageActive(state);
   const isDocsPage = isDocsPageActive(state);
   state.layout.filesTitleEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.explorer.title")
@@ -1123,10 +1147,14 @@ function applyFilesPanelModeState(state: RuntimeState): void {
   state.layout.filesActionsEl.hidden = !isEditPage;
   state.layout.filesSearchInputEl.placeholder = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.workspace.search")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.search") : getViewerV2Text(state.locale, "layout.files.search.generated"));
+    : (isDocsPage
+      ? getViewerV2Text(state.locale, "files.mode.docs.search")
+      : (isIndexPage ? getViewerV2Text(state.locale, "files.mode.index.search") : getViewerV2Text(state.locale, "layout.files.search.generated")));
   state.layout.filesEmptyEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.workspace.empty")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.empty") : getViewerV2Text(state.locale, "layout.files.empty.generated"));
+    : (isDocsPage
+      ? getViewerV2Text(state.locale, "files.mode.docs.empty")
+      : (isIndexPage ? getViewerV2Text(state.locale, "files.mode.index.empty") : getViewerV2Text(state.locale, "layout.files.empty.generated")));
   state.layout.exportButtonEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.workspace.export")
     : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
@@ -2169,6 +2197,10 @@ function buildShareUrl(state: RuntimeState): {
     return { url: url.toString(), workspaceMeta: null };
   }
 
+  if (isIndexPageActive(state)) {
+    return { url: url.toString(), workspaceMeta: null };
+  }
+
   let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
   if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
     shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
@@ -2197,6 +2229,10 @@ async function copyShareLink(state: RuntimeState): Promise<void> {
   }
   if (isDocsPageActive(state)) {
     setStatus(state, text(state, "status.share.copied.document"));
+    return;
+  }
+  if (isIndexPageActive(state)) {
+    setStatus(state, text(state, "status.share.copied.code"));
     return;
   }
   setStatus(state, text(state, "status.share.copied.code"));
@@ -2401,14 +2437,18 @@ function ensureWorkspaceDefaultEditMode(state: RuntimeState): void {
 }
 
 function applyWorkbenchPageState(state: RuntimeState): void {
-  // Shader Viewer/Workspaces use Monaco page. Documents uses markdown page.
+  // Shader Viewer/Workspaces use Monaco page. Index/Documents are non-editor pages.
   hideWorkspaceContextMenu(state);
+  const isIndexPage = isIndexPageActive(state);
   const isDocsPage = isDocsPageActive(state);
-  state.layout.codePageEl.classList.toggle("is-active", !isDocsPage);
-  state.layout.codePageEl.hidden = isDocsPage;
+  const isCodePage = !isDocsPage && !isIndexPage;
+  state.layout.codePageEl.classList.toggle("is-active", isCodePage);
+  state.layout.codePageEl.hidden = !isCodePage;
+  state.layout.indexPageEl.classList.toggle("is-active", isIndexPage);
+  state.layout.indexPageEl.hidden = !isIndexPage;
   state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
   state.layout.docsPageEl.hidden = !isDocsPage;
-  state.layout.tabStripEl.hidden = isDocsPage;
+  state.layout.tabStripEl.hidden = !isCodePage;
   state.layout.symbolsPageEl.classList.remove("is-active");
   state.layout.shortcutsPageEl.classList.remove("is-active");
   state.layout.symbolsPageEl.hidden = true;
@@ -2418,6 +2458,8 @@ function applyWorkbenchPageState(state: RuntimeState): void {
   applyEditorModeState(state, false);
   if (isDocsPage) {
     renderActiveHelpDoc(state);
+  } else if (isIndexPage) {
+    renderIndexPage(state);
   } else {
     applyAllKnownDiagnostics(state);
   }
@@ -2425,7 +2467,7 @@ function applyWorkbenchPageState(state: RuntimeState): void {
   renderEditorQuickStart(state);
   // Page visibility changes impact Monaco viewport size.
   window.requestAnimationFrame(() => {
-    if (!isDocsPage) {
+    if (isCodePage) {
       state.editor.layout();
     }
   });
@@ -2497,6 +2539,104 @@ function updateSymbolsPageState(state: RuntimeState): void {
   }
   state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "layout.symbols.summary.loading");
   state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "layout.symbols.detail.loading");
+}
+
+function syncIndexKindFilterOptions(state: RuntimeState): void {
+  const select = state.layout.indexKindSelectEl;
+  const previous = String(state.indexKindFilter || "all").trim().toLowerCase() || "all";
+  const options = collectIndexKindOptions(state.projectIndexEntries);
+  select.innerHTML = "";
+  for (const optionValue of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = optionValue === "all"
+      ? text(state, "index.kind.all")
+      : optionValue;
+    select.appendChild(option);
+  }
+  state.indexKindFilter = options.includes(previous) ? previous : "all";
+  select.value = state.indexKindFilter;
+}
+
+async function openIndexEntryInViewer(state: RuntimeState, entry: ViewerV2IndexSymbolEntry): Promise<void> {
+  if (!state.documentState.filesById.has(entry.fileId)) return;
+  state.workbenchState.activePageId = "code";
+  applyWorkbenchPageState(state);
+  renderFeatureNavigation(state);
+  syncActivePageRoutePath(state);
+  await navigateToEntry(state, {
+    fileId: entry.fileId,
+    line: entry.line,
+    col: entry.col,
+  }, {
+    trackHistory: true,
+    clearForward: true,
+  });
+}
+
+function renderIndexPage(state: RuntimeState): void {
+  state.layout.indexTitleEl.textContent = text(state, "index.title");
+  state.layout.indexDescriptionEl.textContent = text(state, "index.description");
+  syncIndexKindFilterOptions(state);
+
+  const isLoading = !state.projectSymbolsReady && !state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
+  const isFailed = state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
+
+  if (isLoading) {
+    state.layout.indexListEl.innerHTML = "";
+    state.layout.indexSummaryEl.textContent = text(state, "index.summary.loading");
+    state.layout.indexEmptyEl.textContent = text(state, "index.empty.loading");
+    state.layout.indexEmptyEl.hidden = false;
+    return;
+  }
+
+  if (isFailed) {
+    state.layout.indexListEl.innerHTML = "";
+    state.layout.indexSummaryEl.textContent = text(state, "index.summary.failed");
+    state.layout.indexEmptyEl.textContent = text(state, "index.empty.failed");
+    state.layout.indexEmptyEl.hidden = false;
+    return;
+  }
+
+  const result = renderSymbolIndexPage({
+    entries: state.projectIndexEntries,
+    query: state.indexQuery,
+    kindFilter: state.indexKindFilter,
+    maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
+    listEl: state.layout.indexListEl,
+    emptyEl: state.layout.indexEmptyEl,
+    onNavigate: (entry) => {
+      void openIndexEntryInViewer(state, entry);
+    },
+    getPositionLabel: (entry) => text(state, "index.item.position", {
+      fileId: entry.fileId,
+      line: entry.line,
+      col: entry.col,
+    }),
+    goToLabel: text(state, "index.item.goTo"),
+  });
+
+  if (result.visible === 0) {
+    state.layout.indexEmptyEl.textContent = text(state, "index.empty.filtered");
+    state.layout.indexEmptyEl.hidden = false;
+  }
+
+  const kindLabel = state.indexKindFilter === "all"
+    ? text(state, "index.kindLabel.all")
+    : state.indexKindFilter;
+  if (result.truncated) {
+    state.layout.indexSummaryEl.textContent = text(state, "index.summary.truncated", {
+      visible: result.visible,
+      matched: result.matched,
+      total: result.total,
+    });
+  } else {
+    state.layout.indexSummaryEl.textContent = text(state, "index.summary.ready", {
+      visible: result.visible,
+      total: result.total,
+      kind: kindLabel,
+    });
+  }
 }
 
 function focusFilesSearch(state: RuntimeState): void {
@@ -3318,8 +3458,13 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectSymbolCount = loaded.symbolCount;
     state.projectReferenceCount = loaded.referenceCount;
     state.projectChunkCount = loaded.chunkCount;
+    state.projectIndexEntries = buildProjectIndexEntriesFromDomains(loaded.domains, {
+      isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
+    });
+    syncIndexKindFilterOptions(state);
     hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
+    renderIndexPage(state);
 
     const sourceLabel = loaded.source === "schema-4.0"
       ? text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
@@ -3342,8 +3487,11 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectSymbolCount = 0;
     state.projectReferenceCount = 0;
     state.projectChunkCount = 0;
+    state.projectIndexEntries = [];
+    syncIndexKindFilterOptions(state);
     hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
+    renderIndexPage(state);
     const message = error instanceof Error ? error.message : String(error);
     setStatus(state, text(state, "status.symbol.failed.withReason", { message }));
     scheduleActiveFileStatusRefresh(state, 1800);
@@ -3941,6 +4089,18 @@ function registerUiBindings(state: RuntimeState): void {
     renderFilesList(state, state.documentState.currentFileId);
   });
 
+  state.layout.indexSearchInputEl.addEventListener("input", () => {
+    state.indexQuery = state.layout.indexSearchInputEl.value || "";
+    if (!isIndexPageActive(state)) return;
+    renderIndexPage(state);
+  });
+
+  state.layout.indexKindSelectEl.addEventListener("change", () => {
+    state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
+    if (!isIndexPageActive(state)) return;
+    renderIndexPage(state);
+  });
+
   state.layout.filesToggleButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
     state.uiState.filesCollapsed = !state.uiState.filesCollapsed;
@@ -4305,6 +4465,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,
+    projectIndexEntries: [],
+    indexQuery: "",
+    indexKindFilter: "all",
     projectConfigEpoch: 0,
     projectConfigInFlight: false,
     semanticTokenCacheByFileId: new Map(),
@@ -4345,7 +4508,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   registerVirtualWorkspaceFiles(state);
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId || !!deepLink.line || !!deepLink.col || !!deepLink.workspacePayload;
-  if (!hasExplicitDeepLinkLocation && state.workbenchState.activePageId !== "docs") {
+  if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPage(state.workbenchState.activePageId)) {
     const savedSession = readWorkbenchSessionSnapshot(state, state.workbenchState.activePageId);
     if (savedSession) {
       restoreWorkbenchSessionSnapshot(state, savedSession);

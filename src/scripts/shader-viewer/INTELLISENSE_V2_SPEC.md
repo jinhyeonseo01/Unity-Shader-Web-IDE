@@ -15,10 +15,12 @@ Non-scope: v1 viewer bootstrap.
 - Korean:
   - `/ide/` (Shader Viewer, read-only)
   - `/ide/workspaces/` (Workspaces, editable)
+  - `/ide/index/` (Schema 4.0 symbol index search)
   - `/ide/docs/` (Documents)
 - English:
   - `/en/ide/`
   - `/en/ide/workspaces/`
+  - `/en/ide/index/`
   - `/en/ide/docs/`
 - Legacy `/viewer-v2` routes redirect to `/ide`.
 
@@ -45,6 +47,8 @@ Monaco Main Thread
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
+- Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
+- Symbol index list rendering is isolated in `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`.
 
 ### 3.2 Worker (`worker/**`)
 
@@ -178,6 +182,8 @@ Notifications:
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- Index (`/ide/index`, `/en/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
+- Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.
@@ -193,6 +199,14 @@ Notifications:
 - Documents (`/ide/docs`) markdown content is sourced from physical files:
   - `src/scripts/shader-viewer-v2/docs/content/<locale>/*.md`
   - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
+
+## 9.1 Index Page Flow
+
+1. Worker hydration loads schema 4.0 domains/types/bindings and configures project state.
+2. Main thread converts hydrated domain symbols to index entries through `buildProjectIndexEntries` (pure shaping, deterministic sort, dedupe).
+3. Index kind options are derived from current entries through `collectIndexKindOptions`.
+4. Index page rendering uses `renderSymbolIndexPage` and applies query/kind filter with a bounded visible result cap.
+5. `Go to location` from an index entry switches page to `code` and opens the target file/line/col via shared navigation flow (`navigateToEntry`).
 
 ## 10. Highlighting Policy
 

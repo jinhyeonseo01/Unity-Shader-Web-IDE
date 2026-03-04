@@ -1,5 +1,5 @@
 export type IdeLocale = "ko" | "en";
-export type IdeWorkbenchPage = "code" | "edit" | "docs";
+export type IdeWorkbenchPage = "code" | "edit" | "index" | "docs";
 
 type IdePageRouteMap = Record<IdeLocale, Record<IdeWorkbenchPage, string>>;
 
@@ -8,11 +8,13 @@ export const IDE_PAGE_ROUTES: IdePageRouteMap = {
   ko: {
     code: "/ide/",
     edit: "/ide/workspaces/",
+    index: "/ide/index/",
     docs: "/ide/docs/",
   },
   en: {
     code: "/en/ide/",
     edit: "/en/ide/workspaces/",
+    index: "/en/ide/index/",
     docs: "/en/ide/docs/",
   },
 };
@@ -22,9 +24,11 @@ export type IdeRootDataset = {
   workbenchPage: IdeWorkbenchPage;
   routeKoCode: string;
   routeKoEdit: string;
+  routeKoIndex: string;
   routeKoDocs: string;
   routeEnCode: string;
   routeEnEdit: string;
+  routeEnIndex: string;
   routeEnDocs: string;
 };
 
@@ -42,9 +46,11 @@ export function buildIdeRootDataset(locale: IdeLocale, workbenchPage: IdeWorkben
     workbenchPage,
     routeKoCode: IDE_PAGE_ROUTES.ko.code,
     routeKoEdit: IDE_PAGE_ROUTES.ko.edit,
+    routeKoIndex: IDE_PAGE_ROUTES.ko.index,
     routeKoDocs: IDE_PAGE_ROUTES.ko.docs,
     routeEnCode: IDE_PAGE_ROUTES.en.code,
     routeEnEdit: IDE_PAGE_ROUTES.en.edit,
+    routeEnIndex: IDE_PAGE_ROUTES.en.index,
     routeEnDocs: IDE_PAGE_ROUTES.en.docs,
   };
 }
@@ -61,4 +67,3 @@ export function toAbsoluteSeoUrl(pathname: string, astroSite: URL | undefined, a
     ? new URL(normalizedPath, astroSite).toString()
     : new URL(normalizedPath, astroUrl).toString();
 }
-
