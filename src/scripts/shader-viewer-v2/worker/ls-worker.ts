@@ -157,8 +157,9 @@ function handleRequest(message: LSAnyRequest): void {
         return;
       }
       default: {
-        const unknown = message as any;
-        respondError(Number(unknown?.id || 0), `Unknown method: ${String(unknown?.method || "unknown")}`);
+        const unknownMethod = (message as { method?: unknown }).method;
+        respondError(0, `Unknown method: ${String(unknownMethod || "unknown")}`);
+        return;
       }
     }
   } catch (error) {

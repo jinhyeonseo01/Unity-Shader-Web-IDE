@@ -4,14 +4,12 @@ import type {
   LSMethod,
   LSRequest,
   LSRequestMap,
-  LSResponse,
-  LSErrorResponse,
   LSNotification,
   LSWorkerIncoming,
 } from "./protocol";
 
 type Pending = {
-  resolve: (value: any) => void;
+  resolve: (value: unknown) => void;
   reject: (error: unknown) => void;
 };
 
@@ -52,7 +50,7 @@ export class ShaderViewerV2LsClient {
     const id = this.nextRequestId++;
     const message: LSRequest<M> = { id, method, payload };
     const promise = new Promise<LSRequestMap[M]["result"]>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
     });
     this.worker.postMessage(message as LSAnyRequest);
     return promise;
@@ -70,11 +68,11 @@ export class ShaderViewerV2LsClient {
     }
     this.pending.delete(message.id);
 
-    if ((message as LSErrorResponse).ok === false) {
-      pending.reject(new Error((message as LSErrorResponse).error || "worker request failed"));
+    if (message.ok === false) {
+      pending.reject(new Error(message.error || "worker request failed"));
       return;
     }
-    pending.resolve((message as LSResponse).result);
+    pending.resolve(message.result);
   }
 
   private handleNotification(notification: LSNotification): void {

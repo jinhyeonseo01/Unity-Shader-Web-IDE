@@ -64,6 +64,11 @@ Monaco Main Thread
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
 - Symbol index list rendering is isolated in `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`.
+- Quick Start file grouping and tab-id rules are isolated in `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`.
+- Workbench session snapshot/storage helpers are isolated in:
+  - `src/scripts/shader-viewer-v2/state/session-storage.ts`
+  - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
+- Shared runtime fetch/retry helpers are centralized in `src/scripts/shared/http/fetch-json.ts`.
 
 ### 3.2 Worker (`worker/**`)
 
@@ -302,6 +307,7 @@ Notifications:
 - `tools/verify-shader-viewer-index-v2.mjs`
 - `tools/collect-unity-language-catalog.mjs`
 - `tools/check-ide-workbench-layout.mjs`
+- `tools/check-no-v1-viewer-runtime.mjs`
 
 See `tools/GENERATION_SCRIPTS_SPEC.md` for pipeline-level contracts.
 

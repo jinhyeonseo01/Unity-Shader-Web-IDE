@@ -43,6 +43,20 @@ import {
   type ViewerV2WorkbenchSurfaceMode,
   type ViewerV2WorkbenchPageId,
 } from "./state/workbench-state";
+import {
+  normalizeTabCursor,
+  safeSessionStorageGet,
+  safeSessionStorageRemove,
+  safeSessionStorageSet,
+  toWorkbenchSessionStorageKey,
+  type ViewerV2TabCursor,
+  type WorkbenchSessionSnapshotV1,
+} from "./state/session-storage";
+import {
+  buildWorkbenchSessionSnapshot as buildWorkbenchSessionSnapshotCore,
+  parseWorkbenchSessionSnapshot as parseWorkbenchSessionSnapshotCore,
+  restoreWorkbenchSessionSnapshot as restoreWorkbenchSessionSnapshotCore,
+} from "./state/workbench-session";
 import { ensureTabFileOpen, moveTabFileToEnd, reorderTabFiles } from "./state/tab-strip-state";
 import { mountViewerV2Layout } from "./ui/layout";
 import { renderFeatureNav } from "./ui/feature-nav";
@@ -158,6 +172,12 @@ import {
   dispatchShaderRefGraphSetRoot,
 } from "./graph/events";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
+import {
+  buildQuickStartGroups,
+  isQuickStartTabId,
+  QUICK_START_TAB_ID,
+  type QuickStartGroup,
+} from "./bootstrap/quick-start";
 
 type MonacoLike = any;
 
@@ -167,26 +187,7 @@ type ViewerV2NavigationEntry = {
   col: number;
 };
 
-type ViewerV2TabCursor = {
-  line: number;
-  col: number;
-};
-
-type WorkbenchSessionSnapshotV1 = {
-  schemaVersion: "1";
-  pageId: ViewerV2WorkbenchPageId;
-  openTabFileIds: string[];
-  activeTabFileId: string | null;
-  tabCursorByFileId: Record<string, ViewerV2TabCursor>;
-  updatedAt: string;
-};
-
 type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<ViewerV2WorkbenchPageId, string>>;
-
-type QuickStartGroup = {
-  kind: "shader" | "hlsl" | "compute" | "fullscreen" | "ui" | "cg";
-  fileIds: string[];
-};
 
 type RuntimeState = {
   root: HTMLElement;
@@ -289,10 +290,8 @@ const WORKSPACE_EDITOR_TAB_SIZE = 4;
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
 const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
-const WORKBENCH_SESSION_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-session.v1";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
-const QUICK_START_TAB_ID = "__svv2_quick_start__";
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
 const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
 const DEFINITION_NAV_COMMAND_IDS = [
@@ -304,152 +303,6 @@ const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.openDeclarationToTheSide",
 ] as const;
 let definitionNavigationDebugEnabledCache: boolean | null = null;
-
-function toLowerPath(path: string): string {
-  return String(path || "").replace(/\\/g, "/").toLowerCase();
-}
-
-function getFileExtension(fileId: string): string {
-  const normalized = toLowerPath(fileId);
-  const dot = normalized.lastIndexOf(".");
-  return dot >= 0 ? normalized.slice(dot) : "";
-}
-
-function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGroup[] {
-  const used = new Set<string>();
-  const shader: string[] = [];
-  const hlsl: string[] = [];
-  const compute: string[] = [];
-  const fullscreen: string[] = [];
-  const ui: string[] = [];
-  const cg: string[] = [];
-
-  const pick = (bucket: string[], predicate: (fileId: string) => boolean): void => {
-    const entry = files.find((file) => {
-      const fileId = file.fileId;
-      return !used.has(fileId) && predicate(fileId);
-    });
-    if (!entry) return;
-    used.add(entry.fileId);
-    bucket.push(entry.fileId);
-  };
-
-  const fillByExtension = (bucket: string[], extList: string[], maxCount: number): void => {
-    for (const file of files) {
-      if (bucket.length >= maxCount) break;
-      const fileId = file.fileId;
-      if (used.has(fileId)) continue;
-      const ext = getFileExtension(fileId);
-      if (!extList.includes(ext)) continue;
-      used.add(fileId);
-      bucket.push(fileId);
-    }
-  };
-
-  const fillByPredicate = (bucket: string[], predicate: (fileId: string) => boolean, maxCount: number): void => {
-    for (const file of files) {
-      if (bucket.length >= maxCount) break;
-      const fileId = file.fileId;
-      if (used.has(fileId)) continue;
-      if (!predicate(fileId)) continue;
-      used.add(fileId);
-      bucket.push(fileId);
-    }
-  };
-
-  const pickByRegexList = (bucket: string[], patterns: RegExp[]): void => {
-    for (const pattern of patterns) {
-      pick(bucket, (fileId) => pattern.test(fileId));
-    }
-  };
-
-  // Prefer representative files first so quick-start stays stable and useful across versions.
-  pickByRegexList(fullscreen, [
-    /<URP>\/Shaders\/PostProcessing\/FinalPost\.shader$/i,
-    /<URP>\/Shaders\/PostProcessing\/UberPost\.shader$/i,
-    /<URP>\/Shaders\/PostProcessing\/TemporalAA\.shader$/i,
-    /<URP>\/Shaders\/Utils\/Blit\.shader$/i,
-    /<URP>\/Shaders\/Utils\/CoreBlit\.shader$/i,
-    /<URP>\/ShaderLibrary\/Debug\/DebuggingFullscreen\.hlsl$/i,
-  ]);
-  fillByPredicate(
-    fullscreen,
-    (fileId) => /postprocessing|fullscreen|(?:^|\/)blit/i.test(fileId) && /\.(shader|hlsl|hlsli)$/i.test(fileId),
-    8,
-  );
-
-  pickByRegexList(ui, [
-    /<URP>\/Shaders\/2D\/Sprite-Lit-Default\.shader$/i,
-    /<URP>\/Shaders\/2D\/Sprite-Unlit-Default\.shader$/i,
-    /<URP>\/Shaders\/2D\/Sprite-Mask\.shader$/i,
-    /<URP>\/Shaders\/2D\/Shadow2D-Shadow-Sprite\.shader$/i,
-    /<URP>\/Shaders\/2D\/Shadow2D-Unshadow-Sprite\.shader$/i,
-    /<URP>\/Shaders\/2D\/Include\/SpriteMaskShared\.hlsl$/i,
-  ]);
-  fillByPredicate(
-    ui,
-    (fileId) => /\/2d\//i.test(fileId) && /\.(shader|hlsl|hlsli)$/i.test(fileId),
-    6,
-  );
-
-  fillByExtension(cg, [".cg", ".cginc"], 4);
-
-  pickByRegexList(shader, [
-    /<URP>\/Shaders\/Lit\.shader$/i,
-    /<URP>\/Shaders\/SimpleLit\.shader$/i,
-    /<URP>\/Shaders\/Unlit\.shader$/i,
-    /<URP>\/Shaders\/ComplexLit\.shader$/i,
-    /<URP>\/Shaders\/BakedLit\.shader$/i,
-    /<URP>\/Shaders\/Particles\/ParticlesLit\.shader$/i,
-    /<URP>\/Shaders\/Particles\/ParticlesSimpleLit\.shader$/i,
-    /<URP>\/Shaders\/Particles\/ParticlesUnlit\.shader$/i,
-    /<URP>\/Shaders\/Terrain\/TerrainLit\.shader$/i,
-    /<URP>\/Shaders\/Utils\/ScreenSpaceAmbientOcclusion\.shader$/i,
-  ]);
-  fillByExtension(shader, [".shader"], 10);
-
-  pickByRegexList(hlsl, [
-    /<URP>\/Shaders\/ShadowCasterPass\.hlsl$/i,
-    /<URP>\/Shaders\/DepthOnlyPass\.hlsl$/i,
-    /<URP>\/Shaders\/DepthNormalsPass\.hlsl$/i,
-    /<URP>\/Shaders\/LitDepthNormalsPass\.hlsl$/i,
-    /<URP>\/Shaders\/SimpleLitDepthNormalsPass\.hlsl$/i,
-    /<URP>\/Shaders\/UnlitDepthNormalsPass\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/SSAO\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/Core\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/Lighting\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/Shadows\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/BRDF\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/Input\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/SurfaceInput\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/RealtimeLights\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/GlobalIllumination\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/SpaceTransforms\.hlsl$/i,
-    /<URP>\/ShaderLibrary\/UnityInput\.hlsl$/i,
-    /<URP>\/Shaders\/LitInput\.hlsl$/i,
-    /<URP>\/Shaders\/SimpleLitInput\.hlsl$/i,
-    /<URP>\/Shaders\/UnlitInput\.hlsl$/i,
-    /<CORE>\/ShaderLibrary\/Common\.hlsl$/i,
-    /<CORE>\/ShaderLibrary\/Color\.hlsl$/i,
-  ]);
-  fillByExtension(hlsl, [".hlsl", ".hlsli", ".cginc"], 12);
-
-  pick(compute, (fileId) => /(?:^|\/).*\.compute$/i.test(fileId));
-  fillByExtension(compute, [".compute"], 3);
-
-  return [
-    { kind: "shader", fileIds: shader },
-    { kind: "hlsl", fileIds: hlsl },
-    { kind: "fullscreen", fileIds: fullscreen },
-    { kind: "ui", fileIds: ui },
-    { kind: "cg", fileIds: cg },
-    { kind: "compute", fileIds: compute },
-  ];
-}
-
-function isQuickStartTabId(fileId: string | null | undefined): boolean {
-  return String(fileId || "") === QUICK_START_TAB_ID;
-}
 
 function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -581,44 +434,6 @@ function toWorkerPosition(position: { lineNumber: number; column: number }) {
   return { line: position.lineNumber, col: position.column };
 }
 
-function safeSessionStorageGet(key: string): string | null {
-  try {
-    return window.sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeSessionStorageSet(key: string, value: string): void {
-  try {
-    window.sessionStorage.setItem(key, value);
-  } catch {
-    // Ignore storage failures in private mode or strict browser settings.
-  }
-}
-
-function safeSessionStorageRemove(key: string): void {
-  try {
-    window.sessionStorage.removeItem(key);
-  } catch {
-    // Ignore storage failures in private mode or strict browser settings.
-  }
-}
-
-function toWorkbenchSessionStorageKey(
-  versionDir: string,
-  pageId: ViewerV2WorkbenchPageId,
-): string {
-  return `${WORKBENCH_SESSION_STORAGE_KEY_PREFIX}:${String(versionDir || "")}:${pageId}`;
-}
-
-function normalizeTabCursor(line: number, col: number): ViewerV2TabCursor {
-  return {
-    line: Math.max(1, Math.floor(Number(line || 1))),
-    col: Math.max(1, Math.floor(Number(col || 1))),
-  };
-}
-
 function isWorkbenchTabFileRestorable(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId,
@@ -645,33 +460,15 @@ function captureActiveEditorCursor(state: RuntimeState): void {
 function buildWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId,
-): WorkbenchSessionSnapshotV1 {
+): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> {
   captureActiveEditorCursor(state);
-  const dedupedOpenTabFileIds: string[] = [];
-  const seen = new Set<string>();
-  for (const fileId of state.workbenchState.openTabFileIds) {
-    if (seen.has(fileId)) continue;
-    if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) continue;
-    seen.add(fileId);
-    dedupedOpenTabFileIds.push(fileId);
-  }
-  const activeTabFileId = state.workbenchState.activeTabFileId
-    && isWorkbenchTabFileRestorable(state, pageId, state.workbenchState.activeTabFileId)
-    ? state.workbenchState.activeTabFileId
-    : (dedupedOpenTabFileIds[0] || null);
-  const tabCursorByFileId: Record<string, ViewerV2TabCursor> = {};
-  for (const [fileId, cursor] of state.tabCursorByFileId.entries()) {
-    if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) continue;
-    tabCursorByFileId[fileId] = normalizeTabCursor(cursor.line, cursor.col);
-  }
-  return {
-    schemaVersion: "1",
+  return buildWorkbenchSessionSnapshotCore(
     pageId,
-    openTabFileIds: dedupedOpenTabFileIds,
-    activeTabFileId,
-    tabCursorByFileId,
-    updatedAt: new Date().toISOString(),
-  };
+    state.workbenchState.openTabFileIds,
+    state.workbenchState.activeTabFileId,
+    state.tabCursorByFileId,
+    (fileId) => isWorkbenchTabFileRestorable(state, pageId, fileId),
+  );
 }
 
 function persistWorkbenchSessionSnapshot(
@@ -687,61 +484,25 @@ function persistWorkbenchSessionSnapshot(
 function readWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId,
-): WorkbenchSessionSnapshotV1 | null {
+): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null {
   if (!isEditorWorkbenchPageId(pageId)) return null;
   const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
   const raw = safeSessionStorageGet(key);
   if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<WorkbenchSessionSnapshotV1> | null;
-    if (!parsed || parsed.schemaVersion !== "1" || parsed.pageId !== pageId) return null;
-    const openTabFileIds = Array.isArray(parsed.openTabFileIds)
-      ? parsed.openTabFileIds.filter((fileId) => typeof fileId === "string")
-      : [];
-    const activeTabFileId = typeof parsed.activeTabFileId === "string" ? parsed.activeTabFileId : null;
-    const tabCursorByFileId = typeof parsed.tabCursorByFileId === "object" && parsed.tabCursorByFileId
-      ? parsed.tabCursorByFileId
-      : {};
-    return {
-      schemaVersion: "1",
-      pageId,
-      openTabFileIds,
-      activeTabFileId,
-      tabCursorByFileId: tabCursorByFileId as Record<string, ViewerV2TabCursor>,
-      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
-    };
-  } catch {
-    return null;
-  }
+  return parseWorkbenchSessionSnapshotCore(raw, pageId);
 }
 
 function restoreWorkbenchSessionSnapshot(
   state: RuntimeState,
-  snapshot: WorkbenchSessionSnapshotV1,
+  snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>,
 ): boolean {
   if (!snapshot || !isEditorWorkbenchPageId(snapshot.pageId)) return false;
-  const openTabFileIds: string[] = [];
-  const seen = new Set<string>();
-  for (const fileId of snapshot.openTabFileIds || []) {
-    if (typeof fileId !== "string") continue;
-    if (seen.has(fileId)) continue;
-    if (!isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId)) continue;
-    seen.add(fileId);
-    openTabFileIds.push(fileId);
-  }
-  const activeTabFileId = snapshot.activeTabFileId
-    && isWorkbenchTabFileRestorable(state, snapshot.pageId, snapshot.activeTabFileId)
-    ? snapshot.activeTabFileId
-    : (openTabFileIds[0] || null);
-
-  state.tabCursorByFileId.clear();
-  for (const [fileId, rawCursor] of Object.entries(snapshot.tabCursorByFileId || {})) {
-    if (!isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId)) continue;
-    const line = Number((rawCursor as any)?.line);
-    const col = Number((rawCursor as any)?.col);
-    if (!Number.isFinite(line) || !Number.isFinite(col)) continue;
-    state.tabCursorByFileId.set(fileId, normalizeTabCursor(line, col));
-  }
+  const restored = restoreWorkbenchSessionSnapshotCore(
+    snapshot,
+    (fileId) => isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId),
+  );
+  const { openTabFileIds, activeTabFileId, tabCursorByFileId } = restored;
+  state.tabCursorByFileId = tabCursorByFileId;
 
   state.workbenchState.openTabFileIds = openTabFileIds;
   state.workbenchState.activeTabFileId = activeTabFileId;
@@ -3100,7 +2861,7 @@ async function loadFilePayload(state: RuntimeState, fileId: string): Promise<Vie
     throw new Error(`Unknown fileId: ${fileId}`);
   }
 
-  const promise = fetchJson<ViewerV2FilePayload>(entry.filePath).then((payload) => {
+  const promise = fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath).then((payload) => {
     state.documentState.filePayloadCache.set(fileId, payload);
     state.filePayloadPromises.delete(fileId);
     return payload;

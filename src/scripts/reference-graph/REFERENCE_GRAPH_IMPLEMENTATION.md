@@ -26,7 +26,10 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `types.ts`: minimal graph runtime types.
 - `reference-graph-core.ts`: pure graph model/traversal/layout scoring.
 - `reference-graph-force.ts`: pure force simulation and geometry update helpers.
+- `i18n.ts`: graph locale/text catalog and formatting helpers (`ko/en/zh/ja`).
+- `url-state.ts`: URL option parsing for layout/traversal/representative modes.
 - `reference-graph.ts`: UI orchestration, event wiring, URL sync, rendering loop.
+- `../shared/http/fetch-json.ts`: shared no-store JSON fetch helper.
 - `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
 
 Compatibility pointer:

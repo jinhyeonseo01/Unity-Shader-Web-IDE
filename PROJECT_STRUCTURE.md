@@ -39,8 +39,13 @@ This document keeps only the information needed to understand project architectu
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
+- Bootstrap support modules:
+  - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
+  - `src/scripts/shader-viewer-v2/state/session-storage.ts`
+  - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
 - Index page modules: `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`, `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
 - Workbench page-id parser/helpers: `src/scripts/shader-viewer-v2/state/workbench-state.ts`
+- Shared HTTP helper: `src/scripts/shared/http/fetch-json.ts`
 - Contract spec: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
@@ -49,6 +54,9 @@ This document keeps only the information needed to understand project architectu
 ### 3.3 Reference Graph Runtime
 
 - Runtime: `src/scripts/reference-graph/**`
+- Support modules:
+  - `src/scripts/reference-graph/i18n.ts`
+  - `src/scripts/reference-graph/url-state.ts`
 - Contract spec: `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - Uses `viewer-v2/manifest.json` include graph data.
 
