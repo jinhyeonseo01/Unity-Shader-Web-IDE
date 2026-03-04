@@ -27,6 +27,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `reference-graph-core.ts`: pure graph model/traversal/layout scoring.
 - `reference-graph-force.ts`: pure force simulation and geometry update helpers.
 - `reference-graph.ts`: UI orchestration, event wiring, URL sync, rendering loop.
+- `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
 
 Compatibility pointer:
 - `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md` remains pointer-only.
@@ -45,6 +46,8 @@ Compatibility pointer:
 
 - Pan/zoom/drag on graph canvas.
 - Root switching from node/search/history.
+- In IDE-embedded graph host (`.shader-viewer-v2-graph-root`), node file-link action navigates to v2 code viewer route (`/ide` or `/en/ide`) with `?file=<fileId>`.
+- In non-IDE hosts, node file-link action keeps using manifest `routePath` navigation.
 - Temporary node exclusion in session state only.
 - URL sync for root/depth/direction/view options.
 
@@ -56,15 +59,18 @@ Compatibility pointer:
   - auxiliary-primary (near tie)
   - non-primary reference edges
 - Root relevance scores are neighborhood-based and used for node emphasis.
+- File search should use prebuilt file-type buckets (`all/shader/hlsl/compute`) and prefix-narrowing query cache to reduce repeated full-list scoring on incremental typing.
 
 ## 7. Invariants
 
 1. Must not mutate source manifest.
 2. Rendering should degrade gracefully for dense graphs (no hard failure).
 3. Root/history transitions must preserve consistent graph state.
+4. IDE host embedding depends on fixed workbench row ownership; graph runtime must assume the main row is `toolbar/tabs/workbench/footer` with non-code tab-row collapse handled by host page mode.
 
 ## 8. Validation Commands
 
+- `pnpm check:ide-layout`
 - `pnpm check:refgraph-layout`
 - `pnpm check:refgraph-primary`
 

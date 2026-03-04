@@ -53,6 +53,10 @@ import type {
   ReferenceGraphManifest,
   ReferenceGraphShaderPassRange,
 } from "./types";
+import {
+  SHADER_REFGRAPH_SET_ROOT_EVENT,
+  type ShaderRefGraphSetRootDetail,
+} from "../shader-viewer-v2/graph/events";
 
 // Design and maintenance notes: ./REFERENCE_GRAPH_IMPLEMENTATION.md
 
@@ -229,14 +233,6 @@ type SelectRootFromInteractionOptions = {
   freezeMotion?: boolean;
 };
 
-type ExternalRootSelectionDetail = {
-  fileId?: string;
-  resetViewport?: boolean;
-  syncUrl?: boolean;
-  interactionBoost?: boolean;
-  historyMode?: RootHistoryMode;
-};
-
 const SVG_NS = "http://www.w3.org/2000/svg";
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
 
@@ -273,7 +269,6 @@ const NODE_ACTION_SLOT_STEP = 24;
 const NODE_ACTION_RIGHT_SLOT_X = NODE_WIDTH - 28;
 const NODE_ACTION_SLOT_Y = 7;
 const NODE_ACTION_ICON_OFFSET = 4;
-const EXTERNAL_SET_ROOT_EVENT = "shader-refgraph:set-root";
 
 const DEFAULT_FORCE_TUNING: ForceTuning = {
   center: 0.24,
@@ -2110,13 +2105,27 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   return rootButtonEl;
 }
 
-function appendRouteLink(nodeEl: SVGGElement, file: GraphFileMeta): void {
-  if (!file.routePath) return;
+function isIdeGraphHost(state: GraphRuntimeState): boolean {
+  return state.root.classList.contains("shader-viewer-v2-graph-root")
+    || !!state.root.closest(".shader-code-viewer-root--v2");
+}
+
+function buildGraphNodeLinkHref(state: GraphRuntimeState, file: GraphFileMeta): string {
+  if (isIdeGraphHost(state)) {
+    const url = new URL(withLocalePrefix("/ide/"), window.location.origin);
+    url.searchParams.set("file", file.fileId);
+    return `${url.pathname}${url.search}`;
+  }
+  return withLocalePrefix(file.routePath);
+}
+
+function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: GraphFileMeta): void {
+  if (!file.routePath && !isIdeGraphHost(state)) return;
 
   const linkEl = createSvgElement("a");
   linkEl.setAttribute("class", "shader-refgraph-node-link");
-  linkEl.setAttribute("href", withLocalePrefix(file.routePath));
-  linkEl.setAttribute("aria-label", `Open code page: ${file.fileId}`);
+  linkEl.setAttribute("href", buildGraphNodeLinkHref(state, file));
+  linkEl.setAttribute("aria-label", `Open in Shader Viewer V2: ${file.fileId}`);
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", String(resolveNodeActionSlotX(0)));
@@ -2389,7 +2398,7 @@ function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean
     nodeEl.appendChild(scoreEl);
 
     nodeEl.appendChild(createRootActionButton(state, meta.fileId));
-    appendRouteLink(nodeEl, meta);
+    appendRouteLink(state, nodeEl, meta);
     nodeEl.appendChild(createNodeRemoveButton(state, meta.fileId));
 
     nodeEl.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -3281,8 +3290,8 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   window.visualViewport?.addEventListener("resize", scheduleSettingsPanelClamp);
   window.visualViewport?.addEventListener("scroll", scheduleSettingsPanelClamp);
 
-  state.root.addEventListener(EXTERNAL_SET_ROOT_EVENT, (event: Event) => {
-    const detail = (event as CustomEvent<ExternalRootSelectionDetail>).detail || {};
+  state.root.addEventListener(SHADER_REFGRAPH_SET_ROOT_EVENT, (event: Event) => {
+    const detail = (event as CustomEvent<ShaderRefGraphSetRootDetail>).detail || {};
     const fileId = String(detail.fileId || "").trim();
     if (!fileId) return;
     selectRootFile(state, fileId, {
@@ -3450,6 +3459,7 @@ function registerUiHandlers(state: GraphRuntimeState): void {
     if (!state.currentLayout) return;
     fitViewportToBounds(state);
   });
+
 }
 
 // Bootstrap a single graph root: load data, initialize state, bind handlers, and render.

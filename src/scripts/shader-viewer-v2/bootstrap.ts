@@ -39,6 +39,8 @@ import {
   createInitialWorkbenchState,
   isEditorWorkbenchPageId,
   parseViewerV2WorkbenchPageId,
+  resolveViewerV2WorkbenchPageMode,
+  type ViewerV2WorkbenchSurfaceMode,
   type ViewerV2WorkbenchPageId,
 } from "./state/workbench-state";
 import { ensureTabFileOpen, moveTabFileToEnd, reorderTabFiles } from "./state/tab-strip-state";
@@ -49,13 +51,19 @@ import { renderOutlinePanel } from "./ui/outline-panel";
 import { renderTopTabs } from "./ui/top-tabs";
 import { renderDocsSitemap } from "./ui/docs-sitemap";
 import {
-  renderSymbolIndexPage,
+  renderSymbolIndexEntries,
   type ViewerV2IndexSymbolEntry,
 } from "./ui/symbol-index-page";
 import {
   buildProjectIndexEntries as buildProjectIndexEntriesFromDomains,
   collectIndexKindOptions,
 } from "./index/symbol-index-model";
+import {
+  createSymbolIndexQueryCache,
+  querySymbolIndex,
+  resetSymbolIndexQueryCache,
+  type SymbolIndexQueryCache,
+} from "./index/symbol-index-query";
 import {
   getViewerHelpCatalog,
   type ViewerHelpCatalog,
@@ -146,6 +154,9 @@ import {
   toWorkspaceFolderSelectionKey,
   type VirtualWorkspaceEntryKey,
 } from "./state/workspace-selection-state";
+import {
+  dispatchShaderRefGraphSetRoot,
+} from "./graph/events";
 
 type MonacoLike = any;
 
@@ -174,16 +185,6 @@ type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<ViewerV2WorkbenchPag
 type QuickStartGroup = {
   kind: "shader" | "hlsl" | "compute" | "fullscreen" | "ui" | "cg";
   fileIds: string[];
-};
-
-type GraphRootHistoryMode = "none" | "push";
-
-type GraphRootSelectionEventDetail = {
-  fileId?: string;
-  resetViewport?: boolean;
-  syncUrl?: boolean;
-  interactionBoost?: boolean;
-  historyMode?: GraphRootHistoryMode;
 };
 
 type RuntimeState = {
@@ -222,6 +223,9 @@ type RuntimeState = {
   projectReferenceCount: number;
   projectChunkCount: number;
   projectIndexEntries: ViewerV2IndexSymbolEntry[];
+  indexQueryCache: SymbolIndexQueryCache;
+  indexKindOptions: string[];
+  indexKindOptionsRenderKey: string;
   indexQuery: string;
   indexKindFilter: string;
   projectConfigEpoch: number;
@@ -276,7 +280,6 @@ const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const QUICK_START_TAB_ID = "__svv2_quick_start__";
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
-const GRAPH_SET_ROOT_EVENT = "shader-refgraph:set-root";
 
 function toLowerPath(path: string): string {
   return String(path || "").replace(/\\/g, "/").toLowerCase();
@@ -1117,16 +1120,20 @@ function isEditWorkspacePageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "edit";
 }
 
+function getWorkbenchSurfaceMode(state: RuntimeState): ViewerV2WorkbenchSurfaceMode {
+  return resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).surfaceMode;
+}
+
 function isIndexPageActive(state: RuntimeState): boolean {
-  return state.workbenchState.activePageId === "index";
+  return getWorkbenchSurfaceMode(state) === "index";
 }
 
 function isGraphPageActive(state: RuntimeState): boolean {
-  return state.workbenchState.activePageId === "graph";
+  return getWorkbenchSurfaceMode(state) === "graph";
 }
 
 function isDocsPageActive(state: RuntimeState): boolean {
-  return state.workbenchState.activePageId === "docs";
+  return getWorkbenchSurfaceMode(state) === "docs";
 }
 
 function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
@@ -1140,7 +1147,6 @@ function isEditorEditableContext(state: RuntimeState): boolean {
 
 function applyFilesPanelModeState(state: RuntimeState): void {
   const isEditPage = isEditWorkspacePageActive(state);
-  const isIndexPage = isIndexPageActive(state);
   const isDocsPage = isDocsPageActive(state);
   state.layout.filesTitleEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.explorer.title")
@@ -1153,12 +1159,12 @@ function applyFilesPanelModeState(state: RuntimeState): void {
     ? getViewerV2Text(state.locale, "files.mode.workspace.search")
     : (isDocsPage
       ? getViewerV2Text(state.locale, "files.mode.docs.search")
-      : (isIndexPage ? getViewerV2Text(state.locale, "files.mode.index.search") : getViewerV2Text(state.locale, "layout.files.search.generated")));
+      : getViewerV2Text(state.locale, "layout.files.search.generated"));
   state.layout.filesEmptyEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.workspace.empty")
     : (isDocsPage
       ? getViewerV2Text(state.locale, "files.mode.docs.empty")
-      : (isIndexPage ? getViewerV2Text(state.locale, "files.mode.index.empty") : getViewerV2Text(state.locale, "layout.files.empty.generated")));
+      : getViewerV2Text(state.locale, "layout.files.empty.generated"));
   state.layout.exportButtonEl.textContent = isEditPage
     ? getViewerV2Text(state.locale, "files.mode.workspace.export")
     : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
@@ -2467,15 +2473,13 @@ function selectGraphRootFromFilesPanel(state: RuntimeState, fileId: string): voi
   state.graphSelectedFileId = fileId;
   ensureGraphRootDataset(state);
   renderFilesList(state, fileId);
-  state.layout.graphRootEl.dispatchEvent(new CustomEvent<GraphRootSelectionEventDetail>(GRAPH_SET_ROOT_EVENT, {
-    detail: {
-      fileId,
-      resetViewport: true,
-      syncUrl: true,
-      interactionBoost: true,
-      historyMode: "push",
-    },
-  }));
+  dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, {
+    fileId,
+    resetViewport: true,
+    syncUrl: true,
+    interactionBoost: true,
+    historyMode: "push",
+  });
 }
 
 async function ensureGraphPageMounted(state: RuntimeState): Promise<void> {
@@ -2499,10 +2503,14 @@ async function ensureGraphPageMounted(state: RuntimeState): Promise<void> {
 function applyWorkbenchPageState(state: RuntimeState): void {
   // Shader Viewer/Workspaces use Monaco page. Index/Graph/Documents are non-editor pages.
   hideWorkspaceContextMenu(state);
-  const isIndexPage = isIndexPageActive(state);
-  const isGraphPage = isGraphPageActive(state);
-  const isDocsPage = isDocsPageActive(state);
-  const isCodePage = !isDocsPage && !isIndexPage && !isGraphPage;
+  const pageMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId);
+  const isIndexPage = pageMode.isIndexSurface;
+  const isGraphPage = pageMode.isGraphSurface;
+  const isDocsPage = pageMode.isDocsSurface;
+  const isCodePage = pageMode.isCodeSurface;
+  // Keep page-mode state in one place so CSS row ownership is deterministic across hidden tabs/pages.
+  state.layout.mainEl.dataset.svv2PageMode = pageMode.surfaceMode;
+  state.layout.shellEl.dataset.svv2PageMode = pageMode.surfaceMode;
   if (isGraphPage && !state.graphSelectedFileId) {
     ensureGraphRootDataset(state);
     state.graphSelectedFileId = String(state.layout.graphRootEl.dataset.fileId || "").trim() || null;
@@ -2619,15 +2627,19 @@ function updateSymbolsPageState(state: RuntimeState): void {
 function syncIndexKindFilterOptions(state: RuntimeState): void {
   const select = state.layout.indexKindSelectEl;
   const previous = String(state.indexKindFilter || "all").trim().toLowerCase() || "all";
-  const options = collectIndexKindOptions(state.projectIndexEntries);
-  select.innerHTML = "";
-  for (const optionValue of options) {
-    const option = document.createElement("option");
-    option.value = optionValue;
-    option.textContent = optionValue === "all"
-      ? text(state, "index.kind.all")
-      : optionValue;
-    select.appendChild(option);
+  const options = state.indexKindOptions.length > 0 ? state.indexKindOptions : ["all"];
+  const renderKey = `${state.locale}\u0000${options.join("\u0001")}`;
+  if (state.indexKindOptionsRenderKey !== renderKey || select.options.length !== options.length) {
+    select.innerHTML = "";
+    for (const optionValue of options) {
+      const option = document.createElement("option");
+      option.value = optionValue;
+      option.textContent = optionValue === "all"
+        ? text(state, "index.kind.all")
+        : optionValue;
+      select.appendChild(option);
+    }
+    state.indexKindOptionsRenderKey = renderKey;
   }
   state.indexKindFilter = options.includes(previous) ? previous : "all";
   select.value = state.indexKindFilter;
@@ -2673,10 +2685,14 @@ function renderIndexPage(state: RuntimeState): void {
     return;
   }
 
-  const result = renderSymbolIndexPage({
-    entries: state.projectIndexEntries,
-    query: state.indexQuery,
-    kindFilter: state.indexKindFilter,
+  const queryResult = querySymbolIndex(
+    state.indexQueryCache,
+    state.projectIndexEntries,
+    state.indexQuery,
+    state.indexKindFilter,
+  );
+  const result = renderSymbolIndexEntries({
+    entries: queryResult.entries,
     maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
     listEl: state.layout.indexListEl,
     emptyEl: state.layout.indexEmptyEl,
@@ -2702,13 +2718,13 @@ function renderIndexPage(state: RuntimeState): void {
   if (result.truncated) {
     state.layout.indexSummaryEl.textContent = text(state, "index.summary.truncated", {
       visible: result.visible,
-      matched: result.matched,
-      total: result.total,
+      matched: queryResult.matched,
+      total: queryResult.total,
     });
   } else {
     state.layout.indexSummaryEl.textContent = text(state, "index.summary.ready", {
       visible: result.visible,
-      total: result.total,
+      total: queryResult.total,
       kind: kindLabel,
     });
   }
@@ -2775,6 +2791,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function normalizeEditorZoomPercent(raw: unknown): number {
+  if (raw === null || raw === undefined) return DEFAULT_EDITOR_ZOOM_PERCENT;
+  if (typeof raw === "string" && raw.trim().length === 0) return DEFAULT_EDITOR_ZOOM_PERCENT;
   const parsed = typeof raw === "number" ? raw : Number(raw);
   if (!Number.isFinite(parsed)) return DEFAULT_EDITOR_ZOOM_PERCENT;
   return clamp(Math.round(parsed), MIN_EDITOR_ZOOM_PERCENT, MAX_EDITOR_ZOOM_PERCENT);
@@ -3540,6 +3558,9 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectIndexEntries = buildProjectIndexEntriesFromDomains(loaded.domains, {
       isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
     });
+    state.indexKindOptions = collectIndexKindOptions(state.projectIndexEntries);
+    state.indexKindOptionsRenderKey = "";
+    resetSymbolIndexQueryCache(state.indexQueryCache, state.projectIndexEntries);
     syncIndexKindFilterOptions(state);
     hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
@@ -3567,6 +3588,9 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     state.projectReferenceCount = 0;
     state.projectChunkCount = 0;
     state.projectIndexEntries = [];
+    state.indexKindOptions = ["all"];
+    state.indexKindOptionsRenderKey = "";
+    resetSymbolIndexQueryCache(state.indexQueryCache, state.projectIndexEntries);
     syncIndexKindFilterOptions(state);
     hideLoadingPopupUi(state.layout);
     updateSymbolsPageState(state);
@@ -4545,6 +4569,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectReferenceCount: 0,
     projectChunkCount: 0,
     projectIndexEntries: [],
+    indexQueryCache: createSymbolIndexQueryCache(),
+    indexKindOptions: ["all"],
+    indexKindOptionsRenderKey: "",
     indexQuery: "",
     indexKindFilter: "all",
     projectConfigEpoch: 0,

@@ -28,7 +28,7 @@ pnpm check:shader-viewer-index-v2
 ## 2. IDE Page Shows Empty File List
 
 1. Verify `viewer-v2/manifest.json` exists under target version.
-2. Verify `manifest.schemaVersion` is `"3.0"`.
+2. Verify `manifest.schemaVersion` is `"4.0"`.
 3. Verify `domainIndexPaths`, `typeTablePaths`, `bindingTablePaths` are present.
 4. Re-run v2 generation + verify command.
 5. Hard refresh browser to invalidate stale runtime cache.

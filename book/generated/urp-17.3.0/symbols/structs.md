@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core HLSL 구조체 정의/필드 목록 모�
 
 # URP HLSL Structs Index
 
-- 생성일: 2026-02-21
+- 생성일: 2026-03-04
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`

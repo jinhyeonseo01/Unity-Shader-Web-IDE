@@ -53,12 +53,33 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-main {
     display: grid;
+    /* Keep workbench layout deterministic even when intermediate rows are hidden (e.g. tabs on graph page). */
+    grid-template-areas:
+      "toolbar"
+      "tabs"
+      "workbench"
+      "footer";
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     height: 100%;
     min-width: 0;
     min-height: 0;
     border-left: 1px solid var(--svv2-border);
     overflow: hidden;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
+    grid-area: toolbar;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs {
+    grid-area: tabs;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="index"],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="graph"],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="docs"] {
+    /* Non-code pages hide tab strip; keep the row collapsed instead of relying on auto-placement side effects. */
+    grid-template-rows: auto 0 minmax(0, 1fr) auto;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-panel {
@@ -375,6 +396,66 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-language-select:focus-visible {
     border-color: #7aa3d8;
     box-shadow: inset 0 0 0 1px #7aa3d8;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    height: 1.52rem;
+    border: 1px solid #4d5564;
+    border-radius: 0.24rem;
+    background: #1e232c;
+    color: #e7edf8;
+    padding: 0 0.5rem;
+    text-decoration: none;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-link:visited {
+    color: #e7edf8;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-link:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-link:focus-visible {
+    border-color: #7aa3d8;
+    box-shadow: inset 0 0 0 1px #7aa3d8;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-icon-slot,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-external-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: #c4d8ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-icon-slot {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-external-slot {
+    width: 0.74rem;
+    height: 0.74rem;
+    color: #9eb9dd;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-icon-slot .shader-viewer-v2-action-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    stroke-width: 2;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-github-external-slot .shader-viewer-v2-action-icon {
+    width: 0.74rem;
+    height: 0.74rem;
+    stroke-width: 2;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-btn {
@@ -800,6 +881,7 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-workbench {
     /* Keep the code page row stretch-stable after top-nav insertion. */
+    grid-area: workbench;
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     min-width: 0;
@@ -1051,10 +1133,9 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-search--index {
-    border: 1px solid #3f4d62;
-    border-radius: 0.4rem;
-    background: rgba(20, 27, 36, 0.94);
-    padding: 0.34rem 0.48rem;
+    border: 0;
+    background: transparent;
+    padding: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-search--index .shader-viewer-v2-search-icon {
@@ -1063,10 +1144,10 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-search--index .shader-viewer-v2-search-input {
-    height: 1.9rem;
+    height: 2.58rem;
     border-color: #49576e;
     background: #181f28;
-    border-radius: 0.26rem;
+    border-radius: 0.4rem;
     font-size: 0.74rem;
     padding-right: 0.62rem;
   }
@@ -1143,6 +1224,30 @@
     flex: 1 1 22rem;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-link {
+    border: 0;
+    outline: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-name.shader-viewer-v2-index-link {
+    background: transparent;
+    padding: 0;
+    transition: color 120ms ease, text-decoration-color 120ms ease;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-name.shader-viewer-v2-index-link:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-name.shader-viewer-v2-index-link:focus-visible {
+    color: #cfe4ff;
+    text-decoration-color: rgba(207, 228, 255, 0.9);
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-domain {
     border: 1px solid #3f516c;
     border-radius: 999px;
@@ -1186,14 +1291,49 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-position.shader-viewer-v2-index-link {
+    cursor: pointer;
+    transition:
+      border-color 120ms ease,
+      background-color 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-position.shader-viewer-v2-index-link:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-position.shader-viewer-v2-index-link:focus-visible {
+    border-color: #6a92c8;
+    background: #24374f;
+    color: #f0f7ff;
+    box-shadow: inset 0 0 0 1px rgba(106, 146, 200, 0.58);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-go {
     text-transform: none;
-    letter-spacing: 0.02em;
-    font-size: 0.66rem;
-    min-height: 1.72rem;
-    padding-inline: 0.62rem;
+    letter-spacing: 0.04em;
+    font-size: 0.74rem;
+    font-weight: 700;
+    min-height: 2.1rem;
+    padding-inline: 0.94rem;
+    border-color: #4f81bf;
+    background: linear-gradient(180deg, #2e63a8 0%, #265592 100%);
+    color: #eff6ff;
+    box-shadow:
+      inset 0 1px 0 rgba(215, 232, 255, 0.2),
+      0 8px 20px rgba(13, 40, 74, 0.34);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-go:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-go:focus-visible {
+    border-color: #6d9cdd;
+    background: linear-gradient(180deg, #3a73be 0%, #2d64a8 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(226, 239, 255, 0.24),
+      0 10px 22px rgba(14, 44, 80, 0.38);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-empty {
@@ -1206,6 +1346,12 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-graph-page {
     overflow: hidden;
     background: linear-gradient(180deg, #1a1f26 0%, #161b22 100%);
+    min-height: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-graph-page.is-active {
+    display: flex;
+    flex-direction: column;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-graph-root.shader-refgraph-root {
@@ -1245,14 +1391,29 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
     height: 100%;
     min-height: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-graph-root .shader-refgraph-shell {
+    display: grid;
+    flex: 1 1 auto;
     height: 100%;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-graph-root .shader-refgraph-canvas-wrap {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-graph-root .shader-refgraph-canvas {
+    height: 100%;
+    min-height: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-graph-root .shader-refgraph-controls,
@@ -1591,6 +1752,7 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-footer {
+    grid-area: footer;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -1805,6 +1967,17 @@
       min-width: 4.6rem;
       height: 1.42rem;
       font-size: 0.64rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-github-link {
+      height: 1.42rem;
+      padding: 0 0.38rem;
+      gap: 0.22rem;
+      font-size: 0.62rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-github-label {
+      display: none;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-footer {

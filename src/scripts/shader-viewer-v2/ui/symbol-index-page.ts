@@ -35,23 +35,23 @@ function normalize(value: string): string {
   return String(value || "").trim().toLowerCase();
 }
 
-export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): RenderSymbolIndexPageResult {
-  const query = normalize(options.query);
-  const kindFilter = normalize(options.kindFilter);
+export type RenderSymbolIndexEntriesOptions = Omit<RenderSymbolIndexPageOptions, "query" | "kindFilter">;
+
+export type RenderSymbolIndexEntriesResult = {
+  visible: number;
+  truncated: boolean;
+};
+
+export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOptions): RenderSymbolIndexEntriesResult {
   const maxItems = Math.max(40, Math.floor(Number(options.maxItems || 400)));
-
-  const filtered = options.entries.filter((entry) => {
-    if (kindFilter && kindFilter !== "all" && normalize(entry.kind) !== kindFilter) {
-      return false;
-    }
-    if (!query) return true;
-    return entry.searchText.includes(query);
-  });
-
-  const visible = filtered.slice(0, maxItems);
+  const visible = options.entries.slice(0, maxItems);
 
   options.listEl.innerHTML = "";
   for (const entry of visible) {
+    const navigate = () => {
+      options.onNavigate(entry);
+    };
+
     const row = document.createElement("article");
     row.className = "shader-viewer-v2-index-item";
 
@@ -63,9 +63,12 @@ export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): Re
     kind.textContent = entry.kind;
     head.appendChild(kind);
 
-    const name = document.createElement("strong");
-    name.className = "shader-viewer-v2-index-name";
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "shader-viewer-v2-index-name shader-viewer-v2-index-link";
     name.textContent = entry.name;
+    name.title = `${options.goToLabel}: ${entry.name}`;
+    name.addEventListener("click", navigate);
     head.appendChild(name);
 
     const domain = document.createElement("span");
@@ -85,19 +88,20 @@ export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): Re
     const foot = document.createElement("div");
     foot.className = "shader-viewer-v2-index-item-foot";
 
-    const pos = document.createElement("code");
-    pos.className = "shader-viewer-v2-index-position";
+    const pos = document.createElement("button");
+    pos.type = "button";
+    pos.className = "shader-viewer-v2-index-position shader-viewer-v2-index-link";
     pos.textContent = options.getPositionLabel(entry);
+    pos.title = options.goToLabel;
+    pos.addEventListener("click", navigate);
     foot.appendChild(pos);
 
     const goTo = document.createElement("button");
     goTo.type = "button";
-    goTo.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-index-go";
+    goTo.className = "shader-viewer-v2-btn shader-viewer-v2-index-go";
     goTo.textContent = options.goToLabel;
     goTo.title = options.goToLabel;
-    goTo.addEventListener("click", () => {
-      options.onNavigate(entry);
-    });
+    goTo.addEventListener("click", navigate);
     foot.appendChild(goTo);
 
     row.appendChild(foot);
@@ -105,11 +109,38 @@ export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): Re
   }
 
   options.emptyEl.hidden = visible.length > 0;
+  return {
+    visible: visible.length,
+    truncated: options.entries.length > visible.length,
+  };
+}
+
+export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): RenderSymbolIndexPageResult {
+  const query = normalize(options.query);
+  const kindFilter = normalize(options.kindFilter);
+
+  const filtered = options.entries.filter((entry) => {
+    if (kindFilter && kindFilter !== "all" && normalize(entry.kind) !== kindFilter) {
+      return false;
+    }
+    if (!query) return true;
+    return entry.searchText.includes(query);
+  });
+
+  const rendered = renderSymbolIndexEntries({
+    entries: filtered,
+    maxItems: options.maxItems,
+    listEl: options.listEl,
+    emptyEl: options.emptyEl,
+    onNavigate: options.onNavigate,
+    getPositionLabel: options.getPositionLabel,
+    goToLabel: options.goToLabel,
+  });
 
   return {
     total: options.entries.length,
     matched: filtered.length,
-    visible: visible.length,
-    truncated: filtered.length > visible.length,
+    visible: rendered.visible,
+    truncated: rendered.truncated,
   };
 }

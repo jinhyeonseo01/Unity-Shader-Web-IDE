@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모
 
 # URP HLSL Xref: Lit key symbols
 
-- 생성일: 2026-02-21
+- 생성일: 2026-03-04
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`
@@ -82,8 +82,8 @@ description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모
 - [`<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:56`](../code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SimpleLitForwardPass.hlsl:149`](../code/URP/Shaders/SimpleLitForwardPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SimpleLitGBufferPass.hlsl:145`](../code/URP/Shaders/SimpleLitGBufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- [`<URP>/Shaders/SpatialMappingOcclusion.shader:49`](../code/URP/Shaders/SpatialMappingOcclusion.shader.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - [`<URP>/Shaders/SpatialMappingWireframe.shader:54`](../code/URP/Shaders/SpatialMappingWireframe.shader.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- [`<URP>/Shaders/UnlitGBufferPass.hlsl:53`](../code/URP/Shaders/UnlitGBufferPass.hlsl.md#code) — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 
 ## `GetVertexNormalInputs`
 

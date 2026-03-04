@@ -1,5 +1,16 @@
 export type ViewerV2WorkbenchPageId = "code" | "edit" | "index" | "graph" | "docs";
 
+export type ViewerV2WorkbenchSurfaceMode = "code" | "index" | "graph" | "docs";
+
+export type ViewerV2WorkbenchPageMode = {
+  isEditPage: boolean;
+  isCodeSurface: boolean;
+  isIndexSurface: boolean;
+  isGraphSurface: boolean;
+  isDocsSurface: boolean;
+  surfaceMode: ViewerV2WorkbenchSurfaceMode;
+};
+
 export type ViewerV2WorkbenchPage = {
   pageId: ViewerV2WorkbenchPageId;
   label: string;
@@ -46,6 +57,47 @@ export function parseViewerV2WorkbenchPageId(value: unknown): ViewerV2WorkbenchP
 
 export function isEditorWorkbenchPageId(pageId: ViewerV2WorkbenchPageId): boolean {
   return pageId === "code" || pageId === "edit";
+}
+
+export function resolveViewerV2WorkbenchPageMode(pageId: ViewerV2WorkbenchPageId): ViewerV2WorkbenchPageMode {
+  if (pageId === "index") {
+    return {
+      isEditPage: false,
+      isCodeSurface: false,
+      isIndexSurface: true,
+      isGraphSurface: false,
+      isDocsSurface: false,
+      surfaceMode: "index",
+    };
+  }
+  if (pageId === "graph") {
+    return {
+      isEditPage: false,
+      isCodeSurface: false,
+      isIndexSurface: false,
+      isGraphSurface: true,
+      isDocsSurface: false,
+      surfaceMode: "graph",
+    };
+  }
+  if (pageId === "docs") {
+    return {
+      isEditPage: false,
+      isCodeSurface: false,
+      isIndexSurface: false,
+      isGraphSurface: false,
+      isDocsSurface: true,
+      surfaceMode: "docs",
+    };
+  }
+  return {
+    isEditPage: pageId === "edit",
+    isCodeSurface: true,
+    isIndexSurface: false,
+    isGraphSurface: false,
+    isDocsSurface: false,
+    surfaceMode: "code",
+  };
 }
 
 export function createInitialWorkbenchState(): ViewerV2WorkbenchState {

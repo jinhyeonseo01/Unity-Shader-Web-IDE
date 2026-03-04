@@ -1,0 +1,93 @@
+---
+import type { Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  ideHref: string;
+  roadmapHref: string;
+}
+
+const { locale, ideHref, roadmapHref } = Astro.props as Props;
+const isEn = locale === "en";
+
+const copy = isEn
+  ? {
+      eyebrow: "Start",
+      title: "Choose Your Entry Point",
+      description:
+        "Jump directly into the Unity Web Shader IDE, or follow the structured roadmap to study URP rendering and shaders in sequence.",
+      ideTitle: "Unity Web Shader IDE",
+      ideDescription:
+        "Unity Shader Web IDE for URP/Core analysis with go-to-definition, completion, and semantic highlighting powered by Shader Viewer V2.",
+      ideAction: "Open IDE",
+      roadmapTitle: "Learning Roadmap",
+      roadmapDescription:
+        "Follow the recommended study flow from foundations to pipeline practice and deep-dive tracks.",
+      roadmapAction: "View Roadmap",
+    }
+  : {
+      eyebrow: "시작하기",
+      title: "학습 경로를 선택하세요",
+      description:
+        "Unity Web Shader IDE로 바로 들어가거나, 로드맵 순서대로 URP 렌더링과 셰이더 학습을 시작할 수 있습니다.",
+      ideTitle: "Unity Web Shader IDE",
+      ideDescription:
+        "URP/Core 셰이더를 웹에서 탐색하고 정의 이동·자동완성·시맨틱 하이라이팅 인텔리센스로 빠르게 분석할 수 있는 Shader Viewer V2 IDE입니다.",
+      ideAction: "IDE 열기",
+      roadmapTitle: "학습 로드맵",
+      roadmapDescription:
+        "기초부터 파이프라인 실전, 기술 심화까지 권장 순서로 구성된 학습 트랙을 확인합니다.",
+      roadmapAction: "로드맵 보기",
+    };
+---
+
+<section class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-white/88 p-5 shadow-[0_30px_75px_-46px_rgba(13,24,39,0.58)] sm:p-7">
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(73,131,224,0.24),transparent_44%),radial-gradient(circle_at_100%_100%,rgba(29,169,132,0.18),transparent_42%)]"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10">
+    <p class="inline-flex items-center rounded-full border border-accent/30 bg-white/85 px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent-ink">
+      {copy.eyebrow}
+    </p>
+    <h1 class="mt-3 font-display text-[1.9rem] leading-[1.08] tracking-tight text-ink sm:text-[2.25rem]">
+      {copy.title}
+    </h1>
+    <p class="mt-3 max-w-3xl text-[0.95rem] leading-7 text-muted sm:text-base">
+      {copy.description}
+    </p>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      <article class="group relative overflow-hidden rounded-2xl border border-accent/35 bg-gradient-to-br from-white via-accent-soft/40 to-accent-soft/80 p-5 shadow-[0_22px_52px_-34px_rgba(28,68,122,0.6)]">
+        <div class="absolute right-4 top-4 rounded-full border border-accent/30 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-accent-ink">
+          IDE
+        </div>
+        <h2 class="pr-14 font-display text-[1.3rem] leading-tight text-ink">{copy.ideTitle}</h2>
+        <p class="mt-2 text-sm leading-6 text-muted">{copy.ideDescription}</p>
+        <a
+          href={ideHref}
+          class="mt-4 inline-flex items-center rounded-xl border border-accent/35 bg-white/94 px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/55 hover:bg-white"
+        >
+          {copy.ideAction}
+          <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">↗</span>
+        </a>
+      </article>
+
+      <article class="group relative overflow-hidden rounded-2xl border border-emerald-300/45 bg-gradient-to-br from-white via-emerald-50/80 to-cyan-50/75 p-5 shadow-[0_22px_52px_-34px_rgba(14,73,66,0.44)]">
+        <div class="absolute right-4 top-4 rounded-full border border-emerald-300/45 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-emerald-900">
+          DOCS
+        </div>
+        <h2 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.roadmapTitle}</h2>
+        <p class="mt-2 text-sm leading-6 text-muted">{copy.roadmapDescription}</p>
+        <a
+          href={roadmapHref}
+          class="mt-4 inline-flex items-center rounded-xl border border-emerald-300/45 bg-white/94 px-4 py-2 text-sm font-semibold text-emerald-900 shadow-sm transition-all hover:-translate-y-px hover:border-emerald-400/60 hover:bg-white"
+        >
+          {copy.roadmapAction}
+          <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">→</span>
+        </a>
+      </article>
+    </div>
+  </div>
+</section>

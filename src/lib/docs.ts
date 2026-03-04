@@ -119,16 +119,6 @@ export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): Si
   const sections: SidebarSection[] = [];
   const coreGroups = buildCoreGroups(buckets.core, locale);
   const importedGroups = buildPathGroups(buckets.imported, "imported/", locale);
-  const generatedGroups = buildPathGroups(buckets.generated, "generated/", locale);
-
-  if (generatedGroups.length) {
-    sections.push({
-      id: "generated",
-      title: t(locale, "docs.section.generated.title"),
-      description: t(locale, "docs.section.generated.description"),
-      groups: generatedGroups,
-    });
-  }
   if (coreGroups.length) {
     sections.push({
       id: "core",

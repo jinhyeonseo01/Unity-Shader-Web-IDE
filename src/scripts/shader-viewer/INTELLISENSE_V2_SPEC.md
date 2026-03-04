@@ -48,6 +48,7 @@ Monaco Main Thread
 - Bridge Monaco providers to worker RPC.
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
+- Topbar includes locale switch and an external GitHub profile link action.
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
 - Symbol index list rendering is isolated in `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`.
@@ -187,14 +188,21 @@ Notifications:
 - Index (`/ide/index`, `/en/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Graph (`/ide/graph`, `/en/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
+- Graph host/runtime event contract is centralized in `src/scripts/shader-viewer-v2/graph/events.ts` (`shader-refgraph:set-root`) to keep bootstrap and graph runtime in sync.
+- Graph node file-link action in IDE host must navigate to v2 code viewer route (`/ide` or `/en/ide`) with `file` query for the selected node file.
 - Workbench page-id alias parsing (`viewer/workspaces/symbol-index/reference-graph/documents`) is centralized in `state/workbench-state.ts` and reused by bootstrap/share-link flows.
 - Graph page applies focus layout mode so include-graph canvas can use full main width while side file/outline panels are hidden.
+- Main workbench grid keeps fixed row ownership (`toolbar`, `tabs`, `workbench`, `footer`) even when page-specific rows are hidden.
+- The row ownership invariant is enforced by explicit CSS grid areas on `.shader-viewer-v2-main` to avoid auto-placement drift when hidden rows exist.
+- Workbench page surface mode is resolved centrally (`resolveViewerV2WorkbenchPageMode`) and mirrored to `data-svv2-page-mode` on `.shader-viewer-v2-main` and `.shader-viewer-v2-shell`.
+- Non-code surfaces (`index/graph/docs`) must collapse the tabs grid row explicitly (`auto 0 minmax(0,1fr) auto`) instead of relying on `hidden` auto-placement behavior.
 - Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.
 - Quick-start surface layout uses vertical category sections with horizontally arranged file-action buttons.
 - Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
+- Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
@@ -247,6 +255,8 @@ Notifications:
 - Caches for reachable name sets must be keyed by `doc.version + relevant domain counts + open include document versions` so speedups never bypass accuracy after edits.
 - Include graph resolution in query/preprocess hot paths should use prebuilt lookup maps (`byLiteral`, `byLine`, `range`) scoped by source file, not repeated full includeGraph scans.
 - Transitive include-target closure should use memoized BFS per source file and invalidate on include graph updates.
+- Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
+- Index tab kind-select options should be cached and re-rendered only when the option set (or locale) changes, not on every search input event.
 
 ## 10.1 Editor Context Menu Positioning
 
@@ -268,6 +278,7 @@ Notifications:
 - `tools/generate-shader-viewer-index-v2.mjs`
 - `tools/verify-shader-viewer-index-v2.mjs`
 - `tools/collect-unity-language-catalog.mjs`
+- `tools/check-ide-workbench-layout.mjs`
 
 See `tools/GENERATION_SCRIPTS_SPEC.md` for pipeline-level contracts.
 

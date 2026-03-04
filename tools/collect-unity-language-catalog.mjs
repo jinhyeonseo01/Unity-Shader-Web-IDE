@@ -626,9 +626,11 @@ async function listVersionDirs(repoRoot, requestedVersionDir) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     if (!/^urp-[^/]+$/i.test(entry.name)) continue;
-    const manifestPath = path.join(generatedRoot, entry.name, "viewer", "manifest.json");
+    const v2ManifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
+    const legacyManifestPath = path.join(generatedRoot, entry.name, "viewer", "manifest.json");
+    // Prefer schema 4.0 viewer-v2, keep legacy viewer fallback for compatibility.
     // eslint-disable-next-line no-await-in-loop
-    if (await exists(manifestPath)) {
+    if (await exists(v2ManifestPath) || await exists(legacyManifestPath)) {
       out.push(entry.name);
     }
   }
@@ -657,7 +659,19 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`[collect-unity-language-catalog] error: ${String(error?.stack ?? error)}\n`);
-  process.exitCode = 1;
-});
+function isDirectExecution() {
+  const entryPath = process.argv[1];
+  if (!entryPath) return false;
+  try {
+    return path.resolve(entryPath) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution()) {
+  main().catch((error) => {
+    process.stderr.write(`[collect-unity-language-catalog] error: ${String(error?.stack ?? error)}\n`);
+    process.exitCode = 1;
+  });
+}

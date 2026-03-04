@@ -39,6 +39,7 @@ type AggregatedIncludeEdge = {
 export type GraphModel = {
   filesById: Map<string, GraphFileMeta>;
   filesSorted: GraphFileMeta[];
+  filesByType: Record<GraphFileTypeFilter, GraphFileMeta[]>;
   outgoing: Map<string, AggregatedIncludeEdge[]>;
   incoming: Map<string, AggregatedIncludeEdge[]>;
 };
@@ -132,6 +133,7 @@ export const INTERACTION_IDLE_MS = 150;
 
 export const NODE_WIDTH = 244;
 export const NODE_HEIGHT = 72;
+const GRAPH_SEARCH_CACHE_LIMIT = 64;
 
 const RADIAL_BASE_RADIUS = 36;
 const RADIAL_RING_GAP = 224;
@@ -367,9 +369,19 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
   }
 
   const filesSorted = [...filesById.values()].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  const filesByType: Record<GraphFileTypeFilter, GraphFileMeta[]> = {
+    all: filesSorted,
+    shader: [],
+    hlsl: [],
+    compute: [],
+  };
+  for (const file of filesSorted) {
+    filesByType[file.type].push(file);
+  }
   return {
     filesById,
     filesSorted,
+    filesByType,
     outgoing,
     incoming,
   };
@@ -408,6 +420,49 @@ const FILE_TYPE_PRIORITY: Record<GraphFileType, number> = {
   compute: 0.82,
   hlsl: 0.68,
 };
+
+type GraphSearchCacheBucket = {
+  lastQuery: string;
+  lastMatches: GraphFileMeta[];
+  exact: Map<string, GraphFileMeta[]>;
+};
+
+const graphSearchCacheByModel = new WeakMap<GraphModel, Map<GraphFileTypeFilter, GraphSearchCacheBucket>>();
+
+function getGraphSearchCache(
+  model: GraphModel,
+  filter: GraphFileTypeFilter,
+): GraphSearchCacheBucket {
+  const byFilter = graphSearchCacheByModel.get(model) || new Map<GraphFileTypeFilter, GraphSearchCacheBucket>();
+  if (!graphSearchCacheByModel.has(model)) {
+    graphSearchCacheByModel.set(model, byFilter);
+  }
+  const existing = byFilter.get(filter);
+  if (existing) return existing;
+  const created: GraphSearchCacheBucket = {
+    lastQuery: "",
+    lastMatches: [],
+    exact: new Map<string, GraphFileMeta[]>(),
+  };
+  byFilter.set(filter, created);
+  return created;
+}
+
+function cacheExactGraphSearch(
+  cache: GraphSearchCacheBucket,
+  key: string,
+  matches: GraphFileMeta[],
+): void {
+  if (cache.exact.has(key)) {
+    cache.exact.delete(key);
+  }
+  cache.exact.set(key, matches);
+  while (cache.exact.size > GRAPH_SEARCH_CACHE_LIMIT) {
+    const first = cache.exact.keys().next().value;
+    if (!first) break;
+    cache.exact.delete(first);
+  }
+}
 
 function splitPathSegments(pathValue: string): string[] {
   return String(pathValue || "")
@@ -1019,7 +1074,23 @@ export function getSearchMatches(
   fileTypeFilter: GraphFileTypeFilter,
 ): GraphFileMeta[] {
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  return model.filesSorted
+  const cache = getGraphSearchCache(model, fileTypeFilter);
+  const cacheKey = `${fileTypeFilter}\u0000${normalizedQuery}`;
+  const cached = cache.exact.get(cacheKey);
+  if (cached) {
+    cache.lastQuery = normalizedQuery;
+    cache.lastMatches = cached;
+    return cached;
+  }
+
+  const baseCandidates =
+    // Incremental typing narrows the candidate set monotonically; reuse last match
+    // list when query extends the previous query to skip full rescans.
+    cache.lastQuery && normalizedQuery.startsWith(cache.lastQuery)
+      ? cache.lastMatches
+      : (model.filesByType[fileTypeFilter] || model.filesByType.all);
+
+  const matched = baseCandidates
     .filter((file) => matchesFileTypeFilter(file.type, fileTypeFilter))
     .map((file) => ({
       file,
@@ -1028,6 +1099,11 @@ export function getSearchMatches(
     .filter((entry) => entry.score >= 0)
     .sort((a, b) => b.score - a.score || a.file.fileId.localeCompare(b.file.fileId))
     .map((entry) => entry.file);
+
+  cache.lastQuery = normalizedQuery;
+  cache.lastMatches = matched;
+  cacheExactGraphSearch(cache, cacheKey, matched);
+  return matched;
 }
 
 function resolveTraversalMode(options?: TraverseGraphOptions): TraverseGraphMode {

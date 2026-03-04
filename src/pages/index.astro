@@ -1,21 +1,22 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
 import { getAllDocs, getDocByRelativePath } from "../lib/docs";
-import { renderMarkdown } from "../lib/markdown";
+import { withLocalePrefix } from "../lib/i18n";
+import { getIdePageRoute } from "../lib/ide-page-config";
 import {
   HOME_DEFAULT_DESCRIPTION,
   HOME_DEFAULT_TITLE,
 } from "../lib/site-config";
-import { t } from "../lib/i18n-text";
+import HomeEntryGateway from "../components/HomeEntryGateway.astro";
 
 const docs = getAllDocs();
 const homeDoc = getDocByRelativePath("index.md");
+const roadmapDoc = getDocByRelativePath("00-roadmap.md");
 
 const title = homeDoc?.title ?? HOME_DEFAULT_TITLE;
 const description = homeDoc?.description ?? HOME_DEFAULT_DESCRIPTION;
-const rendered = homeDoc
-  ? renderMarkdown(homeDoc.content, homeDoc.relativePath, "ko")
-  : { html: `<p>${t("ko", "page.error.missingBookIndex")}</p>`, toc: [] };
+const ideHref = getIdePageRoute("ko", "code");
+const roadmapHref = withLocalePrefix(roadmapDoc?.routePath || "/00-roadmap/", "ko");
 ---
 
 <DocsLayout
@@ -27,7 +28,7 @@ const rendered = homeDoc
   locale="ko"
   localizedContentAvailable={true}
   currentPathLabel="book/index.md"
-  tocItems={rendered.toc}
+  tocItems={[]}
 >
-  <div set:html={rendered.html} />
+  <HomeEntryGateway locale="ko" ideHref={ideHref} roadmapHref={roadmapHref} />
 </DocsLayout>

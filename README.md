@@ -53,6 +53,7 @@ pnpm dev
 ```
 
 - 기본 주소: `http://localhost:4321/`
+- 루트(`/`, `/en/`)는 시작 게이트웨이 화면으로 열리며 `Unity Web Shader IDE`와 `학습 로드맵` 진입을 제공합니다.
 - 루트(`/`, `/en/`) 좌측 문서 사이드바 상단의 **Web Shader IDE** 메인 버튼으로 IDE 페이지로 바로 이동 가능
 - IDE 상단 탭: Shader Viewer, Workspaces, Index, Graph, Documents (`/ide/*`, `/en/ide/*`)
 - 포트 변경(예시): `pnpm dev -- --port 8090`
@@ -67,6 +68,8 @@ pnpm dev
   - `pnpm check:refgraph-primary`
 - Shader Viewer V2 IntelliSense 정합성 검증(권장):
   - `pnpm check:intellisense-v2`
+- IDE 워크벤치(그래프 포함) 레이아웃 불변식 검증(권장):
+  - `pnpm check:ide-layout`
 - Cloudflare Pages Free 배포 전 제한 체크(권장):
   - `pnpm check:cf-pages-limits`
   - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`

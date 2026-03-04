@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 
 
 # URP Lit Map
 
-- 생성일: 2026-02-21
+- 생성일: 2026-03-04
 - URP 경로: `<URP>`
 - Core 경로: `<CORE>`
 - Lit.shader: `<URP>/Shaders/Lit.shader`

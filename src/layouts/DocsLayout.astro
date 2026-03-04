@@ -53,7 +53,7 @@ const sections = groupDocsForSidebar(docs, locale);
 const seoTitle = title?.trim() || getSiteName(locale);
 const seoDescription = description?.trim() || getSiteDescription(locale);
 const ogType = baseRoutePath === "/" ? "website" : "article";
-const showTocPanel = !baseRoutePath.startsWith("/generated/");
+const showTocPanel = !baseRoutePath.startsWith("/generated/") && baseRoutePath !== "/";
 const htmlLang = locale === "en" ? "en" : "ko";
 const ogLocale = locale === "en" ? "en_US" : "ko_KR";
 const introLabel = getSiteName(locale);

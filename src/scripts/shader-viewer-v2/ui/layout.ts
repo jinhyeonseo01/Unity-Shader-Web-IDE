@@ -1,4 +1,4 @@
-import { Download, FilePlus, FolderOpen, FolderPlus, Languages } from "lucide";
+import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages } from "lucide";
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -36,6 +36,8 @@ function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement 
 function mountLayoutIcons(root: HTMLElement): void {
   const iconHosts: Array<[selector: string, icon: IconNode]> = [
     ["[data-svv2-icon-language]", Languages as IconNode],
+    ["[data-svv2-icon-github]", FolderGit2 as IconNode],
+    ["[data-svv2-icon-external]", ExternalLink as IconNode],
     ["[data-svv2-icon-create-folder]", FolderPlus as IconNode],
     ["[data-svv2-icon-create-file]", FilePlus as IconNode],
     ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
@@ -50,6 +52,7 @@ function mountLayoutIcons(root: HTMLElement): void {
 
 export type ViewerV2Layout = {
   shellEl: HTMLElement;
+  mainEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
   tabStripEl: HTMLElement;
@@ -124,6 +127,18 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           aria-label="${text("language.label")}"
         ></select>
         </label>
+        <a
+          class="shader-viewer-v2-github-link"
+          href="https://github.com/jinhyeonseo01"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open GitHub profile"
+          aria-label="Open GitHub profile (external)"
+        >
+          <span class="shader-viewer-v2-github-icon-slot" data-svv2-icon-github aria-hidden="true"></span>
+          <span class="shader-viewer-v2-github-label">GitHub</span>
+          <span class="shader-viewer-v2-github-external-slot" data-svv2-icon-external aria-hidden="true"></span>
+        </a>
       </div>
     </header>
     <div class="shader-viewer-v2-shell" data-svv2-shell>
@@ -198,7 +213,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>
       </aside>
-      <section class="shader-viewer-v2-main">
+      <section class="shader-viewer-v2-main" data-svv2-main>
         <header class="shader-viewer-v2-toolbar">
           <div class="shader-viewer-v2-toolbar-left">
             <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="${text("layout.toolbar.back.title")}">${text("layout.toolbar.back")}</button>
@@ -308,6 +323,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
 
   return {
     shellEl: root.querySelector<HTMLElement>("[data-svv2-shell]")!,
+    mainEl: root.querySelector<HTMLElement>("[data-svv2-main]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-svv2-files-panel]")!,
     outlinePanelEl: root.querySelector<HTMLElement>("[data-svv2-outline-panel]")!,
     tabStripEl: root.querySelector<HTMLElement>("[data-svv2-tab-strip]")!,

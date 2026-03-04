@@ -758,7 +758,7 @@ async function main() {
   const selectedVersion = args.version || sortVersionDirNames(versions).at(-1);
   assert(selectedVersion, "failed to resolve version directory");
 
-  const manifestPath = path.join(publicGeneratedRoot, selectedVersion, "viewer", "manifest.json");
+  const manifestPath = path.join(publicGeneratedRoot, selectedVersion, "viewer-v2", "manifest.json");
   assert(await exists(manifestPath), `missing manifest: ${toPosixPath(manifestPath)}`);
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   const model = buildGraphModel(manifest);

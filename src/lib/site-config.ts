@@ -39,8 +39,7 @@ export function getTechBlogUrl(locale: Locale): string {
 type QuickLinkLabelKey = Extract<
   I18nTextKey,
   | "quicklink.home"
-  | "quicklink.viewer"
-  | "quicklink.graphViewer"
+  | "quicklink.webIde"
   | "quicklink.quickStart"
   | "quicklink.roadmap"
 >;
@@ -57,8 +56,7 @@ type QuickLinkDefinition = {
 
 const QUICK_LINK_DEFINITIONS: QuickLinkDefinition[] = [
   { labelKey: "quicklink.home", href: "/" },
-  { labelKey: "quicklink.viewer", href: "/generated/urp-17.3.0/code" },
-  { labelKey: "quicklink.graphViewer", href: "/generated/graph-view" },
+  { labelKey: "quicklink.webIde", href: "/ide/" },
   { labelKey: "quicklink.quickStart", href: "/00-getting-started" },
   { labelKey: "quicklink.roadmap", href: "/00-roadmap" },
 ];
