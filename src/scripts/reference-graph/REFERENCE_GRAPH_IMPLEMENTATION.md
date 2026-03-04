@@ -16,9 +16,10 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 2. Canonical Data Source
 
-- Uses only: `book/public/generated/<version>/viewer/manifest.json`
+- Canonical source: `book/public/generated/<version>/viewer-v2/manifest.json`
   - `files[]`
   - `includeGraph[]`
+- Compatibility fallback: `book/public/generated/<version>/viewer/manifest.json` may be used only when v2 manifest is unavailable.
 - Does not use symbol chunk indexes.
 
 ## 3. Module Ownership

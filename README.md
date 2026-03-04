@@ -55,6 +55,7 @@ pnpm dev
 
 - 기본 주소: `http://localhost:4321/`
 - 루트(`/`, `/en/`) 좌측 문서 사이드바 상단의 **Web Shader IDE** 메인 버튼으로 IDE 페이지로 바로 이동 가능
+- IDE 상단 탭: Shader Viewer, Workspaces, Index, Graph, Documents (`/ide/*`, `/en/ide/*`)
 - 포트 변경(예시): `pnpm dev -- --port 8090`
 - 빌드: `pnpm build`
 - 빌드 결과 미리보기: `pnpm preview`

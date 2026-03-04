@@ -229,6 +229,14 @@ type SelectRootFromInteractionOptions = {
   freezeMotion?: boolean;
 };
 
+type ExternalRootSelectionDetail = {
+  fileId?: string;
+  resetViewport?: boolean;
+  syncUrl?: boolean;
+  interactionBoost?: boolean;
+  historyMode?: RootHistoryMode;
+};
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
 
@@ -265,6 +273,7 @@ const NODE_ACTION_SLOT_STEP = 24;
 const NODE_ACTION_RIGHT_SLOT_X = NODE_WIDTH - 28;
 const NODE_ACTION_SLOT_Y = 7;
 const NODE_ACTION_ICON_OFFSET = 4;
+const EXTERNAL_SET_ROOT_EVENT = "shader-refgraph:set-root";
 
 const DEFAULT_FORCE_TUNING: ForceTuning = {
   center: 0.24,
@@ -342,6 +351,21 @@ async function fetchJson<T>(path: string): Promise<T> {
     throw new Error(`failed to fetch: ${path} (${response.status})`);
   }
   return (await response.json()) as T;
+}
+
+async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
+  const v2Path = `/generated/${versionDir}/viewer-v2/manifest.json`;
+  try {
+    return await fetchJson<ReferenceGraphManifest>(v2Path);
+  } catch (error) {
+    // Compatibility fallback for older generated outputs that still expose include graph in v1 manifest.
+    const v1Path = `/generated/${versionDir}/viewer/manifest.json`;
+    try {
+      return await fetchJson<ReferenceGraphManifest>(v1Path);
+    } catch {
+      throw error;
+    }
+  }
 }
 
 function renderError(root: HTMLElement, message: string): void {
@@ -3268,6 +3292,18 @@ function registerUiHandlers(state: GraphRuntimeState): void {
   window.visualViewport?.addEventListener("resize", scheduleSettingsPanelClamp);
   window.visualViewport?.addEventListener("scroll", scheduleSettingsPanelClamp);
 
+  state.root.addEventListener(EXTERNAL_SET_ROOT_EVENT, (event: Event) => {
+    const detail = (event as CustomEvent<ExternalRootSelectionDetail>).detail || {};
+    const fileId = String(detail.fileId || "").trim();
+    if (!fileId) return;
+    selectRootFile(state, fileId, {
+      resetViewport: detail.resetViewport ?? true,
+      syncUrl: detail.syncUrl ?? true,
+      interactionBoost: detail.interactionBoost ?? true,
+      historyMode: detail.historyMode ?? "push",
+    });
+  });
+
   document.addEventListener("pointerdown", (event: PointerEvent) => {
     const target = event.target as Node | null;
     const targetElement = target instanceof Element ? target : null;
@@ -3435,8 +3471,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const manifestPath = `/generated/${versionDir}/viewer/manifest.json`;
-  const manifest = await fetchJson<ReferenceGraphManifest>(manifestPath);
+  const manifest = await loadReferenceGraphManifest(versionDir);
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
     throw new Error("No files found in shader viewer manifest");

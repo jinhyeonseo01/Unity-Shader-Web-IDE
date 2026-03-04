@@ -1,5 +1,5 @@
 import { strFromU8, strToU8, unzlibSync, zlibSync } from "fflate";
-import type { ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import { parseViewerV2WorkbenchPageId, type ViewerV2WorkbenchPageId } from "../state/workbench-state";
 import {
   createVirtualFile,
   createVirtualFolder,
@@ -88,16 +88,6 @@ function parsePositiveInt(value: string | null | undefined): number | null {
   return parsed;
 }
 
-function parseWorkbenchPageId(value: string | null | undefined): ViewerV2WorkbenchPageId | null {
-  const normalized = String(value || "").trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === "code" || normalized === "viewer" || normalized === "shader-viewer") return "code";
-  if (normalized === "edit" || normalized === "workspace" || normalized === "workspaces") return "edit";
-  if (normalized === "index" || normalized === "idx" || normalized === "symbols" || normalized === "symbol-index") return "index";
-  if (normalized === "docs" || normalized === "document" || normalized === "documents") return "docs";
-  return null;
-}
-
 function dedupeSorted(values: string[]): string[] {
   return [...new Set(values.filter((value) => value.length > 0))].sort((a, b) => a.localeCompare(b));
 }
@@ -165,7 +155,7 @@ export function decodeWorkspaceSharePayload(encoded: string): WorkspaceSharePayl
 export function parseDeepLinkStateFromUrl(url: URL = new URL(window.location.href)): ParsedDeepLinkState {
   const workspaceEncoded = url.searchParams.get(SHARE_WORKSPACE_QUERY_PARAM) || "";
   return {
-    pageId: parseWorkbenchPageId(url.searchParams.get(SHARE_PAGE_QUERY_PARAM)),
+    pageId: parseViewerV2WorkbenchPageId(url.searchParams.get(SHARE_PAGE_QUERY_PARAM)),
     fileId: (url.searchParams.get("file") || "").trim() || null,
     line: parsePositiveInt(url.searchParams.get("line")),
     col: parsePositiveInt(url.searchParams.get("col")),

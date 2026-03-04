@@ -65,6 +65,8 @@ export type ViewerV2Layout = {
   indexSummaryEl: HTMLElement;
   indexListEl: HTMLElement;
   indexEmptyEl: HTMLElement;
+  graphPageEl: HTMLElement;
+  graphRootEl: HTMLElement;
   docsPageEl: HTMLElement;
   docsContentEl: HTMLElement;
   symbolsPageEl: HTMLElement;
@@ -251,6 +253,9 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
                 <p class="shader-viewer-v2-empty shader-viewer-v2-index-empty" data-svv2-index-empty hidden>${text("index.empty.loading")}</p>
               </div>
             </section>
+            <section class="shader-viewer-v2-page shader-viewer-v2-graph-page" data-svv2-page-graph>
+              <div class="shader-refgraph-root shader-viewer-v2-graph-root" data-svv2-graph-root></div>
+            </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-docs-page" data-svv2-page-docs>
               <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
             </section>
@@ -318,6 +323,8 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     indexSummaryEl: root.querySelector<HTMLElement>("[data-svv2-index-summary]")!,
     indexListEl: root.querySelector<HTMLElement>("[data-svv2-index-list]")!,
     indexEmptyEl: root.querySelector<HTMLElement>("[data-svv2-index-empty]")!,
+    graphPageEl: root.querySelector<HTMLElement>("[data-svv2-page-graph]")!,
+    graphRootEl: root.querySelector<HTMLElement>("[data-svv2-graph-root]")!,
     docsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-docs]")!,
     docsContentEl: root.querySelector<HTMLElement>("[data-svv2-docs-content]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,

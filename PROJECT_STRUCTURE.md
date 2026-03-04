@@ -46,16 +46,17 @@ This document keeps only the information needed to understand project architectu
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
 - Index page modules: `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`, `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
+- Workbench page-id parser/helpers: `src/scripts/shader-viewer-v2/state/workbench-state.ts`
 - Contract spec: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
-- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/docs` (+ `/en/...` variants)
+- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...` variants)
 
 ### 3.4 Reference Graph Runtime
 
 - Runtime: `src/scripts/reference-graph/**`
 - Contract spec: `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
-- Uses `viewer/manifest.json` include graph data.
+- Uses `viewer-v2/manifest.json` include graph data (v1 manifest fallback allowed for compatibility).
 
 ## 4. Generation Pipeline (Source Of Truth)
 

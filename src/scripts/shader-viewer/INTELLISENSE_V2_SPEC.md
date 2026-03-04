@@ -16,11 +16,13 @@ Non-scope: v1 viewer bootstrap.
   - `/ide/` (Shader Viewer, read-only)
   - `/ide/workspaces/` (Workspaces, editable)
   - `/ide/index/` (Schema 4.0 symbol index search)
+  - `/ide/graph/` (Schema 4.0 include reference graph)
   - `/ide/docs/` (Documents)
 - English:
   - `/en/ide/`
   - `/en/ide/workspaces/`
   - `/en/ide/index/`
+  - `/en/ide/graph/`
   - `/en/ide/docs/`
 - Legacy `/viewer-v2` routes redirect to `/ide`.
 
@@ -184,6 +186,9 @@ Notifications:
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
 - Index (`/ide/index`, `/en/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
+- Graph (`/ide/graph`, `/en/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
+- Workbench page-id alias parsing (`viewer/workspaces/symbol-index/reference-graph/documents`) is centralized in `state/workbench-state.ts` and reused by bootstrap/share-link flows.
+- Graph page applies focus layout mode so include-graph canvas can use full main width while side file/outline panels are hidden.
 - Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.

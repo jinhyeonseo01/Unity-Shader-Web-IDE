@@ -37,7 +37,8 @@ import { createDocumentState } from "./state/document-state";
 import { createInitialUiState, parseCollapsedDataset } from "./state/ui-state";
 import {
   createInitialWorkbenchState,
-  VIEWER_V2_WORKBENCH_PAGE_IDS,
+  isEditorWorkbenchPageId,
+  parseViewerV2WorkbenchPageId,
   type ViewerV2WorkbenchPageId,
 } from "./state/workbench-state";
 import { ensureTabFileOpen, moveTabFileToEnd, reorderTabFiles } from "./state/tab-strip-state";
@@ -175,6 +176,16 @@ type QuickStartGroup = {
   fileIds: string[];
 };
 
+type GraphRootHistoryMode = "none" | "push";
+
+type GraphRootSelectionEventDetail = {
+  fileId?: string;
+  resetViewport?: boolean;
+  syncUrl?: boolean;
+  interactionBoost?: boolean;
+  historyMode?: GraphRootHistoryMode;
+};
+
 type RuntimeState = {
   root: HTMLElement;
   monaco: MonacoLike;
@@ -226,6 +237,9 @@ type RuntimeState = {
   workspaceSelectionAnchorKey: VirtualWorkspaceEntryKey | null;
   workspaceEditModeInitialized: boolean;
   quickStartGroups: QuickStartGroup[];
+  graphSelectedFileId: string | null;
+  graphBootstrapped: boolean;
+  graphBootstrapPromise: Promise<void> | null;
 };
 
 const SEMANTIC_TOKEN_LEGEND = {
@@ -260,9 +274,9 @@ const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
 const WORKBENCH_SESSION_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-session.v1";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
-const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
 const QUICK_START_TAB_ID = "__svv2_quick_start__";
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
+const GRAPH_SET_ROOT_EVENT = "shader-refgraph:set-root";
 
 function toLowerPath(path: string): string {
   return String(path || "").replace(/\\/g, "/").toLowerCase();
@@ -410,18 +424,6 @@ function normalizeRoutePath(pathname: string): string {
   return `${noTrailingSlash || "/"}/`;
 }
 
-function parseWorkbenchPageId(value: unknown): ViewerV2WorkbenchPageId | null {
-  const normalized = String(value || "").trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === "viewer" || normalized === "shader-viewer") return "code";
-  if (normalized === "workspace" || normalized === "workspaces") return "edit";
-  if (normalized === "idx" || normalized === "symbol-index" || normalized === "symbols") return "index";
-  if (normalized === "document" || normalized === "documents") return "docs";
-  return WORKBENCH_PAGE_IDS.has(normalized as ViewerV2WorkbenchPageId)
-    ? (normalized as ViewerV2WorkbenchPageId)
-    : null;
-}
-
 function parseViewerLocale(value: unknown): ViewerV2Locale {
   return String(value || "").trim().toLowerCase() === "en" ? "en" : "ko";
 }
@@ -430,14 +432,16 @@ function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
   const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
   const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
   const koIndex = normalizeRoutePath(root.dataset.routeKoIndex || "/ide/index/");
+  const koGraph = normalizeRoutePath(root.dataset.routeKoGraph || "/ide/graph/");
   const koDocs = normalizeRoutePath(root.dataset.routeKoDocs || "/ide/docs/");
   const enCode = normalizeRoutePath(root.dataset.routeEnCode || "/en/ide/");
   const enEdit = normalizeRoutePath(root.dataset.routeEnEdit || "/en/ide/workspaces/");
   const enIndex = normalizeRoutePath(root.dataset.routeEnIndex || "/en/ide/index/");
+  const enGraph = normalizeRoutePath(root.dataset.routeEnGraph || "/en/ide/graph/");
   const enDocs = normalizeRoutePath(root.dataset.routeEnDocs || "/en/ide/docs/");
   return {
-    ko: { code: koCode, edit: koEdit, index: koIndex, docs: koDocs },
-    en: { code: enCode, edit: enEdit, index: enIndex, docs: enDocs },
+    ko: { code: koCode, edit: koEdit, index: koIndex, graph: koGraph, docs: koDocs },
+    en: { code: enCode, edit: enEdit, index: enIndex, graph: enGraph, docs: enDocs },
   };
 }
 
@@ -488,7 +492,7 @@ function syncActiveFileQueryParam(state: RuntimeState, fileId: string | null): v
   if (currentPath !== targetPath) {
     currentUrl.pathname = targetPath;
   }
-  if (!isEditorWorkbenchPage(state.workbenchState.activePageId)) {
+  if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
     currentUrl.searchParams.delete("file");
   } else if (fileId && state.documentState.filesById.has(fileId)) {
     currentUrl.searchParams.set("file", fileId);
@@ -623,7 +627,7 @@ function persistWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
 ): void {
-  if (!isEditorWorkbenchPage(pageId)) return;
+  if (!isEditorWorkbenchPageId(pageId)) return;
   const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
   const snapshot = buildWorkbenchSessionSnapshot(state, pageId);
   safeSessionStorageSet(key, JSON.stringify(snapshot));
@@ -633,7 +637,7 @@ function readWorkbenchSessionSnapshot(
   state: RuntimeState,
   pageId: ViewerV2WorkbenchPageId,
 ): WorkbenchSessionSnapshotV1 | null {
-  if (!isEditorWorkbenchPage(pageId)) return null;
+  if (!isEditorWorkbenchPageId(pageId)) return null;
   const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
   const raw = safeSessionStorageGet(key);
   if (!raw) return null;
@@ -664,7 +668,7 @@ function restoreWorkbenchSessionSnapshot(
   state: RuntimeState,
   snapshot: WorkbenchSessionSnapshotV1,
 ): boolean {
-  if (!snapshot || !isEditorWorkbenchPage(snapshot.pageId)) return false;
+  if (!snapshot || !isEditorWorkbenchPageId(snapshot.pageId)) return false;
   const openTabFileIds: string[] = [];
   const seen = new Set<string>();
   for (const fileId of snapshot.openTabFileIds || []) {
@@ -1117,12 +1121,12 @@ function isIndexPageActive(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "index";
 }
 
-function isDocsPageActive(state: RuntimeState): boolean {
-  return state.workbenchState.activePageId === "docs";
+function isGraphPageActive(state: RuntimeState): boolean {
+  return state.workbenchState.activePageId === "graph";
 }
 
-function isEditorWorkbenchPage(pageId: ViewerV2WorkbenchPageId): boolean {
-  return pageId === "code" || pageId === "edit";
+function isDocsPageActive(state: RuntimeState): boolean {
+  return state.workbenchState.activePageId === "docs";
 }
 
 function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
@@ -2197,7 +2201,7 @@ function buildShareUrl(state: RuntimeState): {
     return { url: url.toString(), workspaceMeta: null };
   }
 
-  if (isIndexPageActive(state)) {
+  if (isIndexPageActive(state) || isGraphPageActive(state)) {
     return { url: url.toString(), workspaceMeta: null };
   }
 
@@ -2231,7 +2235,7 @@ async function copyShareLink(state: RuntimeState): Promise<void> {
     setStatus(state, text(state, "status.share.copied.document"));
     return;
   }
-  if (isIndexPageActive(state)) {
+  if (isIndexPageActive(state) || isGraphPageActive(state)) {
     setStatus(state, text(state, "status.share.copied.code"));
     return;
   }
@@ -2262,6 +2266,9 @@ function renderActiveHelpDoc(state: RuntimeState): void {
 }
 
 function renderFilesList(state: RuntimeState, activeFileId: string | null): void {
+  const resolvedActiveFileId = isGraphPageActive(state)
+    ? (state.graphSelectedFileId || activeFileId)
+    : activeFileId;
   if (isDocsPageActive(state)) {
     state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
     state.layout.filesListEl.classList.add("shader-viewer-v2-list--docs-sitemap");
@@ -2289,7 +2296,7 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
       folders: listVirtualWorkspaceFolders(state.virtualWorkspace),
       files: listVirtualWorkspaceFiles(state.virtualWorkspace),
       query: state.uiState.filesQuery,
-      activeFileId,
+      activeFileId: resolvedActiveFileId,
       selectedFolderPath: state.virtualWorkspace.selectedFolderPath,
       selectedEntryKeys: state.workspaceSelectedEntryKeys,
       selectionAnchorKey: state.workspaceSelectionAnchorKey,
@@ -2345,7 +2352,7 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
   renderFilesPanel({
     files: state.manifest.files,
     query: state.uiState.filesQuery,
-    activeFileId,
+    activeFileId: resolvedActiveFileId,
     listEl: state.layout.filesListEl,
     emptyEl: state.layout.filesEmptyEl,
     quickStart: {
@@ -2357,6 +2364,10 @@ function renderFilesList(state: RuntimeState, activeFileId: string | null): void
       },
     },
     onSelect: (fileId) => {
+      if (isGraphPageActive(state)) {
+        selectGraphRootFromFilesPanel(state, fileId);
+        return;
+      }
       void openFile(state, fileId);
     },
     onContextMenu: (fileId, point) => {
@@ -2436,16 +2447,74 @@ function ensureWorkspaceDefaultEditMode(state: RuntimeState): void {
   state.workspaceEditModeInitialized = true;
 }
 
+function ensureGraphRootDataset(state: RuntimeState): void {
+  state.layout.graphRootEl.dataset.viewerVersion = state.manifest.versionDir;
+  const fileId = state.graphSelectedFileId
+    || state.documentState.currentFileId
+    || state.root.dataset.fileId
+    || state.manifest.initialFileId
+    || state.manifest.files[0]?.fileId
+    || "";
+  if (fileId) {
+    state.layout.graphRootEl.dataset.fileId = fileId;
+  } else {
+    delete state.layout.graphRootEl.dataset.fileId;
+  }
+}
+
+function selectGraphRootFromFilesPanel(state: RuntimeState, fileId: string): void {
+  if (!fileId || !state.documentState.filesById.has(fileId)) return;
+  state.graphSelectedFileId = fileId;
+  ensureGraphRootDataset(state);
+  renderFilesList(state, fileId);
+  state.layout.graphRootEl.dispatchEvent(new CustomEvent<GraphRootSelectionEventDetail>(GRAPH_SET_ROOT_EVENT, {
+    detail: {
+      fileId,
+      resetViewport: true,
+      syncUrl: true,
+      interactionBoost: true,
+      historyMode: "push",
+    },
+  }));
+}
+
+async function ensureGraphPageMounted(state: RuntimeState): Promise<void> {
+  ensureGraphRootDataset(state);
+  if (state.graphBootstrapped) return;
+  if (state.graphBootstrapPromise) {
+    await state.graphBootstrapPromise;
+    return;
+  }
+  state.graphBootstrapPromise = import("../reference-graph/reference-graph")
+    .then(({ mountShaderReferenceGraphs }) => {
+      mountShaderReferenceGraphs([state.layout.graphRootEl]);
+      state.graphBootstrapped = true;
+    })
+    .finally(() => {
+      state.graphBootstrapPromise = null;
+    });
+  await state.graphBootstrapPromise;
+}
+
 function applyWorkbenchPageState(state: RuntimeState): void {
-  // Shader Viewer/Workspaces use Monaco page. Index/Documents are non-editor pages.
+  // Shader Viewer/Workspaces use Monaco page. Index/Graph/Documents are non-editor pages.
   hideWorkspaceContextMenu(state);
   const isIndexPage = isIndexPageActive(state);
+  const isGraphPage = isGraphPageActive(state);
   const isDocsPage = isDocsPageActive(state);
-  const isCodePage = !isDocsPage && !isIndexPage;
+  const isCodePage = !isDocsPage && !isIndexPage && !isGraphPage;
+  if (isGraphPage && !state.graphSelectedFileId) {
+    ensureGraphRootDataset(state);
+    state.graphSelectedFileId = String(state.layout.graphRootEl.dataset.fileId || "").trim() || null;
+  }
+  state.layout.shellEl.classList.remove("is-graph-focus");
+  state.layout.shellEl.classList.toggle("is-graph-layout", isGraphPage);
   state.layout.codePageEl.classList.toggle("is-active", isCodePage);
   state.layout.codePageEl.hidden = !isCodePage;
   state.layout.indexPageEl.classList.toggle("is-active", isIndexPage);
   state.layout.indexPageEl.hidden = !isIndexPage;
+  state.layout.graphPageEl.classList.toggle("is-active", isGraphPage);
+  state.layout.graphPageEl.hidden = !isGraphPage;
   state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
   state.layout.docsPageEl.hidden = !isDocsPage;
   state.layout.tabStripEl.hidden = !isCodePage;
@@ -2460,7 +2529,13 @@ function applyWorkbenchPageState(state: RuntimeState): void {
     renderActiveHelpDoc(state);
   } else if (isIndexPage) {
     renderIndexPage(state);
+  } else if (isGraphPage) {
+    void ensureGraphPageMounted(state).catch((error) => {
+      console.error("[shader-viewer-v2] graph bootstrap failed", error);
+      setStatus(state, String(error instanceof Error ? error.message : error));
+    });
   } else {
+    ensureGraphRootDataset(state);
     applyAllKnownDiagnostics(state);
   }
   renderFilesList(state, state.documentState.currentFileId);
@@ -3328,6 +3403,9 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
   state.documentState.currentFileId = fileId;
+  if (!isGraphPageActive(state)) {
+    state.graphSelectedFileId = fileId;
+  }
   // Re-apply mode after model switch so Workspaces first-open reflects editable state immediately.
   applyEditorModeState(state, false);
   ensureFileTabOpen(state, fileId);
@@ -3360,6 +3438,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   });
 
   renderFilesList(state, fileId);
+  ensureGraphRootDataset(state);
   syncActiveFileQueryParam(state, fileId);
 
   setFileStatus(state, fileId, model.getLineCount());
@@ -4381,7 +4460,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const locale = parseViewerLocale(root.dataset.locale);
   root.setAttribute("data-svv2-locale", locale);
   const localeRoutes = resolveLocaleRouteMap(root);
-  const routePageId = parseWorkbenchPageId(root.dataset.workbenchPage) || "code";
+  const routePageId = parseViewerV2WorkbenchPageId(root.dataset.workbenchPage) || "code";
   const workbenchPageRoutes = localeRoutes[locale];
 
   const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
@@ -4485,6 +4564,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     ),
     workspaceEditModeInitialized: false,
     quickStartGroups,
+    graphSelectedFileId: null,
+    graphBootstrapped: false,
+    graphBootstrapPromise: null,
   };
 
   let preferredDeepLinkFileId = deepLink.fileId;
@@ -4508,7 +4590,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   registerVirtualWorkspaceFiles(state);
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId || !!deepLink.line || !!deepLink.col || !!deepLink.workspacePayload;
-  if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPage(state.workbenchState.activePageId)) {
+  if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
     const savedSession = readWorkbenchSessionSnapshot(state, state.workbenchState.activePageId);
     if (savedSession) {
       restoreWorkbenchSessionSnapshot(state, savedSession);

@@ -13,6 +13,8 @@ const EN_TEXT = {
   "workbench.edit.description": "Edit virtual shader workspace with folder/file and zip tools.",
   "workbench.index.label": "Index",
   "workbench.index.description": "Search schema 4.0 symbols and jump to source locations.",
+  "workbench.graph.label": "Graph",
+  "workbench.graph.description": "Explore include relationships using the schema 4.0 reference graph.",
   "workbench.docs.label": "Documents",
   "workbench.docs.description": "Read IDE help docs rendered from markdown.",
 
@@ -246,6 +248,8 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.edit.description": "가상 셰이더 워크스페이스에서 파일/폴더 편집과 ZIP 작업을 수행합니다.",
   "workbench.index.label": "Index",
   "workbench.index.description": "Schema 4.0 심볼 인덱스를 검색하고 소스 위치로 이동합니다.",
+  "workbench.graph.label": "Graph",
+  "workbench.graph.description": "Schema 4.0 레퍼런스 그래프로 include 관계를 탐색합니다.",
   "workbench.docs.label": "Documents",
   "workbench.docs.description": "마크다운으로 렌더링된 IDE 도움말 문서를 읽습니다.",
 
@@ -496,6 +500,11 @@ export function getViewerV2WorkbenchPages(locale: ViewerV2Locale): ViewerV2Workb
       pageId: "index",
       label: getViewerV2Text(locale, "workbench.index.label"),
       description: getViewerV2Text(locale, "workbench.index.description"),
+    },
+    {
+      pageId: "graph",
+      label: getViewerV2Text(locale, "workbench.graph.label"),
+      description: getViewerV2Text(locale, "workbench.graph.description"),
     },
     {
       pageId: "docs",
