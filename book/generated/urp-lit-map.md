@@ -9,24 +9,24 @@ description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 
 - URP 경로: `<URP>`
 - Core 경로: `<CORE>`
 - Lit.shader: `<URP>/Shaders/Lit.shader`
-- Code Browser: [code/index.md](urp-17.3.0/code/index.md)
+- Web IDE: [/ide/](/ide/)
 
 ## All includes (unique scan)
 
-- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/Fog.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl`](urp-17.3.0/code/URP/Shaders/DepthOnlyPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitDepthNormalsPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitGBufferPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitMetaPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl`](urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/Utils/Universal2D.hlsl`](urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl.md)
+- `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl` -> `<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl` -> `<URP>/ShaderLibrary/Fog.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl` -> `<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl` -> `<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` -> `<URP>/ShaderLibrary/RenderingLayers.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl` -> `<URP>/Shaders/DepthOnlyPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl` -> `<URP>/Shaders/LitDepthNormalsPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl` -> `<URP>/Shaders/LitForwardPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl` -> `<URP>/Shaders/LitGBufferPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl` -> `<URP>/Shaders/LitMetaPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl` -> `<URP>/Shaders/ShadowCasterPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/Utils/Universal2D.hlsl` -> `<URP>/Shaders/Utils/Universal2D.hlsl`
 
 ## Passes (LightMode)
 
@@ -44,75 +44,75 @@ description: "Unity urp-17.3.0 Lit.shader Pass/LightMode/#include/핵심 심볼 
 
 ### Pass: ForwardLit (UniversalForward)
 
-- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/Fog.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl` -> `<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl` -> `<URP>/ShaderLibrary/Fog.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl` -> `<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` -> `<URP>/ShaderLibrary/RenderingLayers.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl` -> `<URP>/Shaders/LitForwardPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ### Pass: ShadowCaster (ShadowCaster)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl`](urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl` -> `<URP>/Shaders/ShadowCasterPass.hlsl`
 
 ### Pass: GBuffer (UniversalGBuffer)
 
-- [`Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl`](urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitGBufferPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl` -> `<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl` -> `<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` -> `<URP>/ShaderLibrary/RenderingLayers.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl` -> `<URP>/Shaders/LitGBufferPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ### Pass: DepthOnly (DepthOnly)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl`](urp-17.3.0/code/URP/Shaders/DepthOnlyPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl` -> `<URP>/Shaders/DepthOnlyPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ### Pass: DepthNormals (DepthNormals)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitDepthNormalsPass.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl` -> `<URP>/ShaderLibrary/RenderingLayers.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl` -> `<URP>/Shaders/LitDepthNormalsPass.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ### Pass: Meta (Meta)
 
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitMetaPass.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitMetaPass.hlsl` -> `<URP>/Shaders/LitMetaPass.hlsl`
 
 ### Pass: Universal2D (Universal2D)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/Utils/Universal2D.hlsl`](urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl` -> `<URP>/ShaderLibrary/DOTS.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/Utils/Universal2D.hlsl` -> `<URP>/Shaders/Utils/Universal2D.hlsl`
 
 ### Pass: MotionVectors (MotionVectors)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl` -> `<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ### Pass: XRMotionVectors (XRMotionVectors)
 
-- [`Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/ObjectMotionVectors.hlsl.md)
-- [`Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md)
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl` -> `<URP>/ShaderLibrary/ObjectMotionVectors.hlsl`
+- `Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl` -> `<URP>/Shaders/LitInput.hlsl`
 
 ## Key symbol definition map
 
 | Symbol | File | Line |
 |---|---|---:|
-| [`LitPassVertex`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md#fn-litpassvertex-l158) | [`<URP>/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md) | 158 |
-| [`LitPassFragment`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md#fn-litpassfragment-l223) | [`<URP>/Shaders/LitForwardPass.hlsl`](urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl.md) | 223 |
-| [`InitializeInputData`](urp-17.3.0/code/URP/Shaders/2D/Include/InputData2D.hlsl.md#fn-initializeinputdata-l22) | [`<URP>/Shaders/2D/Include/InputData2D.hlsl`](urp-17.3.0/code/URP/Shaders/2D/Include/InputData2D.hlsl.md) | 22 |
-| [`InitializeStandardLitSurfaceData`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md#fn-initializestandardlitsurfacedata-l252) | [`<URP>/Shaders/LitInput.hlsl`](urp-17.3.0/code/URP/Shaders/LitInput.hlsl.md) | 252 |
-| [`UniversalFragmentPBR`](urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl.md#fn-universalfragmentpbr-l282) | [`<URP>/ShaderLibrary/Lighting.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl.md) | 282 |
-| [`GetMainLight`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md#fn-getmainlight-l81) | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 81 |
-| [`GetAdditionalLight`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md#fn-getadditionallight-l224) | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 224 |
-| [`GetAdditionalLightsCount`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md#fn-getadditionallightscount-l271) | [`<URP>/ShaderLibrary/RealtimeLights.hlsl`](urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl.md) | 271 |
-| [`TransformObjectToHClip`](urp-17.3.0/code/CORE/ShaderLibrary/SpaceTransforms.hlsl.md#fn-transformobjecttohclip-l108) | [`<CORE>/ShaderLibrary/SpaceTransforms.hlsl`](urp-17.3.0/code/CORE/ShaderLibrary/SpaceTransforms.hlsl.md) | 108 |
+| `LitPassVertex` | `<URP>/Shaders/LitForwardPass.hlsl` | 158 |
+| `LitPassFragment` | `<URP>/Shaders/LitForwardPass.hlsl` | 223 |
+| `InitializeInputData` | `<URP>/Shaders/2D/Include/InputData2D.hlsl` | 22 |
+| `InitializeStandardLitSurfaceData` | `<URP>/Shaders/LitInput.hlsl` | 252 |
+| `UniversalFragmentPBR` | `<URP>/ShaderLibrary/Lighting.hlsl` | 282 |
+| `GetMainLight` | `<URP>/ShaderLibrary/RealtimeLights.hlsl` | 81 |
+| `GetAdditionalLight` | `<URP>/ShaderLibrary/RealtimeLights.hlsl` | 224 |
+| `GetAdditionalLightsCount` | `<URP>/ShaderLibrary/RealtimeLights.hlsl` | 271 |
+| `TransformObjectToHClip` | `<CORE>/ShaderLibrary/SpaceTransforms.hlsl` | 108 |
 
 > NOTE: 이 파일은 자동 생성 결과입니다. 책의 설명(16장)과 함께 보되, 최종 판단은 URP 소스를 기준으로 하세요.

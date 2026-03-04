@@ -33,9 +33,9 @@ const KO_TEXT = {
   "quicklink.quickStart": "빠른 시작",
   "quicklink.roadmap": "로드맵",
 
-  "docs.section.generated.title": "Shader Code Viewer",
+  "docs.section.generated.title": "생성 레퍼런스",
   "docs.section.generated.description":
-    "Shader Code Viewer용 자동 생성 레퍼런스와 인덱스입니다.",
+    "URP/Core 분석을 위한 자동 생성 레퍼런스와 인덱스입니다.",
   "docs.section.core.title": "핵심 학습 트랙",
   "docs.section.core.description": "핵심 학습 흐름을 순서대로 구성한 메인 챕터입니다.",
   "docs.section.imported.title": "가져온 노트",
@@ -91,9 +91,9 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "quicklink.quickStart": "Quick Start",
   "quicklink.roadmap": "Roadmap",
 
-  "docs.section.generated.title": "Shader Code Viewer",
+  "docs.section.generated.title": "Generated References",
   "docs.section.generated.description":
-    "Auto-generated references and indices for Shader Code Viewer.",
+    "Auto-generated references and indexes for URP/Core analysis.",
   "docs.section.core.title": "Core Study Track",
   "docs.section.core.description": "Main chapters arranged as a structured study flow.",
   "docs.section.imported.title": "Imported Notes",

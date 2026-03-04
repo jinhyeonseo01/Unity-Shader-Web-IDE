@@ -73,7 +73,6 @@ function translateGeneratedText(input: string): string {
   let output = input;
 
   const replacements: Array<[RegExp, string]> = [
-    [/\(Generated\) Shader Code Viewer Index/g, "(Generated) Shader Code Viewer Index"],
     [/생성일/g, "Generated on"],
     [/URP 버전/g, "URP version"],
     [/Core 버전/g, "Core version"],
@@ -94,7 +93,6 @@ function translateGeneratedText(input: string): string {
     [/이 폴더는 \*\*자동 생성 산출물\*\*을 저장하기 위한 공간입니다\./g, "This folder stores **auto-generated artifacts**."],
     [/JavaScript가 비활성화된 경우 인터랙션 기능\(정의 이동\/참조\/hover\/outline\)은 동작하지 않습니다\./g, "If JavaScript is disabled, interactive features (go to definition/references/hover/outline) are unavailable."],
     [/자동 생성된 레퍼런스와 인덱스입니다\./g, "Auto-generated references and indices."],
-    [/기반 읽기 전용 Shader Code Viewer \(정적 인덱스\)/g, "based read-only Shader Code Viewer (static index)"],
     [/기반 URP\/Core HLSL \+ Shader 뷰어 파일 인덱스/g, "based URP/Core HLSL + Shader viewer file index"],
     [/기반으로 URP\/Core HLSL 함수 시그니처\/정의 위치를 자동 추출/g, "auto-extracted URP/Core HLSL function signatures and definition locations"],
     [/기반으로 URP\/Core HLSL 구조체 정의\/필드 목록을 자동 추출/g, "auto-extracted URP/Core HLSL struct definitions and field lists"],

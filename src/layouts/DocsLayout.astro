@@ -512,12 +512,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
       };
       mountSidebarResizeHandle();
 
-      const shaderViewerRoots = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-shader-viewer-root]"),
-      );
-      for (const root of shaderViewerRoots) {
-        root.remove();
-      }
       const shaderRefGraphRoots = Array.from(
         document.querySelectorAll<HTMLElement>("[data-shader-refgraph-root]"),
       );

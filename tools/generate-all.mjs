@@ -78,7 +78,7 @@ async function writeShaderReferenceGraphPage({ outputRoot, versionDir, dateLabel
     md.push("");
     md.push(`- Generated on: ${dateLabel}`);
     md.push(`- Default target version: \`${versionDir}\``);
-    md.push(`- Code Viewer Index: [../${versionDir}/code/index.md](../${versionDir}/code/index.md)`);
+    md.push("- Web IDE: [/ide/](/ide/)");
   } else {
     md.push("---");
     md.push('title: "Shader Reference Graph Viewer"');
@@ -108,7 +108,7 @@ async function writeShaderReferenceGraphPage({ outputRoot, versionDir, dateLabel
     md.push("");
     md.push(`- 생성일: ${dateLabel}`);
     md.push(`- 기본 대상 버전: \`${versionDir}\``);
-    md.push(`- Code Viewer Index: [../${versionDir}/code/index.md](../${versionDir}/code/index.md)`);
+    md.push("- Web IDE: [/ide/](/ide/)");
   }
 
   await fs.writeFile(graphPath, `${md.join("\n")}\n`, "utf8");
@@ -144,23 +144,17 @@ async function main() {
   const versionRoot = path.join(generatedRoot, urpDirName);
   const symbolsDir = path.join(versionRoot, "symbols");
   const xrefDir = path.join(versionRoot, "xref");
-  const codeDir = path.join(versionRoot, "code");
+  const legacyCodeDir = path.join(versionRoot, "code");
   const publicGeneratedRoot = path.join(repoRoot, ...pipelineConfig.publicGeneratedRoot.split("/"));
 
   await ensureDir(versionRoot);
   await ensureDir(symbolsDir);
   await ensureDir(xrefDir);
-  await ensureDir(codeDir);
+  await fs.rm(legacyCodeDir, { recursive: true, force: true });
 
   const litMapStable = path.join(generatedRoot, "urp-lit-map.md");
   const litMapVersioned = path.join(versionRoot, "urp-lit-map.md");
 
-  runNodeScript(repoRoot, "generate-urp-hlsl-code-pages.mjs", [
-    "--unity-project-root",
-    projectRoot,
-    "--output-dir",
-    codeDir,
-  ]);
   runNodeScript(repoRoot, "generate-urp-lit-map.mjs", [
     "--unity-project-root",
     projectRoot,
@@ -252,26 +246,21 @@ async function main() {
   md.push(`- \`${generatedRootLabel}/${urpDirName}/symbols/shader-files.md\``);
   md.push(`- \`${generatedRootLabel}/${urpDirName}/symbols/compute-files.md\``);
   md.push(`- \`${generatedRootLabel}/${urpDirName}/xref/lit-key-symbols.md\``);
-  md.push(`- \`${generatedRootLabel}/${urpDirName}/code/index.md\``);
   md.push(`- \`${generatedRootLabel}/graph-view/index.md\``);
   md.push("- `book/i18n/en/generated/graph-view/index.md` (EN)");
   md.push(`- \`${publicGeneratedRootLabel}/${urpDirName}/viewer-v2/manifest.json\``);
   md.push("");
-  md.push("## 빠른 Shader Viewer");
+  md.push("## 빠른 Web IDE");
   md.push("");
-  md.push("기본 `.shader` 파일 바로가기:");
+  md.push("IDE 진입:");
   md.push("");
-  md.push(`- [\`Lit.shader\`](./${urpDirName}/code/URP/Shaders/Lit.shader)`);
-  md.push(`- [\`Unlit.shader\`](./${urpDirName}/code/URP/Shaders/Unlit.shader)`);
-  md.push(`- [\`ComplexLit.shader\`](./${urpDirName}/code/URP/Shaders/ComplexLit.shader)`);
-  md.push(`- [\`SimpleLit.shader\`](./${urpDirName}/code/URP/Shaders/SimpleLit.shader)`);
-  md.push(`- [\`BakedLit.shader\`](./${urpDirName}/code/URP/Shaders/BakedLit.shader)`);
+  md.push("- [/ide/](/ide/)");
   md.push("");
   md.push("## 운영 원칙");
   md.push("");
   md.push("- URP 패키지 버전이 바뀌면(특히 `com.unity.render-pipelines.universal`), 다시 생성해 최신 상태로 유지하세요.");
   md.push("- 생성물은 **시그니처/필드/정의 위치/참조** 중심이며, 최종 판단은 로컬 패키지 소스를 기준으로 하세요.");
-  md.push("- 코드 브라우저(`code/`)는 URP/Core HLSL·Shader를 정적 페이지로 내장해 사이트에서 직접 열람/하이라이트/상호참조 이동을 지원합니다.");
+  md.push("- 코드 탐색/정의 이동/하이라이팅은 Web IDE(`viewer-v2` manifest/chunks) 기준으로 동작합니다.");
 
   await fs.writeFile(readmePath, `${md.join("\n")}\n`, "utf8");
 
@@ -280,7 +269,7 @@ async function main() {
   process.stdout.write(` - ${litMapVersioned}\n`);
   process.stdout.write(` - ${symbolsDir}\n`);
   process.stdout.write(` - ${xrefDir}\n`);
-  process.stdout.write(` - ${codeDir}\n`);
+  process.stdout.write(` - ${legacyCodeDir} (removed legacy static code pages)\n`);
   process.stdout.write(` - ${graphViewDocPath}\n`);
   process.stdout.write(` - ${graphViewDocPathEn}\n`);
   process.stdout.write(` - ${path.join(publicGeneratedRoot, urpDirName, "viewer-v2")}\n`);

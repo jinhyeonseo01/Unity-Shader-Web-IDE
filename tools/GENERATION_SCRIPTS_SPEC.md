@@ -29,7 +29,6 @@ This document defines only structural contracts for generation scripts.
   - `tools/verify-shader-viewer-index-v2.mjs`
 
 Related docs generation:
-- `generate-urp-hlsl-code-pages.mjs`
 - `generate-urp-hlsl-symbol-index.mjs`
 - `generate-urp-hlsl-xref.mjs`
 - `generate-urp-lit-map.mjs`

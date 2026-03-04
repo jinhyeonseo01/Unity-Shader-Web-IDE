@@ -5,9 +5,6 @@ import { normalizePathSlashes } from "./path-utils";
 import type { Locale } from "./i18n";
 import { t, type I18nTextKey } from "./i18n-text";
 import {
-  isGeneratedCodeIndexDoc,
-  isGeneratedCodeLeafDoc,
-  isGeneratedFeaturedShaderDoc,
   toRoutePath,
 } from "./doc-routes";
 
@@ -106,10 +103,7 @@ export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): Si
   };
 
   for (const doc of docs) {
-    if (
-      doc.routePath === "/" ||
-      (isGeneratedCodeLeafDoc(doc.relativePath) && !isGeneratedFeaturedShaderDoc(doc.relativePath))
-    ) {
+    if (doc.routePath === "/") {
       continue;
     }
 
@@ -369,13 +363,6 @@ function stripLeading(input: string, prefix: string): string {
 }
 
 function groupKeyFromPath(relativePath: string, prefix: string): string {
-  if (
-    prefix === "generated/" &&
-    (isGeneratedCodeIndexDoc(relativePath) || isGeneratedFeaturedShaderDoc(relativePath))
-  ) {
-    return "overview";
-  }
-
   const stripped = relativePath.startsWith(prefix)
     ? relativePath.slice(prefix.length)
     : relativePath;

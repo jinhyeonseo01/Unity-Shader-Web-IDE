@@ -5,9 +5,9 @@ description: "A technical study site focused on modern Unity URP and advanced sh
 
 # Learning Modern Unity Shaders
 
-## Shader Code Viewer
+## Generated References
 
-- [Shader Code Viewer 안내](generated/README.md)
+- [Generated references guide](generated/README.md)
 - [URP Lit Map (Stable)](generated/urp-lit-map.md)
 - [Lit Key Symbols Xref](generated/urp-17.3.0/xref/lit-key-symbols.md)
 

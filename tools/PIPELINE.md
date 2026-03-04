@@ -9,7 +9,6 @@ The config is consumed by:
 - `tools/generate-all.mjs`
 - `tools/generate-shader-viewer-index.mjs`
 - `tools/verify-shader-viewer-index.mjs`
-- `tools/generate-urp-hlsl-code-pages.mjs`
 - `tools/generate-urp-hlsl-symbol-index.mjs`
 - `tools/generate-urp-hlsl-xref.mjs`
 - `tools/generate-urp-lit-map.mjs`
@@ -31,7 +30,6 @@ To make version changes and project migration easier, package metadata and outpu
   - `required`: whether missing package should fail generation
   - `sourceSubdirs`: folders scanned for shader sources
   - `isPrimary`: package used for version directory naming
-- `featuredShaderAliases`: featured entries in generated code index page
 
 ## Migration notes
 

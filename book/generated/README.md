@@ -41,23 +41,18 @@ node tools/generate-all.mjs --unity-project-root "D:\Files\_Projects\_Github IOs
 - `book/generated/urp-17.3.0/symbols/shader-files.md`
 - `book/generated/urp-17.3.0/symbols/compute-files.md`
 - `book/generated/urp-17.3.0/xref/lit-key-symbols.md`
-- `book/generated/urp-17.3.0/code/index.md`
 - `book/generated/graph-view/index.md`
 - `book/i18n/en/generated/graph-view/index.md` (EN)
 - `book/public/generated/urp-17.3.0/viewer-v2/manifest.json`
 
-## 빠른 Shader Viewer
+## 빠른 Web IDE
 
-기본 `.shader` 파일 바로가기:
+IDE 진입:
 
-- [`Lit.shader`](./urp-17.3.0/code/URP/Shaders/Lit.shader)
-- [`Unlit.shader`](./urp-17.3.0/code/URP/Shaders/Unlit.shader)
-- [`ComplexLit.shader`](./urp-17.3.0/code/URP/Shaders/ComplexLit.shader)
-- [`SimpleLit.shader`](./urp-17.3.0/code/URP/Shaders/SimpleLit.shader)
-- [`BakedLit.shader`](./urp-17.3.0/code/URP/Shaders/BakedLit.shader)
+- [/ide/](/ide/)
 
 ## 운영 원칙
 
 - URP 패키지 버전이 바뀌면(특히 `com.unity.render-pipelines.universal`), 다시 생성해 최신 상태로 유지하세요.
 - 생성물은 **시그니처/필드/정의 위치/참조** 중심이며, 최종 판단은 로컬 패키지 소스를 기준으로 하세요.
-- 코드 브라우저(`code/`)는 URP/Core HLSL·Shader를 정적 페이지로 내장해 사이트에서 직접 열람/하이라이트/상호참조 이동을 지원합니다.
+- 코드 탐색/정의 이동/하이라이팅은 Web IDE(`viewer-v2` manifest/chunks) 기준으로 동작합니다.

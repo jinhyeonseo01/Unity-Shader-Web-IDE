@@ -7,9 +7,9 @@ description: 최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더
 
 Learning Modern Unity Shaders
 
-## Shader Code Viewer
+## Generated References
 
-- [Shader Code Viewer 안내](generated/README.md)
+- [생성 레퍼런스 안내](generated/README.md)
 - [URP Lit Map (Stable)](generated/urp-lit-map.md)
 - [Lit Key Symbols Xref](generated/urp-17.3.0/xref/lit-key-symbols.md)
 

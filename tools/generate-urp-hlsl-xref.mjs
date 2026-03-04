@@ -3,10 +3,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
-  convertAliasToCodeDocAbsolutePath,
   convertSourcePathToAlias,
-  getRelativePathForMarkdownLink,
-  newSymbolAnchorId,
 } from "./_lib/generated-code-nav.mjs";
 import {
   getGeneratedPipelineConfig,
@@ -165,21 +162,6 @@ async function findLines(pattern, roots, max) {
   return findLinesFallback(pattern, roots, max);
 }
 
-function guessDefKind(text) {
-  if (/^\s*#\s*define\b/.test(text)) {
-    return "mc";
-  }
-  if (/^\s*struct\b/.test(text)) {
-    return "st";
-  }
-  return "fn";
-}
-
-function getCodeFileLink(aliasPath, fromFile, versionRoot) {
-  const codeAbs = convertAliasToCodeDocAbsolutePath(aliasPath, versionRoot);
-  return getRelativePathForMarkdownLink(fromFile, codeAbs);
-}
-
 async function main() {
   const args = parseCliArgs(process.argv.slice(2));
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -235,9 +217,7 @@ async function main() {
   md.push(`- Core 버전: "${coreVersion}"`);
   md.push(`- URP 소스: \`${convertSourcePathToAlias(urpRoot, { urpRoot, coreRoot })}\``);
   md.push(`- Core 소스: \`${convertSourcePathToAlias(coreRoot, { urpRoot, coreRoot })}\``);
-  md.push(
-    `- Code Browser: [code/index.md](${getRelativePathForMarkdownLink(outPath, path.join(versionRoot, "code", "index.md"))})`,
-  );
+  md.push("- Web IDE: [/ide/](/ide/)");
   md.push("");
 
   for (const symbol of args.symbols) {
@@ -279,10 +259,7 @@ async function main() {
       for (const row of defRows
         .sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)))
         .slice(0, 10)) {
-        const kind = guessDefKind(row.text);
-        const fileLink = getCodeFileLink(row.file, outPath, versionRoot);
-        const anchor = newSymbolAnchorId(kind, symbol, row.line);
-        md.push(`- [\`${row.file}:${row.line}\`](${fileLink}#${anchor}) — \`${row.text}\``);
+        md.push(`- \`${row.file}:${row.line}\` — \`${row.text}\``);
       }
       md.push("");
     } else {
@@ -327,8 +304,7 @@ async function main() {
       md.push("- (no refs)");
     } else {
       for (const row of refs.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)))) {
-        const fileLink = getCodeFileLink(row.file, outPath, versionRoot);
-        md.push(`- [\`${row.file}:${row.line}\`](${fileLink}#code) — \`${row.text}\``);
+        md.push(`- \`${row.file}:${row.line}\` — \`${row.text}\``);
       }
     }
     md.push("");

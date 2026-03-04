@@ -3,10 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  convertAliasToCodeDocAbsolutePath,
   convertSourcePathToAlias,
-  getRelativePathForMarkdownLink,
-  newSymbolAnchorId,
 } from "./_lib/generated-code-nav.mjs";
 import {
   getGeneratedPipelineConfig,
@@ -174,16 +171,6 @@ async function findDefinition(roots, symbol) {
   return null;
 }
 
-function guessDefKind(text) {
-  if (/^\s*#\s*define\b/.test(text)) {
-    return "mc";
-  }
-  if (/^\s*struct\b/.test(text)) {
-    return "st";
-  }
-  return "fn";
-}
-
 function convertIncludeToAlias(includePath, includeContextFile, { urpRoot, coreRoot }) {
   const normalized = String(includePath || "").replace(/\\/g, "/").trim();
   if (!normalized) {
@@ -218,12 +205,10 @@ function convertIncludeToAlias(includePath, includeContextFile, { urpRoot, coreR
   return null;
 }
 
-function formatIncludeBullet(includePath, { fromFile, versionRoot, includeContextFile, urpRoot, coreRoot }) {
+function formatIncludeBullet(includePath, { includeContextFile, urpRoot, coreRoot }) {
   const alias = convertIncludeToAlias(includePath, includeContextFile, { urpRoot, coreRoot });
   if (alias) {
-    const codeAbs = convertAliasToCodeDocAbsolutePath(alias, versionRoot);
-    const link = getRelativePathForMarkdownLink(fromFile, codeAbs);
-    return `- [\`${includePath}\`](${link})`;
+    return `- \`${includePath}\` -> \`${alias}\``;
   }
   return `- \`${includePath}\``;
 }
@@ -251,8 +236,6 @@ async function main() {
   const urpRoot = urpPackage.root;
   const coreRoot = corePackage?.root || null;
   const urpDirName = pipelineContext.versionDirName;
-  const versionRoot = path.join(repoRoot, ...pipelineConfig.generatedRoot.split("/"), urpDirName);
-
   const litShaderPath = path.join(urpRoot, "Shaders", "Lit.shader");
   const litRaw = await fs.readFile(litShaderPath, "utf8");
   const lines = litRaw.split(/\r?\n/);
@@ -302,17 +285,13 @@ async function main() {
   md.push("- URP 경로: `<URP>`");
   md.push("- Core 경로: `<CORE>`");
   md.push("- Lit.shader: `<URP>/Shaders/Lit.shader`");
-  md.push(
-    `- Code Browser: [code/index.md](${getRelativePathForMarkdownLink(outputPath, path.join(versionRoot, "code", "index.md"))})`,
-  );
+  md.push("- Web IDE: [/ide/](/ide/)");
   md.push("");
   md.push("## All includes (unique scan)");
   md.push("");
   for (const includePath of globalIncludes) {
     md.push(
       formatIncludeBullet(includePath, {
-        fromFile: outputPath,
-        versionRoot,
         includeContextFile: litShaderPath,
         urpRoot,
         coreRoot,
@@ -334,8 +313,6 @@ async function main() {
     for (const includePath of pass.includes) {
       md.push(
         formatIncludeBullet(includePath, {
-          fromFile: outputPath,
-          versionRoot,
           includeContextFile: litShaderPath,
           urpRoot,
           coreRoot,
@@ -353,13 +330,7 @@ async function main() {
       md.push(`| \`${row.symbol}\` |  |  |`);
       continue;
     }
-    const fileLink = getRelativePathForMarkdownLink(
-      outputPath,
-      convertAliasToCodeDocAbsolutePath(row.file, versionRoot),
-    );
-    const kind = guessDefKind(row.snippet || "");
-    const anchor = newSymbolAnchorId(kind, row.symbol, row.line || 0);
-    md.push(`| [\`${row.symbol}\`](${fileLink}#${anchor}) | [\`${row.file}\`](${fileLink}) | ${row.line || ""} |`);
+    md.push(`| \`${row.symbol}\` | \`${row.file}\` | ${row.line || ""} |`);
   }
   md.push("");
   md.push("> NOTE: 이 파일은 자동 생성 결과입니다. 책의 설명(16장)과 함께 보되, 최종 판단은 URP 소스를 기준으로 하세요.");

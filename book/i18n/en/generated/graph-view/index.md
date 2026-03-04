@@ -24,4 +24,4 @@ description: "Include-based shader reference graph view for Unity urp-17.3.0."
 
 - Generated on: 2026-03-04
 - Default target version: `urp-17.3.0`
-- Code Viewer Index: [../urp-17.3.0/code/index.md](../urp-17.3.0/code/index.md)
+- Web IDE: [/ide/](/ide/)

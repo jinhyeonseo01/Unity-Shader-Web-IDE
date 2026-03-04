@@ -2,10 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  convertAliasToCodeDocAbsolutePath,
   convertSourcePathToAlias,
-  getRelativePathForMarkdownLink,
-  newSymbolAnchorId,
 } from "./_lib/generated-code-nav.mjs";
 import {
   getGeneratedPipelineConfig,
@@ -45,15 +42,12 @@ async function ensureDir(targetPath) {
   await fs.mkdir(targetPath, { recursive: true });
 }
 
-function getCodeFileLink(aliasPath, fromFile, versionRoot) {
-  const codeAbs = convertAliasToCodeDocAbsolutePath(aliasPath, versionRoot);
-  return getRelativePathForMarkdownLink(fromFile, codeAbs);
+function getCodeFileLink(_aliasPath, _fromFile, _versionRoot) {
+  return "/ide/";
 }
 
-function getCodeSymbolLink(aliasPath, fromFile, versionRoot, kind, name, line) {
-  const fileLink = getCodeFileLink(aliasPath, fromFile, versionRoot);
-  const anchor = newSymbolAnchorId(kind, name, line);
-  return `${fileLink}#${anchor}`;
+function getCodeSymbolLink(_aliasPath, _fromFile, _versionRoot, _kind, _name, _line) {
+  return "/ide/";
 }
 
 function compareByNameFileLine(a, b) {
@@ -229,7 +223,7 @@ async function main() {
     `- Core 버전: "${coreVersion}"`,
     `- URP 소스: \`${convertSourcePathToAlias(urpRoot, { urpRoot, coreRoot })}\``,
     `- Core 소스: \`${convertSourcePathToAlias(coreRoot, { urpRoot, coreRoot })}\``,
-    `- Code Browser: \`${pipelineConfig.generatedRoot}/${urpDirName}/code/index.md\``,
+    "- Web IDE: [/ide/](/ide/)",
   ];
 
   const functionsOut = path.join(outputDir, "functions.md");
