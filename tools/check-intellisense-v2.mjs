@@ -74,9 +74,20 @@ function countMissing(items, fieldName) {
 
 async function verifyRuntimeSource(repoRoot) {
   const semanticPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "semantic-token-resolver.ts");
+  const semanticScannerPath = path.join(
+    repoRoot,
+    "src",
+    "scripts",
+    "shader-viewer-v2",
+    "worker",
+    "resolver",
+    "semantic-tokens",
+    "scanner.ts",
+  );
   const bootstrapPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
+  const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
@@ -86,7 +97,9 @@ async function verifyRuntimeSource(repoRoot) {
     "semantic token resolver must support conditional preprocessor macro highlighting",
   );
   assert(
-    semanticSource.includes("Fallback preprocessor token scan"),
+    semanticSource.includes("scanDocumentTokens")
+      && semanticScannerSource.includes("isConditionalPreprocessorLine")
+      && semanticScannerSource.includes("fallback scan for those lines"),
     "semantic token resolver must keep fallback conditional-preprocessor token scan",
   );
   assert(

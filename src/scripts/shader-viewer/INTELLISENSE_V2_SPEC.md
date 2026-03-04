@@ -180,8 +180,10 @@ Notifications:
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
 - Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
+- Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.
 - Quick-start surface layout uses vertical category sections with horizontally arranged file-action buttons.
 - Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
+- Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
@@ -208,6 +210,10 @@ Notifications:
 - Call-like identifiers must follow promotion-only classification: unresolved call-sites should not be downgraded to non-function semantic classes (keep lexical baseline).
 - If call-overload resolution fails but definition-resolution still yields callable symbols at that token position, semantic highlighting should still promote the token as `function`.
 - Type-name fallback overlays should be low-priority and preserve struct-class tokens (`struct` preferred over generic `type` when both apply).
+- Semantic token resolver flow should be stage-based and deterministic: `scan -> declaration/use -> degraded(optional) -> macro/type/binding overlays -> weighted merge`.
+- Semantic token conflict merge must key by token start position (`line + startCol`) and resolve conflicts by precedence first, then longer token length as tie-break.
+- Semantic token `definition` use entries must not be re-emitted as usage overlays (declaration-stage token is the single source for declaration highlight).
+- Conditional preprocessor directives must keep fallback identifier scanning (`#if/#elif/#ifdef/#ifndef`) so semantic macro highlighting survives parser token omissions.
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
 - Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
 - Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards and reuse the latest non-stale encoded token buffer for that file.

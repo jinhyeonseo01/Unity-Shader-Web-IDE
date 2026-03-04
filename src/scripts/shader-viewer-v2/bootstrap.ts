@@ -146,10 +146,24 @@ type ViewerV2NavigationEntry = {
   col: number;
 };
 
+type ViewerV2TabCursor = {
+  line: number;
+  col: number;
+};
+
+type WorkbenchSessionSnapshotV1 = {
+  schemaVersion: "1";
+  pageId: ViewerV2WorkbenchPageId;
+  openTabFileIds: string[];
+  activeTabFileId: string | null;
+  tabCursorByFileId: Record<string, ViewerV2TabCursor>;
+  updatedAt: string;
+};
+
 type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<ViewerV2WorkbenchPageId, string>>;
 
 type QuickStartGroup = {
-  kind: "shader" | "hlsl" | "compute";
+  kind: "shader" | "hlsl" | "compute" | "fullscreen" | "ui" | "cg";
   fileIds: string[];
 };
 
@@ -195,6 +209,7 @@ type RuntimeState = {
   navBack: ViewerV2NavigationEntry[];
   navForward: ViewerV2NavigationEntry[];
   currentNav: ViewerV2NavigationEntry | null;
+  tabCursorByFileId: Map<string, ViewerV2TabCursor>;
   workspaceClipboard: WorkspaceClipboard | null;
   workspaceSelectedEntryKeys: Set<VirtualWorkspaceEntryKey>;
   workspaceSelectionAnchorKey: VirtualWorkspaceEntryKey | null;
@@ -231,6 +246,7 @@ const WORKSPACE_EDITOR_TAB_SIZE = 4;
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
 const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
 const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
+const WORKBENCH_SESSION_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-session.v1";
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const WORKBENCH_PAGE_IDS = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
@@ -251,6 +267,9 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
   const shader: string[] = [];
   const hlsl: string[] = [];
   const compute: string[] = [];
+  const fullscreen: string[] = [];
+  const ui: string[] = [];
+  const cg: string[] = [];
 
   const pick = (bucket: string[], predicate: (fileId: string) => boolean): void => {
     const entry = files.find((file) => {
@@ -274,6 +293,17 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
     }
   };
 
+  const fillByPredicate = (bucket: string[], predicate: (fileId: string) => boolean, maxCount: number): void => {
+    for (const file of files) {
+      if (bucket.length >= maxCount) break;
+      const fileId = file.fileId;
+      if (used.has(fileId)) continue;
+      if (!predicate(fileId)) continue;
+      used.add(fileId);
+      bucket.push(fileId);
+    }
+  };
+
   const pickByRegexList = (bucket: string[], patterns: RegExp[]): void => {
     for (const pattern of patterns) {
       pick(bucket, (fileId) => pattern.test(fileId));
@@ -281,6 +311,36 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
   };
 
   // Prefer representative files first so quick-start stays stable and useful across versions.
+  pickByRegexList(fullscreen, [
+    /<URP>\/Shaders\/PostProcessing\/FinalPost\.shader$/i,
+    /<URP>\/Shaders\/PostProcessing\/UberPost\.shader$/i,
+    /<URP>\/Shaders\/PostProcessing\/TemporalAA\.shader$/i,
+    /<URP>\/Shaders\/Utils\/Blit\.shader$/i,
+    /<URP>\/Shaders\/Utils\/CoreBlit\.shader$/i,
+    /<URP>\/ShaderLibrary\/Debug\/DebuggingFullscreen\.hlsl$/i,
+  ]);
+  fillByPredicate(
+    fullscreen,
+    (fileId) => /postprocessing|fullscreen|(?:^|\/)blit/i.test(fileId) && /\.(shader|hlsl|hlsli)$/i.test(fileId),
+    8,
+  );
+
+  pickByRegexList(ui, [
+    /<URP>\/Shaders\/2D\/Sprite-Lit-Default\.shader$/i,
+    /<URP>\/Shaders\/2D\/Sprite-Unlit-Default\.shader$/i,
+    /<URP>\/Shaders\/2D\/Sprite-Mask\.shader$/i,
+    /<URP>\/Shaders\/2D\/Shadow2D-Shadow-Sprite\.shader$/i,
+    /<URP>\/Shaders\/2D\/Shadow2D-Unshadow-Sprite\.shader$/i,
+    /<URP>\/Shaders\/2D\/Include\/SpriteMaskShared\.hlsl$/i,
+  ]);
+  fillByPredicate(
+    ui,
+    (fileId) => /\/2d\//i.test(fileId) && /\.(shader|hlsl|hlsli)$/i.test(fileId),
+    6,
+  );
+
+  fillByExtension(cg, [".cg", ".cginc"], 4);
+
   pickByRegexList(shader, [
     /<URP>\/Shaders\/Lit\.shader$/i,
     /<URP>\/Shaders\/SimpleLit\.shader$/i,
@@ -291,7 +351,6 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
     /<URP>\/Shaders\/Particles\/ParticlesSimpleLit\.shader$/i,
     /<URP>\/Shaders\/Particles\/ParticlesUnlit\.shader$/i,
     /<URP>\/Shaders\/Terrain\/TerrainLit\.shader$/i,
-    /<URP>\/Shaders\/2D\/Sprite-Lit-Default\.shader$/i,
   ]);
   fillByExtension(shader, [".shader"], 10);
 
@@ -320,6 +379,9 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
   return [
     { kind: "shader", fileIds: shader },
     { kind: "hlsl", fileIds: hlsl },
+    { kind: "fullscreen", fileIds: fullscreen },
+    { kind: "ui", fileIds: ui },
+    { kind: "cg", fileIds: cg },
     { kind: "compute", fileIds: compute },
   ];
 }
@@ -473,6 +535,160 @@ function safeSessionStorageRemove(key: string): void {
   }
 }
 
+function toWorkbenchSessionStorageKey(
+  versionDir: string,
+  pageId: ViewerV2WorkbenchPageId,
+): string {
+  return `${WORKBENCH_SESSION_STORAGE_KEY_PREFIX}:${String(versionDir || "")}:${pageId}`;
+}
+
+function normalizeTabCursor(line: number, col: number): ViewerV2TabCursor {
+  return {
+    line: Math.max(1, Math.floor(Number(line || 1))),
+    col: Math.max(1, Math.floor(Number(col || 1))),
+  };
+}
+
+function isWorkbenchTabFileRestorable(
+  state: RuntimeState,
+  pageId: ViewerV2WorkbenchPageId,
+  fileId: string,
+): boolean {
+  if (isQuickStartTabId(fileId)) {
+    return pageId === "code";
+  }
+  return state.documentState.filesById.has(fileId);
+}
+
+function captureActiveEditorCursor(state: RuntimeState): void {
+  const model = state.editor.getModel();
+  const position = state.editor.getPosition();
+  if (!model || !position) return;
+  try {
+    const fileId = getModelFileId(state, model);
+    state.tabCursorByFileId.set(fileId, normalizeTabCursor(position.lineNumber, position.column));
+  } catch {
+    // Ignore unmapped model while editor/model transitions are in-flight.
+  }
+}
+
+function buildWorkbenchSessionSnapshot(
+  state: RuntimeState,
+  pageId: ViewerV2WorkbenchPageId,
+): WorkbenchSessionSnapshotV1 {
+  captureActiveEditorCursor(state);
+  const dedupedOpenTabFileIds: string[] = [];
+  const seen = new Set<string>();
+  for (const fileId of state.workbenchState.openTabFileIds) {
+    if (seen.has(fileId)) continue;
+    if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) continue;
+    seen.add(fileId);
+    dedupedOpenTabFileIds.push(fileId);
+  }
+  const activeTabFileId = state.workbenchState.activeTabFileId
+    && isWorkbenchTabFileRestorable(state, pageId, state.workbenchState.activeTabFileId)
+    ? state.workbenchState.activeTabFileId
+    : (dedupedOpenTabFileIds[0] || null);
+  const tabCursorByFileId: Record<string, ViewerV2TabCursor> = {};
+  for (const [fileId, cursor] of state.tabCursorByFileId.entries()) {
+    if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) continue;
+    tabCursorByFileId[fileId] = normalizeTabCursor(cursor.line, cursor.col);
+  }
+  return {
+    schemaVersion: "1",
+    pageId,
+    openTabFileIds: dedupedOpenTabFileIds,
+    activeTabFileId,
+    tabCursorByFileId,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function persistWorkbenchSessionSnapshot(
+  state: RuntimeState,
+  pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
+): void {
+  if (pageId === "docs") return;
+  const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
+  const snapshot = buildWorkbenchSessionSnapshot(state, pageId);
+  safeSessionStorageSet(key, JSON.stringify(snapshot));
+}
+
+function readWorkbenchSessionSnapshot(
+  state: RuntimeState,
+  pageId: ViewerV2WorkbenchPageId,
+): WorkbenchSessionSnapshotV1 | null {
+  if (pageId === "docs") return null;
+  const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
+  const raw = safeSessionStorageGet(key);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<WorkbenchSessionSnapshotV1> | null;
+    if (!parsed || parsed.schemaVersion !== "1" || parsed.pageId !== pageId) return null;
+    const openTabFileIds = Array.isArray(parsed.openTabFileIds)
+      ? parsed.openTabFileIds.filter((fileId) => typeof fileId === "string")
+      : [];
+    const activeTabFileId = typeof parsed.activeTabFileId === "string" ? parsed.activeTabFileId : null;
+    const tabCursorByFileId = typeof parsed.tabCursorByFileId === "object" && parsed.tabCursorByFileId
+      ? parsed.tabCursorByFileId
+      : {};
+    return {
+      schemaVersion: "1",
+      pageId,
+      openTabFileIds,
+      activeTabFileId,
+      tabCursorByFileId: tabCursorByFileId as Record<string, ViewerV2TabCursor>,
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function restoreWorkbenchSessionSnapshot(
+  state: RuntimeState,
+  snapshot: WorkbenchSessionSnapshotV1,
+): boolean {
+  if (!snapshot || snapshot.pageId === "docs") return false;
+  const openTabFileIds: string[] = [];
+  const seen = new Set<string>();
+  for (const fileId of snapshot.openTabFileIds || []) {
+    if (typeof fileId !== "string") continue;
+    if (seen.has(fileId)) continue;
+    if (!isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId)) continue;
+    seen.add(fileId);
+    openTabFileIds.push(fileId);
+  }
+  const activeTabFileId = snapshot.activeTabFileId
+    && isWorkbenchTabFileRestorable(state, snapshot.pageId, snapshot.activeTabFileId)
+    ? snapshot.activeTabFileId
+    : (openTabFileIds[0] || null);
+
+  state.tabCursorByFileId.clear();
+  for (const [fileId, rawCursor] of Object.entries(snapshot.tabCursorByFileId || {})) {
+    if (!isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId)) continue;
+    const line = Number((rawCursor as any)?.line);
+    const col = Number((rawCursor as any)?.col);
+    if (!Number.isFinite(line) || !Number.isFinite(col)) continue;
+    state.tabCursorByFileId.set(fileId, normalizeTabCursor(line, col));
+  }
+
+  state.workbenchState.openTabFileIds = openTabFileIds;
+  state.workbenchState.activeTabFileId = activeTabFileId;
+  state.documentState.currentFileId = activeTabFileId && !isQuickStartTabId(activeTabFileId)
+    ? activeTabFileId
+    : null;
+  if (state.documentState.currentFileId) {
+    const cursor = state.tabCursorByFileId.get(state.documentState.currentFileId);
+    state.currentNav = cursor
+      ? normalizeNavEntry(state.documentState.currentFileId, cursor.line, cursor.col)
+      : null;
+  } else {
+    state.currentNav = null;
+  }
+  return openTabFileIds.length > 0 || !!activeTabFileId;
+}
+
 // URL deep-link parsing and workspace payload codecs live in `workspace/share-link.ts`.
 function parseDeepLinkStateFromUrl(): ParsedDeepLinkState {
   return parseDeepLinkStateFromUrlCore();
@@ -535,6 +751,9 @@ function toFileLabel(fileId: string): string {
 function getQuickStartGroupTitle(state: RuntimeState, kind: QuickStartGroup["kind"]): string {
   if (kind === "shader") return text(state, "quickstart.group.shader");
   if (kind === "hlsl") return text(state, "quickstart.group.hlsl");
+  if (kind === "fullscreen") return text(state, "quickstart.group.fullscreen");
+  if (kind === "ui") return text(state, "quickstart.group.ui");
+  if (kind === "cg") return text(state, "quickstart.group.cg");
   return text(state, "quickstart.group.compute");
 }
 
@@ -615,6 +834,7 @@ function activateQuickStartTab(
   state: RuntimeState,
   options?: { ensureTab?: boolean; focusEditor?: boolean },
 ): void {
+  captureActiveEditorCursor(state);
   if (options?.ensureTab !== false) {
     ensureTabFileOpen(state.workbenchState.openTabFileIds, QUICK_START_TAB_ID);
   }
@@ -635,6 +855,7 @@ function activateQuickStartTab(
   if (options?.focusEditor) {
     state.editor.focus();
   }
+  persistWorkbenchSessionSnapshot(state);
 }
 
 function updateSymbolLoadIndicator(state: RuntimeState): void {
@@ -1210,6 +1431,13 @@ function applyFileRemapsToState(
       fileId: remapMap.get(state.currentNav.fileId) || state.currentNav.fileId,
     };
   }
+  if (state.tabCursorByFileId.size > 0) {
+    const next = new Map<string, ViewerV2TabCursor>();
+    for (const [fileId, cursor] of state.tabCursorByFileId.entries()) {
+      next.set(remapMap.get(fileId) || fileId, cursor);
+    }
+    state.tabCursorByFileId = next;
+  }
   const selectionState = {
     selectedEntryKeys: state.workspaceSelectedEntryKeys,
     anchorKey: state.workspaceSelectionAnchorKey,
@@ -1232,6 +1460,7 @@ async function dropRuntimeFile(state: RuntimeState, fileId: string): Promise<voi
   state.documentState.filePayloadCache.delete(fileId);
   state.diagnosticsByFileId.delete(fileId);
   state.semanticTokenCacheByFileId.delete(fileId);
+  state.tabCursorByFileId.delete(fileId);
   state.virtualIncludeEdgesBySource.delete(fileId);
   state.includePreloadPromises.delete(fileId);
   state.indexedWorkerDocsByFileId.delete(fileId);
@@ -1347,6 +1576,7 @@ async function syncVirtualWorkspaceRuntime(
       return;
     }
     syncActiveFileQueryParam(state, current);
+    persistWorkbenchSessionSnapshot(state);
     return;
   }
   const fallback = state.workbenchState.activeTabFileId
@@ -1360,7 +1590,9 @@ async function syncVirtualWorkspaceRuntime(
   }
   if (fallback && state.documentState.filesById.has(fallback)) {
     await openFile(state, fallback);
+    return;
   }
+  persistWorkbenchSessionSnapshot(state);
 }
 
 async function finalizeWorkspaceMutation(
@@ -2111,12 +2343,14 @@ function reorderOpenTabs(
   const changed = reorderTabFiles(state.workbenchState.openTabFileIds, draggedFileId, targetFileId, placement);
   if (!changed) return;
   renderTabStrip(state);
+  persistWorkbenchSessionSnapshot(state);
 }
 
 function reorderOpenTabsToEnd(state: RuntimeState, draggedFileId: string): void {
   const changed = moveTabFileToEnd(state.workbenchState.openTabFileIds, draggedFileId);
   if (!changed) return;
   renderTabStrip(state);
+  persistWorkbenchSessionSnapshot(state);
 }
 
 function renderTabStrip(state: RuntimeState): void {
@@ -2869,6 +3103,7 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
 }
 
 async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> {
+  captureActiveEditorCursor(state);
   const tabs = state.workbenchState.openTabFileIds;
   const index = tabs.indexOf(fileId);
   if (index < 0) return;
@@ -2876,6 +3111,7 @@ async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> 
   tabs.splice(index, 1);
   if (tabs.length === 0) {
     activateQuickStartTab(state, { ensureTab: true });
+    persistWorkbenchSessionSnapshot(state);
     return;
   }
 
@@ -2893,9 +3129,11 @@ async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> 
   }
   if (isQuickStartTabId(nextFileId)) {
     activateQuickStartTab(state, { ensureTab: false, focusEditor: true });
+    persistWorkbenchSessionSnapshot(state);
     return;
   }
   await openFile(state, nextFileId);
+  persistWorkbenchSessionSnapshot(state);
 }
 
 function clampEditorPositionForModel(
@@ -2945,6 +3183,7 @@ function focusEditorPosition(
 }
 
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
+  captureActiveEditorCursor(state);
   const model = await ensureModel(state, fileId);
   void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
@@ -2953,9 +3192,19 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   applyEditorModeState(state, false);
   ensureFileTabOpen(state, fileId);
   renderTabStrip(state);
-  const line = Math.max(1, Math.floor(Number(focusLine || 1)));
-  const col = Math.max(1, Math.floor(Number(focusCol || 1)));
+  const explicitLine = Number(focusLine);
+  const explicitCol = Number(focusCol);
+  const hasExplicitLine = Number.isFinite(explicitLine) && explicitLine > 0;
+  const hasExplicitCol = Number.isFinite(explicitCol) && explicitCol > 0;
+  const storedCursor = state.tabCursorByFileId.get(fileId);
+  const line = hasExplicitLine
+    ? Math.max(1, Math.floor(explicitLine))
+    : Math.max(1, Math.floor(Number(storedCursor?.line || 1)));
+  const col = hasExplicitCol
+    ? Math.max(1, Math.floor(explicitCol))
+    : (hasExplicitLine ? 1 : Math.max(1, Math.floor(Number(storedCursor?.col || 1))));
   const focused = focusEditorPosition(state, model, line, col);
+  state.tabCursorByFileId.set(fileId, normalizeTabCursor(focused.line, focused.col));
   state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
   const outline = await state.lsClient.request("getDocumentSymbols", { fileId });
@@ -2976,6 +3225,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
   updateNavigationButtons(state);
+  persistWorkbenchSessionSnapshot(state);
 }
 
 function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {
@@ -3673,8 +3923,16 @@ function registerUiBindings(state: RuntimeState): void {
   state.layout.languageSelectEl.addEventListener("change", () => {
     const nextLocale = parseViewerLocale(state.layout.languageSelectEl.value);
     if (nextLocale === state.locale) return;
+    persistWorkbenchSessionSnapshot(state);
     const url = buildLanguageSwitchUrl(state, nextLocale);
     window.location.assign(url);
+  });
+
+  state.layout.featureNavEl.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    const link = target?.closest?.("a[data-svv2-feature]") as HTMLAnchorElement | null;
+    if (!link) return;
+    persistWorkbenchSessionSnapshot(state);
   });
 
   state.layout.filesSearchInputEl.addEventListener("input", () => {
@@ -3839,6 +4097,12 @@ function registerUiBindings(state: RuntimeState): void {
   window.addEventListener("scroll", () => {
     hideWorkspaceContextMenu(state);
   }, true);
+  window.addEventListener("pagehide", () => {
+    persistWorkbenchSessionSnapshot(state);
+  });
+  window.addEventListener("beforeunload", () => {
+    persistWorkbenchSessionSnapshot(state);
+  });
 }
 
 function registerModelSync(state: RuntimeState): void {
@@ -3848,6 +4112,23 @@ function registerModelSync(state: RuntimeState): void {
     const fileId = getModelFileId(state, model);
     state.documentState.currentFileId = fileId;
     setFileStatus(state, fileId, model.getLineCount());
+  });
+
+  state.editor.onDidChangeCursorPosition((event: any) => {
+    const model = state.editor.getModel();
+    if (!model) return;
+    let fileId = "";
+    try {
+      fileId = getModelFileId(state, model);
+    } catch {
+      return;
+    }
+    const line = Number(event?.position?.lineNumber);
+    const col = Number(event?.position?.column);
+    if (!Number.isFinite(line) || !Number.isFinite(col)) return;
+    const cursor = normalizeTabCursor(line, col);
+    state.tabCursorByFileId.set(fileId, cursor);
+    state.currentNav = normalizeNavEntry(fileId, cursor.line, cursor.col);
   });
 
   state.editor.onDidChangeModelContent(() => {
@@ -4031,6 +4312,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     navBack: [],
     navForward: [],
     currentNav: null,
+    tabCursorByFileId: new Map(),
     workspaceClipboard: null,
     workspaceSelectedEntryKeys: new Set<VirtualWorkspaceEntryKey>([
       toWorkspaceFolderSelectionKey(virtualWorkspace.selectedFolderPath || virtualWorkspace.rootPath),
@@ -4062,6 +4344,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   syncActivePageRoutePath(state);
 
   registerVirtualWorkspaceFiles(state);
+  const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId || !!deepLink.line || !!deepLink.col || !!deepLink.workspacePayload;
+  if (!hasExplicitDeepLinkLocation && state.workbenchState.activePageId !== "docs") {
+    const savedSession = readWorkbenchSessionSnapshot(state, state.workbenchState.activePageId);
+    if (savedSession) {
+      restoreWorkbenchSessionSnapshot(state, savedSession);
+    }
+  }
   rebuildAllVirtualIncludeEdges(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
 
