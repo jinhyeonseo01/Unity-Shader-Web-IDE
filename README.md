@@ -43,52 +43,53 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 
 ## 웹 뷰어로 읽기
 
-사이트는 **Astro + TypeScript + Tailwind CSS** 단일 구조로 동작합니다.
-기본 배포 모드는 **정적 사이트(`output: "static"`)** 입니다.
+### 사용자용 가이드
 
-브라우저에서 문서를 읽으려면 아래 명령을 실행하세요.
+사이트 첫 화면(`/`, `/en/`, `/zh/`, `/ja/`)은 두 진입점으로 시작합니다.
+
+1. `Unity Web Shader IDE`:
+- 실제 코드 탐색/검색/그래프/워크스페이스 편집
+2. `학습 로드맵`:
+- 문서 순서 기반 학습
+
+IDE에서 자주 쓰는 탭:
+
+- `Shader Viewer`: 기본 제공 셰이더 소스 읽기 전용 탐색
+- `Workspaces`: 브라우저 내 가상 `Assets` 파일 편집
+- `Index`: 심볼 검색 후 위치 점프
+- `Graph`: include 관계 시각화
+- `Documents`: 사용자 설명서/FAQ
+
+빠른 시작:
+
+1. Shader Viewer에서 Quick Start 파일 열기
+2. `F12`/`Shift+F12`로 정의/참조 탐색
+3. Workspaces에서 파일 편집 실험
+4. Index/Graph로 심볼/의존성 확인
+
+### 로컬 실행(개발자용)
+
+사이트는 **Astro + TypeScript + Tailwind CSS** 기반 정적 빌드입니다.
 
 ```bash
 pnpm dev
 ```
 
 - 기본 주소: `http://localhost:4321/`
-- 루트(`/`, `/en/`)는 시작 게이트웨이 화면으로 열리며 `Unity Web Shader IDE`와 `학습 로드맵` 진입을 제공합니다.
-- 루트(`/`, `/en/`) 좌측 문서 사이드바 상단의 **Web Shader IDE** 메인 버튼으로 IDE 페이지로 바로 이동 가능
-- IDE 상단 탭: Shader Viewer, Workspaces, Index, Graph, Documents (`/ide/*`, `/en/ide/*`)
-- 포트 변경(예시): `pnpm dev -- --port 8090`
+- 포트 변경: `pnpm dev -- --port 8090`
 - 빌드: `pnpm build`
-- 빌드 결과 미리보기: `pnpm preview`
-- 미리보기 포트 변경(예시): `pnpm preview -- --port 8090`
-- 배포 전 수동 생성(필수):
-  - `pnpm gen:all`
-- Reference Graph 레이아웃 비교 검증(권장):
-  - `pnpm check:refgraph-layout`
-- Reference Graph 대표 간선 비교 검증(권장):
-  - `pnpm check:refgraph-primary`
-- Shader Viewer V2 IntelliSense 정합성 검증(권장):
+- 미리보기: `pnpm preview`
+- 생성 파이프라인: `pnpm gen:all`
+- 권장 검증:
   - `pnpm check:intellisense-v2`
-- IDE 워크벤치(그래프 포함) 레이아웃 불변식 검증(권장):
   - `pnpm check:ide-layout`
-- Cloudflare Pages Free 배포 전 제한 체크(권장):
+  - `pnpm check:refgraph-layout`
+  - `pnpm check:refgraph-primary`
   - `pnpm check:cf-pages-limits`
-  - 전체 파일 목록까지 보려면: `pnpm check:cf-pages-limits:all`
-  - 파일 수(20,000)와 단일 파일 최대 크기(25 MiB) 기준으로 PASS/FAIL을 출력하고, 파일 용량 내림차순 목록을 보여줍니다.
-- 배포 URL(사이트맵/robots 기준): `SITE_URL` 환경 변수 사용 (미설정 시 `https://uslearn.clerindev.com`)
-- 배포 빌드 예시:
-  - macOS/Linux: `SITE_URL=https://your-domain.example pnpm build`
-  - Windows PowerShell: `$env:SITE_URL="https://your-domain.example"; pnpm build`
-- 빌드 시 `sitemap`과 `robots.txt`가 자동 생성됩니다.
-- Reference Graph 레이아웃 버전 토글:
-  - 기본: `v2`
-  - fallback: URL에 `?rg-layout=v1` 추가
-  - 강제 v2: URL에 `?rg-layout=v2` 추가
-- Reference Graph 탐색 모드 토글(실험):
-  - 기본: `bfs`
-  - 실험: URL에 `?rg-traversal=dfs` 추가
-- Reference Graph 실선 재평가 토글:
-  - 기본: `V2` (Context-aware + Hub penalty + Hysteresis)
-  - fallback: URL에 `?rg-primary=legacy` 추가
+
+참고:
+- 배포 URL은 `SITE_URL` 환경 변수를 사용합니다.
+- `sitemap`/`robots.txt`는 빌드 시 자동 생성됩니다.
 
 ### Cloudflare Pages + D1 방문 카운터 설정
 

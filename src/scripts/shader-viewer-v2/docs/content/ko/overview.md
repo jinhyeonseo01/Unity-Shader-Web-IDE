@@ -1,66 +1,66 @@
 # IDE 개요
 
-Shader Viewer V2는 `/ide` 계열 경로에서 동작하는 Web IDE입니다.  
-핵심 목적은 URP/Core 소스 탐색과 HLSL 실습을 같은 UI 안에서 빠르게 전환하는 것입니다.
+이 IDE는 Unity URP/Core 셰이더를 브라우저에서 탐색하고 실습하기 위한 도구입니다.  
+핵심은 `읽기 전용 레퍼런스 탐색(Shader Viewer)`과 `편집 실습(Workspaces)`을 같은 화면 구조에서 빠르게 오가는 것입니다.
 
-## 런타임 표면
+## 3분 시작
 
-- `Shader Viewer` (`/ide`, `/en/ide`): 기본 제공 파일 읽기 전용 탐색
-- `Workspaces` (`/ide/workspaces`, `/en/ide/workspaces`): 가상 `Assets` 트리 편집
-- `Documents` (`/ide/docs`, `/en/ide/docs`): 이 도움말 문서 열람
+1. `/ide`에서 **Quick Start(시작하기)** 탭의 파일 버튼을 눌러 샘플 파일을 엽니다.
+2. 함수/구조체 위에서 `F12`로 정의 이동, `Shift+F12`로 참조를 확인합니다.
+3. 수정 실습이 필요하면 상단 탭에서 **Workspaces**로 이동해 파일을 만들고 편집합니다.
+4. 특정 심볼을 찾고 싶으면 **Index** 탭에서 검색 후 “위치로 이동”을 누릅니다.
+5. include 관계를 보고 싶으면 **Graph** 탭에서 파일을 선택해 그래프 루트를 바꿉니다.
 
 ## 페이지별 역할
 
-- Shader Viewer
-  - Quick Start 탭(시작하기)에서 대표 `.shader/.hlsl/.compute` 파일을 바로 열 수 있습니다.
-  - 기본 프로젝트 파일은 읽기 전용이며, 정의 이동/참조 찾기/호버/시그니처 중심 탐색에 최적화됩니다.
-- Workspaces
-  - 브라우저 내 가상 파일 시스템(`Assets` 루트)에서 파일/폴더를 생성, 수정, 이동, 삭제합니다.
-  - 상대 include와 프로젝트 심볼을 함께 사용해 실제 셰이더 작성 흐름을 테스트할 수 있습니다.
-- Documents
-  - `src/scripts/shader-viewer-v2/docs/content/<locale>/*.md`에 있는 실문서를 그대로 렌더링합니다.
+- `Shader Viewer` (`/ide`)
+- 기본 제공 `.shader/.hlsl/.compute` 파일 탐색
+- 읽기 전용(원본 학습/분석용)
+- `Workspaces` (`/ide/workspaces`)
+- 브라우저 내 가상 `Assets` 트리 편집
+- 파일/폴더 생성, 이동, 복제, ZIP import/export
+- `Index` (`/ide/index`)
+- 프로젝트 심볼 검색(이름/종류/상세/경로)
+- 결과에서 코드 위치로 즉시 이동
+- `Graph` (`/ide/graph`)
+- include 관계 시각화
+- 좌측 파일 선택으로 그래프 루트 변경
+- `Documents` (`/ide/docs`)
+- 현재 문서(설명서) 열람
 
-## 동작 아키텍처
+## 이 사이트에서 자주 쓰는 흐름
 
-```text
-Monaco(Main Thread)
-  -> Worker RPC
-  -> Language Service Core
-     -> ShaderLab Router
-     -> HLSL Parser + Semantic IR
-     -> Query Engine
-```
+1. **읽고 이해하기**
+- Shader Viewer에서 원본 파일을 열어 함수 호출 흐름 파악
+2. **심볼 중심으로 좁히기**
+- Index에서 원하는 함수/매크로/타입을 검색하고 위치 점프
+3. **의존성 확인하기**
+- Graph에서 include 체인을 확인해 실제 참조 범위 파악
+4. **직접 수정 실험하기**
+- Workspaces에서 파일을 복사/생성 후 인텔리센스로 수정 검증
+5. **공유/재현하기**
+- Share로 링크를 복사해 같은 파일/위치(또는 워크스페이스 상태) 재현
 
-- 메인 스레드: 에디터 UI/탭/패널/단축키/상태 메시지 관리
-- 워커: completion, hover, definition, references, signature, diagnostics, semantic tokens 계산
+## 상태 표시 읽는 법
 
-## 인텔리센스/하이라이팅 개요
+- `Loading symbols...` 표시: 프로젝트 심볼 백그라운드 로딩 중
+- `Symbol load failed...` 표시: 파일 간 인텔리센스가 제한된 상태
+- `Retry/재시도` 버튼: 심볼 로딩을 다시 시도
+- 로딩 완료 후: semantic token/diagnostics가 재계산되어 정확도가 올라감
 
-- 기본은 lexical 하이라이팅입니다.
-- semantic overlay는 해석 가능한 심볼에만 적용됩니다.
-- 전처리 분기(`#if/#elif/#ifdef/#ifndef`)는 활성/비활성 상태를 계산해 토큰 modifier에 반영합니다.
-- 프로젝트 심볼은 백그라운드 hydration 후 정밀도가 올라가며, 완료 시 진단/토큰이 재계산됩니다.
+## 동작 원칙(사용자 관점)
 
-## 탭과 복원 정책
+- 기본 하이라이팅은 lexical이며, semantic은 해석 성공한 토큰에만 덧씌웁니다.
+- 전처리 줄(`#if/#elif/#ifdef/#ifndef`)은 문맥에 따라 일부 표시가 제한될 수 있습니다.
+- built-in 파일은 읽기 전용이며, 편집은 Workspaces에서 수행합니다.
 
-- Code/Edit 라우트는 임시 세션 스냅샷을 유지합니다.
-  - 열린 탭 목록
-  - 활성 탭
-  - 파일별 커서 위치
-- 네비게이션으로 다른 페이지로 이동 후 돌아오면 위 상태를 자동 복원합니다.
-- 단, URL deep link(`?file=&line=&col=`)나 workspace share payload가 있으면 해당 위치가 우선합니다.
+## 탭 복원/링크 우선순위
 
-## 좌측/우측 패널
+- Code/Workspaces에서 열린 탭, 활성 탭, 커서 위치를 임시 저장합니다.
+- 다른 탭으로 이동 후 돌아오면 자동 복원됩니다.
+- 단, URL deep link(`?file=&line=&col=`)나 공유 payload가 있으면 그 위치가 우선합니다.
 
-- 좌측 패널
-  - Shader Viewer/Workspaces: 파일 목록(Workspaces는 트리)
-  - Documents: 문서 사이트맵
-- 우측 패널
-  - Outline: 현재 파일 심볼 개요
-  - 상태 영역: 파일/심볼 로딩/진단 상태
+## 언어 전환
 
-## URL과 공유
-
-- `file`, `line`, `col` 쿼리로 초기 위치를 지정할 수 있습니다.
-- 언어 전환 시 현재 페이지 컨텍스트를 유지한 채 locale route로 이동합니다.
-- Workspaces는 공유 링크에 압축 payload를 포함해 재현 가능한 상태 전달이 가능합니다.
+- 상단 언어 선택에서 한국어/영어를 바꿀 수 있습니다.
+- 현재 페이지 컨텍스트(예: index, graph)를 유지한 채 해당 언어 경로로 이동합니다.

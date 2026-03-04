@@ -8,37 +8,77 @@ interface Props {
 }
 
 const { locale, ideHref, roadmapHref } = Astro.props as Props;
-const isEn = locale === "en";
 
-const copy = isEn
-  ? {
-      eyebrow: "Start",
-      title: "Choose Your Entry Point",
-      description:
-        "Jump directly into the Unity Web Shader IDE, or follow the structured roadmap to study URP rendering and shaders in sequence.",
-      ideTitle: "Unity Web Shader IDE",
-      ideDescription:
-        "Unity Shader Web IDE for URP/Core analysis with go-to-definition, completion, and semantic highlighting powered by Shader Viewer V2.",
-      ideAction: "Open IDE",
-      roadmapTitle: "Learning Roadmap",
-      roadmapDescription:
-        "Follow the recommended study flow from foundations to pipeline practice and deep-dive tracks.",
-      roadmapAction: "View Roadmap",
-    }
-  : {
-      eyebrow: "시작하기",
-      title: "학습 경로를 선택하세요",
-      description:
-        "Unity Web Shader IDE로 바로 들어가거나, 로드맵 순서대로 URP 렌더링과 셰이더 학습을 시작할 수 있습니다.",
-      ideTitle: "Unity Web Shader IDE",
-      ideDescription:
-        "URP/Core 셰이더를 웹에서 탐색하고 정의 이동·자동완성·시맨틱 하이라이팅 인텔리센스로 빠르게 분석할 수 있는 Shader Viewer V2 IDE입니다.",
-      ideAction: "IDE 열기",
-      roadmapTitle: "학습 로드맵",
-      roadmapDescription:
-        "기초부터 파이프라인 실전, 기술 심화까지 권장 순서로 구성된 학습 트랙을 확인합니다.",
-      roadmapAction: "로드맵 보기",
-    };
+const COPY_BY_LOCALE: Record<Locale, {
+  eyebrow: string;
+  title: string;
+  description: string;
+  ideTitle: string;
+  ideDescription: string;
+  ideAction: string;
+  roadmapTitle: string;
+  roadmapDescription: string;
+  roadmapAction: string;
+}> = {
+  ko: {
+    eyebrow: "시작하기",
+    title: "학습 경로를 선택하세요",
+    description:
+      "Unity Web Shader IDE로 바로 들어가거나, 로드맵 순서대로 URP 렌더링과 셰이더 학습을 시작할 수 있습니다.",
+    ideTitle: "Unity Web Shader IDE",
+    ideDescription:
+      "URP/Core 셰이더를 웹에서 탐색하고 정의 이동·자동완성·시맨틱 하이라이팅 인텔리센스로 빠르게 분석할 수 있는 Shader Viewer V2 IDE입니다.",
+    ideAction: "IDE 열기",
+    roadmapTitle: "학습 로드맵",
+    roadmapDescription:
+      "기초부터 파이프라인 실전, 기술 심화까지 권장 순서로 구성된 학습 트랙을 확인합니다.",
+    roadmapAction: "로드맵 보기",
+  },
+  en: {
+    eyebrow: "Start",
+    title: "Choose Your Entry Point",
+    description:
+      "Jump directly into the Unity Web Shader IDE, or follow the structured roadmap to study URP rendering and shaders in sequence.",
+    ideTitle: "Unity Web Shader IDE",
+    ideDescription:
+      "Unity Shader Web IDE for URP/Core analysis with go-to-definition, completion, and semantic highlighting powered by Shader Viewer V2.",
+    ideAction: "Open IDE",
+    roadmapTitle: "Learning Roadmap",
+    roadmapDescription:
+      "Follow the recommended study flow from foundations to pipeline practice and deep-dive tracks.",
+    roadmapAction: "View Roadmap",
+  },
+  zh: {
+    eyebrow: "开始",
+    title: "选择你的入口",
+    description:
+      "你可以直接进入 Unity Web Shader IDE，或按照学习路线图循序学习 URP 渲染与着色器。",
+    ideTitle: "Unity Web Shader IDE",
+    ideDescription:
+      "用于 URP/Core 分析的 Unity Shader Web IDE，提供定义跳转、自动补全与语义高亮（Shader Viewer V2）。",
+    ideAction: "打开 IDE",
+    roadmapTitle: "学习路线图",
+    roadmapDescription:
+      "按照推荐顺序，从基础到管线实践再到技术深潜进行学习。",
+    roadmapAction: "查看路线图",
+  },
+  ja: {
+    eyebrow: "開始",
+    title: "学習の入口を選択",
+    description:
+      "Unity Web Shader IDE に直接進むか、ロードマップに沿って URP レンダリングとシェーダーを段階的に学べます。",
+    ideTitle: "Unity Web Shader IDE",
+    ideDescription:
+      "URP/Core 解析向けの Unity Shader Web IDE。定義ジャンプ、補完、セマンティックハイライトを提供します。",
+    ideAction: "IDE を開く",
+    roadmapTitle: "学習ロードマップ",
+    roadmapDescription:
+      "基礎からパイプライン実践、技術ディープダイブまで推奨順で学習できます。",
+    roadmapAction: "ロードマップを見る",
+  },
+};
+
+const copy = COPY_BY_LOCALE[locale];
 ---
 
 <section class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-white/88 p-5 shadow-[0_30px_75px_-46px_rgba(13,24,39,0.58)] sm:p-7">

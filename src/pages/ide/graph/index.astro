@@ -1,111 +1,15 @@
 ---
-import "../../../styles/site.css";
-import { resolveViewerPageContext } from "../../../lib/viewer-page";
-import { getSiteName } from "../../../lib/site-config";
-import {
-  buildIdeRootDataset,
-  getAlternateLocale,
-  getIdePageRoute,
-  toAbsoluteSeoUrl,
-  type IdeLocale,
-  type IdeWorkbenchPage,
-} from "../../../lib/ide-page-config";
+import IdeLayout from "../../../layouts/IdeLayout.astro";
+import { getIdeSeo } from "../../../lib/ide-seo";
 
-let viewerVersion: string | null = null;
-let defaultFileId: string | null = null;
-let resolveError = "";
-
-const locale: IdeLocale = "ko";
-const workbenchPage: IdeWorkbenchPage = "graph";
-const rootDataset = buildIdeRootDataset(locale, workbenchPage);
-const seoTitle = "Unity Shader Web IDE | Graph";
-const seoDescription =
-  "Unity Shader Web IDE Graph. Schema 4.0 include graph를 기반으로 파일 간 include 관계를 탐색하고 루트 파일을 중심으로 흐름을 확인할 수 있습니다.";
-const canonicalPath = getIdePageRoute(locale, workbenchPage);
-const enPath = getIdePageRoute(getAlternateLocale(locale), workbenchPage);
-const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url);
-const enUrl = toAbsoluteSeoUrl(enPath, Astro.site, Astro.url);
-
-try {
-  const context = resolveViewerPageContext();
-  viewerVersion = context.versionDir;
-  defaultFileId = context.defaultFileId;
-} catch (error: unknown) {
-  resolveError = error instanceof Error ? error.message : String(error);
-}
+const locale = "ko";
+const workbenchPage = "graph";
+const seo = getIdeSeo(locale, workbenchPage);
 ---
 
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="description" content={seoDescription} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="ko" href={canonicalUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName("ko")} />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content={seoTitle} />
-    <meta property="og:description" content={seoDescription} />
-    <meta property="og:url" content={canonicalUrl} />
-
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content={seoTitle} />
-    <meta name="twitter:description" content={seoDescription} />
-
-    <title>{seoTitle}</title>
-  </head>
-  <body class="shader-viewer-ide-page">
-    {
-      viewerVersion ? (
-        <div
-          data-shader-viewer-v2-root
-          data-viewer-version={viewerVersion}
-          data-locale={rootDataset.locale}
-          data-workbench-page={rootDataset.workbenchPage}
-          data-route-ko-code={rootDataset.routeKoCode}
-          data-route-ko-edit={rootDataset.routeKoEdit}
-          data-route-ko-index={rootDataset.routeKoIndex}
-          data-route-ko-graph={rootDataset.routeKoGraph}
-          data-route-ko-docs={rootDataset.routeKoDocs}
-          data-route-en-code={rootDataset.routeEnCode}
-          data-route-en-edit={rootDataset.routeEnEdit}
-          data-route-en-index={rootDataset.routeEnIndex}
-          data-route-en-graph={rootDataset.routeEnGraph}
-          data-route-en-docs={rootDataset.routeEnDocs}
-          data-file-id={defaultFileId || undefined}
-          data-initial-files-collapsed="false"
-          data-initial-outline-collapsed="true"
-          data-initial-editable="false"
-          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
-        ></div>
-      ) : (
-        <main class="shader-viewer-ide-error-wrap">
-          <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>
-        </main>
-      )
-    }
-
-    {
-      viewerVersion && (
-        <script>
-          const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-shader-viewer-v2-root]"));
-          if (roots.length > 0) {
-            import("../../../scripts/shader-viewer-v2/bootstrap")
-              .then(({ mountShaderCodeViewersV2 }) => mountShaderCodeViewersV2(roots))
-              .catch((error: unknown) => {
-                console.error("[shader-viewer-v2] bootstrap failed", error);
-              });
-          }
-        </script>
-      )
-    }
-  </body>
-</html>
+<IdeLayout
+  locale={locale}
+  workbenchPage={workbenchPage}
+  seoTitle={seo.title}
+  seoDescription={seo.description}
+/>

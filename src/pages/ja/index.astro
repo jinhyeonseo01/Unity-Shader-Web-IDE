@@ -1,0 +1,31 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getAllDocs, getDocByRelativePath } from "../../lib/docs";
+import { withLocalePrefix } from "../../lib/i18n";
+import { getIdePageRoute } from "../../lib/ide-page-config";
+import { getSiteDescription, getSiteName } from "../../lib/site-config";
+import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
+
+const locale = "ja";
+const docs = getAllDocs();
+const roadmapDoc = getDocByRelativePath("00-roadmap.md");
+const localizedContentAvailable = true;
+const title = getSiteName(locale);
+const description = getSiteDescription(locale);
+const ideHref = getIdePageRoute(locale, "code");
+const roadmapHref = withLocalePrefix(roadmapDoc?.routePath || "/00-roadmap/", locale);
+---
+
+<DocsLayout
+  title={title}
+  description={description}
+  docs={docs}
+  currentRoute="/ja/"
+  baseRoutePath="/"
+  locale="ja"
+  localizedContentAvailable={localizedContentAvailable}
+  currentPathLabel="book/index.md"
+  tocItems={[]}
+>
+  <HomeEntryGateway locale="ja" ideHref={ideHref} roadmapHref={roadmapHref} />
+</DocsLayout>

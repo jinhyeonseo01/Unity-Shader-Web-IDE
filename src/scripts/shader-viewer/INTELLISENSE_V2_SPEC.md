@@ -24,6 +24,18 @@ Non-scope: v1 viewer bootstrap.
   - `/en/ide/index/`
   - `/en/ide/graph/`
   - `/en/ide/docs/`
+- Simplified Chinese:
+  - `/zh/ide/`
+  - `/zh/ide/workspaces/`
+  - `/zh/ide/index/`
+  - `/zh/ide/graph/`
+  - `/zh/ide/docs/`
+- Japanese:
+  - `/ja/ide/`
+  - `/ja/ide/workspaces/`
+  - `/ja/ide/index/`
+  - `/ja/ide/graph/`
+  - `/ja/ide/docs/`
 - Legacy `/viewer-v2` routes redirect to `/ide`.
 
 ## 2. Architecture
@@ -185,11 +197,11 @@ Notifications:
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
-- Index (`/ide/index`, `/en/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
+- Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
-- Graph (`/ide/graph`, `/en/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
+- Graph (`/ide/graph`, `/en/ide/graph`, `/zh/ide/graph`, `/ja/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
 - Graph host/runtime event contract is centralized in `src/scripts/shader-viewer-v2/graph/events.ts` (`shader-refgraph:set-root`) to keep bootstrap and graph runtime in sync.
-- Graph node file-link action in IDE host must navigate to v2 code viewer route (`/ide` or `/en/ide`) with `file` query for the selected node file.
+- Graph node file-link action in IDE host must navigate to v2 code viewer route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `file` query for the selected node file.
 - Workbench page-id alias parsing (`viewer/workspaces/symbol-index/reference-graph/documents`) is centralized in `state/workbench-state.ts` and reused by bootstrap/share-link flows.
 - Graph page applies focus layout mode so include-graph canvas can use full main width while side file/outline panels are hidden.
 - Main workbench grid keeps fixed row ownership (`toolbar`, `tabs`, `workbench`, `footer`) even when page-specific rows are hidden.
@@ -203,6 +215,8 @@ Notifications:
 - Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
+- Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
+- Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
@@ -210,7 +224,8 @@ Notifications:
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
 - ShaderLab `Properties` block declarations are indexed as document-local symbols so `_BaseMap`/`_BaseColor` style names resolve in embedded HLSL usage.
 - Documents (`/ide/docs`) markdown content is sourced from physical files:
-  - `src/scripts/shader-viewer-v2/docs/content/<locale>/*.md`
+  - `src/scripts/shader-viewer-v2/docs/content/{ko,en,zh,ja}/*.md`
+  - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`)
   - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
 
 ## 9.1 Index Page Flow
@@ -287,6 +302,6 @@ See `tools/GENERATION_SCRIPTS_SPEC.md` for pipeline-level contracts.
 - v2 runtime UI strings are key-based and centralized in one source file:
   - `src/scripts/shader-viewer-v2/i18n.ts`
 - Locale-aware text must be read through `getViewerV2Text(locale, key, params?)`.
-- Context menu labels and toolbar/workspace action button labels must follow selected locale route (`/ide/*` vs `/en/ide/*`).
+- Context menu labels and toolbar/workspace action button labels must follow selected locale route (`/ide/*`, `/en/ide/*`, `/zh/ide/*`, `/ja/ide/*`).
 - Language switch navigation must use relative route transitions (same host), not canonical absolute origin jumps.
 - Non-editor UI font uses locale-aware UI font policy (`data-svv2-locale`), while Monaco code editor text remains code font.

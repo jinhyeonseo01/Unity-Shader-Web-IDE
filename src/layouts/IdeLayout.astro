@@ -1,0 +1,149 @@
+---
+import "../styles/site.css";
+import { resolveViewerPageContext } from "../lib/viewer-page";
+import { getSiteName } from "../lib/site-config";
+import {
+  IDE_DEFAULT_LOCALE,
+  IDE_LOCALE_ORDER,
+  buildIdeRootDataset,
+  getAlternateLocales,
+  getIdeHtmlLang,
+  getIdeOgLocale,
+  getIdePageRoute,
+  toAbsoluteSeoUrl,
+  type IdeLocale,
+  type IdeWorkbenchPage,
+} from "../lib/ide-page-config";
+
+interface Props {
+  locale: IdeLocale;
+  workbenchPage: IdeWorkbenchPage;
+  seoTitle: string;
+  seoDescription: string;
+  initialEditable?: boolean;
+}
+
+const {
+  locale,
+  workbenchPage,
+  seoTitle,
+  seoDescription,
+  initialEditable = false,
+} = Astro.props as Props;
+
+let viewerVersion: string | null = null;
+let defaultFileId: string | null = null;
+let resolveError = "";
+
+const rootDataset = buildIdeRootDataset(locale, workbenchPage);
+const canonicalPath = getIdePageRoute(locale, workbenchPage);
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url);
+const alternateUrls = IDE_LOCALE_ORDER.map((altLocale) => ({
+  locale: altLocale,
+  href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url),
+}));
+const xDefaultUrl = toAbsoluteSeoUrl(
+  getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
+  Astro.site,
+  Astro.url,
+);
+const htmlLang = getIdeHtmlLang(locale);
+const ogLocale = getIdeOgLocale(locale);
+const ogLocaleAlternates = getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
+
+try {
+  const context = resolveViewerPageContext();
+  viewerVersion = context.versionDir;
+  defaultFileId = context.defaultFileId;
+} catch (error: unknown) {
+  resolveError = error instanceof Error ? error.message : String(error);
+}
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="description" content={seoDescription} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonicalUrl} />
+    {alternateUrls.map((alt) => <link rel="alternate" hreflang={alt.locale} href={alt.href} />)}
+    <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={getSiteName(locale)} />
+    <meta property="og:locale" content={ogLocale} />
+    {
+      ogLocaleAlternates.map((item) => (
+        <meta property="og:locale:alternate" content={item} />
+      ))
+    }
+    <meta property="og:title" content={seoTitle} />
+    <meta property="og:description" content={seoDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={seoTitle} />
+    <meta name="twitter:description" content={seoDescription} />
+
+    <title>{seoTitle}</title>
+  </head>
+  <body class="shader-viewer-ide-page">
+    {
+      viewerVersion ? (
+        <div
+          data-shader-viewer-v2-root
+          data-viewer-version={viewerVersion}
+          data-locale={rootDataset.locale}
+          data-workbench-page={rootDataset.workbenchPage}
+          data-route-ko-code={rootDataset.routeKoCode}
+          data-route-ko-edit={rootDataset.routeKoEdit}
+          data-route-ko-index={rootDataset.routeKoIndex}
+          data-route-ko-graph={rootDataset.routeKoGraph}
+          data-route-ko-docs={rootDataset.routeKoDocs}
+          data-route-en-code={rootDataset.routeEnCode}
+          data-route-en-edit={rootDataset.routeEnEdit}
+          data-route-en-index={rootDataset.routeEnIndex}
+          data-route-en-graph={rootDataset.routeEnGraph}
+          data-route-en-docs={rootDataset.routeEnDocs}
+          data-route-zh-code={rootDataset.routeZhCode}
+          data-route-zh-edit={rootDataset.routeZhEdit}
+          data-route-zh-index={rootDataset.routeZhIndex}
+          data-route-zh-graph={rootDataset.routeZhGraph}
+          data-route-zh-docs={rootDataset.routeZhDocs}
+          data-route-ja-code={rootDataset.routeJaCode}
+          data-route-ja-edit={rootDataset.routeJaEdit}
+          data-route-ja-index={rootDataset.routeJaIndex}
+          data-route-ja-graph={rootDataset.routeJaGraph}
+          data-route-ja-docs={rootDataset.routeJaDocs}
+          data-file-id={defaultFileId || undefined}
+          data-initial-files-collapsed="false"
+          data-initial-outline-collapsed="true"
+          data-initial-editable={initialEditable ? "true" : "false"}
+          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
+        ></div>
+      ) : (
+        <main class="shader-viewer-ide-error-wrap">
+          <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>
+        </main>
+      )
+    }
+
+    {
+      viewerVersion && (
+        <script>
+          const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-shader-viewer-v2-root]"));
+          if (roots.length > 0) {
+            import("../scripts/shader-viewer-v2/bootstrap")
+              .then(({ mountShaderCodeViewersV2 }) => mountShaderCodeViewersV2(roots))
+              .catch((error: unknown) => {
+                console.error("[shader-viewer-v2] bootstrap failed", error);
+              });
+          }
+        </script>
+      )
+    }
+  </body>
+</html>

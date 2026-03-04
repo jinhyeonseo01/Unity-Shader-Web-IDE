@@ -14,7 +14,7 @@ This document keeps only the information needed to understand project architectu
 - Astro-based static documentation site for Unity URP/Core shader study.
 - Includes:
   - Generated reference docs.
-  - Web Shader IDE / Viewer v2 (`/ide`, `/en/ide`) with worker-based IntelliSense.
+  - Web Shader IDE / Viewer v2 (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with worker-based IntelliSense.
 
 ## 2. Top-Level Map
 
@@ -34,6 +34,7 @@ This document keeps only the information needed to understand project architectu
 - Layout shell: `src/layouts/DocsLayout.astro`
 - Sidebar/TOC: `src/components/SidebarNav.astro`, `src/components/TocPanel.astro`
 - Markdown/doc routing: `src/lib/docs.ts`, `src/lib/doc-routes.ts`, `src/lib/markdown.ts`
+- Shared SEO helpers (canonical/hreflang/locale metadata): `src/lib/seo.ts`
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
@@ -43,7 +44,7 @@ This document keeps only the information needed to understand project architectu
 - Contract spec: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
-- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...` variants)
+- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 
 ### 3.3 Reference Graph Runtime
 

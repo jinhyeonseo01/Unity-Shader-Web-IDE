@@ -1,0 +1,16 @@
+---
+import IdeLayout from "../../../layouts/IdeLayout.astro";
+import { getIdeSeo } from "../../../lib/ide-seo";
+
+const locale = "ja";
+const workbenchPage = "edit";
+const seo = getIdeSeo(locale, workbenchPage);
+---
+
+<IdeLayout
+  locale={locale}
+  workbenchPage={workbenchPage}
+  seoTitle={seo.title}
+  seoDescription={seo.description}
+  initialEditable={true}
+/>

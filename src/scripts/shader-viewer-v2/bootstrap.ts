@@ -198,6 +198,7 @@ type RuntimeState = {
   helpDocsById: Map<string, ViewerHelpDoc>;
   activeHelpDocId: string | null;
   manifest: ViewerV2Manifest;
+  catalog: UnityLanguageCatalog;
   layout: ReturnType<typeof mountViewerV2Layout>;
   lsClient: ShaderViewerV2LsClient;
   documentState: ReturnType<typeof createDocumentState>;
@@ -219,6 +220,7 @@ type RuntimeState = {
   includePreloadPromises: Map<string, Promise<void>>;
   projectSymbolsReady: boolean;
   projectSymbolsFailed: boolean;
+  projectSymbolHydrationInFlight: boolean;
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
@@ -428,7 +430,11 @@ function normalizeRoutePath(pathname: string): string {
 }
 
 function parseViewerLocale(value: unknown): ViewerV2Locale {
-  return String(value || "").trim().toLowerCase() === "en" ? "en" : "ko";
+  const normalized = String(value || "").trim().toLowerCase();
+  if (normalized === "en" || normalized === "en-us" || normalized === "en-gb") return "en";
+  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") return "zh";
+  if (normalized === "ja" || normalized === "ja-jp") return "ja";
+  return "ko";
 }
 
 function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
@@ -442,9 +448,21 @@ function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
   const enIndex = normalizeRoutePath(root.dataset.routeEnIndex || "/en/ide/index/");
   const enGraph = normalizeRoutePath(root.dataset.routeEnGraph || "/en/ide/graph/");
   const enDocs = normalizeRoutePath(root.dataset.routeEnDocs || "/en/ide/docs/");
+  const zhCode = normalizeRoutePath(root.dataset.routeZhCode || "/zh/ide/");
+  const zhEdit = normalizeRoutePath(root.dataset.routeZhEdit || "/zh/ide/workspaces/");
+  const zhIndex = normalizeRoutePath(root.dataset.routeZhIndex || "/zh/ide/index/");
+  const zhGraph = normalizeRoutePath(root.dataset.routeZhGraph || "/zh/ide/graph/");
+  const zhDocs = normalizeRoutePath(root.dataset.routeZhDocs || "/zh/ide/docs/");
+  const jaCode = normalizeRoutePath(root.dataset.routeJaCode || "/ja/ide/");
+  const jaEdit = normalizeRoutePath(root.dataset.routeJaEdit || "/ja/ide/workspaces/");
+  const jaIndex = normalizeRoutePath(root.dataset.routeJaIndex || "/ja/ide/index/");
+  const jaGraph = normalizeRoutePath(root.dataset.routeJaGraph || "/ja/ide/graph/");
+  const jaDocs = normalizeRoutePath(root.dataset.routeJaDocs || "/ja/ide/docs/");
   return {
     ko: { code: koCode, edit: koEdit, index: koIndex, graph: koGraph, docs: koDocs },
     en: { code: enCode, edit: enEdit, index: enIndex, graph: enGraph, docs: enDocs },
+    zh: { code: zhCode, edit: zhEdit, index: zhIndex, graph: zhGraph, docs: zhDocs },
+    ja: { code: jaCode, edit: jaEdit, index: jaIndex, graph: jaGraph, docs: jaDocs },
   };
 }
 
@@ -882,21 +900,30 @@ function activateQuickStartTab(
 
 function updateSymbolLoadIndicator(state: RuntimeState): void {
   const indicator = state.layout.symbolLoadIndicatorEl;
+  const retryButton = state.layout.symbolRetryButtonEl;
   if (state.projectSymbolsReady) {
     indicator.hidden = true;
     indicator.classList.remove("is-error");
+    retryButton.hidden = true;
+    retryButton.disabled = false;
     return;
   }
   indicator.hidden = false;
-  if (state.projectSymbolsFailed) {
+  if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
     indicator.classList.add("is-error");
     indicator.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
     indicator.title = getViewerV2Text(state.locale, "status.symbol.failed.title");
+    retryButton.hidden = false;
+    retryButton.disabled = false;
+    retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
+    retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
     return;
   }
   indicator.classList.remove("is-error");
   indicator.textContent = getViewerV2Text(state.locale, "layout.symbols.loading");
   indicator.title = getViewerV2Text(state.locale, "status.symbol.loading.title");
+  retryButton.hidden = true;
+  retryButton.disabled = state.projectSymbolHydrationInFlight;
 }
 
 function normalizeIncludeLiteral(value: string): string {
@@ -2578,24 +2605,29 @@ function buildLanguageSwitchUrl(state: RuntimeState, targetLocale: ViewerV2Local
   return `${targetPath}${query ? `?${query}` : ""}${hash}`;
 }
 
+const NATIVE_LOCALE_LABEL: Record<ViewerV2Locale, string> = {
+  ko: "한국어",
+  en: "English",
+  zh: "简体中文",
+  ja: "日本語",
+};
+
 function syncLanguageSelector(state: RuntimeState): void {
   const selectEl = state.layout.languageSelectEl;
   selectEl.innerHTML = "";
-  const options = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
-    .map((locale) => ({
-      value: locale,
-      label: locale === "ko"
-        ? getViewerV2Text(state.locale, "language.ko")
-        : getViewerV2Text(state.locale, "language.en"),
-    }))
-    .sort((a, b) => (a.value === "ko" ? -1 : b.value === "ko" ? 1 : a.value.localeCompare(b.value)));
-  for (const option of options) {
-    const item = document.createElement("option");
-    item.value = option.value;
-    item.textContent = option.label;
-    if (option.value === state.locale) item.selected = true;
-    selectEl.appendChild(item);
+  const localeOrder: ViewerV2Locale[] = ["ko", "en", "zh", "ja"];
+  const availableLocales = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
+    .sort((a, b) => localeOrder.indexOf(a) - localeOrder.indexOf(b));
+  for (const locale of availableLocales) {
+    const optionEl = document.createElement("option");
+    optionEl.value = locale;
+    optionEl.textContent = NATIVE_LOCALE_LABEL[locale];
+    if (locale === state.locale) {
+      optionEl.selected = true;
+    }
+    selectEl.appendChild(optionEl);
   }
+  selectEl.value = state.locale;
   const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-viewer-v2-language-label-text");
   if (labelTextEl) {
     labelTextEl.textContent = getViewerV2Text(state.locale, "language.label");
@@ -3526,6 +3558,53 @@ async function configureProjectState(
   }
 }
 
+function createProjectSymbolLoadMessages(locale: ViewerV2Locale): ViewerV2SymbolLoadMessages {
+  return {
+    indexMetadata: (loaded, total) => getViewerV2Text(locale, "loading.progress.indexMetadata", { loaded, total }),
+    chunkPayloads: () => getViewerV2Text(locale, "loading.progress.chunksPayload"),
+    chunks: (loaded, total) => getViewerV2Text(locale, "loading.progress.chunks", { loaded, total }),
+  };
+}
+
+function applyProjectIndexEntries(state: RuntimeState, entries: ViewerV2IndexSymbolEntry[]): void {
+  state.projectIndexEntries = entries;
+  state.indexKindOptions = collectIndexKindOptions(entries);
+  state.indexKindOptionsRenderKey = "";
+  resetSymbolIndexQueryCache(state.indexQueryCache, entries);
+  syncIndexKindFilterOptions(state);
+}
+
+function applyProjectSymbolHydrationSuccess(
+  state: RuntimeState,
+  loaded: Awaited<ReturnType<typeof loadProjectSymbolsWithCache>>,
+): void {
+  state.projectSymbolsReady = true;
+  state.projectSymbolsFailed = false;
+  state.projectSymbolCount = loaded.symbolCount;
+  state.projectReferenceCount = loaded.referenceCount;
+  state.projectChunkCount = loaded.chunkCount;
+  applyProjectIndexEntries(
+    state,
+    buildProjectIndexEntriesFromDomains(loaded.domains, {
+      isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
+    }),
+  );
+}
+
+function applyProjectSymbolHydrationFailure(state: RuntimeState): void {
+  state.projectSymbolsReady = false;
+  state.projectSymbolsFailed = true;
+  state.projectSymbolCount = 0;
+  state.projectReferenceCount = 0;
+  state.projectChunkCount = 0;
+  applyProjectIndexEntries(state, []);
+}
+
+function syncProjectSymbolUiState(state: RuntimeState): void {
+  updateSymbolsPageState(state);
+  renderIndexPage(state);
+}
+
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
   // Non-blocking initialization: editor is already usable while project-wide symbols stream in.
   setLoadingPopup(
@@ -3534,11 +3613,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     getViewerV2Text(state.locale, "layout.loading.detail"),
   );
   updateSymbolsPageState(state);
-  const progressMessages: ViewerV2SymbolLoadMessages = {
-    indexMetadata: (loaded, total) => getViewerV2Text(state.locale, "loading.progress.indexMetadata", { loaded, total }),
-    chunkPayloads: () => getViewerV2Text(state.locale, "loading.progress.chunksPayload"),
-    chunks: (loaded, total) => getViewerV2Text(state.locale, "loading.progress.chunks", { loaded, total }),
-  };
+  const progressMessages = createProjectSymbolLoadMessages(state.locale);
   try {
     const loaded = await loadProjectSymbolsWithCache(state.manifest, (progress) => {
       updateLoadingPopupFromProgress(state, progress);
@@ -3550,21 +3625,9 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
       bindings: loaded.bindings,
     });
 
-    state.projectSymbolsReady = true;
-    state.projectSymbolsFailed = false;
-    state.projectSymbolCount = loaded.symbolCount;
-    state.projectReferenceCount = loaded.referenceCount;
-    state.projectChunkCount = loaded.chunkCount;
-    state.projectIndexEntries = buildProjectIndexEntriesFromDomains(loaded.domains, {
-      isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
-    });
-    state.indexKindOptions = collectIndexKindOptions(state.projectIndexEntries);
-    state.indexKindOptionsRenderKey = "";
-    resetSymbolIndexQueryCache(state.indexQueryCache, state.projectIndexEntries);
-    syncIndexKindFilterOptions(state);
+    applyProjectSymbolHydrationSuccess(state, loaded);
     hideLoadingPopupUi(state.layout);
-    updateSymbolsPageState(state);
-    renderIndexPage(state);
+    syncProjectSymbolUiState(state);
 
     const sourceLabel = loaded.source === "schema-4.0"
       ? text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
@@ -3582,23 +3645,31 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     });
     scheduleActiveFileStatusRefresh(state, 1400);
   } catch (error) {
-    state.projectSymbolsReady = false;
-    state.projectSymbolsFailed = true;
-    state.projectSymbolCount = 0;
-    state.projectReferenceCount = 0;
-    state.projectChunkCount = 0;
-    state.projectIndexEntries = [];
-    state.indexKindOptions = ["all"];
-    state.indexKindOptionsRenderKey = "";
-    resetSymbolIndexQueryCache(state.indexQueryCache, state.projectIndexEntries);
-    syncIndexKindFilterOptions(state);
+    applyProjectSymbolHydrationFailure(state);
     hideLoadingPopupUi(state.layout);
-    updateSymbolsPageState(state);
-    renderIndexPage(state);
+    syncProjectSymbolUiState(state);
     const message = error instanceof Error ? error.message : String(error);
     setStatus(state, text(state, "status.symbol.failed.withReason", { message }));
     scheduleActiveFileStatusRefresh(state, 1800);
     console.warn("[shader-viewer-v2] symbol chunk loading failed", error);
+  }
+}
+
+async function requestProjectSymbolHydration(state: RuntimeState): Promise<void> {
+  if (state.projectSymbolHydrationInFlight) return;
+  const isRetry = state.projectSymbolsFailed;
+  state.projectSymbolHydrationInFlight = true;
+  state.projectSymbolsReady = false;
+  state.projectSymbolsFailed = false;
+  syncProjectSymbolUiState(state);
+  if (isRetry) {
+    setStatus(state, text(state, "status.symbol.retrying"));
+  }
+  try {
+    await hydrateProjectSymbolsInBackground(state, state.catalog);
+  } finally {
+    state.projectSymbolHydrationInFlight = false;
+    updateSymbolsPageState(state);
   }
 }
 
@@ -4286,6 +4357,10 @@ function registerUiBindings(state: RuntimeState): void {
     void copyShareLink(state);
   });
 
+  state.layout.symbolRetryButtonEl.addEventListener("click", () => {
+    void requestProjectSymbolHydration(state);
+  });
+
   state.layout.filesListEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
   });
@@ -4544,6 +4619,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     helpDocsById,
     activeHelpDocId,
     manifest,
+    catalog,
     layout,
     lsClient,
     documentState,
@@ -4565,6 +4641,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     includePreloadPromises: new Map(),
     projectSymbolsReady: false,
     projectSymbolsFailed: false,
+    projectSymbolHydrationInFlight: false,
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,
@@ -4688,7 +4765,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     }
   }
 
-  void hydrateProjectSymbolsInBackground(state, catalog);
+  void requestProjectSymbolHydration(state);
 }
 
 export async function mountShaderCodeViewersV2(roots: HTMLElement[]): Promise<void> {

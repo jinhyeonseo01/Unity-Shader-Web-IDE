@@ -14,6 +14,7 @@ import markdownItTaskLists from "markdown-it-task-lists";
 import markdownItTocDoneRight from "markdown-it-toc-done-right";
 import { rewriteMarkdownHref } from "./doc-routes";
 import type { Locale } from "./i18n";
+import { normalizeLocale } from "./i18n";
 
 type MarkdownPlugin = (...args: unknown[]) => unknown;
 
@@ -109,7 +110,7 @@ markdown.core.ruler.push("normalize-internal-doc-links", (state: {
     typeof state.env?.currentDocRelativePath === "string"
       ? state.env.currentDocRelativePath
       : "";
-  const locale = state.env?.locale === "en" ? "en" : "ko";
+  const locale = normalizeLocale(state.env?.locale);
 
   for (const token of state.tokens) {
     rewriteTokenLink(token, currentDocRelativePath, locale);

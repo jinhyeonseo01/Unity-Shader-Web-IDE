@@ -92,6 +92,7 @@ export type ViewerV2Layout = {
   filesEmptyEl: HTMLElement;
   outlineListEl: HTMLElement;
   symbolLoadIndicatorEl: HTMLElement;
+  symbolRetryButtonEl: HTMLButtonElement;
   toolbarStatusEl: HTMLElement;
   navBackEl: HTMLButtonElement;
   navForwardEl: HTMLButtonElement;
@@ -118,25 +119,25 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     <header class="shader-viewer-v2-topbar">
       <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="${text("layout.featureNav.aria")}"></nav>
       <div class="shader-viewer-v2-topbar-right">
-        <label class="shader-viewer-v2-language-label" data-svv2-language-label>
+        <div class="shader-viewer-v2-language-picker" data-svv2-language-label>
           <span class="shader-viewer-v2-language-icon-slot" data-svv2-icon-language aria-hidden="true"></span>
           <span class="shader-viewer-v2-language-label-text">${text("language.label")}</span>
-        <select
-          class="shader-viewer-v2-language-select"
-          data-svv2-language-select
-          aria-label="${text("language.label")}"
-        ></select>
-        </label>
+          <select
+            class="shader-viewer-v2-language-select"
+            data-svv2-language-select
+            aria-label="${text("language.label")}"
+          ></select>
+        </div>
         <a
           class="shader-viewer-v2-github-link"
           href="https://github.com/jinhyeonseo01"
           target="_blank"
           rel="noopener noreferrer"
-          title="Open GitHub profile"
-          aria-label="Open GitHub profile (external)"
+          title="${text("topbar.github.title")}"
+          aria-label="${text("topbar.github.aria")}"
         >
           <span class="shader-viewer-v2-github-icon-slot" data-svv2-icon-github aria-hidden="true"></span>
-          <span class="shader-viewer-v2-github-label">GitHub</span>
+          <span class="shader-viewer-v2-github-label">${text("topbar.github.label")}</span>
           <span class="shader-viewer-v2-github-external-slot" data-svv2-icon-external aria-hidden="true"></span>
         </a>
       </div>
@@ -233,6 +234,15 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
               ${text("layout.symbols.loading")}
             </span>
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-symbol-retry"
+              data-svv2-symbol-retry
+              title="${text("status.symbol.retry.button.title")}"
+              hidden
+            >
+              ${text("status.symbol.retry.button.label")}
+            </button>
             <p class="shader-viewer-v2-status" data-svv2-status>${text("layout.status.ready")}</p>
           </div>
         </header>
@@ -363,6 +373,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     filesEmptyEl: root.querySelector<HTMLElement>("[data-svv2-files-empty]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-svv2-outline-list]")!,
     symbolLoadIndicatorEl: root.querySelector<HTMLElement>("[data-svv2-symbol-load]")!,
+    symbolRetryButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-symbol-retry]")!,
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-svv2-status]")!,
     navBackEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-back]")!,
     navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,

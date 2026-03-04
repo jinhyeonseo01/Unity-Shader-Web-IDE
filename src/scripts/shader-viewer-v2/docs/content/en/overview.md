@@ -1,65 +1,65 @@
 # IDE Overview
 
-Shader Viewer V2 runs on `/ide` routes and provides a unified web IDE for URP/Core shader exploration and editing workflows.
+This IDE is designed for browsing Unity URP/Core shaders and testing edits in the browser.  
+The core workflow is: `read-only reference analysis (Shader Viewer)` + `editable sandbox work (Workspaces)`.
 
-## Runtime Surfaces
+## Start in 3 Minutes
 
-- `Shader Viewer` (`/ide`, `/en/ide`): read-only exploration of built-in project files
-- `Workspaces` (`/ide/workspaces`, `/en/ide/workspaces`): editable virtual `Assets` project
-- `Documents` (`/ide/docs`, `/en/ide/docs`): markdown-based built-in help docs
+1. Open `/ide` and click a file from the **Quick Start** tab.
+2. Use `F12` / `Shift+F12` to inspect definitions and references.
+3. Move to **Workspaces** if you need editing.
+4. Use **Index** to search symbols and jump to source.
+5. Use **Graph** to inspect include relationships.
 
 ## What Each Page Is For
 
-- Shader Viewer
-  - Starts with a Quick Start tab and curated `.shader/.hlsl/.compute` shortcuts.
-  - Optimized for navigation features such as definition, references, hover, and signatures.
-- Workspaces
-  - In-browser virtual filesystem with `Assets` root.
-  - Supports create/edit/move/delete and relative include resolution between virtual files.
-- Documents
-  - Renders physical markdown sources from `src/scripts/shader-viewer-v2/docs/content/<locale>/*.md`.
+- `Shader Viewer` (`/ide`)
+- Read-only exploration of built-in project files
+- Best for source reading and semantic navigation
+- `Workspaces` (`/ide/workspaces`)
+- Editable virtual `Assets` tree in browser
+- File/folder management + ZIP import/export
+- `Index` (`/ide/index`)
+- Search schema 4.0 symbols by name/kind/detail/path
+- Jump directly to source locations
+- `Graph` (`/ide/graph`)
+- Visual include relationship explorer
+- Change graph root by selecting files on the left
+- `Documents` (`/ide/docs`)
+- Built-in user manual pages (this section)
 
-## Architecture at a Glance
+## Recommended Usage Flow
 
-```text
-Monaco(Main Thread)
-  -> Worker RPC
-  -> Language Service Core
-     -> ShaderLab Router
-     -> HLSL Parser + Semantic IR
-     -> Query Engine
-```
+1. **Read:** open built-in files in Shader Viewer
+2. **Locate:** narrow targets with Index search
+3. **Understand dependencies:** inspect include chains in Graph
+4. **Experiment:** edit in Workspaces
+5. **Share/Reproduce:** use Share link or ZIP export
 
-- Main thread handles UI state, tabs/panels, and Monaco provider wiring.
-- Worker handles semantic analysis and language features.
+## Understanding Status Indicators
 
-## IntelliSense and Highlighting Behavior
+- `Loading symbols...`: project symbol hydration in progress
+- `Symbol load failed...`: cross-file IntelliSense is limited
+- `Retry`: manually restart symbol hydration
+- After hydration finishes: diagnostics and semantic tokens are refreshed
 
-- Lexical highlighting is always the baseline.
-- Semantic overlays apply only when symbol/binding resolution is reliable.
-- Preprocessor branch state is tracked and reflected in semantic modifiers.
-- Project symbols are hydrated in background; once hydration completes, diagnostics and semantic tokens are refreshed.
+## Behavior Rules (User-facing)
 
-## Tab and Restore Policy
+- Lexical highlighting always exists.
+- Semantic highlighting is applied only when symbol resolution is reliable.
+- Built-in project files are read-only; edit in Workspaces.
+- Preprocessor-heavy sections may look more conservative until symbols are fully resolved.
 
-- Code/Edit routes keep a temporary `sessionStorage` snapshot:
-  - open tabs
-  - active tab
-  - per-file cursor position
-- Returning through feature navigation restores that snapshot.
-- Explicit deep-link (`?file=&line=&col=`) or workspace share payload takes precedence over restored state.
+## Tabs, Restore, and Deep Links
 
-## Panels and Navigation
+- Code/Workspaces preserve:
+- opened tabs
+- active tab
+- per-file cursor position
+- Returning to those pages restores the snapshot.
+- Explicit deep links (`?file=&line=&col=`) and workspace share payloads take priority.
 
-- Left panel
-  - Shader Viewer/Workspaces: file explorer (tree in Workspaces)
-  - Documents: sitemap
-- Right panel
-  - Outline: current file symbols
-  - Status: file state, symbol hydration status, diagnostics context
+## Locale and Routing
 
-## URL and Sharing
-
-- `file`, `line`, `col` query params can place the initial cursor.
-- Locale switching keeps the active workbench route context.
-- Workspaces can be shared with compressed payload links for reproducible state.
+- You can switch language from the top-right selector.
+- The current page context (code/index/graph/docs) is preserved while switching locale routes.

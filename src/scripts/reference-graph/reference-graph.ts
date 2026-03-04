@@ -172,6 +172,7 @@ type GraphSectorContext = {
 
 type GraphRuntimeState = {
   root: HTMLElement;
+  locale: ReferenceGraphLocale;
   manifest: ReferenceGraphManifest;
   model: GraphModel;
   layout: MountedRefGraphLayout;
@@ -232,6 +233,258 @@ type SelectRootFromInteractionOptions = {
   syncUrl?: boolean;
   freezeMotion?: boolean;
 };
+
+type ReferenceGraphLocale = "ko" | "en" | "zh" | "ja";
+
+type RefGraphTextParams = Record<string, string | number>;
+
+const REFERENCE_GRAPH_TEXT = {
+  en: {
+    "search.toggle.open": "Open file search",
+    "search.toggle.close": "Close file search",
+    "search.title": "File search",
+    "search.placeholder": "Search by file path (.shader / .hlsl / .compute)",
+    "search.filter.aria": "File type filter",
+    "search.filter.all": "All",
+    "search.filter.shader": "Shader",
+    "search.filter.hlsl": "HLSL",
+    "search.filter.compute": "Compute",
+    "history.back.aria": "Go to previous root",
+    "history.back.title": "Previous root",
+    "history.forward.aria": "Go to next root",
+    "history.forward.title": "Next root",
+    "controls.reset.aria": "Reset graph controls",
+    "controls.reset.title": "Reset graph controls",
+    "controls.settings.off": "Graph Controls: Off",
+    "controls.settings.on": "Graph Controls: On",
+    "controls.direction.aria": "Graph direction",
+    "controls.direction.downstream": "Downstream",
+    "controls.direction.upstream": "Upstream",
+    "controls.reference.off": "Reference: Off",
+    "controls.reference.on": "Reference: On",
+    "controls.depth": "Depth",
+    "controls.center": "Center",
+    "controls.repel": "Repel",
+    "controls.link": "Link",
+    "controls.radial": "Radial",
+    "controls.linkDistance": "Link Dist",
+    "controls.fps": "FPS",
+    "canvas.aria": "Shader include reference graph",
+    "status.empty": "No graph data",
+    "status.direction.downstream": "Downstream",
+    "status.direction.upstream": "Upstream",
+    "status.summary":
+      "{direction} · {traversal} · rep {representative} · depth {depth} · nodes {nodes}/{maxNodes} · edges {edges} · sim {heat}%{truncatedSuffix}",
+    "status.truncatedSuffix": " · truncated at {maxNodes}",
+    "search.meta.prompt": "Root {root} · Type to search",
+    "search.meta.results": "Search results {total} · Root {root} · Depth {depth}",
+    "search.meta.resultsPartial": "Search results {shown} / {total} · Root {root} · Depth {depth}",
+    "search.empty": "No files matched.",
+    "node.root.current": "Current root: {fileId}",
+    "node.root.set": "Set as root node: {fileId}",
+    "node.openViewer": "Open in Shader Viewer V2: {fileId}",
+    "node.remove.current": "Current root cannot be removed: {fileId}",
+    "node.remove.action": "Remove node from graph: {fileId}",
+    "error.missingVersion": "Missing data-viewer-version",
+    "error.noFiles": "No files found in shader viewer manifest",
+    "error.initialRoot": "Unable to resolve initial root file",
+    "error.bootstrap": "Shader reference graph bootstrap failed: {reason}",
+  },
+  ko: {
+    "search.toggle.open": "파일 검색 열기",
+    "search.toggle.close": "파일 검색 닫기",
+    "search.title": "파일 검색",
+    "search.placeholder": "파일 경로로 검색 (.shader / .hlsl / .compute)",
+    "search.filter.aria": "파일 타입 필터",
+    "search.filter.all": "전체",
+    "search.filter.shader": "Shader",
+    "search.filter.hlsl": "HLSL",
+    "search.filter.compute": "Compute",
+    "history.back.aria": "이전 루트로 이동",
+    "history.back.title": "이전 루트",
+    "history.forward.aria": "다음 루트로 이동",
+    "history.forward.title": "다음 루트",
+    "controls.reset.aria": "그래프 컨트롤 초기화",
+    "controls.reset.title": "그래프 컨트롤 초기화",
+    "controls.settings.off": "그래프 컨트롤: 끔",
+    "controls.settings.on": "그래프 컨트롤: 켬",
+    "controls.direction.aria": "그래프 방향",
+    "controls.direction.downstream": "다운스트림",
+    "controls.direction.upstream": "업스트림",
+    "controls.reference.off": "참조선: 끔",
+    "controls.reference.on": "참조선: 켬",
+    "controls.depth": "깊이",
+    "controls.center": "중심",
+    "controls.repel": "반발",
+    "controls.link": "링크",
+    "controls.radial": "방사",
+    "controls.linkDistance": "링크 거리",
+    "controls.fps": "FPS",
+    "canvas.aria": "셰이더 include 참조 그래프",
+    "status.empty": "그래프 데이터 없음",
+    "status.direction.downstream": "다운스트림",
+    "status.direction.upstream": "업스트림",
+    "status.summary":
+      "{direction} · {traversal} · 대표 {representative} · 깊이 {depth} · 노드 {nodes}/{maxNodes} · 엣지 {edges} · 시뮬 {heat}%{truncatedSuffix}",
+    "status.truncatedSuffix": " · {maxNodes}개에서 절단",
+    "search.meta.prompt": "루트 {root} · 검색어를 입력하세요",
+    "search.meta.results": "검색 결과 {total}개 · 루트 {root} · 깊이 {depth}",
+    "search.meta.resultsPartial": "검색 결과 {shown} / {total}개 · 루트 {root} · 깊이 {depth}",
+    "search.empty": "일치하는 파일이 없습니다.",
+    "node.root.current": "현재 루트: {fileId}",
+    "node.root.set": "루트 노드로 설정: {fileId}",
+    "node.openViewer": "Shader Viewer V2에서 열기: {fileId}",
+    "node.remove.current": "현재 루트는 제거할 수 없습니다: {fileId}",
+    "node.remove.action": "그래프에서 노드 제거: {fileId}",
+    "error.missingVersion": "data-viewer-version 값이 없습니다",
+    "error.noFiles": "셰이더 뷰어 manifest에 파일이 없습니다",
+    "error.initialRoot": "초기 루트 파일을 결정할 수 없습니다",
+    "error.bootstrap": "Shader reference graph 초기화 실패: {reason}",
+  },
+  zh: {
+    "search.toggle.open": "打开文件搜索",
+    "search.toggle.close": "关闭文件搜索",
+    "search.title": "文件搜索",
+    "search.placeholder": "按文件路径搜索 (.shader / .hlsl / .compute)",
+    "search.filter.aria": "文件类型筛选",
+    "search.filter.all": "全部",
+    "search.filter.shader": "Shader",
+    "search.filter.hlsl": "HLSL",
+    "search.filter.compute": "Compute",
+    "history.back.aria": "跳转到上一个根节点",
+    "history.back.title": "上一个根节点",
+    "history.forward.aria": "跳转到下一个根节点",
+    "history.forward.title": "下一个根节点",
+    "controls.reset.aria": "重置图形控制",
+    "controls.reset.title": "重置图形控制",
+    "controls.settings.off": "图形控制：关",
+    "controls.settings.on": "图形控制：开",
+    "controls.direction.aria": "图方向",
+    "controls.direction.downstream": "下游",
+    "controls.direction.upstream": "上游",
+    "controls.reference.off": "引用线：关",
+    "controls.reference.on": "引用线：开",
+    "controls.depth": "深度",
+    "controls.center": "中心",
+    "controls.repel": "排斥",
+    "controls.link": "连线",
+    "controls.radial": "径向",
+    "controls.linkDistance": "连线距离",
+    "controls.fps": "FPS",
+    "canvas.aria": "Shader include 引用图",
+    "status.empty": "没有图数据",
+    "status.direction.downstream": "下游",
+    "status.direction.upstream": "上游",
+    "status.summary":
+      "{direction} · {traversal} · 代表 {representative} · 深度 {depth} · 节点 {nodes}/{maxNodes} · 边 {edges} · 模拟 {heat}%{truncatedSuffix}",
+    "status.truncatedSuffix": " · 在 {maxNodes} 处截断",
+    "search.meta.prompt": "根节点 {root} · 输入关键词开始搜索",
+    "search.meta.results": "搜索结果 {total} · 根节点 {root} · 深度 {depth}",
+    "search.meta.resultsPartial": "搜索结果 {shown} / {total} · 根节点 {root} · 深度 {depth}",
+    "search.empty": "没有匹配文件。",
+    "node.root.current": "当前根节点：{fileId}",
+    "node.root.set": "设为根节点：{fileId}",
+    "node.openViewer": "在 Shader Viewer V2 中打开：{fileId}",
+    "node.remove.current": "当前根节点不能移除：{fileId}",
+    "node.remove.action": "从图中移除节点：{fileId}",
+    "error.missingVersion": "缺少 data-viewer-version",
+    "error.noFiles": "shader viewer manifest 中没有文件",
+    "error.initialRoot": "无法解析初始根文件",
+    "error.bootstrap": "Shader reference graph 初始化失败：{reason}",
+  },
+  ja: {
+    "search.toggle.open": "ファイル検索を開く",
+    "search.toggle.close": "ファイル検索を閉じる",
+    "search.title": "ファイル検索",
+    "search.placeholder": "ファイルパスで検索 (.shader / .hlsl / .compute)",
+    "search.filter.aria": "ファイル種別フィルター",
+    "search.filter.all": "すべて",
+    "search.filter.shader": "Shader",
+    "search.filter.hlsl": "HLSL",
+    "search.filter.compute": "Compute",
+    "history.back.aria": "前のルートへ移動",
+    "history.back.title": "前のルート",
+    "history.forward.aria": "次のルートへ移動",
+    "history.forward.title": "次のルート",
+    "controls.reset.aria": "グラフコントロールをリセット",
+    "controls.reset.title": "グラフコントロールをリセット",
+    "controls.settings.off": "グラフ制御: OFF",
+    "controls.settings.on": "グラフ制御: ON",
+    "controls.direction.aria": "グラフ方向",
+    "controls.direction.downstream": "下流",
+    "controls.direction.upstream": "上流",
+    "controls.reference.off": "参照線: OFF",
+    "controls.reference.on": "参照線: ON",
+    "controls.depth": "深度",
+    "controls.center": "中心",
+    "controls.repel": "反発",
+    "controls.link": "リンク",
+    "controls.radial": "放射",
+    "controls.linkDistance": "リンク距離",
+    "controls.fps": "FPS",
+    "canvas.aria": "Shader include 参照グラフ",
+    "status.empty": "グラフデータがありません",
+    "status.direction.downstream": "下流",
+    "status.direction.upstream": "上流",
+    "status.summary":
+      "{direction} · {traversal} · 代表 {representative} · 深度 {depth} · ノード {nodes}/{maxNodes} · エッジ {edges} · シミュ {heat}%{truncatedSuffix}",
+    "status.truncatedSuffix": " · {maxNodes} で打ち切り",
+    "search.meta.prompt": "ルート {root} · 入力して検索",
+    "search.meta.results": "検索結果 {total} · ルート {root} · 深度 {depth}",
+    "search.meta.resultsPartial": "検索結果 {shown} / {total} · ルート {root} · 深度 {depth}",
+    "search.empty": "一致するファイルがありません。",
+    "node.root.current": "現在のルート: {fileId}",
+    "node.root.set": "ルートノードに設定: {fileId}",
+    "node.openViewer": "Shader Viewer V2 で開く: {fileId}",
+    "node.remove.current": "現在のルートは削除できません: {fileId}",
+    "node.remove.action": "グラフからノードを削除: {fileId}",
+    "error.missingVersion": "data-viewer-version がありません",
+    "error.noFiles": "shader viewer manifest にファイルがありません",
+    "error.initialRoot": "初期ルートファイルを解決できません",
+    "error.bootstrap": "Shader reference graph の初期化に失敗: {reason}",
+  },
+} as const;
+
+type ReferenceGraphTextKey = keyof (typeof REFERENCE_GRAPH_TEXT)["en"];
+
+function parseReferenceGraphLocale(value: unknown): ReferenceGraphLocale {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (normalized.startsWith("en")) return "en";
+  if (normalized.startsWith("zh")) return "zh";
+  if (normalized.startsWith("ja")) return "ja";
+  return "ko";
+}
+
+function resolveReferenceGraphLocale(root: HTMLElement): ReferenceGraphLocale {
+  const explicit = parseReferenceGraphLocale(root.dataset.locale);
+  if (root.dataset.locale) return explicit;
+  const ideRoot = root.closest<HTMLElement>("[data-svv2-locale]");
+  if (ideRoot?.dataset.svv2Locale) {
+    return parseReferenceGraphLocale(ideRoot.dataset.svv2Locale);
+  }
+  return parseReferenceGraphLocale(document.documentElement.lang || "");
+}
+
+function formatReferenceGraphText(
+  locale: ReferenceGraphLocale,
+  key: ReferenceGraphTextKey,
+  params?: RefGraphTextParams,
+): string {
+  const template = REFERENCE_GRAPH_TEXT[locale][key] || REFERENCE_GRAPH_TEXT.en[key];
+  if (!params) return template;
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, token: string) => {
+    const value = params[token];
+    return value === undefined || value === null ? "" : String(value);
+  });
+}
+
+function graphText(
+  state: Pick<GraphRuntimeState, "locale">,
+  key: ReferenceGraphTextKey,
+  params?: RefGraphTextParams,
+): string {
+  return formatReferenceGraphText(state.locale, key, params);
+}
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -869,7 +1122,9 @@ function syncSearchUiState(state: GraphRuntimeState): void {
   state.layout.searchControlsEl.dataset.searchState = isOpen ? "open" : "closed";
   state.layout.searchToggleButton.classList.toggle("is-active", isOpen);
   state.layout.searchToggleButton.setAttribute("aria-expanded", String(isOpen));
-  const searchToggleLabel = isOpen ? "Close file search" : "Open file search";
+  const searchToggleLabel = isOpen
+    ? graphText(state, "search.toggle.close")
+    : graphText(state, "search.toggle.open");
   state.layout.searchToggleButton.setAttribute("aria-label", searchToggleLabel);
   state.layout.searchToggleButton.title = searchToggleLabel;
 }
@@ -926,8 +1181,8 @@ function syncSettingsUiState(state: GraphRuntimeState): void {
   state.layout.settingsToggleButton.classList.toggle("is-active", isOpen);
   state.layout.settingsToggleButton.setAttribute("aria-expanded", String(isOpen));
   state.layout.settingsToggleLabelEl.textContent = isOpen
-    ? "Graph Controls: On"
-    : "Graph Controls: Off";
+    ? graphText(state, "controls.settings.on")
+    : graphText(state, "controls.settings.off");
   if (!isOpen) {
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
@@ -1434,17 +1689,30 @@ function fitViewportToBounds(state: GraphRuntimeState): void {
 function syncStatusText(state: GraphRuntimeState): void {
   const traversal = state.currentTraversal;
   if (!traversal) {
-    state.layout.statusEl.textContent = "No graph data";
+    state.layout.statusEl.textContent = graphText(state, "status.empty");
     return;
   }
 
-  const directionLabel = state.direction === "downstream" ? "Downstream" : "Upstream";
+  const directionLabel = state.direction === "downstream"
+    ? graphText(state, "status.direction.downstream")
+    : graphText(state, "status.direction.upstream");
   const traversalLabel = state.traversalMode.toUpperCase();
   const representativeLabel = state.representativeMode === "legacy" ? "legacy" : "v2";
-  const truncatedSuffix = traversal.truncated ? ` · truncated at ${MAX_GRAPH_NODES}` : "";
+  const truncatedSuffix = traversal.truncated
+    ? graphText(state, "status.truncatedSuffix", { maxNodes: MAX_GRAPH_NODES })
+    : "";
   const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
-  state.layout.statusEl.textContent =
-    `${directionLabel} · ${traversalLabel} · rep ${representativeLabel} · depth ${state.maxDepth} · nodes ${traversal.nodes.length}/${MAX_GRAPH_NODES} · edges ${traversal.edges.length} · sim ${heat}%${truncatedSuffix}`;
+  state.layout.statusEl.textContent = graphText(state, "status.summary", {
+    direction: directionLabel,
+    traversal: traversalLabel,
+    representative: representativeLabel,
+    depth: state.maxDepth,
+    nodes: traversal.nodes.length,
+    maxNodes: MAX_GRAPH_NODES,
+    edges: traversal.edges.length,
+    heat,
+    truncatedSuffix,
+  });
 }
 
 function syncTabState(state: GraphRuntimeState): void {
@@ -1457,8 +1725,8 @@ function syncTabState(state: GraphRuntimeState): void {
   state.layout.cycleReferenceToggleButton.classList.toggle("is-active", showCycleReferences);
   state.layout.cycleReferenceToggleButton.setAttribute("aria-pressed", String(showCycleReferences));
   state.layout.cycleReferenceToggleButton.textContent = showCycleReferences
-    ? "Reference: On"
-    : "Reference: Off";
+    ? graphText(state, "controls.reference.on")
+    : graphText(state, "controls.reference.off");
   for (const button of state.layout.typeButtons) {
     const active = button.dataset.rgFileType === state.fileTypeFilter;
     button.classList.toggle("is-active", active);
@@ -1481,7 +1749,9 @@ function renderSearchResults(state: GraphRuntimeState): void {
   const query = state.searchQuery.trim();
   if (!query) {
     state.lastSearchResults = [];
-    state.layout.searchMetaEl.textContent = `Root ${state.selectedRootId} · Type to search`;
+    state.layout.searchMetaEl.textContent = graphText(state, "search.meta.prompt", {
+      root: state.selectedRootId,
+    });
     state.layout.resultsEl.innerHTML = "";
     return;
   }
@@ -1493,16 +1763,24 @@ function renderSearchResults(state: GraphRuntimeState): void {
 
   const total = matches.length;
   const shown = state.lastSearchResults.length;
-  state.layout.searchMetaEl.textContent =
-    total > shown
-      ? `Search results ${shown} / ${total} · Root ${state.selectedRootId} · Depth ${state.maxDepth}`
-      : `Search results ${total} · Root ${state.selectedRootId} · Depth ${state.maxDepth}`;
+  state.layout.searchMetaEl.textContent = total > shown
+    ? graphText(state, "search.meta.resultsPartial", {
+      shown,
+      total,
+      root: state.selectedRootId,
+      depth: state.maxDepth,
+    })
+    : graphText(state, "search.meta.results", {
+      total,
+      root: state.selectedRootId,
+      depth: state.maxDepth,
+    });
 
   state.layout.resultsEl.innerHTML = "";
   if (state.lastSearchResults.length === 0) {
     const empty = document.createElement("p");
     empty.className = "shader-refgraph-empty";
-    empty.textContent = "No files matched.";
+    empty.textContent = graphText(state, "search.empty");
     state.layout.resultsEl.appendChild(empty);
     return;
   }
@@ -2053,7 +2331,9 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   rootButtonEl.setAttribute("focusable", "true");
   rootButtonEl.setAttribute(
     "aria-label",
-    isCurrentRoot ? `Current root: ${fileId}` : `Set as root node: ${fileId}`,
+    isCurrentRoot
+      ? graphText(state, "node.root.current", { fileId })
+      : graphText(state, "node.root.set", { fileId }),
   );
   if (isCurrentRoot) {
     rootButtonEl.setAttribute("aria-disabled", "true");
@@ -2125,7 +2405,7 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   const linkEl = createSvgElement("a");
   linkEl.setAttribute("class", "shader-refgraph-node-link");
   linkEl.setAttribute("href", buildGraphNodeLinkHref(state, file));
-  linkEl.setAttribute("aria-label", `Open in Shader Viewer V2: ${file.fileId}`);
+  linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", String(resolveNodeActionSlotX(0)));
@@ -2166,7 +2446,9 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   removeButtonEl.setAttribute("focusable", "true");
   removeButtonEl.setAttribute(
     "aria-label",
-    isCurrentRoot ? `Current root cannot be removed: ${fileId}` : `Remove node from graph: ${fileId}`,
+    isCurrentRoot
+      ? graphText(state, "node.remove.current", { fileId })
+      : graphText(state, "node.remove.action", { fileId }),
   );
   if (isCurrentRoot) {
     removeButtonEl.setAttribute("aria-disabled", "true");
@@ -2804,7 +3086,9 @@ function registerPanZoomHandlers(state: GraphRuntimeState): void {
 }
 
 // Mount static graph-view DOM and cache typed element handles.
-function mountLayout(root: HTMLElement): MountedRefGraphLayout {
+function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): MountedRefGraphLayout {
+  const t = (key: ReferenceGraphTextKey, params?: RefGraphTextParams) =>
+    formatReferenceGraphText(locale, key, params);
   const markerId = `shader-refgraph-arrow-${Math.random().toString(36).slice(2, 10)}`;
   const worldGridMinorId = `shader-refgraph-world-grid-minor-${markerId}`;
   const worldGridMajorId = `shader-refgraph-world-grid-major-${markerId}`;
@@ -2829,19 +3113,19 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             type="button"
             class="shader-refgraph-action-button shader-refgraph-search-toggle"
             data-rg-toggle-search
-            aria-label="Open file search"
+            aria-label="${t("search.toggle.open")}"
             aria-expanded="false"
-            title="Open file search"
+            title="${t("search.toggle.open")}"
           >
             <span class="shader-refgraph-action-icon" data-rg-search-icon></span>
-            <span class="shader-refgraph-search-toggle-label">File search</span>
+            <span class="shader-refgraph-search-toggle-label">${t("search.title")}</span>
           </button>
         </div>
         <section class="shader-refgraph-controls">
           <div class="shader-refgraph-search-row">
             <div class="shader-refgraph-search-body">
               <div class="shader-refgraph-search-head">
-                <label class="shader-refgraph-input-label" for="${searchInputId}">File search</label>
+                <label class="shader-refgraph-input-label" for="${searchInputId}">${t("search.title")}</label>
               </div>
               <input
                 id="${searchInputId}"
@@ -2849,17 +3133,17 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
                 type="search"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="Search by file path (.shader / .hlsl / .compute)"
+                placeholder="${t("search.placeholder")}"
               />
             </div>
           </div>
           <div class="shader-refgraph-search-panel">
             <div class="shader-refgraph-tab-row">
-              <div class="shader-refgraph-tabs" role="tablist" aria-label="File type filter">
-                <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">All</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">Shader</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">HLSL</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">Compute</button>
+              <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("search.filter.aria")}">
+                <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">${t("search.filter.all")}</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">${t("search.filter.shader")}</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">${t("search.filter.hlsl")}</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">${t("search.filter.compute")}</button>
               </div>
             </div>
             <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
@@ -2874,8 +3158,8 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             type="button"
             class="shader-refgraph-icon-button shader-refgraph-history-button"
             data-rg-history-back
-            aria-label="Go to previous root"
-            title="Previous root"
+            aria-label="${t("history.back.aria")}"
+            title="${t("history.back.title")}"
             disabled
           >
             <span class="shader-refgraph-icon-slot" data-rg-history-back-icon></span>
@@ -2884,8 +3168,8 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             type="button"
             class="shader-refgraph-icon-button shader-refgraph-history-button"
             data-rg-history-forward
-            aria-label="Go to next root"
-            title="Next root"
+            aria-label="${t("history.forward.aria")}"
+            title="${t("history.forward.title")}"
             disabled
           >
             <span class="shader-refgraph-icon-slot" data-rg-history-forward-icon></span>
@@ -2894,8 +3178,8 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             type="button"
             class="shader-refgraph-icon-button shader-refgraph-reset-controls"
             data-rg-reset-controls
-            aria-label="Reset graph controls"
-            title="Reset graph controls"
+            aria-label="${t("controls.reset.aria")}"
+            title="${t("controls.reset.title")}"
           >
             <span class="shader-refgraph-icon-slot" data-rg-reset-icon></span>
           </button>
@@ -2906,14 +3190,14 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             aria-expanded="false"
           >
             <span class="shader-refgraph-action-icon" data-rg-settings-icon></span>
-            <span data-rg-settings-label>Graph Controls: Off</span>
+            <span data-rg-settings-label>${t("controls.settings.off")}</span>
           </button>
         </div>
         <section class="shader-refgraph-settings-panel" data-rg-settings-panel>
           <div class="shader-refgraph-tab-row">
-            <div class="shader-refgraph-tabs" role="tablist" aria-label="Graph direction">
-              <button type="button" class="shader-refgraph-tab is-active" data-rg-direction="downstream" aria-selected="true">Downstream</button>
-              <button type="button" class="shader-refgraph-tab" data-rg-direction="upstream" aria-selected="false">Upstream</button>
+            <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("controls.direction.aria")}">
+              <button type="button" class="shader-refgraph-tab is-active" data-rg-direction="downstream" aria-selected="true">${t("controls.direction.downstream")}</button>
+              <button type="button" class="shader-refgraph-tab" data-rg-direction="upstream" aria-selected="false">${t("controls.direction.upstream")}</button>
             </div>
             <button
               type="button"
@@ -2921,12 +3205,12 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
               data-rg-toggle-cycle-references
               aria-pressed="true"
             >
-              Reference: On
+              ${t("controls.reference.on")}
             </button>
           </div>
           <div class="shader-refgraph-force-grid">
             <label class="shader-refgraph-range-label" for="${depthRangeId}">
-              Depth <span data-rg-depth-value>${DEFAULT_MAX_DEPTH}</span>
+              ${t("controls.depth")} <span data-rg-depth-value>${DEFAULT_MAX_DEPTH}</span>
             </label>
             <input
               id="${depthRangeId}"
@@ -2940,7 +3224,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             />
 
             <label class="shader-refgraph-range-label" for="${centerRangeId}">
-              Center <span data-rg-center-value>${defaultCenterPct}%</span>
+              ${t("controls.center")} <span data-rg-center-value>${defaultCenterPct}%</span>
             </label>
             <input
               id="${centerRangeId}"
@@ -2954,7 +3238,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             />
 
             <label class="shader-refgraph-range-label" for="${repulsionRangeId}">
-              Repel <span data-rg-repulsion-value>${defaultRepulsionPct}%</span>
+              ${t("controls.repel")} <span data-rg-repulsion-value>${defaultRepulsionPct}%</span>
             </label>
             <input
               id="${repulsionRangeId}"
@@ -2968,7 +3252,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             />
 
             <label class="shader-refgraph-range-label" for="${linkRangeId}">
-              Link <span data-rg-link-value>${defaultLinkPct}%</span>
+              ${t("controls.link")} <span data-rg-link-value>${defaultLinkPct}%</span>
             </label>
             <input
               id="${linkRangeId}"
@@ -2982,7 +3266,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             />
 
             <label class="shader-refgraph-range-label" for="${radialRangeId}">
-              Radial <span data-rg-radial-value>${defaultRadialPct}%</span>
+              ${t("controls.radial")} <span data-rg-radial-value>${defaultRadialPct}%</span>
             </label>
             <input
               id="${radialRangeId}"
@@ -2996,7 +3280,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
             />
 
             <label class="shader-refgraph-range-label" for="${linkDistanceRangeId}">
-              Link Dist <span data-rg-linkdistance-value>${DEFAULT_FORCE_TUNING.linkDistance.toFixed(2)}x</span>
+              ${t("controls.linkDistance")} <span data-rg-linkdistance-value>${DEFAULT_FORCE_TUNING.linkDistance.toFixed(2)}x</span>
             </label>
             <input
               id="${linkDistanceRangeId}"
@@ -3011,7 +3295,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
           </div>
           <div class="shader-refgraph-fps-block">
             <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
-              FPS <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
+              ${t("controls.fps")} <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
             </label>
             <input
               id="${frameRateRangeId}"
@@ -3029,7 +3313,7 @@ function mountLayout(root: HTMLElement): MountedRefGraphLayout {
       </div>
 
       <section class="shader-refgraph-canvas-wrap" data-rg-canvas-wrap>
-        <svg class="shader-refgraph-canvas" data-rg-canvas aria-label="Shader include reference graph" role="graphics-document">
+        <svg class="shader-refgraph-canvas" data-rg-canvas aria-label="${t("canvas.aria")}" role="graphics-document">
           <defs>
             <pattern
               id="${worldGridMinorId}"
@@ -3197,6 +3481,7 @@ function resolveInitialRootFileId(model: GraphModel, root: HTMLElement): string 
 
 function createRuntimeState(
   root: HTMLElement,
+  locale: ReferenceGraphLocale,
   manifest: ReferenceGraphManifest,
   model: GraphModel,
   layout: MountedRefGraphLayout,
@@ -3206,6 +3491,7 @@ function createRuntimeState(
 ): GraphRuntimeState {
   return {
     root,
+    locale,
     manifest,
     model,
     layout,
@@ -3464,24 +3750,26 @@ function registerUiHandlers(state: GraphRuntimeState): void {
 
 // Bootstrap a single graph root: load data, initialize state, bind handlers, and render.
 async function bootstrapRoot(root: HTMLElement): Promise<void> {
+  const locale = resolveReferenceGraphLocale(root);
   const versionDir = String(root.dataset.viewerVersion || "").trim();
   if (!versionDir) {
-    renderError(root, "Missing data-viewer-version");
+    renderError(root, formatReferenceGraphText(locale, "error.missingVersion"));
     return;
   }
 
   const manifest = await loadReferenceGraphManifest(versionDir);
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
-    throw new Error("No files found in shader viewer manifest");
+    throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
   }
 
-  const layout = mountLayout(root);
+  const layout = mountLayout(root, locale);
   const layoutVersion = resolveLayoutVersionFromUrl();
   const traversalMode = resolveTraversalModeFromUrl();
   const representativeMode = resolveRepresentativeModeFromUrl();
   const state = createRuntimeState(
     root,
+    locale,
     manifest,
     model,
     layout,
@@ -3496,7 +3784,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
 
   const initialRoot = resolveInitialRootFileId(model, root);
   if (!initialRoot) {
-    throw new Error("Unable to resolve initial root file");
+    throw new Error(formatReferenceGraphText(locale, "error.initialRoot"));
   }
   state.selectedRootId = initialRoot;
 
@@ -3510,8 +3798,9 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
 export function mountShaderReferenceGraphs(roots: HTMLElement[]): void {
   for (const root of roots) {
     void bootstrapRoot(root).catch((error: unknown) => {
+      const locale = resolveReferenceGraphLocale(root);
       const reason = error instanceof Error ? error.message : String(error);
-      renderError(root, `Shader reference graph bootstrap failed: ${reason}`);
+      renderError(root, formatReferenceGraphText(locale, "error.bootstrap", { reason }));
       console.error("[shader-refgraph]", error);
     });
   }

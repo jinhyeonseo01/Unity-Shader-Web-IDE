@@ -17,7 +17,7 @@ const ideCtaBadge = t(locale, "sidebar.ideCta.badge");
 const ideCtaTitle = t(locale, "sidebar.ideCta.title");
 const ideCtaDescription = t(locale, "sidebar.ideCta.description");
 const ideCtaAction = t(locale, "sidebar.ideCta.action");
-const ideHref = getIdePageRoute(locale === "en" ? "en" : "ko", "code");
+const ideHref = getIdePageRoute(locale, "code");
 
 const docHref = (doc: { routePath: string }) => withLocalePrefix(doc.routePath, locale);
 const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRoute;

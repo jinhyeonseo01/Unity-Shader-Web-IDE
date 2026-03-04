@@ -1,7 +1,17 @@
-export type IdeLocale = "ko" | "en";
+import {
+  getHtmlLangByLocale,
+  getOgLocaleByLocale,
+  normalizeSeoPath as normalizeSeoPathBase,
+  toAbsoluteSeoUrl as toAbsoluteSeoUrlBase,
+} from "./seo";
+
+export type IdeLocale = "ko" | "en" | "zh" | "ja";
 export type IdeWorkbenchPage = "code" | "edit" | "index" | "graph" | "docs";
 
 type IdePageRouteMap = Record<IdeLocale, Record<IdeWorkbenchPage, string>>;
+
+export const IDE_LOCALE_ORDER: IdeLocale[] = ["ko", "en", "zh", "ja"];
+export const IDE_DEFAULT_LOCALE: IdeLocale = "ko";
 
 // Keep IDE top-nav routing in one place so every locale/page stays in sync.
 export const IDE_PAGE_ROUTES: IdePageRouteMap = {
@@ -19,6 +29,20 @@ export const IDE_PAGE_ROUTES: IdePageRouteMap = {
     graph: "/en/ide/graph/",
     docs: "/en/ide/docs/",
   },
+  zh: {
+    code: "/zh/ide/",
+    edit: "/zh/ide/workspaces/",
+    index: "/zh/ide/index/",
+    graph: "/zh/ide/graph/",
+    docs: "/zh/ide/docs/",
+  },
+  ja: {
+    code: "/ja/ide/",
+    edit: "/ja/ide/workspaces/",
+    index: "/ja/ide/index/",
+    graph: "/ja/ide/graph/",
+    docs: "/ja/ide/docs/",
+  },
 };
 
 export type IdeRootDataset = {
@@ -34,14 +58,32 @@ export type IdeRootDataset = {
   routeEnIndex: string;
   routeEnGraph: string;
   routeEnDocs: string;
+  routeZhCode: string;
+  routeZhEdit: string;
+  routeZhIndex: string;
+  routeZhGraph: string;
+  routeZhDocs: string;
+  routeJaCode: string;
+  routeJaEdit: string;
+  routeJaIndex: string;
+  routeJaGraph: string;
+  routeJaDocs: string;
 };
 
 export function getIdePageRoute(locale: IdeLocale, page: IdeWorkbenchPage): string {
   return IDE_PAGE_ROUTES[locale][page];
 }
 
-export function getAlternateLocale(locale: IdeLocale): IdeLocale {
-  return locale === "en" ? "ko" : "en";
+export function getAlternateLocales(locale: IdeLocale): IdeLocale[] {
+  return IDE_LOCALE_ORDER.filter((item) => item !== locale);
+}
+
+export function getIdeHtmlLang(locale: IdeLocale): string {
+  return getHtmlLangByLocale(locale);
+}
+
+export function getIdeOgLocale(locale: IdeLocale): string {
+  return getOgLocaleByLocale(locale);
 }
 
 export function buildIdeRootDataset(locale: IdeLocale, workbenchPage: IdeWorkbenchPage): IdeRootDataset {
@@ -58,18 +100,23 @@ export function buildIdeRootDataset(locale: IdeLocale, workbenchPage: IdeWorkben
     routeEnIndex: IDE_PAGE_ROUTES.en.index,
     routeEnGraph: IDE_PAGE_ROUTES.en.graph,
     routeEnDocs: IDE_PAGE_ROUTES.en.docs,
+    routeZhCode: IDE_PAGE_ROUTES.zh.code,
+    routeZhEdit: IDE_PAGE_ROUTES.zh.edit,
+    routeZhIndex: IDE_PAGE_ROUTES.zh.index,
+    routeZhGraph: IDE_PAGE_ROUTES.zh.graph,
+    routeZhDocs: IDE_PAGE_ROUTES.zh.docs,
+    routeJaCode: IDE_PAGE_ROUTES.ja.code,
+    routeJaEdit: IDE_PAGE_ROUTES.ja.edit,
+    routeJaIndex: IDE_PAGE_ROUTES.ja.index,
+    routeJaGraph: IDE_PAGE_ROUTES.ja.graph,
+    routeJaDocs: IDE_PAGE_ROUTES.ja.docs,
   };
 }
 
 export function normalizeSeoPath(pathname: string): string {
-  const normalized = String(pathname || "/").trim();
-  if (!normalized || normalized === "/") return "/";
-  return `${normalized.replace(/\/+$/, "")}/`;
+  return normalizeSeoPathBase(pathname);
 }
 
 export function toAbsoluteSeoUrl(pathname: string, astroSite: URL | undefined, astroUrl: URL): string {
-  const normalizedPath = normalizeSeoPath(pathname);
-  return astroSite
-    ? new URL(normalizedPath, astroSite).toString()
-    : new URL(normalizedPath, astroUrl).toString();
+  return toAbsoluteSeoUrlBase(pathname, astroSite, astroUrl);
 }
