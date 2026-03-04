@@ -11,6 +11,21 @@ export function resolveDefinitions(
   if (!engine) return [];
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
+  if (context.kind === "IncludeLiteral") {
+    const target = engine.resolveIncludeTarget(position, context.includeLiteral);
+    if (target) {
+      return [{
+        fileId: target,
+        range: {
+          start: { line: 1, col: 1 },
+          // Keep range non-empty for Monaco context-menu navigation path.
+          end: { line: 1, col: 2 },
+        },
+        score: 2500,
+        reason: "include-literal-target",
+      }];
+    }
+  }
 
   const candidates = engine.resolveIdentifierCandidates(position);
   if (candidates.length === 0) return [];

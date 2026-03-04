@@ -9,7 +9,7 @@ import { IndexStore } from "../index-store";
 import { collectStructFieldSymbols, createIdentifierResolverContext, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
 import { typeDistance } from "./type-system";
 import type { DocumentIndex } from "../types";
-import { buildIncludeLookup, resolveIncludeTargetFromLookup } from "../include-graph-utils";
+import { buildIncludeLookup, normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
 import { isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
 
 export type QueryEngineCallContext = {
@@ -65,6 +65,71 @@ function includeLocationAtCursor(
   const end = closeIndex + 1;
   if (col < start || col > end) return null;
   return { literal: literal.trim().replace(/\\/g, "/") };
+}
+
+function normalizePathLike(value: string): string {
+  return String(value || "").trim().replace(/\\/g, "/");
+}
+
+function pathBaseName(path: string): string {
+  const normalized = normalizePathLike(path);
+  if (!normalized) return "";
+  const chunks = normalized.split("/");
+  return String(chunks[chunks.length - 1] || "").trim();
+}
+
+function joinAndNormalizeRelativePath(basePath: string, relativePath: string): string {
+  const combined = normalizePathLike(`${basePath}/${relativePath}`);
+  if (!combined) return "";
+  const rawSegments = combined.split("/");
+  const out: string[] = [];
+  for (const segmentRaw of rawSegments) {
+    const segment = String(segmentRaw || "").trim();
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      if (out.length > 0 && out[out.length - 1] !== "..") {
+        out.pop();
+      }
+      continue;
+    }
+    out.push(segment);
+  }
+  return out.join("/");
+}
+
+function resolveRelativeIncludeCandidate(sourceFileId: string, literal: string): string | null {
+  const normalizedLiteral = normalizeIncludeLiteral(literal);
+  if (!normalizedLiteral) return null;
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(normalizedLiteral)) return null;
+  if (normalizedLiteral.startsWith("<")) return null;
+  const isVirtual = sourceFileId.startsWith("virtual:");
+  const sourcePath = isVirtual ? sourceFileId.slice("virtual:".length) : sourceFileId;
+  const normalizedSourcePath = normalizePathLike(sourcePath);
+  const slash = normalizedSourcePath.lastIndexOf("/");
+  if (slash <= 0) return null;
+  const parent = normalizedSourcePath.slice(0, slash);
+  const joined = joinAndNormalizeRelativePath(parent, normalizedLiteral);
+  if (!joined) return null;
+  return isVirtual ? `virtual:${joined}` : joined;
+}
+
+function scoreIncludeCandidate(candidateFileId: string, literal: string, sourceFileId: string): number {
+  const candidate = normalizePathLike(candidateFileId);
+  const normalizedLiteral = normalizePathLike(literal);
+  const source = normalizePathLike(sourceFileId);
+  const literalBase = pathBaseName(normalizedLiteral);
+  const candidateBase = pathBaseName(candidate);
+  const sourceRoot = String(source.split("/")[0] || "");
+  const candidateRoot = String(candidate.split("/")[0] || "");
+
+  let score = 0;
+  if (candidate === normalizedLiteral) score += 420;
+  else if (normalizedLiteral && candidate.endsWith(`/${normalizedLiteral}`)) score += 300;
+  else if (candidate && normalizedLiteral.endsWith(`/${candidate}`)) score += 240;
+  if (literalBase && candidateBase && literalBase === candidateBase) score += 120;
+  if (sourceRoot && candidateRoot && sourceRoot === candidateRoot) score += 32;
+  if (candidate.includes("/ShaderLibrary/")) score += 10;
+  return score;
 }
 
 function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
@@ -289,11 +354,51 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
   const includeTargets = collectReachableFileIds(store, fileId);
   const includeLookup = buildIncludeLookup(store.getConfig().includeGraph || [], fileId);
   const identifierResolverContext = createIdentifierResolverContext(store, doc);
+  const knownFileIds = new Set<string>(store.getConfig().files.map((file) => file.fileId));
+  for (const openDoc of store.getOpenDocuments()) {
+    knownFileIds.add(openDoc.fileId);
+  }
+  const knownFiles = [...knownFileIds];
 
   const resolveIncludeTarget = (
     position: { line: number; col: number },
     literal?: string,
-  ): string | null => resolveIncludeTargetFromLookup(includeLookup, position, literal);
+  ): string | null => {
+    const normalizedLiteral = normalizeIncludeLiteral(literal);
+    const lookupTarget = resolveIncludeTargetFromLookup(includeLookup, position, normalizedLiteral);
+    if (lookupTarget && knownFileIds.has(lookupTarget)) return lookupTarget;
+
+    const candidates = new Set<string>();
+    const push = (candidate: string | null | undefined) => {
+      if (!candidate) return;
+      if (knownFileIds.has(candidate)) candidates.add(candidate);
+    };
+    push(normalizedLiteral);
+    push(resolveRelativeIncludeCandidate(fileId, normalizedLiteral));
+
+    if (normalizedLiteral) {
+      const literalBase = pathBaseName(normalizedLiteral);
+      for (const known of knownFiles) {
+        const normalizedKnown = normalizePathLike(known);
+        if (!normalizedKnown) continue;
+        const matches =
+          normalizedKnown === normalizedLiteral
+          || normalizedKnown.endsWith(`/${normalizedLiteral}`)
+          || normalizedLiteral.endsWith(`/${normalizedKnown}`)
+          || (!!literalBase && pathBaseName(normalizedKnown) === literalBase);
+        if (!matches) continue;
+        candidates.add(known);
+      }
+    }
+
+    if (candidates.size === 0) return null;
+    return [...candidates].sort((a, b) => {
+      const scoreDiff = scoreIncludeCandidate(b, normalizedLiteral, fileId)
+        - scoreIncludeCandidate(a, normalizedLiteral, fileId);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.localeCompare(b);
+    })[0] || null;
+  };
 
   const rankOverloads: QueryEngine["rankOverloads"] = (candidates, position, argCount, argTypes) => {
     const scope = findInnermostScope(doc.localScopes, position.line);
@@ -375,7 +480,7 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
         name: includeTarget,
         range: {
           start: { line: 1, col: 1 },
-          end: { line: 1, col: 1 },
+          end: { line: 1, col: 2 },
         },
         detail: "include target",
         sourceKind: "generated",

@@ -248,6 +248,17 @@ type RuntimeState = {
   graphBootstrapPromise: Promise<void> | null;
 };
 
+type MonacoCommandService = {
+  executeCommand: (commandId: string, ...args: unknown[]) => Promise<unknown>;
+  __svv2DefinitionBridgeInstalled?: boolean;
+};
+
+type DefinitionNavigationSource =
+  | "provider-definition"
+  | "editor-keyboard"
+  | "editor-mouse-modifier"
+  | "editor-context-menu";
+
 const SEMANTIC_TOKEN_LEGEND = {
   tokenTypes: [
     "namespace",
@@ -282,6 +293,16 @@ const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const QUICK_START_TAB_ID = "__svv2_quick_start__";
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
+const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
+const DEFINITION_NAV_COMMAND_IDS = [
+  "editor.action.revealDefinition",
+  "editor.action.revealDefinitionAside",
+  "editor.action.revealDeclaration",
+  "editor.action.revealDeclarationAside",
+  "editor.action.goToDeclaration",
+  "editor.action.openDeclarationToTheSide",
+] as const;
+let definitionNavigationDebugEnabledCache: boolean | null = null;
 
 function toLowerPath(path: string): string {
   return String(path || "").replace(/\\/g, "/").toLowerCase();
@@ -382,10 +403,18 @@ function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGrou
     /<URP>\/Shaders\/Particles\/ParticlesSimpleLit\.shader$/i,
     /<URP>\/Shaders\/Particles\/ParticlesUnlit\.shader$/i,
     /<URP>\/Shaders\/Terrain\/TerrainLit\.shader$/i,
+    /<URP>\/Shaders\/Utils\/ScreenSpaceAmbientOcclusion\.shader$/i,
   ]);
   fillByExtension(shader, [".shader"], 10);
 
   pickByRegexList(hlsl, [
+    /<URP>\/Shaders\/ShadowCasterPass\.hlsl$/i,
+    /<URP>\/Shaders\/DepthOnlyPass\.hlsl$/i,
+    /<URP>\/Shaders\/DepthNormalsPass\.hlsl$/i,
+    /<URP>\/Shaders\/LitDepthNormalsPass\.hlsl$/i,
+    /<URP>\/Shaders\/SimpleLitDepthNormalsPass\.hlsl$/i,
+    /<URP>\/Shaders\/UnlitDepthNormalsPass\.hlsl$/i,
+    /<URP>\/ShaderLibrary\/SSAO\.hlsl$/i,
     /<URP>\/ShaderLibrary\/Core\.hlsl$/i,
     /<URP>\/ShaderLibrary\/Lighting\.hlsl$/i,
     /<URP>\/ShaderLibrary\/Shadows\.hlsl$/i,
@@ -3677,6 +3706,19 @@ async function registerProviders(state: RuntimeState): Promise<void> {
   const monaco = state.monaco;
   const tokenTypeIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenTypes.map((item, index) => [item, index]));
   const tokenModifierIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenModifiers.map((item, index) => [item, index]));
+  const tryGetModelFileId = (model: any, providerId: string): string | null => {
+    try {
+      return getModelFileId(state, model);
+    } catch {
+      if (isDefinitionNavigationDebugEnabled()) {
+        console.debug("[shader-viewer-v2] provider skipped for unmapped model", {
+          providerId,
+          modelUri: String(model?.uri || ""),
+        });
+      }
+      return null;
+    }
+  };
 
   const resolveMonacoLocations = async (locations: ViewerV2Location[]) => {
     const resolved: Array<{ uri: any; range: any }> = [];
@@ -3731,12 +3773,12 @@ async function registerProviders(state: RuntimeState): Promise<void> {
   for (const languageId of languageIds) {
     monaco.languages.registerDefinitionProvider(languageId, {
       provideDefinition: async (model: any, position: any) => {
-        const fileId = getModelFileId(state, model);
-        await preloadIncludeDocumentsForFile(state, fileId);
-        await flushPendingDocumentUpdate(state, fileId);
-        const locations = await state.lsClient.request("getDefinitions", {
-          fileId,
-          position: toWorkerPosition(position),
+        const fileId = tryGetModelFileId(model, "definition");
+        if (!fileId) return [];
+        const locations = await resolveDefinitionLocationsAtPosition(state, fileId, position, {
+          source: "provider-definition",
+          preloadIncludes: true,
+          flushPendingUpdate: true,
         });
         return resolveMonacoLocations(locations);
       },
@@ -3744,7 +3786,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
 
     monaco.languages.registerReferenceProvider(languageId, {
       provideReferences: async (model: any, position: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "references");
+        if (!fileId) return [];
         await preloadIncludeDocumentsForFile(state, fileId);
         await flushPendingDocumentUpdate(state, fileId);
         const locations = await state.lsClient.request("getReferences", {
@@ -3757,7 +3800,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
 
     monaco.languages.registerHoverProvider(languageId, {
       provideHover: async (model: any, position: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "hover");
+        if (!fileId) return null;
         await flushPendingDocumentUpdate(state, fileId);
         const hover = await state.lsClient.request("getHover", {
           fileId,
@@ -3774,7 +3818,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
     monaco.languages.registerCompletionItemProvider(languageId, {
       triggerCharacters: [".", ":", "[", "#", "_"],
       provideCompletionItems: async (model: any, position: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "completion");
+        if (!fileId) return { suggestions: [] };
         await preloadIncludeDocumentsForFile(state, fileId);
         await flushPendingDocumentUpdate(state, fileId);
         const items = await state.lsClient.request("getCompletions", {
@@ -3812,7 +3857,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       signatureHelpTriggerCharacters: ["(", ","],
       signatureHelpRetriggerCharacters: [","],
       provideSignatureHelp: async (model: any, position: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "signature-help");
+        if (!fileId) return { value: null, dispose: () => {} };
         await flushPendingDocumentUpdate(state, fileId);
         const help = await state.lsClient.request("getSignatureHelp", {
           fileId,
@@ -3832,7 +3878,8 @@ async function registerProviders(state: RuntimeState): Promise<void> {
 
     monaco.languages.registerDocumentSymbolProvider(languageId, {
       provideDocumentSymbols: async (model: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "document-symbols");
+        if (!fileId) return [];
         const symbols = await state.lsClient.request("getDocumentSymbols", { fileId });
         return symbols.map((item: ViewerV2OutlineItem) => ({
           name: item.name,
@@ -3864,7 +3911,10 @@ async function registerProviders(state: RuntimeState): Promise<void> {
         tokenModifiers: [...SEMANTIC_TOKEN_LEGEND.tokenModifiers],
       }),
       provideDocumentSemanticTokens: async (model: any) => {
-        const fileId = getModelFileId(state, model);
+        const fileId = tryGetModelFileId(model, "semantic-tokens");
+        if (!fileId) {
+          return { data: new Uint32Array() };
+        }
         const requestEpoch = state.projectConfigEpoch;
         const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
         const requestUri = String(model?.uri || "");
@@ -3912,23 +3962,113 @@ async function maybeNavigateToLocation(
   );
 }
 
+function isDefinitionNavigationDebugEnabled(): boolean {
+  if (definitionNavigationDebugEnabledCache !== null) {
+    return definitionNavigationDebugEnabledCache;
+  }
+  try {
+    const raw = window.localStorage.getItem(DEFINITION_NAV_DEBUG_STORAGE_KEY);
+    definitionNavigationDebugEnabledCache = raw === "1" || raw === "true";
+    return definitionNavigationDebugEnabledCache;
+  } catch {
+    definitionNavigationDebugEnabledCache = false;
+    return false;
+  }
+}
+
+function traceDefinitionNavigation(
+  source: DefinitionNavigationSource,
+  event: string,
+  detail?: Record<string, unknown>,
+): void {
+  if (!isDefinitionNavigationDebugEnabled()) return;
+  console.debug("[shader-viewer-v2][definition-nav]", {
+    source,
+    event,
+    ...(detail || {}),
+  });
+}
+
+async function resolveDefinitionLocationsAtPosition(
+  state: RuntimeState,
+  fileId: string,
+  position: { lineNumber: number; column: number },
+  options?: {
+    source?: DefinitionNavigationSource;
+    preloadIncludes?: boolean;
+    flushPendingUpdate?: boolean;
+  },
+): Promise<ViewerV2Location[]> {
+  const source = options?.source || "provider-definition";
+  const preloadIncludes = options?.preloadIncludes !== false;
+  const flushPendingUpdate = options?.flushPendingUpdate !== false;
+  if (preloadIncludes) {
+    await preloadIncludeDocumentsForFile(state, fileId);
+  }
+  if (flushPendingUpdate) {
+    await flushPendingDocumentUpdate(state, fileId);
+  }
+  const locations = await state.lsClient.request("getDefinitions", {
+    fileId,
+    position: toWorkerPosition(position),
+  });
+  traceDefinitionNavigation(source, "resolve", {
+    fileId,
+    line: position.lineNumber,
+    col: position.column,
+    count: locations.length,
+  });
+  return locations;
+}
+
+async function runGoToDefinitionFromEditor(state: RuntimeState, source: DefinitionNavigationSource): Promise<void> {
+  const model = state.editor.getModel();
+  const position = state.editor.getPosition();
+  if (!model || !position) {
+    traceDefinitionNavigation(source, "skip-no-model-or-position");
+    return;
+  }
+  let fileId = "";
+  try {
+    fileId = getModelFileId(state, model);
+  } catch (error) {
+    traceDefinitionNavigation(source, "skip-unmapped-model", {
+      modelUri: String(model?.uri || ""),
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return;
+  }
+  try {
+    const locations = await resolveDefinitionLocationsAtPosition(state, fileId, position, {
+      source,
+      preloadIncludes: true,
+      flushPendingUpdate: true,
+    });
+    await maybeNavigateToLocation(state, locations, { trackHistory: true });
+  } catch (error) {
+    console.warn("[shader-viewer-v2] go-to-definition failed", { source, fileId, error });
+  }
+}
+
 function registerEditorCommands(state: RuntimeState): void {
   const monaco = state.monaco;
   const runEditorAction = (actionId: string, payload: unknown = null) => {
     state.editor.trigger("keyboard", actionId, payload);
   };
-  const runGoToDefinition = async () => {
-    const model = state.editor.getModel();
-    const position = state.editor.getPosition();
-    if (!model || !position) return;
-    const fileId = getModelFileId(state, model);
-    await preloadIncludeDocumentsForFile(state, fileId);
-    await flushPendingDocumentUpdate(state, fileId);
-    const locations = await state.lsClient.request("getDefinitions", {
-      fileId,
-      position: toWorkerPosition(position),
+  const syncCursorToPosition = (position: { lineNumber: number; column: number } | null | undefined): void => {
+    if (!position) return;
+    state.editor.setPosition(position);
+    state.editor.setSelection({
+      startLineNumber: position.lineNumber,
+      startColumn: position.column,
+      endLineNumber: position.lineNumber,
+      endColumn: position.column,
     });
-    await maybeNavigateToLocation(state, locations, { trackHistory: true });
+    // Keep Monaco focused so context-menu actions resolve at the clicked caret.
+    state.editor.focus();
+  };
+  const runGoToDefinition = (source: DefinitionNavigationSource) => {
+    void runGoToDefinitionFromEditor(state, source);
   };
   const runSave = async () => {
     const model = state.editor.getModel();
@@ -4016,14 +4156,35 @@ function registerEditorCommands(state: RuntimeState): void {
     state.editor.trigger("keyboard", "redo", null);
   };
 
+  const installDefinitionCommandBridge = (): void => {
+    const definitionCommandIds = new Set<string>(DEFINITION_NAV_COMMAND_IDS);
+    const commandService = ((state.editor as any)?._commandService || null) as MonacoCommandService | null;
+    if (!commandService || typeof commandService.executeCommand !== "function") {
+      console.warn("[shader-viewer-v2] definition command bridge unavailable");
+      return;
+    }
+    if (commandService.__svv2DefinitionBridgeInstalled) return;
+    const originalExecuteCommand = commandService.executeCommand.bind(commandService);
+    commandService.executeCommand = (commandId: string, ...args: unknown[]) => {
+      if (definitionCommandIds.has(String(commandId || ""))) {
+        runGoToDefinition("editor-context-menu");
+        return Promise.resolve(undefined);
+      }
+      return originalExecuteCommand(commandId, ...args);
+    };
+    commandService.__svv2DefinitionBridgeInstalled = true;
+  };
+  // Route Monaco context-menu definition/declaration commands to the same path as F12.
+  installDefinitionCommandBridge();
+
   state.editor.addCommand(monaco.KeyCode.F12, () => {
-    void runGoToDefinition();
+    runGoToDefinition("editor-keyboard");
   });
   state.editor.addCommand(monaco.KeyCode.F2, () => {
-    void runGoToDefinition();
+    runGoToDefinition("editor-keyboard");
   });
   state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-    void runGoToDefinition();
+    runGoToDefinition("editor-keyboard");
   });
   state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.LeftArrow, () => {
     void navigateHistory(state, "back");
@@ -4122,34 +4283,29 @@ function registerEditorCommands(state: RuntimeState): void {
   }
 
   state.editor.onMouseDown((event: any) => {
-    if (event.target?.type !== monaco.editor.MouseTargetType.CONTENT_TEXT) return;
     const browserEvent = event.event?.browserEvent as MouseEvent | undefined;
-    const hasModifier = !!browserEvent && (browserEvent.ctrlKey || browserEvent.metaKey);
-    if (!hasModifier || !event.target.position) return;
-    browserEvent.preventDefault();
-    browserEvent.stopPropagation();
-    state.editor.setPosition(event.target.position);
-    void runGoToDefinition();
-  });
-
-  state.editor.onContextMenu((event: any) => {
-    // Ensure right-click actions (Go to Definition/References) target the symbol under cursor.
+    const position = event.target?.position;
     const targetType = event.target?.type;
     const isCodeTarget =
       targetType === monaco.editor.MouseTargetType.CONTENT_TEXT
       || targetType === monaco.editor.MouseTargetType.CONTENT_EMPTY;
-    if (!isCodeTarget) return;
-    const position = event.target?.position;
-    if (!position) return;
+    if (browserEvent?.button === 2 && isCodeTarget) {
+      // Sync at mouse-down timing so Monaco context menu actions bind to the clicked token.
+      syncCursorToPosition(position);
+      return;
+    }
+    if (targetType !== monaco.editor.MouseTargetType.CONTENT_TEXT) return;
+    const hasModifier = !!browserEvent && (browserEvent.ctrlKey || browserEvent.metaKey);
+    if (!hasModifier || !position) return;
+    browserEvent.preventDefault();
+    browserEvent.stopPropagation();
     state.editor.setPosition(position);
-    state.editor.setSelection({
-      startLineNumber: position.lineNumber,
-      startColumn: position.column,
-      endLineNumber: position.lineNumber,
-      endColumn: position.column,
-    });
-    // Keep Monaco focused so context-menu actions resolve at the clicked caret.
-    state.editor.focus();
+    runGoToDefinition("editor-mouse-modifier");
+  });
+
+  state.editor.onContextMenu((event: any) => {
+    // Safety sync (mousedown path above handles primary timing).
+    syncCursorToPosition(event.target?.position);
   });
 
   window.addEventListener(
@@ -4200,7 +4356,7 @@ function registerEditorCommands(state: RuntimeState): void {
       event.stopPropagation();
       event.stopImmediatePropagation();
       if (isGoDef) {
-        void runGoToDefinition();
+        runGoToDefinition("editor-keyboard");
       } else if (isHistoryBack) {
         void navigateHistory(state, "back");
       } else if (isHistoryForward) {

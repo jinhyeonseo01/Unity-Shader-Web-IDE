@@ -211,6 +211,7 @@ Notifications:
 - Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.
+- Quick Start HLSL picks should prioritize frequently reused pass-entry files (for example `ShadowCasterPass`, `DepthOnly/DepthNormals`, `SSAO`) before generic shader-library files.
 - Quick-start surface layout uses vertical category sections with horizontally arranged file-action buttons.
 - Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
@@ -222,6 +223,7 @@ Notifications:
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
 - Workspace include resolution supports relative paths between virtual files.
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
+- Include literal definition resolution should prefer valid known-file targets; when include-graph mapped target is unavailable, fallback matching (relative-path, suffix, base-name) should still return the best reachable file.
 - ShaderLab `Properties` block declarations are indexed as document-local symbols so `_BaseMap`/`_BaseColor` style names resolve in embedded HLSL usage.
 - Documents (`/ide/docs`) markdown content is sourced from physical files:
   - `src/scripts/shader-viewer-v2/docs/content/{ko,en,zh,ja}/*.md`
@@ -276,8 +278,14 @@ Notifications:
 ## 10.1 Editor Context Menu Positioning
 
 - On Monaco editor right-click over code, cursor position must sync to clicked token position before context-menu actions run.
+- Cursor sync should be applied at right-button mouse-down timing (pre-contextmenu) and revalidated on context-menu open to avoid stale-position command contexts.
 - This guarantees `Go to Definition` / `Find References` from context menu resolve the clicked symbol, not stale caret position.
 - Definition/reference providers must treat unresolved targets as partial failures and keep returning remaining valid locations.
+- Definition location ranges should be non-empty (`end.col > start.col` when on same line) so Monaco context-menu navigation commands can consume them reliably.
+- IDE runtime should bridge Monaco context-menu definition/declaration command execution (`revealDefinition*` / `revealDeclaration*` / `goToDeclaration`) to the same navigation path used by F12 (`runGoToDefinition`) to avoid command-id drift across Monaco bundles.
+- Definition provider and editor-triggered navigation (F12/Ctrl+Click/context-menu) must share one resolver helper (`resolveDefinitionLocationsAtPosition`) so preload/flush/worker query behavior cannot diverge by entry path.
+- Monaco provider handlers should guard unmapped transient models and return empty/null results without throwing, to avoid noisy console errors that obscure navigation-path regressions.
+- Optional debug tracing for definition navigation may be enabled via localStorage key `shader-viewer-v2.debug.definitionNavigation.v1` (`\"true\"`/`\"1\"`) and should log trigger source, position, and resolved candidate count.
 
 ## 11. Minimal Invariants
 
