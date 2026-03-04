@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectUnityLanguageCatalog } from "./collect-unity-language-catalog.mjs";
+import { HLSL_INTRINSIC_NAMES } from "./_lib/hlsl-intrinsics.mjs";
 
 const SCHEMA_VERSION = "4.0";
 const DEFAULT_CHUNK_TARGET_BYTES = 1024 * 1024;
@@ -51,6 +52,7 @@ const IDENTIFIER_SKIP_KEYWORDS = new Set([
   "false",
   "defined",
 ]);
+const HLSL_INTRINSIC_NAME_SET = new Set(HLSL_INTRINSIC_NAMES.map((name) => String(name || "").toLowerCase()));
 
 function parseCliArgs(argv) {
   const result = { unityProjectRoot: ".", versionDir: "" };
@@ -832,17 +834,90 @@ function collectScopeChain(localScopes, scopeId) {
   return out;
 }
 
-function resolveUsageSymbol(symbols, name, line, scopeChain) {
+function isCallableSymbolKind(kind) {
+  return kind === "function" || kind === "intrinsic";
+}
+
+function isBuiltinSymbol(symbol) {
+  return symbol?.builtin === true || symbol?.sourceKind === "builtin" || symbol?.fileId === "__builtin__";
+}
+
+function resolveUsageSymbol(symbols, name, line, scopeChain, accessMode = "read") {
+  const callContext = accessMode === "call";
   const candidates = symbols
-    .filter((symbol) => symbol.name === name && symbol.range.start.line <= line);
+    .filter((symbol) => symbol.name === name)
+    .filter((symbol) => (
+      callContext
+        // HLSL allows calling functions declared later in the file.
+        ? isCallableSymbolKind(symbol.kind) || symbol.range.start.line <= line
+        : symbol.range.start.line <= line
+    ));
   if (candidates.length === 0) return null;
   const scopeIndex = new Map(scopeChain.map((scopeId, index) => [scopeId, index]));
   candidates.sort((a, b) => {
+    if (callContext) {
+      const aCallable = isCallableSymbolKind(a.kind) ? 0 : 1;
+      const bCallable = isCallableSymbolKind(b.kind) ? 0 : 1;
+      if (aCallable !== bCallable) return aCallable - bCallable;
+      const aBuiltinPenalty = isBuiltinSymbol(a) ? 1 : 0;
+      const bBuiltinPenalty = isBuiltinSymbol(b) ? 1 : 0;
+      if (aBuiltinPenalty !== bBuiltinPenalty) return aBuiltinPenalty - bBuiltinPenalty;
+      const aConcretePenalty = /\.\.\./.test(String(a.signature || "")) ? 1 : 0;
+      const bConcretePenalty = /\.\.\./.test(String(b.signature || "")) ? 1 : 0;
+      if (aConcretePenalty !== bConcretePenalty) return aConcretePenalty - bConcretePenalty;
+    }
     const aDist = scopeIndex.has(String(a.scopeId || "")) ? scopeIndex.get(String(a.scopeId || "")) : Number.MAX_SAFE_INTEGER;
     const bDist = scopeIndex.has(String(b.scopeId || "")) ? scopeIndex.get(String(b.scopeId || "")) : Number.MAX_SAFE_INTEGER;
     if (aDist !== bDist) return aDist - bDist;
     const aLineDelta = Math.abs(line - a.range.start.line);
     const bLineDelta = Math.abs(line - b.range.start.line);
+    if (aLineDelta !== bLineDelta) return aLineDelta - bLineDelta;
+    return String(a.symbolId || "").localeCompare(String(b.symbolId || ""), "en", { sensitivity: "base" });
+  });
+  return candidates[0] || null;
+}
+
+function buildProjectCallableIndex(symbols) {
+  const byName = new Map();
+  for (const symbol of symbols || []) {
+    if (!isCallableSymbolKind(symbol?.kind)) continue;
+    const key = String(symbol.name || "");
+    if (!key) continue;
+    const entries = byName.get(key) || [];
+    entries.push(symbol);
+    byName.set(key, entries);
+  }
+  return byName;
+}
+
+function appendProjectCallableIndex(byName, symbols) {
+  for (const symbol of symbols || []) {
+    if (!isCallableSymbolKind(symbol?.kind)) continue;
+    const key = String(symbol.name || "");
+    if (!key) continue;
+    const entries = byName.get(key) || [];
+    if (!entries.some((item) => item.symbolId === symbol.symbolId)) {
+      entries.push(symbol);
+    }
+    byName.set(key, entries);
+  }
+}
+
+function resolveProjectCallableSymbol(projectCallableByName, name, fileId, line) {
+  const candidates = [...(projectCallableByName.get(String(name || "")) || [])];
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => {
+    const aBuiltinPenalty = isBuiltinSymbol(a) ? 1 : 0;
+    const bBuiltinPenalty = isBuiltinSymbol(b) ? 1 : 0;
+    if (aBuiltinPenalty !== bBuiltinPenalty) return aBuiltinPenalty - bBuiltinPenalty;
+    const aFilePenalty = a.fileId === fileId ? 0 : 1;
+    const bFilePenalty = b.fileId === fileId ? 0 : 1;
+    if (aFilePenalty !== bFilePenalty) return aFilePenalty - bFilePenalty;
+    const aConcretePenalty = /\.\.\./.test(String(a.signature || "")) ? 1 : 0;
+    const bConcretePenalty = /\.\.\./.test(String(b.signature || "")) ? 1 : 0;
+    if (aConcretePenalty !== bConcretePenalty) return aConcretePenalty - bConcretePenalty;
+    const aLineDelta = Math.abs(line - (a.range?.start?.line || 1));
+    const bLineDelta = Math.abs(line - (b.range?.start?.line || 1));
     if (aLineDelta !== bLineDelta) return aLineDelta - bLineDelta;
     return String(a.symbolId || "").localeCompare(String(b.symbolId || ""), "en", { sensitivity: "base" });
   });
@@ -860,7 +935,13 @@ function inferAccessMode(lineText, startCol, endCol) {
   return "read";
 }
 
-function extractFallbackSemanticFromSource({ fileId, language, source, embeddedBlocks }) {
+function extractFallbackSemanticFromSource({
+  fileId,
+  language,
+  source,
+  embeddedBlocks,
+  projectCallableByName = new Map(),
+}) {
   const normalizedSource = String(source || "").replace(/\r\n/g, "\n");
   const lines = normalizedSource.split("\n");
   const rootScopeId = `scope:file:${fileId}`;
@@ -930,6 +1011,7 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
   function ensureBuiltinIntrinsic(name) {
     const normalizedName = String(name || "").trim();
     if (!normalizedName) return null;
+    if (!HLSL_INTRINSIC_NAME_SET.has(normalizedName.toLowerCase())) return null;
     const existing = builtinIntrinsicByName.get(normalizedName);
     if (existing) return existing;
     const signature = `${normalizedName}(...)`;
@@ -975,7 +1057,10 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
         const scope = findInnermostScope(localScopes, lineNo);
         const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
         const accessMode = inferAccessMode(lineRaw, identifier.startCol, identifier.endCol);
-        let resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain);
+        let resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain, accessMode);
+        if (!resolved && accessMode === "call") {
+          resolved = resolveProjectCallableSymbol(projectCallableByName, identifier.name, fileId, lineNo);
+        }
         if (!resolved && accessMode === "call") {
           resolved = ensureBuiltinIntrinsic(identifier.name);
         }
@@ -1008,7 +1093,7 @@ function extractFallbackSemanticFromSource({ fileId, language, source, embeddedB
         if (declarationPos.has(`${lineNo}:${startCol}:${name}`)) continue;
         const scope = findInnermostScope(localScopes, lineNo);
         const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
-        const resolved = resolveUsageSymbol(symbols, name, lineNo, scopeChain);
+        const resolved = resolveUsageSymbol(symbols, name, lineNo, scopeChain, "attribute");
         if (!resolved) continue;
         const refId = `refv2gen:attr:${resolved.symbolId}:${lineNo}:${startCol}`;
         if (usageRefSeen.has(refId)) continue;
@@ -1095,6 +1180,24 @@ function normalizeV1Reference(reference) {
     resolvedOverloadKey: reference.resolvedOverloadKey || null,
     branchState: reference.branchState || "unknown",
   };
+}
+
+function sanitizeLegacySymbols(symbols) {
+  return (symbols || []).filter((symbol) => {
+    if (symbol?.kind !== "intrinsic") return true;
+    if (!isBuiltinSymbol(symbol)) return true;
+    return HLSL_INTRINSIC_NAME_SET.has(String(symbol.name || "").toLowerCase());
+  });
+}
+
+function sanitizeLegacyReferences(references, symbolIds) {
+  return (references || []).filter((reference) => {
+    const symbolId = String(reference?.symbolId || "");
+    if (!symbolId) return true;
+    if (symbolIds.has(symbolId)) return true;
+    // Drop dangling builtin-intrinsic refs if the corresponding symbol was pruned.
+    return !symbolId.startsWith("builtin:intrinsic:");
+  });
 }
 
 function resolveDomainKind(symbol) {
@@ -1406,8 +1509,15 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   await clearFiles(v2TypesRoot, (name) => /^type-table-(index|\d+)\.json$/i.test(name));
   await clearFiles(v2BindingsRoot, (name) => /^binding-table-(index|\d+)\.json$/i.test(name));
   await clearFiles(path.join(v2Root, "symbols"), (name) => /^symbol-(index|\d+)\.json$/i.test(name));
-  const legacySymbols = dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId);
-  const legacyReferences = dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId);
+  const legacySymbols = sanitizeLegacySymbols(
+    dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId),
+  );
+  const legacySymbolIds = new Set(legacySymbols.map((symbol) => symbol.symbolId));
+  const legacyReferences = sanitizeLegacyReferences(
+    dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId),
+    legacySymbolIds,
+  );
+  const projectCallableByName = buildProjectCallableIndex(legacySymbols);
   const generatedSymbols = [];
   const generatedReferences = [];
   const filePayloadPlans = [];
@@ -1463,9 +1573,11 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       language: file.language,
       source,
       embeddedBlocks,
+      projectCallableByName,
     });
     generatedSymbols.push(...parsed.symbols);
     generatedReferences.push(...parsed.references);
+    appendProjectCallableIndex(projectCallableByName, parsed.symbols);
     const mergedFileScopes = dedupeBy(
       [...localScopes, ...(parsed.localScopes || [])],
       (scope) => scope.scopeId,

@@ -2,10 +2,201 @@ import type { ViewerV2Hover, ViewerV2Symbol } from "../../types";
 import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import { createQueryEngine } from "../semantic/query-engine";
+import type { QueryContextKind } from "../router/context-router";
+import { isBuiltinSymbol } from "../semantic/symbol-visibility";
 
-function symbolMarkdown(symbol: ViewerV2Symbol): string[] {
+function isCallableSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "function" || symbol.kind === "intrinsic";
+}
+
+function isTypeLikeSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer";
+}
+
+function isBuiltinIntrinsicSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "intrinsic" && isBuiltinSymbol(symbol);
+}
+
+function resolveSymbolFileLanguage(store: IndexStore, symbol: ViewerV2Symbol): string {
+  if (symbol.fileId === "__builtin__") return "builtin";
+  const file = store.getConfig().files.find((entry) => entry.fileId === symbol.fileId);
+  if (file?.language) return file.language;
+  if (/\.shader$/i.test(symbol.fileId)) return "shaderlab";
+  if (/\.(hlsl|hlsli|cg|cginc|compute)$/i.test(symbol.fileId)) return "hlsl";
+  return "unknown";
+}
+
+function filterHoverCandidates(
+  symbols: ViewerV2Symbol[],
+  contextKind: QueryContextKind,
+): ViewerV2Symbol[] {
+  if (symbols.length === 0) return symbols;
+  if (contextKind === "TypePos") {
+    const typeSymbols = symbols.filter(isTypeLikeSymbol);
+    return typeSymbols.length > 0 ? typeSymbols : symbols;
+  }
+  if (contextKind === "MemberAccess") {
+    const fieldSymbols = symbols.filter((symbol) => symbol.kind === "field");
+    return fieldSymbols.length > 0 ? fieldSymbols : symbols;
+  }
+  if (contextKind === "Directive") {
+    const directiveSymbols = symbols.filter(
+      (symbol) => symbol.kind === "macro" || symbol.kind === "pragma" || symbol.kind === "include",
+    );
+    return directiveSymbols.length > 0 ? directiveSymbols : symbols;
+  }
+  if (contextKind === "ValuePos") {
+    const valueFirst = symbols.filter((symbol) => !isTypeLikeSymbol(symbol));
+    return valueFirst.length > 0 ? valueFirst : symbols;
+  }
+  return symbols;
+}
+
+function findCallOpenParenCol(lineText: string, fromCol: number): number | null {
+  let index = Math.max(0, fromCol - 1);
+  while (index < lineText.length) {
+    const ch = lineText[index];
+    const next = lineText[index + 1] || "";
+    if (/\s/.test(ch)) {
+      index += 1;
+      continue;
+    }
+    if (ch === "/" && next === "/") return null;
+    if (ch === "/" && next === "*") {
+      const end = lineText.indexOf("*/", index + 2);
+      if (end < 0) return null;
+      index = end + 2;
+      continue;
+    }
+    return ch === "(" ? index + 1 : null;
+  }
+  return null;
+}
+
+function findMatchingCloseParenCol(lineText: string, openCol: number): number | null {
+  let depth = 0;
+  let inString = false;
+  let quote = "";
+  let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  for (let index = Math.max(0, openCol - 1); index < lineText.length; index += 1) {
+    const ch = lineText[index];
+    const next = lineText[index + 1] || "";
+    if (inLineComment) break;
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        index += 1;
+      }
+      continue;
+    }
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) {
+        inString = false;
+        quote = "";
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      index += 1;
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      inString = true;
+      quote = ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "(") {
+      depth += 1;
+      continue;
+    }
+    if (ch === ")") {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) return index + 1;
+    }
+  }
+  return null;
+}
+
+function collectCallProbeCols(
+  lineText: string,
+  currentCol: number,
+  wordEndCol: number,
+): number[] {
+  const out: number[] = [];
+  const push = (value: number | null | undefined) => {
+    if (!value || value < 1) return;
+    if (!out.includes(value)) out.push(value);
+  };
+
+  const openCol = findCallOpenParenCol(lineText, wordEndCol + 1);
+  const closeCol = openCol ? findMatchingCloseParenCol(lineText, openCol) : null;
+
+  // Prefer a probe near call-close so overload ranking can see complete argument list.
+  push(closeCol);
+  push(openCol ? openCol + 1 : null);
+  push(wordEndCol + 1);
+  push(currentCol);
+  return out;
+}
+
+function sortHoverFallbackCandidates(
+  symbols: ViewerV2Symbol[],
+  currentFileId: string,
+  includeTargets: ReadonlySet<string>,
+  currentLine: number,
+): ViewerV2Symbol[] {
+  const rank = (symbol: ViewerV2Symbol): [number, number, number, number, number, string] => {
+    const callablePenalty = isCallableSymbol(symbol) ? 0 : 1;
+    const intrinsicPenalty = isBuiltinIntrinsicSymbol(symbol) ? 2 : (symbol.kind === "intrinsic" ? 1 : 0);
+    const signaturePenalty = /\.\.\./.test(String(symbol.signature || "")) ? 1 : 0;
+    const localityPenalty = symbol.fileId === "__builtin__"
+      ? 3
+      : symbol.fileId === currentFileId
+        ? 0
+        : includeTargets.has(symbol.fileId)
+          ? 1
+          : 2;
+    const lineDistance = Math.abs((symbol.range?.start?.line || 1) - currentLine);
+    return [
+      callablePenalty,
+      intrinsicPenalty,
+      signaturePenalty,
+      localityPenalty,
+      lineDistance,
+      symbol.symbolId,
+    ];
+  };
+  return [...symbols].sort((a, b) => {
+    const ar = rank(a);
+    const br = rank(b);
+    if (ar[0] !== br[0]) return ar[0] - br[0];
+    if (ar[1] !== br[1]) return ar[1] - br[1];
+    if (ar[2] !== br[2]) return ar[2] - br[2];
+    if (ar[3] !== br[3]) return ar[3] - br[3];
+    if (ar[4] !== br[4]) return ar[4] - br[4];
+    return ar[5].localeCompare(br[5]);
+  });
+}
+
+function symbolMarkdown(store: IndexStore, symbol: ViewerV2Symbol): string[] {
   const lines: string[] = [];
-  if (symbol.kind === "function") {
+  if (isCallableSymbol(symbol)) {
     lines.push(`\`\`\`hlsl\n${symbol.signature || `${symbol.detail || "void"} ${symbol.name}()`}\n\`\`\``);
   } else if (symbol.kind === "macro") {
     lines.push(`\`\`\`hlsl\n#define ${symbol.name}\n\`\`\``);
@@ -18,7 +209,8 @@ function symbolMarkdown(symbol: ViewerV2Symbol): string[] {
   if (symbol.hover) {
     lines.push(symbol.hover);
   } else {
-    lines.push(`kind: \`${symbol.kind}\` · file: \`${symbol.fileId}\``);
+    const fileLanguage = resolveSymbolFileLanguage(store, symbol);
+    lines.push(`kind: \`${symbol.kind}\` · file: \`${symbol.fileId}\` · language: \`${fileLanguage}\``);
   }
   if (symbol.branchState && symbol.branchState !== "active") {
     lines.push(`branch: \`${symbol.branchState}\``);
@@ -38,10 +230,29 @@ export function resolveHover(
 
   const wordInfo = engine.getWord(position);
   if (!wordInfo) return null;
-  const symbol = engine.resolveIdentifierCandidates(position, wordInfo.word)[0];
+  const callProbeCols = collectCallProbeCols(context.lineText, position.col, wordInfo.endCol);
+  let call: ReturnType<typeof engine.resolveCall> = null;
+  for (const probeCol of callProbeCols) {
+    const candidate = engine.resolveCall({ line: position.line, col: probeCol });
+    if (!candidate || candidate.call.name !== wordInfo.word) continue;
+    call = candidate;
+    break;
+  }
+  const callCandidates = call && call.call.name === wordInfo.word
+    ? call.ranked.filter(isCallableSymbol)
+    : [];
+  const resolvedCandidates = callCandidates.length > 0
+    ? callCandidates
+    : sortHoverFallbackCandidates(
+      filterHoverCandidates(engine.resolveIdentifierCandidates(position, wordInfo.word), context.kind),
+      fileId,
+      engine.includeTargets,
+      position.line,
+    );
+  const symbol = resolvedCandidates[0];
   if (!symbol) return null;
   return {
     range: makeRange(position.line, wordInfo.startCol, position.line, wordInfo.endCol),
-    markdown: symbolMarkdown(symbol),
+    markdown: symbolMarkdown(store, symbol),
   };
 }

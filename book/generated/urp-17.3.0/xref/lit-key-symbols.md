@@ -82,8 +82,8 @@ description: "Unity urp-17.3.0 Lit 학습 핵심 심볼 정의/참조 위치 모
 - `<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:56` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - `<URP>/Shaders/SimpleLitForwardPass.hlsl:149` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 - `<URP>/Shaders/SimpleLitGBufferPass.hlsl:145` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- `<URP>/Shaders/UnlitForwardPass.hlsl:70` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
-- `<URP>/Shaders/UnlitGBufferPass.hlsl:53` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- `<URP>/Shaders/SpatialMappingOcclusion.shader:49` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
+- `<URP>/Shaders/SpatialMappingWireframe.shader:54` — `VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);`
 
 ## `GetVertexNormalInputs`
 
