@@ -22,6 +22,7 @@
     --srg-edge-incoming: rgba(246, 161, 82, 0.97);
     --srg-edge-label: #17314f;
     --srg-corner-control-size: 1.95rem;
+    --srg-ui-font: var(--font-sans, "Noto Sans KR", "Noto Sans", sans-serif);
     /* Keep overlay sections translucent so the graph context remains visible underneath. */
     --srg-overlay-bg: rgba(252, 255, 255, 0.2);
     --srg-overlay-bg-strong: rgba(250, 254, 255, 0.24);
@@ -41,6 +42,7 @@
       var(--srg-bg);
     border-color: var(--srg-border);
     color: var(--srg-text);
+    font-family: var(--srg-ui-font);
   }
 
   .markdown-body.has-shader-refgraph .shader-refgraph-root:first-of-type {
@@ -76,15 +78,15 @@
   .shader-refgraph-controls {
     @apply rounded-xl border p-2.5;
     display: none;
-    width: min(30rem, 100%);
-    max-height: min(27rem, calc(100vh - 6rem));
+    width: min(31rem, 100%);
+    max-height: min(29rem, calc(100vh - 5.5rem));
     overflow: hidden;
     border-color: #b9cce2;
     background: var(--srg-overlay-bg);
-    backdrop-filter: blur(1px) saturate(100%);
+    backdrop-filter: blur(8px) saturate(114%);
     box-shadow:
-      0 20px 44px -34px rgba(20, 44, 72, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      0 24px 52px -34px rgba(20, 44, 72, 0.46),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
   }
 
   .shader-refgraph-search-controls[data-search-state="open"] .shader-refgraph-controls {
@@ -114,17 +116,28 @@
   }
 
   .shader-refgraph-action-button {
-    @apply inline-flex items-center rounded-md border font-mono uppercase tracking-[0.08em] outline-none transition-colors;
-    min-height: var(--srg-corner-control-size);
-    gap: 0.4rem;
+    @apply inline-flex items-center rounded-md border outline-none transition-colors;
+    min-height: calc(var(--srg-corner-control-size) + 0.04rem);
+    gap: 0.36rem;
     padding-left: 0.62rem;
-    padding-right: 0.72rem;
-    font-size: 0.63rem;
-    line-height: 1;
+    padding-right: 0.7rem;
+    font-family: var(--srg-ui-font);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.22;
     white-space: nowrap;
+    border-radius: 0.56rem;
     border-color: #bfd2e7;
-    color: #4e6b8c;
+    color: #35506f;
     background: rgba(255, 255, 255, 0.84);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    transition:
+      border-color 130ms ease,
+      color 130ms ease,
+      background-color 130ms ease,
+      box-shadow 130ms ease,
+      transform 130ms ease;
   }
 
   .shader-refgraph-action-button:hover,
@@ -132,12 +145,17 @@
     border-color: #5a92d5;
     color: #173454;
     background: #edf4ff;
+    box-shadow:
+      0 10px 22px -16px rgba(34, 78, 129, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(-0.5px);
   }
 
   .shader-refgraph-action-button.is-active {
     border-color: #5a92d5;
     color: #173454;
     background: #edf4ff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
   .shader-refgraph-action-icon {
@@ -153,14 +171,14 @@
 
   .shader-refgraph-settings-panel {
     display: none;
-    width: min(30rem, calc(100vw - 1.1rem));
+    width: min(31rem, calc(100vw - 1.1rem));
     max-height: var(--rg-settings-panel-max-height, min(25rem, calc(100% - 5rem)));
     overflow: auto;
     border: 1px solid #c3d6ea;
-    border-radius: 0.75rem;
-    padding: 0.45rem;
+    border-radius: 0.82rem;
+    padding: 0.54rem;
     background: var(--srg-overlay-bg-strong);
-    backdrop-filter: blur(1px) saturate(100%);
+    backdrop-filter: blur(8px) saturate(114%);
     transform: translate(
       var(--rg-settings-panel-shift-x, 0px),
       var(--rg-settings-panel-shift-y, 0px)
@@ -216,10 +234,13 @@
   }
 
   .shader-refgraph-search-toggle-label {
-    @apply font-mono text-[0.63rem] uppercase tracking-[0.08em];
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+    font-family: var(--srg-ui-font);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
   .shader-refgraph-search-body {
@@ -234,7 +255,11 @@
   }
 
   .shader-refgraph-input-label {
-    @apply font-mono text-[0.67rem] uppercase tracking-[0.13em];
+    font-family: var(--srg-ui-font);
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: var(--srg-muted);
   }
 
@@ -280,7 +305,11 @@
   }
 
   .shader-refgraph-input {
-    @apply h-9 w-full rounded-lg border px-3 font-mono text-sm outline-none;
+    @apply w-full rounded-lg border px-3 outline-none;
+    height: 2.16rem;
+    font-family: var(--srg-ui-font);
+    font-size: 0.83rem;
+    line-height: 1.35;
     border-color: #c0d2e6;
     background: rgba(255, 255, 255, 0.84);
     color: var(--srg-text);
@@ -306,9 +335,14 @@
   }
 
   .shader-refgraph-tab {
-    @apply rounded-md border px-2.5 py-1 font-mono text-[0.67rem] uppercase tracking-[0.08em] transition-colors;
+    @apply rounded-md border px-2.5 py-1 transition-colors;
+    font-family: var(--srg-ui-font);
+    font-size: 0.73rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
     border-color: #bfd2e7;
-    color: #547090;
+    color: #3d5a7b;
     background: rgba(255, 255, 255, 0.86);
   }
 
@@ -343,13 +377,20 @@
   }
 
   .shader-refgraph-range-label {
-    @apply flex items-center justify-between gap-2 font-mono text-[0.65rem] uppercase tracking-[0.08em];
+    @apply flex items-center justify-between gap-2;
+    font-family: var(--srg-ui-font);
+    font-size: 0.67rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: #6982a0;
   }
 
   .shader-refgraph-range-label > span {
     color: #27405b;
-    font-size: 0.63rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
   }
 
   .shader-refgraph-range {
@@ -359,18 +400,22 @@
   }
 
   .markdown-body .shader-refgraph-search-meta {
-    @apply font-mono;
     margin-top: 0.34rem;
-    font-size: 0.56rem;
-    line-height: 1.18;
+    font-family: var(--srg-ui-font);
+    font-size: 0.63rem;
+    font-weight: 500;
+    line-height: 1.3;
     letter-spacing: 0.01em;
     color: #6b84a0;
   }
 
   .markdown-body .shader-refgraph-status {
     /* Keep the runtime summary compact so controls remain visually primary. */
-    @apply mt-0.5 font-mono text-[0.58rem];
-    line-height: 1.15;
+    @apply mt-0.5;
+    font-family: var(--srg-ui-font);
+    font-size: 0.64rem;
+    font-weight: 500;
+    line-height: 1.32;
     color: #365473;
   }
 
@@ -398,9 +443,13 @@
   }
 
   .shader-refgraph-result-item {
-    @apply flex w-full items-center justify-between gap-1.5 rounded-md border px-1.5 py-1 text-left font-mono text-[0.7rem] transition-colors;
+    @apply flex w-full items-center justify-between gap-1.5 rounded-md border px-1.5 py-1 text-left transition-colors;
+    font-family: var(--srg-ui-font);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.3;
     border-color: transparent;
-    color: #23364f;
+    color: #1f334c;
     background: rgba(255, 255, 255, 0.84);
   }
 
@@ -421,7 +470,11 @@
   }
 
   .shader-refgraph-result-type {
-    @apply rounded border px-1.5 py-0.5 text-[0.62rem] tracking-[0.06em];
+    @apply rounded border px-1.5 py-0.5;
+    font-family: var(--srg-ui-font);
+    font-size: 0.63rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
     border-color: #b8cce3;
     color: #486683;
     background: #eef5ff;
@@ -429,7 +482,9 @@
   }
 
   .shader-refgraph-empty {
-    @apply px-2 py-2 font-mono text-xs;
+    @apply px-2 py-2 text-xs;
+    font-family: var(--srg-ui-font);
+    font-size: 0.72rem;
     color: var(--srg-muted);
   }
 
@@ -908,7 +963,7 @@
     }
 
     .shader-refgraph-result-item {
-      @apply text-[0.69rem];
+      font-size: 0.71rem;
     }
 
   }

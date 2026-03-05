@@ -2,6 +2,7 @@
 import "../styles/site.css";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import { getSiteName } from "../lib/site-config";
+import { renderMarkdown } from "../lib/markdown";
 import {
   IDE_DEFAULT_LOCALE,
   IDE_LOCALE_ORDER,
@@ -14,6 +15,11 @@ import {
   type IdeLocale,
   type IdeWorkbenchPage,
 } from "../lib/ide-page-config";
+import {
+  getViewerHelpCatalog,
+  type ViewerHelpCatalog,
+  type ViewerHelpLocale,
+} from "../scripts/shader-viewer-v2/docs/help-docs";
 
 interface Props {
   locale: IdeLocale;
@@ -36,6 +42,15 @@ let defaultFileId: string | null = null;
 let resolveError = "";
 
 const rootDataset = buildIdeRootDataset(locale, workbenchPage);
+const helpCatalog = getViewerHelpCatalog(locale as ViewerHelpLocale, {
+  renderMarkdown: (markdownText, docId, docLocale) =>
+    renderMarkdown(
+      markdownText,
+      `src/scripts/shader-viewer-v2/docs/content/${docLocale}/${docId}.md`,
+      docLocale,
+    ).html,
+});
+const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url);
 const alternateUrls = IDE_LOCALE_ORDER.map((altLocale) => ({
@@ -57,6 +72,15 @@ try {
   defaultFileId = context.defaultFileId;
 } catch (error: unknown) {
   resolveError = error instanceof Error ? error.message : String(error);
+}
+
+function serializeJsonForScript(value: ViewerHelpCatalog): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 ---
 
@@ -123,7 +147,9 @@ try {
           data-initial-outline-collapsed="true"
           data-initial-editable={initialEditable ? "true" : "false"}
           class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
-        ></div>
+        >
+          <script type="application/json" data-svv2-help-catalog is:inline set:html={helpCatalogJson}></script>
+        </div>
       ) : (
         <main class="shader-viewer-ide-error-wrap">
           <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>

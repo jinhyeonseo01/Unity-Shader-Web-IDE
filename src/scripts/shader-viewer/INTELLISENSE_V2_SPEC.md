@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-05
-spec_version: 7
+spec_version: 8
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -225,10 +225,13 @@ Notifications:
 - Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
 - In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
+- In narrow mobile layout (`max-width: 640px`), topbar switches to two rows (feature tabs first, locale/github controls second) so feature navigation remains readable.
 - IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
+- Workspace new-file `.shader` templates should include Unity 6 URP baseline LightMode passes: `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`.
+- Workspace new-file include-oriented templates (`.hlsl`, `.hlsli`, `.cginc`) should emit include guards (`#ifndef/#define/#endif`) to reduce duplicate declaration conflicts on repeated include chains.
 - Workspace include resolution supports relative paths between virtual files.
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
 - Include literal definition resolution should prefer valid known-file targets; when include-graph mapped target is unavailable, fallback matching (relative-path, suffix, base-name) should still return the best reachable file.
@@ -237,6 +240,8 @@ Notifications:
   - `src/scripts/shader-viewer-v2/docs/content/{ko,en,zh,ja}/*.md`
   - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`)
   - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
+  - Documents page renders a heading-based TOC sidebar that auto-enables on sufficient docs-surface width and auto-hides on narrow widths.
+  - TOC active marker follows scroll with offset-aware tolerance and applies bottom-range closest-heading snap so click-jump + top spacing stay consistent even near document end.
 
 ## 9.1 Index Page Flow
 

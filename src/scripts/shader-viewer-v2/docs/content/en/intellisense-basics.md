@@ -1,37 +1,68 @@
 # IntelliSense Basics
 
-This page explains why IntelliSense/highlighting can feel different depending on loading state and code context.
+IntelliSense here is the combination of **current-file parsing**, **background project symbol hydration**, and **include graph context**.  
+At first you may only see lexical highlighting; after symbols hydrate, cross-file completion/definition/diagnostics become more accurate.
 
-## Features You Get
+## Features
 
-- Completion (`Ctrl/Cmd+Space`)
-- Hover and Signature Help
-- Go to Definition (`F12`) and Find References (`Shift+F12`)
-- Diagnostics (primarily in Workspaces edit mode)
-- Semantic highlighting
+- Completion: `Ctrl/Cmd+Space`
+- Hover / Signature Help
+- Go to Definition: `F12` (alternative: `Ctrl/Cmd+Enter`)
+- Find References: `Shift+F12`
+- Diagnostics (mostly meaningful in Workspaces Edit mode)
+- Semantic highlighting (semantic tokens)
 
-## Accuracy Ramp (What Happens First)
+## Accuracy ramp (what happens first)
 
 1. Lexical highlighting appears immediately.
 2. Project symbols hydrate in background.
 3. After hydration, semantic tokens/diagnostics refresh.
 4. Cross-file completion/definition becomes more accurate.
 
-## Why Highlighting Can Look Weaker
+## Three conditions for reliable definition/reference navigation
+
+Definition/reference navigation is usually most stable when:
+
+1. Symbol hydration is complete (or at least relevant files are open and context is available)
+2. Include literals match real files
+3. The caret is on an actual identifier token (not inside comments/strings/inactive branches)
+
+In Workspaces, using the copy-path actions is the easiest way to avoid include typos.
+
+## Why right-click “Go to Definition” behaves like F12
+
+Monaco provides default context menu actions, but this IDE additionally guarantees:
+
+- The caret is synchronized to the clicked token first
+- Definition/declaration actions use the same navigation path as `F12`
+
+So even if your caret was elsewhere, actions resolve relative to what you right-clicked.
+
+## Notes for `.shader` (ShaderLab + embedded HLSL)
+
+`.shader` files mix ShaderLab host syntax and embedded HLSL blocks (`HLSLPROGRAM/ENDHLSL`).
+
+- HLSL diagnostics (undefined symbols, etc) are evaluated only inside embedded HLSL block ranges.
+- ShaderLab host lines are not part of HLSL diagnostics (to avoid noisy false positives).
+
+If diagnostics look “missing”, make sure you are inside an HLSL block.
+
+## Why highlighting can look weaker
 
 - Symbol hydration is still running or failed
 - Heavy preprocessor sections (`#if`, `#ifdef`, `defined(...)`)
-- Cursor/token is in comments or string literals
+- Caret/token is inside comments or string literals
 - Parser degraded mode for difficult sections
 
-## Preprocessor and Macro Notes
+Lexical highlighting and core navigation remain available; semantic features may stay conservative.
 
-- If a macro cannot be confirmed in the active project/include context,
-  semantic classification may stay conservative.
-- Lexical highlighting and core navigation still remain available.
-- Use retry when symbol hydration is out of sync.
+## Preprocessor and macro notes
 
-## If Symbol Loading Fails
+- If a macro cannot be confirmed in the active project/include context, semantic classification may stay conservative.
+- The same name can behave differently across active/inactive branches.
+- Use `Retry` when symbol hydration is out of sync, and consider simplifying include/macro context in Workspaces.
+
+## If symbol loading fails
 
 1. Click the toolbar `Retry` button.
 2. Wait for refresh and re-check Index/Graph visibility.
@@ -39,8 +70,10 @@ This page explains why IntelliSense/highlighting can feel different depending on
 
 The loader uses bounded retries and cache fallback for transient failures.
 
-## Tips for Better Results in Workspaces
+## Tips for better results in Workspaces
 
-- Keep include paths consistent and relative where appropriate.
+- Keep include paths consistent.
+  - `Copy relative path` in Workspaces copies `Assets/...`, which is the safest include literal.
 - Use correct file extensions (`.hlsl`, `.hlsli`, `.shader`, `.compute`).
-- After large refactors, reopen files to refresh context.
+- After large edits, `Ctrl/Cmd+S` can help flush updates and stabilize diagnostics refresh.
+- If your browser intercepts `F12`, use `Ctrl/Cmd+Enter` or the context menu.

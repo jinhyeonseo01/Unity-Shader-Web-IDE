@@ -1,53 +1,131 @@
-# 虚拟工作区指南
+# Workspaces（虚拟 Assets）使用指南
 
-Workspaces 是浏览器内安全的着色器编辑实验区。
+Workspaces 会在浏览器中创建一个虚拟 `Assets/` 项目树，方便你安全地做着色器实验。  
+你可以反复迭代 include、定义跳转与诊断，而不需要修改真实的 Unity 项目文件。
 
-## 核心模型
+## 保存到哪里？
 
-- 根目录固定为 `Assets`。
-- 与内置只读 Viewer 文件隔离。
-- 状态保存在会话中，可在同一浏览会话继续。
+- 工作区的文件夹/文件/内容会写入浏览器存储（LocalStorage）。
+- 已打开标签、光标位置等 UI 状态会以会话快照保存（SessionStorage）。
+- 清理站点数据会清空两者；重要状态请使用 `Export ZIP` 或 `复制链接(Copy Link)` 备份。
 
 ## 快速开始
 
 1. 从顶部导航进入 **Workspaces**。
-2. 用 Files 面板动作按钮创建文件夹/文件。
+2. 用 Files 面板的 `New Folder` / `New File` 创建内容。
 3. 确认模式是 `Edit` 后再修改内容。
-4. 需要保存或分享时用 ZIP 导出或分享链接。
+4. 需要保存或分享时用 ZIP 导出或复制链接。
 
-## 文件与文件夹操作
+## 支持的文件扩展名
 
-- 创建：Files 面板按钮
-- 重命名：`F2` 或右键菜单
-- 移动：拖放或剪切/粘贴
-- 复制一份：`Ctrl/Cmd + D`
-- 删除：`Delete` 键或右键菜单
-- 复制相对路径：`Ctrl/Cmd + Shift + C`
+Workspaces 只会保存/导入以下扩展名：
 
-## 编辑内置文件
+- `.hlsl`, `.hlsli`, `.cginc`
+- `.shader`, `.urtshader`
+- `.compute`
+- `.txt`
 
-- Shader Viewer 的内置文件是只读。
-- 可用右键菜单 `Localize To Workspace` 复制到 Workspaces。
-- 在虚拟树中的本地化副本上编辑。
+## 新建文件模板（自动插入）
 
-## include 与符号行为
+新建文件时会按扩展名插入一个可直接使用的最小模板。
 
+- `.shader`
+  - Unity 6 URP 基础 LightMode pass 集：
+    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
+  - 用于避免常见的“缺失 pass 合同”问题。
+- `.hlsl` / `.hlsli` / `.cginc`
+  - 默认带 include guard（`#ifndef/#define/#endif`），减少重复 include 造成的重定义冲突。
+- `.compute`
+  - 最小 `CSMain` kernel 示例。
+- `.txt`
+  - 备忘模板。
+
+## Files 树操作（鼠标/键盘）
+
+在 Files 面板选中一个文件/文件夹后：
+
+- `F2`：重命名
+- `Delete` / `Backspace`：删除（会弹确认）
+- `Ctrl/Cmd+C`：复制
+- `Ctrl/Cmd+X`：剪切
+- `Ctrl/Cmd+V`：粘贴
+- `Ctrl/Cmd+D`：复制一份
+- `Ctrl/Cmd+Shift+C`：复制相对路径（Workspaces 中会复制 `Assets/...`）
+
+鼠标也支持：
+
+- 拖放移动文件/文件夹
+- 右键打开上下文菜单
+
+注意：
+
+- 根目录 `Assets` 不能重命名/删除。
+- 支持 `Ctrl/Cmd`（切换）/`Shift`（范围）多选，选择数量会显示在 Files 面板徽标上。
+  - 右键/快捷键动作会作用于当前主选（anchor）项。
+
+## 编辑内置文件：Localize To Workspace
+
+Shader Viewer 的内置文件是只读。要编辑它们：
+
+1. 在 Code 页右键文件标签（或 Files 列表中的文件）。
+2. 选择 `Localize To Workspace`。
+3. 文件会复制到 `Assets/Localized/...`，并跳转到 Workspaces。
+
+示例：
+
+- `<URP>/Shaders/Lit.shader` → `Assets/Localized/URP/Shaders/Lit.shader`
+
+提示：
+
+- Localize 是安全机制：保留原始只读文件，在副本上实验修改。
+
+## include：避免路径写错
+
+在 Workspaces 中，最稳妥的方式是使用 Files 树中显示的真实路径。
+
+- 在 Workspaces 右键文件 → `复制相对路径`
+  - 会复制 `Assets/Shaders/MyCommon.hlsl`。
+  - 直接粘贴为 `#include "Assets/Shaders/MyCommon.hlsl"` 可减少拼写/大小写错误。
 - 支持工作区文件之间的相对 include。
-- 内置项目符号仍可用于 IntelliSense。
-- include 路径保持一致可提高补全/定义精度。
+  - 例如：从 `Assets/Shaders/A/Foo.hlsl` include `Assets/Shaders/Common.hlsl`：  
+    `#include "../Common.hlsl"`。
 
-## ZIP 导入导出
+保持 include 风格一致通常能提高补全/定义跳转的稳定性。
 
-- `Export ZIP`：按当前工作区结构导出
-- `Load ZIP`：只导入支持的扩展名
-- 导入后会自动刷新文件树/标签/IntelliSense 上下文
+## ZIP 导出（Export ZIP）
 
-## 分享链接
+用于归档或迁移工作区。
 
-- 分享可包含压缩后的工作区载荷。
-- 接收方打开链接后可复现同一工作区与入口位置。
+- 按钮：`Export ZIP`（或顶部 `导出(Export)`）
+- 快捷键：`Ctrl/Cmd+Shift+S`（在 Workspaces 页面）
 
-## 说明
+行为：
 
-- 过大的工作区可能受浏览器内存/存储限制。
-- 浏览器存储被清理后，会话数据可能丢失；重要状态请导出 ZIP。
+- 下载工作区所有文件的 ZIP。
+- ZIP 内部路径会去掉 `Assets/` 前缀。
+  - `Assets/Shaders/Foo.hlsl` → `Shaders/Foo.hlsl`
+
+文件名：
+
+- `<viewer-version>-workspace-YYYY-MM-DD-HH-MM-SS.zip`
+
+## ZIP 导入（Load ZIP）
+
+1. 点击 `Load ZIP` 并选择 ZIP 文件。
+2. 会弹出提示让你选择要导入的扩展名。
+   - 输入 `all` 或 `hlsl,hlsli` 这类逗号列表。
+3. 只会创建/更新所选扩展名的文件。
+
+重要：
+
+- 只导入支持的扩展名。
+- 同路径文件会被覆盖。
+- ZIP 条目会自动归一化到 `Assets/` 下（也兼容旧的 `workspace/` 根）。
+
+## 复制链接（Copy Link）：共享可复现状态
+
+`复制链接(Copy Link)` 会复制一个可复现当前视图的 URL。
+
+- 在 Workspaces 页面，链接可能包含压缩后的工作区快照。
+- 工作区很大时 URL 可能被聊天软件/浏览器截断。
+  - 这时 ZIP 导出/导入更可靠。

@@ -1,53 +1,131 @@
-# Virtual Workspace Guide
+# Workspaces (Virtual Assets) Guide
 
-Workspaces is a safe browser-based area for shader editing experiments.
+Workspaces creates a browser-based virtual `Assets/` project tree so you can experiment safely.  
+You can iterate on includes, definitions, and diagnostics without touching a real Unity project.
 
-## Core Model
+## Where does it save?
 
-- Root folder is always `Assets`.
-- It is separate from built-in read-only viewer files.
-- Your state is kept in session so you can continue work in the same browser session.
+- Workspace folders/files/content are persisted to browser storage (LocalStorage).
+- UI state like open tabs and cursor positions is persisted as a session snapshot (SessionStorage).
+- Clearing site data removes both. Export ZIP or Copy Link for important states.
 
 ## Quick Start
 
 1. Open **Workspaces** from the top navigation.
-2. Create folders/files from the Files panel actions.
-3. Ensure mode is `Edit` before modifying content.
-4. Export ZIP or share link when you need to persist/share results.
+2. Create folders/files from the Files panel (`New Folder` / `New File`).
+3. Ensure editor mode is `Edit` before modifying content.
+4. Export ZIP or Copy Link when you need to persist/share results.
 
-## File and Folder Operations
+## Supported file extensions
 
-- Create: Files panel action buttons
-- Rename: `F2` or context menu
-- Move: drag-and-drop or cut/paste
-- Duplicate: `Ctrl/Cmd + D`
-- Delete: `Delete` key or context menu
-- Copy relative path: `Ctrl/Cmd + Shift + C`
+Workspaces only stores/imports the following extensions:
 
-## Editing Built-in Files
+- `.hlsl`, `.hlsli`, `.cginc`
+- `.shader`, `.urtshader`
+- `.compute`
+- `.txt`
 
-- Built-in files in Shader Viewer are read-only.
-- Use `Localize To Workspace` from context menu to copy a file into Workspaces.
-- Edit the localized file version inside the virtual tree.
+## New-file templates
 
-## include and Symbol Behavior
+When you create a file, a small starter template is inserted based on extension.
 
-- Relative includes between workspace files are resolved.
-- Built-in project symbols are still available for IntelliSense.
-- Keeping include paths consistent improves completion/definition accuracy.
+- `.shader`
+  - Unity 6 URP baseline LightMode pass set:
+    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
+  - This prevents common “missing pass contract” issues from the start.
+- `.hlsl` / `.hlsli` / `.cginc`
+  - Default include guards (`#ifndef/#define/#endif`) to reduce duplicate-declaration conflicts.
+- `.compute`
+  - Minimal `CSMain` kernel sample.
+- `.txt`
+  - A memo stub.
 
-## ZIP Import/Export
+## Working with the Files tree (mouse/keyboard)
 
-- `Export ZIP`: exports current workspace structure as-is
-- `Load ZIP`: imports supported extensions only
-- After import, file tree/tabs/IntelliSense context refresh automatically
+Select a file/folder in the Files panel:
 
-## Share Links
+- `F2`: Rename
+- `Delete` / `Backspace`: Delete (with confirmation)
+- `Ctrl/Cmd+C`: Copy
+- `Ctrl/Cmd+X`: Cut
+- `Ctrl/Cmd+V`: Paste
+- `Ctrl/Cmd+D`: Duplicate
+- `Ctrl/Cmd+Shift+C`: Copy relative path (copies `Assets/...` in Workspaces)
 
-- Share can include compressed workspace payload.
-- Recipients can open the link to reproduce the same workspace and entry location.
+Mouse:
 
-## Notes
+- Drag-and-drop to move files/folders
+- Right-click to open the context menu
 
-- Very large workspaces may hit browser memory/storage limits.
-- If browser storage is cleared, session data can be lost. Export ZIP for important states.
+Notes:
+
+- The root folder `Assets` cannot be renamed or deleted.
+- Multi-select with `Ctrl/Cmd` (toggle) and `Shift` (range) is supported, and the selection count is shown as a badge.
+  - Context menu and keyboard actions apply to the current primary (anchor) selection.
+
+## Editing built-in files: Localize To Workspace
+
+Built-in Shader Viewer files are read-only. To edit them:
+
+1. Right-click a file tab (or a file entry in the Files list) on the Code page.
+2. Select `Localize To Workspace`.
+3. The file is copied under `Assets/Localized/...` and you are taken to Workspaces.
+
+Example:
+
+- `<URP>/Shaders/Lit.shader` -> `Assets/Localized/URP/Shaders/Lit.shader`
+
+Tip:
+
+- Localize is a safety mechanism: keep the original read-only file intact and experiment on a copy.
+
+## Includes: avoid path mistakes
+
+For stable include behavior in Workspaces, use the exact paths shown in the tree.
+
+- In Workspaces, right-click a file -> `Copy relative path`
+  - Copies `Assets/Shaders/MyCommon.hlsl`.
+  - Paste it as `#include "Assets/Shaders/MyCommon.hlsl"` to avoid typos/case issues.
+- Relative includes between workspace files are supported.
+  - Example: from `Assets/Shaders/A/Foo.hlsl` include `Assets/Shaders/Common.hlsl`:  
+    `#include "../Common.hlsl"`.
+
+Keeping include style consistent across your workspace helps completion/definition accuracy.
+
+## Export ZIP
+
+Use this to archive or move your workspace.
+
+- Button: `Export ZIP` (or top `Export`)
+- Shortcut: `Ctrl/Cmd+Shift+S` (while on Workspaces)
+
+Behavior:
+
+- Downloads all workspace files as a ZIP.
+- ZIP paths strip the `Assets/` prefix.
+  - `Assets/Shaders/Foo.hlsl` -> `Shaders/Foo.hlsl`
+
+Filename:
+
+- `<viewer-version>-workspace-YYYY-MM-DD-HH-MM-SS.zip`
+
+## Load ZIP
+
+1. Click `Load ZIP` and pick a ZIP file.
+2. You will be prompted to choose which extensions to import.
+   - Enter `all` or a comma list like `hlsl,hlsli`.
+3. Only selected extensions are created/updated in Workspaces.
+
+Important:
+
+- Only supported extensions are imported.
+- Existing files at the same path are overwritten.
+- ZIP entries are normalized under `Assets/` automatically (legacy `workspace/` root is also recognized).
+
+## Copy Link: share a reproducible state
+
+`Copy Link` copies a URL that reproduces the current view.
+
+- On Workspaces, it can include a compressed workspace snapshot.
+- Very large workspaces can create URLs that get truncated by messengers/browsers.
+  - If that happens, ZIP export/import is the safer transfer.

@@ -1,53 +1,138 @@
-# 가상 워크스페이스 사용법
+# Workspaces(가상 Assets) 사용 가이드
 
-Workspaces는 브라우저 안에서 셰이더 파일을 안전하게 실험하는 공간입니다.
+Workspaces는 브라우저 안에 **가상 `Assets/` 프로젝트 트리**를 만들어 셰이더 파일을 안전하게 실험하는 공간입니다.  
+Unity 프로젝트 파일을 건드리지 않고도 include/정의 이동/진단을 이용해 수정 흐름을 빠르게 반복할 수 있습니다.
 
-## 핵심 개념
+## 저장은 어디에 되나요?
 
-- 루트 폴더는 항상 `Assets`입니다.
-- 기본 제공(내장) 파일과 분리된 가상 파일 시스템입니다.
-- 생성/수정 상태는 세션에 저장되어 같은 브라우저에서 이어서 작업할 수 있습니다.
+- Workspaces의 폴더/파일/내용은 브라우저 저장소(LocalStorage)에 저장됩니다.
+- 열린 탭/커서 위치 같은 UI 상태는 세션 스냅샷(SessionStorage)으로 저장됩니다.
+- 브라우저 데이터(사이트 데이터/캐시)를 지우면 둘 다 사라질 수 있으니, 중요한 상태는 `Export ZIP`이나 `링크 복사(Copy Link)`로 남겨두세요.
 
 ## 시작 절차
 
 1. 상단 탭에서 **Workspaces**로 이동합니다.
-2. 좌측 Files 패널에서 폴더/파일을 생성합니다.
-3. 모드 셀렉터를 `Edit`로 두고 편집을 진행합니다.
-4. 필요하면 ZIP으로 내보내거나 공유 링크를 복사합니다.
+2. 좌측 Files 패널 상단의 `New Folder` / `New File` 버튼으로 항목을 만듭니다.
+3. 에디터 모드가 `Edit`인지 확인합니다(Workspaces는 기본 Edit로 시작하지만 View로 바뀌었을 수 있습니다).
+4. 필요하면 `Export ZIP`으로 내려받거나 `링크 복사`로 공유합니다.
 
-## 파일/폴더 작업
+## 만들 수 있는 파일 확장자(지원 목록)
 
-- 생성: Files 패널 상단 액션(폴더/파일)
-- 이름 변경: `F2` 또는 우클릭 메뉴
-- 이동: 드래그 앤 드롭 또는 잘라내기/붙여넣기
-- 복제: `Ctrl/Cmd + D`
-- 삭제: `Delete` 또는 우클릭 메뉴
-- 상대 경로 복사: `Ctrl/Cmd + Shift + C`
+Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합니다.
 
-## Shader Viewer 파일을 수정하고 싶을 때
+- `.hlsl`, `.hlsli`, `.cginc`
+- `.shader`, `.urtshader`
+- `.compute`
+- `.txt`
 
-- 기본 파일은 읽기 전용입니다.
-- 파일 항목 우클릭 후 `Localize To Workspace`를 사용하면 Workspaces로 복사해 편집할 수 있습니다.
-- 복사 후에는 Workspaces 파일이 우선 작업 대상이 됩니다.
+## 새 파일 템플릿(자동 삽입)
 
-## include / 심볼 규칙
+새 파일을 만들면 확장자에 따라 “바로 컴파일/탐색이 가능한” 최소 템플릿이 들어갑니다.
 
-- 가상 파일끼리의 상대 include를 해석합니다.
-- 프로젝트 심볼(기본 제공 데이터)과 함께 동작하므로, 기본 API/타입 탐색을 그대로 활용할 수 있습니다.
-- include 경로 표기를 일관되게 유지하면 자동완성과 정의 이동 정확도가 높아집니다.
+- `.shader`
+  - Unity 6 URP 기본 LightMode Pass 세트 포함:
+    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
+  - URP에서 흔히 깨지는 Depth/Normals/Bake 경로를 처음부터 놓치지 않게 하기 위한 기본 골격입니다.
+- `.hlsl` / `.hlsli` / `.cginc`
+  - 중복 include로 인한 재정의 문제를 줄이기 위해 include guard(`#ifndef/#define/#endif`)가 기본으로 들어갑니다.
+- `.compute`
+  - `#pragma kernel CSMain`과 간단한 RWTexture 샘플이 포함됩니다.
+- `.txt`
+  - 메모용 기본 텍스트가 들어갑니다.
 
-## ZIP 가져오기/내보내기
+## 파일 트리 조작(마우스/키보드)
 
-- `Export ZIP`: 현재 워크스페이스 구조를 그대로 압축
-- `Load ZIP`: 지원 확장자만 선별 import
-- import 후에는 즉시 파일 트리/탭/인텔리센스 상태가 갱신됩니다.
+Files 패널에서 파일/폴더를 선택한 다음:
 
-## 공유 링크
+- `F2`: 이름 변경
+- `Delete`/`Backspace`: 삭제(확인창 표시)
+- `Ctrl/Cmd+C`: 복사(클립보드)
+- `Ctrl/Cmd+X`: 잘라내기
+- `Ctrl/Cmd+V`: 붙여넣기
+- `Ctrl/Cmd+D`: 복제
+- `Ctrl/Cmd+Shift+C`: 상대 경로 복사(Workspaces에서는 `Assets/...` 형태)
 
-- Share 버튼은 현재 워크스페이스 상태를 압축 payload로 링크에 포함할 수 있습니다.
-- 받은 쪽은 링크를 열어 같은 파일 구성과 진입 위치를 재현할 수 있습니다.
+마우스로도 가능합니다.
 
-## 주의 사항
+- 드래그 앤 드롭: 파일/폴더 이동
+- 우클릭: 컨텍스트 메뉴(새 파일/새 폴더/복제/이름 변경/삭제/복사 경로 등)
 
-- 매우 큰 워크스페이스는 브라우저 메모리/스토리지 한계 영향을 받을 수 있습니다.
-- 브라우저 캐시/스토리지 초기화 시 임시 세션 데이터가 사라질 수 있으니 중요한 결과는 ZIP으로 내보내세요.
+주의:
+
+- 루트 폴더 `Assets`는 이름 변경/삭제가 제한됩니다.
+- 여러 항목을 `Ctrl/Cmd`(토글) / `Shift`(범위)로 선택할 수 있고, 선택 개수는 Files 패널 배지로 표시됩니다.
+  - 단, 우클릭/단축키 동작은 “현재 기준 선택(앵커) 1개”에 적용됩니다.
+
+## 읽기 전용 파일을 수정하고 싶을 때: Localize To Workspace
+
+Shader Viewer의 기본 제공 파일은 읽기 전용입니다. 편집하려면 Workspaces로 복사해야 합니다.
+
+1. Code 페이지에서 원하는 파일 탭(또는 Files 목록)을 우클릭합니다.
+2. `Localize To Workspace`를 선택합니다.
+3. 파일이 Workspaces의 `Assets/Localized/...` 아래로 복사되고 Workspaces 페이지로 전환됩니다.
+
+경로 예시:
+
+- `<URP>/Shaders/Lit.shader` → `Assets/Localized/URP/Shaders/Lit.shader`
+
+팁:
+
+- Localize는 “원본을 훼손하지 않고 같은 파일을 복사해 실험”하는 안전장치입니다.
+- 복사 후에는 Workspaces 쪽 파일이 우선 작업 대상이 됩니다.
+
+## include 경로를 헷갈리지 않게 쓰는 법
+
+Workspaces에서 include를 안정적으로 쓰려면 “파일 트리에 보이는 경로”를 그대로 쓰는 게 가장 안전합니다.
+
+- Workspaces 트리에서 파일 우클릭 → `상대 경로 복사`
+  - `Assets/Shaders/MyCommon.hlsl` 같은 형태로 복사됩니다.
+  - 이 값을 그대로 `#include "Assets/Shaders/MyCommon.hlsl"`에 붙여 넣으면 오타/케이스 문제를 줄일 수 있습니다.
+- 같은 폴더/하위 폴더 사이의 상대 include도 지원합니다.
+  - 예: 현재 파일이 `Assets/Shaders/A/Foo.hlsl`이고 `Assets/Shaders/Common.hlsl`를 include하고 싶다면  
+    `#include "../Common.hlsl"` 같은 상대 경로도 가능합니다.
+
+프로젝트/파일 구성에 따라 include 표준을 한 가지로 고정해두면, 자동완성과 정의 이동 정확도가 더 안정적입니다.
+
+## ZIP 내보내기(Export ZIP)
+
+Workspaces 상태를 파일로 보관하거나 다른 환경으로 옮기고 싶을 때 사용합니다.
+
+- 버튼: Files 패널의 `Export ZIP` 또는 상단 `내보내기(Export)`
+- 단축키: `Ctrl/Cmd+Shift+S` (Workspaces 페이지에서)
+
+동작:
+
+- 현재 Workspaces의 모든 파일을 ZIP으로 내려받습니다.
+- ZIP 내부 경로는 `Assets/` 접두어가 제거되어 저장됩니다.
+  - 예: `Assets/Shaders/Foo.hlsl` → ZIP 안에서는 `Shaders/Foo.hlsl`
+
+파일명:
+
+- `<viewer-version>-workspace-YYYY-MM-DD-HH-MM-SS.zip` 형태로 내려받습니다.
+
+## ZIP 가져오기(Load ZIP)
+
+ZIP으로 받은 워크스페이스를 Workspaces에 불러옵니다.
+
+1. Workspaces에서 `Load ZIP`을 누르고 ZIP 파일을 선택합니다.
+2. “어떤 확장자를 가져올지”를 묻는 프롬프트가 뜹니다.
+   - `all` 또는 `hlsl,hlsli` 같이 콤마로 입력할 수 있습니다.
+3. 선택된 확장자의 파일만 Workspaces에 생성/갱신됩니다.
+
+중요:
+
+- Workspaces가 지원하는 확장자만 가져옵니다(위 지원 목록 참고).
+- 같은 경로의 파일이 이미 있으면 “내용이 덮어써집니다”.
+- ZIP 안 경로가 `Assets/...`가 아니어도 자동으로 `Assets/` 아래로 정규화됩니다.
+  - (레거시 `workspace/` 루트도 자동 인식)
+
+## 링크 복사(Copy Link): 상태 그대로 공유하기
+
+우측 상단 `링크 복사`는 “현재 화면을 재현하는 URL”을 클립보드에 복사합니다.
+
+- Workspaces 페이지에서 복사하면:
+  - 워크스페이스 파일/폴더/열린 탭 등의 스냅샷을 압축해서 URL에 포함합니다.
+  - 받는 사람이 링크를 열면 같은 Workspaces 구성이 복원됩니다.
+- 제한:
+  - 워크스페이스가 매우 크면 URL이 길어져 메신저/브라우저에서 잘릴 수 있습니다.
+  - 이 경우는 ZIP export/import가 더 안전합니다.

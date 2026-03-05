@@ -23,9 +23,9 @@ function sanitizeSymbolName(raw: string): string {
   return collapsed;
 }
 
-function toIncludeGuard(fileName: string): string {
+function toIncludeGuard(fileName: string, suffix = "HLSLI"): string {
   const stem = sanitizeSymbolName(trimExtension(fileName));
-  return `SVV2_${stem.toUpperCase()}_HLSLI`;
+  return `SVV2_${stem.toUpperCase()}_${suffix}`;
 }
 
 function toShaderPathName(fileName: string, prefix: string): string {
@@ -33,8 +33,8 @@ function toShaderPathName(fileName: string, prefix: string): string {
   return `${prefix}/${stem}`;
 }
 
-// URP starter with practical pass layout (Forward + ShadowCaster + DepthOnly)
-// so new `.shader` files behave closer to built-in URP shader structure.
+// Unity 6 URP baseline pass set (Forward + ShadowCaster + DepthOnly + DepthNormals + Meta)
+// so new `.shader` files align with common Lit-compatible LightMode contracts.
 function buildShaderTemplate(fileName: string): string {
   const shaderName = toShaderPathName(fileName, "Custom");
   return `Shader "${shaderName}"
@@ -239,6 +239,125 @@ ${INDENT}${INDENT}${INDENT}${INDENT}return 0;
 ${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthNormals"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthNormals" }
+${INDENT}${INDENT}${INDENT}Cull Back
+${INDENT}${INDENT}${INDENT}ZWrite On
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthNormalsVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthNormalsFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}half _Cutoff;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 normalOS : NORMAL;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 normalWS : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD1;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings DepthNormalsVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 DepthNormalsFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
+${INDENT}${INDENT}${INDENT}${INDENT}clip(alpha - _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}half3 normalWS = normalize(input.normalWS);
+${INDENT}${INDENT}${INDENT}${INDENT}return half4(normalWS * 0.5h + 0.5h, 0.0h);
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "Meta"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "Meta" }
+${INDENT}${INDENT}${INDENT}Cull Off
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 3.0
+${INDENT}${INDENT}${INDENT}#pragma vertex MetaVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment MetaFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}half _Cutoff;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings MetaVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 MetaFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}clip(baseSample.a - _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}return half4(baseSample.rgb, 1.0h);
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}${INDENT}// Optional Unity 6 URP passes per project feature:
+${INDENT}${INDENT}// UniversalGBuffer (Deferred), MotionVectors/XRMotionVectors (TAA/XR), Universal2D (2D Renderer)
 ${INDENT}}
 
 ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
@@ -350,8 +469,12 @@ ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
 }
 
 function buildHlslTemplate(fileName: string): string {
+  const guard = toIncludeGuard(fileName, "HLSL");
   const stem = sanitizeSymbolName(trimExtension(fileName));
-  return `// ${fileName}
+  return `#ifndef ${guard}
+#define ${guard}
+
+// ${fileName}
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 struct ${stem}Input
@@ -365,6 +488,8 @@ half3 ${stem}LitColor(half3 albedo, half3 normalWS)
 ${INDENT}half ndl = saturate(dot(normalWS, normalize(half3(0.3, 0.8, 0.4))));
 ${INDENT}return albedo * (0.2h + ndl);
 }
+
+#endif // ${guard}
 `;
 }
 
@@ -391,7 +516,7 @@ ${INDENT}return lerp(color, half3(0.5h, 0.5h, 0.5h), saturate(fogFactor));
 }
 
 function buildCgincTemplate(fileName: string): string {
-  const guard = `${toIncludeGuard(fileName)}_CGINC`;
+  const guard = toIncludeGuard(fileName, "CGINC");
   return `#ifndef ${guard}
 #define ${guard}
 

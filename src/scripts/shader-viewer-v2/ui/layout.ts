@@ -72,7 +72,10 @@ export type ViewerV2Layout = {
   graphPageEl: HTMLElement;
   graphRootEl: HTMLElement;
   docsPageEl: HTMLElement;
+  docsLayoutEl: HTMLElement;
   docsContentEl: HTMLElement;
+  docsTocEl: HTMLElement;
+  docsTocListEl: HTMLElement;
   symbolsPageEl: HTMLElement;
   shortcutsPageEl: HTMLElement;
   symbolsSummaryEl: HTMLElement;
@@ -284,7 +287,17 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
               <div class="shader-refgraph-root shader-viewer-v2-graph-root" data-svv2-graph-root></div>
             </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-docs-page" data-svv2-page-docs>
-              <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
+              <div class="shader-viewer-v2-docs-layout" data-svv2-docs-layout>
+                <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
+                <aside class="shader-viewer-v2-docs-toc" data-svv2-docs-toc hidden>
+                  <p class="shader-viewer-v2-docs-toc-title">${text("layout.outline.title")}</p>
+                  <nav
+                    class="shader-viewer-v2-docs-toc-list"
+                    data-svv2-docs-toc-list
+                    aria-label="${text("layout.outline.title")}"
+                  ></nav>
+                </aside>
+              </div>
             </section>
             <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-symbols>
               <h2 class="shader-viewer-v2-info-title">${text("layout.symbols.title")}</h2>
@@ -355,7 +368,10 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     graphPageEl: root.querySelector<HTMLElement>("[data-svv2-page-graph]")!,
     graphRootEl: root.querySelector<HTMLElement>("[data-svv2-graph-root]")!,
     docsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-docs]")!,
+    docsLayoutEl: root.querySelector<HTMLElement>("[data-svv2-docs-layout]")!,
     docsContentEl: root.querySelector<HTMLElement>("[data-svv2-docs-content]")!,
+    docsTocEl: root.querySelector<HTMLElement>("[data-svv2-docs-toc]")!,
+    docsTocListEl: root.querySelector<HTMLElement>("[data-svv2-docs-toc-list]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,
     shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
     symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,

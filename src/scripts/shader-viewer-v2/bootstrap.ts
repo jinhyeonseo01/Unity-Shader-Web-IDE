@@ -85,10 +85,19 @@ import {
 } from "./docs/help-docs";
 import { renderHelpMarkdown } from "./docs/markdown-renderer";
 import {
+  hideDocsToc,
+  registerDocsTocResizeObserver,
+  renderDocsToc,
+  resetDocsTocState,
+  syncDocsTocActiveFromScroll,
+  type ViewerV2DocsTocEntry,
+} from "./docs/toc";
+import {
   renderVirtualWorkspacePanel,
   type VirtualWorkspaceContextTarget,
   type VirtualWorkspaceDragEntry,
 } from "./ui/virtual-workspace-panel";
+import { refreshTopbarCounter } from "./ui/topbar-counter";
 import {
   applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
   buildWorkspaceSharePayload as buildWorkspaceSharePayloadCore,
@@ -171,6 +180,7 @@ import {
 import {
   dispatchShaderRefGraphSetRoot,
 } from "./graph/events";
+import { copyText } from "../shared/clipboard";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import {
   buildQuickStartGroups,
@@ -248,6 +258,9 @@ type RuntimeState = {
   graphSelectedFileId: string | null;
   graphBootstrapped: boolean;
   graphBootstrapPromise: Promise<void> | null;
+  docsTocEntries: ViewerV2DocsTocEntry[];
+  docsTocActiveId: string | null;
+  docsTocResizeObserver: ResizeObserver | null;
 };
 
 type MonacoCommandService = {
@@ -303,8 +316,6 @@ const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.openDeclarationToTheSide",
 ] as const;
 let definitionNavigationDebugEnabledCache: boolean | null = null;
-const SITE_COUNTER_API_PATH = "/api/site-counter";
-const SITE_COUNTER_NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
 function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -532,76 +543,53 @@ function parseHelpDocIdFromUrl(url: URL = new URL(window.location.href)): string
   return raw || null;
 }
 
+function parsePreloadedHelpCatalog(root: HTMLElement, locale: ViewerV2Locale): ViewerHelpCatalog | null {
+  const payloadEl = root.querySelector<HTMLScriptElement>("[data-svv2-help-catalog]");
+  const raw = String(payloadEl?.textContent || "").trim();
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<ViewerHelpCatalog>;
+    if (!parsed || parsed.locale !== locale || !Array.isArray(parsed.sections)) {
+      return null;
+    }
+
+    return {
+      locale,
+      sections: parsed.sections
+        .map((section) => {
+          const sectionId = String((section as any)?.sectionId || "").trim();
+          const label = String((section as any)?.label || "").trim();
+          const docsRaw = Array.isArray((section as any)?.docs) ? (section as any).docs : [];
+          if (!sectionId || !label) return null;
+
+          const docs = docsRaw
+            .map((doc: any): ViewerHelpCatalog["sections"][number]["docs"][number] => ({
+              docId: String(doc?.docId || "").trim(),
+              title: String(doc?.title || "").trim(),
+              summary: String(doc?.summary || "").trim(),
+              markdown: String(doc?.markdown || ""),
+              html: String(doc?.html || ""),
+            }))
+            .filter((doc: ViewerHelpCatalog["sections"][number]["docs"][number]) => !!doc.docId && !!doc.title);
+
+          if (docs.length === 0) return null;
+          return { sectionId, label, docs };
+        })
+        .filter((section): section is ViewerHelpCatalog["sections"][number] => !!section),
+    };
+  } catch (error) {
+    console.warn("[shader-viewer-v2] failed to parse preloaded help catalog", error);
+    return null;
+  }
+}
+
 function resolveConfiguredSiteOrigin(): string {
   return resolveConfiguredSiteOriginCore();
 }
 
-async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // fallback
-    }
-  }
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "true");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  textarea.style.pointerEvents = "none";
-  document.body.appendChild(textarea);
-  textarea.select();
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  }
-  textarea.remove();
-  return copied;
-}
-
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
-}
-
-function toCounterValue(value: unknown): number | null {
-  const number = Number(value);
-  if (!Number.isFinite(number) || number < 0) return null;
-  return Math.trunc(number);
-}
-
-function formatTopbarCounterText(totalVisits: number | null, dailyVisits: number | null): string {
-  const totalText = totalVisits === null ? "-" : SITE_COUNTER_NUMBER_FORMAT.format(totalVisits);
-  const todayText = dailyVisits === null ? "-" : SITE_COUNTER_NUMBER_FORMAT.format(dailyVisits);
-  return `total: ${totalText} today: ${todayText}`;
-}
-
-function setTopbarCounterText(
-  state: RuntimeState,
-  payload?: { totalVisits?: unknown; dailyVisits?: unknown },
-): void {
-  const totalVisits = payload ? toCounterValue(payload.totalVisits) : null;
-  const dailyVisits = payload ? toCounterValue(payload.dailyVisits) : null;
-  state.layout.topbarCounterEl.textContent = formatTopbarCounterText(totalVisits, dailyVisits);
-}
-
-async function refreshTopbarCounter(state: RuntimeState): Promise<void> {
-  setTopbarCounterText(state);
-  try {
-    const payload = await fetchJsonNoStore<{ totalVisits?: unknown; dailyVisits?: unknown }>(
-      SITE_COUNTER_API_PATH,
-      {
-        headers: { Accept: "application/json" },
-        keepalive: true,
-      },
-    );
-    setTopbarCounterText(state, payload);
-  } catch {
-    // Keep placeholder text on failure; counter is non-critical UX.
-  }
 }
 
 function text(
@@ -2117,10 +2105,14 @@ function renderActiveHelpDoc(state: RuntimeState): void {
     || null;
   if (!active) {
     state.layout.docsContentEl.innerHTML = `<p>${text(state, "docs.empty.notFound")}</p>`;
+    resetDocsTocState(state);
+    hideDocsToc(state);
     return;
   }
   state.activeHelpDocId = active.docId;
-  state.layout.docsContentEl.innerHTML = renderHelpMarkdown(active.markdown);
+  const html = String(active.html || "").trim();
+  state.layout.docsContentEl.innerHTML = html || renderHelpMarkdown(active.markdown);
+  renderDocsToc(state);
   if (isDocsPageActive(state)) {
     const url = new URL(window.location.href);
     url.searchParams.set("doc", active.docId);
@@ -2382,6 +2374,9 @@ function applyWorkbenchPageState(state: RuntimeState): void {
   state.layout.graphPageEl.hidden = !isGraphPage;
   state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
   state.layout.docsPageEl.hidden = !isDocsPage;
+  if (!isDocsPage) {
+    hideDocsToc(state);
+  }
   state.layout.tabStripEl.hidden = !isCodePage;
   state.layout.symbolsPageEl.classList.remove("is-active");
   state.layout.shortcutsPageEl.classList.remove("is-active");
@@ -4224,6 +4219,11 @@ function registerUiBindings(state: RuntimeState): void {
     renderIndexPage(state);
   });
 
+  state.layout.docsPageEl.addEventListener("scroll", () => {
+    if (!isDocsPageActive(state)) return;
+    syncDocsTocActiveFromScroll(state);
+  }, { passive: true });
+
   state.layout.filesToggleButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
     state.uiState.filesCollapsed = !state.uiState.filesCollapsed;
@@ -4516,7 +4516,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const quickStartGroups = buildQuickStartGroups(manifest.files);
   const deepLink = parseDeepLinkStateFromUrl();
   const deepLinkHelpDocId = parseHelpDocIdFromUrl();
-  const helpCatalog = getViewerHelpCatalog(locale);
+  const preloadedHelpCatalog = parsePreloadedHelpCatalog(root, locale);
+  const helpCatalog = preloadedHelpCatalog || getViewerHelpCatalog(locale);
   const helpDocsById = new Map<string, ViewerHelpDoc>();
   for (const section of helpCatalog.sections) {
     for (const doc of section.docs) {
@@ -4620,8 +4621,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     graphSelectedFileId: null,
     graphBootstrapped: false,
     graphBootstrapPromise: null,
+    docsTocEntries: [],
+    docsTocActiveId: null,
+    docsTocResizeObserver: null,
   };
-  void refreshTopbarCounter(state);
+  void refreshTopbarCounter(state.layout.topbarCounterEl);
 
   let preferredDeepLinkFileId = deepLink.fileId;
   if (deepLink.workspacePayload) {
@@ -4673,6 +4677,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   await registerProviders(state);
   registerEditorCommands(state);
   registerUiBindings(state);
+  registerDocsTocResizeObserver(state);
   registerModelSync(state);
   registerEditorMetricsSync(state);
   registerEditorZoomControls(state);

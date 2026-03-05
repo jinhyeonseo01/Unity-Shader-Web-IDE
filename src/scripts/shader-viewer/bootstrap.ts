@@ -14,6 +14,7 @@ import type {
 import { MoreHorizontal } from "lucide";
 import { registerShaderLanguages, SHADER_VIEWER_THEME } from "./languages";
 import { loadMonacoFromCdn } from "./monaco-cdn";
+import { copyText } from "../shared/clipboard";
 
 type MonacoLike = any;
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -1467,33 +1468,6 @@ function buildCopyLinkUrl(state: ViewerRuntimeState, options: BuildCopyLinkOptio
     share.search = search;
   }
   return share.toString();
-}
-
-async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // fallback
-    }
-  }
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "true");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  textarea.style.pointerEvents = "none";
-  document.body.appendChild(textarea);
-  textarea.select();
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  }
-  textarea.remove();
-  return copied;
 }
 
 function showShareButtonFeedback(state: ViewerRuntimeState, copied: boolean): void {

@@ -1,53 +1,131 @@
-# 仮想ワークスペースガイド
+# Workspaces（仮想 Assets）ガイド
 
-Workspaces はブラウザ内で安全にシェーダー編集を試すための領域です。
+Workspaces はブラウザ内に **仮想 `Assets/` プロジェクトツリー** を作り、シェーダーを安全に試すための領域です。  
+実際の Unity プロジェクトを触らずに include/定義移動/診断を使って反復できます。
 
-## 基本モデル
+## どこに保存されますか？
 
-- ルートフォルダは常に `Assets` です。
-- 組み込みの読み取り専用 Viewer ファイルとは分離されています。
-- 同一ブラウザセッション内で状態を保持します。
+- workspace のフォルダ/ファイル/内容はブラウザストレージ（LocalStorage）に保存されます。
+- 開いているタブやカーソル位置などの UI 状態はセッションスナップショット（SessionStorage）として保存されます。
+- サイトデータを消すと両方消えます。重要な状態は `Export ZIP` か `Copy Link` で残してください。
 
-## クイックスタート
+## 開始手順
 
-1. 上部ナビゲーションから **Workspaces** を開く
-2. Files パネルの操作でフォルダ/ファイルを作成
-3. 内容編集前にモードが `Edit` か確認
-4. 保存/共有が必要なら ZIP エクスポートまたは共有リンクを利用
+1. 上部タブから **Workspaces** を開きます。
+2. 左側 Files パネルの `New Folder` / `New File` で作成します。
+3. 編集前にモードが `Edit` になっているか確認します（`View` の場合は編集できません）。
+4. 共有/保管が必要なら `Export ZIP` または `Copy Link` を使います。
 
-## ファイル/フォルダ操作
+## 作成できる拡張子（対応一覧）
 
-- 作成: Files パネルの操作ボタン
-- リネーム: `F2` またはコンテキストメニュー
-- 移動: ドラッグ&ドロップ、または切り取り/貼り付け
-- 複製: `Ctrl/Cmd + D`
-- 削除: `Delete` キーまたはコンテキストメニュー
-- 相対パスコピー: `Ctrl/Cmd + Shift + C`
+Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱います。
 
-## 組み込みファイルを編集したい場合
+- `.hlsl`, `.hlsli`, `.cginc`
+- `.shader`, `.urtshader`
+- `.compute`
+- `.txt`
 
-- Shader Viewer 側の組み込みファイルは読み取り専用です。
-- コンテキストメニュー `Localize To Workspace` で Workspaces へコピーします。
-- 仮想ツリー内のローカライズ版を編集してください。
+## 新規ファイルテンプレート（自動挿入）
 
-## include とシンボルの挙動
+新規作成時、拡張子に応じて最小のスターターテンプレートが挿入されます。
 
-- Workspace ファイル間の相対 include を解決します。
-- 組み込みプロジェクトシンボルも IntelliSense で参照可能です。
-- include パス整合性を保つと補完/定義精度が向上します。
+- `.shader`
+  - Unity 6 URP の基本 LightMode Pass セットを含みます:
+    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
+  - 「必要な Pass 契約が足りない」系のトラブルを最初から避けるための骨組みです。
+- `.hlsl` / `.hlsli` / `.cginc`
+  - 重複 include による再定義を減らすため、include guard（`#ifndef/#define/#endif`）が入ります。
+- `.compute`
+  - 最小の `CSMain` カーネルサンプル。
+- `.txt`
+  - メモ用の stub。
 
-## ZIP インポート/エクスポート
+## Files ツリー操作（マウス/キーボード）
 
-- `Export ZIP`: 現在の workspace 構造をそのまま出力
-- `Load ZIP`: 対応拡張子のみ取り込み
-- 取込後はファイルツリー/タブ/IntelliSense 文脈を自動更新
+Files パネルでファイル/フォルダを選択して:
 
-## 共有リンク
+- `F2`: リネーム
+- `Delete` / `Backspace`: 削除（確認あり）
+- `Ctrl/Cmd+C`: コピー
+- `Ctrl/Cmd+X`: 切り取り
+- `Ctrl/Cmd+V`: 貼り付け
+- `Ctrl/Cmd+D`: 複製
+- `Ctrl/Cmd+Shift+C`: 相対パスをコピー（Workspaces では `Assets/...` がコピーされます）
 
-- 共有リンクには圧縮済み workspace ペイロードを含められます。
-- 受信側はリンクを開くだけで同じ workspace と開始位置を再現できます。
+マウス:
 
-## 補足
+- ドラッグ&ドロップで移動
+- 右クリックでコンテキストメニュー
 
-- 極端に大きい workspace はブラウザのメモリ/保存容量制限にかかる場合があります。
-- ストレージが消去されるとセッションデータは失われるため、重要状態は ZIP で保存してください。
+注意:
+
+- ルートの `Assets` フォルダはリネーム/削除できません。
+- `Ctrl/Cmd`（トグル）と `Shift`（範囲）で複数選択できます。選択数はバッジで表示されます。
+  - コンテキストメニューとショートカットは、現在の主選択（アンカー）に適用されます。
+
+## 組み込みファイルを編集したいとき: Localize To Workspace
+
+Shader Viewer の組み込みファイルは読み取り専用です。編集したい場合:
+
+1. Code ページでファイルタブ（または Files リストの項目）を右クリックします。
+2. `Localize To Workspace` を選びます。
+3. `Assets/Localized/...` 配下にコピーされ、Workspaces が開きます。
+
+例:
+
+- `<URP>/Shaders/Lit.shader` -> `Assets/Localized/URP/Shaders/Lit.shader`
+
+Tip:
+
+- Localize は安全装置です。元の読み取り専用ファイルを保持したまま、コピーで実験できます。
+
+## include: パスミスを避ける
+
+Workspaces ではツリーに表示されるパスをそのまま使うのが一番安全です。
+
+- Workspaces でファイルを右クリック -> `Copy relative path`
+  - `Assets/Shaders/MyCommon.hlsl` がコピーされます。
+  - `#include "Assets/Shaders/MyCommon.hlsl"` として貼り付けると、タイプミスや大文字小文字の揺れを防げます。
+- Workspace ファイル同士の相対 include（`./` や `../`）も解決されます。
+  - 例: `Assets/Shaders/A/Foo.hlsl` から `Assets/Shaders/Common.hlsl` を include:  
+    `#include "../Common.hlsl"`
+
+include の書き方を統一すると、補完/定義移動の精度が安定します。
+
+## ZIP をエクスポート（Export ZIP）
+
+workspace を保存したり別環境へ渡したいときに使います。
+
+- ボタン: `Export ZIP`（または上部の `Export`）
+- ショートカット: `Ctrl/Cmd+Shift+S`（Workspaces ページ）
+
+挙動:
+
+- workspace の全ファイルを ZIP でダウンロードします。
+- ZIP 内のパスは `Assets/` プレフィックスが外れます。
+  - `Assets/Shaders/Foo.hlsl` -> `Shaders/Foo.hlsl`
+
+ファイル名:
+
+- `<viewer-version>-workspace-YYYY-MM-DD-HH-MM-SS.zip`
+
+## ZIP を読み込む（Load ZIP）
+
+1. `Load ZIP` を押して ZIP を選びます。
+2. インポートする拡張子を尋ねるプロンプトが出ます。
+   - `all` または `hlsl,hlsli` のようにカンマ区切りで入力します。
+3. 選択した拡張子のファイルだけが作成/更新されます。
+
+重要:
+
+- 対応拡張子のみをインポートします。
+- 同じパスの既存ファイルは上書きされます。
+- ZIP エントリは自動的に `Assets/` 配下に正規化されます（レガシーの `workspace/` ルートも認識します）。
+
+## Copy Link: 再現できる状態を共有する
+
+`Copy Link` は現在の表示状態を再現する URL をコピーします。
+
+- Workspaces では圧縮した workspace スナップショットを含められます。
+- workspace が大きいと URL が長くなり、メッセンジャー/ブラウザで途中が切れることがあります。
+  - その場合は ZIP の export/import がより安全です。

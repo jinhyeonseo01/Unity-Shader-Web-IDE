@@ -26,6 +26,7 @@ export type ViewerHelpDoc = {
   title: string;
   summary: string;
   markdown: string;
+  html: string;
 };
 
 export type ViewerHelpSection = {
@@ -57,7 +58,12 @@ type ViewerHelpCatalogMeta = {
   sections: ViewerHelpSectionMeta[];
 };
 
-function buildCatalog(meta: ViewerHelpCatalogMeta): ViewerHelpCatalog {
+type BuildCatalogOptions = {
+  renderMarkdown?: (markdownText: string, docId: string, locale: ViewerHelpLocale) => string;
+};
+
+function buildCatalog(meta: ViewerHelpCatalogMeta, options?: BuildCatalogOptions): ViewerHelpCatalog {
+  const renderMarkdown = options?.renderMarkdown;
   return {
     locale: meta.locale,
     sections: meta.sections.map((section) => ({
@@ -69,6 +75,8 @@ function buildCatalog(meta: ViewerHelpCatalogMeta): ViewerHelpCatalog {
         summary: doc.summary,
         // Actual markdown content is sourced from physical .md files.
         markdown: String(doc.markdown || ""),
+        // Optional pre-rendered HTML can be embedded at build-time for IDE docs page.
+        html: renderMarkdown ? String(renderMarkdown(String(doc.markdown || ""), doc.docId, meta.locale) || "") : "",
       })),
     })),
   };
@@ -314,9 +322,9 @@ const JA_HELP_META: ViewerHelpCatalogMeta = {
   ],
 };
 
-export function getViewerHelpCatalog(locale: ViewerHelpLocale): ViewerHelpCatalog {
-  if (locale === "ko") return buildCatalog(KO_HELP_META);
-  if (locale === "zh") return buildCatalog(ZH_HELP_META);
-  if (locale === "ja") return buildCatalog(JA_HELP_META);
-  return buildCatalog(EN_HELP_META);
+export function getViewerHelpCatalog(locale: ViewerHelpLocale, options?: BuildCatalogOptions): ViewerHelpCatalog {
+  if (locale === "ko") return buildCatalog(KO_HELP_META, options);
+  if (locale === "zh") return buildCatalog(ZH_HELP_META, options);
+  if (locale === "ja") return buildCatalog(JA_HELP_META, options);
+  return buildCatalog(EN_HELP_META, options);
 }
