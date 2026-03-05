@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-04
-spec_version: 4
+updated: 2026-03-05
+spec_version: 5
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -60,7 +60,7 @@ Monaco Main Thread
 - Bridge Monaco providers to worker RPC.
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
-- Topbar includes locale switch and an external GitHub profile link action.
+- Topbar includes an English site-counter text (`total: ... today: ...`), locale switch, and an external GitHub profile link action.
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
 - Symbol index list rendering is isolated in `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`.
@@ -223,6 +223,7 @@ Notifications:
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
 - Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
+- IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).

@@ -368,6 +368,17 @@
     flex: 0 0 auto;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-counter {
+    display: inline-flex;
+    align-items: center;
+    color: #c7d7ee;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-language-picker {
     display: inline-flex;
     align-items: center;
@@ -1992,6 +2003,10 @@
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-right {
       gap: 0.26rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-counter {
+      font-size: 0.58rem;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-language-label-text {

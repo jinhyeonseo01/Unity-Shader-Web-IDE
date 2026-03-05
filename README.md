@@ -95,6 +95,7 @@ pnpm dev
 
 사이트 전역 방문 카운트 API는 `GET /api/site-counter` 경로의 Pages Function으로 동작합니다.
 상세 구현/운영 명세는 `tools/SITE_COUNTER_SPEC.md`를 참고하세요.
+문서 레이아웃에서는 사이드바에 `오늘/누적` 값을 표시하고, IDE 라우트(`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`)에서는 동일 API를 백그라운드 호출해 방문 카운트를 반영합니다. IDE 상단 우측 네비 그룹에는 영문 텍스트 `total: <n> today: <n>` 형태로 카운트가 표시됩니다.
 
 1. Cloudflare Dashboard에서 D1 데이터베이스를 준비합니다.
    - 이름: `site-counter`

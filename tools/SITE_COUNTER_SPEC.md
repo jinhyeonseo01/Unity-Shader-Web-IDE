@@ -1,8 +1,8 @@
 ---
 title: Site Counter Spec
 description: Cloudflare Pages + D1 site-wide counter contract.
-updated: 2026-03-04
-spec_version: 2
+updated: 2026-03-05
+spec_version: 4
 ---
 
 # Site Counter Spec
@@ -12,7 +12,11 @@ spec_version: 2
 - API route: `GET /api/site-counter`
 - Runtime file: `functions/api/site-counter.js`
 - DB schema: `tools/sql/cloudflare-d1-site-counter.sql`
-- UI surface: `src/layouts/DocsLayout.astro`
+- UI/runtime surfaces:
+  - `src/layouts/DocsLayout.astro` (sidebar counter UI + fetch)
+  - `src/scripts/shader-viewer-v2/ui/layout.ts` (IDE topbar counter text mount point)
+  - `src/scripts/shader-viewer-v2/bootstrap.ts` (IDE route counter fetch + topbar text update)
+  - `src/styles/shader-viewer-v2.css` (IDE topbar counter style)
 
 ## 2. Behavior Contract
 
@@ -63,6 +67,8 @@ HTTP behavior:
 - Sidebar displays `Total / Today` values.
 - Initial placeholders render before API completion.
 - Labels are localized via `src/lib/i18n-text.ts`.
+- IDE routes (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) call the same API in background to count visits.
+- IDE topbar right group shows plain text in English format: `total: <n> today: <n>`.
 
 ## 7. Operational Guardrails
 
@@ -71,5 +77,8 @@ When policy changes, update these together:
 1. `functions/api/site-counter.js`
 2. `tools/sql/cloudflare-d1-site-counter.sql`
 3. `src/layouts/DocsLayout.astro`
-4. `src/lib/i18n-text.ts`
-5. `README.md`
+4. `src/scripts/shader-viewer-v2/ui/layout.ts`
+5. `src/scripts/shader-viewer-v2/bootstrap.ts`
+6. `src/styles/shader-viewer-v2.css`
+7. `src/lib/i18n-text.ts`
+8. `README.md`

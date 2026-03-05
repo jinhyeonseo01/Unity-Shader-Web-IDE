@@ -57,6 +57,7 @@ export type ViewerV2Layout = {
   outlinePanelEl: HTMLElement;
   tabStripEl: HTMLElement;
   featureNavEl: HTMLElement;
+  topbarCounterEl: HTMLElement;
   languageLabelEl: HTMLElement;
   languageSelectEl: HTMLSelectElement;
   codePageEl: HTMLElement;
@@ -119,6 +120,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     <header class="shader-viewer-v2-topbar">
       <nav class="shader-viewer-v2-feature-nav shader-viewer-v2-feature-nav--global" data-svv2-feature-nav aria-label="${text("layout.featureNav.aria")}"></nav>
       <div class="shader-viewer-v2-topbar-right">
+        <span class="shader-viewer-v2-topbar-counter" data-svv2-topbar-counter>total: - today: -</span>
         <div class="shader-viewer-v2-language-picker" data-svv2-language-label>
           <span class="shader-viewer-v2-language-icon-slot" data-svv2-icon-language aria-hidden="true"></span>
           <span class="shader-viewer-v2-language-label-text">${text("language.label")}</span>
@@ -338,6 +340,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     outlinePanelEl: root.querySelector<HTMLElement>("[data-svv2-outline-panel]")!,
     tabStripEl: root.querySelector<HTMLElement>("[data-svv2-tab-strip]")!,
     featureNavEl: root.querySelector<HTMLElement>("[data-svv2-feature-nav]")!,
+    topbarCounterEl: root.querySelector<HTMLElement>("[data-svv2-topbar-counter]")!,
     languageLabelEl: root.querySelector<HTMLElement>("[data-svv2-language-label]")!,
     languageSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-language-select]")!,
     codePageEl: root.querySelector<HTMLElement>("[data-svv2-page-code]")!,

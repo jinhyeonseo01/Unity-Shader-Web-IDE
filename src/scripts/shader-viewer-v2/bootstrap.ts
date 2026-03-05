@@ -303,6 +303,8 @@ const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.openDeclarationToTheSide",
 ] as const;
 let definitionNavigationDebugEnabledCache: boolean | null = null;
+const SITE_COUNTER_API_PATH = "/api/site-counter";
+const SITE_COUNTER_NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
 function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -563,6 +565,43 @@ async function copyText(text: string): Promise<boolean> {
 
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
+}
+
+function toCounterValue(value: unknown): number | null {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) return null;
+  return Math.trunc(number);
+}
+
+function formatTopbarCounterText(totalVisits: number | null, dailyVisits: number | null): string {
+  const totalText = totalVisits === null ? "-" : SITE_COUNTER_NUMBER_FORMAT.format(totalVisits);
+  const todayText = dailyVisits === null ? "-" : SITE_COUNTER_NUMBER_FORMAT.format(dailyVisits);
+  return `total: ${totalText} today: ${todayText}`;
+}
+
+function setTopbarCounterText(
+  state: RuntimeState,
+  payload?: { totalVisits?: unknown; dailyVisits?: unknown },
+): void {
+  const totalVisits = payload ? toCounterValue(payload.totalVisits) : null;
+  const dailyVisits = payload ? toCounterValue(payload.dailyVisits) : null;
+  state.layout.topbarCounterEl.textContent = formatTopbarCounterText(totalVisits, dailyVisits);
+}
+
+async function refreshTopbarCounter(state: RuntimeState): Promise<void> {
+  setTopbarCounterText(state);
+  try {
+    const payload = await fetchJsonNoStore<{ totalVisits?: unknown; dailyVisits?: unknown }>(
+      SITE_COUNTER_API_PATH,
+      {
+        headers: { Accept: "application/json" },
+        keepalive: true,
+      },
+    );
+    setTopbarCounterText(state, payload);
+  } catch {
+    // Keep placeholder text on failure; counter is non-critical UX.
+  }
 }
 
 function text(
@@ -4582,6 +4621,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     graphBootstrapped: false,
     graphBootstrapPromise: null,
   };
+  void refreshTopbarCounter(state);
 
   let preferredDeepLinkFileId = deepLink.fileId;
   if (deepLink.workspacePayload) {
