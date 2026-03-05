@@ -1,7 +1,7 @@
 ---
 import "../styles/site.css";
 import { resolveViewerPageContext } from "../lib/viewer-page";
-import { getSiteName, SITE_OG_IMAGE } from "../lib/site-config";
+import { getSiteName, SITE_OG_IMAGE, TECH_BLOG_OG_PROFILE_IMAGE } from "../lib/site-config";
 import { renderMarkdown } from "../lib/markdown";
 import {
   IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
@@ -68,6 +68,7 @@ const xDefaultUrl = toAbsoluteSeoUrl(
   "route",
 );
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
+const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
 const ogLocaleAlternates = getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
@@ -123,6 +124,7 @@ function serializeJsonForScript(value: ViewerHelpCatalog): string {
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={seoImageUrl} />
     <meta property="og:image:alt" content={seoTitle} />
+    <meta property="og:logo" content={seoLogoUrl} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={seoTitle} />

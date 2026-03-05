@@ -110,6 +110,7 @@ const ogLocaleAlternates = docsSeo.ogLocaleAlternates;
 const seoRobots = docsSeo.robots;
 const xDefaultUrl = docsSeo.xDefaultUrl;
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
+const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
 const quickLinks = QUICK_LINKS.map((item) => ({
   href: withLocalePrefix(item.href, locale),
   label: item.label[locale],
@@ -162,6 +163,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={seoImageUrl} />
     <meta property="og:image:alt" content={seoTitle} />
+    <meta property="og:logo" content={seoLogoUrl} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={seoTitle} />
