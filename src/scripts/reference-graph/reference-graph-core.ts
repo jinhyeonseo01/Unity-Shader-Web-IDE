@@ -1,4 +1,8 @@
 import type { ReferenceGraphFileEntry, ReferenceGraphManifest } from "./types";
+import {
+  detectLocaleFromPathname,
+  withLocalePrefixByCode,
+} from "../../lib/locale-routing";
 
 export type GraphDirection = "downstream" | "upstream";
 export type GraphFileType = "shader" | "hlsl" | "compute";
@@ -2364,15 +2368,8 @@ export function truncateMiddle(value: string, maxLength: number): string {
 }
 
 export function withLocalePrefix(routePath: string): string {
-  const normalized = String(routePath || "").trim();
-  if (!normalized.startsWith("/") || normalized.startsWith("/en/")) {
-    return normalized;
-  }
-  const pathname = window.location.pathname || "/";
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
-    return `/en${normalized}`;
-  }
-  return normalized;
+  const locale = detectLocaleFromPathname(window.location.pathname || "/");
+  return withLocalePrefixByCode(routePath, locale);
 }
 
 // Utility for undirected adjacency maps used by hover and drag influence BFS.

@@ -1,39 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  listViewerV2VersionDirs,
+  pathExists,
+  toPosixPath,
+} from "./_lib/viewer-v2-manifest-utils.mjs";
 
 const DOMAIN_KINDS = ["macro", "include", "type", "value"];
-
-async function exists(targetPath) {
-  try {
-    await fs.access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function toPosix(value) {
-  return String(value || "").replace(/\\/g, "/");
-}
-
-async function listVersionDirs(generatedRoot) {
-  let entries = [];
-  try {
-    entries = await fs.readdir(generatedRoot, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    if (!/^urp-[^/]+$/i.test(entry.name)) continue;
-    const manifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
-    // eslint-disable-next-line no-await-in-loop
-    if (await exists(manifestPath)) out.push(entry.name);
-  }
-  return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
-}
 
 function assertAbsolutePath(pathValue, label) {
   if (typeof pathValue !== "string" || !pathValue.startsWith("/")) {
@@ -50,7 +24,7 @@ async function verifyChunkIndex({
 }) {
   assertAbsolutePath(indexPathRel, `index path (${versionDir})`);
   const indexPath = path.join(publicRoot, indexPathRel.replace(/^\/+/, ""));
-  if (!(await exists(indexPath))) {
+  if (!(await pathExists(indexPath))) {
     throw new Error(`missing index: ${indexPathRel} (${versionDir})`);
   }
 
@@ -73,7 +47,7 @@ async function verifyChunkIndex({
     seenChunkPaths.add(chunkPathRel);
     const chunkPath = path.join(publicRoot, chunkPathRel.replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(chunkPath))) throw new Error(`missing chunk ${chunkPathRel} (${versionDir})`);
+    if (!(await pathExists(chunkPath))) throw new Error(`missing chunk ${chunkPathRel} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
     const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
     if (chunk.kind !== expectedKind.replace("-index-", "-chunk-")) {
@@ -97,7 +71,7 @@ async function verifyChunkIndex({
 async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
   assertAbsolutePath(pathRel, `domain index path (${versionDir})`);
   const indexPath = path.join(publicRoot, pathRel.replace(/^\/+/, ""));
-  if (!(await exists(indexPath))) {
+  if (!(await pathExists(indexPath))) {
     throw new Error(`missing domain index ${domain}: ${pathRel} (${versionDir})`);
   }
 
@@ -124,7 +98,7 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
     seenChunkPaths.add(chunkPathRel);
     const chunkPath = path.join(publicRoot, chunkPathRel.replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(chunkPath))) throw new Error(`missing domain chunk ${chunkPathRel} (${versionDir})`);
+    if (!(await pathExists(chunkPath))) throw new Error(`missing domain chunk ${chunkPathRel} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
     const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
     if (chunk.kind !== "shader-viewer-domain-chunk-v4") {
@@ -177,7 +151,7 @@ async function verifyVersion(generatedRoot, versionDir) {
 
   const publicRoot = path.resolve(generatedRoot, "..");
   const catalogPath = path.join(publicRoot, manifest.languageCatalogPath.replace(/^\/+/, ""));
-  if (!(await exists(catalogPath))) {
+  if (!(await pathExists(catalogPath))) {
     throw new Error(`missing language catalog (${versionDir})`);
   }
 
@@ -286,7 +260,7 @@ async function verifyVersion(generatedRoot, versionDir) {
     assertAbsolutePath(file.filePath, `filePath for ${file.fileId} (${versionDir})`);
     const payloadPath = path.join(publicRoot, file.filePath.replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(payloadPath))) throw new Error(`missing file payload ${file.fileId} (${versionDir})`);
+    if (!(await pathExists(payloadPath))) throw new Error(`missing file payload ${file.fileId} (${versionDir})`);
     // eslint-disable-next-line no-await-in-loop
     const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
     if (!Array.isArray(payload.symbolIds)) {
@@ -314,7 +288,7 @@ async function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
   const generatedRoot = path.join(repoRoot, "book", "public", "generated");
-  const versionDirs = await listVersionDirs(generatedRoot);
+  const versionDirs = await listViewerV2VersionDirs(generatedRoot);
   if (versionDirs.length === 0) {
     process.stdout.write("[verify-shader-viewer-index-v2] skip: no viewer-v2 manifests\n");
     return;
@@ -327,7 +301,7 @@ async function main() {
       `[verify-shader-viewer-index-v2] ok version=${result.versionDir} files=${result.fileCount} `
       + `domainChunks=${result.domainChunks} typeChunks=${result.typeChunks} bindingChunks=${result.bindingChunks} `
       + `symbols=${result.symbolCount} refs=${result.referenceCount} types=${result.typeCount} bindings=${result.bindingCount} `
-      + `symbolLinks=${result.fileSymbolLinks} path=${toPosix(path.relative(repoRoot, result.manifestPath))}\n`,
+      + `symbolLinks=${result.fileSymbolLinks} path=${toPosixPath(path.relative(repoRoot, result.manifestPath))}\n`,
     );
   }
 }

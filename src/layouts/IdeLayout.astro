@@ -56,17 +56,18 @@ const helpCatalog = getViewerHelpCatalog(locale as ViewerHelpLocale, {
 });
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = getIdePageRoute(locale, workbenchPage);
-const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url);
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
 const alternateUrls = IDE_LOCALE_ORDER.map((altLocale) => ({
   locale: altLocale,
-  href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url),
+  href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url, "route"),
 }));
 const xDefaultUrl = toAbsoluteSeoUrl(
   getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
   Astro.site,
   Astro.url,
+  "route",
 );
-const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url);
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
 const ogLocaleAlternates = getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));

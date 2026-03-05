@@ -11,6 +11,7 @@ import {
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
 import { formatLocalDate } from "./_lib/date-format.mjs";
+import { parseCliArgsWithHandlers } from "./_lib/cli-args.mjs";
 
 const DEFAULT_SYMBOLS = [
   "TransformObjectToHClip",
@@ -31,43 +32,61 @@ const DEFAULT_SYMBOLS = [
 ];
 
 function parseCliArgs(argv) {
-  const result = {
-    unityProjectRoot: ".",
-    symbols: [...DEFAULT_SYMBOLS],
-    maxRefsPerSymbol: 30,
-    outputPath: "",
-  };
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    const next = argv[i + 1];
-    const consumeNext = () => {
-      i += 1;
-      return next;
-    };
-
-    if (token === "--unity-project-root" || token === "-UnityProjectRoot") {
-      result.unityProjectRoot = consumeNext() || ".";
-    } else if (token === "--max-refs-per-symbol" || token === "-MaxRefsPerSymbol") {
-      const value = Number.parseInt(consumeNext() || "30", 10);
-      if (Number.isFinite(value) && value > 0) {
-        result.maxRefsPerSymbol = value;
-      }
-    } else if (token === "--output-path" || token === "-OutputPath") {
-      result.outputPath = consumeNext() || "";
-    } else if (token === "--symbols" || token === "-Symbols") {
-      const value = consumeNext() || "";
-      const parsed = value
-        .split(",")
-        .map((entry) => entry.trim())
-        .filter(Boolean);
-      if (parsed.length > 0) {
-        result.symbols = parsed;
-      }
-    }
-  }
-
-  return result;
+  return parseCliArgsWithHandlers(
+    argv,
+    {
+      unityProjectRoot: ".",
+      symbols: [...DEFAULT_SYMBOLS],
+      maxRefsPerSymbol: 30,
+      outputPath: "",
+    },
+    {
+      "--unity-project-root": (result, consumeNext) => {
+        result.unityProjectRoot = consumeNext() || ".";
+      },
+      "-UnityProjectRoot": (result, consumeNext) => {
+        result.unityProjectRoot = consumeNext() || ".";
+      },
+      "--max-refs-per-symbol": (result, consumeNext) => {
+        const value = Number.parseInt(consumeNext() || "30", 10);
+        if (Number.isFinite(value) && value > 0) {
+          result.maxRefsPerSymbol = value;
+        }
+      },
+      "-MaxRefsPerSymbol": (result, consumeNext) => {
+        const value = Number.parseInt(consumeNext() || "30", 10);
+        if (Number.isFinite(value) && value > 0) {
+          result.maxRefsPerSymbol = value;
+        }
+      },
+      "--output-path": (result, consumeNext) => {
+        result.outputPath = consumeNext() || "";
+      },
+      "-OutputPath": (result, consumeNext) => {
+        result.outputPath = consumeNext() || "";
+      },
+      "--symbols": (result, consumeNext) => {
+        const value = consumeNext() || "";
+        const parsed = value
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean);
+        if (parsed.length > 0) {
+          result.symbols = parsed;
+        }
+      },
+      "-Symbols": (result, consumeNext) => {
+        const value = consumeNext() || "";
+        const parsed = value
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean);
+        if (parsed.length > 0) {
+          result.symbols = parsed;
+        }
+      },
+    },
+  );
 }
 
 async function ensureDir(targetPath) {

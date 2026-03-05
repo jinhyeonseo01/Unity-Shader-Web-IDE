@@ -1,39 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  listViewerV2VersionDirs,
+  toPosixPath,
+} from "./_lib/viewer-v2-manifest-utils.mjs";
 
 const DOMAIN_KINDS = ["macro", "include", "type", "value"];
-
-async function exists(targetPath) {
-  try {
-    await fs.access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function toPosix(value) {
-  return String(value || "").replace(/\\/g, "/");
-}
-
-async function listVersionDirs(generatedRoot) {
-  let entries = [];
-  try {
-    entries = await fs.readdir(generatedRoot, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    if (!/^urp-[^/]+$/i.test(entry.name)) continue;
-    const manifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
-    // eslint-disable-next-line no-await-in-loop
-    if (await exists(manifestPath)) out.push(entry.name);
-  }
-  return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
-}
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -171,7 +144,7 @@ async function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
   const generatedRoot = path.join(repoRoot, "book", "public", "generated");
-  const versionDirs = await listVersionDirs(generatedRoot);
+  const versionDirs = await listViewerV2VersionDirs(generatedRoot);
   if (versionDirs.length === 0) {
     process.stdout.write("[check-intellisense-v2] skip: no viewer-v2 manifests\n");
     return;
@@ -183,7 +156,7 @@ async function main() {
     process.stdout.write(
       `[check-intellisense-v2] ok version=${result.versionDir} symbols=${result.symbols} refs=${result.references} `
       + `calls=${result.calls} reads=${result.reads} writes=${result.writes} overloadNames=${result.overloadedNames} `
-      + `path=${toPosix(path.relative(repoRoot, result.manifestPath))}\n`,
+      + `path=${toPosixPath(path.relative(repoRoot, result.manifestPath))}\n`,
     );
   }
 }

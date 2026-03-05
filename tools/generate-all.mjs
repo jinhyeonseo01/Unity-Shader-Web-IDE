@@ -8,23 +8,17 @@ import {
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
 import { formatLocalDate } from "./_lib/date-format.mjs";
+import { parseCliArgsWithHandlers } from "./_lib/cli-args.mjs";
 
 function parseCliArgs(argv) {
-  const result = {
-    unityProjectRoot: ".",
-  };
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    const next = argv[i + 1];
-    const consumeNext = () => {
-      i += 1;
-      return next;
-    };
-    if (token === "--unity-project-root" || token === "-UnityProjectRoot") {
+  return parseCliArgsWithHandlers(argv, { unityProjectRoot: "." }, {
+    "--unity-project-root": (result, consumeNext) => {
       result.unityProjectRoot = consumeNext() || ".";
-    }
-  }
-  return result;
+    },
+    "-UnityProjectRoot": (result, consumeNext) => {
+      result.unityProjectRoot = consumeNext() || ".";
+    },
+  });
 }
 
 async function ensureDir(targetPath) {

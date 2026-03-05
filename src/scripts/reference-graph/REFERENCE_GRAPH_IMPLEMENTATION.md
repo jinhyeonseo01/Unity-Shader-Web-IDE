@@ -1,7 +1,7 @@
 ---
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
-updated: 2026-03-04
+updated: 2026-03-05
 spec_version: 2
 ---
 
@@ -49,7 +49,7 @@ Compatibility pointer:
 
 - Pan/zoom/drag on graph canvas.
 - Root switching from node/search/history.
-- In IDE-embedded graph host (`.shader-viewer-v2-graph-root`), node file-link action navigates to v2 code viewer route (`/ide` or `/en/ide`) with `?file=<fileId>`.
+- In IDE-embedded graph host (`.shader-viewer-v2-graph-root`), node file-link action navigates to v2 code viewer route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
 - In non-IDE hosts, node file-link action keeps using manifest `routePath` navigation.
 - Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.

@@ -22,6 +22,6 @@ description: "Include-based shader reference graph view for Unity urp-17.3.0."
 
 > The graph explores downstream/upstream references using include relationships only.
 
-- Generated on: 2026-03-04
+- Generated on: 2026-03-06
 - Default target version: `urp-17.3.0`
 - Web IDE: [/ide/](/ide/)

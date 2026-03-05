@@ -109,7 +109,7 @@ const alternateLocaleUrls = docsSeo.alternateLocaleUrls;
 const ogLocaleAlternates = docsSeo.ogLocaleAlternates;
 const seoRobots = docsSeo.robots;
 const xDefaultUrl = docsSeo.xDefaultUrl;
-const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url);
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
 const quickLinks = QUICK_LINKS.map((item) => ({
   href: withLocalePrefix(item.href, locale),
   label: item.label[locale],

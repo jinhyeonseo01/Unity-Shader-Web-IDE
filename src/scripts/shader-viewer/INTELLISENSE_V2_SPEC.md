@@ -227,7 +227,7 @@ Notifications:
 - In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
 - In narrow mobile layout (`max-width: 640px`), topbar switches to two rows (feature tabs first, locale/github controls second) so feature navigation remains readable.
 - IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
-- IDE route HTML should publish social preview image metadata (`og:image`, `twitter:image`) using shared site OG asset (`/images/ogImage.webp`) and `twitter:card=summary_large_image`.
+- IDE route HTML should publish social preview image metadata (`og:image`, `twitter:image`) using shared site OG asset (`/images/ogImage.jpg`) and `twitter:card=summary_large_image`; file asset URLs must not append a trailing slash.
 - IDE route HTML shell should expose a `<noscript>` fallback summary for non-JS crawlers/basic browsers, including representative URP/Core shader file IDs and route links (`code/workspaces/index/graph/docs`).
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.

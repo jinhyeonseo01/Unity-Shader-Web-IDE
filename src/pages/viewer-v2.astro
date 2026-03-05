@@ -1,20 +1,8 @@
 ---
 import "../styles/site.css";
-
-function normalizeSeoPath(pathname: string): string {
-  const normalized = String(pathname || "/").trim();
-  if (!normalized || normalized === "/") return "/";
-  return `${normalized.replace(/\/+$/, "")}/`;
-}
-
-function toAbsoluteSeoUrl(pathname: string): string {
-  const normalizedPath = normalizeSeoPath(pathname);
-  return Astro.site
-    ? new URL(normalizedPath, Astro.site).toString()
-    : new URL(normalizedPath, Astro.url).toString();
-}
+import { toAbsoluteSeoUrl } from "../lib/seo";
 const redirectPath = "/ide/";
-const canonicalUrl = toAbsoluteSeoUrl(redirectPath);
+const canonicalUrl = toAbsoluteSeoUrl(redirectPath, Astro.site, Astro.url, "route");
 ---
 
 <!doctype html>

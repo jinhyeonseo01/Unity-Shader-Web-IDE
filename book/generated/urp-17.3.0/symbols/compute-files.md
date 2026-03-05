@@ -5,7 +5,7 @@ description: "Unity urp-17.3.0 URP/Core .compute 파일별 심볼(함수/구조�
 
 # URP Compute Files Index
 
-- 생성일: 2026-03-04
+- 생성일: 2026-03-06
 - URP 버전: "17.3.0"
 - Core 버전: "17.3.0"
 - URP 소스: `D:/Files/_Projects/_Github IOs/Learning-Modern-Unity-Shaders/Packages/com.unity.render-pipelines.universal`

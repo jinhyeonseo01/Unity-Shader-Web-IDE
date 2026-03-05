@@ -11,28 +11,30 @@ import {
   resolveGeneratedPipelineContext,
 } from "./_lib/generated-pipeline-context.mjs";
 import { formatLocalDate } from "./_lib/date-format.mjs";
+import { parseCliArgsWithHandlers } from "./_lib/cli-args.mjs";
 
 function parseCliArgs(argv) {
-  const result = {
-    unityProjectRoot: ".",
-    outputPath: "book/generated/urp-lit-map.md",
-  };
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    const next = argv[i + 1];
-    const consumeNext = () => {
-      i += 1;
-      return next;
-    };
-    if (token === "--unity-project-root" || token === "-UnityProjectRoot") {
-      result.unityProjectRoot = consumeNext() || ".";
-    } else if (token === "--output-path" || token === "-OutputPath") {
-      result.outputPath = consumeNext() || result.outputPath;
-    }
-  }
-
-  return result;
+  return parseCliArgsWithHandlers(
+    argv,
+    {
+      unityProjectRoot: ".",
+      outputPath: "book/generated/urp-lit-map.md",
+    },
+    {
+      "--unity-project-root": (result, consumeNext) => {
+        result.unityProjectRoot = consumeNext() || ".";
+      },
+      "-UnityProjectRoot": (result, consumeNext) => {
+        result.unityProjectRoot = consumeNext() || ".";
+      },
+      "--output-path": (result, consumeNext) => {
+        result.outputPath = consumeNext() || result.outputPath;
+      },
+      "-OutputPath": (result, consumeNext) => {
+        result.outputPath = consumeNext() || result.outputPath;
+      },
+    },
+  );
 }
 
 async function ensureDir(targetPath) {

@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzlibSync, zlibSync } from "fflate";
 import { parseViewerV2WorkbenchPageId, type ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import { resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore } from "../../shared/url/site-origin";
 import {
   createVirtualFile,
   createVirtualFolder,
@@ -164,23 +165,7 @@ export function parseDeepLinkStateFromUrl(url: URL = new URL(window.location.hre
 }
 
 export function resolveConfiguredSiteOrigin(doc: Document = document, fallbackOrigin = window.location.origin): string {
-  const canonicalHref = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || "";
-  if (canonicalHref) {
-    try {
-      return new URL(canonicalHref).origin;
-    } catch {
-      // fall through
-    }
-  }
-  const ogUrl = doc.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content || "";
-  if (ogUrl) {
-    try {
-      return new URL(ogUrl).origin;
-    } catch {
-      // fall through
-    }
-  }
-  return fallbackOrigin;
+  return resolveConfiguredSiteOriginCore(doc, fallbackOrigin);
 }
 
 export function buildWorkspaceSharePayload(input: WorkspaceShareBuildInput): WorkspaceSharePayloadV1 {

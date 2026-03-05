@@ -15,6 +15,7 @@ import { MoreHorizontal } from "lucide";
 import { registerShaderLanguages, SHADER_VIEWER_THEME } from "./languages";
 import { loadMonacoFromCdn } from "./monaco-cdn";
 import { copyText } from "../shared/clipboard";
+import { resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore } from "../shared/url/site-origin";
 
 type MonacoLike = any;
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -1371,23 +1372,7 @@ function updateUrl(
 }
 
 function resolveConfiguredSiteOrigin(): string {
-  const canonicalHref = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || "";
-  if (canonicalHref) {
-    try {
-      return new URL(canonicalHref).origin;
-    } catch {
-      // fall through
-    }
-  }
-  const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content || "";
-  if (ogUrl) {
-    try {
-      return new URL(ogUrl).origin;
-    } catch {
-      // fall through
-    }
-  }
-  return window.location.origin;
+  return resolveConfiguredSiteOriginCore(document, window.location.origin);
 }
 
 function resolveShareSymbolId(

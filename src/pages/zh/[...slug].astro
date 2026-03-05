@@ -1,45 +1,13 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import type { DocEntry } from "../../lib/docs";
-import { getAllDocs } from "../../lib/docs";
-import { routePathToSlug } from "../../lib/doc-routes";
-import { renderMarkdown, type TocItem } from "../../lib/markdown";
-import { isLocalizedContentAvailable, withLocalePrefix } from "../../lib/i18n";
-import { localizeDocForLocale } from "../../lib/generated-doc-localize";
-
-type PageProps = {
-  docs: DocEntry[];
-  doc: DocEntry;
-  localizedTitle: string;
-  localizedDescription: string;
-  html: string;
-  toc: TocItem[];
-  localizedContentAvailable: boolean;
-};
+import { withLocalePrefix } from "../../lib/i18n";
+import {
+  buildLocalizedDocStaticPaths,
+  type LocalizedDocPageProps as PageProps,
+} from "../../lib/localized-doc-page";
 
 export async function getStaticPaths() {
-  const docs = getAllDocs();
-
-  return docs
-    .filter((doc) => doc.routePath !== "/")
-    .map((doc) => {
-      const slug = routePathToSlug(doc.routePath);
-      const localized = localizeDocForLocale(doc, "zh");
-      const rendered = renderMarkdown(localized.content, doc.relativePath, "zh");
-      const localizedContentAvailable = isLocalizedContentAvailable(doc.relativePath, "zh");
-      return {
-        params: { slug },
-        props: {
-          docs,
-          doc,
-          localizedTitle: localized.title,
-          localizedDescription: localized.description,
-          html: rendered.html,
-          toc: rendered.toc,
-          localizedContentAvailable,
-        } satisfies PageProps,
-      };
-    });
+  return buildLocalizedDocStaticPaths("zh");
 }
 
 const {

@@ -3,6 +3,7 @@ import {
   getOgLocaleByLocale,
   normalizeSeoPath as normalizeSeoPathBase,
   toAbsoluteSeoUrl as toAbsoluteSeoUrlBase,
+  type SeoPathKind,
 } from "./seo";
 
 export type IdeLocale = "ko" | "en" | "zh" | "ja";
@@ -117,6 +118,11 @@ export function normalizeSeoPath(pathname: string): string {
   return normalizeSeoPathBase(pathname);
 }
 
-export function toAbsoluteSeoUrl(pathname: string, astroSite: URL | undefined, astroUrl: URL): string {
-  return toAbsoluteSeoUrlBase(pathname, astroSite, astroUrl);
+export function toAbsoluteSeoUrl(
+  pathname: string,
+  astroSite: URL | undefined,
+  astroUrl: URL,
+  kind: SeoPathKind = "route",
+): string {
+  return toAbsoluteSeoUrlBase(pathname, astroSite, astroUrl, kind);
 }

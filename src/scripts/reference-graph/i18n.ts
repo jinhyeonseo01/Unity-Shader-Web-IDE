@@ -1,3 +1,5 @@
+import { normalizeLocaleCode } from "../../lib/locale-core";
+
 export type ReferenceGraphLocale = "ko" | "en" | "zh" | "ja";
 
 export type RefGraphTextParams = Record<string, string | number>;
@@ -212,11 +214,7 @@ const REFERENCE_GRAPH_TEXT = {
 export type ReferenceGraphTextKey = keyof (typeof REFERENCE_GRAPH_TEXT)["en"];
 
 export function parseReferenceGraphLocale(value: unknown): ReferenceGraphLocale {
-  const normalized = String(value || "").trim().toLowerCase();
-  if (normalized.startsWith("en")) return "en";
-  if (normalized.startsWith("zh")) return "zh";
-  if (normalized.startsWith("ja")) return "ja";
-  return "ko";
+  return normalizeLocaleCode(value);
 }
 
 export function resolveReferenceGraphLocale(root: HTMLElement): ReferenceGraphLocale {

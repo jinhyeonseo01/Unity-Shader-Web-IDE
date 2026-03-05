@@ -182,6 +182,7 @@ import {
 } from "./graph/events";
 import { copyText } from "../shared/clipboard";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
+import { normalizeLocaleCode } from "../../lib/locale-core";
 import {
   buildQuickStartGroups,
   isQuickStartTabId,
@@ -328,11 +329,7 @@ function normalizeRoutePath(pathname: string): string {
 }
 
 function parseViewerLocale(value: unknown): ViewerV2Locale {
-  const normalized = String(value || "").trim().toLowerCase();
-  if (normalized === "en" || normalized === "en-us" || normalized === "en-gb") return "en";
-  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") return "zh";
-  if (normalized === "ja" || normalized === "ja-jp") return "ja";
-  return "ko";
+  return normalizeLocaleCode(value);
 }
 
 function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
