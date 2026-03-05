@@ -15,38 +15,38 @@ const IDE_PAGE_TITLE_SUFFIX: Record<IdeWorkbenchPage, string> = {
 
 const IDE_SEO_DESCRIPTIONS: Record<IdeLocale, Record<IdeWorkbenchPage, string>> = {
   ko: {
-    code: "Unity Shader Web IDE. URP/Core 셰이더를 웹에서 탐색하고, 정의 이동·자동완성·하이라이팅을 포함한 인텔리센스로 빠르게 확인할 수 있는 Shader Viewer V2.",
-    edit: "Unity Shader Web IDE Workspaces. 가상 Assets 폴더 트리에서 셰이더 파일을 생성/편집하고 URP/Core 인텔리센스를 함께 활용할 수 있는 작업 모드입니다.",
+    code: "Unity Shader Web IDE Intellisense: 최신 유니티 6 URP/HLSL 셰이더 코드 읽기, 정의/참조 이동, 자동완성, 그래프 탐색으로 학습 효율을 높여보세요.",
+    edit: "Unity Shader Web IDE Intellisense. Workspaces에서 가상 Assets 트리 셰이더를 생성/편집하고 ZIP 내보내기/불러오기를 함께 사용하는 작업 모드.",
     index:
-      "Unity Shader Web IDE index. Schema 4.0 심볼 인덱스를 검색하고 종류별로 필터링해 정의 위치를 Viewer 탭으로 바로 이동할 수 있습니다.",
+      "Unity Shader Web IDE Intellisense. Schema 4.0 심볼 인덱스를 검색/필터링하고 정의 위치를 Viewer 탭으로 즉시 이동하는 Index 탭.",
     graph:
-      "Unity Shader Web IDE Graph. Schema 4.0 include graph를 기반으로 파일 간 include 관계를 탐색하고 루트 파일을 중심으로 흐름을 확인할 수 있습니다.",
-    docs: "Unity Shader Web IDE documents. IDE 도움말을 문서 사이트맵과 마크다운 본문으로 확인할 수 있는 문서 탭입니다.",
+      "Unity Shader Web IDE Intellisense. Schema 4.0 include graph로 파일 의존성을 추적하고 루트 중심 include 흐름을 확인하는 Graph 탭.",
+    docs: "Unity Shader Web IDE Intellisense. Workspaces, 단축키, 트러블슈팅을 포함한 IDE 도움말을 문서 사이트맵과 마크다운 본문으로 제공.",
   },
   en: {
-    code: "Unity Shader Web IDE for URP/Core shaders. Explore files with go-to-definition, completion, highlighting, and fast worker-based IntelliSense in Shader Viewer V2.",
-    edit: "Unity Shader Web IDE Workspaces mode. Create and edit virtual Assets tree shader files with URP/Core IntelliSense and export/import ZIP workflows.",
+    code: "Unity Shader Web IDE Intellisense: Study the latest Unity 6 URP/HLSL shaders with code reading, go-to-definition/references, completion, and graph exploration.",
+    edit: "Unity Shader Web IDE Intellisense. Workspaces mode for creating and editing virtual Assets tree shader files with ZIP export/import workflows.",
     index:
-      "Unity Shader Web IDE index tab. Search schema 4.0 symbols, filter by kind, and jump directly to source locations in the Viewer tab.",
+      "Unity Shader Web IDE Intellisense. Index tab for searching schema 4.0 symbols, filtering by kind, and jumping directly to source locations.",
     graph:
-      "Unity Shader Web IDE graph tab. Explore include relationships with the schema 4.0 reference graph and inspect root-centric file flow.",
-    docs: "Unity Shader Web IDE documents tab. Browse IDE help content through a sitemap and markdown-rendered pages.",
+      "Unity Shader Web IDE Intellisense. Graph tab for exploring schema 4.0 include relationships and inspecting root-centric file flow.",
+    docs: "Unity Shader Web IDE Intellisense. Documents tab for Workspaces guides, shortcuts, and troubleshooting in markdown help pages.",
   },
   zh: {
-    code: "Unity Shader Web IDE。可在浏览器中探索 URP/Core 着色器，并使用定义跳转、自动补全与高亮等 IntelliSense 功能。",
-    edit: "Unity Shader Web IDE Workspaces 模式。可在虚拟 Assets 树中创建/编辑着色器文件，并配合 URP/Core IntelliSense。",
-    index: "Unity Shader Web IDE Index 标签页。可搜索 Schema 4.0 符号、按类型筛选，并直接跳转到 Viewer 源码位置。",
-    graph: "Unity Shader Web IDE Graph 标签页。基于 Schema 4.0 引用图探索 include 关系并查看以根文件为中心的依赖流。",
-    docs: "Unity Shader Web IDE Documents 标签页。通过站点地图与 Markdown 正文浏览 IDE 帮助文档。",
+    code: "Unity Shader Web IDE Intellisense：面向最新 Unity 6 URP/HLSL 着色器学习，支持代码阅读、定义/引用跳转、自动补全与图谱探索。",
+    edit: "Unity Shader Web IDE Intellisense。Workspaces 模式可在虚拟 Assets 树中创建/编辑着色器，并支持 ZIP 导入导出。",
+    index: "Unity Shader Web IDE Intellisense。Index 标签页可搜索 Schema 4.0 符号、按类型筛选并直接跳转到 Viewer 源码位置。",
+    graph: "Unity Shader Web IDE Intellisense。Graph 标签页基于 Schema 4.0 引用图追踪 include 关系与根文件依赖流。",
+    docs: "Unity Shader Web IDE Intellisense。Documents 标签页集中提供 Workspaces、快捷键与故障排查文档。",
   },
   ja: {
-    code: "Unity Shader Web IDE。ブラウザ上で URP/Core シェーダーを探索し、定義ジャンプ・補完・ハイライト付き IntelliSense を利用できます。",
-    edit: "Unity Shader Web IDE Workspaces モード。仮想 Assets ツリーでシェーダーファイルを作成/編集し、URP/Core IntelliSense と連携できます。",
+    code: "Unity Shader Web IDE Intellisense: 最新 Unity 6 の URP/HLSL シェーダー学習向けに、コード読解・定義/参照ジャンプ・補完・グラフ探索を提供。",
+    edit: "Unity Shader Web IDE Intellisense。Workspaces モードで仮想 Assets ツリーのシェーダー作成/編集と ZIP 入出力を利用可能。",
     index:
-      "Unity Shader Web IDE Index タブ。Schema 4.0 シンボルを検索し、種類で絞り込んで Viewer のソース位置へ直接移動できます。",
+      "Unity Shader Web IDE Intellisense。Index タブで Schema 4.0 シンボルを検索・絞り込み、Viewer のソース位置へ直接移動。",
     graph:
-      "Unity Shader Web IDE Graph タブ。Schema 4.0 リファレンスグラフで include 関係を追跡し、ルート中心の依存フローを確認できます。",
-    docs: "Unity Shader Web IDE Documents タブ。サイトマップと Markdown 本文で IDE ヘルプドキュメントを閲覧できます。",
+      "Unity Shader Web IDE Intellisense。Graph タブで Schema 4.0 参照グラフの include 関係とルート中心の依存フローを確認。",
+    docs: "Unity Shader Web IDE Intellisense。Documents タブで Workspaces 手順、ショートカット、トラブルシュートを閲覧可能。",
   },
 };
 
@@ -57,4 +57,3 @@ export function getIdeSeo(locale: IdeLocale, workbenchPage: IdeWorkbenchPage): I
     description: IDE_SEO_DESCRIPTIONS[locale][workbenchPage],
   };
 }
-

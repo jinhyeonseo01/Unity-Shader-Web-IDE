@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-05
-spec_version: 5
+spec_version: 7
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -224,6 +224,8 @@ Notifications:
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
 - Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
+- In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
+- IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).

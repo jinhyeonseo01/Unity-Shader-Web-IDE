@@ -2006,7 +2006,7 @@
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-topbar-counter {
-      font-size: 0.58rem;
+      display: none;
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-language-label-text {
