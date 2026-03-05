@@ -1,8 +1,12 @@
 ---
 import "../styles/site.css";
 import { resolveViewerPageContext } from "../lib/viewer-page";
-import { getSiteName } from "../lib/site-config";
+import { getSiteName, SITE_OG_IMAGE } from "../lib/site-config";
 import { renderMarkdown } from "../lib/markdown";
+import {
+  IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
+  getIdeNoscriptText,
+} from "../lib/ide-noscript-i18n";
 import {
   IDE_DEFAULT_LOCALE,
   IDE_LOCALE_ORDER,
@@ -62,9 +66,18 @@ const xDefaultUrl = toAbsoluteSeoUrl(
   Astro.site,
   Astro.url,
 );
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url);
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
 const ogLocaleAlternates = getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
+const noscriptText = getIdeNoscriptText(locale);
+const noscriptPages: IdeWorkbenchPage[] = ["code", "edit", "index", "graph", "docs"];
+const noscriptRoutes: Array<{ href: string; label: string }> = [
+  ...noscriptPages.map((page) => ({
+    href: getIdePageRoute(locale, page),
+    label: noscriptText.routeLabels[page],
+  })),
+];
 
 try {
   const context = resolveViewerPageContext();
@@ -107,14 +120,43 @@ function serializeJsonForScript(value: ViewerHelpCatalog): string {
     <meta property="og:title" content={seoTitle} />
     <meta property="og:description" content={seoDescription} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={seoImageUrl} />
+    <meta property="og:image:alt" content={seoTitle} />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={seoTitle} />
     <meta name="twitter:description" content={seoDescription} />
+    <meta name="twitter:image" content={seoImageUrl} />
 
     <title>{seoTitle}</title>
   </head>
   <body class="shader-viewer-ide-page">
+    <noscript>
+      <main class="shader-viewer-ide-noscript">
+        <h1>{noscriptText.heading}</h1>
+        <p>{noscriptText.description}</p>
+        <p>{noscriptText.note}</p>
+
+        <h2>{noscriptText.filesHeading}</h2>
+        <ul>
+          {IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS.map((fileId) => (
+            <li>
+              <code>{fileId}</code>
+            </li>
+          ))}
+        </ul>
+
+        <h2>{noscriptText.routesHeading}</h2>
+        <ul>
+          {noscriptRoutes.map((route) => (
+            <li>
+              <a href={route.href}>{route.label}</a>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </noscript>
+
     {
       viewerVersion ? (
         <div
