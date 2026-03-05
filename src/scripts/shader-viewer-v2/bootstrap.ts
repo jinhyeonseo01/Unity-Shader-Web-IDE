@@ -78,10 +78,10 @@ import {
   resetSymbolIndexQueryCache,
   type SymbolIndexQueryCache,
 } from "./index/symbol-index-query";
-import {
-  getViewerHelpCatalog,
-  type ViewerHelpCatalog,
-  type ViewerHelpDoc,
+import type {
+  ViewerHelpCatalog,
+  ViewerHelpDoc,
+  ViewerHelpLocale,
 } from "./docs/help-docs";
 import { renderHelpMarkdown } from "./docs/markdown-renderer";
 import {
@@ -315,6 +315,8 @@ const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.goToDeclaration",
   "editor.action.openDeclarationToTheSide",
 ] as const;
+const PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS = 3000;
+const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
 let definitionNavigationDebugEnabledCache: boolean | null = null;
 
 function normalizeRoutePath(pathname: string): string {
@@ -581,6 +583,19 @@ function parsePreloadedHelpCatalog(root: HTMLElement, locale: ViewerV2Locale): V
   } catch (error) {
     console.warn("[shader-viewer-v2] failed to parse preloaded help catalog", error);
     return null;
+  }
+}
+
+async function loadHelpCatalogFallback(locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
+  try {
+    const module = await import("./docs/help-docs");
+    return module.getViewerHelpCatalog(locale);
+  } catch (error) {
+    console.warn("[shader-viewer-v2] failed to load fallback help catalog", error);
+    return {
+      locale,
+      sections: [],
+    };
   }
 }
 
@@ -3490,6 +3505,28 @@ async function requestProjectSymbolHydration(state: RuntimeState): Promise<void>
   }
 }
 
+function scheduleProjectSymbolHydration(state: RuntimeState): void {
+  const requestIdle =
+    "requestIdleCallback" in window
+      ? (window.requestIdleCallback?.bind(window) as
+          | ((callback: IdleRequestCallback, options?: IdleRequestOptions) => number)
+          | undefined)
+      : undefined;
+  if (requestIdle) {
+    requestIdle(
+      () => {
+        void requestProjectSymbolHydration(state);
+      },
+      { timeout: PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS },
+    );
+    return;
+  }
+
+  window.setTimeout(() => {
+    void requestProjectSymbolHydration(state);
+  }, PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS);
+}
+
 async function registerProviders(state: RuntimeState): Promise<void> {
   const monaco = state.monaco;
   const tokenTypeIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenTypes.map((item, index) => [item, index]));
@@ -4517,7 +4554,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const deepLink = parseDeepLinkStateFromUrl();
   const deepLinkHelpDocId = parseHelpDocIdFromUrl();
   const preloadedHelpCatalog = parsePreloadedHelpCatalog(root, locale);
-  const helpCatalog = preloadedHelpCatalog || getViewerHelpCatalog(locale);
+  const helpCatalog = preloadedHelpCatalog || await loadHelpCatalogFallback(locale);
   const helpDocsById = new Map<string, ViewerHelpDoc>();
   for (const section of helpCatalog.sections) {
     for (const doc of section.docs) {
@@ -4720,7 +4757,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     }
   }
 
-  void requestProjectSymbolHydration(state);
+  scheduleProjectSymbolHydration(state);
 }
 
 export async function mountShaderCodeViewersV2(roots: HTMLElement[]): Promise<void> {
