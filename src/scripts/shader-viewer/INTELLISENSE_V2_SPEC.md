@@ -36,7 +36,8 @@ Non-scope: v1 viewer bootstrap.
   - `/ja/ide/index/`
   - `/ja/ide/graph/`
   - `/ja/ide/docs/`
-- Legacy `/viewer-v2` routes redirect to `/ide`.
+- Legacy `/viewer` and `/viewer-v2` routes redirect to locale-matching `/ide` targets.
+- Legacy redirect routes must stay out of sitemap emission and should expose `noindex,follow` with canonical target hints.
 
 ## 2. Architecture
 
