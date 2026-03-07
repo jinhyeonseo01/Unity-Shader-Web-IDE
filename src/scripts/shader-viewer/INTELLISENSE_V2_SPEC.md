@@ -245,6 +245,10 @@ Notifications:
   - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
   - Documents page renders a heading-based TOC sidebar that auto-enables on sufficient docs-surface width and auto-hides on narrow widths.
   - TOC active marker follows scroll with offset-aware tolerance and applies bottom-range closest-heading snap so click-jump + top spacing stay consistent even near document end.
+- Initial IDE HTML should keep an off-screen SEO/accessibility scaffold outside the JS root:
+  - hidden `h1` using the route SEO title
+  - crawlable related links (`home`, `quick start`, `roadmap`, IDE subpages)
+  - `application/ld+json` describing the IDE as a `WebApplication` plus localized breadcrumb data
 
 ## 9.1 Index Page Flow
 

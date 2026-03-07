@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import { withLocalePrefix } from "../lib/i18n";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import { getSiteName, SITE_OG_IMAGE, TECH_BLOG_OG_PROFILE_IMAGE } from "../lib/site-config";
 import { renderMarkdown } from "../lib/markdown";
@@ -32,6 +33,16 @@ interface Props {
   seoDescription: string;
   initialEditable?: boolean;
 }
+
+type IdeSeoScaffoldText = {
+  appLabel: string;
+  internalLinksLabel: string;
+  homeLabel: string;
+  quickStartLabel: string;
+  roadmapLabel: string;
+  browserRequirements: string;
+  featureList: string[];
+};
 
 const {
   locale,
@@ -80,6 +91,143 @@ const noscriptRoutes: Array<{ href: string; label: string }> = [
     label: noscriptText.routeLabels[page],
   })),
 ];
+const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
+  ko: {
+    appLabel: "Unity Web Shader IDE",
+    internalLinksLabel: "IDE 관련 링크",
+    homeLabel: "홈",
+    quickStartLabel: "빠른 시작",
+    roadmapLabel: "학습 로드맵",
+    browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
+    featureList: [
+      "Unity 6 URP/Core 셰이더 코드 탐색",
+      "정의/참조 이동과 자동완성",
+      "워크스페이스 편집과 ZIP 가져오기/내보내기",
+      "심볼 인덱스와 include 그래프 탐색",
+    ],
+  },
+  en: {
+    appLabel: "Unity Web Shader IDE",
+    internalLinksLabel: "Related IDE links",
+    homeLabel: "Home",
+    quickStartLabel: "Quick Start",
+    roadmapLabel: "Learning Roadmap",
+    browserRequirements: "Requires JavaScript and a modern browser.",
+    featureList: [
+      "Unity 6 URP/Core shader source browsing",
+      "Go to definition, references, and completion",
+      "Workspace editing with ZIP import and export",
+      "Symbol index and include graph exploration",
+    ],
+  },
+  zh: {
+    appLabel: "Unity Web Shader IDE",
+    internalLinksLabel: "IDE 相关链接",
+    homeLabel: "首页",
+    quickStartLabel: "快速开始",
+    roadmapLabel: "学习路线图",
+    browserRequirements: "需要 JavaScript 与现代浏览器。",
+    featureList: [
+      "浏览 Unity 6 URP/Core 着色器源码",
+      "定义/引用跳转与自动补全",
+      "工作区编辑与 ZIP 导入导出",
+      "符号索引与 include 图谱浏览",
+    ],
+  },
+  ja: {
+    appLabel: "Unity Web Shader IDE",
+    internalLinksLabel: "IDE 関連リンク",
+    homeLabel: "ホーム",
+    quickStartLabel: "クイックスタート",
+    roadmapLabel: "学習ロードマップ",
+    browserRequirements: "JavaScript と最新ブラウザが必要です。",
+    featureList: [
+      "Unity 6 URP/Core シェーダーソース閲覧",
+      "定義/参照ジャンプと補完",
+      "ワークスペース編集と ZIP 入出力",
+      "シンボル index と include グラフ探索",
+    ],
+  },
+};
+const seoScaffoldText = seoScaffoldTextByLocale[locale];
+const localizedHomePath = withLocalePrefix("/", locale);
+const seoSupportLinks: Array<{ href: string; label: string }> = [
+  { href: localizedHomePath, label: seoScaffoldText.homeLabel },
+  { href: withLocalePrefix("/00-getting-started", locale), label: seoScaffoldText.quickStartLabel },
+  { href: withLocalePrefix("/00-roadmap", locale), label: seoScaffoldText.roadmapLabel },
+];
+const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
+  ...route,
+  absoluteHref: toAbsoluteSeoUrl(route.href, Astro.site, Astro.url, "route"),
+}));
+const ideCodeUrl = toAbsoluteSeoUrl(getIdePageRoute(locale, "code"), Astro.site, Astro.url, "route");
+const ideStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
+    name: seoScaffoldText.appLabel,
+    alternateName: seoTitle,
+    url: canonicalUrl,
+    description: seoDescription,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    browserRequirements: seoScaffoldText.browserRequirements,
+    inLanguage: htmlLang,
+    isAccessibleForFree: true,
+    image: seoImageUrl,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: getSiteName(locale),
+      url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+      logo: {
+        "@type": "ImageObject",
+        url: seoLogoUrl,
+      },
+    },
+    featureList: seoScaffoldText.featureList,
+    hasPart: noscriptRoutesAbsolute.map((route) => ({
+      "@type": "WebPage",
+      name: route.label,
+      url: route.absoluteHref,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: seoScaffoldText.homeLabel,
+        item: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: seoScaffoldText.appLabel,
+        item: ideCodeUrl,
+      },
+      ...(workbenchPage === "code"
+        ? []
+        : [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: noscriptText.routeLabels[workbenchPage],
+              item: canonicalUrl,
+            },
+          ]),
+    ],
+  },
+];
+const ideStructuredDataJson = serializeJsonForScript(ideStructuredData);
 
 try {
   const context = resolveViewerPageContext();
@@ -89,7 +237,7 @@ try {
   resolveError = error instanceof Error ? error.message : String(error);
 }
 
-function serializeJsonForScript(value: ViewerHelpCatalog): string {
+function serializeJsonForScript(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -132,8 +280,28 @@ function serializeJsonForScript(value: ViewerHelpCatalog): string {
     <meta name="twitter:image" content={seoImageUrl} />
 
     <title>{seoTitle}</title>
+    <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
   </head>
   <body class="shader-viewer-ide-page">
+    {/* Keep a crawlable heading/link scaffold outside the fullscreen JS app shell. */}
+    <div class="sr-only" data-ide-seo-scaffold>
+      <h1>{seoTitle}</h1>
+      <p>{seoDescription}</p>
+      <nav aria-label={seoScaffoldText.internalLinksLabel}>
+        <ul>
+          {seoSupportLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+          {noscriptRoutes.map((route) => (
+            <li>
+              <a href={route.href}>{route.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
     <noscript>
       <main class="shader-viewer-ide-noscript">
         <h1>{noscriptText.heading}</h1>
