@@ -1,14 +1,18 @@
 import type { ViewerV2Location } from "../../types";
 import { IndexStore } from "../index-store";
+import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
 
-export function resolveDefinitions(
+export async function resolveDefinitions(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
-): ViewerV2Location[] {
-  const engine = createQueryEngine(store, fileId);
+  control?: RequestControl,
+): Promise<ViewerV2Location[]> {
+  control?.throwIfCanceled("definition:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) return [];
+  await control?.yieldCheckpoint("definition:engine-ready");
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
   if (context.kind === "IncludeLiteral") {
@@ -27,7 +31,9 @@ export function resolveDefinitions(
     }
   }
 
+  await control?.yieldCheckpoint("definition:context-ready");
   const candidates = engine.resolveIdentifierCandidates(position);
   if (candidates.length === 0) return [];
+  await control?.yieldCheckpoint("definition:candidates-ready");
   return engine.toLocations(candidates.slice(0, 20), position);
 }

@@ -1,6 +1,6 @@
 import type { ViewerV2Diagnostic } from "../../types";
 import { IndexStore } from "../index-store";
-import { createQueryEngine } from "../semantic/query-engine";
+import { createQueryEngineSync } from "../semantic/query-engine";
 import { collectReachableMacroNameSet, collectReachableTypeNameSet } from "../semantic/intellisense-context";
 import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 import { resolveCallDiagnostics } from "./diagnostics/call-pass";
@@ -14,7 +14,7 @@ import {
 } from "./diagnostics/shared";
 
 export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2Diagnostic[] {
-  const engine = createQueryEngine(store, fileId);
+  const engine = createQueryEngineSync(store, fileId);
   if (!engine) return [];
 
   const doc = engine.doc;

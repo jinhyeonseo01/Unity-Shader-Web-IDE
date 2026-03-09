@@ -2,6 +2,7 @@ import type { ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
 import { HLSL_INTRINSIC_NAMES } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
+import type { RequestControl } from "../request-control";
 import type { DocumentIndex } from "../types";
 import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
 
@@ -238,16 +239,20 @@ function collectMemberCandidates(
   return dedupe(out).slice(0, 250);
 }
 
-export function resolveCompletions(
+export async function resolveCompletions(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
-): ViewerV2CompletionItem[] {
-  const engine = createQueryEngine(store, fileId);
+  control?: RequestControl,
+): Promise<ViewerV2CompletionItem[]> {
+  control?.throwIfCanceled("completion:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) return [];
+  await control?.yieldCheckpoint("completion:engine-ready");
   const doc = engine.doc;
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
+  await control?.yieldCheckpoint("completion:context-ready");
 
   if (context.kind === "IncludeLiteral") {
     return collectIncludeCandidates(store, context.activePrefix);
@@ -262,10 +267,13 @@ export function resolveCompletions(
     return collectSemanticCandidates(store, context.activePrefix);
   }
   if (context.kind === "MemberAccess" && context.memberExpression) {
+    await control?.yieldCheckpoint("completion:member-access");
     return collectMemberCandidates(engine, context.memberExpression, context.activePrefix, position.line, position.col);
   }
   if (context.kind === "TypePos") {
+    await control?.yieldCheckpoint("completion:type-candidates");
     return collectTypeCandidates(store, doc, context.activePrefix);
   }
+  await control?.yieldCheckpoint("completion:value-candidates");
   return collectValueCandidates(store, doc, context.activePrefix, position.line);
 }

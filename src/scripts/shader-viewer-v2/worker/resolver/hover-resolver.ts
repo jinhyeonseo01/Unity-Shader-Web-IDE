@@ -1,6 +1,7 @@
 import type { ViewerV2Hover, ViewerV2Symbol } from "../../types";
 import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
+import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
 import type { QueryContextKind } from "../router/context-router";
 import { isBuiltinSymbol } from "../semantic/symbol-visibility";
@@ -218,18 +219,22 @@ function symbolMarkdown(store: IndexStore, symbol: ViewerV2Symbol): string[] {
   return lines;
 }
 
-export function resolveHover(
+export async function resolveHover(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
-): ViewerV2Hover | null {
-  const engine = createQueryEngine(store, fileId);
+  control?: RequestControl,
+): Promise<ViewerV2Hover | null> {
+  control?.throwIfCanceled("hover:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) return null;
+  await control?.yieldCheckpoint("hover:engine-ready");
   const context = engine.getContext(position);
   if (context.kind === "Comment") return null;
 
   const wordInfo = engine.getWord(position);
   if (!wordInfo) return null;
+  await control?.yieldCheckpoint("hover:context-ready");
   const callProbeCols = collectCallProbeCols(context.lineText, position.col, wordInfo.endCol);
   let call: ReturnType<typeof engine.resolveCall> = null;
   for (const probeCol of callProbeCols) {
@@ -241,6 +246,7 @@ export function resolveHover(
   const callCandidates = call && call.call.name === wordInfo.word
     ? call.ranked.filter(isCallableSymbol)
     : [];
+  await control?.yieldCheckpoint("hover:candidates-ready");
   const resolvedCandidates = callCandidates.length > 0
     ? callCandidates
     : sortHoverFallbackCandidates(
@@ -249,6 +255,7 @@ export function resolveHover(
       engine.includeTargets,
       position.line,
     );
+  control?.throwIfCanceled("hover:finalize");
   const symbol = resolvedCandidates[0];
   if (!symbol) return null;
   return {

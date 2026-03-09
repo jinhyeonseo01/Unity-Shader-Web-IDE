@@ -11,6 +11,7 @@ import { typeDistance } from "./type-system";
 import type { DocumentIndex } from "../types";
 import { buildIncludeLookup, normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
 import { isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
+import type { RequestControl } from "../request-control";
 
 export type QueryEngineCallContext = {
   name: string;
@@ -46,6 +47,15 @@ export type QueryEngine = {
   ): ViewerV2Symbol[];
   toLocations(symbols: ViewerV2Symbol[], position: { line: number; col: number }): ViewerV2Location[];
   lineBranchState(line: number): "active" | "inactive" | "unknown";
+};
+
+type QueryEnginePreparedState = {
+  doc: DocumentIndex;
+  includeTargets: Set<string>;
+  includeLookup: ReturnType<typeof buildIncludeLookup>;
+  identifierResolverContext: ReturnType<typeof createIdentifierResolverContext>;
+  knownFileIds: Set<string>;
+  knownFiles: string[];
 };
 
 function includeLocationAtCursor(
@@ -347,7 +357,7 @@ function compareTuple(
   return a[5].localeCompare(b[5]);
 }
 
-export function createQueryEngine(store: IndexStore, fileId: string): QueryEngine | null {
+function prepareQueryEngineState(store: IndexStore, fileId: string): QueryEnginePreparedState | null {
   const doc = store.getDocument(fileId);
   if (!doc) return null;
 
@@ -359,6 +369,29 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
     knownFileIds.add(openDoc.fileId);
   }
   const knownFiles = [...knownFileIds];
+  return {
+    doc,
+    includeTargets,
+    includeLookup,
+    identifierResolverContext,
+    knownFileIds,
+    knownFiles,
+  };
+}
+
+function buildQueryEngine(
+  store: IndexStore,
+  fileId: string,
+  prepared: QueryEnginePreparedState,
+): QueryEngine {
+  const {
+    doc,
+    includeTargets,
+    includeLookup,
+    identifierResolverContext,
+    knownFileIds,
+    knownFiles,
+  } = prepared;
 
   const resolveIncludeTarget = (
     position: { line: number; col: number },
@@ -578,4 +611,23 @@ export function createQueryEngine(store: IndexStore, fileId: string): QueryEngin
       return "unknown";
     },
   };
+}
+
+export function createQueryEngineSync(store: IndexStore, fileId: string): QueryEngine | null {
+  const prepared = prepareQueryEngineState(store, fileId);
+  if (!prepared) return null;
+  return buildQueryEngine(store, fileId, prepared);
+}
+
+export async function createQueryEngine(
+  store: IndexStore,
+  fileId: string,
+  control?: RequestControl,
+): Promise<QueryEngine | null> {
+  control?.throwIfCanceled("query-engine:start");
+  const prepared = prepareQueryEngineState(store, fileId);
+  if (!prepared) return null;
+  await control?.yieldCheckpoint("query-engine:prepared");
+  control?.throwIfCanceled("query-engine:build");
+  return buildQueryEngine(store, fileId, prepared);
 }

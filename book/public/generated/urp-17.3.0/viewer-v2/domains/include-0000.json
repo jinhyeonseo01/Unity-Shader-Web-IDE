@@ -1,8 +1,8 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-05T15:27:33.618Z",
+  "generatedAt": "2026-03-09T15:46:08.472Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-06T00:27",
+  "buildVersion": "2026-03-10T00:46",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "include",
   "chunkKey": "include-0000",

@@ -15,7 +15,8 @@ import type {
 import type { UnityLanguageCatalog } from "./language/catalog";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
-import { ShaderViewerV2LsClient } from "./ls/client";
+import { isLsRequestCancelledError, ShaderViewerV2LsClient } from "./ls/client";
+import type { LSRequestMap } from "./ls/protocol";
 import {
   loadProjectSymbolsWithCache,
   type ViewerV2SymbolLoadMessages,
@@ -3032,6 +3033,117 @@ async function flushPendingDocumentUpdate(state: RuntimeState, fileId: string): 
   await sendDocumentUpdate(state, fileId);
 }
 
+type MonacoCancellationTokenLike = {
+  isCancellationRequested?: boolean;
+};
+
+type InteractiveRequestSnapshot = {
+  fileId: string;
+  requestKey: string;
+  requestGeneration: number;
+  requestEpoch: number;
+  requestVersion: number;
+  requestUri: string;
+};
+
+type InteractiveLsMethod =
+  | "getCompletions"
+  | "getHover"
+  | "getDefinitions"
+  | "getReferences"
+  | "getSignatureHelp"
+  | "getSemanticTokens";
+
+function isCancellationRequested(token: MonacoCancellationTokenLike | null | undefined): boolean {
+  return token?.isCancellationRequested === true;
+}
+
+function captureInteractiveRequestSnapshot(
+  state: RuntimeState,
+  model: any,
+  fileId: string,
+  requestKey: string,
+  requestGeneration: number,
+): InteractiveRequestSnapshot {
+  return {
+    fileId,
+    requestKey,
+    requestGeneration,
+    requestEpoch: state.projectConfigEpoch,
+    requestVersion: state.modelVersionByFileId.get(fileId) || 1,
+    requestUri: String(model?.uri || ""),
+  };
+}
+
+function isInteractiveRequestStale(
+  state: RuntimeState,
+  snapshot: InteractiveRequestSnapshot,
+): boolean {
+  const currentVersion = state.modelVersionByFileId.get(snapshot.fileId) || 1;
+  const currentFileIdByUri = state.modelFileIdByUri.get(snapshot.requestUri) || snapshot.fileId;
+  return state.projectConfigInFlight
+    || snapshot.requestEpoch !== state.projectConfigEpoch
+    || snapshot.requestVersion !== currentVersion
+    || currentFileIdByUri !== snapshot.fileId
+    || state.lsClient.getLatestGeneration(snapshot.requestKey) !== snapshot.requestGeneration;
+}
+
+async function prepareInteractiveFileRequest(
+  state: RuntimeState,
+  fileId: string,
+  token: MonacoCancellationTokenLike | null | undefined,
+  options?: {
+    preloadIncludes?: boolean;
+    flushPendingUpdate?: boolean;
+  },
+): Promise<boolean> {
+  if (isCancellationRequested(token)) return false;
+  if (options?.preloadIncludes) {
+    await preloadIncludeDocumentsForFile(state, fileId);
+    if (isCancellationRequested(token)) return false;
+  }
+  if (options?.flushPendingUpdate !== false) {
+    await flushPendingDocumentUpdate(state, fileId);
+    if (isCancellationRequested(token)) return false;
+  }
+  return !isCancellationRequested(token);
+}
+
+async function requestInteractiveLs<M extends InteractiveLsMethod>(
+  state: RuntimeState,
+  model: any,
+  requestKey: string,
+  method: M,
+  payload: LSRequestMap[M]["payload"],
+  token: MonacoCancellationTokenLike | null | undefined,
+): Promise<LSRequestMap[M]["result"] | null> {
+  if (isCancellationRequested(token)) return null;
+  try {
+    const promise = state.lsClient.request(method, payload, {
+      cancelToken: token,
+      requestKey,
+      dropStale: true,
+    });
+    const snapshot = captureInteractiveRequestSnapshot(
+      state,
+      model,
+      payload.fileId,
+      requestKey,
+      state.lsClient.getLatestGeneration(requestKey),
+    );
+    const result = await promise;
+    if (isInteractiveRequestStale(state, snapshot)) {
+      return null;
+    }
+    return result;
+  } catch (error) {
+    if (isLsRequestCancelledError(error) || isCancellationRequested(token)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
   const existing = state.updateTimers.get(fileId);
   if (existing) {
@@ -3594,41 +3706,51 @@ async function registerProviders(state: RuntimeState): Promise<void> {
   const languageIds = ["hlsl", "shaderlab"];
   for (const languageId of languageIds) {
     monaco.languages.registerDefinitionProvider(languageId, {
-      provideDefinition: async (model: any, position: any) => {
+      provideDefinition: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "definition");
         if (!fileId) return [];
-        const locations = await resolveDefinitionLocationsAtPosition(state, fileId, position, {
+        const locations = await resolveDefinitionLocationsAtPosition(state, model, fileId, position, {
           source: "provider-definition",
           preloadIncludes: true,
           flushPendingUpdate: true,
+          cancelToken: token,
+          requestKey: `definition:${fileId}`,
         });
         return resolveMonacoLocations(locations);
       },
     });
 
     monaco.languages.registerReferenceProvider(languageId, {
-      provideReferences: async (model: any, position: any) => {
+      provideReferences: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "references");
         if (!fileId) return [];
-        await preloadIncludeDocumentsForFile(state, fileId);
-        await flushPendingDocumentUpdate(state, fileId);
-        const locations = await state.lsClient.request("getReferences", {
+        const requestKey = `references:${fileId}`;
+        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
+          preloadIncludes: true,
+          flushPendingUpdate: true,
+        });
+        if (!ready) return [];
+        const locations = await requestInteractiveLs(state, model, requestKey, "getReferences", {
           fileId,
           position: toWorkerPosition(position),
-        });
+        }, token);
+        if (!locations) return [];
         return resolveMonacoLocations(locations);
       },
     });
 
     monaco.languages.registerHoverProvider(languageId, {
-      provideHover: async (model: any, position: any) => {
+      provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "hover");
         if (!fileId) return null;
-        await flushPendingDocumentUpdate(state, fileId);
-        const hover = await state.lsClient.request("getHover", {
+        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
+          flushPendingUpdate: true,
+        });
+        if (!ready) return null;
+        const hover = await requestInteractiveLs(state, model, `hover:${fileId}`, "getHover", {
           fileId,
           position: toWorkerPosition(position),
-        });
+        }, token);
         if (!hover) return null;
         return {
           range: toMonacoRange(monaco, hover.range),
@@ -3639,15 +3761,19 @@ async function registerProviders(state: RuntimeState): Promise<void> {
 
     monaco.languages.registerCompletionItemProvider(languageId, {
       triggerCharacters: [".", ":", "[", "#", "_"],
-      provideCompletionItems: async (model: any, position: any) => {
+      provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "completion");
         if (!fileId) return { suggestions: [] };
-        await preloadIncludeDocumentsForFile(state, fileId);
-        await flushPendingDocumentUpdate(state, fileId);
-        const items = await state.lsClient.request("getCompletions", {
+        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
+          preloadIncludes: true,
+          flushPendingUpdate: true,
+        });
+        if (!ready) return { suggestions: [] };
+        const items = await requestInteractiveLs(state, model, `completion:${fileId}`, "getCompletions", {
           fileId,
           position: toWorkerPosition(position),
-        });
+        }, token);
+        if (!items) return { suggestions: [] };
         const suggestions = items.map((item) => ({
           label: item.label,
           kind:
@@ -3678,14 +3804,21 @@ async function registerProviders(state: RuntimeState): Promise<void> {
     monaco.languages.registerSignatureHelpProvider(languageId, {
       signatureHelpTriggerCharacters: ["(", ","],
       signatureHelpRetriggerCharacters: [","],
-      provideSignatureHelp: async (model: any, position: any) => {
+      provideSignatureHelp: async (
+        model: any,
+        position: any,
+        token: MonacoCancellationTokenLike,
+      ) => {
         const fileId = tryGetModelFileId(model, "signature-help");
         if (!fileId) return { value: null, dispose: () => {} };
-        await flushPendingDocumentUpdate(state, fileId);
-        const help = await state.lsClient.request("getSignatureHelp", {
+        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
+          flushPendingUpdate: true,
+        });
+        if (!ready) return { value: null, dispose: () => {} };
+        const help = await requestInteractiveLs(state, model, `signature-help:${fileId}`, "getSignatureHelp", {
           fileId,
           position: toWorkerPosition(position),
-        });
+        }, token);
         if (!help) return { value: null, dispose: () => {} };
         return {
           value: {
@@ -3732,33 +3865,33 @@ async function registerProviders(state: RuntimeState): Promise<void> {
         tokenTypes: [...SEMANTIC_TOKEN_LEGEND.tokenTypes],
         tokenModifiers: [...SEMANTIC_TOKEN_LEGEND.tokenModifiers],
       }),
-      provideDocumentSemanticTokens: async (model: any) => {
+      provideDocumentSemanticTokens: async (
+        model: any,
+        _lastResultId: any,
+        token: MonacoCancellationTokenLike,
+      ) => {
         const fileId = tryGetModelFileId(model, "semantic-tokens");
         if (!fileId) {
           return { data: new Uint32Array() };
         }
-        const requestEpoch = state.projectConfigEpoch;
-        const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
-        const requestUri = String(model?.uri || "");
         try {
-          const semantic = await state.lsClient.request("getSemanticTokens", { fileId });
-          const encoded = encodeSemanticTokens(semantic);
-          const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
-          const currentFileIdByUri = state.modelFileIdByUri.get(requestUri) || fileId;
-          const stale = state.projectConfigInFlight
-            || requestEpoch !== state.projectConfigEpoch
-            || requestVersion !== currentVersion
-            || currentFileIdByUri !== fileId;
-          if (stale) {
+          const semantic = await requestInteractiveLs(state, model, `semantic-tokens:${fileId}`, "getSemanticTokens", { fileId }, token);
+          if (!semantic) {
             return {
               data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array(),
             };
           }
+          const encoded = encodeSemanticTokens(semantic);
           state.semanticTokenCacheByFileId.set(fileId, encoded);
           return {
             data: encoded,
           };
         } catch (error) {
+          if (isLsRequestCancelledError(error) || isCancellationRequested(token)) {
+            return {
+              data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array(),
+            };
+          }
           console.warn("[shader-viewer-v2] semantic token request failed", { fileId, error });
           return {
             data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array(),
@@ -3813,27 +3946,36 @@ function traceDefinitionNavigation(
 
 async function resolveDefinitionLocationsAtPosition(
   state: RuntimeState,
+  model: any,
   fileId: string,
   position: { lineNumber: number; column: number },
   options?: {
     source?: DefinitionNavigationSource;
     preloadIncludes?: boolean;
     flushPendingUpdate?: boolean;
+    cancelToken?: MonacoCancellationTokenLike | null;
+    requestKey?: string;
   },
 ): Promise<ViewerV2Location[]> {
   const source = options?.source || "provider-definition";
   const preloadIncludes = options?.preloadIncludes !== false;
   const flushPendingUpdate = options?.flushPendingUpdate !== false;
-  if (preloadIncludes) {
-    await preloadIncludeDocumentsForFile(state, fileId);
+  const cancelToken = options?.cancelToken || null;
+  const requestKey = options?.requestKey || `definition:${fileId}`;
+  const ready = await prepareInteractiveFileRequest(state, fileId, cancelToken, {
+    preloadIncludes,
+    flushPendingUpdate,
+  });
+  if (!ready) {
+    return [];
   }
-  if (flushPendingUpdate) {
-    await flushPendingDocumentUpdate(state, fileId);
-  }
-  const locations = await state.lsClient.request("getDefinitions", {
+  const locations = await requestInteractiveLs(state, model, requestKey, "getDefinitions", {
     fileId,
     position: toWorkerPosition(position),
-  });
+  }, cancelToken);
+  if (!locations) {
+    return [];
+  }
   traceDefinitionNavigation(source, "resolve", {
     fileId,
     line: position.lineNumber,
@@ -3861,7 +4003,7 @@ async function runGoToDefinitionFromEditor(state: RuntimeState, source: Definiti
     return;
   }
   try {
-    const locations = await resolveDefinitionLocationsAtPosition(state, fileId, position, {
+    const locations = await resolveDefinitionLocationsAtPosition(state, model, fileId, position, {
       source,
       preloadIncludes: true,
       flushPendingUpdate: true,

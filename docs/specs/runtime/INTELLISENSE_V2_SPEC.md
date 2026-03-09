@@ -223,6 +223,7 @@ Notifications:
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
+- Interactive LS read requests (`completion`/`hover`/`definition`/`references`/`signature help`/`semantic tokens`) should use request-keyed stale-response coalescing (`feature:fileId`) plus worker `cancelRequest` propagation so superseded cursor requests do not keep winning or consuming worker time.
 - Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
 - In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
@@ -281,6 +282,8 @@ Notifications:
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
 - Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
 - Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards and reuse the latest non-stale encoded token buffer for that file.
+- Main-thread interactive providers should thread Monaco cancellation tokens into the LS client, stop after preload/flush when the token is already canceled, and treat canceled/stale responses as empty/null fallbacks rather than warning paths.
+- Worker interactive providers/resolvers should support cooperative partial preemption through request checkpoints (`createQueryEngine`, context routing, candidate ranking, final payload mapping) while keeping diagnostics and document-update paths on the existing non-cancelable lane.
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
 - For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
 - Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
@@ -315,6 +318,7 @@ Notifications:
 4. Schema 4.0 paths are canonical for v2 runtime.
 5. Deep-link query `file` + `line` + `col` must position Monaco cursor to the requested location on initial load.
 6. On tab switch and file-id remap (move/rename), runtime must keep URL `?file=` synced with current editor file.
+7. Interactive read responses must be dropped when request generation, project config epoch, model version, or model-uri-to-file mapping no longer match the in-flight request snapshot.
 
 ## 12. Generation/Validation Entry Points
 

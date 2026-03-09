@@ -1,5 +1,6 @@
 import type { ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
+import type { RequestControl } from "../request-control";
 import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
 import {
   collectReachableMacroNameSet,
@@ -273,8 +274,13 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
   }
 }
 
-export function resolveSemanticTokens(store: IndexStore, fileId: string): ViewerV2SemanticTokens {
-  const engine = createQueryEngine(store, fileId);
+export async function resolveSemanticTokens(
+  store: IndexStore,
+  fileId: string,
+  control?: RequestControl,
+): Promise<ViewerV2SemanticTokens> {
+  control?.throwIfCanceled("semantic-tokens:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) {
     return {
       tokenTypes: [...TOKEN_TYPES],
@@ -282,6 +288,7 @@ export function resolveSemanticTokens(store: IndexStore, fileId: string): Viewer
       tokens: [],
     };
   }
+  await control?.yieldCheckpoint("semantic-tokens:engine-ready");
   const doc = engine.doc;
   const lexicalSet = store.getLexicalSet();
   const knownTypeBuckets = collectReachableTypeNameBuckets(store, doc);
@@ -311,6 +318,7 @@ export function resolveSemanticTokens(store: IndexStore, fileId: string): Viewer
     lexicalSet,
     isMaskedByLexicalContext,
   });
+  await control?.yieldCheckpoint("semantic-tokens:scan-ready");
 
   applyDeclarationTokens({
     doc,
@@ -337,6 +345,7 @@ export function resolveSemanticTokens(store: IndexStore, fileId: string): Viewer
       attachBranchModifier,
     });
   }
+  await control?.yieldCheckpoint("semantic-tokens:semantic-pass");
   applyMacroHighlightTokens({
     scannedTokens,
     preprocessorTokens,
@@ -352,6 +361,7 @@ export function resolveSemanticTokens(store: IndexStore, fileId: string): Viewer
     addToken,
     attachBranchModifier,
   });
+  await control?.yieldCheckpoint("semantic-tokens:macro-type-pass");
   applyBindingClassificationTokens({
     store,
     engine,
@@ -359,6 +369,8 @@ export function resolveSemanticTokens(store: IndexStore, fileId: string): Viewer
     addToken,
     attachBranchModifier,
   });
+  await control?.yieldCheckpoint("semantic-tokens:binding-pass");
+  control?.throwIfCanceled("semantic-tokens:finalize");
 
   return {
     tokenTypes: [...TOKEN_TYPES],

@@ -143,6 +143,11 @@ export type LSErrorResponse = {
   error: string;
 };
 
+export type LSCancelRequest = {
+  type: "cancelRequest";
+  requestId: number;
+};
+
 export type LSNotification = {
   type: "publishDiagnostics";
   payload: {
@@ -152,4 +157,4 @@ export type LSNotification = {
 };
 
 export type LSWorkerIncoming = LSResponse | LSErrorResponse | LSNotification;
-export type LSWorkerOutgoing = LSAnyRequest;
+export type LSWorkerOutgoing = LSAnyRequest | LSCancelRequest;

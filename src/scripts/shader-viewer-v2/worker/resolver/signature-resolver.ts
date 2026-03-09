@@ -1,6 +1,7 @@
 import type { ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import { splitTopLevelCommaSegments } from "../semantic/signature-utils";
+import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
 
 function toSignature(symbol: ViewerV2Symbol) {
@@ -19,18 +20,23 @@ function toSignature(symbol: ViewerV2Symbol) {
   };
 }
 
-export function resolveSignatureHelp(
+export async function resolveSignatureHelp(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
-): ViewerV2SignatureHelp | null {
-  const engine = createQueryEngine(store, fileId);
+  control?: RequestControl,
+): Promise<ViewerV2SignatureHelp | null> {
+  control?.throwIfCanceled("signature:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) return null;
+  await control?.yieldCheckpoint("signature:engine-ready");
   const context = engine.getContext(position);
   if (context.kind === "Comment") return null;
 
+  await control?.yieldCheckpoint("signature:context-ready");
   const call = engine.resolveCall(position);
   if (!call || call.ranked.length === 0) return null;
+  await control?.yieldCheckpoint("signature:call-ready");
 
   return {
     signatures: call.ranked.slice(0, 12).map(toSignature),

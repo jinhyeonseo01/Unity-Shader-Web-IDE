@@ -1,6 +1,13 @@
 /// <reference lib="webworker" />
 
-import type { LSAnyRequest, LSResponse, LSErrorResponse, LSMethod, LSNotification } from "../ls/protocol";
+import type {
+  LSAnyRequest,
+  LSCancelRequest,
+  LSResponse,
+  LSErrorResponse,
+  LSMethod,
+  LSNotification,
+} from "../ls/protocol";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
 import { provideCompletions } from "./providers/completion";
@@ -12,10 +19,12 @@ import { provideDocumentSymbols } from "./providers/document-symbols";
 import { provideDiagnostics } from "./providers/diagnostics";
 import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
 import { provideSemanticTokens } from "./providers/semantic-tokens";
+import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const store = new IndexStore();
+const activeRequests = new Map<number, { canceled: boolean }>();
 
 function resolveIncludeGraph() {
   if (!store.hasConfig()) return [];
@@ -23,6 +32,7 @@ function resolveIncludeGraph() {
 }
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
+  if (activeRequests.get(id)?.canceled) return;
   const message: LSResponse<M> = {
     id,
     ok: true,
@@ -32,6 +42,7 @@ function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result
 }
 
 function respondError(id: number, error: unknown): void {
+  if (activeRequests.get(id)?.canceled || isRequestCancelledError(error)) return;
   const message: LSErrorResponse = {
     id,
     ok: false,
@@ -52,7 +63,32 @@ function publishDiagnostics(fileId: string): void {
   self.postMessage(notification);
 }
 
-function handleRequest(message: LSAnyRequest): void {
+async function handleInteractiveRequest<M extends LSMethod>(
+  message: Extract<LSAnyRequest, { method: M }>,
+  run: (control: RequestControl) => Promise<LSResponse<M>["result"]>,
+): Promise<void> {
+  activeRequests.set(message.id, { canceled: false });
+  const control = createRequestControl(message.id, () => activeRequests.get(message.id)?.canceled === true);
+  try {
+    const result = await run(control);
+    respondOk(message.id, result);
+  } catch (error) {
+    if (isRequestCancelledError(error)) {
+      return;
+    }
+    respondError(message.id, error);
+  } finally {
+    activeRequests.delete(message.id);
+  }
+}
+
+function cancelRequest(message: LSCancelRequest): void {
+  const request = activeRequests.get(message.requestId);
+  if (!request) return;
+  request.canceled = true;
+}
+
+async function handleRequest(message: LSAnyRequest): Promise<void> {
   try {
     switch (message.method) {
       case "configureProject": {
@@ -108,27 +144,27 @@ function handleRequest(message: LSAnyRequest): void {
       }
       case "getCompletions": {
         const payload = message.payload;
-        respondOk(message.id, provideCompletions(store, payload.fileId, payload.position));
+        await handleInteractiveRequest(message, (control) => provideCompletions(store, payload.fileId, payload.position, control));
         return;
       }
       case "getHover": {
         const payload = message.payload;
-        respondOk(message.id, provideHover(store, payload.fileId, payload.position));
+        await handleInteractiveRequest(message, (control) => provideHover(store, payload.fileId, payload.position, control));
         return;
       }
       case "getDefinitions": {
         const payload = message.payload;
-        respondOk(message.id, provideDefinitions(store, payload.fileId, payload.position));
+        await handleInteractiveRequest(message, (control) => provideDefinitions(store, payload.fileId, payload.position, control));
         return;
       }
       case "getReferences": {
         const payload = message.payload;
-        respondOk(message.id, provideReferences(store, payload.fileId, payload.position));
+        await handleInteractiveRequest(message, (control) => provideReferences(store, payload.fileId, payload.position, control));
         return;
       }
       case "getSignatureHelp": {
         const payload = message.payload;
-        respondOk(message.id, provideSignatureHelp(store, payload.fileId, payload.position));
+        await handleInteractiveRequest(message, (control) => provideSignatureHelp(store, payload.fileId, payload.position, control));
         return;
       }
       case "getDocumentSymbols": {
@@ -143,7 +179,7 @@ function handleRequest(message: LSAnyRequest): void {
       }
       case "getSemanticTokens": {
         const payload = message.payload;
-        respondOk(message.id, provideSemanticTokens(store, payload.fileId));
+        await handleInteractiveRequest(message, (control) => provideSemanticTokens(store, payload.fileId, control));
         return;
       }
       case "mapHostToEmbedded": {
@@ -167,6 +203,11 @@ function handleRequest(message: LSAnyRequest): void {
   }
 }
 
-self.addEventListener("message", (event: MessageEvent<LSAnyRequest>) => {
-  handleRequest(event.data);
+self.addEventListener("message", (event: MessageEvent<LSAnyRequest | LSCancelRequest>) => {
+  const message = event.data;
+  if ("type" in message && message.type === "cancelRequest") {
+    cancelRequest(message);
+    return;
+  }
+  void handleRequest(message as LSAnyRequest);
 });

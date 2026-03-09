@@ -1,8 +1,8 @@
-import { createQueryEngine } from "../../semantic/query-engine";
+import type { QueryEngine } from "../../semantic/query-engine";
 import type { ViewerV2Diagnostic } from "../../../types";
 import { makeRange, pushDiagnostic } from "./shared";
 
-type DiagnosticsQueryEngine = NonNullable<ReturnType<typeof createQueryEngine>>;
+type DiagnosticsQueryEngine = QueryEngine;
 
 export function resolveIncludeDiagnostics(
   engine: DiagnosticsQueryEngine,

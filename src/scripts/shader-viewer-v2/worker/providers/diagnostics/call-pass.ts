@@ -1,5 +1,5 @@
 import type { ViewerV2Diagnostic, ViewerV2Symbol } from "../../../types";
-import { createQueryEngine } from "../../semantic/query-engine";
+import type { QueryEngine } from "../../semantic/query-engine";
 import {
   parseParamCountFromSignature,
   parseParamTypesFromSignature,
@@ -15,7 +15,7 @@ import {
   stripLineComment,
 } from "./shared";
 
-type DiagnosticsQueryEngine = NonNullable<ReturnType<typeof createQueryEngine>>;
+type DiagnosticsQueryEngine = QueryEngine;
 
 function collectFunctionCandidates(
   engine: DiagnosticsQueryEngine,

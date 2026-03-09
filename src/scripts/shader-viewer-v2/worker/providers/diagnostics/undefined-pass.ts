@@ -1,5 +1,5 @@
 import type { ViewerV2Diagnostic } from "../../../types";
-import { createQueryEngine } from "../../semantic/query-engine";
+import type { QueryEngine } from "../../semantic/query-engine";
 import {
   findMatchingParen,
   IDENTIFIER_REGEX,
@@ -10,7 +10,7 @@ import {
   stripLineComment,
 } from "./shared";
 
-type DiagnosticsQueryEngine = NonNullable<ReturnType<typeof createQueryEngine>>;
+type DiagnosticsQueryEngine = QueryEngine;
 
 export function resolveUndefinedIdentifierDiagnostics(
   engine: DiagnosticsQueryEngine,

@@ -1,5 +1,6 @@
 import type { ViewerV2Location, ViewerV2Reference } from "../../types";
 import { IndexStore } from "../index-store";
+import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
 
 function referencesToLocations(references: ViewerV2Reference[]): ViewerV2Location[] {
@@ -27,19 +28,23 @@ function dedupeLocations(locations: ViewerV2Location[]): ViewerV2Location[] {
   return out;
 }
 
-export function resolveReferences(
+export async function resolveReferences(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
-): ViewerV2Location[] {
-  const engine = createQueryEngine(store, fileId);
+  control?: RequestControl,
+): Promise<ViewerV2Location[]> {
+  control?.throwIfCanceled("references:start");
+  const engine = await createQueryEngine(store, fileId, control);
   if (!engine) return [];
+  await control?.yieldCheckpoint("references:engine-ready");
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
 
   const wordInfo = engine.getWord(position);
   const symbol = engine.resolveIdentifierCandidates(position, wordInfo?.word)[0];
   if (!symbol) return [];
+  await control?.yieldCheckpoint("references:context-ready");
 
   const refMatches = (reference: ViewerV2Reference) => {
     if (reference.symbolId === symbol.symbolId) return true;
@@ -50,5 +55,6 @@ export function resolveReferences(
 
   const docRefs = engine.doc.references.filter(refMatches);
   const projectRefs = store.getProjectReferencesBySymbolId(symbol.symbolId).filter(refMatches);
+  await control?.yieldCheckpoint("references:collected");
   return dedupeLocations(referencesToLocations([...docRefs, ...projectRefs])).slice(0, 400);
 }
