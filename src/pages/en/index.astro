@@ -1,19 +1,14 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import { getDocsForLocale, getLocalizedDocByRelativePath } from "../../lib/docs";
-import { getSiteDescription, getSiteName } from "../../lib/site-config";
-import { isLocalizedContentAvailable } from "../../lib/i18n";
+import { getDocsForLocale } from "../../lib/docs";
+import { getHomeSeoDescription, getHomeSeoTitle } from "../../lib/site-config";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const locale = "en";
 const docs = await getDocsForLocale(locale);
-const homeDoc = await getLocalizedDocByRelativePath("index.md", locale);
-
-const title = homeDoc?.title ?? getSiteName(locale);
-const description = homeDoc?.description ?? getSiteDescription(locale);
-const localizedContentAvailable = homeDoc
-  ? isLocalizedContentAvailable(homeDoc.relativePath, locale)
-  : false;
+const title = getHomeSeoTitle(locale);
+const description = getHomeSeoDescription(locale);
+const localizedContentAvailable = true;
 ---
 
 <DocsLayout

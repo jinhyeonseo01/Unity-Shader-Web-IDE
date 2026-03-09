@@ -4,7 +4,6 @@ import type { DocEntry } from "../lib/docs";
 import { groupDocsForSidebar } from "../lib/docs";
 import type { TocItem } from "../lib/markdown";
 import {
-  isLocalizedContentAvailable,
   normalizeLocale,
   stripLocalePrefixFromRoute,
   SUPPORTED_LOCALES,
@@ -22,6 +21,7 @@ import {
   getTechBlogUrl,
   TECH_BLOG_OG_PROFILE_IMAGE,
 } from "../lib/site-config";
+import { getSeoRoutePolicy } from "../lib/seo-route-policy.mjs";
 import SidebarNav from "../components/SidebarNav.astro";
 import TocPanel from "../components/TocPanel.astro";
 
@@ -58,6 +58,7 @@ const seoTitle = title?.trim() || getSiteName(locale);
 const seoDescription = description?.trim() || getSiteDescription(locale);
 const ogType = baseRoutePath === "/" ? "website" : "article";
 const showTocPanel = baseRoutePath !== "/";
+const isHomeRoute = baseRoutePath === "/";
 const introLabel = getSiteName(locale);
 const introDescription = getSiteDescription(locale);
 const languageLabel = t(locale, "layout.language.label");
@@ -70,22 +71,17 @@ const sidebarResizeHandleLabel = t(locale, "layout.sidebarResize.handle");
 const chapterNavAriaLabel = t(locale, "layout.chapterNav.aria");
 const chapterPrevLabel = t(locale, "layout.chapterNav.prev");
 const chapterNextLabel = t(locale, "layout.chapterNav.next");
-const relativePath =
-  currentPathLabel.startsWith("book/") ? currentPathLabel.slice("book/".length) : "";
+const routeSeoPolicy = getSeoRoutePolicy(currentRoute);
 const localeEntries = SUPPORTED_LOCALES.map((targetLocale) => ({
   locale: targetLocale,
   href: withLocalePrefix(baseRoutePath, targetLocale),
-  available:
-    targetLocale === locale
-      ? localizedContentAvailable
-      : targetLocale === "ko"
-      ? true
-      : isLocalizedContentAvailable(relativePath, targetLocale),
+  available: getSeoRoutePolicy(withLocalePrefix(baseRoutePath, targetLocale)).indexable,
   label: t(locale, `layout.locale.${targetLocale}`),
 }));
 const docsSeo = buildDocsSeoMetadata({
   locale,
   localizedContentAvailable,
+  indexable: routeSeoPolicy.indexable,
   localeEntries: localeEntries.map((item) => ({
     locale: item.locale,
     href: item.href,
@@ -124,6 +120,9 @@ const prevChapterHref = prevChapterDoc ? withLocalePrefix(prevChapterDoc.routePa
 const nextChapterHref = nextChapterDoc ? withLocalePrefix(nextChapterDoc.routePath, locale) : null;
 const showChapterNavigation = chapterDocIndex >= 0 && (!!prevChapterDoc || !!nextChapterDoc);
 const showPrimaryIdeCta = baseRoutePath === "/";
+const localizedHomeUrl = toAbsoluteSeoUrl(withLocalePrefix("/", locale), Astro.site, Astro.url, "route");
+const docsStructuredData = buildDocsStructuredData();
+const docsStructuredDataJson = docsStructuredData ? serializeJsonForScript(docsStructuredData) : null;
 
 function isChapterDocRelativePath(relativePath: string): boolean {
   if (relativePath.startsWith("imported/")) {
@@ -131,6 +130,88 @@ function isChapterDocRelativePath(relativePath: string): boolean {
   }
   const filename = relativePath.split("/").pop() || "";
   return /^\d{2}-/.test(filename);
+}
+
+function buildDocsStructuredData() {
+  if (!routeSeoPolicy.indexable) {
+    return null;
+  }
+
+  if (routeSeoPolicy.kind === "home") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": `${canonicalUrl}#website`,
+        name: seoTitle,
+        url: canonicalUrl,
+        description: seoDescription,
+        inLanguage: htmlLang,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        name: seoTitle,
+        url: canonicalUrl,
+        description: seoDescription,
+        inLanguage: htmlLang,
+        isPartOf: {
+          "@type": "WebSite",
+          "@id": `${canonicalUrl}#website`,
+        },
+      },
+    ];
+  }
+
+  if (routeSeoPolicy.kind !== "doc") {
+    return null;
+  }
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${canonicalUrl}#webpage`,
+      name: seoTitle,
+      url: canonicalUrl,
+      description: seoDescription,
+      inLanguage: htmlLang,
+      isPartOf: {
+        "@type": "WebSite",
+        name: getSiteName(locale),
+        url: localizedHomeUrl,
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: getSiteName(locale),
+          item: localizedHomeUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: seoTitle,
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ];
+}
+
+function serializeJsonForScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 ---
 
@@ -165,6 +246,9 @@ function isChapterDocRelativePath(relativePath: string): boolean {
     <meta name="twitter:image" content={seoImageUrl} />
 
     <title>{seoTitle}</title>
+    {docsStructuredDataJson && (
+      <script type="application/ld+json" is:inline set:html={docsStructuredDataJson}></script>
+    )}
   </head>
   <body class="min-h-screen bg-shell text-ink antialiased selection:bg-accent-soft selection:text-ink">
     <div
@@ -188,26 +272,52 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         class="min-w-0 px-2 py-4 md:px-5 md:py-6 xl:px-6 xl:py-7 lg:col-start-2"
         data-docs-main
       >
-        <header class="rounded-2xl border border-line/70 bg-white/90 px-5 py-5 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)] md:px-8 md:py-7">
+        <header
+          class:list={[
+            "rounded-2xl border px-5 py-5 md:px-8 md:py-7",
+            isHomeRoute
+              ? "border-[#323236] bg-[#16171a]/94 shadow-[0_28px_72px_-44px_rgba(0,0,0,0.88)]"
+              : "border-line/70 bg-white/90 shadow-[0_20px_50px_-38px_rgba(10,20,30,0.7)]",
+          ]}
+        >
           <div class="flex items-center gap-2">
-            <p class="font-mono text-xs tracking-wide text-muted">{currentPathLabel}</p>
+            <p class:list={["font-mono text-xs tracking-wide", isHomeRoute ? "text-[#9da0a6]" : "text-muted"]}>
+              {currentPathLabel}
+            </p>
             {showMissingLocaleBadge && (
               <span class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-amber-700">
                 {unavailableLabel}
               </span>
             )}
           </div>
-          <h1 class="mt-2 min-w-0 break-words font-sans text-[1.7rem] font-semibold leading-[1.15] tracking-tight text-ink [overflow-wrap:anywhere] md:text-[clamp(1.95rem,2.8vw,3.15rem)]">
+          <h1
+            class:list={[
+              "mt-2 min-w-0 break-words font-sans text-[1.7rem] font-semibold leading-[1.15] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.95rem,2.8vw,3.15rem)]",
+              isHomeRoute ? "text-[#f3f3f3]" : "text-ink",
+            ]}
+          >
             {title}
           </h1>
           {description && (
-            <p class="mt-3 max-w-4xl text-[0.98rem] leading-7 text-muted md:text-[1.04rem] md:leading-8">
+            <p
+              class:list={[
+                "mt-3 max-w-4xl text-[0.98rem] leading-7 md:text-[1.04rem] md:leading-8",
+                isHomeRoute ? "text-[#b6bcc6]" : "text-muted",
+              ]}
+            >
               {description}
             </p>
           )}
         </header>
 
-        <article class="markdown-body doc-prose mt-6 rounded-2xl border border-line/70 bg-white/92 px-3 py-4 shadow-[0_24px_56px_-42px_rgba(10,20,30,0.7)] md:px-5 md:py-6">
+        <article
+          class:list={[
+            "markdown-body doc-prose mt-6",
+            isHomeRoute
+              ? "rounded-none border-0 bg-transparent px-0 py-0 shadow-none"
+              : "rounded-2xl border border-line/70 bg-white/92 px-3 py-4 shadow-[0_24px_56px_-42px_rgba(10,20,30,0.7)] md:px-5 md:py-6",
+          ]}
+        >
           <slot />
         </article>
 
@@ -250,43 +360,79 @@ function isChapterDocRelativePath(relativePath: string): boolean {
         data-docs-sidebar-column
       >
         <aside class="bg-paper/80 px-2.5 py-3 backdrop-blur lg:h-full lg:overflow-auto lg:px-2.5 lg:py-3.5">
-        <div class="rounded-2xl border border-line/70 bg-white/90 p-4 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]">
-          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <div
+          class:list={[
+            "rounded-2xl border p-4",
+            isHomeRoute
+              ? "border-[#323236] bg-[#16171a]/94 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.88)]"
+              : "border-line/70 bg-white/90 shadow-[0_20px_46px_-32px_rgba(9,18,28,0.5)]",
+          ]}
+        >
+          <p class:list={["font-mono text-[11px] uppercase tracking-[0.16em]", isHomeRoute ? "text-[#9da0a6]" : "text-muted"]}>
             {getSiteName("en")}
           </p>
           <p
-            class="mt-3 text-sm font-semibold text-muted"
+            class:list={["mt-3 text-sm font-semibold", isHomeRoute ? "text-[#9da0a6]" : "text-muted"]}
             data-site-counter
             data-counter-api="/api/site-counter"
           >
-            {siteCounterTotalLabel} : <span class="text-ink" data-site-counter-total>-</span>
-            <span class="px-1.5 text-muted/70">/</span>
-            {siteCounterTodayLabel} : <span class="text-ink" data-site-counter-daily>-</span>
+            {siteCounterTotalLabel} : <span class:list={[isHomeRoute ? "text-[#f3f3f3]" : "text-ink"]} data-site-counter-total>-</span>
+            <span class:list={["px-1.5", isHomeRoute ? "text-[#676b72]" : "text-muted/70"]}>/</span>
+            {siteCounterTodayLabel} : <span class:list={[isHomeRoute ? "text-[#f3f3f3]" : "text-ink"]} data-site-counter-daily>-</span>
           </p>
-          <p class="mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight text-ink">
+          <p
+            class:list={[
+              "mt-2 font-sans text-[1.55rem] leading-[1.15] tracking-tight",
+              isHomeRoute ? "text-[#f3f3f3]" : "text-ink",
+            ]}
+          >
             {introLabel}
           </p>
-          <p class="mt-2 text-sm leading-6 text-muted">{introDescription}</p>
+          <p class:list={["mt-2 text-sm leading-6", isHomeRoute ? "text-[#b6bcc6]" : "text-muted"]}>
+            {introDescription}
+          </p>
           <a
             href={techBlogUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-3 inline-flex w-full items-center gap-3 rounded-xl border border-line/80 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:border-accent/35 hover:bg-accent-soft/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            class:list={[
+              "mt-3 inline-flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none",
+              isHomeRoute
+                ? "border-[#3c3c3c] bg-[#2d2d30] text-[#d4d4d4] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white focus-visible:ring-2 focus-visible:ring-[#007acc]/40"
+                : "border-line/80 bg-white shadow-sm hover:border-accent/35 hover:bg-accent-soft/45 focus-visible:ring-2 focus-visible:ring-accent/40",
+            ]}
           >
             <img
               src={TECH_BLOG_OG_PROFILE_IMAGE}
               alt="Clerin Tech Blog profile"
-              class="h-9 w-9 shrink-0 rounded-full border border-line/80 object-cover"
+              class:list={[
+                "h-9 w-9 shrink-0 rounded-full object-cover",
+                isHomeRoute ? "border border-[#3c3c3c]" : "border border-line/80",
+              ]}
               loading="lazy"
               decoding="async"
             />
             <span class="min-w-0">
-              <span class="block truncate text-sm font-semibold text-ink">{techBlogButtonLabel}</span>
-              <span class="block truncate text-xs text-muted">techblog.clerindev.com</span>
+              <span class:list={["block truncate text-sm font-semibold", isHomeRoute ? "text-[#f3f3f3]" : "text-ink"]}>
+                {techBlogButtonLabel}
+              </span>
+              <span class:list={["block truncate text-xs", isHomeRoute ? "text-[#9da0a6]" : "text-muted"]}>
+                techblog.clerindev.com
+              </span>
             </span>
           </a>
-          <div class="mt-3 rounded-xl border border-line/70 bg-white/85 p-2">
-            <p class="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-muted">
+          <div
+            class:list={[
+              "mt-3 rounded-xl border p-2",
+              isHomeRoute ? "border-[#323236] bg-[#202124]/92" : "border-line/70 bg-white/85",
+            ]}
+          >
+            <p
+              class:list={[
+                "inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.11em]",
+                isHomeRoute ? "text-[#9da0a6]" : "text-muted",
+              ]}
+            >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -305,7 +451,12 @@ function isChapterDocRelativePath(relativePath: string): boolean {
             </p>
             <div class="mt-1.5">
               <select
-                class="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-ink/90 transition-colors hover:border-accent/35 hover:bg-accent-soft/45 focus:border-accent/45 focus:outline-none"
+                class:list={[
+                  "w-full rounded-lg border px-2.5 py-1.5 font-semibold transition-colors focus:outline-none",
+                  isHomeRoute
+                    ? "border-[#3c3c3c] bg-[#2d2d30] text-[0.78rem] text-[#d4d4d4] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white focus:border-[#007acc] focus:bg-[#37373d] focus:text-white"
+                    : "border-line bg-white text-xs text-ink/90 hover:border-accent/35 hover:bg-accent-soft/45 focus:border-accent/45",
+                ]}
                 aria-label={languageLabel}
                 onchange="if (this.value) window.location.assign(this.value);"
               >
@@ -325,7 +476,11 @@ function isChapterDocRelativePath(relativePath: string): boolean {
                 class:list={[
                   "rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.02em] transition-colors",
                   item.href === currentRoute
-                    ? "border-accent/40 bg-accent/10 text-accent-ink"
+                    ? isHomeRoute
+                      ? "border-[#007acc] bg-[#094771] text-white"
+                      : "border-accent/40 bg-accent/10 text-accent-ink"
+                    : isHomeRoute
+                    ? "border-[#3c3c3c] bg-[#2d2d30] text-[#d4d4d4] hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white"
                     : "border-line bg-white text-ink/85 hover:border-accent/35 hover:bg-accent-soft/70",
                 ]}
                 href={item.href}

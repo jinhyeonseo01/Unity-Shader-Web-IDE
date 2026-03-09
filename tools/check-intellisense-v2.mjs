@@ -58,10 +58,22 @@ async function verifyRuntimeSource(repoRoot) {
     "scanner.ts",
   );
   const bootstrapPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap.ts");
+  const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
+  const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
+  const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
+  const preprocessPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "hlsl-preprocessor.ts");
+  const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
+  const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
+  const protocolSource = await fs.readFile(protocolPath, "utf8");
+  const layoutSource = await fs.readFile(layoutPath, "utf8");
+  const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
+  const preprocessSource = await fs.readFile(preprocessPath, "utf8");
+  const workerSource = await fs.readFile(workerPath, "utf8");
+  const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
   assert(bootstrapSource.includes("\"inactive\""), "bootstrap semantic token legend must include 'inactive'");
@@ -83,6 +95,21 @@ async function verifyRuntimeSource(repoRoot) {
     queryEngineSource.includes("isSymbolVisibleInIncludeTargets"),
     "query engine must use include visibility helper for symbol filtering",
   );
+  assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
+  assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
+  assert(preprocessSource.includes("externalDefines"), "preprocessor must accept externalDefines");
+  assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
+  assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
+  assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
+  assert(layoutSource.includes("data-svv2-highlight-settings-preset-list"), "layout must render preset-list host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
+  assert(
+    bootstrapSource.includes("highlight-macro-catalog")
+      && bootstrapSource.includes("setExternalMacros")
+      && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
+    "bootstrap must sync external macros and refresh current context catalog",
+  );
+  assert(macroControlsSource.includes("lit-forwardplus"), "macro-control catalog must define built-in presets");
 }
 
 async function verifyVersion(generatedRoot, versionDir, repoRoot) {

@@ -26,6 +26,7 @@ export type DocsSeoMetadata = {
 type BuildDocsSeoMetadataOptions = {
   locale: SeoLocale;
   localizedContentAvailable: boolean;
+  indexable?: boolean;
   localeEntries: SeoLocaleEntry[];
   astroPathname: string;
   astroSite: URL | undefined;
@@ -108,6 +109,7 @@ export function buildDocsSeoMetadata(options: BuildDocsSeoMetadataOptions): Docs
   const {
     locale,
     localizedContentAvailable,
+    indexable = true,
     localeEntries,
     astroPathname,
     astroSite,
@@ -131,7 +133,7 @@ export function buildDocsSeoMetadata(options: BuildDocsSeoMetadataOptions): Docs
   const ogLocaleAlternates = alternateLocaleUrls
     .filter((item) => item.locale !== seoLocale)
     .map((item) => getOgLocaleByLocale(item.locale));
-  const robots = isFallbackToDefaultLocale
+  const robots = isFallbackToDefaultLocale || !indexable
     ? "noindex,follow,max-image-preview:large"
     : "index,follow,max-image-preview:large";
   return {

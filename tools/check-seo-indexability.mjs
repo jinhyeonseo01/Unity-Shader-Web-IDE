@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  INDEXABLE_HOME_LOCALES,
+  SUPPORTED_SEO_LOCALES,
+  getDocsRouteEntries,
   getRemovedLegacyRoutePaths,
   getRequiredSitemapRoutePaths,
   getSeoRoutePolicy,
@@ -102,6 +105,11 @@ function readCanonicalHref(htmlSource) {
 
 function readTitleText(htmlSource) {
   const match = htmlSource.match(/<title>([\s\S]*?)<\/title>/i);
+  return stripHtmlToText(match?.[1] || "");
+}
+
+function readMetaDescription(htmlSource) {
+  const match = htmlSource.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["'][^>]*>/i);
   return stripHtmlToText(match?.[1] || "");
 }
 
@@ -214,6 +222,40 @@ function checkHomeIdeEmphasis(pathname, htmlSource, errors) {
   }
 }
 
+function checkHomeSeoCopy(pathname, htmlSource, errors) {
+  const titleText = readTitleText(htmlSource);
+  const headingText = readFirstTagText(htmlSource, "h1");
+  const descriptionText = readMetaDescription(htmlSource);
+
+  if (!/Unity Web Shader IDE/i.test(titleText)) {
+    errors.push(`homepage title is not IDE-first enough: ${pathname} -> ${titleText}`);
+  }
+  if (!/Unity Web Shader IDE/i.test(headingText)) {
+    errors.push(`homepage h1 is not IDE-first enough: ${pathname} -> ${headingText}`);
+  }
+  if (!/URP\/Core/i.test(descriptionText) || !/intellisense/i.test(descriptionText)) {
+    errors.push(`homepage description is missing IDE learning keywords: ${pathname} -> ${descriptionText}`);
+  }
+}
+
+function checkHomeStructuredData(pathname, htmlSource, errors) {
+  if (!hasJsonLdType(htmlSource, "WebSite")) {
+    errors.push(`missing WebSite structured data: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "WebPage")) {
+    errors.push(`missing WebPage structured data on home route: ${pathname}`);
+  }
+}
+
+function checkDocStructuredData(pathname, htmlSource, errors) {
+  if (!hasJsonLdType(htmlSource, "WebPage")) {
+    errors.push(`missing WebPage structured data on docs route: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
+    errors.push(`missing BreadcrumbList structured data on docs route: ${pathname}`);
+  }
+}
+
 function collectLegacyRouteMentions() {
   const markdownFiles = publicSurfaceRoots.flatMap((rootDir) =>
     collectFiles(rootDir, (absolutePath) => absolutePath.toLowerCase().endsWith(".md")),
@@ -240,6 +282,16 @@ function collectLegacyRouteMentions() {
 
 function formatFilePath(filePath) {
   return path.relative(repoRoot, filePath).replace(/\\/g, "/");
+}
+
+function withLocalePrefix(routePath, locale) {
+  if (locale === "ko") {
+    return routePath;
+  }
+  if (routePath === "/") {
+    return `/${locale}/`;
+  }
+  return `/${locale}${routePath}`;
 }
 
 function main() {
@@ -313,6 +365,50 @@ function main() {
 
     if (policy.kind === "home") {
       checkHomeIdeEmphasis(url.pathname, htmlSource, errors);
+      checkHomeSeoCopy(url.pathname, htmlSource, errors);
+      checkHomeStructuredData(url.pathname, htmlSource, errors);
+    }
+
+    if (policy.kind === "doc") {
+      checkDocStructuredData(url.pathname, htmlSource, errors);
+    }
+  }
+
+  const explicitNoindexPaths = [
+    ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
+      locale === "ko" ? "/" : `/${locale}/`,
+    ),
+    ...getDocsRouteEntries().flatMap((entry) =>
+      entry.relativePath.startsWith("imported/") &&
+      entry.routePath.split("/").filter(Boolean).length <= 3
+        ? SUPPORTED_SEO_LOCALES.map((locale) => withLocalePrefix(entry.routePath, locale))
+        : [],
+    ),
+  ];
+
+  for (const noindexPath of explicitNoindexPaths) {
+    const exactPath = normalizeExactRoutePath(noindexPath);
+    if (exactSitemapPaths.has(exactPath)) {
+      errors.push(`noindex support route leaked into sitemap: ${exactPath}`);
+    }
+
+    const htmlPath = resolveBuiltHtmlPath(noindexPath);
+    if (!pathExists(htmlPath)) {
+      errors.push(`missing built HTML for noindex route: ${exactPath} -> ${formatFilePath(htmlPath)}`);
+      continue;
+    }
+
+    const htmlSource = fs.readFileSync(htmlPath, "utf8");
+    const robots = readRobotsMeta(htmlSource);
+    if (!/^\s*noindex\b/i.test(robots)) {
+      errors.push(`support route must render noindex: ${exactPath} (${robots || "missing robots"})`);
+    }
+    if (
+      hasJsonLdType(htmlSource, "WebSite") ||
+      hasJsonLdType(htmlSource, "WebPage") ||
+      hasJsonLdType(htmlSource, "BreadcrumbList")
+    ) {
+      errors.push(`noindex support route should not emit indexable structured data: ${exactPath}`);
     }
   }
 

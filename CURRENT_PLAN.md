@@ -14,21 +14,33 @@ status: ready
   - public docs: leading body `h1` normalization and locale-aware internal doc-link rewriting
   - public docs + IDE help: mermaid/code/table presentation shaping
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
+- Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
+  - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and IDE code routes
+  - buildable support surfaces: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs render `noindex` and stay out of sitemap output
+- Indexable home/docs routes now emit route-level structured data:
+  - home: `WebSite` + `WebPage`
+  - docs: `WebPage` + `BreadcrumbList`
+- Root and English home metadata and primary `h1` now frame the site as a `Unity Web Shader IDE` learning surface instead of a generic docs hub.
 - Worker diagnostics are now cache-backed and scheduled in the worker:
   - current file recomputes synchronously on open/update
   - dependent or config-triggered open files refresh asynchronously through a dirty-file queue
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
+- IDE highlight settings now expose real external macro controls in the toolbar popover:
+  - inactive-branch semantic dimming remains default-off and persists through `localStorage`
+  - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
+  - current-context macros are derived from the active `.shader` file or open dependent shader hosts and can be exported/imported as JSON
 - Diagnostics hot-path caches now reuse masked-line/semantic-line inputs per document version and reuse undefined-identifier candidate lookups within a run.
 - Reachable-name cache keys now include source-hash/project-revision inputs so reconfigure/include-graph changes cannot serve stale visibility results.
 - Validation completed:
-  - `pnpm check:intellisense-v2`
-  - `pnpm check`
   - `pnpm build`
   - `pnpm check:seo-indexability`
+  - `pnpm check:intellisense-v2`
+- Current validation gap:
+  - `pnpm check` / `pnpm exec astro check` currently fail in this Windows environment during `astro sync` with `GenerateContentTypesError: spawn EPERM`, so reliable standalone Astro type/content verification is still pending.
 
 ## Next Execution Point
 
-1. Audit the built `dist/**` SEO/indexability surface beyond the current pass/fail guard, then decide whether sitemap eligibility, homepage metadata, docs structured data, or imported-note indexability need a fix tranche.
-2. After the SEO audit scope is clear, plan a product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.
+1. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
+2. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.

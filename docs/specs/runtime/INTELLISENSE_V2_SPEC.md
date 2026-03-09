@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 14
+spec_version: 15
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -63,6 +63,7 @@ Monaco Main Thread
 - Bridge Monaco providers to worker RPC.
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
+- Persist toolbar highlight-settings state for inactive-branch dimming and external macro presets/custom toggles.
 - Topbar includes an English site-counter text (`total: ... today: ...`), locale switch, and an external GitHub profile link action.
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
@@ -192,15 +193,26 @@ Chunking target: ~1MB, stable ordering for low git churn.
 Requests:
 
 - `configureProject`
+- `setExternalMacros`
 - `openDocument`, `updateDocument`, `closeDocument`
 - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`
 - `getSignatureHelp`, `getDocumentSymbols`, `getDiagnostics`
 - `getSemanticTokens`
+- `getMacroControlCatalog`
 - `mapHostToEmbedded`, `mapEmbeddedToHost`
 
 Notifications:
 
 - `publishDiagnostics`
+
+Additional internal request payload contracts:
+
+- `setExternalMacros`
+  - request: `{ enabledMacros: string[] }`
+  - response: `{ ok: true }`
+- `getMacroControlCatalog`
+  - request: `{ fileId: string }`
+  - response: `{ contextMacros: string[]; sourceFileIds: string[] }`
 
 ## 9. Viewer/Workspaces Contract
 
@@ -279,7 +291,17 @@ Notifications:
 - Semantic tokens only for reliable identifier categories (decl/use/member/call).
 - `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
 - Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and to unresolved UPPER_SNAKE_CASE macro-like identifiers (highlight-only fallback).
-- Semantic `inactive` modifier remains emitted from preprocessor branch analysis, but visual dimming is disabled by default; theme may opt in via runtime option (`dimInactiveSemanticTokens`).
+- Semantic `inactive` modifier remains emitted from preprocessor branch analysis. Visual dimming stays disabled by default, but the IDE now exposes a persisted toolbar popover toggle that maps to the runtime theme option (`dimInactiveSemanticTokens`).
+- IDE highlight settings also expose session-scoped external macro controls:
+  - default preset is `baseline-none` (no injected external macros)
+  - built-in presets are exact flat macro sets with no implicit dependency resolution
+  - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
+- Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations are applied.
+- `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
+  - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
+  - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
+  - pure local `.hlsl` `#define` declarations are not listed as macro-control candidates
+- External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift.
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.
 - Comment context suppresses hover/completion/definition/reference/signature.

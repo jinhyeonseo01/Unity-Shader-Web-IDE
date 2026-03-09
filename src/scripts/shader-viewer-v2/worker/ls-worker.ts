@@ -21,6 +21,8 @@ import { clearDiagnosticsComputationCache, provideDiagnostics } from "./provider
 import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
 import { provideSemanticTokens } from "./providers/semantic-tokens";
 import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
+import { buildMacroControlCatalog } from "./macro-control-catalog";
+import type { DocumentIndex } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -40,6 +42,32 @@ let diagnosticsDrainScheduled = false;
 function resolveIncludeGraph() {
   if (!store.hasConfig()) return [];
   return store.getConfig().includeGraph;
+}
+
+function parseIncomingDocument(
+  input: {
+    fileId: string;
+    language: "hlsl" | "shaderlab";
+    source: string;
+    version: number;
+  },
+  previous?: DocumentIndex | null,
+): DocumentIndex {
+  return parseDocument({
+    ...input,
+    includeGraph: resolveIncludeGraph(),
+    previousAst: previous?.ast || null,
+    externalDefines: store.getExternalMacros(),
+  });
+}
+
+function reparseOpenDocumentsWithCurrentMacros(): string[] {
+  const reparsedFileIds: string[] = [];
+  for (const doc of store.getOpenDocuments()) {
+    store.setDocument(parseIncomingDocument(doc, doc));
+    reparsedFileIds.push(doc.fileId);
+  }
+  return reparsedFileIds;
 }
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
@@ -228,15 +256,24 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         respondOk(message.id, { ok: true });
         return;
       }
+      case "setExternalMacros": {
+        const changed = store.setExternalMacros(message.payload.enabledMacros);
+        if (changed) {
+          const openFileIds = reparseOpenDocumentsWithCurrentMacros();
+          clearDiagnosticsComputationCache();
+          for (const fileId of openFileIds) {
+            clearDiagnosticsState(fileId);
+          }
+          bumpDiagnosticsProjectRevision();
+          enqueueDiagnosticsRefresh(openFileIds);
+        }
+        respondOk(message.id, { ok: true });
+        return;
+      }
       case "openDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
-        // Parse with include graph + previous AST snapshot for incremental paths.
-        store.setDocument(parseDocument({
-          ...payload,
-          includeGraph: resolveIncludeGraph(),
-          previousAst: previous?.ast || null,
-        }));
+        store.setDocument(parseIncomingDocument(payload, previous));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
@@ -247,12 +284,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "updateDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
-        // Update current document index first, then refresh dependent include users.
-        store.setDocument(parseDocument({
-          ...payload,
-          includeGraph: resolveIncludeGraph(),
-          previousAst: previous?.ast || null,
-        }));
+        store.setDocument(parseIncomingDocument(payload, previous));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
@@ -305,6 +337,11 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "getSemanticTokens": {
         const payload = message.payload;
         await handleInteractiveRequest(message, (control) => provideSemanticTokens(store, payload.fileId, control));
+        return;
+      }
+      case "getMacroControlCatalog": {
+        const payload = message.payload;
+        respondOk(message.id, buildMacroControlCatalog(store, payload.fileId));
         return;
       }
       case "mapHostToEmbedded": {

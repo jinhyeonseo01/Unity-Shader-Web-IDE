@@ -1,9 +1,9 @@
 ---
-title: "Learning Modern Unity Shaders"
-description: "A technical study site focused on modern Unity URP and advanced shader techniques, covering rendering architecture, ShaderLab, and practical HLSL implementations."
+title: "Learn Unity 6 URP/Core/HLSL in Unity Web Shader IDE"
+description: "Open real Unity 6 URP/Core shaders in the browser and follow intellisense, go-to-definition, graph, and docs in one connected learning flow."
 ---
 
-# Learning Modern Unity Shaders
+# Learn Unity 6 URP/Core/HLSL in Unity Web Shader IDE
 
 ## IDE References
 

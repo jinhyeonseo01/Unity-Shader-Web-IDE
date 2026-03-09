@@ -39,6 +39,86 @@ const EN_TEXT = {
   "layout.toolbar.mode.view": "View",
   "layout.toolbar.export": "Export",
   "layout.toolbar.share": "Copy Link",
+  "layout.highlightSettings.button.label": "Highlight",
+  "layout.highlightSettings.button.title": "Open highlight settings",
+  "layout.highlightSettings.button.aria": "Open highlight settings",
+  "layout.highlightSettings.title": "Highlight Settings",
+  "layout.highlightSettings.description":
+    "Control inactive branch dimming and inject external shader macros that drive branch evaluation, semantic macro highlight, and diagnostics together.",
+  "layout.highlightSettings.inactiveDim.title": "Dim inactive branches",
+  "layout.highlightSettings.inactiveDim.description":
+    "When enabled, identifiers inside inactive #if/#ifdef branches are rendered with a muted semantic overlay.",
+  "layout.highlightSettings.inactiveDim.aria": "Toggle dim inactive branches",
+  "layout.highlightSettings.state.on": "On",
+  "layout.highlightSettings.state.off": "Off",
+  "layout.highlightSettings.presets.title": "Presets",
+  "layout.highlightSettings.presets.description":
+    "Apply a known external-macro bundle first, then fine-tune individual macros below if needed.",
+  "layout.highlightSettings.presets.currentLabel": "Current preset",
+  "layout.highlightSettings.presets.currentValue.loading": "Loading",
+  "layout.highlightSettings.actions.export": "Export JSON",
+  "layout.highlightSettings.actions.import": "Import JSON",
+  "layout.highlightSettings.macros.title": "Macro Controls",
+  "layout.highlightSettings.macros.description":
+    "Toggle external macros that should be treated as active for preprocessor branch evaluation in the current IDE session.",
+  "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
+  "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
+  "layout.highlightSettings.sections.currentContext.description":
+    "Derived from the active .shader file or currently open dependent shader hosts.",
+  "layout.highlightSettings.sections.currentContext.sources": "Source shader hosts ({count}): {files}",
+  "layout.highlightSettings.sections.currentContext.empty":
+    "No open shader host context macros are available for the current file.",
+  "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
+  "layout.highlightSettings.sections.urpLighting.description":
+    "Common URP lighting, shadow, and clustered-light keywords.",
+  "layout.highlightSettings.sections.giProbe.title": "GI / Probe / Screen",
+  "layout.highlightSettings.sections.giProbe.description":
+    "Global illumination, probe volume, and screen-space lighting keywords.",
+  "layout.highlightSettings.sections.materialSurface.title": "Material / Surface",
+  "layout.highlightSettings.sections.materialSurface.description":
+    "Surface feature keywords used by Lit/ComplexLit/Terrain style shader variants.",
+  "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
+  "layout.highlightSettings.sections.enginePlatform.description":
+    "Unity engine and graphics-platform macros that often gate branch flow.",
+  "layout.highlightSettings.sections.savedCustom.title": "Saved Custom",
+  "layout.highlightSettings.sections.savedCustom.description":
+    "Imported or previously toggled custom macros that are not part of the built-in catalog.",
+  "layout.highlightSettings.sections.savedCustom.empty": "No saved custom macros yet.",
+  "layout.highlightSettings.macroDescription.currentContext":
+    "Context-derived external macro from the active shader host setup.",
+  "layout.highlightSettings.macroDescription.urpLighting": "Built-in URP lighting/shadow keyword.",
+  "layout.highlightSettings.macroDescription.giProbe": "Built-in GI, probe, or screen-lighting keyword.",
+  "layout.highlightSettings.macroDescription.materialSurface": "Built-in material or surface feature keyword.",
+  "layout.highlightSettings.macroDescription.enginePlatform": "Built-in Unity engine or graphics-platform keyword.",
+  "layout.highlightSettings.macroDescription.savedCustom":
+    "Custom external macro restored from imported or persisted state.",
+  "layout.highlightSettings.presets.baseline-none.label": "Baseline",
+  "layout.highlightSettings.presets.baseline-none.description": "No injected external macros. Closest to the current default runtime.",
+  "layout.highlightSettings.presets.lit-default.label": "Lit",
+  "layout.highlightSettings.presets.lit-default.description": "Main-light shadows plus standard additional-light URP Lit flow.",
+  "layout.highlightSettings.presets.unlit-default.label": "Unlit",
+  "layout.highlightSettings.presets.unlit-default.description": "Minimal platform baseline without Lit lighting feature keywords.",
+  "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
+  "layout.highlightSettings.presets.complexlit-default.description":
+    "Lit baseline plus clear-coat, metallic, smoothness, and occlusion features.",
+  "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
+  "layout.highlightSettings.presets.terrain-lit-default.description":
+    "Lit baseline plus terrain masking, normals, and lightmap-oriented features.",
+  "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
+  "layout.highlightSettings.presets.lit-lightmapped.description":
+    "Lit baseline with baked lighting, mixed-light, and shadowmask keywords.",
+  "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
+  "layout.highlightSettings.presets.lit-forwardplus.description":
+    "Lit baseline with clustered light loop, cookies, layers, and screen-space passes.",
+  "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
+  "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
+    "Lit baseline with probe-volume lighting at L1.",
+  "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
+  "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
+    "Lit baseline with probe-volume lighting at L2.",
+  "layout.highlightSettings.presets.custom.label": "Custom",
+  "layout.highlightSettings.presets.custom.description":
+    "The current enabled macro set no longer exactly matches a built-in preset.",
   "layout.status.ready": "Ready.",
   "layout.symbols.loading": "Loading symbols... IntelliSense limited",
   "layout.symbols.title": "Project Symbols",
@@ -171,6 +251,13 @@ const EN_TEXT = {
   "status.symbol.retrying": "Retrying symbol load...",
   "status.symbol.retry.button.label": "Retry",
   "status.symbol.retry.button.title": "Retry project symbol loading",
+  "status.highlightSettings.inactiveDim.enabled": "Inactive branch dimming enabled.",
+  "status.highlightSettings.inactiveDim.disabled": "Inactive branch dimming disabled.",
+  "status.highlightSettings.macros.presetApplied": "Highlight preset applied · {preset}",
+  "status.highlightSettings.macros.imported": "Highlight macro settings imported · {count} enabled",
+  "status.highlightSettings.macros.exported": "Highlight macro settings exported · {count} enabled",
+  "status.highlightSettings.macros.importFailed": "Macro import failed · {reason}",
+  "status.highlightSettings.macros.updateFailed": "Macro update failed · {reason}",
 
   "status.localize.alreadyOpened": "Already localized · opened in Workspaces",
   "status.localize.failedNotFound": "Localize failed · file not found.",
@@ -282,6 +369,89 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.toolbar.mode.view": "보기",
   "layout.toolbar.export": "내보내기",
   "layout.toolbar.share": "링크 복사",
+  "layout.highlightSettings.button.label": "하이라이트",
+  "layout.highlightSettings.button.title": "하이라이트 설정 열기",
+  "layout.highlightSettings.button.aria": "하이라이트 설정 열기",
+  "layout.highlightSettings.title": "하이라이트 설정",
+  "layout.highlightSettings.description":
+    "비활성 브랜치 흐리기와 외부 매크로 주입 상태를 함께 제어합니다. 이 상태는 branch 평가, semantic macro highlight, diagnostics에 같이 반영됩니다.",
+  "layout.highlightSettings.inactiveDim.title": "비활성 브랜치 흐리게 표시",
+  "layout.highlightSettings.inactiveDim.description":
+    "켜면 비활성 #if/#ifdef 브랜치 안의 식별자들이 더 어두운 semantic overlay로 표시됩니다.",
+  "layout.highlightSettings.inactiveDim.aria": "비활성 브랜치 흐리게 표시 토글",
+  "layout.highlightSettings.state.on": "켜짐",
+  "layout.highlightSettings.state.off": "꺼짐",
+  "layout.highlightSettings.presets.title": "프리셋",
+  "layout.highlightSettings.presets.description":
+    "대표 외부 매크로 묶음을 먼저 적용한 뒤, 아래에서 개별 매크로를 세부 조정할 수 있습니다.",
+  "layout.highlightSettings.presets.currentLabel": "현재 프리셋",
+  "layout.highlightSettings.presets.currentValue.loading": "불러오는 중",
+  "layout.highlightSettings.actions.export": "JSON 내보내기",
+  "layout.highlightSettings.actions.import": "JSON 가져오기",
+  "layout.highlightSettings.macros.title": "매크로 제어",
+  "layout.highlightSettings.macros.description":
+    "현재 IDE 세션에서 전처리 branch 평가에 활성으로 간주할 외부 매크로를 토글합니다.",
+  "layout.highlightSettings.macros.toggle.aria": "매크로 {macro} 토글",
+  "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
+  "layout.highlightSettings.sections.currentContext.description":
+    "활성 .shader 파일이나 현재 열려 있는 dependent shader host에서 파생된 매크로입니다.",
+  "layout.highlightSettings.sections.currentContext.sources": "소스 shader host ({count}개): {files}",
+  "layout.highlightSettings.sections.currentContext.empty":
+    "현재 파일에 대해 열려 있는 shader host 컨텍스트 매크로가 없습니다.",
+  "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
+  "layout.highlightSettings.sections.urpLighting.description":
+    "대표적인 URP 조명, 그림자, clustered-light 키워드입니다.",
+  "layout.highlightSettings.sections.giProbe.title": "GI / Probe / Screen",
+  "layout.highlightSettings.sections.giProbe.description":
+    "GI, probe volume, screen-space 조명 계열 키워드입니다.",
+  "layout.highlightSettings.sections.materialSurface.title": "Material / Surface",
+  "layout.highlightSettings.sections.materialSurface.description":
+    "Lit/ComplexLit/Terrain 계열 변형에서 자주 쓰는 surface feature 키워드입니다.",
+  "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
+  "layout.highlightSettings.sections.enginePlatform.description":
+    "branch 흐름을 자주 바꾸는 Unity 엔진/플랫폼 매크로입니다.",
+  "layout.highlightSettings.sections.savedCustom.title": "저장된 사용자 정의",
+  "layout.highlightSettings.sections.savedCustom.description":
+    "내장 catalog에는 없지만 import 또는 직접 토글한 사용자 정의 매크로입니다.",
+  "layout.highlightSettings.sections.savedCustom.empty": "저장된 사용자 정의 매크로가 아직 없습니다.",
+  "layout.highlightSettings.macroDescription.currentContext":
+    "현재 shader host 설정에서 파생된 컨텍스트 매크로입니다.",
+  "layout.highlightSettings.macroDescription.urpLighting": "내장 URP lighting/shadow 키워드입니다.",
+  "layout.highlightSettings.macroDescription.giProbe": "내장 GI, probe, screen-lighting 키워드입니다.",
+  "layout.highlightSettings.macroDescription.materialSurface": "내장 material/surface feature 키워드입니다.",
+  "layout.highlightSettings.macroDescription.enginePlatform": "내장 Unity 엔진/플랫폼 키워드입니다.",
+  "layout.highlightSettings.macroDescription.savedCustom":
+    "가져오거나 저장된 상태에서 복원된 사용자 정의 외부 매크로입니다.",
+  "layout.highlightSettings.presets.baseline-none.label": "Baseline",
+  "layout.highlightSettings.presets.baseline-none.description":
+    "외부 매크로를 주입하지 않습니다. 현재 기본 동작과 가장 가깝습니다.",
+  "layout.highlightSettings.presets.lit-default.label": "Lit",
+  "layout.highlightSettings.presets.lit-default.description":
+    "주광 그림자와 추가광 중심의 기본 URP Lit 흐름입니다.",
+  "layout.highlightSettings.presets.unlit-default.label": "Unlit",
+  "layout.highlightSettings.presets.unlit-default.description":
+    "Lit 조명 키워드 없이 최소 플랫폼 baseline만 켭니다.",
+  "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
+  "layout.highlightSettings.presets.complexlit-default.description":
+    "Lit baseline에 clear-coat, metallic, smoothness, occlusion 기능을 더합니다.",
+  "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
+  "layout.highlightSettings.presets.terrain-lit-default.description":
+    "Lit baseline에 terrain mask, normal, lightmap 관련 기능을 더합니다.",
+  "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
+  "layout.highlightSettings.presets.lit-lightmapped.description":
+    "Lit baseline에 baked lighting, mixed light, shadowmask 키워드를 더합니다.",
+  "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
+  "layout.highlightSettings.presets.lit-forwardplus.description":
+    "Lit baseline에 clustered light loop, cookies, layers, screen-space pass를 더합니다.",
+  "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
+  "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
+    "Lit baseline에 probe volume L1 조명을 더합니다.",
+  "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
+  "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
+    "Lit baseline에 probe volume L2 조명을 더합니다.",
+  "layout.highlightSettings.presets.custom.label": "사용자 정의",
+  "layout.highlightSettings.presets.custom.description":
+    "현재 활성 매크로 조합이 내장 프리셋과 정확히 일치하지 않습니다.",
   "layout.status.ready": "준비됨.",
   "layout.symbols.loading": "심볼 로딩 중... 인텔리센스 제한됨",
   "layout.symbols.title": "프로젝트 심볼",
@@ -409,6 +579,13 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.retrying": "심볼 로딩 재시도 중...",
   "status.symbol.retry.button.label": "재시도",
   "status.symbol.retry.button.title": "프로젝트 심볼 로딩 다시 시도",
+  "status.highlightSettings.inactiveDim.enabled": "비활성 브랜치 흐리기 표시를 켰습니다.",
+  "status.highlightSettings.inactiveDim.disabled": "비활성 브랜치 흐리기 표시를 껐습니다.",
+  "status.highlightSettings.macros.presetApplied": "하이라이트 프리셋 적용됨 · {preset}",
+  "status.highlightSettings.macros.imported": "하이라이트 매크로 설정 가져오기 완료 · {count}개 활성",
+  "status.highlightSettings.macros.exported": "하이라이트 매크로 설정 내보내기 완료 · {count}개 활성",
+  "status.highlightSettings.macros.importFailed": "매크로 가져오기 실패 · {reason}",
+  "status.highlightSettings.macros.updateFailed": "매크로 갱신 실패 · {reason}",
 
   "status.localize.alreadyOpened": "이미 로컬화됨 · Workspaces에서 열었습니다",
   "status.localize.failedNotFound": "로컬화 실패 · 파일을 찾을 수 없습니다.",
@@ -505,9 +682,23 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.toolbar.forward": "前进",
   "layout.toolbar.export": "导出",
   "layout.toolbar.share": "复制链接",
+  "layout.highlightSettings.button.label": "高亮",
+  "layout.highlightSettings.button.title": "打开高亮设置",
+  "layout.highlightSettings.button.aria": "打开高亮设置",
+  "layout.highlightSettings.title": "高亮设置",
+  "layout.highlightSettings.description": "调整编辑器中非活动预处理分支的显示方式。按宏开关会在后续步骤加入。",
+  "layout.highlightSettings.inactiveDim.title": "弱化非活动分支",
+  "layout.highlightSettings.inactiveDim.description": "启用后，位于非活动 #if/#ifdef 分支中的标识符会以更暗的语义高亮显示。",
+  "layout.highlightSettings.inactiveDim.aria": "切换非活动分支弱化显示",
+  "layout.highlightSettings.state.on": "开",
+  "layout.highlightSettings.state.off": "关",
+  "layout.highlightSettings.macros.title": "宏控制",
+  "layout.highlightSettings.macros.description": "切换当前 IDE 会话中应视为激活的外部宏，以驱动预处理分支求值。",
   "editor.mode.view": "查看",
   "editor.mode.edit": "编辑",
   "status.symbol.retry.button.label": "重试",
+  "status.highlightSettings.inactiveDim.enabled": "已启用非活动分支弱化显示。",
+  "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
   "layout.files.subtitle.generated": "生成源码",
   "quickstart.heading": "开始使用",
   "quickstart.description": "从下方代表性文件开始，或在左侧 Files 面板中打开任意文件。",
@@ -545,9 +736,26 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.toolbar.forward": "進む",
   "layout.toolbar.export": "エクスポート",
   "layout.toolbar.share": "リンクをコピー",
+  "layout.highlightSettings.button.label": "ハイライト",
+  "layout.highlightSettings.button.title": "ハイライト設定を開く",
+  "layout.highlightSettings.button.aria": "ハイライト設定を開く",
+  "layout.highlightSettings.title": "ハイライト設定",
+  "layout.highlightSettings.description":
+    "エディタで非アクティブなプリプロセッサ分岐をどう表示するかを調整します。マクロ単位の制御は後続ステップで追加します。",
+  "layout.highlightSettings.inactiveDim.title": "非アクティブ分岐を暗く表示",
+  "layout.highlightSettings.inactiveDim.description":
+    "有効にすると、非アクティブな #if/#ifdef 分岐内の識別子を暗い semantic overlay で表示します。",
+  "layout.highlightSettings.inactiveDim.aria": "非アクティブ分岐の暗表示を切り替える",
+  "layout.highlightSettings.state.on": "オン",
+  "layout.highlightSettings.state.off": "オフ",
+  "layout.highlightSettings.macros.title": "マクロ制御",
+  "layout.highlightSettings.macros.description":
+    "現在の IDE セッションで有効として扱う外部マクロを切り替え、プリプロセッサ分岐評価に反映します。",
   "editor.mode.view": "表示",
   "editor.mode.edit": "編集",
   "status.symbol.retry.button.label": "再試行",
+  "status.highlightSettings.inactiveDim.enabled": "非アクティブ分岐の暗表示を有効にしました。",
+  "status.highlightSettings.inactiveDim.disabled": "非アクティブ分岐の暗表示を無効にしました。",
   "layout.files.subtitle.generated": "生成ソース",
   "quickstart.heading": "はじめに",
   "quickstart.description": "代表ファイルから開始するか、左側 Files パネルで任意のファイルを開いてください。",

@@ -30,6 +30,21 @@ import {
 } from "./viewer/loading-status";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "./i18n";
 import {
+  DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
+  detectHighlightMacroPresetId,
+  HIGHLIGHT_BUILTIN_MACRO_GROUPS,
+  HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
+  HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
+  HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
+  HIGHLIGHT_MACRO_PRESETS,
+  HIGHLIGHT_MACRO_SECTION_ORDER,
+  isBuiltInHighlightMacro,
+  normalizeMacroTokenList,
+  resolveHighlightPresetMacros,
+  type HighlightMacroPresetId,
+  type PersistedHighlightMacroSettings,
+} from "./highlight-macro-controls";
+import {
   getViewerContextActions,
   showViewerContextMenu,
   type ViewerContextActionId,
@@ -246,6 +261,13 @@ type RuntimeState = {
   projectConfigEpoch: number;
   projectConfigInFlight: boolean;
   semanticTokenCacheByFileId: Map<string, Uint32Array>;
+  inactiveSemanticDimmingEnabled: boolean;
+  highlightSettingsPopoverOpen: boolean;
+  highlightMacroPresetId: HighlightMacroPresetId;
+  highlightEnabledMacros: Set<string>;
+  highlightSavedCustomMacros: Set<string>;
+  highlightContextMacros: string[];
+  highlightContextSourceFileIds: string[];
   codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];
   navForward: ViewerV2NavigationEntry[];
@@ -606,6 +628,84 @@ function text(
   return getViewerV2Text(state.locale, key, params);
 }
 
+function normalizeHighlightMacroSet(values: Iterable<unknown> | null | undefined): Set<string> {
+  return new Set<string>(normalizeMacroTokenList(values));
+}
+
+function getEnabledHighlightMacroList(state: RuntimeState): string[] {
+  return normalizeMacroTokenList(state.highlightEnabledMacros);
+}
+
+function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {
+  const presetId = detectHighlightMacroPresetId(state.highlightEnabledMacros);
+  state.highlightMacroPresetId = presetId;
+  return presetId;
+}
+
+function rememberSavedCustomHighlightMacros(state: RuntimeState, values: Iterable<unknown> | null | undefined): void {
+  for (const value of normalizeMacroTokenList(values)) {
+    if (isBuiltInHighlightMacro(value)) continue;
+    state.highlightSavedCustomMacros.add(value);
+  }
+}
+
+function serializeHighlightMacroSettings(state: RuntimeState): PersistedHighlightMacroSettings {
+  return {
+    schemaVersion: HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
+    selectedPresetId: syncHighlightMacroPresetId(state),
+    enabledMacros: getEnabledHighlightMacroList(state),
+    savedCustomMacros: normalizeMacroTokenList(state.highlightSavedCustomMacros),
+  };
+}
+
+function persistHighlightMacroSettings(state: RuntimeState): void {
+  try {
+    window.localStorage.setItem(
+      HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
+      JSON.stringify(serializeHighlightMacroSettings(state)),
+    );
+  } catch {
+    // Ignore storage failures; runtime state still applies for the current session.
+  }
+}
+
+function readStoredHighlightMacroSettings(): {
+  presetId: HighlightMacroPresetId;
+  enabledMacros: Set<string>;
+  savedCustomMacros: Set<string>;
+} {
+  try {
+    const raw = window.localStorage.getItem(HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY);
+    if (!raw) {
+      return {
+        presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
+        enabledMacros: new Set<string>(),
+        savedCustomMacros: new Set<string>(),
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
+    const enabledMacros = normalizeHighlightMacroSet(parsed?.enabledMacros || []);
+    const savedCustomMacros = normalizeHighlightMacroSet([
+      ...(parsed?.savedCustomMacros || []),
+      ...enabledMacros,
+    ]);
+    const presetId = detectHighlightMacroPresetId(enabledMacros);
+    return {
+      presetId,
+      enabledMacros,
+      savedCustomMacros: new Set(
+        [...savedCustomMacros].filter((name) => !isBuiltInHighlightMacro(name)),
+      ),
+    };
+  } catch {
+    return {
+      presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
+      enabledMacros: new Set<string>(),
+      savedCustomMacros: new Set<string>(),
+    };
+  }
+}
+
 function toFileLabel(fileId: string): string {
   const normalized = String(fileId || "").replace(/\\/g, "/");
   const segments = normalized.split("/");
@@ -715,6 +815,11 @@ function activateQuickStartTab(
   renderTabStrip(state);
   renderFilesList(state, null);
   syncActiveFileQueryParam(state, null);
+  if (state.highlightSettingsPopoverOpen) {
+    state.highlightContextMacros = [];
+    state.highlightContextSourceFileIds = [];
+    syncHighlightSettingsUi(state);
+  }
   updateNavigationButtons(state);
   if (options?.focusEditor) {
     state.editor.focus();
@@ -2609,8 +2714,8 @@ function focusFilesSearch(state: RuntimeState): void {
   state.layout.filesSearchInputEl.select();
 }
 
-function triggerFileDownload(fileName: string, content: string): void {
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+function triggerFileDownload(fileName: string, content: string, mimeType = "text/plain;charset=utf-8"): void {
+  const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -2687,6 +2792,493 @@ function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
     );
   } catch {
     return DEFAULT_INACTIVE_SEMANTIC_DIMMING;
+  }
+}
+
+function persistInactiveSemanticDimmingEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY, enabled ? "true" : "false");
+  } catch {
+    // Ignore storage failures; runtime state still updates for the current session.
+  }
+}
+
+const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
+  "baseline-none": "layout.highlightSettings.presets.baseline-none.label",
+  "lit-default": "layout.highlightSettings.presets.lit-default.label",
+  "unlit-default": "layout.highlightSettings.presets.unlit-default.label",
+  "complexlit-default": "layout.highlightSettings.presets.complexlit-default.label",
+  "terrain-lit-default": "layout.highlightSettings.presets.terrain-lit-default.label",
+  "lit-lightmapped": "layout.highlightSettings.presets.lit-lightmapped.label",
+  "lit-forwardplus": "layout.highlightSettings.presets.lit-forwardplus.label",
+  "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.label",
+  "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.label",
+  custom: "layout.highlightSettings.presets.custom.label",
+};
+
+const HIGHLIGHT_PRESET_DESCRIPTION_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
+  "baseline-none": "layout.highlightSettings.presets.baseline-none.description",
+  "lit-default": "layout.highlightSettings.presets.lit-default.description",
+  "unlit-default": "layout.highlightSettings.presets.unlit-default.description",
+  "complexlit-default": "layout.highlightSettings.presets.complexlit-default.description",
+  "terrain-lit-default": "layout.highlightSettings.presets.terrain-lit-default.description",
+  "lit-lightmapped": "layout.highlightSettings.presets.lit-lightmapped.description",
+  "lit-forwardplus": "layout.highlightSettings.presets.lit-forwardplus.description",
+  "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.description",
+  "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.description",
+  custom: "layout.highlightSettings.presets.custom.description",
+};
+
+const HIGHLIGHT_SECTION_TITLE_KEY_BY_ID: Record<
+  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
+  Parameters<typeof getViewerV2Text>[1]
+> = {
+  "current-context": "layout.highlightSettings.sections.currentContext.title",
+  "urp-lighting": "layout.highlightSettings.sections.urpLighting.title",
+  "gi-probe": "layout.highlightSettings.sections.giProbe.title",
+  "material-surface": "layout.highlightSettings.sections.materialSurface.title",
+  "engine-platform": "layout.highlightSettings.sections.enginePlatform.title",
+  "saved-custom": "layout.highlightSettings.sections.savedCustom.title",
+};
+
+const HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID: Record<
+  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
+  Parameters<typeof getViewerV2Text>[1]
+> = {
+  "current-context": "layout.highlightSettings.sections.currentContext.description",
+  "urp-lighting": "layout.highlightSettings.sections.urpLighting.description",
+  "gi-probe": "layout.highlightSettings.sections.giProbe.description",
+  "material-surface": "layout.highlightSettings.sections.materialSurface.description",
+  "engine-platform": "layout.highlightSettings.sections.enginePlatform.description",
+  "saved-custom": "layout.highlightSettings.sections.savedCustom.description",
+};
+
+const HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID: Record<
+  "current-context" | "saved-custom",
+  Parameters<typeof getViewerV2Text>[1]
+> = {
+  "current-context": "layout.highlightSettings.sections.currentContext.empty",
+  "saved-custom": "layout.highlightSettings.sections.savedCustom.empty",
+};
+
+const HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID: Record<
+  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
+  Parameters<typeof getViewerV2Text>[1]
+> = {
+  "current-context": "layout.highlightSettings.macroDescription.currentContext",
+  "urp-lighting": "layout.highlightSettings.macroDescription.urpLighting",
+  "gi-probe": "layout.highlightSettings.macroDescription.giProbe",
+  "material-surface": "layout.highlightSettings.macroDescription.materialSurface",
+  "engine-platform": "layout.highlightSettings.macroDescription.enginePlatform",
+  "saved-custom": "layout.highlightSettings.macroDescription.savedCustom",
+};
+
+function getHighlightPresetLabel(state: RuntimeState, presetId: HighlightMacroPresetId): string {
+  return text(state, HIGHLIGHT_PRESET_LABEL_KEY_BY_ID[presetId]);
+}
+
+function getHighlightPresetDescription(state: RuntimeState, presetId: HighlightMacroPresetId): string {
+  return text(state, HIGHLIGHT_PRESET_DESCRIPTION_KEY_BY_ID[presetId]);
+}
+
+function createHighlightSettingsSwitch(
+  state: RuntimeState,
+  enabled: boolean,
+  ariaLabel: string,
+  onClick: () => void | Promise<void>,
+): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "shader-viewer-v2-switch";
+  button.setAttribute("aria-label", ariaLabel);
+  button.setAttribute("aria-pressed", enabled ? "true" : "false");
+  button.classList.toggle("is-enabled", enabled);
+
+  const track = document.createElement("span");
+  track.className = "shader-viewer-v2-switch-track";
+  const thumb = document.createElement("span");
+  thumb.className = "shader-viewer-v2-switch-thumb";
+  track.appendChild(thumb);
+
+  const label = document.createElement("span");
+  label.className = "shader-viewer-v2-switch-label";
+  label.textContent = text(state, enabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
+
+  button.appendChild(track);
+  button.appendChild(label);
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    void onClick();
+  });
+  return button;
+}
+
+function renderHighlightMacroControls(state: RuntimeState): void {
+  syncHighlightMacroPresetId(state);
+
+  const presetBadgeEl = state.layout.highlightSettingsPresetBadgeEl;
+  presetBadgeEl.textContent = getHighlightPresetLabel(state, state.highlightMacroPresetId);
+  presetBadgeEl.classList.toggle("is-custom", state.highlightMacroPresetId === "custom");
+
+  const presetListEl = state.layout.highlightSettingsPresetListEl;
+  presetListEl.replaceChildren();
+  for (const preset of HIGHLIGHT_MACRO_PRESETS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shader-viewer-v2-highlight-settings-preset-chip";
+    button.classList.toggle("is-active", state.highlightMacroPresetId === preset.presetId);
+
+    const title = document.createElement("span");
+    title.className = "shader-viewer-v2-highlight-settings-preset-chip-title";
+    title.textContent = getHighlightPresetLabel(state, preset.presetId);
+
+    const description = document.createElement("span");
+    description.className = "shader-viewer-v2-highlight-settings-preset-chip-description";
+    description.textContent = getHighlightPresetDescription(state, preset.presetId);
+
+    button.appendChild(title);
+    button.appendChild(description);
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void applyHighlightMacroPreset(state, preset.presetId);
+    });
+    presetListEl.appendChild(button);
+  }
+
+  const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
+  sectionsEl.replaceChildren();
+  const contextMacroSet = new Set(state.highlightContextMacros);
+  const savedCustomMacros = normalizeMacroTokenList(
+    [...state.highlightSavedCustomMacros].filter((name) => !contextMacroSet.has(name)),
+  );
+
+  for (const sectionId of HIGHLIGHT_MACRO_SECTION_ORDER) {
+    let macroNames: string[] = [];
+    if (sectionId === "current-context") {
+      macroNames = normalizeMacroTokenList(state.highlightContextMacros.filter((name) => !isBuiltInHighlightMacro(name)));
+    } else if (sectionId === "saved-custom") {
+      macroNames = savedCustomMacros;
+    } else {
+      macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
+    }
+
+    const sectionEl = document.createElement("section");
+    sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
+
+    const headEl = document.createElement("div");
+    headEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
+    const titleEl = document.createElement("p");
+    titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
+    titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[sectionId]);
+    const descriptionEl = document.createElement("p");
+    descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
+    descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
+    headEl.appendChild(titleEl);
+    headEl.appendChild(descriptionEl);
+    sectionEl.appendChild(headEl);
+
+    if (sectionId === "current-context" && state.highlightContextSourceFileIds.length > 0) {
+      const sourceSummaryEl = document.createElement("p");
+      sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
+      sourceSummaryEl.textContent = text(state, "layout.highlightSettings.sections.currentContext.sources", {
+        count: state.highlightContextSourceFileIds.length,
+        files: state.highlightContextSourceFileIds.join(", "),
+      });
+      sectionEl.appendChild(sourceSummaryEl);
+    }
+
+    if (macroNames.length === 0) {
+      if (sectionId === "current-context" || sectionId === "saved-custom") {
+        const emptyEl = document.createElement("p");
+        emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+        emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID[sectionId]);
+        sectionEl.appendChild(emptyEl);
+      }
+      sectionsEl.appendChild(sectionEl);
+      continue;
+    }
+
+    const listEl = document.createElement("div");
+    listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+    const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID[sectionId]);
+    for (const macroName of macroNames) {
+      const rowEl = document.createElement("div");
+      rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+
+      const copyEl = document.createElement("div");
+      copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+      const rowTitleEl = document.createElement("p");
+      rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+      rowTitleEl.textContent = macroName;
+      const rowDescriptionEl = document.createElement("p");
+      rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
+      rowDescriptionEl.textContent = rowDescription;
+      copyEl.appendChild(rowTitleEl);
+      copyEl.appendChild(rowDescriptionEl);
+
+      const enabled = state.highlightEnabledMacros.has(macroName);
+      const toggleEl = createHighlightSettingsSwitch(
+        state,
+        enabled,
+        text(state, "layout.highlightSettings.macros.toggle.aria", { macro: macroName }),
+        () => toggleHighlightMacro(state, macroName),
+      );
+
+      rowEl.appendChild(copyEl);
+      rowEl.appendChild(toggleEl);
+      listEl.appendChild(rowEl);
+    }
+    sectionEl.appendChild(listEl);
+    sectionsEl.appendChild(sectionEl);
+  }
+}
+
+function positionHighlightSettingsPopover(state: RuntimeState): void {
+  const popover = state.layout.highlightSettingsPopoverEl;
+  const anchor = state.layout.highlightSettingsButtonEl;
+  if (popover.hidden) return;
+
+  const rootRect = state.root.getBoundingClientRect();
+  const anchorRect = anchor.getBoundingClientRect();
+  const gap = 10;
+  const margin = 12;
+  const maxLeft = Math.max(margin, state.root.clientWidth - popover.offsetWidth - margin);
+  const preferredLeft = anchorRect.right - rootRect.left - popover.offsetWidth;
+  const fallbackTop = anchorRect.top - rootRect.top - popover.offsetHeight - gap;
+  const preferredTop = anchorRect.bottom - rootRect.top + gap;
+  const maxTop = Math.max(margin, state.root.clientHeight - popover.offsetHeight - margin);
+
+  const left = clamp(preferredLeft, margin, maxLeft);
+  const top = preferredTop <= maxTop ? preferredTop : Math.max(margin, fallbackTop);
+
+  popover.style.left = `${Math.round(left)}px`;
+  popover.style.top = `${Math.round(top)}px`;
+}
+
+async function refreshHighlightMacroContextCatalog(state: RuntimeState): Promise<void> {
+  const currentFileId = state.documentState.currentFileId;
+  if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
+    state.highlightContextMacros = [];
+    state.highlightContextSourceFileIds = [];
+    syncHighlightSettingsUi(state);
+    return;
+  }
+  try {
+    await flushPendingDocumentUpdate(state, currentFileId);
+    const catalog = await state.lsClient.request("getMacroControlCatalog", { fileId: currentFileId }, {
+      requestKey: "highlight-macro-catalog",
+      dropStale: true,
+    });
+    state.highlightContextMacros = normalizeMacroTokenList(
+      catalog.contextMacros.filter((name) => !isBuiltInHighlightMacro(name)),
+    );
+    state.highlightContextSourceFileIds = [...catalog.sourceFileIds];
+    rememberSavedCustomHighlightMacros(state, state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)));
+    syncHighlightSettingsUi(state);
+  } catch (error) {
+    if (isLsRequestCancelledError(error)) return;
+    console.warn("[shader-viewer-v2] getMacroControlCatalog failed", { fileId: currentFileId, error });
+  }
+}
+
+async function syncExternalHighlightMacrosToWorker(state: RuntimeState): Promise<void> {
+  const currentFileId = state.documentState.currentFileId;
+  if (currentFileId) {
+    await flushPendingDocumentUpdate(state, currentFileId);
+  }
+
+  state.projectConfigInFlight = true;
+  state.projectConfigEpoch += 1;
+  try {
+    await state.lsClient.request("setExternalMacros", {
+      enabledMacros: getEnabledHighlightMacroList(state),
+    });
+  } finally {
+    state.projectConfigInFlight = false;
+    state.projectConfigEpoch += 1;
+  }
+
+  if (currentFileId && state.modelByFileId.has(currentFileId)) {
+    const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+    state.diagnosticsByFileId.set(currentFileId, diagnostics);
+    applyDiagnosticsForFile(state, currentFileId);
+  }
+
+  state.semanticTokenCacheByFileId.clear();
+  refreshSemanticTokensForActiveModel(state);
+}
+
+async function commitHighlightMacroSelection(
+  state: RuntimeState,
+  nextEnabledMacros: Iterable<unknown>,
+  options?: {
+    nextSavedCustomMacros?: Iterable<unknown>;
+    statusText?: string | null;
+  },
+): Promise<void> {
+  const previousEnabled = new Set(state.highlightEnabledMacros);
+  const previousSavedCustom = new Set(state.highlightSavedCustomMacros);
+  const previousPresetId = state.highlightMacroPresetId;
+  const normalizedEnabled = normalizeHighlightMacroSet(nextEnabledMacros);
+  const savedCustom = options?.nextSavedCustomMacros
+    ? normalizeHighlightMacroSet(options.nextSavedCustomMacros)
+    : new Set(previousSavedCustom);
+
+  state.highlightEnabledMacros = normalizedEnabled;
+  state.highlightSavedCustomMacros = new Set(
+    [...savedCustom].filter((name) => !isBuiltInHighlightMacro(name)),
+  );
+  rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
+  syncHighlightMacroPresetId(state);
+  syncHighlightSettingsUi(state);
+
+  try {
+    await syncExternalHighlightMacrosToWorker(state);
+    persistHighlightMacroSettings(state);
+    if (options?.statusText) {
+      setStatus(state, options.statusText);
+    }
+  } catch (error) {
+    state.highlightEnabledMacros = previousEnabled;
+    state.highlightSavedCustomMacros = previousSavedCustom;
+    state.highlightMacroPresetId = previousPresetId;
+    syncHighlightSettingsUi(state);
+    throw error;
+  }
+}
+
+async function applyHighlightMacroPreset(
+  state: RuntimeState,
+  presetId: Exclude<HighlightMacroPresetId, "custom">,
+): Promise<void> {
+  try {
+    await commitHighlightMacroSelection(state, resolveHighlightPresetMacros(presetId), {
+      statusText: text(state, "status.highlightSettings.macros.presetApplied", {
+        preset: getHighlightPresetLabel(state, presetId),
+      }),
+    });
+  } catch (error) {
+    console.warn("[shader-viewer-v2] highlight preset apply failed", { presetId, error });
+    setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
+      reason: error instanceof Error ? error.message : String(error),
+    }));
+  }
+}
+
+async function toggleHighlightMacro(state: RuntimeState, macroName: string): Promise<void> {
+  const next = new Set(state.highlightEnabledMacros);
+  if (next.has(macroName)) next.delete(macroName);
+  else next.add(macroName);
+  try {
+    await commitHighlightMacroSelection(state, next);
+  } catch (error) {
+    console.warn("[shader-viewer-v2] highlight macro toggle failed", { macroName, error });
+    setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
+      reason: error instanceof Error ? error.message : String(error),
+    }));
+  }
+}
+
+async function exportHighlightMacroSettings(state: RuntimeState): Promise<void> {
+  triggerFileDownload(
+    HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
+    JSON.stringify(serializeHighlightMacroSettings(state), null, 2),
+    "application/json;charset=utf-8",
+  );
+  setStatus(state, text(state, "status.highlightSettings.macros.exported", {
+    count: getEnabledHighlightMacroList(state).length,
+  }));
+}
+
+async function importHighlightMacroSettings(state: RuntimeState, file: File | null | undefined): Promise<void> {
+  if (!file) return;
+  try {
+    const raw = await file.text();
+    const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
+    const enabledMacros = normalizeMacroTokenList(parsed?.enabledMacros || []);
+    const savedCustomMacros = normalizeMacroTokenList([
+      ...(parsed?.savedCustomMacros || []),
+      ...enabledMacros,
+    ]);
+    await commitHighlightMacroSelection(state, enabledMacros, {
+      nextSavedCustomMacros: savedCustomMacros,
+      statusText: text(state, "status.highlightSettings.macros.imported", {
+        count: enabledMacros.length,
+      }),
+    });
+  } catch (error) {
+    console.warn("[shader-viewer-v2] highlight macro import failed", { error });
+    setStatus(state, text(state, "status.highlightSettings.macros.importFailed", {
+      reason: error instanceof Error ? error.message : String(error),
+    }));
+  }
+}
+
+function syncHighlightSettingsUi(state: RuntimeState): void {
+  const isOpen = state.highlightSettingsPopoverOpen;
+  const enabled = state.inactiveSemanticDimmingEnabled;
+  const button = state.layout.highlightSettingsButtonEl;
+  const toggle = state.layout.highlightSettingsToggleEl;
+  const toggleState = state.layout.highlightSettingsToggleStateEl;
+  const popover = state.layout.highlightSettingsPopoverEl;
+
+  button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  button.classList.toggle("is-active", isOpen);
+  toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+  toggle.classList.toggle("is-enabled", enabled);
+  toggleState.textContent = text(state, enabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
+  renderHighlightMacroControls(state);
+  popover.hidden = !isOpen;
+  if (isOpen) {
+    positionHighlightSettingsPopover(state);
+  } else {
+    popover.style.removeProperty("left");
+    popover.style.removeProperty("top");
+  }
+}
+
+function applyInactiveSemanticDimmingSetting(
+  state: RuntimeState,
+  enabled: boolean,
+  options?: { persist?: boolean; announce?: boolean },
+): void {
+  const nextEnabled = !!enabled;
+  const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
+  state.inactiveSemanticDimmingEnabled = nextEnabled;
+  state.root.dataset.semanticInactiveDimming = nextEnabled ? "true" : "false";
+  if (options?.persist !== false) {
+    persistInactiveSemanticDimmingEnabled(nextEnabled);
+  }
+  if (changed) {
+    registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEnabled });
+  }
+  syncHighlightSettingsUi(state);
+  if (changed && options?.announce !== false) {
+    setStatus(
+      state,
+      text(state, nextEnabled ? "status.highlightSettings.inactiveDim.enabled" : "status.highlightSettings.inactiveDim.disabled"),
+    );
+  }
+}
+
+function setHighlightSettingsPopoverOpen(state: RuntimeState, open: boolean): void {
+  const nextOpen = !!open;
+  const wasOpen = state.highlightSettingsPopoverOpen;
+  state.highlightSettingsPopoverOpen = nextOpen;
+  syncHighlightSettingsUi(state);
+  if (nextOpen) {
+    void refreshHighlightMacroContextCatalog(state);
+    window.requestAnimationFrame(() => {
+      if (state.highlightSettingsPopoverOpen) {
+        state.layout.highlightSettingsToggleEl.focus({ preventScroll: true });
+      }
+    });
+    return;
+  }
+  if (!wasOpen) return;
+  const activeEl = document.activeElement;
+  if (activeEl instanceof HTMLElement && state.layout.highlightSettingsPopoverEl.contains(activeEl)) {
+    state.layout.highlightSettingsButtonEl.focus({ preventScroll: true });
   }
 }
 
@@ -3018,6 +3610,9 @@ async function sendDocumentUpdate(state: RuntimeState, fileId: string): Promise<
       source,
       version,
     });
+    if (state.highlightSettingsPopoverOpen && state.documentState.currentFileId === fileId) {
+      void refreshHighlightMacroContextCatalog(state);
+    }
   })().finally(() => {
     state.updateInFlightByFileId.delete(fileId);
   });
@@ -3414,6 +4009,9 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   });
 
   renderFilesList(state, fileId);
+  if (state.highlightSettingsPopoverOpen) {
+    void refreshHighlightMacroContextCatalog(state);
+  }
   ensureGraphRootDataset(state);
   syncActiveFileQueryParam(state, fileId);
 
@@ -4301,6 +4899,7 @@ function registerEditorCommands(state: RuntimeState): void {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
+      setHighlightSettingsPopoverOpen(state, false);
       if (isGoDef) {
         runGoToDefinition("editor-keyboard");
       } else if (isHistoryBack) {
@@ -4335,9 +4934,11 @@ function registerEditorCommands(state: RuntimeState): void {
   );
 
   state.layout.navBackEl.addEventListener("click", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     void navigateHistory(state, "back");
   });
   state.layout.navForwardEl.addEventListener("click", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     void navigateHistory(state, "forward");
   });
   updateNavigationButtons(state);
@@ -4345,6 +4946,7 @@ function registerEditorCommands(state: RuntimeState): void {
 
 function registerUiBindings(state: RuntimeState): void {
   state.layout.languageSelectEl.addEventListener("change", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     const nextLocale = parseViewerLocale(state.layout.languageSelectEl.value);
     if (nextLocale === state.locale) return;
     persistWorkbenchSessionSnapshot(state);
@@ -4353,6 +4955,7 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.featureNavEl.addEventListener("click", (event) => {
+    setHighlightSettingsPopoverOpen(state, false);
     const target = event.target as HTMLElement | null;
     const link = target?.closest?.("a[data-svv2-feature]") as HTMLAnchorElement | null;
     if (!link) return;
@@ -4366,12 +4969,14 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.indexSearchInputEl.addEventListener("input", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     state.indexQuery = state.layout.indexSearchInputEl.value || "";
     if (!isIndexPageActive(state)) return;
     renderIndexPage(state);
   });
 
   state.layout.indexKindSelectEl.addEventListener("change", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
     if (!isIndexPageActive(state)) return;
     renderIndexPage(state);
@@ -4424,6 +5029,7 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.modeSelectEl.addEventListener("change", () => {
+    setHighlightSettingsPopoverOpen(state, false);
     if (!isEditWorkspacePageActive(state)) {
       state.uiState.isEditable = false;
       applyEditorModeState(state, false);
@@ -4444,6 +5050,7 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.exportButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
+    setHighlightSettingsPopoverOpen(state, false);
     if (isEditWorkspacePageActive(state)) {
       exportWorkspaceZip(state);
       return;
@@ -4457,7 +5064,35 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.shareButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
+    setHighlightSettingsPopoverOpen(state, false);
     void copyShareLink(state);
+  });
+
+  state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    hideWorkspaceContextMenu(state);
+    setHighlightSettingsPopoverOpen(state, !state.highlightSettingsPopoverOpen);
+  });
+
+  state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    applyInactiveSemanticDimmingSetting(state, !state.inactiveSemanticDimmingEnabled);
+  });
+
+  state.layout.highlightSettingsExportEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    void exportHighlightMacroSettings(state);
+  });
+
+  state.layout.highlightSettingsImportEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    state.layout.highlightSettingsImportInputEl.click();
+  });
+
+  state.layout.highlightSettingsImportInputEl.addEventListener("change", () => {
+    const file = state.layout.highlightSettingsImportInputEl.files?.[0] || null;
+    state.layout.highlightSettingsImportInputEl.value = "";
+    void importHighlightMacroSettings(state, file);
   });
 
   state.layout.symbolRetryButtonEl.addEventListener("click", () => {
@@ -4520,23 +5155,41 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   document.addEventListener("click", (event) => {
-    if (state.layout.workspaceContextMenuEl.hidden) return;
     const target = event.target as Node | null;
-    if (target && state.layout.workspaceContextMenuEl.contains(target)) return;
-    hideWorkspaceContextMenu(state);
+    if (!state.layout.workspaceContextMenuEl.hidden) {
+      if (target && state.layout.workspaceContextMenuEl.contains(target)) return;
+      hideWorkspaceContextMenu(state);
+    }
+    if (!state.layout.highlightSettingsPopoverEl.hidden) {
+      const clickedInsidePopover = !!target && state.layout.highlightSettingsPopoverEl.contains(target);
+      const clickedAnchor = !!target && state.layout.highlightSettingsButtonEl.contains(target);
+      if (!clickedInsidePopover && !clickedAnchor) {
+        setHighlightSettingsPopoverOpen(state, false);
+      }
+    }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (state.layout.workspaceContextMenuEl.hidden) return;
-    hideWorkspaceContextMenu(state);
+    if (!state.layout.workspaceContextMenuEl.hidden) {
+      hideWorkspaceContextMenu(state);
+    }
+    if (!state.layout.highlightSettingsPopoverEl.hidden) {
+      setHighlightSettingsPopoverOpen(state, false);
+    }
   });
 
   window.addEventListener("resize", () => {
     hideWorkspaceContextMenu(state);
+    if (!state.layout.highlightSettingsPopoverEl.hidden) {
+      positionHighlightSettingsPopover(state);
+    }
   });
   window.addEventListener("scroll", () => {
     hideWorkspaceContextMenu(state);
+    if (!state.layout.highlightSettingsPopoverEl.hidden) {
+      setHighlightSettingsPopoverOpen(state, false);
+    }
   }, true);
   window.addEventListener("pagehide", () => {
     persistWorkbenchSessionSnapshot(state);
@@ -4682,6 +5335,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     ? deepLinkHelpDocId
     : (helpCatalog.sections.flatMap((section) => section.docs)[0]?.docId || null);
   const dimInactiveSemanticTokens = resolveInactiveSemanticDimmingEnabled(root);
+  const storedHighlightMacroSettings = readStoredHighlightMacroSettings();
 
   registerShaderV2Languages(monaco, catalog, { dimInactiveSemanticTokens });
   const layout = mountViewerV2Layout(root, locale);
@@ -4758,6 +5412,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     projectConfigEpoch: 0,
     projectConfigInFlight: false,
     semanticTokenCacheByFileId: new Map(),
+    inactiveSemanticDimmingEnabled: dimInactiveSemanticTokens,
+    highlightSettingsPopoverOpen: false,
+    highlightMacroPresetId: storedHighlightMacroSettings.presetId,
+    highlightEnabledMacros: new Set(storedHighlightMacroSettings.enabledMacros),
+    highlightSavedCustomMacros: new Set(storedHighlightMacroSettings.savedCustomMacros),
+    highlightContextMacros: [],
+    highlightContextSourceFileIds: [],
     codeZoomPercent: initialZoomPercent,
     navBack: [],
     navForward: [],
@@ -4779,6 +5440,12 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     docsTocActiveId: null,
     docsTocResizeObserver: null,
   };
+  state.root.dataset.semanticInactiveDimming = state.inactiveSemanticDimmingEnabled ? "true" : "false";
+  rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
+  syncHighlightSettingsUi(state);
+  await state.lsClient.request("setExternalMacros", {
+    enabledMacros: getEnabledHighlightMacroList(state),
+  });
   void refreshTopbarCounter(state.layout.topbarCounterEl);
 
   let preferredDeepLinkFileId = deepLink.fileId;

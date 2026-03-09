@@ -27,6 +27,11 @@ export type LSMapResponse = {
   blockId?: string | null;
 };
 
+export type LSMacroControlCatalogResponse = {
+  contextMacros: string[];
+  sourceFileIds: string[];
+};
+
 export type LSRequestMap = {
   configureProject: {
     payload: {
@@ -63,6 +68,10 @@ export type LSRequestMap = {
         range: Range;
       }>;
     };
+    result: { ok: true };
+  };
+  setExternalMacros: {
+    payload: { enabledMacros: string[] };
     result: { ok: true };
   };
   openDocument: {
@@ -108,6 +117,10 @@ export type LSRequestMap = {
   getSemanticTokens: {
     payload: { fileId: string };
     result: ViewerV2SemanticTokens;
+  };
+  getMacroControlCatalog: {
+    payload: { fileId: string };
+    result: LSMacroControlCatalogResponse;
   };
   mapHostToEmbedded: {
     payload: { fileId: string; position: LSPosition };

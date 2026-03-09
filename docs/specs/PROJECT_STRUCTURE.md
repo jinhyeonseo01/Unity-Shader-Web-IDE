@@ -52,12 +52,15 @@ This document keeps only the information needed to understand project architectu
 - Docs query/composition: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`
 - Markdown presentation/custom transforms: `src/plugins/remark-docs-content.mjs`, `src/plugins/rehype-markdown-presentation.mjs`
 - Heading/TOC adapter helpers: `src/lib/markdown.ts`
-- Shared SEO helpers (canonical/hreflang/locale metadata): `src/lib/seo.ts`
+- Shared SEO helpers and route policy: `src/lib/seo.ts`, `src/lib/seo-route-policy.mjs`
 - Public authored docs stay physically under `book/**` and are loaded through the `authoredDocs` / `docOverrides` collections instead of synchronous filesystem scans.
 - Public docs pages render collection entries through `astro:content` `render()` and use shared remark/rehype plugins for project-specific behavior such as leading-body-`h1` normalization, locale-aware internal doc-link rewriting, mermaid/code/table presentation, and TOC heading extraction.
 - Locale-aware docs shell shaping for non-Korean routes is centralized in `src/lib/docs-localization.ts` and consumed through `src/lib/docs.ts#getDocsForLocale()`.
 - Docs collection intentionally excludes retired `book/generated/**` at the loader boundary.
-- `DocsLayout.astro` owns the primary page `h1` for docs/home routes and emits `<main data-docs-main>` before sidebar chrome for SEO verification.
+- Docs/home route SEO is driven by the shared route policy:
+  - indexable: `/`, `/en/`, Korean authored docs, English docs with real localized content
+  - non-indexable but still buildable: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` routes
+- `DocsLayout.astro` owns the primary page `h1` for docs/home routes, emits `<main data-docs-main>` before sidebar chrome for SEO verification, and emits structured data only for indexable home/docs routes.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 

@@ -1,17 +1,15 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
-import { getAllDocs, getDocByRelativePath } from "../lib/docs";
+import { getAllDocs } from "../lib/docs";
 import {
-  HOME_DEFAULT_DESCRIPTION,
-  HOME_DEFAULT_TITLE,
+  getHomeSeoDescription,
+  getHomeSeoTitle,
 } from "../lib/site-config";
 import HomeEntryGateway from "../components/HomeEntryGateway.astro";
 
 const docs = await getAllDocs();
-const homeDoc = await getDocByRelativePath("index.md");
-
-const title = homeDoc?.title ?? HOME_DEFAULT_TITLE;
-const description = homeDoc?.description ?? HOME_DEFAULT_DESCRIPTION;
+const title = getHomeSeoTitle("ko");
+const description = getHomeSeoDescription("ko");
 ---
 
 <DocsLayout

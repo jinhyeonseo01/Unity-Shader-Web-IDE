@@ -55,6 +55,20 @@
   - Project-specific markdown behavior is now centralized in shared Astro plugins instead of separate custom renderers for public docs and IDE help.
   - Unused `markdown-it*` runtime dependencies can be removed, while `gray-matter` remains allowed only for manual tooling that still consumes it.
 
+## 2026-03-10 - Google-facing indexability is narrowed to primary docs/home and IDE surfaces
+
+- Status: Accepted
+- Context: the deeper dist audit showed that broad sitemap inclusion and generic home metadata diluted the product thesis. Imported-note routes and thin localized home shells were buildable, but not strong enough to justify competing for crawl/index budget with the main docs and IDE surfaces.
+- Decision:
+  - Keep `/`, `/en/`, Korean authored docs, English docs with real localized content, and IDE code routes as the primary indexable/public discovery set.
+  - Keep `book/imported/**`, `/zh/`, `/ja/`, and locale-fallback docs buildable for navigation, but render them `noindex` and exclude them from sitemap output.
+  - Require docs/home SEO metadata to follow the same shared route policy as sitemap filtering, and require structured data only on indexable home/docs routes.
+  - Reframe home-route title/description/`h1` around `Unity Web Shader IDE` rather than broad docs-site branding.
+- Consequences:
+  - Sitemap output shrinks to primary search surfaces and no longer spends crawl budget on imported-note hubs or thin locale home shells.
+  - Docs/home runtime and post-build SEO verification now share one route-policy source of truth.
+  - Homepage visual renewal remains a separate follow-up; this tranche only fixes search-facing semantics and indexability.
+
 ## 2026-03-10 - Public generated markdown docs are retired; only viewer-v2 generated data remains supported
 
 - Status: Accepted
@@ -68,6 +82,20 @@
   - Docs/runtime/specs should not imply that generated markdown pages are navigable public surfaces.
   - Future generation changes only need to preserve the schema 4 `viewer-v2` contract, not historical markdown outputs.
   - Cleanup and validation can target one generated artifact family instead of multiple partially-overlapping ones.
+
+## 2026-03-10 - IDE external macro controls use flat toggles and exact-match presets
+
+- Status: Accepted
+- Context: the new highlight-settings macro panel needed user-editable presets and per-macro overrides, but Unity keyword environments have many soft dependencies and hidden compiler-side interactions. Trying to infer or auto-enforce those dependencies in the UI would make the control surface harder to predict and harder to validate against the worker preprocessor state.
+- Decision:
+  - Treat the IDE macro panel as a flat external-macro toggle set with no implicit dependency resolution.
+  - Built-in presets are exact named macro sets only; selecting a preset simply replaces the enabled set.
+  - As soon as the user changes any macro and the enabled set no longer exactly matches a built-in preset, the UI state becomes `custom`.
+  - Persist enabled macros and saved custom macros in `localStorage`, and inject the enabled set directly into worker preprocessor initial defines.
+- Consequences:
+  - The macro panel stays transparent and deterministic: every enabled keyword is explicitly visible in the UI.
+  - Presets are useful learning bundles, not a full simulation of Unity compiler environments.
+  - If future UX needs higher-level dependency bundles or compiler-environment emulation, that should be added as a separate layer on top of the current flat-toggle contract.
 
 ## 2026-03-10 - Reference graph and file metadata are IDE-oriented, not public-route-oriented
 

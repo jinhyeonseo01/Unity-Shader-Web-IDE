@@ -2,43 +2,36 @@
 
 ## Pending
 
-### 2026-03-10 - Audit dist sitemap/indexability quality beyond the current pass/fail checks and fix any search-facing weaknesses
+### 2026-03-10 - Investigate `pnpm check` failing during `astro sync` on Windows (`spawn EPERM`)
 
 - Priority: `P1_SOON`
 - What remains:
-  - Perform a route-by-route SEO/indexability audit on the built `dist/**` output, not just the current structural sanity check.
-  - Decide whether the current sitemap/canonical/indexability policy is sufficient for Google indexing quality, or whether targeted fixes are needed for root/home, docs, IDE, and imported-note routes.
-  - If issues are confirmed, implement the smallest coherent tranche of fixes and extend automation so the same class of regression is caught locally.
+  - Restore a reliable local `pnpm check` / `pnpm exec astro check` path on this Windows environment.
+  - Determine whether the failure is caused by Astro/Vite realpath handling, local filesystem permissions, cache state, or a project-specific content/config edge.
 - Why deferred:
-  - The existing `pnpm check:seo-indexability` guard only proves basic invariants such as sitemap presence, canonical self-match, robots state, and required SEO shell markers.
-  - It does not evaluate indexing quality signals such as title/description distinctiveness, homepage product-keyword emphasis, structured-data coverage outside `/ide`, sitemap metadata richness, or whether currently indexable low-value routes should stay indexable.
+  - This SEO tranche completed with `pnpm build` and `pnpm check:seo-indexability`, but the planned `pnpm check` verification could not be completed because `astro sync` aborts before actual content/type diagnostics run.
 - Objective:
-  - Confirm whether the current built site is likely to be indexed well by Google and, if not, identify the specific fixes with the highest impact-to-scope ratio.
+  - Re-establish `pnpm check` as a dependable baseline validation command so future backlog work is not forced to rely on build-only confirmation.
 - Relevant context:
-  - `dist/sitemap-index.xml`
-  - `dist/sitemap-0.xml`
-  - `dist/index.html`
-  - `dist/ide/index.html`
-  - `dist/imported/game-develop-study/toon-shader-links/index.html`
-  - `src/layouts/DocsLayout.astro`
-  - `src/layouts/IdeLayout.astro`
-  - `src/lib/seo.ts`
-  - `tools/_lib/seo-route-policy.mjs`
-  - `tools/check-seo-indexability.mjs`
+  - `pnpm check`
+  - `pnpm exec astro check`
+  - `src/content.config.ts`
+  - `astro.config.mjs`
+  - `.astro/**`
+  - Windows error observed on 2026-03-10:
+    - `GenerateContentTypesError`
+    - `astro sync command failed to generate content collection types: spawn EPERM`
+    - Vite stack includes `optimizeSafeRealPathSync` / `getRealPath`
 - Current status:
-  - Local validation passes: `pnpm check:seo-indexability` reports `ok (83 sitemap URLs checked)`.
-  - Current sitemap coverage from `dist/sitemap-0.xml` is: root `1`, IDE primary code routes `4`, Korean docs `50`, English docs `24`, localized home routes `3`, imported-note hub `1`.
-  - Root homepage currently has valid canonical/hreflang/OG tags, but the indexed title/description still read as a broad docs site (`Unity 최신 셰이더 공부`) rather than an IDE-first product surface.
-  - `DocsLayout.astro` emits core meta tags but does not currently publish route-level JSON-LD for docs/home pages.
-  - Imported-note hub content is currently sitemap-eligible/indexable, which may or may not be desirable once search-quality goals are weighed against crawl dilution.
-  - Sitemap entries do not currently include richer metadata such as `lastmod` or hreflang alternates at the XML level.
+  - `pnpm build` succeeds and content sync succeeds as part of build.
+  - `pnpm check:seo-indexability` succeeds on the newly built output.
+  - Standalone `pnpm check` and `pnpm exec astro check` both fail early with the same `spawn EPERM` before emitting useful type/content diagnostics.
 - Open questions:
-  - Should root `/` and `/en/` be re-authored as stronger IDE-targeting landing pages at the meta layer even if `/ide` remains the canonical app-first route?
-  - Should imported-note routes remain indexable, or should they be excluded/noindexed as lower-value support content?
-  - Is the current choice to sitemap only IDE code routes still correct after inspecting how Google would discover `index/graph/docs` surfaces?
-  - Which missing signals matter enough to fix now: homepage title/description, docs structured data, sitemap `lastmod`, XML hreflang alternates, or route eligibility policy?
+  - Is this a stable repo-local repro or a host-specific transient issue tied to this Windows machine?
+  - Does clearing `.astro`/Vite cache or changing path-resolution behavior unblock `astro sync`?
+  - Is the failure connected to specific content entries, or purely to Astro/Vite realpath probing on this filesystem?
 - Most natural next step:
-  - Build a deeper audit checklist/script on top of `tools/check-seo-indexability.mjs` that reports route classes, meta/title uniqueness, structured-data presence, and potentially low-value indexable routes, then decide the smallest fix tranche from real findings.
+  - Reproduce with targeted environment logging around `pnpm exec astro sync` / `pnpm exec astro check`, then compare what build does successfully versus what standalone sync/check does before deciding whether the fix belongs in repo config or local environment handling.
 
 ### 2026-03-10 - Redesign the homepage IDE pitch section into a product-grade landing surface
 
@@ -63,7 +56,7 @@
   - `DECISIONS.md` (`/ide` remains app-first; homepage carries the visible IDE explanation surface)
 - Current status:
   - Root page still inherits the docs shell, so the large chapter sidebar, site counter block, language switcher, and imported-notes navigation compete visually with the IDE gateway content from the first screen.
-  - The actual product thesis appears as a secondary `h2` inside `HomeEntryGateway`, while the page `h1`, title, and description remain broad site branding rather than a sharp IDE-led message.
+  - The actual product thesis now lives in the page `h1` and metadata, but the visible landing treatment is still the same two-card docs-shell gateway rather than a purpose-built product fold.
   - The current design language is functional but visually generic: two soft-gradient cards, long explanatory paragraphs, and similar visual weight between the primary IDE card and the roadmap/flow card.
   - CTA hierarchy is not strong enough for the stated product priority; `/ide` is present, but not dramatically dominant.
 - Open questions:
@@ -76,4 +69,20 @@
 
 ## Completed
 
+- 2026-03-10 - Filled the highlight-settings macro control section in the IDE popup
+  - Replaced the placeholder macro area with a real highlight-settings panel:
+    - built-in presets
+    - import/export
+    - session-persisted per-macro toggles
+    - current-context and saved-custom sections
+  - Added worker-side external macro injection so preprocessor branch evaluation, inactive-branch dimming, semantic macro highlighting, and diagnostics all observe the same active external macro state.
+  - Added hybrid macro catalog support:
+    - fixed built-in URP/core/platform groups
+    - current-context `.shader` pragma/define extraction from the active shader or open dependent shader hosts
+  - Recorded the flat-toggle/no-implicit-dependency policy in the runtime spec and decision log.
+- 2026-03-10 - SEO surface hardening for Google indexability
+  - Tightened the shared route policy so sitemap/indexability now focuses on `/`, `/en/`, Korean docs, English localized docs, and IDE code routes.
+  - Marked `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs as buildable but `noindex`/non-sitemap support surfaces.
+  - Reframed home-route title/description/`h1` around `Unity Web Shader IDE`, added structured data to indexable home/docs pages, and strengthened `pnpm check:seo-indexability`.
+  - Validation completed with `pnpm build` and `pnpm check:seo-indexability`; `pnpm check` remained blocked by a Windows `astro sync` `spawn EPERM` issue that is now tracked separately.
 - Historical completed backlog entries were cleared by user request.

@@ -1,9 +1,9 @@
 ---
-title: Unity 최신 셰이더 공부
-description: 최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더링 아키텍처부터 ShaderLab 구조와 실전 HLSL 구현까지 다루는 기술 중심 학습 사이트입니다.
+title: Unity Web Shader IDE로 배우는 Unity 6 URP/Core/HLSL
+description: 실제 Unity 6 URP/Core 셰이더를 웹 IDE에서 열고, intellisense, 정의 이동, 그래프, 문서를 한 흐름으로 따라가는 학습 허브입니다.
 ---
 
-# Unity 최신 셰이더 공부
+# Unity Web Shader IDE로 배우는 Unity 6 URP/Core/HLSL
 
 Learning Modern Unity Shaders
 

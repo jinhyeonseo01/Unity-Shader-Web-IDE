@@ -54,6 +54,7 @@ export type PreprocessLineState = {
 export type PreprocessState = {
   activeLines: Set<number>;
   inactiveLines: Set<number>;
+  externalDefines: Set<string>;
   defines: Set<string>;
   includeDirectives: PreprocessIncludeDirective[];
   hasUnbalancedConditionals: boolean;

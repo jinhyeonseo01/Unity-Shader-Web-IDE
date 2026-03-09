@@ -24,6 +24,29 @@ export const HOME_DEFAULT_TITLE = SITE_NAME;
 
 export const HOME_DEFAULT_DESCRIPTION = SITE_DESCRIPTION;
 
+const HOME_SEO_BY_LOCALE: Record<Locale, { title: string; description: string }> = {
+  ko: {
+    title: "Unity Web Shader IDE로 배우는 Unity 6 URP/Core/HLSL",
+    description:
+      "실제 Unity 6 URP/Core 셰이더를 웹 IDE에서 열고, intellisense, 정의 이동, 그래프, 문서를 한 흐름으로 따라가는 학습 허브입니다.",
+  },
+  en: {
+    title: "Learn Unity 6 URP/Core/HLSL in Unity Web Shader IDE",
+    description:
+      "Open real Unity 6 URP/Core shaders in the browser and follow intellisense, go-to-definition, graph, and docs in one connected learning flow.",
+  },
+  zh: {
+    title: "在 Unity Web Shader IDE 中学习 Unity 6 URP/Core/HLSL",
+    description:
+      "在浏览器里的 Unity Web Shader IDE 中打开真实的 Unity 6 URP/Core 着色器，并把 intellisense、定义跳转、图谱与文档串成一条学习路径。",
+  },
+  ja: {
+    title: "Unity Web Shader IDE で学ぶ Unity 6 URP/Core/HLSL",
+    description:
+      "ブラウザ上の Unity Web Shader IDE で実際の Unity 6 URP/Core シェーダーを開き、intellisense、定義ジャンプ、graph、docs を一つの学習導線としてつなげます。",
+  },
+};
+
 export function getSiteName(locale: Locale): string {
   if (locale === "en") return SITE_NAME_EN;
   if (locale === "zh") return SITE_NAME_ZH;
@@ -36,6 +59,14 @@ export function getSiteDescription(locale: Locale): string {
   if (locale === "zh") return SITE_DESCRIPTION_ZH;
   if (locale === "ja") return SITE_DESCRIPTION_JA;
   return SITE_DESCRIPTION;
+}
+
+export function getHomeSeoTitle(locale: Locale): string {
+  return HOME_SEO_BY_LOCALE[locale].title;
+}
+
+export function getHomeSeoDescription(locale: Locale): string {
+  return HOME_SEO_BY_LOCALE[locale].description;
 }
 
 export function getTechBlogButtonLabel(locale: Locale): string {

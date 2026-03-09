@@ -1,9 +1,10 @@
-import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages } from "lucide";
+import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages, SlidersHorizontal } from "lucide";
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+let viewerV2LayoutInstanceId = 0;
 
 function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
@@ -42,6 +43,7 @@ function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-create-file]", FilePlus as IconNode],
     ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
     ["[data-svv2-icon-export-zip]", Download as IconNode],
+    ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);
@@ -103,6 +105,16 @@ export type ViewerV2Layout = {
   modeSelectEl: HTMLSelectElement;
   exportButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
+  highlightSettingsButtonEl: HTMLButtonElement;
+  highlightSettingsPopoverEl: HTMLElement;
+  highlightSettingsToggleEl: HTMLButtonElement;
+  highlightSettingsToggleStateEl: HTMLElement;
+  highlightSettingsPresetBadgeEl: HTMLElement;
+  highlightSettingsPresetListEl: HTMLElement;
+  highlightSettingsExportEl: HTMLButtonElement;
+  highlightSettingsImportEl: HTMLButtonElement;
+  highlightSettingsImportInputEl: HTMLInputElement;
+  highlightSettingsMacroSectionsEl: HTMLElement;
   editorEl: HTMLElement;
   quickStartEl: HTMLElement;
   zoomOutEl: HTMLButtonElement;
@@ -118,6 +130,7 @@ export type ViewerV2Layout = {
 export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): ViewerV2Layout {
   const text = (key: Parameters<typeof getViewerV2Text>[1], params?: Record<string, string | number>) =>
     getViewerV2Text(locale, key, params);
+  const highlightSettingsPopoverId = `svv2-highlight-settings-${++viewerV2LayoutInstanceId}`;
 
   root.innerHTML = `
     <header class="shader-viewer-v2-topbar">
@@ -234,6 +247,19 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
             </select>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>${text("layout.toolbar.export")}</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-share>${text("layout.toolbar.share")}</button>
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-highlight-settings-button"
+              data-svv2-highlight-settings-button
+              title="${text("layout.highlightSettings.button.title")}"
+              aria-label="${text("layout.highlightSettings.button.aria")}"
+              aria-haspopup="dialog"
+              aria-controls="${highlightSettingsPopoverId}"
+              aria-expanded="false"
+            >
+              <span class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--inline" data-svv2-icon-highlight-settings></span>
+              <span>${text("layout.highlightSettings.button.label")}</span>
+            </button>
           </div>
           <div class="shader-viewer-v2-toolbar-right">
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
@@ -334,6 +360,71 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
         </footer>
       </section>
     </div>
+    <section
+      class="shader-viewer-v2-highlight-settings-popover"
+      id="${highlightSettingsPopoverId}"
+      data-svv2-highlight-settings-popover
+      role="dialog"
+      aria-label="${text("layout.highlightSettings.title")}"
+      hidden
+    >
+      <div class="shader-viewer-v2-highlight-settings-popover-head">
+        <p class="shader-viewer-v2-highlight-settings-title">${text("layout.highlightSettings.title")}</p>
+        <p class="shader-viewer-v2-highlight-settings-description">${text("layout.highlightSettings.description")}</p>
+      </div>
+      <div class="shader-viewer-v2-highlight-settings-row">
+        <div class="shader-viewer-v2-highlight-settings-copy">
+          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
+          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
+        </div>
+        <button
+          type="button"
+          class="shader-viewer-v2-switch"
+          data-svv2-highlight-settings-toggle
+          aria-label="${text("layout.highlightSettings.inactiveDim.aria")}"
+          aria-pressed="false"
+        >
+          <span class="shader-viewer-v2-switch-track">
+            <span class="shader-viewer-v2-switch-thumb"></span>
+          </span>
+          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+        </button>
+      </div>
+      <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
+      <div class="shader-viewer-v2-highlight-settings-controls">
+        <div class="shader-viewer-v2-highlight-settings-copy">
+          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.presets.title")}</p>
+          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.presets.description")}</p>
+        </div>
+        <div class="shader-viewer-v2-highlight-settings-preset-toolbar">
+          <span class="shader-viewer-v2-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
+          <span class="shader-viewer-v2-highlight-settings-preset-badge" data-svv2-highlight-settings-preset-badge>
+            ${text("layout.highlightSettings.presets.currentValue.loading")}
+          </span>
+        </div>
+        <div class="shader-viewer-v2-highlight-settings-preset-list" data-svv2-highlight-settings-preset-list></div>
+        <div class="shader-viewer-v2-highlight-settings-action-row">
+          <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-export>
+            ${text("layout.highlightSettings.actions.export")}
+          </button>
+          <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-import>
+            ${text("layout.highlightSettings.actions.import")}
+          </button>
+          <input
+            type="file"
+            accept="application/json,.json"
+            hidden
+            data-svv2-highlight-settings-import-input
+          />
+        </div>
+      </div>
+      <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
+      <div class="shader-viewer-v2-highlight-settings-reserved">
+        <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
+        <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.macros.description")}</p>
+        <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
+      </div>
+    </section>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
       <div class="shader-viewer-v2-loading-card">
         <p class="shader-viewer-v2-loading-title" data-svv2-loading-title>${text("layout.loading.title")}</p>
@@ -399,6 +490,16 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     modeSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-mode-select]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-share]")!,
+    highlightSettingsButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-button]")!,
+    highlightSettingsPopoverEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-popover]")!,
+    highlightSettingsToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-toggle]")!,
+    highlightSettingsToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-toggle-state]")!,
+    highlightSettingsPresetBadgeEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-preset-badge]")!,
+    highlightSettingsPresetListEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-preset-list]")!,
+    highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
+    highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
+    highlightSettingsImportInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-import-input]")!,
+    highlightSettingsMacroSectionsEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-sections]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,
     quickStartEl: root.querySelector<HTMLElement>("[data-svv2-quick-start]")!,
     zoomOutEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-out]")!,

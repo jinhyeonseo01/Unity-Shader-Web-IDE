@@ -91,13 +91,15 @@ export function preprocessHlslSource(params: {
   fileId: string;
   source: string;
   includeGraph?: IncludeGraphEdge[];
+  externalDefines?: Iterable<string>;
 }): PreprocessState {
   const lines = maskCommentsPreserveLayout(params.source).split("\n");
   const activeLines = new Set<number>();
   const inactiveLines = new Set<number>();
   const includeGraph = params.includeGraph || [];
   const includeLookup = buildIncludeLookup(includeGraph, params.fileId);
-  const defines = new Set<string>();
+  const externalDefines = new Set<string>(params.externalDefines || []);
+  const defines = new Set<string>(externalDefines);
   const includeDirectives: PreprocessState["includeDirectives"] = [];
   const lineStates: PreprocessState["lineStates"] = new Map();
   const branchFrames: PreprocessState["branchFrames"] = [];
@@ -282,6 +284,7 @@ export function preprocessHlslSource(params: {
   return {
     activeLines,
     inactiveLines,
+    externalDefines,
     defines,
     includeDirectives,
     hasUnbalancedConditionals,

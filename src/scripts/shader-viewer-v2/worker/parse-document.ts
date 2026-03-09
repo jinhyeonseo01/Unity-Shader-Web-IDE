@@ -19,6 +19,7 @@ function parseTokenOnlyDocument(params: {
   language: "hlsl" | "shaderlab";
   source: string;
   version: number;
+  preprocess?: DocumentIndex["preprocess"] | null;
 }): DocumentIndex {
   const source = params.source.replace(/\r\n/g, "\n");
   const lines = source.split("\n");
@@ -84,11 +85,13 @@ function parseTokenOnlyDocument(params: {
     preprocess: {
       activeLines: new Set<number>(),
       inactiveLines: new Set<number>(),
+      externalDefines: new Set<string>(),
       defines: new Set<string>(),
       includeDirectives: [],
       hasUnbalancedConditionals: false,
       branchFrames: [],
       lineStates: new Map(),
+      ...params.preprocess,
     },
     source,
     lines,
@@ -185,16 +188,20 @@ export function parseDocument(params: {
     range: { start: { line: number; col: number }; end: { line: number; col: number } };
   }>;
   previousAst?: { parser: "fallback-regex" | "external-grammar" | "token-only"; sourceHash: string; lineCount: number; version: number } | null;
+  externalDefines?: Iterable<string>;
 }): DocumentIndex {
+  let normalizedSource = params.source;
+  let preprocess: DocumentIndex["preprocess"] | null = null;
   try {
-    const normalizedSource = params.source.replace(/\r\n/g, "\n");
+    normalizedSource = params.source.replace(/\r\n/g, "\n");
     const lines = normalizedSource.split("\n");
     // Keep preprocessor state for diagnostics/routing, but retain full symbols/tokens
     // so completion/highlighting stays stable even when build-time defines are unknown.
-    const preprocess = preprocessHlslSource({
+    preprocess = preprocessHlslSource({
       fileId: params.fileId,
       source: normalizedSource,
       includeGraph: params.includeGraph || [],
+      externalDefines: params.externalDefines,
     });
 
     if (params.language === "hlsl") {
@@ -306,8 +313,9 @@ export function parseDocument(params: {
     return parseTokenOnlyDocument({
       fileId: params.fileId,
       language: params.language,
-      source: params.source,
+      source: normalizedSource,
       version: params.version,
+      preprocess,
     });
   }
 }

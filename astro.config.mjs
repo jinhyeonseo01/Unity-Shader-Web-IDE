@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
-import { isSitemapEligiblePath } from "./tools/_lib/seo-route-policy.mjs";
+import { isSitemapEligiblePath } from "./src/lib/seo-route-policy.mjs";
 import remarkDocsContent from "./src/plugins/remark-docs-content.mjs";
 import rehypeMarkdownPresentation from "./src/plugins/rehype-markdown-presentation.mjs";
 

@@ -6,6 +6,7 @@ import type {
   ViewerV2TypeRef,
 } from "../types";
 import { HLSL_INTRINSIC_NAMES } from "../language/hlsl-intrinsics";
+import { normalizeMacroTokenList } from "../highlight-macro-controls";
 import type { DocumentIndex, ProjectIndexConfig } from "./types";
 
 type DomainRuntime = {
@@ -105,6 +106,8 @@ export class ProjectStore {
   private intrinsicSet = new Set<string>();
 
   private typeKeywordSet = new Set<string>();
+
+  private externalMacros = new Set<string>();
 
   configure(config: ProjectIndexConfig): void {
     this.config = config;
@@ -221,6 +224,21 @@ export class ProjectStore {
 
   getProjectRevision(): number {
     return this.projectRevision;
+  }
+
+  getExternalMacros(): string[] {
+    return [...this.externalMacros];
+  }
+
+  setExternalMacros(values: Iterable<string>): boolean {
+    const normalized = normalizeMacroTokenList(values);
+    const current = normalizeMacroTokenList(this.externalMacros);
+    if (normalized.length === current.length && normalized.every((value, index) => value === current[index])) {
+      return false;
+    }
+    this.externalMacros = new Set<string>(normalized);
+    this.projectRevision += 1;
+    return true;
   }
 
   getConfig(): ProjectIndexConfig {

@@ -36,7 +36,7 @@ const roadmapHref = withLocalePrefix("/00-roadmap", locale);
 const COPY_BY_LOCALE: Record<Locale, GatewayCopy> = {
   ko: {
     eyebrow: "Main Surface",
-    title: "이 사이트의 핵심은 Unity Web Shader IDE입니다",
+    title: "먼저 /ide에서 실제 셰이더를 읽고, 필요한 순간에만 문서와 그래프로 확장합니다",
     description:
       "문서 허브보다 먼저 `/ide`에서 실제 URP/Core 셰이더를 읽고, 정의/참조 이동과 자동완성, 그래프, 문서를 한 흐름으로 이어가도록 설계된 학습 플랫폼입니다.",
     primaryTitle: "Unity Web Shader IDE로 바로 시작",
@@ -70,7 +70,7 @@ const COPY_BY_LOCALE: Record<Locale, GatewayCopy> = {
   },
   en: {
     eyebrow: "Main Surface",
-    title: "The core of this site is the Unity Web Shader IDE",
+    title: "Start in /ide, then expand into docs and graph only when you need them",
     description:
       "This site is structured around `/ide` first, so you can read real URP/Core shader code and move through definitions, references, graph views, and docs in one connected learning flow.",
     primaryTitle: "Start directly in Unity Web Shader IDE",
@@ -104,7 +104,7 @@ const COPY_BY_LOCALE: Record<Locale, GatewayCopy> = {
   },
   zh: {
     eyebrow: "Main Surface",
-    title: "这个站点的核心是 Unity Web Shader IDE",
+    title: "先在 /ide 里读真实着色器，再按需要扩展到文档与图谱",
     description:
       "站点优先围绕 `/ide` 组织，让你先阅读真实的 URP/Core 着色器代码，再把定义跳转、引用、图谱与文档连成一条学习路径。",
     primaryTitle: "直接进入 Unity Web Shader IDE",
@@ -138,7 +138,7 @@ const COPY_BY_LOCALE: Record<Locale, GatewayCopy> = {
   },
   ja: {
     eyebrow: "Main Surface",
-    title: "このサイトの中心は Unity Web Shader IDE です",
+    title: "まず /ide で実際のシェーダーを読み、必要な分だけ docs と graph に広げます",
     description:
       "このサイトはまず `/ide` から使う構成で、実際の URP/Core シェーダーコードを読みながら、定義ジャンプ・参照・グラフ・文書を一つの学習導線としてつなげます。",
     primaryTitle: "Unity Web Shader IDE から直接始める",
@@ -177,57 +177,62 @@ const copy = COPY_BY_LOCALE[locale];
 
 <section
   data-home-entry-gateway
-  class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-white/88 p-5 shadow-[0_30px_75px_-46px_rgba(13,24,39,0.58)] sm:p-7"
+  class="relative overflow-hidden rounded-[1.8rem] border border-[#323236] bg-[#17181b]/96 p-5 shadow-[0_42px_110px_-66px_rgba(0,0,0,0.92)] sm:p-7"
 >
   <div
-    class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(73,131,224,0.24),transparent_44%),radial-gradient(circle_at_100%_100%,rgba(29,169,132,0.18),transparent_42%)]"
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(0,122,204,0.28),transparent_42%),radial-gradient(circle_at_100%_100%,rgba(24,134,120,0.18),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_24%)]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-35 [background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:26px_26px]"
     aria-hidden="true"
   ></div>
 
   <div class="relative z-10">
-    <p class="inline-flex items-center rounded-full border border-accent/30 bg-white/85 px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent-ink">
+    <p class="inline-flex items-center rounded-full border border-[#3c3c3c] bg-[#202124]/92 px-3 py-1 font-mono text-[0.69rem] font-semibold uppercase tracking-[0.14em] text-[#9cdcfe]">
       {copy.eyebrow}
     </p>
-    <h2 class="mt-3 max-w-4xl font-display text-[1.85rem] leading-[1.08] tracking-tight text-ink sm:text-[2.25rem]">
+    <h2 class="mt-3 max-w-4xl font-display text-[1.95rem] leading-[1.04] tracking-tight text-[#f3f3f3] sm:text-[2.45rem]">
       {copy.title}
     </h2>
-    <p class="mt-3 max-w-3xl text-[0.95rem] leading-7 text-muted sm:text-base">
+    <p class="mt-3 max-w-3xl text-[0.97rem] leading-7 text-[#b7bcc6] sm:text-base">
       {copy.description}
     </p>
 
     <div class="mt-6 grid gap-4 lg:grid-cols-[1.3fr_0.95fr]">
-      <article class="group relative overflow-hidden rounded-2xl border border-accent/35 bg-gradient-to-br from-white via-accent-soft/40 to-accent-soft/80 p-5 shadow-[0_22px_52px_-34px_rgba(28,68,122,0.6)]">
-        <div class="absolute right-4 top-4 rounded-full border border-accent/30 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-accent-ink">
+      <article class="group relative overflow-hidden rounded-2xl border border-[rgba(0,122,204,0.3)] bg-[linear-gradient(160deg,#17181c_0%,#1a1f27_46%,#13283a_100%)] p-5 shadow-[0_24px_60px_-36px_rgba(0,0,0,0.78)]">
+        <div class="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,rgba(0,122,204,0.85),transparent_62%)]" aria-hidden="true"></div>
+        <div class="absolute right-4 top-4 rounded-full border border-[rgba(0,122,204,0.38)] bg-[rgba(15,17,22,0.92)] px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-[#9cdcfe]">
           /ide
         </div>
-        <h3 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.primaryTitle}</h3>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-muted">{copy.primaryDescription}</p>
+        <h3 class="pr-16 font-display text-[1.36rem] leading-tight text-[#f3f3f3]">{copy.primaryTitle}</h3>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-[#bcc2cb]">{copy.primaryDescription}</p>
 
         <div class="mt-4 flex flex-wrap gap-2">
           <a
             href={ideHref}
             data-home-primary-ide-link
-            class="inline-flex items-center rounded-xl border border-accent/35 bg-white/94 px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/55 hover:bg-white"
+            class="inline-flex items-center rounded-[0.72rem] border border-[#007acc] bg-[#094771] px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all hover:-translate-y-px hover:border-[#1593e5] hover:bg-[#0b5487]"
           >
             {copy.primaryAction}
             <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">↗</span>
           </a>
           <a
             href={workspacesHref}
-            class="inline-flex items-center rounded-xl border border-line/80 bg-white/92 px-4 py-2 text-sm font-semibold text-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/35 hover:bg-accent-soft/45"
+            class="inline-flex items-center rounded-[0.72rem] border border-[#3c3c3c] bg-[#2d2d30] px-4 py-2 text-sm font-semibold text-[#d4d4d4] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all hover:-translate-y-px hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white"
           >
             {copy.secondaryAction}
           </a>
         </div>
 
-        <div class="mt-5 rounded-2xl border border-white/70 bg-white/70 p-4">
-          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent-ink">
+        <div class="mt-5 rounded-2xl border border-[#323236] bg-[rgba(14,16,19,0.72)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#9cdcfe]">
             {copy.capabilityLabel}
           </p>
-          <ul class="mt-3 grid gap-2 text-sm leading-6 text-muted sm:grid-cols-2">
+          <ul class="mt-3 grid gap-2 text-sm leading-6 text-[#c4c9d1] sm:grid-cols-2">
             {copy.capabilityItems.map((item) => (
               <li class="flex gap-2">
-                <span class="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                <span class="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#9cdcfe]"></span>
                 <span>{item}</span>
               </li>
             ))}
@@ -235,31 +240,32 @@ const copy = COPY_BY_LOCALE[locale];
         </div>
       </article>
 
-      <article class="group relative overflow-hidden rounded-2xl border border-emerald-300/45 bg-gradient-to-br from-white via-emerald-50/80 to-cyan-50/75 p-5 shadow-[0_22px_52px_-34px_rgba(14,73,66,0.44)]">
-        <div class="absolute right-4 top-4 rounded-full border border-emerald-300/45 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-emerald-900">
+      <article class="group relative overflow-hidden rounded-2xl border border-[rgba(61,148,132,0.28)] bg-[linear-gradient(160deg,#17181c_0%,#1a1d22_44%,#16292b_100%)] p-5 shadow-[0_24px_60px_-36px_rgba(0,0,0,0.74)]">
+        <div class="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,rgba(90,183,162,0.78),transparent_65%)]" aria-hidden="true"></div>
+        <div class="absolute right-4 top-4 rounded-full border border-[rgba(90,183,162,0.3)] bg-[rgba(15,17,22,0.92)] px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-[#7bd8c5]">
           FLOW
         </div>
-        <h3 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.roadmapTitle}</h3>
-        <p class="mt-2 text-sm leading-6 text-muted">{copy.roadmapDescription}</p>
+        <h3 class="pr-16 font-display text-[1.34rem] leading-tight text-[#f3f3f3]">{copy.roadmapTitle}</h3>
+        <p class="mt-2 text-sm leading-6 text-[#bcc2cb]">{copy.roadmapDescription}</p>
         <a
           href={roadmapHref}
-          class="mt-4 inline-flex items-center rounded-xl border border-emerald-300/45 bg-white/94 px-4 py-2 text-sm font-semibold text-emerald-900 shadow-sm transition-all hover:-translate-y-px hover:border-emerald-400/60 hover:bg-white"
+          class="mt-4 inline-flex items-center rounded-[0.72rem] border border-[#3c3c3c] bg-[#2d2d30] px-4 py-2 text-sm font-semibold text-[#d9efe9] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all hover:-translate-y-px hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white"
         >
           {copy.roadmapAction}
           <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">→</span>
         </a>
 
-        <div class="mt-5 rounded-2xl border border-white/70 bg-white/78 p-4">
-          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-emerald-900">
+        <div class="mt-5 rounded-2xl border border-[#323236] bg-[rgba(14,16,19,0.72)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#7bd8c5]">
             {copy.flowLabel}
           </p>
           <ol class="mt-3 grid gap-2">
             {copy.flowSteps.map((step, index) => (
-              <li class="flex items-center gap-3 rounded-xl border border-line/70 bg-white/86 px-3 py-2">
-                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-xs font-semibold text-white">
+              <li class="flex items-center gap-3 rounded-xl border border-[#323236] bg-[#202124]/86 px-3 py-2">
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#094771] text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                   {index + 1}
                 </span>
-                <a href={step.href} class="min-w-0 text-sm font-semibold text-ink hover:text-emerald-900">
+                <a href={step.href} class="min-w-0 text-sm font-semibold text-[#eef2f6] hover:text-[#9cdcfe]">
                   {step.label}
                 </a>
               </li>
@@ -271,7 +277,7 @@ const copy = COPY_BY_LOCALE[locale];
           {copy.supportLinks.map((link) => (
             <a
               href={link.href}
-              class="rounded-full border border-line/80 bg-white/92 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-emerald-400/55 hover:bg-emerald-50"
+              class="rounded-full border border-[#3c3c3c] bg-[#2d2d30] px-3 py-1.5 text-xs font-semibold text-[#d4d4d4] transition-colors hover:border-[#4b4b4b] hover:bg-[#37373d] hover:text-white"
             >
               {link.label}
             </a>
