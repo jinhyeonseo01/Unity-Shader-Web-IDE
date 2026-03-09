@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.711Z",
+  "generatedAt": "2026-03-09T21:02:07.825Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderTypes.cs.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
   "language": "hlsl",
   "lineCount": 21,
   "source": "//\n// This file was automatically generated. Please don't edit by hand. Execute Editor command [ Edit > Rendering > Generate Shader Includes ] instead\n//\n\n#ifndef SHADERTYPES_CS_HLSL\n#define SHADERTYPES_CS_HLSL\n// Generated from UnityEngine.Rendering.Universal.ShaderInput+LightData\n// PackingRules = Exact\nstruct LightData\n{\n    float4 position;\n    float4 color;\n    float4 attenuation;\n    float4 spotDirection;\n    float4 occlusionProbeChannels;\n    uint layerMask;\n};\n\n\n#endif\n",

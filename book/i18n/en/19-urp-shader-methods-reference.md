@@ -10,13 +10,13 @@ This chapter is a **dictionary (reference) chapter** that collects “symbols th
 Principle:
 
 - All items are provided with **return value/parameter/definition location (file/line)**.
-- The list is curated only for “learning core”. For the full index, search generated.
+- The list is curated only for “learning core”. For the full index, search ide.
 
-## 19.0 Accurate Reference (Generated)
+## 19.0 Accurate Reference (IDE)
 
-- Full function signature: [@@TOK_0_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- All macros: [@@TOK_1_9ecae65e@@](book/generated/urp-17.3.0/symbols/macros.md)
-- Lit core symbol xref (definition + representative call destination): [@@TOK_2_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Full function signature: [@@TOK_0_20e1594e@@](/ide/index/)
+- All macros: [@@TOK_1_9ecae65e@@](/ide/index/)
+- Lit core symbol xref (definition + representative call destination): [@@TOK_2_8394c928@@](/ide/index/)
 
 ## 19.1 Transform / Space (Coordinate transformation)
 
@@ -117,6 +117,8 @@ Macro (representative):
 
 ## 19.8 “The function I am looking for is not found” — Quick find routine
 
-1) Search function name in [@@TOK_54_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)  
+1) Search function name in [@@TOK_54_20e1594e@@](/ide/index/)  
 2) Check the context by opening the local URP/Core source with the path `Defined-in`  
-3) If you need call flow: xref: [@@TOK_56_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+3) If you need call flow: xref: [@@TOK_56_8394c928@@](/ide/index/)
+
+

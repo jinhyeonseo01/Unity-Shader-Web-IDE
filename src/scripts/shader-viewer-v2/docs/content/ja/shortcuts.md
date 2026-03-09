@@ -1,3 +1,10 @@
+---
+title: 主要ショートカット
+summary: よく使うキー操作と Workspaces 編集アクション
+section: overview
+order: 20
+---
+
 # ショートカットとコンテキストメニュー
 
 この IDE は Monaco ベースなので、可能な範囲で VS Code スタイルのショートカットに寄せています。  

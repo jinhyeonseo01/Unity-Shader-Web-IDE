@@ -11,17 +11,17 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Additional Lights의 �
 > - “개념”만 설명하지 않습니다. 반드시 **(1) 시그니처/반환값 (2) 정의 위치 (3) 루프 분기 구조 (4) 검증 방법**을 함께 제공합니다.  
 > - 최종 판단은 로컬 URP 패키지 소스를 기준으로 하세요.
 
-## 7.0 정확 레퍼런스(Generated, URP 17.3.0)
+## 7.0 정확 레퍼런스(IDE, URP 17.3.0)
 
 이 문서의 “정확성 앵커(anchor)”는 아래 자동 생성물입니다.
 
-- Lit 핵심 심볼 xref(정의/대표 참조): [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- 함수 시그니처 인덱스(반환형/파라미터/정의 파일/라인): [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)
-- 구조체 인덱스(필드 목록/정의 파일/라인): [`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md)
+- Lit 핵심 심볼 xref(정의/대표 참조): [`/ide/index/`](/ide/index/)
+- 함수 시그니처 인덱스(반환형/파라미터/정의 파일/라인): [`/ide/index/`](/ide/index/)
+- 구조체 인덱스(필드 목록/정의 파일/라인): [`/ide/index/`](/ide/index/)
 
 추가로 “Lit.shader가 실제로 어떤 Pass를 가지는지”는 여기서 고정합니다.
 
-- Lit Pass/Include 맵: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
+- Lit Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
 
 ## 7.1 Forward와 Forward+의 차이: “라이트 선택(Select)”의 위치
 
@@ -41,7 +41,7 @@ URP의 라이트 함수들은 결국 `Light` 구조체를 반환(또는 채움)�
 
 URP 17.3.0의 `Light` 구조체(정확 정의 위치 포함):
 
-- 정의: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` ([`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md) 참고)
+- 정의: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` ([`/ide/index/`](/ide/index/) 참고)
 
 | Field | Type | 의미(실무 해석) |
 |---|---|---|
@@ -56,7 +56,7 @@ URP 17.3.0의 `Light` 구조체(정확 정의 위치 포함):
 
 ## 7.3 메인 라이트: `GetMainLight(...)` 시그니처(반환값 포함)
 
-URP 17.3.0 기준(정의 위치/라인은 generated 기준):
+URP 17.3.0 기준(정의 위치/라인은 IDE 기준):
 
 | API | Returns | Params | Defined-in |
 |---|---|---|---|
@@ -94,7 +94,7 @@ URP 17.3.0 기준 시그니처:
 
 URP 17.3.0에서 `_CLUSTER_LIGHT_LOOP`는 “Forward+용 shader keyword”이고, `USE_CLUSTER_LIGHT_LOOP`는 **실제 루프 구현을 선택**하는 매크로입니다.
 
-정의 위치(Generated xref 기준):
+정의 위치(IDE xref 기준):
 
 - `_CLUSTER_LIGHT_LOOP` 관련: `<URP>/ShaderLibrary/Core.hlsl:13` 및 `<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:20`
 - `USE_CLUSTER_LIGHT_LOOP` 관련: `<URP>/ShaderLibrary/Core.hlsl:14` / `:16`
@@ -140,7 +140,7 @@ Forward+에서는 “count 기반 루프”가 아니라, URP가 제공하는 **
 URP는 `LIGHT_LOOP_BEGIN(lightCount) ... LIGHT_LOOP_END` 형태로 “라이트 루프의 본문(body)”만 작성하게 하고,
 Forward/Forward+에서 루프 구현은 매크로로 바꿉니다.
 
-정의 위치(Generated xref 기준):
+정의 위치(IDE xref 기준):
 
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:28` (cluster 구현)
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:36` (for-loop 구현)
@@ -205,17 +205,17 @@ LIGHT_LOOP_END
    - 그렇다면 Forward+에서 count==0으로 루프가 돌지 않을 수 있습니다.
 3) **URP 제공 루프 사용**: `LIGHT_LOOP_BEGIN/END`로 전환
 4) **Frame Debugger**: Forward 패스에서 “Additional Lights” 단계가 실제로 실행되는지 확인
-5) **정의 위치 추적**: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)에서 `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` 정의를 확인
+5) **정의 위치 추적**: [`/ide/index/`](/ide/index/)에서 `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` 정의를 확인
 
-## 7.11 검색 레시피(로컬 소스/Generated를 같이 쓰기)
+## 7.11 검색 레시피(로컬 소스/IDE를 같이 쓰기)
 
-Generated 파일을 먼저 열면 “정의 위치”가 바로 나오고, 그 다음에 로컬 소스에서 맥락을 읽는 순서가 가장 빠릅니다.
+IDE 화면을 먼저 열면 “정의 위치”가 바로 나오고, 그 다음에 로컬 소스에서 맥락을 읽는 순서가 가장 빠릅니다.
 
-### A) 가장 빠른 길: generated 인덱스에서 찾기
+### A) 가장 빠른 길: IDE Index에서 찾기
 
-- 함수: [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)에서 함수명 검색
-- 구조체: [`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md)에서 구조체명 검색
-- 키 심볼 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- 함수: [`/ide/index/`](/ide/index/)에서 함수명 검색
+- 구조체: [`/ide/index/`](/ide/index/)에서 구조체명 검색
+- 키 심볼 xref: [`/ide/index/`](/ide/index/)
 
 ### B) 소스에서 직접 찾기(rg)
 
@@ -230,3 +230,5 @@ rg -n "USE_CLUSTER_LIGHT_LOOP" Packages/com.unity.render-pipelines.universal/Sha
 ## 추가 읽을거리(공식/권위 자료)
 
 - Forward+ 추가 라이트(개념/설정): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+
+

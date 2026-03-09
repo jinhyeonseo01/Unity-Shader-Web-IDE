@@ -1,3 +1,10 @@
+---
+title: Virtual Workspace Guide
+summary: Assets editing, Localize flow, ZIP/share operations
+section: workspace
+order: 10
+---
+
 # Workspaces (Virtual Assets) Guide
 
 Workspaces creates a browser-based virtual `Assets/` project tree so you can experiment safely.  

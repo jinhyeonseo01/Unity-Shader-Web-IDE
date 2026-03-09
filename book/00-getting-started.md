@@ -78,12 +78,16 @@ URP에는 Volume 지원 커스텀 포스트 템플릿이 있습니다.
 2. 기본 셰이더(예: Lit)에서 include를 따라가기
 3. 궁금한 함수(예: `TransformObjectToHClip`, `GetMainLight`) 정의로 점프
 
-## 0.7 (선택) “정확 레퍼런스”를 자동 생성해 따라가기(추천)
+## 0.7 (선택) IDE 데이터 재생성 후 따라가기(추천)
 
-URP 소스를 “눈으로 따라가기”가 익숙하지 않다면, include/시그니처/xref를 자동 생성해 “정확 레퍼런스”를 먼저 확보하는 편이 빠릅니다.
+URP 소스를 “눈으로 따라가기”가 익숙하지 않다면, 먼저 IDE 데이터(`viewer-v2`)를 재생성한 뒤 IDE에서 include/시그니처/xref를 탐색하는 편이 빠릅니다.
 
 - 원클릭: `tools/generate-all.mjs`
-- 출력: `book/generated/` (Lit Pass/Include 맵 + 함수/구조체/매크로 인덱스 + xref)
+- 생성 데이터: `book/public/generated/<version>/viewer-v2/`
+- 실제 탐색 surface:
+  - include 관계: `/ide/graph/`
+  - 심볼/정의 위치: `/ide/index/`
+  - 사용 문서: `/ide/docs/`
 
 실행(예시):
 
@@ -103,4 +107,6 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 - Frame Data 가져오기: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume 지원 커스텀 포스트: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
+
+
 

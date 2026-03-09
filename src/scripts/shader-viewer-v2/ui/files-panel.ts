@@ -26,7 +26,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     ? options.files
     : options.files.filter((file) => {
       const id = file.fileId.toLowerCase();
-      const path = file.routePath.toLowerCase();
+      const path = String(file.displayPath || "").toLowerCase();
       return id.includes(query) || path.includes(query);
     });
 

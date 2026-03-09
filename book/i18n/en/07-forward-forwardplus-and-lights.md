@@ -11,17 +11,17 @@ This chapter fixes how **Additional Lights** are handled in shaders in Unity 6.3
 > - It doesn't just explain the “concept”. **(1) signature/return value (2) definition location (3) loop branch structure (4) verification method** must be provided together.  
 > - Make your final judgment based on the local URP package source.
 
-## 7.0 Accurate Reference (Generated, URP 17.3.0)
+## 7.0 Accurate Reference (IDE, URP 17.3.0)
 
 The “accuracy anchor” for this document is the automated creation below.
 
-- Lit core symbol xref (definition/representation reference): [@@TOK_0_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- Function signature index (return type/parameter/definition file/line): [@@TOK_1_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure index (field list/definition file/line): [@@TOK_2_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
+- Lit core symbol xref (definition/representation reference): [@@TOK_0_8394c928@@](/ide/index/)
+- Function signature index (return type/parameter/definition file/line): [@@TOK_1_20e1594e@@](/ide/index/)
+- Structure index (field list/definition file/line): [@@TOK_2_11a7626e@@](/ide/index/)
 
 Additionally, “what pass Lit.shader actually has” is fixed here.
 
-- Lit Pass/Include Map: [@@TOK_3_14164784@@](book/generated/urp-lit-map.md)
+- Lit Pass/Include Map: [@@TOK_3_14164784@@](/ide/graph/)
 
 ## 7.1 Difference between Forward and Forward+: Location of “Light Select”
 
@@ -41,7 +41,7 @@ URP's light functions ultimately return (or fill) the `Light` structure. If you 
 
 `Light` structure from URP 17.3.0 (with exact definition location):
 
-- Definition: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` (see [@@TOK_11_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md))
+- Definition: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` (see [@@TOK_11_11a7626e@@](/ide/index/))
 
 | Field | Type | Meaning (practical interpretation) |
 |---|---|---|
@@ -56,7 +56,7 @@ URP's light functions ultimately return (or fill) the `Light` structure. If you 
 
 ## 7.3 Main light: `GetMainLight(...)` signature (including return value)
 
-As of URP 17.3.0 (definition location/line is based on generated):| API | Returns | Params | Defined-in |
+As of URP 17.3.0 (definition location/line is based on ide):| API | Returns | Params | Defined-in |
 |---|---|---|---|
 | `GetMainLight` | `Light` | (none) | `<URP>/ShaderLibrary/RealtimeLights.hlsl:81` |
 | `GetMainLight` | `Light` | `float4 shadowCoord` | `<URP>/ShaderLibrary/RealtimeLights.hlsl:102` |
@@ -92,7 +92,7 @@ The key to this path is:
 
 In URP 17.3.0, `_CLUSTER_LIGHT_LOOP` is the “shader keyword for Forward+”, and `USE_CLUSTER_LIGHT_LOOP` is a macro that **selects the actual loop implementation**.
 
-Definition location (based on Generated xref):
+Definition location (based on IDE xref):
 
 - `_CLUSTER_LIGHT_LOOP` Related: `<URP>/ShaderLibrary/Core.hlsl:13` and `<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:20`
 - `USE_CLUSTER_LIGHT_LOOP` Related: `<URP>/ShaderLibrary/Core.hlsl:14` / `:16`
@@ -134,7 +134,7 @@ In Forward+, you must use the **cluster loop macro** provided by URP, not the �
 URP requires only the “body of the light loop” to be written in the form `LIGHT_LOOP_BEGIN(lightCount) ... LIGHT_LOOP_END`,
 In Forward/Forward+, the loop implementation is replaced with a macro.
 
-Definition location (based on Generated xref):
+Definition location (based on IDE xref):
 
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:28` (cluster implementation)
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:36` (for-loop implementation)
@@ -195,17 +195,17 @@ Symptom: Forward+ is ON, but additional lights are not applied.
    - If so, the loop may not run from Forward+ to count==0.
 3) **Use URP provided loop**: Switch to `LIGHT_LOOP_BEGIN/END`
 4) **Frame Debugger**: Verifies that the “Additional Lights” step is actually executed in the forward pass.
-5) **Track definition location**: Check definitions `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` in [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+5) **Track definition location**: Check definitions `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` in [@@TOK_4_8394c928@@](/ide/index/)
 
-## 7.11 Search recipe (using local source/Generated together)
+## 7.11 Search recipe (using local source/IDE together)
 
-The fastest way to do this is to open the Generated file first, which will give you the “definition location” immediately, and then read the context from local sources.
+The fastest way to do this is to open the IDE file first, which will give you the “definition location” immediately, and then read the context from local sources.
 
-### A) Fastest way: Search in generated index
+### A) Fastest way: Search in ide index
 
-- Function: Search function name in [@@TOK_8_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure: Search structure name in [@@TOK_9_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Key symbol xref: [@@TOK_10_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Function: Search function name in [@@TOK_8_20e1594e@@](/ide/index/)
+- Structure: Search structure name in [@@TOK_9_11a7626e@@](/ide/index/)
+- Key symbol xref: [@@TOK_10_8394c928@@](/ide/index/)
 
 ### B) Find directly from source (rg)
 
@@ -218,3 +218,5 @@ rg -n "USE_CLUSTER_LIGHT_LOOP" Packages/com.unity.render-pipelines.universal/Sha
 ## Further reading (official/authoritative sources)
 
 - Forward+ additional light (concept/setting): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+
+

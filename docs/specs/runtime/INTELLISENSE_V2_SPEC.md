@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 10
+spec_version: 14
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -72,6 +72,7 @@ Monaco Main Thread
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
 - Shared runtime fetch/retry helpers are centralized in `src/scripts/shared/http/fetch-json.ts`.
+- Documents/help view consumes a server-preloaded `ViewerHelpCatalog` payload from `IdeLayout.astro` and does not run a browser-side markdown renderer fallback path.
 
 ### 3.2 Worker (`worker/**`)
 
@@ -153,6 +154,7 @@ Function completion labels should expose parameter signatures while keeping inse
 SignatureHelp overload ranking must prioritize exact argument-count matches before type-distance scoring.
 Call argument type inference used by overload ranking must use semantic expression typing (`inferExpressionTypeAtLine`) with project/include-aware symbols, not local-regex-only fallback.
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
+Completion/Definition/Diagnostics and semantic-token binding classification must share one worker-side request context that bundles the active document, include reachability, include lookup, known-file lookup, reachable open include documents, and identifier resolver state.
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 Call-context detection must tolerate whitespace/comment/newline gaps between callee identifier and `(` so multiline call formatting does not drop function-class resolution.
@@ -173,6 +175,9 @@ Required fields:
 - `domainIndexPaths` (`macro/include/type/value`)
 - `typeTablePaths[]`
 - `bindingTablePaths[]`
+
+`files[]` entries and `files/*.json` payloads use `displayPath` as the logical IDE/search path.  
+`displayPath` is not a public route contract.
 
 ### 7.2 Domain/Type/Binding Chunks
 
@@ -205,6 +210,7 @@ Notifications:
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Graph (`/ide/graph`, `/en/ide/graph`, `/zh/ide/graph`, `/ja/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
@@ -244,10 +250,13 @@ Notifications:
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
 - Include literal definition resolution should prefer valid known-file targets; when include-graph mapped target is unavailable, fallback matching (relative-path, suffix, base-name) should still return the best reachable file.
 - ShaderLab `Properties` block declarations are indexed as document-local symbols so `_BaseMap`/`_BaseColor` style names resolve in embedded HLSL usage.
-- Documents (`/ide/docs`) markdown content is sourced from physical files:
+- Documents (`/ide/docs`) help content is sourced from the `ideHelpDocs` Astro content collection rooted at:
   - `src/scripts/shader-viewer-v2/docs/content/{ko,en,zh,ja}/*.md`
-  - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`)
-  - runtime catalog maps metadata (`docId/title/summary`) to those markdown files.
+  - Each help markdown file must declare frontmatter: `title`, `summary`, `section`, `order`.
+  - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`).
+  - Server-side catalog builder `src/scripts/shader-viewer-v2/docs/help-docs.ts` maps content entries to the `ViewerHelpCatalog` wire shape (`docId`, `title`, `summary`, `markdown`, `html`).
+  - `IdeLayout.astro` preloads the localized help catalog into the HTML shell, and `bootstrap.ts` treats that preloaded payload as the source of truth.
+  - Browser-side markdown rendering fallback is retired; if precompiled help HTML is unavailable, runtime may only fall back to plain-text `<pre>` display of stored markdown.
   - Documents page renders a heading-based TOC sidebar that auto-enables on sufficient docs-surface width and auto-hides on narrow widths.
   - TOC active marker follows scroll with offset-aware tolerance and applies bottom-range closest-heading snap so click-jump + top spacing stay consistent even near document end.
 - Initial IDE HTML should keep an off-screen SEO/accessibility scaffold outside the JS root:
@@ -285,10 +294,16 @@ Notifications:
 - Semantic token `definition` use entries must not be re-emitted as usage overlays (declaration-stage token is the single source for declaration highlight).
 - Conditional preprocessor directives must keep fallback identifier scanning (`#if/#elif/#ifdef/#ifndef`) so semantic macro highlighting survives parser token omissions.
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
-- Binding-resolution in semantic token classification should use a per-request resolver context (`includeTargets`, open include docs, per-name cached binding lists) to avoid repeated include graph scans while preserving resolver-equivalent results.
+- Binding-resolution in semantic token classification should use the same request-context-backed resolver state as completion/definition/diagnostics so include reachability and per-name binding caches stay structurally aligned.
 - Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards and reuse the latest non-stale encoded token buffer for that file.
 - Main-thread interactive providers should thread Monaco cancellation tokens into the LS client, stop after preload/flush when the token is already canceled, and treat canceled/stale responses as empty/null fallbacks rather than warning paths.
-- Worker interactive providers/resolvers should support cooperative partial preemption through request checkpoints (`createQueryEngine`, context routing, candidate ranking, final payload mapping) while keeping diagnostics and document-update paths on the existing non-cancelable lane.
+- Worker interactive providers/resolvers should support cooperative partial preemption through request checkpoints (`createQueryEngine`, context routing, candidate ranking, final payload mapping).
+- Document open/update paths remain synchronous and non-cancelable so the active file can parse, recompute diagnostics, and publish its latest snapshot immediately.
+- Diagnostics refresh is worker-owned and cache-backed:
+  - `openDocument` / `updateDocument` must recompute the active file immediately, then enqueue open dependents for background refresh.
+  - `configureProject` / `setIncludeGraph` must bump diagnostics project revision, mark open files dirty, and return without synchronous full-open-doc fan-out.
+  - Background diagnostics refresh should drain one queued file per macrotask turn to preserve interactive responsiveness.
+- `getDiagnostics` should read the latest cached diagnostics snapshot and only fall back to synchronous recompute when the snapshot is absent or invalidated.
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
 - For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
 - Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
@@ -297,7 +312,9 @@ Notifications:
 
 - `IndexStore` should maintain domain/global `symbolsByFileId` maps in addition to `symbolsByName` maps.
 - Include-reachable symbol-set builders (type/macro/function) should iterate by reachable file ids using file-index maps, not full-domain scans.
-- Caches for reachable name sets must be keyed by `doc.version + relevant domain counts + open include document versions` so speedups never bypass accuracy after edits.
+- Caches for reachable name sets must be keyed by document identity (`doc.version`, `doc.ast.sourceHash`), current project/include revision, and open include document identities so speedups never bypass accuracy after edits or project reconfiguration.
+- Per-request IntelliSense context should own lazy memo tables for scope-chain lookup, type-ref lookup, function lookup, and struct field/member lookup so shared helpers do not rebuild the same include-aware state independently.
+- Diagnostics hot-path helpers should reuse doc-version-scoped inputs (`maskedLines`, semantic-line sets) and per-run identifier-resolution results for repeated undefined-symbol checks.
 - Include graph resolution in query/preprocess hot paths should use prebuilt lookup maps (`byLiteral`, `byLine`, `range`) scoped by source file, not repeated full includeGraph scans.
 - Transitive include-target closure should use memoized BFS per source file and invalidate on include graph updates.
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
@@ -317,13 +334,15 @@ Notifications:
 
 ## 11. Minimal Invariants
 
-1. v1 runtime/outputs remain isolated and unaffected.
+1. v1 runtime is retired and must not be reintroduced into active runtime/tooling paths.
 2. Worker state is document-version aware; stale updates must not overwrite newer versions.
 3. Include graph and preprocessor active-branch must participate in definition/completion filtering.
 4. Schema 4.0 paths are canonical for v2 runtime.
 5. Deep-link query `file` + `line` + `col` must position Monaco cursor to the requested location on initial load.
 6. On tab switch and file-id remap (move/rename), runtime must keep URL `?file=` synced with current editor file.
 7. Interactive read responses must be dropped when request generation, project config epoch, model version, or model-uri-to-file mapping no longer match the in-flight request snapshot.
+8. File metadata must not imply navigable public generated-code pages; use `displayPath` for IDE display/search only.
+9. Diagnostics refresh may republish dependent/config-triggered files asynchronously, but the currently opened/edited file must publish a fresh snapshot immediately after synchronous parse/update completes.
 
 ## 12. Generation/Validation Entry Points
 

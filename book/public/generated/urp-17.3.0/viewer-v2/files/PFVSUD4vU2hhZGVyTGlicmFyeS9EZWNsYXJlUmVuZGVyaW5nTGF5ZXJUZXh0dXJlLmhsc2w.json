@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.699Z",
+  "generatedAt": "2026-03-09T21:02:07.810Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlUmVuZGVyaW5nTGF5ZXJUZXh0dXJlLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
   "language": "hlsl",
   "lineCount": 12,
   "source": "#ifndef UNITY_DECLARE_RENDERING_LAYER_TEXTURE_INCLUDED\n#define UNITY_DECLARE_RENDERING_LAYER_TEXTURE_INCLUDED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\nTYPED_TEXTURE2D_X(uint4, _CameraRenderingLayersTexture);\n\nuint LoadSceneRenderingLayer(uint2 uvCoord)\n{\n    return LOAD_TEXTURE2D_X(_CameraRenderingLayersTexture, uvCoord).r;\n}\n#endif\n",

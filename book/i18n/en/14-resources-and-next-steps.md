@@ -49,12 +49,12 @@ Recommended routine:
 3. Track what resources the Full Screen Pass Renderer Feature requires/creates
 4. Compare which resources the RenderGraph pass reads/writes with Viewer and Source.
 
-## 14.2.1 (Recommended) First fix “exact definition location” with Generated reference
+## 14.2.1 (Recommended) First fix “exact definition location” with IDE reference
 
 Diving straight into the package source can make it difficult to know “where to start.”  
 This repository provides a workflow to automatically generate **signatures/structs/macros/references (xrefs)** by scanning local URP/Core sources.
 
-- Creation instructions: [@@TOK_2_396718ca@@](book/generated/README.md)
+- Creation instructions: [@@TOK_2_396718ca@@](/ide/docs/)
 - One-click runner: `tools/generate-all.mjs`
 
 With this flow, if you first fix the “definition location (file/line)” and then read the source, learning/debugging speed increases significantly.
@@ -74,4 +74,6 @@ With this flow, if you first fix the “definition location (file/line)” and t
 - RendererList-based object draw (render specific layer/tag)
 - Shader Variant stripping/build optimization (large-scale projects)
 - Texture/coordinates/motion vector in XR (single pass instancing)
+
+
 

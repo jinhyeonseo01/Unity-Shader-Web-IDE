@@ -1,9 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  isGeneratedDocRuntimeLocalizedLocale,
-  isLocalizedHomeLocale,
-} from "../../src/lib/docs-locale-config.mjs";
+import { isLocalizedHomeLocale } from "../../src/lib/docs-locale-config.mjs";
 
 const DEFAULT_LOCALE = "ko";
 const SUPPORTED_LOCALES = ["ko", "en", "zh", "ja"];
@@ -134,7 +131,7 @@ function getDocsRouteIndex() {
     entries.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
 
     for (const entry of entries) {
-      if (entry.name === ".vitepress" || entry.name === "i18n") {
+      if (entry.name === ".vitepress" || entry.name === "generated" || entry.name === "i18n") {
         continue;
       }
 
@@ -193,10 +190,6 @@ export function isLocalizedContentAvailable(relativePath, locale) {
   if (!normalized) return false;
 
   if (normalized === "index.md" && isLocalizedHomeLocale(locale)) {
-    return true;
-  }
-
-  if (normalized.startsWith("generated/") && isGeneratedDocRuntimeLocalizedLocale(locale)) {
     return true;
   }
 

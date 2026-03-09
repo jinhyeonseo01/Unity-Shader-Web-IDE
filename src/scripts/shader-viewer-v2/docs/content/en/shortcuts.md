@@ -1,3 +1,10 @@
+---
+title: Core Shortcuts
+summary: Most-used keys and Workspaces edit actions
+section: overview
+order: 20
+---
+
 # Shortcuts and Context Menus
 
 This IDE uses Monaco, so it follows VS Code-style shortcuts where possible.  

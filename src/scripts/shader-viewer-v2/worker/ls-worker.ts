@@ -8,6 +8,7 @@ import type {
   LSMethod,
   LSNotification,
 } from "../ls/protocol";
+import type { ViewerV2Diagnostic } from "../types";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
 import { provideCompletions } from "./providers/completion";
@@ -16,7 +17,7 @@ import { provideDefinitions } from "./providers/definition";
 import { provideReferences } from "./providers/references";
 import { provideSignatureHelp } from "./providers/signature";
 import { provideDocumentSymbols } from "./providers/document-symbols";
-import { provideDiagnostics } from "./providers/diagnostics";
+import { clearDiagnosticsComputationCache, provideDiagnostics } from "./providers/diagnostics";
 import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
 import { provideSemanticTokens } from "./providers/semantic-tokens";
 import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
@@ -25,6 +26,16 @@ declare const self: DedicatedWorkerGlobalScope;
 
 const store = new IndexStore();
 const activeRequests = new Map<number, { canceled: boolean }>();
+const diagnosticsCache = new Map<string, {
+  diagnostics: ViewerV2Diagnostic[];
+  docVersion: number;
+  projectRevision: number;
+}>();
+const dirtyDiagnosticsFileIds = new Set<string>();
+const queuedDiagnosticsFileIds = new Set<string>();
+const diagnosticsQueue: string[] = [];
+let diagnosticsProjectRevision = 0;
+let diagnosticsDrainScheduled = false;
 
 function resolveIncludeGraph() {
   if (!store.hasConfig()) return [];
@@ -52,7 +63,10 @@ function respondError(id: number, error: unknown): void {
 }
 
 function publishDiagnostics(fileId: string): void {
-  const diagnostics = provideDiagnostics(store, fileId);
+  if (!store.getDocument(fileId)) {
+    return;
+  }
+  const diagnostics = getDiagnosticsSnapshot(fileId);
   const notification: LSNotification = {
     type: "publishDiagnostics",
     payload: {
@@ -61,6 +75,115 @@ function publishDiagnostics(fileId: string): void {
     },
   };
   self.postMessage(notification);
+}
+
+function bumpDiagnosticsProjectRevision(): void {
+  diagnosticsProjectRevision += 1;
+}
+
+function enqueueDiagnosticsRefresh(fileIds: Iterable<string>): void {
+  for (const fileId of fileIds) {
+    if (!fileId || !store.getDocument(fileId)) {
+      continue;
+    }
+    dirtyDiagnosticsFileIds.add(fileId);
+    if (queuedDiagnosticsFileIds.has(fileId)) {
+      continue;
+    }
+    queuedDiagnosticsFileIds.add(fileId);
+    diagnosticsQueue.push(fileId);
+  }
+  scheduleDiagnosticsDrain();
+}
+
+function scheduleDiagnosticsDrain(): void {
+  if (diagnosticsDrainScheduled || diagnosticsQueue.length === 0) {
+    return;
+  }
+  diagnosticsDrainScheduled = true;
+  setTimeout(() => {
+    diagnosticsDrainScheduled = false;
+    drainDiagnosticsQueueTurn();
+  }, 0);
+}
+
+function drainDiagnosticsQueueTurn(): void {
+  let fileId = "";
+  while (diagnosticsQueue.length > 0) {
+    fileId = String(diagnosticsQueue.shift() || "");
+    if (!fileId) {
+      continue;
+    }
+    queuedDiagnosticsFileIds.delete(fileId);
+    if (!store.getDocument(fileId)) {
+      clearDiagnosticsState(fileId);
+      fileId = "";
+      continue;
+    }
+    if (!dirtyDiagnosticsFileIds.has(fileId)) {
+      fileId = "";
+      continue;
+    }
+    break;
+  }
+
+  if (!fileId) {
+    return;
+  }
+
+  recomputeDiagnosticsSnapshot(fileId);
+  publishDiagnostics(fileId);
+  scheduleDiagnosticsDrain();
+}
+
+function readDiagnosticsCacheEntry(fileId: string) {
+  return diagnosticsCache.get(fileId) || null;
+}
+
+function isDiagnosticsCacheFresh(fileId: string): boolean {
+  const entry = readDiagnosticsCacheEntry(fileId);
+  const doc = store.getDocument(fileId);
+  if (!entry || !doc) {
+    return false;
+  }
+  return (
+    entry.docVersion === doc.version
+    && entry.projectRevision === diagnosticsProjectRevision
+    && !dirtyDiagnosticsFileIds.has(fileId)
+  );
+}
+
+function recomputeDiagnosticsSnapshot(fileId: string): ViewerV2Diagnostic[] {
+  const doc = store.getDocument(fileId);
+  if (!doc) {
+    clearDiagnosticsState(fileId);
+    return [];
+  }
+  const diagnostics = provideDiagnostics(store, fileId);
+  diagnosticsCache.set(fileId, {
+    diagnostics,
+    docVersion: doc.version,
+    projectRevision: diagnosticsProjectRevision,
+  });
+  dirtyDiagnosticsFileIds.delete(fileId);
+  return diagnostics;
+}
+
+function getDiagnosticsSnapshot(fileId: string): ViewerV2Diagnostic[] {
+  if (isDiagnosticsCacheFresh(fileId)) {
+    return readDiagnosticsCacheEntry(fileId)?.diagnostics || [];
+  }
+  return recomputeDiagnosticsSnapshot(fileId);
+}
+
+function clearDiagnosticsState(fileId: string): void {
+  if (!fileId) {
+    return;
+  }
+  dirtyDiagnosticsFileIds.delete(fileId);
+  queuedDiagnosticsFileIds.delete(fileId);
+  diagnosticsCache.delete(fileId);
+  clearDiagnosticsComputationCache(fileId);
 }
 
 async function handleInteractiveRequest<M extends LSMethod>(
@@ -93,17 +216,15 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
-        for (const doc of store.getOpenDocuments()) {
-          publishDiagnostics(doc.fileId);
-        }
+        bumpDiagnosticsProjectRevision();
+        enqueueDiagnosticsRefresh(store.getOpenDocuments().map((doc) => doc.fileId));
         respondOk(message.id, { ok: true });
         return;
       }
       case "setIncludeGraph": {
         store.setIncludeGraph(message.payload.includeGraph);
-        for (const doc of store.getOpenDocuments()) {
-          publishDiagnostics(doc.fileId);
-        }
+        bumpDiagnosticsProjectRevision();
+        enqueueDiagnosticsRefresh(store.getOpenDocuments().map((doc) => doc.fileId));
         respondOk(message.id, { ok: true });
         return;
       }
@@ -116,7 +237,10 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           includeGraph: resolveIncludeGraph(),
           previousAst: previous?.ast || null,
         }));
+        dirtyDiagnosticsFileIds.add(payload.fileId);
+        recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
+        enqueueDiagnosticsRefresh(store.getOpenDependentFileIds(payload.fileId));
         respondOk(message.id, { ok: true });
         return;
       }
@@ -129,16 +253,17 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           includeGraph: resolveIncludeGraph(),
           previousAst: previous?.ast || null,
         }));
+        dirtyDiagnosticsFileIds.add(payload.fileId);
+        recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
-        for (const dependent of store.getOpenDependentFileIds(payload.fileId)) {
-          publishDiagnostics(dependent);
-        }
+        enqueueDiagnosticsRefresh(store.getOpenDependentFileIds(payload.fileId));
         respondOk(message.id, { ok: true });
         return;
       }
       case "closeDocument": {
         const payload = message.payload;
         store.deleteDocument(payload.fileId);
+        clearDiagnosticsState(payload.fileId);
         respondOk(message.id, { ok: true });
         return;
       }
@@ -174,7 +299,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       }
       case "getDiagnostics": {
         const payload = message.payload;
-        respondOk(message.id, provideDiagnostics(store, payload.fileId));
+        respondOk(message.id, getDiagnosticsSnapshot(payload.fileId));
         return;
       }
       case "getSemanticTokens": {

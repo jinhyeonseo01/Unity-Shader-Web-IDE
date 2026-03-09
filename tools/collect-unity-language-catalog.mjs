@@ -627,10 +627,8 @@ async function listVersionDirs(repoRoot, requestedVersionDir) {
     if (!entry.isDirectory()) continue;
     if (!/^urp-[^/]+$/i.test(entry.name)) continue;
     const v2ManifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
-    const legacyManifestPath = path.join(generatedRoot, entry.name, "viewer", "manifest.json");
-    // Prefer schema 4.0 viewer-v2, keep legacy viewer fallback for compatibility.
     // eslint-disable-next-line no-await-in-loop
-    if (await exists(v2ManifestPath) || await exists(legacyManifestPath)) {
+    if (await exists(v2ManifestPath)) {
       out.push(entry.name);
     }
   }

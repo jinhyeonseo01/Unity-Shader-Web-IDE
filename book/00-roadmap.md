@@ -31,7 +31,7 @@ description: 책 전체를 공부 순서대로 안내하고, 목표 수준/체�
 6. [`book/06-command-buffer-and-context.md`](book/06-command-buffer-and-context.md) — CommandBuffer로 실제 GPU 명령을 쌓는 법
 7. [`book/07-forward-forwardplus-and-lights.md`](book/07-forward-forwardplus-and-lights.md) — Forward/Forward+/추가 라이트/클러스터(계약 고정)
 8. [`book/08-urp-hlsl-library-map.md`](book/08-urp-hlsl-library-map.md) — URP HLSL 라이브러리 “지도”(파일 역할/탐색 루틴)
-9. [`book/16-urp-shaderlibrary-lit-include-chain.md`](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/엔트리 “정확 맵”(Generated)
+9. [`book/16-urp-shaderlibrary-lit-include-chain.md`](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/엔트리 “정확 맵”(IDE)
 10. [`book/21-urp-hlsl-structs-dataflow.md`](book/21-urp-hlsl-structs-dataflow.md) — 구조체/데이터 흐름(SurfaceData/InputData/Light)
 11. [`book/22-urp-lit-callflow-and-edit-points.md`](book/22-urp-lit-callflow-and-edit-points.md) — Lit callflow + 안전한 커스터마이즈 지점
 12. [`book/23-cn-subculture-shader-rendering-deep-dive.md`](book/23-cn-subculture-shader-rendering-deep-dive.md) — 중국 최신 서브컬쳐 스타일 렌더링 심화(공개 사례 기반)
@@ -126,4 +126,5 @@ description: 책 전체를 공부 순서대로 안내하고, 목표 수준/체�
 - “Forward+에서 추가 광원 루프가 왜 다르게 동작하는지” 이해하는가?
 - “HLSL에서 어떤 include가 어떤 전역 변수/함수를 제공하는지” 지도화했는가?
 - “SRP Batcher 호환을 깨는 코드 패턴”을 피하는가?
+
 

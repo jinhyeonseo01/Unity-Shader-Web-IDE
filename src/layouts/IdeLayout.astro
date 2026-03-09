@@ -3,7 +3,6 @@ import "../styles/site.css";
 import { withLocalePrefix } from "../lib/i18n";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import { getSiteName, SITE_OG_IMAGE, TECH_BLOG_OG_PROFILE_IMAGE } from "../lib/site-config";
-import { renderMarkdown } from "../lib/markdown";
 import {
   IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
   getIdeNoscriptText,
@@ -22,8 +21,8 @@ import {
 } from "../lib/ide-page-config";
 import {
   getViewerHelpCatalog,
-  type ViewerHelpLocale,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
+import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
 
 interface Props {
   locale: IdeLocale;
@@ -56,14 +55,7 @@ let defaultFileId: string | null = null;
 let resolveError = "";
 
 const rootDataset = buildIdeRootDataset(locale, workbenchPage);
-const helpCatalog = getViewerHelpCatalog(locale as ViewerHelpLocale, {
-  renderMarkdown: (markdownText, docId, docLocale) =>
-    renderMarkdown(
-      markdownText,
-      `src/scripts/shader-viewer-v2/docs/content/${docLocale}/${docId}.md`,
-      docLocale,
-    ).html,
-});
+const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");

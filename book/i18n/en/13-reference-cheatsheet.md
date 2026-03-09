@@ -8,13 +8,13 @@ description: "A page to quickly find SRP/URP/RenderGraph/HLSL core symbols by �
 This page is a **reference** for “quickly finding things when you get confused while studying.”  
 In particular, HLSL items do not provide “concepts” but **return value/signature/definition location/representative reference (xref)**.
 
-## 13.0 Accurate Reference (Generated, URP 17.3.0)
+## 13.0 Accurate Reference (IDE, URP 17.3.0)
 
-- Lit Pass/Include Map: [@@TOK_0_14164784@@](book/generated/urp-lit-map.md)
-- Function signature index: [@@TOK_1_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure (including fields): [@@TOK_2_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Macro index: [@@TOK_3_9ecae65e@@](book/generated/urp-17.3.0/symbols/macros.md)
-- Lit core symbol xref: [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include Map: [@@TOK_0_14164784@@](/ide/graph/)
+- Function signature index: [@@TOK_1_20e1594e@@](/ide/index/)
+- Structure (including fields): [@@TOK_2_11a7626e@@](/ide/index/)
+- Macro index: [@@TOK_3_9ecae65e@@](/ide/index/)
+- Lit core symbol xref: [@@TOK_4_8394c928@@](/ide/index/)
 
 ## 13.1 C# (SRP/URP) core types
 
@@ -44,8 +44,8 @@ Official documentation:
 
 ## 13.3 HLSL(URP) core functions: signature/return value/definition location
 
-> The table below is the “Learning Core” extracted from the URP 17.3.0 generated index.  
-> For the full list, search [@@TOK_15_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md).| Symbol | Returns | Params(요약) | Defined-in | related |
+> The table below is the “Learning Core” extracted from the URP 17.3.0 ide index.  
+> For the full list, search [@@TOK_15_20e1594e@@](/ide/index/).| Symbol | Returns | Params(요약) | Defined-in | related |
 |---|---|---|---|---|
 | `TransformObjectToHClip` | `float4` | `float3 positionOS` | `<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108` | [08](08-urp-hlsl-library-map.md) |
 | `GetVertexPositionInputs` | `VertexPositionInputs` | `float3 positionOS` | `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8` | [21](21-urp-hlsl-structs-dataflow.md) |
@@ -57,11 +57,11 @@ Official documentation:
 | `InitializeStandardLitSurfaceData` | `void` | `float2 uv, out SurfaceData` | `<URP>/Shaders/LitInput.hlsl:252` | [22](22-urp-lit-callflow-and-edit-points.md) |
 | `InitializeInputData` | `void` | `Varyings, normalTS, out InputData` | `<URP>/Shaders/LitForwardPass.hlsl:72` | [22](22-urp-lit-callflow-and-edit-points.md) |
 
-representative xref(정의 + 아이처): [@@TOK_34_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+representative xref(정의 + 아이처): [@@TOK_34_8394c928@@](/ide/index/)
 
 ## 13.4 HLSL(URP) core structure: FIELD/정의 ויציק
 
-> Search the entire list from [@@TOK_35_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md).
+> Search the entire list from [@@TOK_35_11a7626e@@](/ide/index/).
 
 | Structure | Fields(개수) | Defined-in | related |
 |---|---:|---|---|
@@ -134,3 +134,5 @@ Related: [09. URP 호환 셰이더 작성](09-writing-urp-compatible-shaders.md)
 - URP conversion helper/shader method: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
 - Forward+ additional light: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - Create RenderGraph pass: https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass.html
+
+

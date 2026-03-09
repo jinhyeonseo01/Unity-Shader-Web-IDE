@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.719Z",
+  "generatedAt": "2026-03-09T21:02:07.833Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlLzJEQ29tbW9uLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/2DCommon.hlsl",
+  "displayPath": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
   "language": "hlsl",
   "lineCount": 45,
   "source": "#ifndef _2D_COMMON\n#define _2D_COMMON\n\nTEXTURE2D(_MainTex);\nSAMPLER(sampler_MainTex);\nUNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(_MainTex);\n\nVaryings CommonUnlitVertex(Attributes input)\n{\n    Varyings o = (Varyings)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n    \n    o.positionCS = TransformObjectToHClip(input.positionOS);\n#if defined(DEBUG_DISPLAY)\n    o.positionWS = TransformObjectToWorld(input.positionOS);\n#endif\n    o.uv = input.uv;\n    return o;\n}\n\nhalf4 CommonUnlitFragment(Varyings input, half4 color)\n{\n    float4 mainTex = color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);\n\n#if defined(DEBUG_DISPLAY)\n    SurfaceData2D surfaceData;\n    InputData2D inputData;\n    half4 debugColor = 0;\n\n    InitializeSurfaceData(mainTex.rgb, mainTex.a, surfaceData);\n    InitializeInputData(input.uv, inputData);\n    SETUP_DEBUG_TEXTURE_DATA_2D_NO_TS(inputData, input.positionWS, input.positionCS, _MainTex);\n\n    if (CanDebugOverrideOutputColor(surfaceData, inputData, debugColor))\n    {\n        return debugColor;\n    }\n#endif\n\n    return mainTex;\n}\n\n#endif // _2D_COMMON\n",

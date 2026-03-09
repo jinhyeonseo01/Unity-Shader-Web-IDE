@@ -6,7 +6,7 @@ import { getSiteDescription, getSiteName } from "../../lib/site-config";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const locale = "ja";
-const docs = getDocsForLocale(locale);
+const docs = await getDocsForLocale(locale);
 const localizedContentAvailable = isLocalizedContentAvailable("index.md", locale);
 const title = getSiteName(locale);
 const description = getSiteDescription(locale);

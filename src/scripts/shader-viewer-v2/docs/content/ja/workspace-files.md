@@ -1,3 +1,10 @@
+---
+title: 仮想ワークスペースガイド
+summary: Assets ルート編集、Localize、ZIP/共有リンク
+section: workspace
+order: 10
+---
+
 # Workspaces（仮想 Assets）ガイド
 
 Workspaces はブラウザ内に **仮想 `Assets/` プロジェクトツリー** を作り、シェーダーを安全に試すための領域です。  

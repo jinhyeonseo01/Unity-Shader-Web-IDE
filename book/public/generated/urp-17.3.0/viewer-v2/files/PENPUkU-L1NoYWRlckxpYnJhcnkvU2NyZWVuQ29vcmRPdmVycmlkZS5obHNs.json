@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.683Z",
+  "generatedAt": "2026-03-09T21:02:07.788Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2NyZWVuQ29vcmRPdmVycmlkZS5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
   "language": "hlsl",
   "lineCount": 26,
   "source": "#ifndef UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n#define UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n\nfloat2 ScreenCoordApplyScaleBias(float2 xy, float4 screenCoordScaleBias)\n{\n    return screenCoordScaleBias.zw + xy * screenCoordScaleBias.xy;\n}\n\nfloat2 ScreenCoordRemoveScaleBias(float2 xy, float4 screenCoordScaleBias)\n{\n    return (xy - screenCoordScaleBias.zw) / screenCoordScaleBias.xy;\n}\n\n// Note that SCREEN_SIZE_OVERRIDE will be redefined in HDRP to use _PostProcessScreenSize.\n#if defined(SCREEN_COORD_OVERRIDE)\n    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          ScreenCoordApplyScaleBias(xy, _ScreenCoordScaleBias)\n    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         ScreenCoordRemoveScaleBias(xy, _ScreenCoordScaleBias)\n    #define SCREEN_SIZE_OVERRIDE                     _ScreenSizeOverride\n#else\n    #define SCREEN_COORD_APPLY_SCALEBIAS(xy)          xy\n    #define SCREEN_COORD_REMOVE_SCALEBIAS(xy)         xy\n    #define SCREEN_SIZE_OVERRIDE                     _ScreenSize\n#endif\n\n#endif // UNITY_SCREEN_COORD_OVERRIDE_INCLUDED\n",

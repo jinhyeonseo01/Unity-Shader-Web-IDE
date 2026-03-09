@@ -1,3 +1,10 @@
+---
+title: IDE 개요
+summary: Shader Viewer/Workspaces/Index/Graph를 포함한 전체 사용 흐름
+section: overview
+order: 10
+---
+
 # IDE 개요
 
 이 IDE는 Unity 6 URP/Core 셰이더 소스를 **브라우저에서 탐색**하고, 같은 화면 구조에서 바로 **실험(Workspaces)** 까지 이어갈 수 있게 만든 도구입니다.

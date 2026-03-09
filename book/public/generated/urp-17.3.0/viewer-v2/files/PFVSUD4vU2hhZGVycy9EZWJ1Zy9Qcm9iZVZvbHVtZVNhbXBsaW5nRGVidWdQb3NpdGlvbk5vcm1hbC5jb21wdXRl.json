@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.736Z",
+  "generatedAt": "2026-03-09T21:02:07.852Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9Qcm9iZVZvbHVtZVNhbXBsaW5nRGVidWdQb3NpdGlvbk5vcm1hbC5jb21wdXRl",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+  "displayPath": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
   "language": "hlsl",
   "lineCount": 27,
   "source": "\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl\"\n\n// Compute worldspace position and normal at given screenspace position and write it in the ResultBuffer\n#pragma kernel ComputePositionNormal\n\nRWStructuredBuffer<float4> _ResultBuffer;\nuniform float4 _positionSS; // screenspace position\n\n[numthreads(1,1,1)]\nvoid ComputePositionNormal (uint3 id : SV_DispatchThreadID)\n{\n    float  deviceDepth = LOAD_TEXTURE2D_X(_CameraDepthTexture, _positionSS.xy).r;\n\n    float2 positionNDC = _positionSS.xy *_ScreenSize.zw + (0.5 * _ScreenSize.zw);\n    float3 positionWS = ComputeWorldSpacePosition(positionNDC, deviceDepth, UNITY_MATRIX_I_VP);\n\n    float3 normalWS = LoadSceneNormals(_positionSS.xy);\n\n    _ResultBuffer[0] = float4(positionWS, 1.0f);\n    _ResultBuffer[1] = float4(normalWS, 0.0f);\n}\n",

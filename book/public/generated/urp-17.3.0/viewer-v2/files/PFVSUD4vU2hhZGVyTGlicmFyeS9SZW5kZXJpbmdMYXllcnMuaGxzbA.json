@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.710Z",
+  "generatedAt": "2026-03-09T21:02:07.824Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/RenderingLayers.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9SZW5kZXJpbmdMYXllcnMuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/RenderingLayers.hlsl",
   "language": "hlsl",
   "lineCount": 8,
   "source": "#ifndef UNIVERSAL_WRITE_RENDERING_LAYERS_PRAGMAS_INCLUDED\n#define UNIVERSAL_WRITE_RENDERING_LAYERS_PRAGMAS_INCLUDED\n\n#pragma multi_compile_fragment _ _WRITE_RENDERING_LAYERS\n#pragma target 4.5 _WRITE_RENDERING_LAYERS\n\n#endif // UNIVERSAL_WRITE_RENDERING_LAYERS_PRAGMAS_INCLUDED\n",

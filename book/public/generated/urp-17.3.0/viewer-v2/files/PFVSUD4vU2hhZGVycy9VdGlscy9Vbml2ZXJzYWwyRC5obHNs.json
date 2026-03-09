@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.784Z",
+  "generatedAt": "2026-03-09T21:02:07.911Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl",
+  "displayPath": "<URP>/Shaders/Utils/Universal2D.hlsl",
   "language": "hlsl",
   "lineCount": 48,
   "source": "#ifndef UNIVERSAL_FALLBACK_2D_INCLUDED\n#define UNIVERSAL_FALLBACK_2D_INCLUDED\n\nstruct Attributes\n{\n    float4 positionOS       : POSITION;\n    float2 uv               : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv        : TEXCOORD0;\n    float4 vertex : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nVaryings vert(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n    output.vertex = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap);\n\n    return output;\n}\n\nhalf4 frag(Varyings input) : SV_Target\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    half2 uv = input.uv;\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n    AlphaDiscard(alpha, _Cutoff);\n\n#ifdef _ALPHAPREMULTIPLY_ON\n    color *= alpha;\n#endif\n    return half4(color, alpha);\n}\n\n#endif\n",

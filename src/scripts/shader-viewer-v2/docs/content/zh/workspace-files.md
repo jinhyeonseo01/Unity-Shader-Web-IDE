@@ -1,3 +1,10 @@
+---
+title: 虚拟工作区指南
+summary: Assets 根目录编辑、Localize、ZIP/分享链接
+section: workspace
+order: 10
+---
+
 # Workspaces（虚拟 Assets）使用指南
 
 Workspaces 会在浏览器中创建一个虚拟 `Assets/` 项目树，方便你安全地做着色器实验。  

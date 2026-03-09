@@ -57,7 +57,7 @@ const sections = groupDocsForSidebar(docs, locale);
 const seoTitle = title?.trim() || getSiteName(locale);
 const seoDescription = description?.trim() || getSiteDescription(locale);
 const ogType = baseRoutePath === "/" ? "website" : "article";
-const showTocPanel = !baseRoutePath.startsWith("/generated/") && baseRoutePath !== "/";
+const showTocPanel = baseRoutePath !== "/";
 const introLabel = getSiteName(locale);
 const introDescription = getSiteDescription(locale);
 const languageLabel = t(locale, "layout.language.label");
@@ -126,7 +126,7 @@ const showChapterNavigation = chapterDocIndex >= 0 && (!!prevChapterDoc || !!nex
 const showPrimaryIdeCta = baseRoutePath === "/";
 
 function isChapterDocRelativePath(relativePath: string): boolean {
-  if (relativePath.startsWith("generated/") || relativePath.startsWith("imported/")) {
+  if (relativePath.startsWith("imported/")) {
     return false;
   }
   const filename = relativePath.split("/").pop() || "";
@@ -358,10 +358,7 @@ function isChapterDocRelativePath(relativePath: string): boolean {
     </div>
 
     <script>
-      import {
-        mountGeneratedIndexTableSearch,
-        mountSidebarResizeHandle,
-      } from "../scripts/docs/docs-layout-features";
+      import { mountSidebarResizeHandle } from "../scripts/docs/docs-layout-features";
 
       const mountSiteCounter = async () => {
         const root = document.querySelector<HTMLElement>("[data-site-counter]");
@@ -407,27 +404,6 @@ function isChapterDocRelativePath(relativePath: string): boolean {
       void mountSiteCounter();
 
       mountSidebarResizeHandle();
-
-      const shaderRefGraphRoots = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-shader-refgraph-root]"),
-      );
-
-      if (shaderRefGraphRoots.length > 0) {
-        const markdownBody = document.querySelector<HTMLElement>("article.markdown-body");
-        if (markdownBody) {
-          markdownBody.classList.add("has-shader-refgraph");
-        }
-
-        import("../scripts/reference-graph/reference-graph")
-          .then(({ mountShaderReferenceGraphs }) => {
-            mountShaderReferenceGraphs(shaderRefGraphRoots);
-          })
-          .catch((error: unknown) => {
-            console.error("[shader-refgraph] bootstrap failed", error);
-          });
-      }
-
-      mountGeneratedIndexTableSearch({ skip: shaderRefGraphRoots.length > 0 });
 
       const mermaidNodes = document.querySelectorAll<HTMLElement>(".mermaid");
       if (mermaidNodes.length > 0) {

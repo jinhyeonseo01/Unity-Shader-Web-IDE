@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.780Z",
+  "generatedAt": "2026-03-09T21:02:07.906Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdENvbG9yQW5kRGVwdGguc2hhZGVy",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlitColorAndDepth.shader",
+  "displayPath": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
   "language": "shaderlab",
   "lineCount": 54,
   "source": "Shader \"Hidden/Universal/CoreBlitColorAndDepth\"\n{\n    HLSLINCLUDE\n\n        #pragma target 2.0\n        #pragma editor_sync_compilation\n        // Core.hlsl for XR dependencies\n        #include_with_pragmas \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/BlitColorAndDepth.hlsl\"\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        // 0: Color Only\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n            Name \"ColorOnly\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragColorOnly\n            ENDHLSL\n        }\n\n        // 1:  Color Only and Depth\n        Pass\n        {\n            ZWrite On ZTest Always Blend Off Cull Off\n            Name \"ColorAndDepth\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragColorAndDepth\n            ENDHLSL\n        }\n\n        // 2:  Depth Only\n        Pass\n        {\n            ZWrite On ZTest Always Blend Off Cull Off ColorMask 0\n            Name \"DepthOnly\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment FragDepthOnly\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",

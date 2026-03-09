@@ -1,3 +1,10 @@
+---
+title: IDE 概要
+summary: Shader Viewer/Workspaces/Index/Graph を横断する利用フロー
+section: overview
+order: 10
+---
+
 # IDE 概要
 
 この IDE は Unity 6 URP/Core のシェーダーソースを **ブラウザで探索** し、そのまま同じ UI の中で **Workspaces で編集実験** まで繋げるためのツールです。

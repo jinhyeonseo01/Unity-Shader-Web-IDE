@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.662Z",
+  "generatedAt": "2026-03-09T21:02:07.751Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/API/Validate.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1ZhbGlkYXRlLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Validate.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/API/Validate.hlsl",
   "language": "hlsl",
   "lineCount": 39,
   "source": "// Wait for a fix from Trunk #error not supported yet\n/*\n#define REQUIRE_DEFINED(X_) \\\n    #ifndef X_  \\\n        #error X_ must be defined (in) the platform include \\\n    #endif X_  \\\n\nREQUIRE_DEFINED(UNITY_UV_STARTS_AT_TOP)\nREQUIRE_DEFINED(UNITY_REVERSED_Z)\nREQUIRE_DEFINED(UNITY_NEAR_CLIP_VALUE)\nREQUIRE_DEFINED(FACE)\n\nREQUIRE_DEFINED(CBUFFER_START)\nREQUIRE_DEFINED(CBUFFER_END)\n\nREQUIRE_DEFINED(INITIALIZE_OUTPUT)\n\n*/\n\n\n// Default values for things that have not been defined in the platform headers\n\n// default flow control attributes\n#ifndef UNITY_BRANCH\n#   define UNITY_BRANCH\n#endif\n#ifndef UNITY_FLATTEN\n#   define UNITY_FLATTEN\n#endif\n#ifndef UNITY_UNROLL\n#   define UNITY_UNROLL\n#endif\n#ifndef UNITY_UNROLLX\n#   define UNITY_UNROLLX(_x)\n#endif\n#ifndef UNITY_LOOP\n#   define UNITY_LOOP\n#endif\n",

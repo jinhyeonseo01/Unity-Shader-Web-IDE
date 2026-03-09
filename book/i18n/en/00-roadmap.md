@@ -29,7 +29,7 @@ To follow along with fast hand movements: [00. 빠른 시작(Quick Start)](00-ge
 6. [@@TOK_5_8b099b20@@](book/06-command-buffer-and-context.md) — How to stack actual GPU commands with CommandBuffer
 7. [@@TOK_6_c71eff88@@](book/07-forward-forwardplus-and-lights.md) — Forward/Forward+/Additional Light/Cluster (Fixed Contract)
 8. [@@TOK_7_8279d076@@](book/08-urp-hlsl-library-map.md) — URP HLSL library “map” (file role/navigation routine)
-9. [@@TOK_8_1140f738@@](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/Entry “Accurate Map” (Generated)
+9. [@@TOK_8_1140f738@@](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/Entry “Accurate Map” (IDE)
 10. [@@TOK_9_de3113a7@@](book/21-urp-hlsl-structs-dataflow.md) — Structure/Data Flow (SurfaceData/InputData/Light)
 11. [@@TOK_10_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md) — Lit callflow + secure customization point
 12. [@@TOK_11_22aaef4f@@](book/23-cn-subculture-shader-rendering-deep-dive.md) — In-depth rendering of China’s latest subculture style (based on published examples)
@@ -118,4 +118,5 @@ This is the recommended order when studying the four core games (Myeongjo, Girls
 - Do you understand “why the additional light loop behaves differently in Forward+”?
 - Have you mapped “which includes provide which global variables/functions in HLSL”?
 - Avoid “code patterns that break SRP Batcher compatibility”?
+
 

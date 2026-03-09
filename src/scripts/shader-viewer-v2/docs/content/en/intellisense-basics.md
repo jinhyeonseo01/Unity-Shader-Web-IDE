@@ -1,3 +1,10 @@
+---
+title: IntelliSense Basics
+summary: Accuracy ramp and practical highlighting expectations
+section: intellisense
+order: 10
+---
+
 # IntelliSense Basics
 
 IntelliSense here is the combination of **current-file parsing**, **background project symbol hydration**, and **include graph context**.  

@@ -1,3 +1,10 @@
+---
+title: IDE Overview
+summary: Practical end-to-end usage flow across all IDE tabs
+section: overview
+order: 10
+---
+
 # IDE Overview
 
 This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then immediately try edits in the same UI via Workspaces.

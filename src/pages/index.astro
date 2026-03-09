@@ -7,8 +7,8 @@ import {
 } from "../lib/site-config";
 import HomeEntryGateway from "../components/HomeEntryGateway.astro";
 
-const docs = getAllDocs();
-const homeDoc = getDocByRelativePath("index.md");
+const docs = await getAllDocs();
+const homeDoc = await getDocByRelativePath("index.md");
 
 const title = homeDoc?.title ?? HOME_DEFAULT_TITLE;
 const description = homeDoc?.description ?? HOME_DEFAULT_DESCRIPTION;

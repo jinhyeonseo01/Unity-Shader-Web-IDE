@@ -1,20 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
-import matter from "gray-matter";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { normalizePathSlashes } from "./path-utils";
 import type { Locale } from "./i18n";
 import { t, type I18nTextKey } from "./i18n-text";
-import { localizeDocEntryForLocale } from "./docs-localization";
 import {
-  toRoutePath,
-} from "./doc-routes";
+  localizeDocEntryForLocale,
+  type LocalizedDocSource,
+} from "./docs-localization";
+import { toRoutePath } from "./doc-routes";
 
 export type DocEntry = {
   relativePath: string;
   routePath: string;
   title: string;
   description: string;
-  content: string;
 };
 
 export type SidebarGroup = {
@@ -32,7 +30,17 @@ export type SidebarSection = {
   groups: SidebarGroup[];
 };
 
-type SidebarBucket = "core" | "imported" | "generated";
+export type DocRenderEntry =
+  | CollectionEntry<"authoredDocs">
+  | CollectionEntry<"docOverrides">;
+
+export type RenderableDocEntry = {
+  doc: DocEntry;
+  renderEntry: DocRenderEntry;
+  localizedContentAvailable: boolean;
+};
+
+type SidebarBucket = "core" | "imported";
 type ChapterBand = {
   id: string;
   titleKey: I18nTextKey;
@@ -41,8 +49,21 @@ type ChapterBand = {
   end: number;
 };
 
+type AuthoredDocSourceEntry = CollectionEntry<"authoredDocs">;
+type LocalizedDocOverrideEntry = CollectionEntry<"docOverrides">;
+
+type BaseDocRecord = {
+  doc: DocEntry;
+  sourceEntry: AuthoredDocSourceEntry;
+};
+
+type DocsState = {
+  baseDocs: BaseDocRecord[];
+  baseDocByRelativePath: Map<string, BaseDocRecord>;
+  overridesByLocale: Map<Locale, Map<string, LocalizedDocOverrideEntry>>;
+};
+
 const sorter = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-const docsRoot = path.join(process.cwd(), "book");
 const coreChapterBands: ChapterBand[] = [
   {
     id: "foundations",
@@ -74,30 +95,21 @@ const coreChapterBands: ChapterBand[] = [
   },
 ];
 
-let docsCache: DocEntry[] | null = null;
-const localizedDocsCache = new Map<Locale, DocEntry[]>();
+let docsStatePromise: Promise<DocsState> | null = null;
+const localizedDocsCache = new Map<Locale, Promise<DocEntry[]>>();
 
-export function getAllDocs(): DocEntry[] {
-  if (docsCache) {
-    return docsCache;
-  }
-
-  if (!fs.existsSync(docsRoot)) {
-    throw new Error(`book 디렉터리를 찾을 수 없습니다: ${docsRoot}`);
-  }
-
-  const docs = collectDocs(docsRoot);
-  docs.sort((a, b) => sorter.compare(a.relativePath, b.relativePath));
-  docsCache = docs;
-  return docs;
+export async function getAllDocs(): Promise<DocEntry[]> {
+  const state = await loadDocsState();
+  return state.baseDocs.map(({ doc }) => doc);
 }
 
-export function getDocByRelativePath(relativePath: string): DocEntry | undefined {
+export async function getDocByRelativePath(relativePath: string): Promise<DocEntry | undefined> {
   const normalized = normalizePath(relativePath);
-  return getAllDocs().find((doc) => doc.relativePath === normalized);
+  const state = await loadDocsState();
+  return state.baseDocByRelativePath.get(normalized)?.doc;
 }
 
-export function getDocsForLocale(locale: Locale = "ko"): DocEntry[] {
+export async function getDocsForLocale(locale: Locale = "ko"): Promise<DocEntry[]> {
   if (locale === "ko") {
     return getAllDocs();
   }
@@ -107,24 +119,55 @@ export function getDocsForLocale(locale: Locale = "ko"): DocEntry[] {
     return cached;
   }
 
-  const localizedDocs = getAllDocs().map((doc) => localizeDocEntry(doc, locale));
-  localizedDocsCache.set(locale, localizedDocs);
-  return localizedDocs;
+  const localizedDocsPromise = buildLocalizedDocs(locale);
+  localizedDocsCache.set(locale, localizedDocsPromise);
+  return localizedDocsPromise;
 }
 
-export function getLocalizedDocByRelativePath(
+export async function getLocalizedDocByRelativePath(
   relativePath: string,
   locale: Locale = "ko",
-): DocEntry | undefined {
+): Promise<DocEntry | undefined> {
   const normalized = normalizePath(relativePath);
-  return getDocsForLocale(locale).find((doc) => doc.relativePath === normalized);
+  const docs = await getDocsForLocale(locale);
+  return docs.find((doc) => doc.relativePath === normalized);
+}
+
+export async function getRenderableDocByRelativePath(
+  relativePath: string,
+  locale: Locale = "ko",
+): Promise<RenderableDocEntry | undefined> {
+  const normalized = normalizePath(relativePath);
+  const state = await loadDocsState();
+  const baseDoc = state.baseDocByRelativePath.get(normalized);
+  if (!baseDoc) {
+    return undefined;
+  }
+
+  if (locale === "ko") {
+    return {
+      doc: baseDoc.doc,
+      renderEntry: baseDoc.sourceEntry,
+      localizedContentAvailable: true,
+    };
+  }
+
+  const overrideEntry = state.overridesByLocale.get(locale)?.get(normalized);
+  return {
+    doc: localizeDocEntryForLocale(
+      baseDoc.doc,
+      locale,
+      overrideEntry ? readLocalizedDocSource(overrideEntry, normalized) : null,
+    ),
+    renderEntry: overrideEntry ?? baseDoc.sourceEntry,
+    localizedContentAvailable: !!overrideEntry,
+  };
 }
 
 export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): SidebarSection[] {
   const buckets: Record<SidebarBucket, DocEntry[]> = {
     core: [],
     imported: [],
-    generated: [],
   };
 
   for (const doc of docs) {
@@ -158,48 +201,102 @@ export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): Si
   return sections;
 }
 
-function collectDocs(currentDir: string, relativeDir = ""): DocEntry[] {
-  const docs: DocEntry[] = [];
-  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
-  entries.sort((a, b) => sorter.compare(a.name, b.name));
-
-  for (const entry of entries) {
-    if (entry.name === ".vitepress" || entry.name === "i18n") {
-      continue;
-    }
-
-    const absolutePath = path.join(currentDir, entry.name);
-    const relativePath = relativeDir
-      ? path.posix.join(relativeDir, entry.name)
-      : entry.name;
-
-    if (entry.isDirectory()) {
-      docs.push(...collectDocs(absolutePath, relativePath));
-      continue;
-    }
-
-    if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".md")) {
-      continue;
-    }
-
-    docs.push(readDocEntry(absolutePath, relativePath));
+async function loadDocsState(): Promise<DocsState> {
+  if (!docsStatePromise) {
+    docsStatePromise = buildDocsState();
   }
-
-  return docs;
+  return docsStatePromise;
 }
 
-function readDocEntry(filePath: string, relativePath: string): DocEntry {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const parsed = matter(raw);
-  const title = readTitle(parsed.data.title, parsed.content, relativePath);
-  const description = readDescription(parsed.data.description);
+async function buildDocsState(): Promise<DocsState> {
+  const [authoredEntries, overrideEntries] = await Promise.all([
+    getCollection("authoredDocs"),
+    getCollection("docOverrides"),
+  ]);
+
+  const baseDocs = authoredEntries
+    .filter((entry) => isAuthoredDocEntry(entry.id))
+    .map((entry) => {
+      const relativePath = normalizeCollectionEntryRelativePath(entry.id);
+      return {
+        doc: {
+          relativePath,
+          routePath: toRoutePath(relativePath),
+          title: readTitle(entry.data.title, entry.body ?? "", relativePath),
+          description: readDescription(entry.data.description),
+        } satisfies DocEntry,
+        sourceEntry: entry,
+      };
+    })
+    .sort((a, b) => sorter.compare(a.doc.relativePath, b.doc.relativePath));
+
+  const baseDocByRelativePath = new Map(
+    baseDocs.map((record) => [record.doc.relativePath, record] as const),
+  );
+
+  const overridesByLocale = new Map<Locale, Map<string, LocalizedDocOverrideEntry>>();
+  for (const entry of overrideEntries) {
+    const parsed = parseOverrideEntryId(entry.id);
+    if (!parsed) {
+      continue;
+    }
+
+    const bucket = overridesByLocale.get(parsed.locale) ?? new Map<string, LocalizedDocOverrideEntry>();
+    bucket.set(parsed.relativePath, entry);
+    overridesByLocale.set(parsed.locale, bucket);
+  }
 
   return {
-    relativePath: normalizePath(relativePath),
-    routePath: toRoutePath(relativePath),
-    title,
-    description,
-    content: parsed.content,
+    baseDocs,
+    baseDocByRelativePath,
+    overridesByLocale,
+  };
+}
+
+async function buildLocalizedDocs(locale: Locale): Promise<DocEntry[]> {
+  const state = await loadDocsState();
+  const overrides = state.overridesByLocale.get(locale) ?? new Map<string, LocalizedDocOverrideEntry>();
+  return state.baseDocs.map(({ doc }) =>
+    localizeDocEntryForLocale(
+      doc,
+      locale,
+      overrides.has(doc.relativePath)
+        ? readLocalizedDocSource(overrides.get(doc.relativePath)!, doc.relativePath)
+        : null,
+    ),
+  );
+}
+
+function isAuthoredDocEntry(entryId: string): boolean {
+  const normalized = normalizePath(entryId);
+  return !normalized.startsWith("generated/") && !normalized.startsWith("i18n/");
+}
+
+function normalizeCollectionEntryRelativePath(entryId: string): string {
+  const normalized = normalizePath(entryId);
+  return normalized.toLowerCase().endsWith(".md") ? normalized : `${normalized}.md`;
+}
+
+function parseOverrideEntryId(
+  entryId: string,
+): { locale: Locale; relativePath: string } | null {
+  const normalized = normalizePath(entryId);
+  const [locale, ...rest] = normalized.split("/");
+  if (!isLocale(locale) || rest.length === 0) {
+    return null;
+  }
+
+  const relativePath = normalizeCollectionEntryRelativePath(rest.join("/"));
+  return { locale, relativePath };
+}
+
+function readLocalizedDocSource(
+  entry: LocalizedDocOverrideEntry,
+  relativePath: string,
+): LocalizedDocSource {
+  return {
+    title: readTitle(entry.data.title, entry.body ?? "", relativePath),
+    description: readDescription(entry.data.description),
   };
 }
 
@@ -208,12 +305,14 @@ function readTitle(frontmatterTitle: unknown, markdownBody: string, relativePath
     return frontmatterTitle.trim();
   }
 
-  const headingMatch = markdownBody.match(/^#\s+(.+)$/m);
+  const headingMatch = String(markdownBody || "").match(/^#\s+(.+)$/m);
   if (headingMatch && headingMatch[1].trim()) {
     return headingMatch[1].trim();
   }
 
-  return path.basename(relativePath, ".md");
+  const normalized = normalizePath(relativePath);
+  const stem = normalized.split("/").pop() || normalized;
+  return stem.replace(/\.md$/i, "");
 }
 
 function readDescription(frontmatterDescription: unknown): string {
@@ -227,16 +326,13 @@ function normalizePath(input: string): string {
   return normalizePathSlashes(input);
 }
 
-function localizeDocEntry(doc: DocEntry, locale: Locale): DocEntry {
-  return localizeDocEntryForLocale(doc, locale);
+function isLocale(value: string): value is Locale {
+  return value === "ko" || value === "en" || value === "zh" || value === "ja";
 }
 
 function classifySidebarBucket(relativePath: string): SidebarBucket {
   if (relativePath.startsWith("imported/")) {
     return "imported";
-  }
-  if (relativePath.startsWith("generated/")) {
-    return "generated";
   }
   return "core";
 }
@@ -302,93 +398,19 @@ function buildPathGroups(docs: DocEntry[], prefix: string, locale: Locale): Side
   }
 
   return Array.from(grouped.entries())
-    .sort(([a], [b]) => {
-      const priorityDiff = getPathGroupPriority(prefix, a) - getPathGroupPriority(prefix, b);
-      if (priorityDiff !== 0) {
-        return priorityDiff;
-      }
-      return sorter.compare(a, b);
-    })
+    .sort(([a], [b]) => sorter.compare(a, b))
     .map(([key, groupedDocs], index) => ({
       id: `${prefix.replace(/\W+/g, "-")}${key}`,
       title: formatGroupTitle(key, locale),
-      docs: sortDocsInPathGroup(groupedDocs, prefix, key),
-      defaultOpen: isDefaultOpenPathGroup(prefix, key, index),
+      docs: sortDocsInPathGroup(groupedDocs),
+      defaultOpen: index === 0,
     }));
 }
 
-function isDefaultOpenPathGroup(prefix: string, key: string, index: number): boolean {
-  if (index === 0) {
-    return true;
-  }
-  return prefix === "generated/" && key === "graph-view";
-}
-
-function getPathGroupPriority(prefix: string, key: string): number {
-  if (prefix !== "generated/") {
-    return 100;
-  }
-
-  if (key === "overview") {
-    return 0;
-  }
-
-  if (key === "graph-view") {
-    return 1;
-  }
-
-  if (/^urp-/i.test(key)) {
-    return 2;
-  }
-
-  return 100;
-}
-
-function sortDocsInPathGroup(docs: DocEntry[], prefix: string, groupKey: string): DocEntry[] {
+function sortDocsInPathGroup(docs: DocEntry[]): DocEntry[] {
   const sorted = [...docs];
-  sorted.sort((a, b) => {
-    const priorityDiff =
-      getDocPriorityInPathGroup(a.relativePath, prefix, groupKey) -
-      getDocPriorityInPathGroup(b.relativePath, prefix, groupKey);
-    if (priorityDiff !== 0) {
-      return priorityDiff;
-    }
-    return sorter.compare(a.relativePath, b.relativePath);
-  });
+  sorted.sort((a, b) => sorter.compare(a.relativePath, b.relativePath));
   return sorted;
-}
-
-function getDocPriorityInPathGroup(relativePath: string, prefix: string, groupKey: string): number {
-  const normalizedPath = relativePath.toLowerCase();
-  if (prefix === "generated/" && groupKey === "overview" && normalizedPath === "generated/readme.md") {
-    return 999;
-  }
-
-  if (prefix !== "generated/" || !/^urp-/i.test(groupKey)) {
-    return 100;
-  }
-
-  const inVersionPath = stripLeading(relativePath, `generated/${groupKey}/`);
-  if (inVersionPath === "symbols/files.md") {
-    return 0;
-  }
-  if (inVersionPath === "symbols/shader-files.md") {
-    return 1;
-  }
-  if (inVersionPath === "xref/lit-key-symbols.md" || inVersionPath === "urp-lit-map.md") {
-    return 2;
-  }
-  if (inVersionPath.startsWith("symbols/")) {
-    return 3;
-  }
-  return 100;
-}
-
-function stripLeading(input: string, prefix: string): string {
-  if (input.startsWith(prefix)) {
-    return input.slice(prefix.length);
-  }
-  return input;
 }
 
 function groupKeyFromPath(relativePath: string, prefix: string): string {
@@ -407,10 +429,6 @@ function formatGroupTitle(key: string, locale: Locale): string {
     return t(locale, "docs.group.overview");
   }
 
-  if (key === "graph-view") {
-    return t(locale, "quicklink.graphViewer");
-  }
-
   return key
     .replace(/\.md$/i, "")
     .split(/[-_]+/g)
@@ -424,7 +442,7 @@ function formatGroupTitle(key: string, locale: Locale): string {
 }
 
 function extractChapterNumber(relativePath: string): number | null {
-  const filename = path.posix.basename(relativePath);
+  const filename = relativePath.split("/").pop() || "";
   const match = filename.match(/^(\d{2})-/);
   if (!match) {
     return null;

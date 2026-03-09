@@ -1,20 +1,12 @@
 import type { ViewerV2Binding, ViewerV2Symbol, ViewerV2TypeRef } from "../../types";
-import { collectScopeChain, findInnermostScope } from "../semantic/scope-graph";
 import { normalizeTypeName } from "../semantic/type-system";
 import type { MemberResolveResult } from "../semantic-ir/types";
-import { IndexStore } from "../index-store";
-import type { DocumentIndex } from "../types";
+import type { IdentifierResolverContext, IntelliSenseRequestContext } from "../semantic/request-context";
+import { getRequestScopeChain } from "../semantic/request-context";
 
 export type IdentifierResolveResult = {
   binding: ViewerV2Binding | null;
   scopeChain: string[];
-};
-
-export type IdentifierResolverContext = {
-  includeTargets: Set<string>;
-  openIncludeDocuments: DocumentIndex[];
-  openIncludeBindingsByName: Map<string, ViewerV2Binding[]>;
-  projectBindingsByName: Map<string, ViewerV2Binding[]>;
 };
 
 function toRuntimeTypeRef(record: any): ViewerV2TypeRef {
@@ -33,26 +25,6 @@ function toRuntimeTypeRef(record: any): ViewerV2TypeRef {
   };
 }
 
-function collectOpenIncludeDocuments(store: IndexStore, doc: DocumentIndex): DocumentIndex[] {
-  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
-  includeTargets.add(doc.fileId);
-  return store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId));
-}
-
-export function createIdentifierResolverContext(
-  store: IndexStore,
-  doc: DocumentIndex,
-): IdentifierResolverContext {
-  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
-  includeTargets.add(doc.fileId);
-  return {
-    includeTargets,
-    openIncludeDocuments: store.getOpenDocuments().filter((openDoc) => includeTargets.has(openDoc.fileId)),
-    openIncludeBindingsByName: new Map<string, ViewerV2Binding[]>(),
-    projectBindingsByName: new Map<string, ViewerV2Binding[]>(),
-  };
-}
-
 function compareScopeDistance(scopeChain: string[], scopeId: string): number {
   const index = scopeChain.indexOf(scopeId);
   if (index < 0) return Number.MAX_SAFE_INTEGER;
@@ -64,36 +36,59 @@ function normalizeBindingTypeRefId(binding: ViewerV2Binding | null): string | nu
   return binding.typeRefId || null;
 }
 
-function typeRefIdFromTypeName(store: IndexStore, doc: DocumentIndex, typeName: string | null): string | null {
+function typeRefIdFromTypeName(context: IntelliSenseRequestContext, typeName: string | null): string | null {
   const normalized = normalizeTypeName(typeName || "");
   if (!normalized) return null;
-  const localCandidates = doc.semanticIr.typeRefByName.get(normalized.toLowerCase()) || [];
-  if (localCandidates.length > 0) return localCandidates[0];
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
-    const openCandidates = openDoc.semanticIr.typeRefByName.get(normalized.toLowerCase()) || [];
-    if (openCandidates.length > 0) return openCandidates[0];
+  const cacheKey = normalized.toLowerCase();
+  if (context.memo.typeRefIdByTypeName.has(cacheKey)) {
+    return context.memo.typeRefIdByTypeName.get(cacheKey) || null;
   }
-  const projectCandidates = store.getTypeRefIdsByName(normalized);
-  if (projectCandidates.length > 0) return projectCandidates[0];
-  return `type:${normalized}`;
+
+  const localCandidates = context.doc.semanticIr.typeRefByName.get(cacheKey) || [];
+  if (localCandidates.length > 0) {
+    context.memo.typeRefIdByTypeName.set(cacheKey, localCandidates[0]);
+    return localCandidates[0];
+  }
+  for (const openDoc of context.openIncludeDocuments) {
+    const openCandidates = openDoc.semanticIr.typeRefByName.get(normalized.toLowerCase()) || [];
+    if (openCandidates.length > 0) {
+      context.memo.typeRefIdByTypeName.set(cacheKey, openCandidates[0]);
+      return openCandidates[0];
+    }
+  }
+  const projectCandidates = context.store.getTypeRefIdsByName(normalized);
+  const resolved = projectCandidates.length > 0 ? projectCandidates[0] : `type:${normalized}`;
+  context.memo.typeRefIdByTypeName.set(cacheKey, resolved);
+  return resolved;
 }
 
-function resolveTypeRefById(store: IndexStore, doc: DocumentIndex, typeRefId: string | null): ViewerV2TypeRef | null {
+function resolveTypeRefById(context: IntelliSenseRequestContext, typeRefId: string | null): ViewerV2TypeRef | null {
   if (!typeRefId) return null;
-  const local = doc.semanticIr.typeRefById.get(typeRefId);
-  if (local) return toRuntimeTypeRef(local);
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
-    const open = openDoc.semanticIr.typeRefById.get(typeRefId);
-    if (open) return toRuntimeTypeRef(open);
+  if (context.memo.runtimeTypeRefById.has(typeRefId)) {
+    return context.memo.runtimeTypeRefById.get(typeRefId) || null;
   }
-  return store.getTypeRefById(typeRefId);
+
+  const local = context.doc.semanticIr.typeRefById.get(typeRefId);
+  if (local) {
+    const resolved = toRuntimeTypeRef(local);
+    context.memo.runtimeTypeRefById.set(typeRefId, resolved);
+    return resolved;
+  }
+  for (const openDoc of context.openIncludeDocuments) {
+    const open = openDoc.semanticIr.typeRefById.get(typeRefId);
+    if (open) {
+      const resolved = toRuntimeTypeRef(open);
+      context.memo.runtimeTypeRefById.set(typeRefId, resolved);
+      return resolved;
+    }
+  }
+  const resolved = context.store.getTypeRefById(typeRefId);
+  context.memo.runtimeTypeRefById.set(typeRefId, resolved);
+  return resolved;
 }
 
 function unwrapTypeAlias(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   typeRefId: string | null,
   seen: Set<string>,
 ): { typeRefId: string | null; cyclic: boolean } {
@@ -101,7 +96,7 @@ function unwrapTypeAlias(
   while (current) {
     if (seen.has(current)) return { typeRefId: current, cyclic: true };
     seen.add(current);
-    const typeRef = resolveTypeRefById(store, doc, current);
+    const typeRef = resolveTypeRefById(context, current);
     if (!typeRef) break;
     if (typeRef.kind !== "alias" && typeRef.kind !== "functionReturn") break;
     current = typeRef.targetTypeId || null;
@@ -122,35 +117,44 @@ function stripCallSuffix(segment: string): string {
 }
 
 function findBestFunctionSymbol(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   functionName: string,
   line: number,
 ): ViewerV2Symbol | null {
-  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
-  const candidates = [...doc.symbols, ...store.getProjectSymbolsByName(functionName)]
+  const cacheKey = `${functionName}:${line}`;
+  if (context.memo.bestFunctionSymbolByNameAndLine.has(cacheKey)) {
+    return context.memo.bestFunctionSymbolByNameAndLine.get(cacheKey) || null;
+  }
+
+  const candidates = [...context.doc.symbols, ...context.store.getProjectSymbolsByName(functionName)]
     .filter((symbol) => symbol.kind === "function")
     .filter((symbol) => symbol.name === functionName)
     .sort((a, b) => {
-      const sameFileA = a.fileId === doc.fileId ? 0 : 1;
-      const sameFileB = b.fileId === doc.fileId ? 0 : 1;
+      const sameFileA = a.fileId === context.doc.fileId ? 0 : 1;
+      const sameFileB = b.fileId === context.doc.fileId ? 0 : 1;
       if (sameFileA !== sameFileB) return sameFileA - sameFileB;
 
-      const includeA = includeTargets.has(a.fileId) ? 0 : 1;
-      const includeB = includeTargets.has(b.fileId) ? 0 : 1;
+      const includeA = context.includeTargets.has(a.fileId) ? 0 : 1;
+      const includeB = context.includeTargets.has(b.fileId) ? 0 : 1;
       if (includeA !== includeB) return includeA - includeB;
 
       return Math.abs(a.range.start.line - line) - Math.abs(b.range.start.line - line);
     });
-  return candidates[0] || null;
+  const resolved = candidates[0] || null;
+  context.memo.bestFunctionSymbolByNameAndLine.set(cacheKey, resolved);
+  return resolved;
 }
 
 function resolveFieldTypeFromStruct(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   structTypeName: string,
   memberName: string,
 ): string | null {
+  const cacheKey = `${structTypeName.toLowerCase()}:${memberName}`;
+  if (context.memo.structFieldTypeByStructAndMember.has(cacheKey)) {
+    return context.memo.structFieldTypeByStructAndMember.get(cacheKey) || null;
+  }
+
   const findFieldType = (
     entries: Array<{ fields: Array<{ name: string; typeRefId: string }> }>,
     field: string,
@@ -162,44 +166,47 @@ function resolveFieldTypeFromStruct(
     return null;
   };
 
-  const localStructs = doc.semanticIr.structByName.get(structTypeName) || [];
+  const localStructs = context.doc.semanticIr.structByName.get(structTypeName) || [];
   const localFieldType = findFieldType(localStructs, memberName);
-  if (localFieldType) return localFieldType;
+  if (localFieldType) {
+    context.memo.structFieldTypeByStructAndMember.set(cacheKey, localFieldType);
+    return localFieldType;
+  }
 
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
+  for (const openDoc of context.openIncludeDocuments) {
     const openStructs = openDoc.semanticIr.structByName.get(structTypeName) || [];
     const openFieldType = findFieldType(openStructs, memberName);
-    if (openFieldType) return openFieldType;
+    if (openFieldType) {
+      context.memo.structFieldTypeByStructAndMember.set(cacheKey, openFieldType);
+      return openFieldType;
+    }
   }
 
-  const projectStructs = store.getStructSymbolsByName(structTypeName);
+  const projectStructs = context.store.getStructSymbolsByName(structTypeName);
   for (const struct of projectStructs) {
-    const fields = store.getFieldsByContainerSymbolId(struct.symbolId);
+    const fields = context.store.getFieldsByContainerSymbolId(struct.symbolId);
     const field = fields.find((item) => item.name === memberName);
     if (!field) continue;
-    return typeRefIdFromTypeName(store, doc, field.detail || null);
+    const resolved = typeRefIdFromTypeName(context, field.detail || null);
+    context.memo.structFieldTypeByStructAndMember.set(cacheKey, resolved);
+    return resolved;
   }
 
+  context.memo.structFieldTypeByStructAndMember.set(cacheKey, null);
   return null;
 }
 
 function resolveBindingCandidates(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   name: string,
   line: number,
-  context?: IdentifierResolverContext,
+  resolverContext?: IdentifierResolverContext,
 ): ViewerV2Binding[] {
-  const scope = findInnermostScope(doc.localScopes, line);
-  const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const includeTargets = context?.includeTargets || (() => {
-    const targets = store.getIncludeTargetsTransitive(doc.fileId);
-    targets.add(doc.fileId);
-    return targets;
-  })();
+  const scopeChain = getRequestScopeChain(context, line);
+  const activeResolverContext = resolverContext || context.identifierResolverContext;
+  const includeTargets = activeResolverContext.includeTargets;
 
-  const local = (doc.semanticIr.bindingsByName.get(name) || [])
+  const local = (context.doc.semanticIr.bindingsByName.get(name) || [])
     // Functions can be forward-referenced in HLSL/C-style languages.
     // Keep line-gating for value-like bindings, but allow function bindings regardless of declaration line.
     .filter((binding) => binding.declKind === "function" || binding.declRange.start.line <= line)
@@ -216,68 +223,44 @@ function resolveBindingCandidates(
       return b.declRange.start.line - a.declRange.start.line;
     });
 
-  const projectBase = context
-    ? (() => {
-      const cached = context.projectBindingsByName.get(name);
-      if (cached) return cached;
-      const resolved = store.getProjectBindingsByName(name)
-        .filter((binding) => includeTargets.has(binding.fileId));
-      context.projectBindingsByName.set(name, resolved);
-      return resolved;
-    })()
-    : store.getProjectBindingsByName(name).filter((binding) => includeTargets.has(binding.fileId));
+  const projectBase = (() => {
+    const cached = activeResolverContext.projectBindingsByName.get(name);
+    if (cached) return cached;
+    const resolved = context.store.getProjectBindingsByName(name)
+      .filter((binding) => includeTargets.has(binding.fileId));
+    activeResolverContext.projectBindingsByName.set(name, resolved);
+    return resolved;
+  })();
   const project = [...projectBase]
     .sort((a, b) => {
-      const sameFileA = a.fileId === doc.fileId ? 0 : 1;
-      const sameFileB = b.fileId === doc.fileId ? 0 : 1;
+      const sameFileA = a.fileId === context.doc.fileId ? 0 : 1;
+      const sameFileB = b.fileId === context.doc.fileId ? 0 : 1;
       if (sameFileA !== sameFileB) return sameFileA - sameFileB;
       return Math.abs(a.declRange.start.line - line) - Math.abs(b.declRange.start.line - line);
     });
 
-  const openIncludeBindings = context
-    ? (() => {
-      const cached = context.openIncludeBindingsByName.get(name);
-      if (cached) return cached;
-      const resolved: ViewerV2Binding[] = [];
-      for (const openDoc of context.openIncludeDocuments) {
-        if (openDoc.fileId === doc.fileId) continue;
-        const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
-        for (const entry of entries) {
-          resolved.push({
-            bindingId: entry.bindingId,
-            fileId: entry.fileId,
-            name: entry.name,
-            scopeId: entry.scopeId,
-            declKind: entry.declKind,
-            typeRefId: entry.typeRefId,
-            declRange: entry.declRange,
-            symbolId: entry.symbolId ?? null,
-          });
-        }
+  const openIncludeBindings = (() => {
+    const cached = activeResolverContext.openIncludeBindingsByName.get(name);
+    if (cached) return cached;
+    const resolved: ViewerV2Binding[] = [];
+    for (const openDoc of activeResolverContext.openIncludeDocuments) {
+      const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
+      for (const entry of entries) {
+        resolved.push({
+          bindingId: entry.bindingId,
+          fileId: entry.fileId,
+          name: entry.name,
+          scopeId: entry.scopeId,
+          declKind: entry.declKind,
+          typeRefId: entry.typeRefId,
+          declRange: entry.declRange,
+          symbolId: entry.symbolId ?? null,
+        });
       }
-      context.openIncludeBindingsByName.set(name, resolved);
-      return resolved;
-    })()
-    : (() => {
-      const resolved: ViewerV2Binding[] = [];
-      for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-        if (openDoc.fileId === doc.fileId) continue;
-        const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
-        for (const entry of entries) {
-          resolved.push({
-            bindingId: entry.bindingId,
-            fileId: entry.fileId,
-            name: entry.name,
-            scopeId: entry.scopeId,
-            declKind: entry.declKind,
-            typeRefId: entry.typeRefId,
-            declRange: entry.declRange,
-            symbolId: entry.symbolId ?? null,
-          });
-        }
-      }
-      return resolved;
-    })();
+    }
+    activeResolverContext.openIncludeBindingsByName.set(name, resolved);
+    return resolved;
+  })();
 
   const merged = [...local];
   const seen = new Set(local.map((item) => item.bindingId));
@@ -295,15 +278,13 @@ function resolveBindingCandidates(
 }
 
 export function resolveIdentifierBinding(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   name: string,
   line: number,
-  context?: IdentifierResolverContext,
+  resolverContext?: IdentifierResolverContext,
 ): IdentifierResolveResult {
-  const scope = findInnermostScope(doc.localScopes, line);
-  const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
-  const candidates = resolveBindingCandidates(store, doc, name, line, context);
+  const scopeChain = getRequestScopeChain(context, line);
+  const candidates = resolveBindingCandidates(context, name, line, resolverContext);
   return {
     binding: candidates[0] || null,
     scopeChain,
@@ -311,8 +292,7 @@ export function resolveIdentifierBinding(
 }
 
 export function resolveMemberChain(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   expression: string,
   line: number,
 ): MemberResolveResult {
@@ -326,11 +306,11 @@ export function resolveMemberChain(
 
   const rootCall = /^([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(root);
   if (rootCall) {
-    const fn = findBestFunctionSymbol(store, doc, rootCall[1], line);
-    currentTypeRefId = typeRefIdFromTypeName(store, doc, fn?.detail || null);
+    const fn = findBestFunctionSymbol(context, rootCall[1], line);
+    currentTypeRefId = typeRefIdFromTypeName(context, fn?.detail || null);
   } else {
     const rootName = stripCallSuffix(root);
-    const binding = resolveIdentifierBinding(store, doc, rootName, line).binding;
+    const binding = resolveIdentifierBinding(context, rootName, line).binding;
     currentTypeRefId = normalizeBindingTypeRefId(binding);
   }
 
@@ -338,7 +318,7 @@ export function resolveMemberChain(
     return { ok: false, reason: "unknown-base" };
   }
 
-  const unwrappedRoot = unwrapTypeAlias(store, doc, currentTypeRefId, new Set<string>());
+  const unwrappedRoot = unwrapTypeAlias(context, currentTypeRefId, new Set<string>());
   if (unwrappedRoot.cyclic) {
     return { ok: false, reason: "cyclic-alias", typeRefId: currentTypeRefId };
   }
@@ -350,25 +330,25 @@ export function resolveMemberChain(
       return { ok: false, reason: "unknown-member", typeRefId: currentTypeRefId };
     }
 
-    const currentTypeRef = resolveTypeRefById(store, doc, currentTypeRefId);
+    const currentTypeRef = resolveTypeRefById(context, currentTypeRefId);
     const structTypeName = normalizeTypeName(currentTypeRef?.name || "");
     if (!structTypeName) {
       return { ok: false, reason: "not-struct", typeRefId: currentTypeRefId };
     }
 
-    const nextTypeRefId = resolveFieldTypeFromStruct(store, doc, structTypeName, memberName);
+    const nextTypeRefId = resolveFieldTypeFromStruct(context, structTypeName, memberName);
     if (!nextTypeRefId) {
       return { ok: false, reason: "unknown-member", typeRefId: currentTypeRefId };
     }
 
-    const unwrapped = unwrapTypeAlias(store, doc, nextTypeRefId, new Set<string>());
+    const unwrapped = unwrapTypeAlias(context, nextTypeRefId, new Set<string>());
     if (unwrapped.cyclic) {
       return { ok: false, reason: "cyclic-alias", typeRefId: nextTypeRefId };
     }
     currentTypeRefId = unwrapped.typeRefId;
   }
 
-  const finalType = resolveTypeRefById(store, doc, currentTypeRefId);
+  const finalType = resolveTypeRefById(context, currentTypeRefId);
   if (!finalType) {
     return { ok: false, reason: "unknown-member", typeRefId: currentTypeRefId };
   }
@@ -376,9 +356,9 @@ export function resolveMemberChain(
     const normalized = normalizeTypeName(finalType.name);
     const hasStruct = normalized
       ? (
-        (doc.semanticIr.structByName.get(normalized)?.length || 0) > 0
-        || collectOpenIncludeDocuments(store, doc).some((openDoc) => (openDoc.semanticIr.structByName.get(normalized)?.length || 0) > 0)
-        || store.getStructSymbolsByName(normalized).length > 0
+        (context.doc.semanticIr.structByName.get(normalized)?.length || 0) > 0
+        || context.openIncludeDocuments.some((openDoc) => (openDoc.semanticIr.structByName.get(normalized)?.length || 0) > 0)
+        || context.store.getStructSymbolsByName(normalized).length > 0
       )
       : false;
     if (!hasStruct) {
@@ -395,11 +375,12 @@ export function resolveMemberChain(
 }
 
 export function collectStructFieldSymbols(
-  store: IndexStore,
-  doc: DocumentIndex,
+  context: IntelliSenseRequestContext,
   structTypeRefId: string | null,
 ): ViewerV2Symbol[] {
   if (!structTypeRefId) return [];
+  const cached = context.memo.structFieldSymbolsByTypeRefId.get(structTypeRefId);
+  if (cached) return cached;
   const out: ViewerV2Symbol[] = [];
   const seen = new Set<string>();
 
@@ -419,34 +400,36 @@ export function collectStructFieldSymbols(
   };
 
   appendStructFieldSymbols(
-    doc.semanticIr.structByTypeRefId.get(structTypeRefId) || [],
-    (symbolId) => doc.symbols.find((item) => item.symbolId === symbolId),
+    context.doc.semanticIr.structByTypeRefId.get(structTypeRefId) || [],
+    (symbolId) => context.doc.symbols.find((item) => item.symbolId === symbolId),
   );
 
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
+  for (const openDoc of context.openIncludeDocuments) {
     appendStructFieldSymbols(
       openDoc.semanticIr.structByTypeRefId.get(structTypeRefId) || [],
       (symbolId) => openDoc.symbols.find((item) => item.symbolId === symbolId),
     );
   }
 
-  const typeRef = resolveTypeRefById(store, doc, structTypeRefId);
+  const typeRef = resolveTypeRefById(context, structTypeRefId);
   const typeName = normalizeTypeName(typeRef?.name || "");
-  if (!typeName) return out;
-  for (const openDoc of collectOpenIncludeDocuments(store, doc)) {
-    if (openDoc.fileId === doc.fileId) continue;
+  if (!typeName) {
+    context.memo.structFieldSymbolsByTypeRefId.set(structTypeRefId, out);
+    return out;
+  }
+  for (const openDoc of context.openIncludeDocuments) {
     appendStructFieldSymbols(
       openDoc.semanticIr.structByName.get(typeName) || [],
       (symbolId) => openDoc.symbols.find((item) => item.symbolId === symbolId),
     );
   }
-  for (const structSymbol of store.getStructSymbolsByName(typeName)) {
-    for (const field of store.getFieldsByContainerSymbolId(structSymbol.symbolId)) {
+  for (const structSymbol of context.store.getStructSymbolsByName(typeName)) {
+    for (const field of context.store.getFieldsByContainerSymbolId(structSymbol.symbolId)) {
       if (seen.has(field.symbolId)) continue;
       seen.add(field.symbolId);
       out.push(field);
     }
   }
+  context.memo.structFieldSymbolsByTypeRefId.set(structTypeRefId, out);
   return out;
 }

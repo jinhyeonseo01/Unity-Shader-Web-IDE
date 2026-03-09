@@ -1,6 +1,6 @@
 ---
 name: learning-modern-unity-shaders-agent-entrypoint
-version: 1.0.0
+version: 1.1.0
 description: Fast-start entrypoint for agents. Detailed working rules live in AGENT_RULES.md.
 ---
 
@@ -35,7 +35,6 @@ This file is the short project index. Detailed implementation and review rules l
   - spec stubs under `tools/**`
   - spec stubs under `src/scripts/**`
 - Not source of truth:
-  - `book/generated/**`
   - `book/public/generated/**`
   - `dist/**`
   - temporary reports under `tools/reports/**`
@@ -46,7 +45,6 @@ This file is the short project index. Detailed implementation and review rules l
 - `docs/specs/PROJECT_STRUCTURE.md`
 - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
-- `docs/specs/runtime/BOOTSTRAP_SPEC.md`
 - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
 - `docs/specs/platform/SITE_COUNTER_SPEC.md`

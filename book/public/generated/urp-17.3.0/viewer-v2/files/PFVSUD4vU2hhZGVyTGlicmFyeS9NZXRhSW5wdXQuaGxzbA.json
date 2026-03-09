@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.705Z",
+  "generatedAt": "2026-03-09T21:02:07.819Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/MetaInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9NZXRhSW5wdXQuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MetaInput.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/MetaInput.hlsl",
   "language": "hlsl",
   "lineCount": 15,
   "source": "#ifndef UNIVERSAL_META_INPUT_INCLUDED\n#define UNIVERSAL_META_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/MetaPass.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl\"\n\n#define MetaInput UnityMetaInput\n#define MetaFragment UnityMetaFragment\nfloat4 MetaVertexPosition(float4 positionOS, float2 uv1, float2 uv2, float4 uv1ST, float4 uv2ST)\n{\n    return UnityMetaVertexPosition(positionOS.xyz, uv1, uv2, uv1ST, uv2ST);\n}\n#endif\n",

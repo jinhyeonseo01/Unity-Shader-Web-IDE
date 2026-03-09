@@ -3,7 +3,7 @@ export type ReferenceGraphFileLanguage = "hlsl" | "shaderlab";
 export type ReferenceGraphFileEntry = {
   fileId: string;
   fileKey: string;
-  routePath: string;
+  displayPath: string;
   language: ReferenceGraphFileLanguage;
 };
 

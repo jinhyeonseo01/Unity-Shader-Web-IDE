@@ -131,7 +131,7 @@ function buildGraphModel(manifest) {
     filesById.set(fileId, {
       fileId,
       fileKey: String(entry.fileKey || ""),
-      routePath: String(entry.routePath || ""),
+      displayPath: String(entry.displayPath || ""),
       language: entry.language,
       type: inferGraphFileType(fileId),
       basename: split.basename,

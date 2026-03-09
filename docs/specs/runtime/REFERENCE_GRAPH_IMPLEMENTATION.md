@@ -2,7 +2,7 @@
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
 updated: 2026-03-10
-spec_version: 3
+spec_version: 4
 ---
 
 # Reference Graph Implementation
@@ -32,9 +32,6 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `../shared/http/fetch-json.ts`: shared no-store JSON fetch helper.
 - `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
 
-Compatibility pointer:
-- `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md` remains pointer-only.
-
 ## 4. Runtime Pipeline
 
 1. Load manifest.
@@ -49,8 +46,8 @@ Compatibility pointer:
 
 - Pan/zoom/drag on graph canvas.
 - Root switching from node/search/history.
-- In IDE-embedded graph host (`.shader-viewer-v2-graph-root`), node file-link action navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
-- In non-IDE hosts, node file-link action keeps using manifest `routePath` navigation.
+- Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
+- Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.
 - Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
 - Temporary node exclusion in session state only.
@@ -72,6 +69,7 @@ Compatibility pointer:
 2. Rendering should degrade gracefully for dense graphs (no hard failure).
 3. Root/history transitions must preserve consistent graph state.
 4. IDE host embedding depends on fixed workbench row ownership; graph runtime must assume the main row is `toolbar/tabs/workbench/footer` with non-code tab-row collapse handled by host page mode.
+5. No non-IDE-host navigation contract remains.
 
 ## 8. Validation Commands
 

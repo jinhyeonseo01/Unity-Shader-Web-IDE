@@ -7,7 +7,6 @@ import {
   type LocaleCode,
 } from "./locale-core";
 import {
-  isGeneratedDocRuntimeLocalizedLocale,
   isLocalizedHomeLocale,
 } from "./docs-locale-config.mjs";
 import {
@@ -42,10 +41,6 @@ export function isLocalizedContentAvailable(relativePath: string, locale: Locale
   if (!normalized) return false;
 
   if (normalized === "index.md" && isLocalizedHomeLocale(locale)) {
-    return true;
-  }
-
-  if (normalized.startsWith("generated/") && isGeneratedDocRuntimeLocalizedLocale(locale)) {
     return true;
   }
 

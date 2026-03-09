@@ -1,4 +1,4 @@
-import { loadMonacoFromCdn } from "../shader-viewer/monaco-cdn";
+import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
 import type {
   ViewerV2Binding,
   ViewerV2DomainKind,
@@ -83,8 +83,7 @@ import type {
   ViewerHelpCatalog,
   ViewerHelpDoc,
   ViewerHelpLocale,
-} from "./docs/help-docs";
-import { renderHelpMarkdown } from "./docs/markdown-renderer";
+} from "./docs/help-doc-types";
 import {
   hideDocsToc,
   registerDocsTocResizeObserver,
@@ -585,16 +584,10 @@ function parsePreloadedHelpCatalog(root: HTMLElement, locale: ViewerV2Locale): V
 }
 
 async function loadHelpCatalogFallback(locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
-  try {
-    const module = await import("./docs/help-docs");
-    return module.getViewerHelpCatalog(locale);
-  } catch (error) {
-    console.warn("[shader-viewer-v2] failed to load fallback help catalog", error);
-    return {
-      locale,
-      sections: [],
-    };
-  }
+  return {
+    locale,
+    sections: [],
+  };
 }
 
 function resolveConfiguredSiteOrigin(): string {
@@ -958,7 +951,7 @@ function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerV2Manifest["files
   return {
     fileId: file.fileId,
     fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    routePath: `/ide/${encodeURIComponent(file.path)}`,
+    displayPath: file.path,
     language: file.language,
     lineCount,
     symbolCount: 0,
@@ -2124,7 +2117,14 @@ function renderActiveHelpDoc(state: RuntimeState): void {
   }
   state.activeHelpDocId = active.docId;
   const html = String(active.html || "").trim();
-  state.layout.docsContentEl.innerHTML = html || renderHelpMarkdown(active.markdown);
+  if (html) {
+    state.layout.docsContentEl.innerHTML = html;
+  } else {
+    state.layout.docsContentEl.innerHTML = "";
+    const fallback = document.createElement("pre");
+    fallback.textContent = active.markdown;
+    state.layout.docsContentEl.append(fallback);
+  }
   renderDocsToc(state);
   if (isDocsPageActive(state)) {
     const url = new URL(window.location.href);
@@ -2859,7 +2859,7 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
     versionDir: state.manifest.versionDir,
     fileId: file.fileId,
     fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    routePath: `/ide/${encodeURIComponent(file.path)}`,
+    displayPath: file.path,
     language: file.language,
     lineCount,
     source,
@@ -3189,21 +3189,6 @@ function applyDiagnosticsForFile(state: RuntimeState, fileId: string): void {
 function applyAllKnownDiagnostics(state: RuntimeState): void {
   for (const fileId of state.modelByFileId.keys()) {
     applyDiagnosticsForFile(state, fileId);
-  }
-}
-
-async function refreshDiagnosticsForOpenDocuments(state: RuntimeState): Promise<void> {
-  const fileIds = [...state.modelByFileId.keys()];
-  for (const fileId of fileIds) {
-    try {
-      // Re-resolve diagnostics after project symbol hydration or mode toggles.
-      // eslint-disable-next-line no-await-in-loop
-      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId });
-      state.diagnosticsByFileId.set(fileId, diagnostics);
-      applyDiagnosticsForFile(state, fileId);
-    } catch (error) {
-      console.warn("[shader-viewer-v2] diagnostics refresh failed", { fileId, error });
-    }
   }
 }
 
@@ -3578,9 +3563,6 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
       referenceCount: loaded.referenceCount,
       sourceLabel,
     }));
-    if (isEditorEditableContext(state)) {
-      void refreshDiagnosticsForOpenDocuments(state);
-    }
     window.requestAnimationFrame(() => {
       refreshSemanticTokensForActiveModel(state);
     });
@@ -4457,11 +4439,7 @@ function registerUiBindings(state: RuntimeState): void {
       applyAllKnownDiagnostics(state);
       return;
     }
-    if (isEditorEditableContext(state)) {
-      void refreshDiagnosticsForOpenDocuments(state);
-    } else {
-      applyAllKnownDiagnostics(state);
-    }
+    applyAllKnownDiagnostics(state);
   });
 
   state.layout.exportButtonEl.addEventListener("click", () => {

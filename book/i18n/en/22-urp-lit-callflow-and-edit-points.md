@@ -13,14 +13,14 @@ This chapter is a **practical guide** to end “I studied URP Lit, but I don’t
 
 We organize it step by step.
 
-## 22.0 Accurate Reference (Generated)
+## 22.0 Accurate Reference (IDE)
 
-The symbols/definitions/references in this chapter refer to the document generated below as the primary source.
+The symbols/definitions/references in this chapter refer to the IDE references below as the primary source.
 
-- Lit core symbol xref: [@@TOK_0_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- Function signature: [@@TOK_1_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure/Field: [@@TOK_2_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Lit Pass/Include Map: [@@TOK_3_14164784@@](book/generated/urp-lit-map.md)
+- Lit core symbol xref: [@@TOK_0_8394c928@@](/ide/index/)
+- Function signature: [@@TOK_1_20e1594e@@](/ide/index/)
+- Structure/Field: [@@TOK_2_11a7626e@@](/ide/index/)
+- Lit Pass/Include Map: [@@TOK_3_14164784@@](/ide/graph/)
 
 ## 22.1 Fixed Lit Forward entry (definition location/signature)
 
@@ -170,9 +170,12 @@ More details: [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md
 
 ## 22.5 Verification routine (required)
 
-1. **Fix the definition position as generated**: [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+1. **Fix the definition position as ide**: [@@TOK_4_8394c928@@](/ide/index/)
 2. **Frame Debugger**: Check with which LightMode Pass my object is drawn.
 3. **Compare Forward+ ON/OFF**: Check whether the additional light is normal in both modes
 4. **DepthNormals/MotionVectors**: If the project has functions such as SSAO/TAA turned on, check whether the pass is actually consumed.
 
 Troubleshooting Playbook: [@@TOK_5_a2e9de9a@@](book/24-debugging-playbook-unity6-urp.md)
+
+
+

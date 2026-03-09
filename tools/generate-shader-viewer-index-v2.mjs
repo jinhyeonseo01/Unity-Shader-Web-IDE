@@ -1136,7 +1136,7 @@ function normalizeTypeName(typeName) {
   return tokens[tokens.length - 1] || null;
 }
 
-function normalizeV1Symbol(symbol) {
+function normalizeIndexedSymbol(symbol) {
   const signature = String(symbol.signature || "").trim();
   const symbolKey = symbol.symbolKey
     || `${symbol.kind}:${symbol.fileId}:${symbol.name}:${signature}:${String(symbol.scopeId || "")}:${String(symbol.containerSymbolId || "")}`;
@@ -1164,7 +1164,7 @@ function normalizeV1Symbol(symbol) {
   };
 }
 
-function normalizeV1Reference(reference) {
+function normalizeIndexedReference(reference) {
   const isDefinition = reference.isDefinition === true || reference.refKind === "definition" || reference.accessMode === "definition";
   return {
     refId: reference.refId,
@@ -1182,7 +1182,7 @@ function normalizeV1Reference(reference) {
   };
 }
 
-function sanitizeLegacySymbols(symbols) {
+function sanitizeIndexedSymbols(symbols) {
   return (symbols || []).filter((symbol) => {
     if (symbol?.kind !== "intrinsic") return true;
     if (!isBuiltinSymbol(symbol)) return true;
@@ -1190,7 +1190,7 @@ function sanitizeLegacySymbols(symbols) {
   });
 }
 
-function sanitizeLegacyReferences(references, symbolIds) {
+function sanitizeIndexedReferences(references, symbolIds) {
   return (references || []).filter((reference) => {
     const symbolId = String(reference?.symbolId || "");
     if (!symbolId) return true;
@@ -1459,7 +1459,7 @@ async function listVersionDirs(generatedRoot, requestedVersionDir) {
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-async function loadAllLegacyDomainSymbols(viewerV2Root, generatedRoot, manifest) {
+async function loadExistingDomainSymbols(viewerV2Root, generatedRoot, manifest) {
   const domainIndexPaths = Object.values(manifest.domainIndexPaths || {}).filter((item) => typeof item === "string");
   const symbols = [];
   const references = [];
@@ -1504,20 +1504,20 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   const catalogPath = await collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir });
   const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
 
-  const loaded = await loadAllLegacyDomainSymbols(v2Root, generatedRoot, sourceManifest);
+  const loaded = await loadExistingDomainSymbols(v2Root, generatedRoot, sourceManifest);
   await clearFiles(v2DomainsRoot, (name) => /-index\.json$|-\d+\.json$/i.test(name));
   await clearFiles(v2TypesRoot, (name) => /^type-table-(index|\d+)\.json$/i.test(name));
   await clearFiles(v2BindingsRoot, (name) => /^binding-table-(index|\d+)\.json$/i.test(name));
   await clearFiles(path.join(v2Root, "symbols"), (name) => /^symbol-(index|\d+)\.json$/i.test(name));
-  const legacySymbols = sanitizeLegacySymbols(
-    dedupeBy(loaded.symbols.map(normalizeV1Symbol), (item) => item.symbolId),
+  const indexedSymbols = sanitizeIndexedSymbols(
+    dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
   );
-  const legacySymbolIds = new Set(legacySymbols.map((symbol) => symbol.symbolId));
-  const legacyReferences = sanitizeLegacyReferences(
-    dedupeBy(loaded.references.map(normalizeV1Reference), (item) => item.refId),
-    legacySymbolIds,
+  const indexedSymbolIds = new Set(indexedSymbols.map((symbol) => symbol.symbolId));
+  const indexedReferences = sanitizeIndexedReferences(
+    dedupeBy(loaded.references.map(normalizeIndexedReference), (item) => item.refId),
+    indexedSymbolIds,
   );
-  const projectCallableByName = buildProjectCallableIndex(legacySymbols);
+  const projectCallableByName = buildProjectCallableIndex(indexedSymbols);
   const generatedSymbols = [];
   const generatedReferences = [];
   const filePayloadPlans = [];
@@ -1595,11 +1595,11 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   }
 
   const symbols = dedupeBy(
-    [...legacySymbols, ...generatedSymbols],
+    [...indexedSymbols, ...generatedSymbols],
     (item) => item.symbolId,
   ).sort(symbolSortStable);
   const references = dedupeBy(
-    [...legacyReferences, ...generatedReferences],
+    [...indexedReferences, ...generatedReferences],
     (item) => item.refId,
   ).sort(referenceSortStable);
 
@@ -1614,7 +1614,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       versionDir,
       fileId: plan.file.fileId,
       fileKey: plan.file.fileKey,
-      routePath: plan.file.routePath,
+      displayPath: plan.file.displayPath || plan.file.fileId,
       language: plan.file.language,
       lineCount: plan.file.lineCount,
       source: plan.source,
@@ -1630,7 +1630,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     fileEntries.push({
       fileId: plan.file.fileId,
       fileKey: plan.file.fileKey,
-      routePath: plan.file.routePath,
+      displayPath: plan.file.displayPath || plan.file.fileId,
       language: plan.file.language,
       lineCount: plan.file.lineCount,
       symbolCount: symbolIds.length,

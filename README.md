@@ -5,17 +5,18 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 
 # Unity 6 URP 렌더링 & 쉐이더 학습 문서
 
-유니티 **Unity 6.3 (6000.3 계열)** 를 기준으로 SRP/URP/RenderGraph/Forward+ 및 셰이더(HLSL)까지 “실전에서 파이프라인을 다룰 수 있는 수준”으로 끌어올리기 위한 **공부용 서적(문서 세트)** 입니다.
+유니티 **Unity 6.3 (6000.3 계열)** 를 기준으로 SRP/URP/RenderGraph/Forward+ 및 셰이더(HLSL)까지 실전에서 다룰 수 있는 수준으로 끌어올리기 위한 학습용 문서 세트입니다.
 
-> 작성 기준일: **2026-02-05**  
+> 작성 기준일: **2026-03-10**  
 > 주 대상: 그래픽스 개발자(URP 중심, SRP 공통 개념 포함)
 
 ## 읽는 방법
 
-- 처음부터 따라가려면: `book/00-roadmap.md`  
-- 바로 실습하며 따라가려면: `book/00-getting-started.md`  
+- 처음부터 따라가려면: `book/00-roadmap.md`
+- 바로 실습하며 따라가려면: `book/00-getting-started.md`
 - 필요한 챕터만 찾아보려면: `book/13-reference-cheatsheet.md`
-- URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `node tools/generate-all.mjs --unity-project-root .` → `book/generated/`
+- IDE 데이터 갱신(권장): `pnpm gen:all`
+- 생성 산출물 위치: `book/public/generated/<version>/viewer-v2/`
 - AI 작업용 프로젝트 구조 명세: `docs/specs/PROJECT_STRUCTURE.md`
 
 ## AI Spec Index
@@ -36,26 +37,14 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 
 참고:
 - 루트/`tools/`/`src/scripts/` 아래의 동일 이름 문서는 호환용 포인터 문서로 유지됩니다.
-- `book/generated/**`, `book/public/generated/**`, `dist/**`는 생성 산출물이므로 정본 명세가 아닙니다.
+- `book/public/generated/**`, `dist/**`는 생성 산출물이므로 정본 명세가 아닙니다.
 
-### Agent Working Rules
+## 웹에서 읽기
 
-1. 작업 중 동작 의도가 바로 드러나지 않는 코드는 가벼운 기능 힌트 주석을 남깁니다.
-2. 동작이 바뀌는 작업은 같은 변경에서 관련 명세도 함께 최신화합니다.
-3. 구현/조사 전에 먼저 Read Order의 명세를 한 번 스캔합니다.
-4. 명세가 가리키는 코드 경로도 편집 전에 함께 스캔합니다.
-5. 상세 작업 원칙과 판단 기준은 `AGENT_RULES.md`를 정본으로 따릅니다.
+공개 product surface는 두 축입니다.
 
-## 웹 뷰어로 읽기
-
-### 사용자용 가이드
-
-사이트 첫 화면(`/`, `/en/`, `/zh/`, `/ja/`)은 **`/ide`를 핵심 surface로 설명하고 그쪽으로 유도하는 구조**입니다.
-
-1. `Unity Web Shader IDE`:
-- 이 사이트의 대표 product page이며, 실제 코드 탐색/검색/그래프/워크스페이스 편집의 중심 진입점
-2. `학습 로드맵`:
-- `/ide`를 어떤 순서로 읽고 활용할지 안내하는 보조 학습 흐름
+1. Authored docs
+2. IDE route family(`/ide/`, `/ide/workspaces/`, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, locale variants 포함)
 
 IDE에서 자주 쓰는 탭:
 
@@ -63,7 +52,7 @@ IDE에서 자주 쓰는 탭:
 - `Workspaces`: 브라우저 내 가상 `Assets` 파일 편집
 - `Index`: 심볼 검색 후 위치 점프
 - `Graph`: include 관계 시각화
-- `Documents`: 사용자 설명서/FAQ
+- `Documents`: IDE 사용 문서/FAQ
 
 빠른 시작:
 
@@ -72,7 +61,7 @@ IDE에서 자주 쓰는 탭:
 3. Workspaces에서 파일 편집 실험
 4. Index/Graph로 심볼/의존성 확인
 
-### 로컬 실행(개발자용)
+## 로컬 실행
 
 사이트는 **Astro + TypeScript + Tailwind CSS** 기반 정적 빌드입니다.
 
@@ -84,44 +73,24 @@ pnpm dev
 - 포트 변경: `pnpm dev -- --port 8090`
 - 빌드: `pnpm build`
 - 미리보기: `pnpm preview`
-- 생성 파이프라인: `pnpm gen:all`
+- IDE 데이터 재생성: `pnpm gen:all`
+- 수동 유지보수 스크립트: `tools/manual/**`
 - 권장 검증:
+  - `pnpm check`
   - `pnpm check:intellisense-v2`
   - `pnpm check:seo-indexability`
-  - `pnpm check:ide-layout`
-  - `pnpm check:refgraph-layout`
-  - `pnpm check:refgraph-primary`
-  - `pnpm check:cf-pages-limits`
+  - `pnpm build`
 
 참고:
 - 배포 URL은 `SITE_URL` 환경 변수를 사용합니다.
 - `sitemap`/`robots.txt`는 빌드 시 자동 생성됩니다.
 
-### Cloudflare Pages + D1 방문 카운터 설정
+## 생성 파이프라인 요약
 
-사이트 전역 방문 카운트 API는 `GET /api/site-counter` 경로의 Pages Function으로 동작합니다.
-상세 구현/운영 명세는 `docs/specs/platform/SITE_COUNTER_SPEC.md`를 참고하세요.
-문서 레이아웃에서는 사이드바에 `오늘/누적` 값을 표시하고, IDE 라우트(`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`)에서는 동일 API를 백그라운드 호출해 방문 카운트를 반영합니다. IDE 상단 우측 네비 그룹에는 영문 텍스트 `total: <n> today: <n>` 형태로 카운트가 표시됩니다.
-
-1. Cloudflare Dashboard에서 D1 데이터베이스를 준비합니다.
-   - 이름: `site-counter`
-   - DB 식별: `clerin-site`
-2. Pages 프로젝트 설정에서 D1 바인딩을 추가합니다.
-   - 권장 바인딩 이름: `CLERIN_SITE`
-   - 대상 DB: `clerin-site`
-   - 코드 fallback 순서: `CLERIN_SITE` -> `SITE_COUNTER` -> `DB` -> `site_counter` -> `site-counter`
-3. D1 SQL Editor에서 스키마를 적용합니다.
-   - 파일: `tools/sql/cloudflare-d1-site-counter.sql`
-4. 배포 후 동작을 확인합니다.
-   - `https://uslearn.clerindev.com/api/site-counter` 응답 JSON 확인
-   - 사이드바 `Unity 최신 셰이더 공부` 타이틀 위에 `오늘/누적` 카운트 표시 확인
-
-카운트/조회 캐시 정책:
-- write 증가: 같은 IP 1시간 1회 (`Cache API`, edge-local)
-- read 조회: 같은 IP 10분 1회 DB 조회 (`Cache API`, edge-local)
-- `caches.default` 기반이라 colo 간 전역 완전 일치가 아닌 edge-local 일관성 모델입니다.
-
-PowerShell(`.ps1`) 기반 사이트 실행 경로는 제거되었습니다.
+- 지원되는 공개 generated artifact tree는 `book/public/generated/<version>/viewer-v2/**` 하나입니다.
+- `pnpm gen:all`은 `viewer-v2` 생성 + 검증만 수행합니다.
+- 문서용 `/generated/**` markdown route surface는 retire되었습니다.
+- 일회성 유지보수 스크립트는 `tools/manual/**` 아래로 분리되어 기본 build/dev 파이프라인에서 제외됩니다.
 
 ## 목차
 
@@ -175,7 +144,3 @@ PowerShell(`.ps1`) 기반 사이트 실행 경로는 제거되었습니다.
 - `book/46-tech-material-lut-and-parameter-packing.md` — Material LUT + Parameter Packing
 - `book/47-crossgame-pattern-transfer-matrix.md` — 교차 게임 패턴 전이 매트릭스
 - `book/48-subculture-source-ledger-2026.md` — 서브컬쳐 소스 레저(단일 SoT)
-
-## 참고: 공식 문서/소스 탐색
-
-이 책은 **Unity 매뉴얼 + URP 패키지 소스(로컬 PackageCache 또는 Graphics GitHub)** 를 “원본”으로 삼는 방식으로 구성했습니다. 각 챕터 하단에 “추가 읽을거리” 링크를 제공합니다.

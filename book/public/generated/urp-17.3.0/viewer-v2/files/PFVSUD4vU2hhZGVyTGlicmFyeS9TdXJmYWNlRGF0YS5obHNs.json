@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.714Z",
+  "generatedAt": "2026-03-09T21:02:07.829Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlRGF0YS5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SurfaceData.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/SurfaceData.hlsl",
   "language": "hlsl",
   "lineCount": 20,
   "source": "#ifndef UNIVERSAL_SURFACE_DATA_INCLUDED\n#define UNIVERSAL_SURFACE_DATA_INCLUDED\n\n// Must match Universal ShaderGraph master node\nstruct SurfaceData\n{\n    half3 albedo;\n    half3 specular;\n    half  metallic;\n    half  smoothness;\n    half3 normalTS;\n    half3 emission;\n    half  occlusion;\n    half  alpha;\n    half  clearCoatMask;\n    half  clearCoatSmoothness;\n};\n\n#endif\n",

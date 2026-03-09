@@ -11,7 +11,7 @@ export type GraphFileTypeFilter = "all" | GraphFileType;
 export type GraphFileMeta = {
   fileId: string;
   fileKey: string;
-  routePath: string;
+  displayPath: string;
   language: ReferenceGraphFileEntry["language"];
   type: GraphFileType;
   basename: string;
@@ -293,12 +293,12 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
     filesById.set(fileId, {
       fileId,
       fileKey: String(entry.fileKey || ""),
-      routePath: String(entry.routePath || ""),
+      displayPath: String(entry.displayPath || ""),
       language: entry.language,
       type: inferGraphFileType(fileId),
       basename,
       directory,
-      searchText: fileId.toLowerCase(),
+      searchText: `${fileId} ${String(entry.displayPath || "")}`.toLowerCase(),
     });
   }
 

@@ -1,3 +1,10 @@
+---
+title: Troubleshooting FAQ
+summary: Recover from symbol load, highlight, and link-state issues
+section: support
+order: 10
+---
+
 # Troubleshooting FAQ
 
 This page follows a “symptom → checks → actions” format.

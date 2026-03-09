@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.746Z",
+  "generatedAt": "2026-03-09T21:02:07.863Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/ObjectMotionVectorFallback.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9PYmplY3RNb3Rpb25WZWN0b3JGYWxsYmFjay5zaGFkZXI",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ObjectMotionVectorFallback.shader",
+  "displayPath": "<URP>/Shaders/ObjectMotionVectorFallback.shader",
   "language": "shaderlab",
   "lineCount": 39,
   "source": "Shader \"Hidden/Universal Render Pipeline/ObjectMotionVectorFallback\"\n{\n    SubShader\n    {\n        Pass\n        {\n            Name \"MotionVectors\"\n\n            Tags{ \"LightMode\" = \"MotionVectors\" }\n            ColorMask RG\n\n            HLSLPROGRAM\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl\"\n            ENDHLSL\n        }\n\n        Pass\n        {\n            Name \"XRMotionVectors\"\n            Tags { \"LightMode\" = \"XRMotionVectors\" }\n            ColorMask RGB\n\n            // Stencil write for obj motion pixels\n            Stencil\n            {\n                WriteMask 1\n                Ref 1\n                Comp Always\n                Pass Replace\n            }\n\n            HLSLPROGRAM\n            #define APPLICATION_SPACE_WARP_MOTION 1\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl\"\n            ENDHLSL\n        }\n    }\n}\n",

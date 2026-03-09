@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.671Z",
+  "generatedAt": "2026-03-09T21:02:07.765Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
   "language": "hlsl",
   "lineCount": 17,
   "source": "#ifndef UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n#define UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS        \\\n    float4 unity_MipmapStreaming_DebugTex_ST;        \\\n    float4 unity_MipmapStreaming_DebugTex_TexelSize; \\\n    float4 unity_MipmapStreaming_DebugTex_MipInfo;   \\\n    float4 unity_MipmapStreaming_DebugTex_StreamInfo;\n\n// Beware that this macro is used in constant buffers, so this should not change in size based on conditionals\n#define UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(tex) \\\n    float4 tex##_MipInfo;                                  \\\n    float4 tex##_StreamInfo;\n\n#endif // UNITY_DEBUG_MIPMAP_STREAMING_MACROS_INCLUDED\n",

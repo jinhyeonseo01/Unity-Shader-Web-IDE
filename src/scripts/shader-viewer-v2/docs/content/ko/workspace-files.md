@@ -1,3 +1,10 @@
+---
+title: 가상 워크스페이스
+summary: Assets 루트 편집, Localize, ZIP/공유 링크
+section: workspace
+order: 10
+---
+
 # Workspaces(가상 Assets) 사용 가이드
 
 Workspaces는 브라우저 안에 **가상 `Assets/` 프로젝트 트리**를 만들어 셰이더 파일을 안전하게 실험하는 공간입니다.  

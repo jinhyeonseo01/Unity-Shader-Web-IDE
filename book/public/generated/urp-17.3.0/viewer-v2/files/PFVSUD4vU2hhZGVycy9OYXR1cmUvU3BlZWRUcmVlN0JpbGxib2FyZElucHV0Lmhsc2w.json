@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.742Z",
+  "generatedAt": "2026-03-09T21:02:07.857Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+  "displayPath": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
   "language": "hlsl",
   "lineCount": 28,
   "source": "#ifndef UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7BILLBOARD_INPUT_INCLUDED\n\n#define SPEEDTREE_PI 3.14159265359\n\n#define SPEEDTREE_ALPHATEST\nhalf _Cutoff;\n\n#include \"SpeedTree7CommonInput.hlsl\"\n\nCBUFFER_START(UnityBillboardPerCamera)\nfloat3 unity_BillboardNormal;\nfloat3 unity_BillboardTangent;\nfloat4 unity_BillboardCameraParams;\n#define unity_BillboardCameraPosition (unity_BillboardCameraParams.xyz)\n#define unity_BillboardCameraXZAngle (unity_BillboardCameraParams.w)\nCBUFFER_END\n\nCBUFFER_START(UnityBillboardPerBatch)\nfloat4 unity_BillboardInfo; // x: num of billboard slices; y: 1.0f / (delta angle between slices)\nfloat4 unity_BillboardSize; // x: width; y: height; z: bottom\nfloat4 unity_BillboardImageTexCoords[16];\nCBUFFER_END\n\n#define _Surface 0.0 // Speed Trees are always opaque\n\n#endif\n",

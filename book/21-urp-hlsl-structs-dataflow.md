@@ -16,19 +16,19 @@ URP 셰이더를 “정확히” 공부할 때 가장 강력한 기준은 **구�
 2. `LitPassFragment → UniversalFragmentPBR` 데이터 흐름을 “필드 단위”로 설명한다.
 3. 디버깅할 때 “어느 필드가 비었나”로 원인을 좁히는 습관을 만든다.
 
-## 21.0 정확 레퍼런스(Generated)
+## 21.0 정확 레퍼런스(IDE)
 
 구조체 정의/필드 목록의 1차 원본:
 
-- [`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md)
+- [`/ide/index/`](/ide/index/)
 
 함수 시그니처(누가 채우는지 추적):
 
-- [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)
+- [`/ide/index/`](/ide/index/)
 
 Lit 핵심 심볼 xref(정의 + 대표 호출처):
 
-- [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [`/ide/index/`](/ide/index/)
 
 ## 21.1 Lit 데이터 흐름(큰 그림)
 
@@ -53,7 +53,7 @@ flowchart TD
 
 정의(URP 17.3.0):
 
-- `<URP>/ShaderLibrary/Core.hlsl:259` ([`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md))
+- `<URP>/ShaderLibrary/Core.hlsl:259` ([`/ide/index/`](/ide/index/))
 
 생성 함수:
 
@@ -142,7 +142,7 @@ Lit Forward에서 대표적으로 채우는 함수:
 - `InitializeInputData(Varyings input, half3 normalTS, out InputData inputData)`  
   - `<URP>/Shaders/LitForwardPass.hlsl:72`
 
-필드(총 23개, Generated 기준):
+필드(총 23개, IDE 기준):
 
 > 아래 표는 “필드 의미 + 보통 누가 채우고 어디서 쓰는지”를 한 번에 보기 위한 것입니다.  
 > 실제로 어떤 필드가 채워지는지는 프로젝트 기능(Decal/APV/Debug/ProbeVolumes 등)과 키워드에 따라 달라질 수 있습니다.
@@ -211,4 +211,6 @@ Forward+ 루프와 결합되는 핵심 API:
 - Pass 계약: [`book/20-urp-pass-tags-and-lightmode-contract.md`](book/20-urp-pass-tags-and-lightmode-contract.md)
 - Lit callflow/편집 지점: [`book/22-urp-lit-callflow-and-edit-points.md`](book/22-urp-lit-callflow-and-edit-points.md)
 - 문제 해결 플레이북: [`book/24-debugging-playbook-unity6-urp.md`](book/24-debugging-playbook-unity6-urp.md)
+
+
 

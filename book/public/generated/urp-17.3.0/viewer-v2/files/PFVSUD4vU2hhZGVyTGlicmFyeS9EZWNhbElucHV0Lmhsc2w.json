@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.697Z",
+  "generatedAt": "2026-03-09T21:02:07.809Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNhbElucHV0Lmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DecalInput.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/DecalInput.hlsl",
   "language": "hlsl",
   "lineCount": 15,
   "source": "#ifndef UNIVERSAL_DECAL_INPUT_INCLUDED\n#define UNIVERSAL_DECAL_INPUT_INCLUDED\n\nstruct DecalSurfaceData\n{\n    half4 baseColor;\n    half4 normalWS;\n    half3 emissive;\n    half metallic;\n    half occlusion;\n    half smoothness;\n    half MAOSAlpha;\n};\n#endif // UNIVERSAL_DECAL_INPUT_INCLUDED\n",

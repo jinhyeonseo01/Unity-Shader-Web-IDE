@@ -10,13 +10,13 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 자주 쓰는 URP/Core 
 원칙:
 
 - 모든 항목은 **반환값/파라미터/정의 위치(파일/라인)** 를 함께 제공합니다.
-- 목록은 “학습 핵심”만 큐레이션합니다. 전체 인덱스는 generated에서 검색하세요.
+- 목록은 “학습 핵심”만 큐레이션합니다. 전체 인덱스는 IDE에서 검색하세요.
 
-## 19.0 정확 레퍼런스(Generated)
+## 19.0 정확 레퍼런스(IDE)
 
-- 함수 시그니처 전체: [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)
-- 매크로 전체: [`book/generated/urp-17.3.0/symbols/macros.md`](book/generated/urp-17.3.0/symbols/macros.md)
-- Lit 핵심 심볼 xref(정의+대표 호출처): [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- 함수 시그니처 전체: [`/ide/index/`](/ide/index/)
+- 매크로 전체: [`/ide/index/`](/ide/index/)
+- Lit 핵심 심볼 xref(정의+대표 호출처): [`/ide/index/`](/ide/index/)
 
 ## 19.1 Transform / Space(좌표 변환)
 
@@ -121,7 +121,9 @@ Forward+ 심화: [07](07-forward-forwardplus-and-lights.md)
 
 ## 19.8 “내가 찾는 함수가 없다” — 빠른 찾기 루틴
 
-1) [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)에서 함수명 검색  
+1) [`/ide/index/`](/ide/index/)에서 함수명 검색  
 2) `Defined-in` 경로로 로컬 URP/Core 소스를 열어 맥락 확인  
-3) 호출 흐름이 필요하면 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)  
+3) 호출 흐름이 필요하면 xref: [`/ide/index/`](/ide/index/)  
+
+
 

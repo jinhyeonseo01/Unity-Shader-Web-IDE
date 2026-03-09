@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.766Z",
+  "generatedAt": "2026-03-09T21:02:07.887Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ09jY2x1c2lvbi5zaGFkZXI",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SpatialMappingOcclusion.shader",
+  "displayPath": "<URP>/Shaders/SpatialMappingOcclusion.shader",
   "language": "shaderlab",
   "lineCount": 68,
   "source": "Shader \"Universal Render Pipeline/VR/SpatialMapping/Occlusion\"\n{\n    SubShader\n    {\n        Tags { \"RenderPipeline\" = \"UniversalPipeline\" \"Queue\" = \"Geometry-1\" }\n        LOD 100\n\n        ZWrite On\n        ZTest LEqual\n        Colormask 0\n        Cull Off\n\n        Pass\n        {\n            Name \"Spatial Mapping Occlusion\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n\n            #include \"UnlitInput.hlsl\"\n\n            struct Attributes\n            {\n                float4 positionOS       : POSITION;\n                UNITY_VERTEX_INPUT_INSTANCE_ID\n            };\n\n            struct Varyings\n            {\n                float4 vertex  : SV_POSITION;\n\n                UNITY_VERTEX_INPUT_INSTANCE_ID\n                UNITY_VERTEX_OUTPUT_STEREO\n            };\n\n            Varyings vert(Attributes input)\n            {\n                Varyings output = (Varyings)0;\n\n                UNITY_SETUP_INSTANCE_ID(input);\n                UNITY_TRANSFER_INSTANCE_ID(input, output);\n                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n                VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n                output.vertex = vertexInput.positionCS;\n\n                return output;\n            }\n\n            half4 frag(Varyings input) : SV_Target\n            {\n                UNITY_SETUP_INSTANCE_ID(input);\n                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n                return half4(0,0,0,0);\n            }\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n}\n",

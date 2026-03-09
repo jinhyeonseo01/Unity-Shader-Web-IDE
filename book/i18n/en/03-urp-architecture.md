@@ -177,7 +177,7 @@ RenderGraph can remove a pass if “the output does not lead to the final result
 
 - Global texture key (`SetGlobalTexture`) has a high risk of multi-camera collision
 - Separate Base/Overlay camera paths and specify application conditions
-- Safe shutdown with early-out in cameras without input (e.g. depth not generated)
+- Safe shutdown with early-out in cameras without input (e.g. depth not ide)
 
 ## 3.7 Sample-based reference notes
 
@@ -191,3 +191,5 @@ We incorporated the concepts from the sample document below into the design crit
 
 - Create URP RenderGraph pass (Compatibility Mode): https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass-compatibility.html
 - Injecting paths with the Scriptable Renderer Feature (tutorial): https://docs.unity3d.com/kr/6000.3/Manual/urp/inject-a-render-pass.html
+
+

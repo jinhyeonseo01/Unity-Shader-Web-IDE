@@ -2,12 +2,8 @@ import type { ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
-import {
-  collectReachableMacroNameSet,
-  collectReachableTypeNameBuckets,
-} from "../semantic/intellisense-context";
 import { getLexicalContextAtPosition } from "../semantic/text-mask";
-import { createIdentifierResolverContext, resolveIdentifierBinding } from "./type-resolver";
+import { resolveIdentifierBinding } from "./type-resolver";
 import { WeightedTokenAccumulator } from "./semantic-tokens/accumulator";
 import { TOKEN_MODIFIERS, TOKEN_TYPES, PRECEDENCE, type ScannedToken, type WeightedToken } from "./semantic-tokens/model";
 import { scanDocumentTokens } from "./semantic-tokens/scanner";
@@ -63,7 +59,6 @@ type TypeFallbackStageParams = {
 };
 
 type BindingStageParams = {
-  store: IndexStore;
   engine: QueryEngine;
   scannedTokens: ScannedToken[];
   addToken: TokenSink;
@@ -198,12 +193,11 @@ function applyTypeFallbackTokens(params: TypeFallbackStageParams): void {
 }
 
 function applyBindingClassificationTokens(params: BindingStageParams): void {
-  const { store, engine, scannedTokens, addToken, attachBranchModifier } = params;
-  const doc = engine.doc;
+  const { engine, scannedTokens, addToken, attachBranchModifier } = params;
   const bindingDeclKindCache = new Map<string, string | null>();
   const callResolutionCache = new Map<string, ReturnType<QueryEngine["resolveCall"]>>();
   const callDefinitionCache = new Map<string, boolean>();
-  const identifierResolverContext = createIdentifierResolverContext(store, doc);
+  const { identifierResolverContext } = engine.requestContext;
 
   for (const token of scannedTokens) {
     if (token.callLike) {
@@ -258,7 +252,7 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
     if (bindingDeclKindCache.has(bindingKey)) {
       declKind = bindingDeclKindCache.get(bindingKey) || null;
     } else {
-      declKind = resolveIdentifierBinding(store, doc, token.name, token.line, identifierResolverContext).binding?.declKind || null;
+      declKind = resolveIdentifierBinding(engine.requestContext, token.name, token.line, identifierResolverContext).binding?.declKind || null;
       bindingDeclKindCache.set(bindingKey, declKind);
     }
     const tokenType = tokenTypeFromBindingDeclKind(declKind);
@@ -290,12 +284,12 @@ export async function resolveSemanticTokens(
   }
   await control?.yieldCheckpoint("semantic-tokens:engine-ready");
   const doc = engine.doc;
+  const { reachableTypeBuckets, reachableMacroNames } = engine.requestContext;
   const lexicalSet = store.getLexicalSet();
-  const knownTypeBuckets = collectReachableTypeNameBuckets(store, doc);
-  const knownTypeNames = knownTypeBuckets.allNames;
-  const knownStructTypeNames = knownTypeBuckets.structNames;
-  const knownAliasLikeTypeNames = knownTypeBuckets.aliasOrCbufferNames;
-  const knownMacroNames = collectReachableMacroNameSet(store, doc);
+  const knownTypeNames = reachableTypeBuckets.allNames;
+  const knownStructTypeNames = reachableTypeBuckets.structNames;
+  const knownAliasLikeTypeNames = reachableTypeBuckets.aliasOrCbufferNames;
+  const knownMacroNames = reachableMacroNames;
   const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
   const lexicalContextCache = new Map<string, ReturnType<typeof getLexicalContextAtPosition>>();
   const accumulator = new WeightedTokenAccumulator();
@@ -363,7 +357,6 @@ export async function resolveSemanticTokens(
   });
   await control?.yieldCheckpoint("semantic-tokens:macro-type-pass");
   applyBindingClassificationTokens({
-    store,
     engine,
     scannedTokens,
     addToken,

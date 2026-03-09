@@ -1,17 +1,20 @@
 import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { routeQueryContext } from "../router/context-router";
-import { collectKnownTypeSet, collectReachableFileIds } from "./intellisense-context";
 import { inferCallArgTypes } from "./overload-resolver";
 import { parseParamCountFromSignature, splitTopLevelCommaSegments } from "./signature-utils";
-import { collectScopeChain, findInnermostScope } from "./scope-graph";
 import { IndexStore } from "../index-store";
-import { collectStructFieldSymbols, createIdentifierResolverContext, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
+import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
 import { typeDistance } from "./type-system";
 import type { DocumentIndex } from "../types";
-import { buildIncludeLookup, normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
+import { normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
 import { isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
 import type { RequestControl } from "../request-control";
+import {
+  createIntelliSenseRequestContext,
+  getRequestScopeChain,
+  type IntelliSenseRequestContext,
+} from "./request-context";
 
 export type QueryEngineCallContext = {
   name: string;
@@ -33,6 +36,7 @@ export type QueryEngine = {
   readonly fileId: string;
   readonly doc: DocumentIndex;
   readonly includeTargets: Set<string>;
+  readonly requestContext: IntelliSenseRequestContext;
   getWord(position: { line: number; col: number }): { word: string; startCol: number; endCol: number } | null;
   getContext(position: { line: number; col: number }): ReturnType<typeof routeQueryContext>;
   resolveIncludeTarget(position: { line: number; col: number }, literal?: string): string | null;
@@ -47,15 +51,6 @@ export type QueryEngine = {
   ): ViewerV2Symbol[];
   toLocations(symbols: ViewerV2Symbol[], position: { line: number; col: number }): ViewerV2Location[];
   lineBranchState(line: number): "active" | "inactive" | "unknown";
-};
-
-type QueryEnginePreparedState = {
-  doc: DocumentIndex;
-  includeTargets: Set<string>;
-  includeLookup: ReturnType<typeof buildIncludeLookup>;
-  identifierResolverContext: ReturnType<typeof createIdentifierResolverContext>;
-  knownFileIds: Set<string>;
-  knownFiles: string[];
 };
 
 function includeLocationAtCursor(
@@ -357,32 +352,10 @@ function compareTuple(
   return a[5].localeCompare(b[5]);
 }
 
-function prepareQueryEngineState(store: IndexStore, fileId: string): QueryEnginePreparedState | null {
-  const doc = store.getDocument(fileId);
-  if (!doc) return null;
-
-  const includeTargets = collectReachableFileIds(store, fileId);
-  const includeLookup = buildIncludeLookup(store.getConfig().includeGraph || [], fileId);
-  const identifierResolverContext = createIdentifierResolverContext(store, doc);
-  const knownFileIds = new Set<string>(store.getConfig().files.map((file) => file.fileId));
-  for (const openDoc of store.getOpenDocuments()) {
-    knownFileIds.add(openDoc.fileId);
-  }
-  const knownFiles = [...knownFileIds];
-  return {
-    doc,
-    includeTargets,
-    includeLookup,
-    identifierResolverContext,
-    knownFileIds,
-    knownFiles,
-  };
-}
-
 function buildQueryEngine(
   store: IndexStore,
   fileId: string,
-  prepared: QueryEnginePreparedState,
+  requestContext: IntelliSenseRequestContext,
 ): QueryEngine {
   const {
     doc,
@@ -391,7 +364,7 @@ function buildQueryEngine(
     identifierResolverContext,
     knownFileIds,
     knownFiles,
-  } = prepared;
+  } = requestContext;
 
   const resolveIncludeTarget = (
     position: { line: number; col: number },
@@ -434,8 +407,7 @@ function buildQueryEngine(
   };
 
   const rankOverloads: QueryEngine["rankOverloads"] = (candidates, position, argCount, argTypes) => {
-    const scope = findInnermostScope(doc.localScopes, position.line);
-    const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
+    const scopeChain = getRequestScopeChain(requestContext, position.line);
     return [...candidates].sort((a, b) => compareTuple(
       scoreOverloadCandidate(a, fileId, position, argCount, argTypes, scopeChain, includeTargets),
       scoreOverloadCandidate(b, fileId, position, argCount, argTypes, scopeChain, includeTargets),
@@ -479,12 +451,11 @@ function buildQueryEngine(
         && isSymbolActive(symbol)
       ));
     const candidates = dedupeBySignature([...local.filter(isSymbolActive), ...project]);
-    const scope = findInnermostScope(doc.localScopes, position.line);
-    const scopeChain = collectScopeChain(doc.localScopes, scope?.scopeId || null);
+    const scopeChain = getRequestScopeChain(requestContext, position.line);
     const argTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, scopeChain, {
       store,
       doc,
-      typeSet: collectKnownTypeSet(store, doc),
+      typeSet: requestContext.knownTypeSet,
     });
     const ranked = rankOverloads(candidates, position, resolvedCall.argCount, argTypes);
     return {
@@ -528,14 +499,14 @@ function buildQueryEngine(
 
     if (context.kind === "MemberAccess" && context.memberExpression) {
       return (() => {
-        const resolved = resolveMemberChain(store, doc, context.memberExpression, position.line);
+        const resolved = resolveMemberChain(requestContext, context.memberExpression, position.line);
         if (!resolved.ok) return [];
-        return collectStructFieldSymbols(store, doc, resolved.structTypeRefId || resolved.typeRefId || null)
+        return collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
           .filter((symbol) => symbol.name === word);
       })();
     }
 
-    const binding = resolveIdentifierBinding(store, doc, word, position.line, identifierResolverContext).binding;
+    const binding = resolveIdentifierBinding(requestContext, word, position.line, identifierResolverContext).binding;
     const merged = [
       ...doc.symbols.filter((symbol) => symbol.name === word && isSymbolActive(symbol)),
       ...store.getProjectSymbolsByName(word)
@@ -567,9 +538,9 @@ function buildQueryEngine(
   };
 
   const resolveMemberCandidates: QueryEngine["resolveMemberCandidates"] = (position, memberExpression, memberName) => {
-    const resolved = resolveMemberChain(store, doc, memberExpression, position.line);
+    const resolved = resolveMemberChain(requestContext, memberExpression, position.line);
     if (!resolved.ok) return [];
-    return collectStructFieldSymbols(store, doc, resolved.structTypeRefId || resolved.typeRefId || null)
+    return collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
       .filter((symbol) => symbol.name === memberName && symbol.branchState !== "inactive");
   };
 
@@ -591,6 +562,7 @@ function buildQueryEngine(
     fileId,
     doc,
     includeTargets,
+    requestContext,
     getWord(position) {
       return getWordAtPosition(doc, position.line, position.col);
     },
@@ -614,9 +586,9 @@ function buildQueryEngine(
 }
 
 export function createQueryEngineSync(store: IndexStore, fileId: string): QueryEngine | null {
-  const prepared = prepareQueryEngineState(store, fileId);
-  if (!prepared) return null;
-  return buildQueryEngine(store, fileId, prepared);
+  const requestContext = createIntelliSenseRequestContext(store, fileId);
+  if (!requestContext) return null;
+  return buildQueryEngine(store, fileId, requestContext);
 }
 
 export async function createQueryEngine(
@@ -625,9 +597,9 @@ export async function createQueryEngine(
   control?: RequestControl,
 ): Promise<QueryEngine | null> {
   control?.throwIfCanceled("query-engine:start");
-  const prepared = prepareQueryEngineState(store, fileId);
-  if (!prepared) return null;
+  const requestContext = createIntelliSenseRequestContext(store, fileId);
+  if (!requestContext) return null;
   await control?.yieldCheckpoint("query-engine:prepared");
   control?.throwIfCanceled("query-engine:build");
-  return buildQueryEngine(store, fileId, prepared);
+  return buildQueryEngine(store, fileId, requestContext);
 }

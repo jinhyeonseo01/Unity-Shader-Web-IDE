@@ -1,3 +1,10 @@
+---
+title: IDE 概览
+summary: 覆盖 Shader Viewer/Workspaces/Index/Graph 的完整使用流程
+section: overview
+order: 10
+---
+
 # IDE 概览
 
 这个 IDE 用于在浏览器中浏览 Unity 6 URP/Core 着色器源码，并通过 Workspaces 立即进行编辑实验。

@@ -1,3 +1,10 @@
+---
+title: IntelliSense 基础
+summary: 精度提升流程与高亮/预处理注意事项
+section: intellisense
+order: 10
+---
+
 # IntelliSense 基础
 
 本 IDE 的 IntelliSense 由 **当前文件解析** + **项目符号后台加载** + **include 图上下文** 共同驱动。  

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.778Z",
+  "generatedAt": "2026-03-09T21:02:07.904Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Utils/CopyDepth.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGguc2hhZGVy",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CopyDepth.shader",
+  "displayPath": "<URP>/Shaders/Utils/CopyDepth.shader",
   "language": "shaderlab",
   "lineCount": 28,
   "source": "Shader \"Hidden/Universal Render Pipeline/CopyDepth\"\n{\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Opaque\" \"RenderPipeline\" = \"UniversalPipeline\"}\n\n        Pass\n        {\n            Name \"CopyDepth\"\n            ZTest Always\n            ZWrite[_ZWrite]\n            ColorMask R\n            Cull Off\n\n            HLSLPROGRAM\n            #pragma vertex Vert\n            #pragma fragment frag\n\n            #pragma multi_compile _ _DEPTH_MSAA_2 _DEPTH_MSAA_4 _DEPTH_MSAA_8\n            #pragma multi_compile _ _OUTPUT_DEPTH\n\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/CopyDepthPass.hlsl\"\n\n            ENDHLSL\n        }\n    }\n}\n",

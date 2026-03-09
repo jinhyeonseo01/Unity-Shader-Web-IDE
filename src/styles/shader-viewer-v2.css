@@ -1764,7 +1764,7 @@
     color: #dcdcdc;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .shader-viewer-v2-docs-table-wrap) {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .md-table-wrap, .mermaid) {
     margin: 0 0 0.92rem;
   }
 
@@ -1893,12 +1893,21 @@
     box-shadow: none;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .shader-viewer-v2-docs-table-wrap {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-table-wrap {
     width: 100%;
     overflow-x: auto;
     border: 1px solid var(--svv2-docs-border);
     border-radius: 0.58rem;
     background: var(--svv2-docs-panel);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .mermaid {
+    width: 100%;
+    overflow: auto;
+    border: 1px solid var(--svv2-docs-border);
+    border-radius: 0.58rem;
+    background: var(--svv2-docs-panel);
+    padding: 0.82rem 0.9rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content table {

@@ -42,44 +42,42 @@
   - Homepage copy and CTA now need to carry the "this site's core is the IDE" message clearly.
   - Future SEO work should evaluate `/ide` and `/` together as a paired search surface rather than trying to make `/ide` itself do both jobs.
 
-## 2026-03-10 - Docs/home routes use a main-first layout shell and locale-aware English nav metadata
+## 2026-03-10 - Authored docs and `/ide/docs` help use Astro content collections as the canonical markdown runtime
 
 - Status: Accepted
-- Context: docs/home routes were emitting large sidebar chrome before page-unique content, and indexable English docs reused the base Korean docs catalog for sidebar/current-page/chapter-nav text. That weakened snippet/topic extraction and left `lang=\"en\"` pages with mixed-language raw HTML.
+- Context: public authored docs were rendered through a repo-local `fs + gray-matter + MarkdownIt` pipeline while `/ide/docs` used a separate raw-import markdown renderer. That duplicated behavior, made doc-link/localization changes drift, and diverged from Astro's standard content flow.
 - Decision:
-  - `DocsLayout.astro` owns the canonical primary `h1` on docs/home routes and emits `<main data-docs-main>` before sidebar chrome.
-  - Route markdown rendering strips the first body `h1` on docs/home pages and demotes later body `h1` tokens to `h2` so the layout header stays the only primary heading.
-  - Indexable English docs routes use a locale-aware docs catalog through `getDocsForLocale(\"en\")`, and shell titles/descriptions are sanitized independently from full body-translation availability.
-  - `check:seo-indexability` should verify docs/home main-first DOM markers, single-`h1` ownership, and Hangul-free sidebar shell text for sitemap-targeted English docs.
+  - Keep authored docs physically under `book/**` and locale overrides under `book/i18n/**`, but expose both through Astro content collections in `src/content.config.ts`.
+  - Render public docs pages through `astro:content` `render()` and keep only a small shared Astro remark/rehype layer for project-specific transforms such as leading-body `h1` normalization, locale-aware internal doc-link rewriting, and mermaid/code/table presentation.
+  - Source `/ide/docs` from the `ideHelpDocs` collection with frontmatter-driven metadata and preload compiled HTML into `IdeLayout.astro`; retire the browser-side markdown renderer fallback.
 - Consequences:
-  - Search engines now encounter page-specific docs/home content before large nav chrome in the HTML source.
-  - English sidebar/header/chapter-nav shell text no longer depends on the base Korean docs catalog.
-  - `zh` / `ja` fallback docs remain on the base docs catalog until a later locale-surface policy decision is made.
+  - Public route shape and `ViewerHelpCatalog` wire shape remain stable while the backing content pipeline becomes more Astro-standard.
+  - Project-specific markdown behavior is now centralized in shared Astro plugins instead of separate custom renderers for public docs and IDE help.
+  - Unused `markdown-it*` runtime dependencies can be removed, while `gray-matter` remains allowed only for manual tooling that still consumes it.
 
-## 2026-03-10 - English docs page shell and nav shell must share one locale-aware source of truth
+## 2026-03-10 - Public generated markdown docs are retired; only viewer-v2 generated data remains supported
 
 - Status: Accepted
-- Context: after the first docs SEO tranche, the English sidebar/nav shell used `getDocsForLocale("en")`, but localized page props still re-ran `localizeDocForLocale()` separately. That let some mixed-language English override titles survive in the page `<title>` and primary `h1` even when the sidebar had already been normalized.
+- Context: historical `book/generated/**` markdown docs, viewer v1 runtime, and current IDE data flow had drifted together, which kept dead route contracts, obsolete tools, and mixed documentation ownership alive.
 - Decision:
-  - Centralize English docs shell localization in `src/lib/docs-localization.ts`.
-  - `getDocsForLocale("en")` is the source of truth for English docs shell metadata, fallback title shaping, and localized content selection.
-  - Localized docs pages should reuse that locale-aware `DocEntry` directly for page title/description/content instead of running a second independent localization pass.
-  - `check:seo-indexability` should verify English docs/home `<title>`, primary `h1`, and sidebar shell text together.
+  - Public markdown routes under `/generated/**` are retired and removed from active docs/runtime/SEO flows.
+  - The public product surface is authored docs plus `/ide*`.
+  - `book/public/generated/<version>/viewer-v2/**` is the only supported public generated artifact tree.
+  - Manual one-off generators are not part of the supported build/dev pipeline and should live under `tools/manual/**`.
 - Consequences:
-  - English docs page metadata/header/nav can no longer drift apart silently.
-  - Future fallback-locale work can extend one localization boundary instead of patching multiple page/shell paths.
+  - Docs/runtime/specs should not imply that generated markdown pages are navigable public surfaces.
+  - Future generation changes only need to preserve the schema 4 `viewer-v2` contract, not historical markdown outputs.
+  - Cleanup and validation can target one generated artifact family instead of multiple partially-overlapping ones.
 
-## 2026-03-10 - Non-Korean docs localization uses shared locale policy/data modules instead of English-only inline logic
+## 2026-03-10 - Reference graph and file metadata are IDE-oriented, not public-route-oriented
 
 - Status: Accepted
-- Context: after the English shell cleanup, generated-doc localization and docs-shell fallback logic were still structurally biased toward `en`. `zh` / `ja` generated docs were excluded from runtime localization, user-facing fallback labels still lived inline in code, and runtime `isLocalizedContentAvailable()` could drift from the SEO route-policy helper.
+- Context: schema 4 file entries still implied a dead public generated-code route through `routePath`, and reference graph navigation still carried a non-IDE-host fallback path that no longer matched the supported product surface.
 - Decision:
-  - `src/lib/docs-locale-config.mjs` is the shared locale-policy/fallback-text source for docs runtime and SEO tooling.
-  - `src/lib/generated-doc-localization-data.mjs` owns user-facing generated-doc phrase translations for `en/zh/ja`; `generated-doc-localize.ts` should consume that data instead of inline replacement tables.
-  - `getDocsForLocale(locale)` should localize all non-Korean docs shells through one path, with localized imported-note fallback labels and no separate page-vs-shell relocalization branch.
-  - `generated/**` docs are treated as runtime-localized content for `en`, `zh`, and `ja`.
-  - `check:seo-indexability` should enforce Hangul-free `<title>`, primary `h1`, and sidebar shell text for every sitemap-targeted non-Korean docs/home route, not just English.
+  - Replace public-route-oriented file metadata with `displayPath`, which is a logical IDE/display path only.
+  - Reference graph becomes IDE-host-only and always navigates selected files back into the canonical IDE code route with `?file=...`.
+  - Active runtime/tooling may read legacy `routePath` only as migration fallback while regenerating current manifests, but it is no longer part of the supported contract.
 - Consequences:
-  - `zh` / `ja` generated docs now participate in the same localization/indexability flow as English generated docs.
-  - User-facing docs-shell/generated-doc strings now live in dedicated locale data modules instead of inline branches.
-  - Runtime localization policy and sitemap eligibility now share the same generated-doc locale contract, reducing drift risk.
+  - Search/filter/display can still show stable file paths without implying a public generated markdown/code page.
+  - Reference graph behavior is simpler because there is one supported navigation target.
+  - Regenerated manifests and file payloads need to carry `displayPath` consistently.

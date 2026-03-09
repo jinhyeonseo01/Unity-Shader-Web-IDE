@@ -51,7 +51,7 @@ description: Unity 6.3(6000.3) / URP 17.3.0에서 Frame Debugger/RenderGraph Vie
 확인:
 
 - 정의 확인: `<URP>/ShaderLibrary/RealtimeLights.hlsl:271`
-- generated xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- IDE Index: [`/ide/index/`](/ide/index/)
 
 해결:
 
@@ -285,11 +285,11 @@ description: Unity 6.3(6000.3) / URP 17.3.0에서 Frame Debugger/RenderGraph Vie
 
 ## 24.3 검색 레시피(원인 좁히기)
 
-Generated를 먼저 보는 게 가장 빠릅니다.
+IDE를 먼저 보는 게 가장 빠릅니다.
 
-1) Pass/Include: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)  
-2) 심볼 정의/xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)  
-3) 함수/구조체 인덱스: `book/generated/urp-17.3.0/symbols/*`  
+1) Pass/Include: [`/ide/graph/`](/ide/graph/)  
+2) 심볼 정의/xref: [`/ide/index/`](/ide/index/)  
+3) 함수/구조체 인덱스: `/ide/index/`  
 
 소스에서 직접 찾기(rg 예시):
 
@@ -313,4 +313,6 @@ RenderGraph에서 "아무 에러 없이 효과가 사라지는" 경우는 패스
 
 - `samples/Unity6_Rendering_Bible/04_Render_Graph_System/03_RecordRenderGraph_Migration_Checklist.md`
 - `samples/Unity6_Rendering_Bible/04_Render_Graph_System/04_RenderGraph_Debugging_and_Culling.md`
+
+
 

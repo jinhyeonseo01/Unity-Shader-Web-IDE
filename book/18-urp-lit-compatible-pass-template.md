@@ -22,13 +22,13 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Forward/ShadowCaster/De
 > “완전 호환”은 프로젝트 설정(Forward+/Deferred, SSAO, Decal, Rendering Layers, XR 등)에 따라 요구가 늘어납니다.  
 > 이 템플릿은 **가장 흔한 URP Lit 호환 세트**를 기준으로 하며, 프로젝트 기능에 따라 키워드/패스를 추가해야 합니다.
 
-## 18.0 정확 레퍼런스(Generated, URP 17.3.0)
+## 18.0 정확 레퍼런스(IDE, URP 17.3.0)
 
 이 챕터는 “추상 템플릿”이 아니라, 로컬 URP 17.3.0 소스에서 자동 추출한 레퍼런스와 함께 사용하도록 설계했습니다.
 
-- Pass/Include 맵: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
+- Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
 - Pass 계약 표(언제/왜 소비되나): [`book/20-urp-pass-tags-and-lightmode-contract.md`](book/20-urp-pass-tags-and-lightmode-contract.md)
-- Lit 핵심 심볼 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit 핵심 심볼 xref: [`/ide/index/`](/ide/index/)
 
 ## 18.1 템플릿 구성 파일
 
@@ -216,3 +216,5 @@ CBUFFER_END
 
 - Lit include 체인/함수 위치 찾기: [16. URP Lit 실제 맵](16-urp-shaderlibrary-lit-include-chain.md)
 - Compute/UAV로 화면 기반 효과: [17. RenderGraph Compute/UAV 패턴](17-rendergraph-compute-uav-patterns.md)
+
+

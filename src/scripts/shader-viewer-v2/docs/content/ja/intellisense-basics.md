@@ -1,3 +1,10 @@
+---
+title: IntelliSense 基本
+summary: 精度向上フローとハイライト/プリプロセッサ注意点
+section: intellisense
+order: 10
+---
+
 # IntelliSense 基本ガイド
 
 ここでの IntelliSense は **現在ファイルの解析** + **バックグラウンドでのプロジェクトシンボル読込（hydration）** + **include グラフ文脈** の組み合わせです。  

@@ -1,0 +1,90 @@
+@layer components {
+  .shader-viewer-error {
+    @apply rounded-xl border px-4 py-3 text-sm;
+    border-color: #6d3241;
+    background: rgba(123, 40, 57, 0.24);
+    color: #ffd6de;
+  }
+
+  .shader-viewer-ide-page {
+    margin: 0;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #1e1e1e;
+  }
+
+  .shader-code-viewer-root--fullscreen {
+    @apply my-0 rounded-none border-0 shadow-none;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+  }
+
+  .shader-viewer-ide-error-wrap {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: #1e1e1e;
+  }
+
+  .doc-prose .shader-code-viewer-root :where(code):not(pre code) {
+    background: transparent;
+    color: inherit;
+    border-radius: 0;
+    padding: 0;
+    font-family: inherit;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover {
+    background: #1f1f1f;
+    border: 1px solid #3c3f46;
+    color: #d4d4d4;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .hover-row,
+  .shader-code-viewer-root .monaco-editor .monaco-hover .hover-contents,
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover {
+    background: transparent;
+    color: #d4d4d4;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li, div) {
+    color: #d4d4d4;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(strong, b) {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover :is(p, li) > code {
+    background: #2a2d2e;
+    color: #ffd580;
+    border: 1px solid #42464f;
+    border-radius: 0.32rem;
+    padding: 0.08rem 0.34rem;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre {
+    background: #151618;
+    border: 1px solid #353942;
+    border-radius: 0.4rem;
+    padding: 0.42rem 0.56rem;
+    margin: 0.34rem 0;
+    overflow-x: auto;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover .markdown-hover pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .shader-code-viewer-root .monaco-editor .monaco-hover a {
+    color: #6cb5ff;
+  }
+}

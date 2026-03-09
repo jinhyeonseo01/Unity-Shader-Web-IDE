@@ -64,6 +64,8 @@ function buildLexicalSet(config: ProjectIndexConfig): Set<string> {
 export class ProjectStore {
   private config: ProjectIndexConfig | null = null;
 
+  private projectRevision = 0;
+
   private readonly documents = new Map<string, DocumentIndex>();
 
   private domainRuntime: Record<ViewerV2DomainKind, DomainRuntime> = createDomainRuntimeMap();
@@ -106,6 +108,7 @@ export class ProjectStore {
 
   configure(config: ProjectIndexConfig): void {
     this.config = config;
+    this.projectRevision += 1;
     this.domainRuntime = createDomainRuntimeMap();
     this.symbolsByName.clear();
     this.symbolsByFileId.clear();
@@ -216,6 +219,10 @@ export class ProjectStore {
     return this.config !== null;
   }
 
+  getProjectRevision(): number {
+    return this.projectRevision;
+  }
+
   getConfig(): ProjectIndexConfig {
     if (!this.config) {
       throw new Error("project is not configured");
@@ -229,6 +236,7 @@ export class ProjectStore {
       ...this.config,
       includeGraph: [...(includeGraph || [])],
     };
+    this.projectRevision += 1;
     this.rebuildIncludeGraphMaps(this.config.includeGraph);
   }
 

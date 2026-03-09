@@ -1,3 +1,10 @@
+---
+title: 핵심 단축키
+summary: 자주 쓰는 키와 Workspaces 전용 편집 키
+section: overview
+order: 20
+---
+
 # 핵심 단축키 & 우클릭 메뉴
 
 이 IDE는 Monaco 기반이라 VS Code 스타일 단축키를 최대한 유지합니다.  

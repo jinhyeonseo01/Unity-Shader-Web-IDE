@@ -14,13 +14,13 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 ShaderLab Pass의 Light
 - “어떤 프로젝트 기능(Deferred/TAA/XR/2D)이 이 Pass를 **소비**하나?”
 
 > 원칙  
-> - “정확 목록”은 로컬 소스 기반으로 고정합니다(Generated).  
+> - “정확 목록”은 로컬 소스 기반으로 고정합니다(IDE).  
 > - “언제/왜 소비되는가”는 URP Runtime(C#)과 셰이더(Pass states)를 함께 봅니다.
 
-## 20.0 정확 레퍼런스(Generated)
+## 20.0 정확 레퍼런스(IDE)
 
-- Lit Pass/Include 맵(정확 Pass 목록): [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
-- Lit 핵심 심볼 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include 맵(정확 Pass 목록): [`/ide/graph/`](/ide/graph/)
+- Lit 핵심 심볼 xref: [`/ide/index/`](/ide/index/)
 
 ## 20.1 ShaderLab Pass 선택 규칙(요약): URP는 ShaderTagId 리스트로 Pass를 고른다
 
@@ -78,7 +78,7 @@ ShaderLab의 `Pass Name`은 디버깅 가독성에는 유용하지만, URP의 pa
 
 ## 20.2 URP 17.3.0 Lit.shader 기준 LightMode 9종(“실제 목록”)
 
-`Lit.shader`가 실제로 포함하는 LightMode(Generated 기준):
+`Lit.shader`가 실제로 포함하는 LightMode(IDE 기준):
 
 - `UniversalForward`
 - `UniversalGBuffer`
@@ -92,7 +92,7 @@ ShaderLab의 `Pass Name`은 디버깅 가독성에는 유용하지만, URP의 pa
 
 정확 include roots/개수는 여기서 확인:
 
-- [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
+- [`/ide/graph/`](/ide/graph/)
 
 ### 20.2.1 왜 `UniversalForwardOnly`는 Lit 9종 목록에 없나?
 
@@ -297,10 +297,10 @@ Deferred renderer에서도 해당 재질을 forward-only로 안정적으로 분�
 1. Depth/Normals/History 리소스가 생성되는지, 어느 패스에서 쓰이는지 확인한다
 2. MotionVectors가 depth에 의존(리프로젝션)하는지 흐름을 확인한다
 
-### C) Generated로 빠르게 원인 좁히기
+### C) IDE로 빠르게 원인 좁히기
 
-- [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)에서 해당 LightMode Pass의 include roots를 확인
-- [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)에서 “정의 위치 + 대표 호출처”를 확인
+- [`/ide/graph/`](/ide/graph/)에서 해당 LightMode Pass의 include roots를 확인
+- [`/ide/index/`](/ide/index/)에서 “정의 위치 + 대표 호출처”를 확인
 
 ### D) 소스 검색으로 계약 누락 찾기(빠른 레시피)
 
@@ -336,3 +336,5 @@ rg -n 'include_with_pragmas\\s+".*ObjectMotionVectors.hlsl"' samples Assets
 2. RenderGraph Viewer에서 DepthNormals/MotionVectors 리소스 생성-소비 흐름이 확인된다.
 3. Deferred/Forward+/XR ON/OFF 조합에서 동일 머티리얼이 기능 회귀 없이 동작한다.
 4. `samples/urp/URP_LitCompatibleTemplate.shader` 대비 필요한 pass만 남긴 최소 세트가 문서화되어 있다.
+
+

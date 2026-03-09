@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.728Z",
+  "generatedAt": "2026-03-09T21:02:07.844Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctU3ByaXRlLnNoYWRlcg",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+  "displayPath": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
   "language": "shaderlab",
   "lineCount": 68,
   "source": "Shader \"Hidden/Shadow2DShadowSprite\"\n{\n    Properties\n    {\n        _MainTex (\"Texture\", 2D) = \"white\" {}\n        _Color(\"Tint\", Color) = (1,1,1,1)\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 1\n    }\n    SubShader\n    {\n        Tags { \"RenderType\"=\"Opaque\" }\n\n        Cull Off\n        BlendOp Max\n        Blend One One\n        ZWrite Off\n        ZTest Always\n\n        // Process the shadow\n        Pass\n        {\n            Name \"Draw Sprite Shadow (R)\"\n\n            ColorMask R\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex   : POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n\n            Varyings vert (Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n                return half4(main.a, main.a, main.a, main.a);\n            }\n            ENDHLSL\n        }\n    }\n}\n",

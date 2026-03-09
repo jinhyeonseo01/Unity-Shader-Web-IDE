@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.669Z",
+  "generatedAt": "2026-03-09T21:02:07.761Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uU2hhZG93Lmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonShadow.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
   "language": "hlsl",
   "lineCount": 15,
   "source": "#ifndef UNITY_COMMON_SHADOW_INCLUDED\n#define UNITY_COMMON_SHADOW_INCLUDED\n\n// Ref: https://mynameismjp.wordpress.com/2015/02/18/shadow-sample-update/\n// Calculates the offset to use for sampling the shadow map, based on the surface normal\nreal3 GetShadowPosOffset(real NdotL, real3 normalWS, real2 invShadowMapSize)\n{\n    real texelSize = 2.0 * invShadowMapSize.x;\n    real offsetScaleNormalize = saturate(1.0 - NdotL);\n    // return texelSize * OffsetScale * offsetScaleNormalize * normalWS;\n    return texelSize * offsetScaleNormalize * normalWS;\n}\n\n#endif // UNITY_COMMON_SHADOW_INCLUDED\n",

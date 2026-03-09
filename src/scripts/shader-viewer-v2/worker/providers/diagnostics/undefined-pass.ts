@@ -20,6 +20,7 @@ export function resolveUndefinedIdentifierDiagnostics(
   intrinsicSet: ReadonlySet<string>,
   typeSet: ReadonlySet<string>,
   macroSet: ReadonlySet<string>,
+  identifierCandidateCache: Map<string, ReturnType<DiagnosticsQueryEngine["resolveIdentifierCandidates"]>>,
   output: ViewerV2Diagnostic[],
   seen: Set<string>,
 ): void {
@@ -70,7 +71,13 @@ export function resolveUndefinedIdentifierDiagnostics(
       if (keywordSet.has(lower) || intrinsicSet.has(lower) || typeSet.has(lower) || macroSet.has(lower)) continue;
       if (definitionPos.has(`${lineNo}:${startCol}:${name}`)) continue;
 
-      const candidates = engine.resolveIdentifierCandidates({ line: lineNo, col: startCol + 1 }, name);
+      const candidateCacheKey = `${lineNo}:${startCol}:${name}`;
+      const cachedCandidates = identifierCandidateCache.get(candidateCacheKey);
+      const candidates = cachedCandidates
+        || engine.resolveIdentifierCandidates({ line: lineNo, col: startCol + 1 }, name);
+      if (!cachedCandidates) {
+        identifierCandidateCache.set(candidateCacheKey, candidates);
+      }
       if (candidates.length > 0) continue;
 
       pushDiagnostic(output, seen, {

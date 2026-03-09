@@ -2127,26 +2127,16 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   return rootButtonEl;
 }
 
-function isIdeGraphHost(state: GraphRuntimeState): boolean {
-  return state.root.classList.contains("shader-viewer-v2-graph-root")
-    || !!state.root.closest(".shader-code-viewer-root--v2");
-}
-
-function buildGraphNodeLinkHref(state: GraphRuntimeState, file: GraphFileMeta): string {
-  if (isIdeGraphHost(state)) {
-    const url = new URL(withLocalePrefix("/ide/"), window.location.origin);
-    url.searchParams.set("file", file.fileId);
-    return `${url.pathname}${url.search}`;
-  }
-  return withLocalePrefix(file.routePath);
+function buildGraphNodeLinkHref(file: GraphFileMeta): string {
+  const url = new URL(withLocalePrefix("/ide/"), window.location.origin);
+  url.searchParams.set("file", file.fileId);
+  return `${url.pathname}${url.search}`;
 }
 
 function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: GraphFileMeta): void {
-  if (!file.routePath && !isIdeGraphHost(state)) return;
-
   const linkEl = createSvgElement("a");
   linkEl.setAttribute("class", "shader-refgraph-node-link");
-  linkEl.setAttribute("href", buildGraphNodeLinkHref(state, file));
+  linkEl.setAttribute("href", buildGraphNodeLinkHref(file));
   linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
 
   const hitEl = createSvgElement("rect");

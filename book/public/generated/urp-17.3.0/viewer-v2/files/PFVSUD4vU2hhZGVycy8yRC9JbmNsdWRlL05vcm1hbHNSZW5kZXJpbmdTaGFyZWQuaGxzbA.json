@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.722Z",
+  "generatedAt": "2026-03-09T21:02:07.837Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHNSZW5kZXJpbmdTaGFyZWQuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+  "displayPath": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
   "language": "hlsl",
   "lineCount": 17,
   "source": "#if !defined(NORMALS_RENDERING_PASS)\n#define NORMALS_RENDERING_PASS\n\nhalf4 NormalsRenderingShared(half4 color, half3 normalTS, half3 tangent, half3 bitangent, half3 normal)\n{\n    // Account for sprite flip\n    normalTS.xy *= unity_SpriteProps.xy;\n    half3 normalWS = TransformTangentToWorld(normalTS, half3x3(tangent.xyz, bitangent.xyz, normal.xyz));\n\n    half4 normalColor;\n    normalColor.rgb = 0.5 * ((normalWS)+1);\n    normalColor.a = color.a;  // used for blending\n\n    return normalColor;\n}\n#endif\n",

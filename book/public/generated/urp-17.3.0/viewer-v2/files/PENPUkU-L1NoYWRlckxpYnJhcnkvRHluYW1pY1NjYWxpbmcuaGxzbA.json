@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.671Z",
+  "generatedAt": "2026-03-09T21:02:07.765Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmcuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DynamicScaling.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
   "language": "hlsl",
   "lineCount": 18,
   "source": "#ifndef UNITY_DYNAMIC_SCALING_INCLUDED\n#define UNITY_DYNAMIC_SCALING_INCLUDED\n\nfloat2 DynamicScalingApplyScaleBias(float2 xy, float4 dynamicScalingScaleBias)\n{\n    return dynamicScalingScaleBias.zw + xy * dynamicScalingScaleBias.xy;\n}\n\nfloat2 DynamicScalingRemoveScaleBias(float2 xy, float4 dynamicScalingScaleBias)\n{\n    return (xy - dynamicScalingScaleBias.zw) / dynamicScalingScaleBias.xy;\n}\n\n#define DYNAMIC_SCALING_APPLY_SCALEBIAS(uv)  DynamicScalingApplyScaleBias(uv, _BlitScaleBias)\n#define DYNAMIC_SCALING_REMOVE_SCALEBIAS(uv) DynamicScalingRemoveScaleBias(uv, _BlitScaleBias)\n\n#endif // UNITY_DYNAMIC_SCALING_INCLUDED\n",

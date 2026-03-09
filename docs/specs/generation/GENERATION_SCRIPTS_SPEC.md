@@ -1,21 +1,22 @@
 ---
 title: Generation Scripts Spec
 description: Canonical generation pipeline, shared config, and validation contracts for tools/*.mjs.
-updated: 2026-03-09
-spec_version: 5
+updated: 2026-03-10
+spec_version: 6
 ---
 
 # Generation Scripts Spec
 
-This document defines structural contracts for the generation pipeline and the shared config that drives it.
+This document defines structural contracts for the supported generation pipeline and the shared config that drives it.
 
 ## 1. Global Policy
 
 - Canonical generators are `tools/*.mjs`.
-- Generated outputs are artifacts, not source-of-truth:
-  - `book/generated/**`
+- Supported generated outputs are artifacts, not source-of-truth:
   - `book/public/generated/**`
   - `dist/**`
+- Public markdown docs under `book/generated/**` are retired and are not part of the supported generation surface.
+- One-off maintenance helpers may exist under `tools/manual/**`, but they are not part of the supported build/dev pipeline.
 
 ## 2. Shared Pipeline Config
 
@@ -23,18 +24,15 @@ Shared config file:
 
 - `tools/generated-pipeline.config.json`
 
-Consumed by:
+Consumed by active pipeline scripts:
 
 - `tools/generate-all.mjs`
-- `tools/generate-shader-viewer-index.mjs`
-- `tools/verify-shader-viewer-index.mjs`
-- `tools/generate-urp-hlsl-symbol-index.mjs`
-- `tools/generate-urp-hlsl-xref.mjs`
-- `tools/generate-urp-lit-map.mjs`
+- `tools/generate-shader-viewer-index-v2.mjs`
+- `tools/verify-shader-viewer-index-v2.mjs`
+- `tools/collect-unity-language-catalog.mjs`
 
 Main fields:
 
-- `generatedRoot`: markdown output root (default: `book/generated`)
 - `publicGeneratedRoot`: JSON/static output root (default: `book/public/generated`)
 - `versionPrefix`: generated version directory prefix (default: `urp-`)
 - `versionDirPattern`: version directory match regex for index/verify scripts
@@ -48,8 +46,9 @@ Main fields:
 
 ## 3. Pipeline Entrypoints
 
-- Full pipeline:
+- Full supported pipeline:
   - `tools/generate-all.mjs`
+  - thin wrapper around v2 generation + verification
 - v2 runtime JSON (schema 4.0):
   - `tools/generate-shader-viewer-index-v2.mjs`
 - v2 catalog:
@@ -57,10 +56,10 @@ Main fields:
 - v2 validation:
   - `tools/verify-shader-viewer-index-v2.mjs`
 
-Related docs generation:
-- `generate-urp-hlsl-symbol-index.mjs`
-- `generate-urp-hlsl-xref.mjs`
-- `generate-urp-lit-map.mjs`
+Manual one-off helpers:
+
+- live under `tools/manual/**`
+- are not wired into `package.json` build/dev entrypoints
 
 ## 4. Required Inputs
 
@@ -72,7 +71,7 @@ Related docs generation:
 
 ## 5. Output Contracts (Minimal)
 
-### 5.1 v2 Viewer (Schema 4.0)
+### 5.1 Viewer v2 (Schema 4.0)
 
 `book/public/generated/<version>/viewer-v2/**`
 
@@ -99,19 +98,22 @@ Chunking target: about 1MB per chunk with stable ordering.
 
 ## 7. Invariants
 
-1. `manifest.json` is global runtime index.
+1. `manifest.json` is the global runtime index.
 2. v2 runtime consumes schema `4.0` contracts from `viewer-v2/**`.
 3. Validation must run after generation before deploy.
 4. Shared config changes must keep generator and validator expectations aligned.
+5. Supported runtime contracts must not imply navigable public generated-code/doc pages.
 
-## 8. Migration / Maintenance Notes
+## 8. Maintenance Notes
 
 1. When moving this pipeline to another project, copy `tools/generated-pipeline.config.json` first.
 2. Adjust `packages`, `versionPrefix`, and `versionDirPattern` before running generators.
 3. If a package root is missing, apply the fallback policy before generation.
 4. Keep config consumers and this spec in sync when generator entrypoints change.
+5. Move non-pipeline maintenance scripts under `tools/manual/**` rather than mixing them into supported generator entrypoints.
 
 ## 9. Operational Playbooks
 
-Task-level recipes/checklists are moved to:
+Task-level recipes/checklists are kept in:
+
 - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`

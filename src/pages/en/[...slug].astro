@@ -1,29 +1,30 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
+import { render } from "astro:content";
 import { withLocalePrefix } from "../../lib/i18n";
 import {
   buildLocalizedDocStaticPaths,
   type LocalizedDocPageProps as PageProps,
 } from "../../lib/localized-doc-page";
+import { getRenderableDocByRelativePath } from "../../lib/docs";
+import { toTocItems } from "../../lib/markdown";
 
 export async function getStaticPaths() {
   return buildLocalizedDocStaticPaths("en");
 }
 
-const {
-  docs,
-  doc,
-  localizedTitle,
-  localizedDescription,
-  html,
-  toc,
-  localizedContentAvailable,
-} = Astro.props as PageProps;
+const { docs, doc, localizedContentAvailable } = Astro.props as PageProps;
+const renderableDoc = await getRenderableDocByRelativePath(doc.relativePath, "en");
+if (!renderableDoc) {
+  throw new Error(`Localized doc entry not found: en/${doc.relativePath}`);
+}
+const { Content, headings } = await render(renderableDoc.renderEntry);
+const toc = toTocItems(headings);
 ---
 
 <DocsLayout
-  title={localizedTitle}
-  description={localizedDescription}
+  title={doc.title}
+  description={doc.description}
   docs={docs}
   currentRoute={withLocalePrefix(doc.routePath, "en")}
   baseRoutePath={doc.routePath}
@@ -32,5 +33,5 @@ const {
   currentPathLabel={`book/${doc.relativePath}`}
   tocItems={toc}
 >
-  <div set:html={html} />
+  <Content />
 </DocsLayout>

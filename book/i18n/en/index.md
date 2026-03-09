@@ -5,11 +5,11 @@ description: "A technical study site focused on modern Unity URP and advanced sh
 
 # Learning Modern Unity Shaders
 
-## Generated References
+## IDE References
 
-- [Generated references guide](generated/README.md)
-- [URP Lit Map (Stable)](generated/urp-lit-map.md)
-- [Lit Key Symbols Xref](generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [IDE references guide](/ide/docs/)
+- [URP Lit Map (Stable)](/ide/graph/)
+- [Lit Key Symbols Xref](/ide/index/)
 
 ## Startup path
 
@@ -24,3 +24,5 @@ description: "A technical study site focused on modern Unity URP and advanced sh
 pnpm dev
 ```
 The default address is `http://127.0.0.1:8088/`.
+
+

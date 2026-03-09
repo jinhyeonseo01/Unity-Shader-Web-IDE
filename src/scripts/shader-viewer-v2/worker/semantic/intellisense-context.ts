@@ -51,10 +51,11 @@ function buildReachableSetCacheKey(
 ): string {
   const openDocs = collectReachableOpenDocuments(store, doc.fileId);
   return [
-    `doc:${doc.version}`,
+    `doc:${doc.version}:${doc.ast.sourceHash}`,
+    `project:${store.getProjectRevision()}`,
     `domain:${domain}:${store.getDomainSymbols(domain).length}`,
     ...openDocs
-      .map((openDoc) => `${openDoc.fileId}@${openDoc.version}`)
+      .map((openDoc) => `${openDoc.fileId}@${openDoc.version}:${openDoc.ast.sourceHash}`)
       .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
   ].join("|");
 }

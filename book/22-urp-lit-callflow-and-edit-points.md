@@ -13,14 +13,14 @@ description: Unity 6.3(6000.3) / URP 17.3.0 Lit Forward(UniversalForward)의 실
 
 를 단계별로 정리합니다.
 
-## 22.0 정확 레퍼런스(Generated)
+## 22.0 정확 레퍼런스(IDE)
 
-이 챕터의 심볼/정의/호출처는 아래 generated 문서를 1차 원본으로 삼습니다.
+이 챕터의 심볼/정의/호출처는 아래 IDE 문서를 1차 원본으로 삼습니다.
 
-- Lit 핵심 심볼 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- 함수 시그니처: [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)
-- 구조체/필드: [`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md)
-- Lit Pass/Include 맵: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
+- Lit 핵심 심볼 xref: [`/ide/index/`](/ide/index/)
+- 함수 시그니처: [`/ide/index/`](/ide/index/)
+- 구조체/필드: [`/ide/index/`](/ide/index/)
+- Lit Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
 
 ## 22.1 Lit Forward 엔트리 고정(정의 위치/시그니처)
 
@@ -176,9 +176,11 @@ LIGHT_LOOP_END
 
 ## 22.5 검증 루틴(필수)
 
-1. **generated로 정의 위치 고정**: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+1. **IDE Index로 정의 위치 고정**: [`/ide/index/`](/ide/index/)
 2. **Frame Debugger**: 내 오브젝트가 어떤 LightMode Pass로 그려지는지 확인
 3. **Forward+ ON/OFF 비교**: 추가 라이트가 두 모드에서 모두 정상인지 확인
 4. **DepthNormals/MotionVectors**: SSAO/TAA 등 기능이 켜진 프로젝트라면 해당 pass가 실제로 소비되는지 확인
 
 문제 해결 플레이북: [`book/24-debugging-playbook-unity6-urp.md`](book/24-debugging-playbook-unity6-urp.md)
+
+

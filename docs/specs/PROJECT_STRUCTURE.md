@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-10
-spec_version: 7
+spec_version: 9
 ---
 
 # Project Structure Spec
@@ -13,21 +13,25 @@ This document keeps only the information needed to understand project architectu
 
 - Astro-based static documentation site for Unity URP/Core shader study.
 - Includes:
-  - Generated reference docs.
-  - Web Shader IDE / Viewer v2 (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with worker-based IntelliSense.
-  - Agent-maintained specs and runbooks for runtime, generation, and operations.
+  - Authored docs under `book/**`
+  - Web Shader IDE / Viewer v2 (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with worker-based IntelliSense
+  - Generated schema 4 viewer data under `book/public/generated/<version>/viewer-v2/**`
+  - Agent-maintained specs and runbooks for runtime, generation, and operations
 
 ## 2. Top-Level Map
 
-- `src/`: site/runtime source (`pages`, `layouts`, viewer runtimes, i18n, markdown pipeline).
-- `book/`: authored docs + generated docs.
-  - `book/generated/**`: generated markdown artifacts.
-  - `book/public/generated/**`: runtime JSON artifacts for viewers.
-- `docs/specs/`: canonical contract/spec documents.
-- `docs/runbooks/`: operational checklists and task-oriented runbooks.
-- `tools/`: generation/verification scripts (`*.mjs`), SQL, internal helper libs, compatibility-pointer docs.
-- `Packages/`: Unity package sources used by generators.
-- `PackageLoader/`: fallback Unity package source when root `Packages/` is incomplete.
+- `src/`: site/runtime source (`pages`, `layouts`, `content.config.ts`, markdown plugins, IDE runtimes, i18n)
+- `book/`: authored docs and imported notes
+  - `book/*.md`
+  - `book/imported/**`
+  - `book/i18n/**`
+  - `book/public/generated/**`: generated viewer-v2 JSON/static data only
+- `docs/specs/`: canonical contract/spec documents
+- `docs/runbooks/`: operational checklists and task-oriented runbooks
+- `tools/`: generation/verification scripts (`*.mjs`), SQL, internal helper libs, compatibility-pointer docs
+- `tools/manual/`: manual one-off maintenance helpers that are not part of the supported build/dev pipeline
+- `Packages/`: Unity package sources used by generators
+- `PackageLoader/`: fallback Unity package source when root `Packages/` is incomplete
 - Root agent/entry documents:
   - `README.md`
   - `AGENTS.md`
@@ -44,12 +48,16 @@ This document keeps only the information needed to understand project architectu
 - Entry pages: `src/pages/**`
 - Layout shell: `src/layouts/DocsLayout.astro`
 - Sidebar/TOC: `src/components/SidebarNav.astro`, `src/components/TocPanel.astro`
-- Markdown/doc routing: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`, `src/lib/markdown.ts`
+- Astro content collections: `src/content.config.ts`
+- Docs query/composition: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`
+- Markdown presentation/custom transforms: `src/plugins/remark-docs-content.mjs`, `src/plugins/rehype-markdown-presentation.mjs`
+- Heading/TOC adapter helpers: `src/lib/markdown.ts`
 - Shared SEO helpers (canonical/hreflang/locale metadata): `src/lib/seo.ts`
+- Public authored docs stay physically under `book/**` and are loaded through the `authoredDocs` / `docOverrides` collections instead of synchronous filesystem scans.
+- Public docs pages render collection entries through `astro:content` `render()` and use shared remark/rehype plugins for project-specific behavior such as leading-body-`h1` normalization, locale-aware internal doc-link rewriting, mermaid/code/table presentation, and TOC heading extraction.
 - Locale-aware docs shell shaping for non-Korean routes is centralized in `src/lib/docs-localization.ts` and consumed through `src/lib/docs.ts#getDocsForLocale()`.
-- Shared docs locale policy and fallback shell text live in `src/lib/docs-locale-config.mjs`; generated-doc translation phrase tables live in `src/lib/generated-doc-localization-data.mjs`.
+- Docs collection intentionally excludes retired `book/generated/**` at the loader boundary.
 - `DocsLayout.astro` owns the primary page `h1` for docs/home routes and emits `<main data-docs-main>` before sidebar chrome for SEO verification.
-- Docs/home markdown rendering strips the leading body `h1` on route pages so the layout header remains the only primary heading.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
@@ -58,14 +66,25 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
-- Index page modules: `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`, `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
-- Workbench page-id parser/helpers: `src/scripts/shader-viewer-v2/state/workbench-state.ts`
-- Shared HTTP helper: `src/scripts/shared/http/fetch-json.ts`
-- Code-near pointer: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
+- Index page modules:
+  - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
+  - `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
+- Workbench page-id parser/helpers:
+  - `src/scripts/shader-viewer-v2/state/workbench-state.ts`
+- Shared runtime support:
+  - `src/scripts/shared/http/fetch-json.ts`
+  - `src/scripts/shared/monaco/monaco-cdn.ts`
+- Shared IDE shell styles:
+  - `src/styles/shader-viewer-shared.css`
+- Documents/help source and catalog:
+  - `src/scripts/shader-viewer-v2/docs/content/**`
+  - `src/scripts/shader-viewer-v2/docs/help-docs.ts`
+  - `src/scripts/shader-viewer-v2/docs/help-doc-types.ts`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 - Canonical public IDE route family is `/ide*` only.
+- `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 
 ### 3.3 Reference Graph Runtime
@@ -76,6 +95,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/reference-graph/url-state.ts`
 - Code-near pointer: `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - Uses `viewer-v2/manifest.json` include graph data.
+- Host contract is IDE-only.
 - Canonical spec: `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 
 ## 4. Generation Pipeline (Source Of Truth)
@@ -84,13 +104,15 @@ This document keeps only the information needed to understand project architectu
 - Canonical behavior: `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - v2 viewer JSON: `tools/generate-shader-viewer-index-v2.mjs`
 - v2 verify: `tools/verify-shader-viewer-index-v2.mjs`
+- Unity language catalog: `tools/collect-unity-language-catalog.mjs`
 - Package fallback policy: `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
 
 ## 5. Data Contracts (Minimal)
 
-- v2: `book/public/generated/<version>/viewer-v2/manifest.json` + domain/type/binding chunk indexes
+- v2: `book/public/generated/<version>/viewer-v2/manifest.json` + file payloads + domain/type/binding chunk indexes
 - Schema authority:
   - v2 runtime/worker behavior: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - reference graph behavior: `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 
 ## 6. Documentation Layout
 
@@ -108,7 +130,7 @@ This document keeps only the information needed to understand project architectu
   - historical spec paths under `tools/**`
   - historical spec paths under `src/scripts/**`
 - Non-canonical docs:
-  - generated artifacts
+  - generated viewer-v2 artifacts
   - imported notes
   - temporary reports such as `tools/reports/**/*.tmp.md`
 
@@ -116,9 +138,9 @@ This document keeps only the information needed to understand project architectu
 
 - Edit directly: `src/**`, `tools/**`, authored docs (`book/*.md`, `book/imported/**`), canonical specs under `docs/specs/**`, runbooks under `docs/runbooks/**`, root agent state files.
 - Do not hand-edit generated outputs unless debugging:
-  - `book/generated/**`
   - `book/public/generated/**`
-  - `dist/**`, `.astro/**`
+  - `dist/**`
+  - `.astro/**`
 
 ## 8. Required Agent Start Flow
 

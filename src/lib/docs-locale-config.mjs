@@ -1,7 +1,6 @@
 /** @typedef {"ko" | "en" | "zh" | "ja"} DocLocale */
 
 export const LOCALIZED_HOME_LOCALES = ["en", "zh", "ja"];
-export const GENERATED_DOC_RUNTIME_LOCALIZED_LOCALES = ["en", "zh", "ja"];
 
 export const DOC_SHELL_FALLBACK_TEXT = {
   ko: {
@@ -36,14 +35,6 @@ export function isDocLocale(locale) {
  */
 export function isLocalizedHomeLocale(locale) {
   return LOCALIZED_HOME_LOCALES.includes(locale);
-}
-
-/**
- * @param {string} locale
- * @returns {boolean}
- */
-export function isGeneratedDocRuntimeLocalizedLocale(locale) {
-  return GENERATED_DOC_RUNTIME_LOCALIZED_LOCALES.includes(locale);
 }
 
 /**

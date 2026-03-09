@@ -1,3 +1,10 @@
+---
+title: 核心快捷键
+summary: 高频快捷键与 Workspaces 编辑操作
+section: overview
+order: 20
+---
+
 # 核心快捷键与右键菜单
 
 本 IDE 基于 Monaco，因此尽量沿用 VS Code 风格快捷键。  

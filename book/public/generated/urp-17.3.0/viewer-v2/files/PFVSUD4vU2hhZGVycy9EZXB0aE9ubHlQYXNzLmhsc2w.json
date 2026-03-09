@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.737Z",
+  "generatedAt": "2026-03-09T21:02:07.853Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9EZXB0aE9ubHlQYXNzLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/DepthOnlyPass.hlsl",
+  "displayPath": "<URP>/Shaders/DepthOnlyPass.hlsl",
   "language": "hlsl",
   "lineCount": 56,
   "source": "#ifndef UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED\n#define UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 position     : POSITION;\n    float2 texcoord     : TEXCOORD0;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    #if defined(_ALPHATEST_ON)\n        float2 uv       : TEXCOORD0;\n    #endif\n    float4 positionCS   : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nVaryings DepthOnlyVertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    #if defined(_ALPHATEST_ON)\n        output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n    #endif\n    output.positionCS = TransformObjectToHClip(input.position.xyz);\n    return output;\n}\n\nhalf DepthOnlyFragment(Varyings input) : SV_TARGET\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    #if defined(_ALPHATEST_ON)\n        Alpha(SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)).a, _BaseColor, _Cutoff);\n    #endif\n\n    #if defined(LOD_FADE_CROSSFADE)\n        LODFadeCrossFade(input.positionCS);\n    #endif\n\n    return input.positionCS.z;\n}\n#endif\n",

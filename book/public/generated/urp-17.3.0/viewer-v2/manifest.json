@@ -1,14 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:24.799Z",
+  "generatedAt": "2026-03-09T21:02:08.865Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-10T01:34",
+  "buildVersion": "2026-03-10T06:02",
   "kind": "shader-viewer-index-v2",
   "files": [
     {
       "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQUNFUy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ACES.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ACES.hlsl",
       "language": "hlsl",
       "lineCount": 1522,
       "symbolCount": 311,
@@ -19,7 +19,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQW1iaWVudFByb2JlLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/AmbientProbe.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
       "language": "hlsl",
       "lineCount": 97,
       "symbolCount": 26,
@@ -30,7 +30,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL0QzRDExLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/D3D11.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
       "language": "hlsl",
       "lineCount": 165,
       "symbolCount": 126,
@@ -41,7 +41,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL0ZvdmVhdGVkUmVuZGVyaW5nX01ldGFsLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
       "language": "hlsl",
       "lineCount": 90,
       "symbolCount": 24,
@@ -52,7 +52,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/GLCore.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL0dMQ29yZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/GLCore.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/GLCore.hlsl",
       "language": "hlsl",
       "lineCount": 186,
       "symbolCount": 135,
@@ -63,7 +63,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/GLES3.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL0dMRVMzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/GLES3.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/GLES3.hlsl",
       "language": "hlsl",
       "lineCount": 207,
       "symbolCount": 140,
@@ -74,7 +74,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/Metal.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL01ldGFsLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Metal.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/Metal.hlsl",
       "language": "hlsl",
       "lineCount": 158,
       "symbolCount": 124,
@@ -85,7 +85,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/Switch.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1N3aXRjaC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Switch.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/Switch.hlsl",
       "language": "hlsl",
       "lineCount": 156,
       "symbolCount": 123,
@@ -96,7 +96,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/Switch2.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1N3aXRjaDIuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Switch2.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/Switch2.hlsl",
       "language": "hlsl",
       "lineCount": 156,
       "symbolCount": 123,
@@ -107,7 +107,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/Validate.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1ZhbGlkYXRlLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Validate.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/Validate.hlsl",
       "language": "hlsl",
       "lineCount": 39,
       "symbolCount": 6,
@@ -118,7 +118,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1Z1bGthbi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/Vulkan.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/Vulkan.hlsl",
       "language": "hlsl",
       "lineCount": 185,
       "symbolCount": 133,
@@ -129,7 +129,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/API/WebGPU.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQVBJL1dlYkdQVS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/API/WebGPU.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/API/WebGPU.hlsl",
       "language": "hlsl",
       "lineCount": 157,
       "symbolCount": 124,
@@ -140,7 +140,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQXJlYUxpZ2h0aW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/AreaLighting.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
       "language": "hlsl",
       "lineCount": 437,
       "symbolCount": 104,
@@ -151,7 +151,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQkM2SC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/BC6H.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/BC6H.hlsl",
       "language": "hlsl",
       "lineCount": 188,
       "symbolCount": 65,
@@ -162,7 +162,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQlNERi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/BSDF.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/BSDF.hlsl",
       "language": "hlsl",
       "lineCount": 666,
       "symbolCount": 357,
@@ -173,7 +173,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29sb3IuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Color.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Color.hlsl",
       "language": "hlsl",
       "lineCount": 737,
       "symbolCount": 277,
@@ -184,7 +184,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Common.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Common.hlsl",
       "language": "hlsl",
       "lineCount": 1742,
       "symbolCount": 643,
@@ -195,7 +195,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uRGVwcmVjYXRlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonDeprecated.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
       "language": "hlsl",
       "lineCount": 18,
       "symbolCount": 5,
@@ -206,7 +206,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uTGlnaHRpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonLighting.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
       "language": "hlsl",
       "lineCount": 560,
       "symbolCount": 242,
@@ -217,7 +217,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/CommonMaterial.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uTWF0ZXJpYWwuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonMaterial.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/CommonMaterial.hlsl",
       "language": "hlsl",
       "lineCount": 371,
       "symbolCount": 145,
@@ -228,7 +228,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ29tbW9uU2hhZG93Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/CommonShadow.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/CommonShadow.hlsl",
       "language": "hlsl",
       "lineCount": 15,
       "symbolCount": 7,
@@ -239,7 +239,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvQ292ZXJhZ2UuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Coverage.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Coverage.hlsl",
       "language": "hlsl",
       "lineCount": 425,
       "symbolCount": 64,
@@ -250,7 +250,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Debug.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Debug.hlsl",
       "language": "hlsl",
       "lineCount": 474,
       "symbolCount": 192,
@@ -261,7 +261,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
       "language": "hlsl",
       "lineCount": 772,
       "symbolCount": 332,
@@ -272,7 +272,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRGVidWdNaXBtYXBTdHJlYW1pbmdNYWNyb3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
       "language": "hlsl",
       "lineCount": 17,
       "symbolCount": 7,
@@ -283,7 +283,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DynamicScaling.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/DynamicScaling.hlsl",
       "language": "hlsl",
       "lineCount": 18,
       "symbolCount": 9,
@@ -294,7 +294,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRHluYW1pY1NjYWxpbmdDbGFtcGluZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/DynamicScalingClamping.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/DynamicScalingClamping.hlsl",
       "language": "hlsl",
       "lineCount": 56,
       "symbolCount": 33,
@@ -305,7 +305,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRW50aXR5TGlnaHRpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/EntityLighting.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
       "language": "hlsl",
       "lineCount": 349,
       "symbolCount": 169,
@@ -316,7 +316,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRmlsdGVyaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Filtering.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Filtering.hlsl",
       "language": "hlsl",
       "lineCount": 173,
       "symbolCount": 76,
@@ -327,7 +327,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRendering.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/FoveatedRendering.hlsl",
       "language": "hlsl",
       "lineCount": 219,
       "symbolCount": 118,
@@ -338,7 +338,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmdLZXl3b3Jkcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
       "language": "hlsl",
       "lineCount": 19,
       "symbolCount": 2,
@@ -349,7 +349,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvR2VvbWV0cmljVG9vbHMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/GeometricTools.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
       "language": "hlsl",
       "lineCount": 314,
       "symbolCount": 167,
@@ -360,7 +360,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvR2xvYmFsU2FtcGxlcnMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/GlobalSamplers.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/GlobalSamplers.hlsl",
       "language": "hlsl",
       "lineCount": 15,
       "symbolCount": 1,
@@ -371,7 +371,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvR3Jhbml0ZVNoYWRlckxpYkJhc2UuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
       "language": "hlsl",
       "lineCount": 865,
       "symbolCount": 314,
@@ -382,7 +382,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Hashes.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvSGFzaGVzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Hashes.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Hashes.hlsl",
       "language": "hlsl",
       "lineCount": 228,
       "symbolCount": 100,
@@ -393,7 +393,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvSERST3V0cHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/HDROutput.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/HDROutput.hlsl",
       "language": "hlsl",
       "lineCount": 866,
       "symbolCount": 255,
@@ -404,7 +404,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvSW1hZ2VCYXNlZExpZ2h0aW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ImageBasedLighting.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
       "language": "hlsl",
       "lineCount": 704,
       "symbolCount": 247,
@@ -415,7 +415,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTWFjcm9zLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Macros.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Macros.hlsl",
       "language": "hlsl",
       "lineCount": 192,
       "symbolCount": 339,
@@ -426,7 +426,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/MetaPass.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTWV0YVBhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/MetaPass.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/MetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 189,
       "symbolCount": 71,
@@ -437,7 +437,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTW9zdFJlcHJlc2VudGF0aXZlUG9pbnQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
       "language": "hlsl",
       "lineCount": 77,
       "symbolCount": 52,
@@ -448,7 +448,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvTm9ybWFsU3VyZmFjZUdyYWRpZW50Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/NormalSurfaceGradient.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
       "language": "hlsl",
       "lineCount": 104,
       "symbolCount": 62,
@@ -459,7 +459,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGFja2luZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Packing.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Packing.hlsl",
       "language": "hlsl",
       "lineCount": 629,
       "symbolCount": 237,
@@ -470,7 +470,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGFyYWxsYXhNYXBwaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ParallaxMapping.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
       "language": "hlsl",
       "lineCount": 53,
       "symbolCount": 32,
@@ -481,7 +481,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGVyUGl4ZWxEaXNwbGFjZW1lbnQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/PerPixelDisplacement.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/PerPixelDisplacement.hlsl",
       "language": "hlsl",
       "lineCount": 129,
       "symbolCount": 21,
@@ -492,7 +492,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUGh5c2ljYWxDYW1lcmEuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/PhysicalCamera.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/PhysicalCamera.hlsl",
       "language": "hlsl",
       "lineCount": 76,
       "symbolCount": 31,
@@ -503,7 +503,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmFuZG9tLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Random.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Random.hlsl",
       "language": "hlsl",
       "lineCount": 111,
       "symbolCount": 36,
@@ -514,7 +514,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Refraction.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvUmVmcmFjdGlvbi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Refraction.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Refraction.hlsl",
       "language": "hlsl",
       "lineCount": 71,
       "symbolCount": 30,
@@ -525,7 +525,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvRmlib25hY2NpLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/Fibonacci.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/Fibonacci.hlsl",
       "language": "hlsl",
       "lineCount": 307,
       "symbolCount": 31,
@@ -536,7 +536,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvSGFtbWVyc2xleS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/Hammersley.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/Hammersley.hlsl",
       "language": "hlsl",
       "lineCount": 445,
       "symbolCount": 12,
@@ -547,7 +547,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/SampleUVMapping.hlsl",
       "language": "hlsl",
       "lineCount": 76,
       "symbolCount": 36,
@@ -558,7 +558,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nSW50ZXJuYWwuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingInternal.hlsl",
       "language": "hlsl",
       "lineCount": 65,
       "symbolCount": 20,
@@ -569,7 +569,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxlVVZNYXBwaW5nTm9ybWFsSW50ZXJuYWwuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
       "language": "hlsl",
       "lineCount": 58,
       "symbolCount": 11,
@@ -580,7 +580,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2FtcGxpbmcvU2FtcGxpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Sampling/Sampling.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
       "language": "hlsl",
       "lineCount": 329,
       "symbolCount": 129,
@@ -591,7 +591,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2NyZWVuQ29vcmRPdmVycmlkZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ScreenCoordOverride.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ScreenCoordOverride.hlsl",
       "language": "hlsl",
       "lineCount": 26,
       "symbolCount": 13,
@@ -602,7 +602,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU0RGMkQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SDF2D.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/SDF2D.hlsl",
       "language": "hlsl",
       "lineCount": 29,
       "symbolCount": 15,
@@ -613,7 +613,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZGVyRGVidWdQcmludC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ShaderDebugPrint.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
       "language": "hlsl",
       "lineCount": 300,
       "symbolCount": 40,
@@ -624,7 +624,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2hhZG93L1NoYWRvd1NhbXBsaW5nVGVudC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
       "language": "hlsl",
       "lineCount": 262,
       "symbolCount": 83,
@@ -635,7 +635,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU2l4V2F5TGlnaHRpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SixWayLighting.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/SixWayLighting.hlsl",
       "language": "hlsl",
       "lineCount": 71,
       "symbolCount": 29,
@@ -646,7 +646,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BhY2VGaWxsaW5nQ3VydmVzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SpaceFillingCurves.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/SpaceFillingCurves.hlsl",
       "language": "hlsl",
       "lineCount": 83,
       "symbolCount": 21,
@@ -657,7 +657,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BhY2VUcmFuc2Zvcm1zLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SpaceTransforms.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
       "language": "hlsl",
       "lineCount": 348,
       "symbolCount": 116,
@@ -668,7 +668,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU3BoZXJpY2FsSGFybW9uaWNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SphericalHarmonics.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
       "language": "hlsl",
       "lineCount": 213,
       "symbolCount": 92,
@@ -679,7 +679,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Tessellation.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGVzc2VsbGF0aW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Tessellation.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Tessellation.hlsl",
       "language": "hlsl",
       "lineCount": 67,
       "symbolCount": 45,
@@ -690,7 +690,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Texture.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Texture.hlsl",
       "language": "hlsl",
       "lineCount": 180,
       "symbolCount": 31,
@@ -701,7 +701,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZVN0YWNrLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/TextureStack.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/TextureStack.hlsl",
       "language": "hlsl",
       "lineCount": 472,
       "symbolCount": 125,
@@ -712,7 +712,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/TextureXR.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZVhSLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/TextureXR.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/TextureXR.hlsl",
       "language": "hlsl",
       "lineCount": 226,
       "symbolCount": 100,
@@ -723,7 +723,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Threading.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Threading.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Threading.hlsl",
       "language": "hlsl",
       "lineCount": 201,
       "symbolCount": 16,
@@ -734,7 +734,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nRW11SW1wbC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ThreadingEmuImpl.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
       "language": "hlsl",
       "lineCount": 289,
       "symbolCount": 27,
@@ -745,7 +745,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGhyZWFkaW5nU002SW1wbC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/ThreadingSM6Impl.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl",
       "language": "hlsl",
       "lineCount": 172,
       "symbolCount": 14,
@@ -756,7 +756,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVW5pdHlET1RTSW5zdGFuY2luZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
       "language": "hlsl",
       "lineCount": 803,
       "symbolCount": 330,
@@ -767,7 +767,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVW5pdHlJbnN0YW5jaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/UnityInstancing.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
       "language": "hlsl",
       "lineCount": 505,
       "symbolCount": 154,
@@ -778,7 +778,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVyc2lvbi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Version.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/Version.hlsl",
       "language": "hlsl",
       "lineCount": 10,
       "symbolCount": 5,
@@ -789,7 +789,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVydGV4Q3ViZVNsaWNpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VertexCubeSlicing.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/VertexCubeSlicing.hlsl",
       "language": "hlsl",
       "lineCount": 55,
       "symbolCount": 11,
@@ -800,7 +800,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmlydHVhbFRleHR1cmluZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VirtualTexturing.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
       "language": "hlsl",
       "lineCount": 221,
       "symbolCount": 56,
@@ -811,7 +811,7 @@
     {
       "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
       "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVm9sdW1lUmVuZGVyaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/VolumeRendering.hlsl",
+      "displayPath": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
       "language": "hlsl",
       "lineCount": 457,
       "symbolCount": 219,
@@ -822,7 +822,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9BbWJpZW50T2NjbHVzaW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/AmbientOcclusion.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/AmbientOcclusion.hlsl",
       "language": "hlsl",
       "lineCount": 69,
       "symbolCount": 21,
@@ -833,7 +833,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/BRDF.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9CUkRGLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/BRDF.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/BRDF.hlsl",
       "language": "hlsl",
       "lineCount": 253,
       "symbolCount": 115,
@@ -844,7 +844,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Clustering.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9DbHVzdGVyaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Clustering.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Clustering.hlsl",
       "language": "hlsl",
       "lineCount": 154,
       "symbolCount": 37,
@@ -855,7 +855,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Core.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Db3JlLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Core.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Core.hlsl",
       "language": "hlsl",
       "lineCount": 278,
       "symbolCount": 115,
@@ -866,7 +866,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EQnVmZmVyLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DBuffer.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DBuffer.hlsl",
       "language": "hlsl",
       "lineCount": 214,
       "symbolCount": 58,
@@ -877,7 +877,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmcyRC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/Debugging2D.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Debug/Debugging2D.hlsl",
       "language": "hlsl",
       "lineCount": 165,
       "symbolCount": 45,
@@ -888,7 +888,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Debug/Debugging3D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmczRC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/Debugging3D.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Debug/Debugging3D.hlsl",
       "language": "hlsl",
       "lineCount": 397,
       "symbolCount": 95,
@@ -899,7 +899,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdDb21tb24uaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
       "language": "hlsl",
       "lineCount": 301,
       "symbolCount": 94,
@@ -910,7 +910,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z2dpbmdGdWxsc2NyZWVuLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
       "language": "hlsl",
       "lineCount": 215,
       "symbolCount": 30,
@@ -921,7 +921,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWJ1Zy9EZWJ1Z1ZpZXdFbnVtcy5jcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Debug/DebugViewEnums.cs.hlsl",
       "language": "hlsl",
       "lineCount": 149,
       "symbolCount": 85,
@@ -932,7 +932,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNhbElucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DecalInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DecalInput.hlsl",
       "language": "hlsl",
       "lineCount": 15,
       "symbolCount": 9,
@@ -943,7 +943,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlRGVwdGhUZXh0dXJlLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareDepthTexture.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
       "language": "hlsl",
       "lineCount": 28,
       "symbolCount": 11,
@@ -954,7 +954,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlTm9ybWFsc1RleHR1cmUuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareNormalsTexture.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DeclareNormalsTexture.hlsl",
       "language": "hlsl",
       "lineCount": 44,
       "symbolCount": 17,
@@ -965,7 +965,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
       "language": "hlsl",
       "lineCount": 21,
       "symbolCount": 8,
@@ -976,7 +976,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlUmVuZGVyaW5nTGF5ZXJUZXh0dXJlLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DeclareRenderingLayerTexture.hlsl",
       "language": "hlsl",
       "lineCount": 12,
       "symbolCount": 4,
@@ -987,7 +987,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Deprecated.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZXByZWNhdGVkLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Deprecated.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 9,
       "symbolCount": 2,
@@ -998,7 +998,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/DOTS.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9ET1RTLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DOTS.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/DOTS.hlsl",
       "language": "hlsl",
       "lineCount": 14,
       "symbolCount": 1,
@@ -1009,7 +1009,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Fog.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Gb2cuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Fog.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Fog.hlsl",
       "language": "hlsl",
       "lineCount": 10,
       "symbolCount": 1,
@@ -1020,7 +1020,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Gb3J3YXJkUGx1c0tleXdvcmQuZGVwcmVjYXRlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 25,
       "symbolCount": 4,
@@ -1031,7 +1031,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyQ29tbW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferCommon.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/GBufferCommon.hlsl",
       "language": "hlsl",
       "lineCount": 145,
       "symbolCount": 58,
@@ -1042,7 +1042,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVySW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/GBufferInput.hlsl",
       "language": "hlsl",
       "lineCount": 192,
       "symbolCount": 39,
@@ -1053,7 +1053,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HQnVmZmVyT3V0cHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GBufferOutput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/GBufferOutput.hlsl",
       "language": "hlsl",
       "lineCount": 130,
       "symbolCount": 24,
@@ -1064,7 +1064,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9HbG9iYWxJbGx1bWluYXRpb24uaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/GlobalIllumination.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
       "language": "hlsl",
       "lineCount": 616,
       "symbolCount": 273,
@@ -1075,7 +1075,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Input.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9JbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Input.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Input.hlsl",
       "language": "hlsl",
       "lineCount": 240,
       "symbolCount": 109,
@@ -1086,7 +1086,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookie.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl",
       "language": "hlsl",
       "lineCount": 118,
       "symbolCount": 43,
@@ -1097,7 +1097,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZUlucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
       "language": "hlsl",
       "lineCount": 127,
       "symbolCount": 34,
@@ -1108,7 +1108,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookieTypes.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodENvb2tpZS9MaWdodENvb2tpZVR5cGVzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LightCookie/LightCookieTypes.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/LightCookie/LightCookieTypes.hlsl",
       "language": "hlsl",
       "lineCount": 14,
       "symbolCount": 6,
@@ -1119,7 +1119,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MaWdodGluZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Lighting.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Lighting.hlsl",
       "language": "hlsl",
       "lineCount": 526,
       "symbolCount": 192,
@@ -1130,7 +1130,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9MT0RDcm9zc0ZhZGUuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/LODCrossFade.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/LODCrossFade.hlsl",
       "language": "hlsl",
       "lineCount": 27,
       "symbolCount": 10,
@@ -1141,7 +1141,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/MetaInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9NZXRhSW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MetaInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/MetaInput.hlsl",
       "language": "hlsl",
       "lineCount": 15,
       "symbolCount": 12,
@@ -1152,7 +1152,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Nb3Rpb25WZWN0b3JzQ29tbW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/MotionVectorsCommon.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/MotionVectorsCommon.hlsl",
       "language": "hlsl",
       "lineCount": 75,
       "symbolCount": 20,
@@ -1163,7 +1163,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Ob3JtYWxSZWNvbnN0cnVjdGlvbi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/NormalReconstruction.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
       "language": "hlsl",
       "lineCount": 191,
       "symbolCount": 82,
@@ -1174,7 +1174,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9PYmplY3RNb3Rpb25WZWN0b3JzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ObjectMotionVectors.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ObjectMotionVectors.hlsl",
       "language": "hlsl",
       "lineCount": 117,
       "symbolCount": 16,
@@ -1185,7 +1185,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Particles.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9QYXJ0aWNsZXMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Particles.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Particles.hlsl",
       "language": "hlsl",
       "lineCount": 239,
       "symbolCount": 102,
@@ -1196,7 +1196,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9QYXJ0aWNsZXNJbnN0YW5jaW5nLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ParticlesInstancing.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
       "language": "hlsl",
       "lineCount": 67,
       "symbolCount": 19,
@@ -1207,7 +1207,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Qcm9iZVZvbHVtZVZhcmlhbnRzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ProbeVolumeVariants.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ProbeVolumeVariants.hlsl",
       "language": "hlsl",
       "lineCount": 7,
       "symbolCount": 1,
@@ -1218,7 +1218,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/RealtimeLights.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9SZWFsdGltZUxpZ2h0cy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/RealtimeLights.hlsl",
       "language": "hlsl",
       "lineCount": 301,
       "symbolCount": 100,
@@ -1229,7 +1229,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/RenderingLayers.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9SZW5kZXJpbmdMYXllcnMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/RenderingLayers.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/RenderingLayers.hlsl",
       "language": "hlsl",
       "lineCount": 8,
       "symbolCount": 1,
@@ -1240,7 +1240,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJHcmFwaEZ1bmN0aW9ucy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderGraphFunctions.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ShaderGraphFunctions.hlsl",
       "language": "hlsl",
       "lineCount": 152,
       "symbolCount": 51,
@@ -1251,7 +1251,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJUeXBlcy5jcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderTypes.cs.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ShaderTypes.cs.hlsl",
       "language": "hlsl",
       "lineCount": 21,
       "symbolCount": 8,
@@ -1262,7 +1262,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuZGVwcmVjYXRlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 18,
       "symbolCount": 5,
@@ -1273,7 +1273,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkZXJWYXJpYWJsZXNGdW5jdGlvbnMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
       "language": "hlsl",
       "lineCount": 625,
       "symbolCount": 137,
@@ -1284,7 +1284,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmRlcHJlY2F0ZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.deprecated.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Shadows.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 11,
       "symbolCount": 4,
@@ -1295,7 +1295,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaGFkb3dzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Shadows.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Shadows.hlsl",
       "language": "hlsl",
       "lineCount": 630,
       "symbolCount": 208,
@@ -1306,7 +1306,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TaXhXYXlMaWdodGluZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SixWayLighting.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
       "language": "hlsl",
       "lineCount": 179,
       "symbolCount": 72,
@@ -1317,7 +1317,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TU0FPLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SSAO.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/SSAO.hlsl",
       "language": "hlsl",
       "lineCount": 656,
       "symbolCount": 228,
@@ -1328,7 +1328,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlRGF0YS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SurfaceData.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/SurfaceData.hlsl",
       "language": "hlsl",
       "lineCount": 20,
       "symbolCount": 12,
@@ -1339,7 +1339,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TdXJmYWNlSW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/SurfaceInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/SurfaceInput.hlsl",
       "language": "hlsl",
       "lineCount": 63,
       "symbolCount": 21,
@@ -1350,7 +1350,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuZGVwcmVjYXRlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
       "language": "hlsl",
       "lineCount": 159,
       "symbolCount": 54,
@@ -1361,7 +1361,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UnityGBuffer.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUdCdWZmZXIuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityGBuffer.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UnityGBuffer.hlsl",
       "language": "hlsl",
       "lineCount": 3,
       "symbolCount": 1,
@@ -1372,7 +1372,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eUlucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityInput.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UnityInput.hlsl",
       "language": "hlsl",
       "lineCount": 317,
       "symbolCount": 120,
@@ -1383,7 +1383,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eVR5cGVzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityTypes.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UnityTypes.hlsl",
       "language": "hlsl",
       "lineCount": 22,
       "symbolCount": 12,
@@ -1394,7 +1394,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml2ZXJzYWxET1RTSW5zdGFuY2luZy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UniversalDOTSInstancing.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UniversalDOTSInstancing.hlsl",
       "language": "hlsl",
       "lineCount": 75,
       "symbolCount": 37,
@@ -1405,7 +1405,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml2ZXJzYWxNZXRhUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UniversalMetaPass.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 47,
       "symbolCount": 10,
@@ -1416,7 +1416,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/Unlit.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9VbmxpdC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Unlit.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/Unlit.hlsl",
       "language": "hlsl",
       "lineCount": 47,
       "symbolCount": 15,
@@ -1427,7 +1427,7 @@
     {
       "fileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9WaXN1YWxFZmZlY3RWZXJ0ZXguaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/VisualEffectVertex.hlsl",
+      "displayPath": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
       "language": "hlsl",
       "lineCount": 30,
       "symbolCount": 7,
@@ -1438,7 +1438,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlLzJEQ29tbW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/2DCommon.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/2DCommon.hlsl",
       "language": "hlsl",
       "lineCount": 45,
       "symbolCount": 11,
@@ -1449,7 +1449,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvbWJpbmVkU2hhcGVMaWdodFNoYXJlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
       "language": "hlsl",
       "lineCount": 107,
       "symbolCount": 39,
@@ -1460,7 +1460,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0NvcmUyRC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Core2D.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/Core2D.hlsl",
       "language": "hlsl",
       "lineCount": 109,
       "symbolCount": 43,
@@ -1471,7 +1471,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0lucHV0RGF0YTJELmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/InputData2D.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
       "language": "hlsl",
       "lineCount": 36,
       "symbolCount": 17,
@@ -1482,7 +1482,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0xpZ2h0aW5nVXRpbGl0eS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/LightingUtility.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
       "language": "hlsl",
       "lineCount": 216,
       "symbolCount": 93,
@@ -1493,7 +1493,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL0xpdDJEQ29tbW9uLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Lit2DCommon.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/Lit2DCommon.hlsl",
       "language": "hlsl",
       "lineCount": 53,
       "symbolCount": 13,
@@ -1504,7 +1504,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHMyRENvbW1vbi5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/Normals2DCommon.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/Normals2DCommon.hlsl",
       "language": "hlsl",
       "lineCount": 36,
       "symbolCount": 10,
@@ -1515,7 +1515,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL05vcm1hbHNSZW5kZXJpbmdTaGFyZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/NormalsRenderingShared.hlsl",
       "language": "hlsl",
       "lineCount": 17,
       "symbolCount": 9,
@@ -1526,7 +1526,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYWRvd1Byb2plY3RWZXJ0ZXguaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
       "language": "hlsl",
       "lineCount": 116,
       "symbolCount": 73,
@@ -1537,7 +1537,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/ShapeLightShared.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYXBlTGlnaHRTaGFyZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/ShapeLightShared.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/ShapeLightShared.hlsl",
       "language": "hlsl",
       "lineCount": 10,
       "symbolCount": 1,
@@ -1548,7 +1548,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYXBlTGlnaHRWYXJpYWJsZXMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/ShapeLightVariables.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
       "language": "hlsl",
       "lineCount": 7,
       "symbolCount": 2,
@@ -1559,7 +1559,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1Nwcml0ZU1hc2tTaGFyZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/SpriteMaskShared.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/SpriteMaskShared.hlsl",
       "language": "hlsl",
       "lineCount": 44,
       "symbolCount": 10,
@@ -1570,7 +1570,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1N1cmZhY2VEYXRhMkQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/SurfaceData2D.hlsl",
+      "displayPath": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
       "language": "hlsl",
       "lineCount": 39,
       "symbolCount": 23,
@@ -1581,7 +1581,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Light2D.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9MaWdodDJELnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Light2D.shader",
+      "displayPath": "<URP>/Shaders/2D/Light2D.shader",
       "language": "shaderlab",
       "lineCount": 260,
       "symbolCount": 49,
@@ -1592,7 +1592,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtTGl0LURlZmF1bHQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Mesh2D-Lit-Default.shader",
+      "displayPath": "<URP>/Shaders/2D/Mesh2D-Lit-Default.shader",
       "language": "shaderlab",
       "lineCount": 147,
       "symbolCount": 28,
@@ -1603,7 +1603,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9NZXNoMkQtVW5saXQtRGVmYXVsdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Mesh2D-Unlit-Default.shader",
+      "displayPath": "<URP>/Shaders/2D/Mesh2D-Unlit-Default.shader",
       "language": "shaderlab",
       "lineCount": 69,
       "symbolCount": 9,
@@ -1614,7 +1614,7 @@
     {
       "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9SZW5kZXJBczJELUZsYXR0ZW5pbmcuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/RenderAs2D-Flattening.shader",
+      "displayPath": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
       "language": "shaderlab",
       "lineCount": 185,
       "symbolCount": 30,
@@ -1625,7 +1625,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1Qcm9qZWN0ZWQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Projected.shader",
+      "displayPath": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
       "language": "shaderlab",
       "lineCount": 114,
       "symbolCount": 22,
@@ -1636,7 +1636,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctR2VvbWV0cnkuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+      "displayPath": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
       "language": "shaderlab",
       "lineCount": 55,
       "symbolCount": 8,
@@ -1647,7 +1647,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctU3ByaXRlLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
+      "displayPath": "<URP>/Shaders/2D/Shadow2D-Shadow-Sprite.shader",
       "language": "shaderlab",
       "lineCount": 68,
       "symbolCount": 12,
@@ -1658,7 +1658,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1HZW9tZXRyeS5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
+      "displayPath": "<URP>/Shaders/2D/Shadow2D-Unshadow-Geometry.shader",
       "language": "shaderlab",
       "lineCount": 113,
       "symbolCount": 18,
@@ -1669,7 +1669,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1TcHJpdGUuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "displayPath": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
       "language": "shaderlab",
       "lineCount": 144,
       "symbolCount": 26,
@@ -1680,7 +1680,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTGl0LURlZmF1bHQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Lit-Default.shader",
+      "displayPath": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
       "language": "shaderlab",
       "lineCount": 187,
       "symbolCount": 31,
@@ -1691,7 +1691,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Sprite-Mask.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtTWFzay5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Mask.shader",
+      "displayPath": "<URP>/Shaders/2D/Sprite-Mask.shader",
       "language": "shaderlab",
       "lineCount": 64,
       "symbolCount": 4,
@@ -1702,7 +1702,7 @@
     {
       "fileId": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TcHJpdGUtVW5saXQtRGVmYXVsdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Sprite-Unlit-Default.shader",
+      "displayPath": "<URP>/Shaders/2D/Sprite-Unlit-Default.shader",
       "language": "shaderlab",
       "lineCount": 75,
       "symbolCount": 10,
@@ -1713,7 +1713,7 @@
     {
       "fileId": "<URP>/Shaders/BakedLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLit.shader",
+      "displayPath": "<URP>/Shaders/BakedLit.shader",
       "language": "shaderlab",
       "lineCount": 356,
       "symbolCount": 27,
@@ -1724,7 +1724,7 @@
     {
       "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 101,
       "symbolCount": 26,
@@ -1735,7 +1735,7 @@
     {
       "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdEZvcndhcmRQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/BakedLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 182,
       "symbolCount": 31,
@@ -1746,7 +1746,7 @@
     {
       "fileId": "<URP>/Shaders/BakedLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdElucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/BakedLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 55,
       "symbolCount": 22,
@@ -1757,7 +1757,7 @@
     {
       "fileId": "<URP>/Shaders/BakedLitMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9CYWtlZExpdE1ldGFQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BakedLitMetaPass.hlsl",
+      "displayPath": "<URP>/Shaders/BakedLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 7,
       "symbolCount": 2,
@@ -1768,7 +1768,7 @@
     {
       "fileId": "<URP>/Shaders/BRGPicking.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9CUkdQaWNraW5nLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/BRGPicking.shader",
+      "displayPath": "<URP>/Shaders/BRGPicking.shader",
       "language": "shaderlab",
       "lineCount": 144,
       "symbolCount": 25,
@@ -1779,7 +1779,7 @@
     {
       "fileId": "<URP>/Shaders/CameraMotionVectors.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9DYW1lcmFNb3Rpb25WZWN0b3JzLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/CameraMotionVectors.shader",
+      "displayPath": "<URP>/Shaders/CameraMotionVectors.shader",
       "language": "shaderlab",
       "lineCount": 129,
       "symbolCount": 25,
@@ -1790,7 +1790,7 @@
     {
       "fileId": "<URP>/Shaders/ComplexLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Db21wbGV4TGl0LnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ComplexLit.shader",
+      "displayPath": "<URP>/Shaders/ComplexLit.shader",
       "language": "shaderlab",
       "lineCount": 539,
       "symbolCount": 31,
@@ -1801,7 +1801,7 @@
     {
       "fileId": "<URP>/Shaders/Debug/DebugReplacement.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9EZWJ1Z1JlcGxhY2VtZW50LnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/DebugReplacement.shader",
+      "displayPath": "<URP>/Shaders/Debug/DebugReplacement.shader",
       "language": "shaderlab",
       "lineCount": 118,
       "symbolCount": 13,
@@ -1812,7 +1812,7 @@
     {
       "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9IRFJEZWJ1Z1ZpZXcuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/HDRDebugView.shader",
+      "displayPath": "<URP>/Shaders/Debug/HDRDebugView.shader",
       "language": "shaderlab",
       "lineCount": 264,
       "symbolCount": 73,
@@ -1823,7 +1823,7 @@
     {
       "fileId": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
       "fileKey": "PFVSUD4vU2hhZGVycy9EZWJ1Zy9Qcm9iZVZvbHVtZVNhbXBsaW5nRGVidWdQb3NpdGlvbk5vcm1hbC5jb21wdXRl",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
+      "displayPath": "<URP>/Shaders/Debug/ProbeVolumeSamplingDebugPositionNormal.compute",
       "language": "hlsl",
       "lineCount": 27,
       "symbolCount": 13,
@@ -1834,7 +1834,7 @@
     {
       "fileId": "<URP>/Shaders/DepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9EZXB0aE5vcm1hbHNQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/DepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/DepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 84,
       "symbolCount": 19,
@@ -1845,7 +1845,7 @@
     {
       "fileId": "<URP>/Shaders/DepthOnlyPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9EZXB0aE9ubHlQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/DepthOnlyPass.hlsl",
+      "displayPath": "<URP>/Shaders/DepthOnlyPass.hlsl",
       "language": "hlsl",
       "lineCount": 56,
       "symbolCount": 10,
@@ -1856,7 +1856,7 @@
     {
       "fileId": "<URP>/Shaders/Lit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Lit.shader",
+      "displayPath": "<URP>/Shaders/Lit.shader",
       "language": "shaderlab",
       "lineCount": 535,
       "symbolCount": 33,
@@ -1867,7 +1867,7 @@
     {
       "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 151,
       "symbolCount": 35,
@@ -1878,7 +1878,7 @@
     {
       "fileId": "<URP>/Shaders/LitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXRGb3J3YXJkUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/LitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 273,
       "symbolCount": 39,
@@ -1889,7 +1889,7 @@
     {
       "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXRHQnVmZmVyUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitGBufferPass.hlsl",
+      "displayPath": "<URP>/Shaders/LitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 249,
       "symbolCount": 37,
@@ -1900,7 +1900,7 @@
     {
       "fileId": "<URP>/Shaders/LitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXRJbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitInput.hlsl",
+      "displayPath": "<URP>/Shaders/LitInput.hlsl",
       "language": "hlsl",
       "lineCount": 292,
       "symbolCount": 92,
@@ -1911,7 +1911,7 @@
     {
       "fileId": "<URP>/Shaders/LitMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9MaXRNZXRhUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/LitMetaPass.hlsl",
+      "displayPath": "<URP>/Shaders/LitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 20,
       "symbolCount": 7,
@@ -1922,7 +1922,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlNy5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7.shader",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7.shader",
       "language": "shaderlab",
       "lineCount": 241,
       "symbolCount": 32,
@@ -1933,7 +1933,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Billboard.shader",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7Billboard.shader",
       "language": "shaderlab",
       "lineCount": 175,
       "symbolCount": 22,
@@ -1944,7 +1944,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZElucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7BillboardInput.hlsl",
       "language": "hlsl",
       "lineCount": 28,
       "symbolCount": 14,
@@ -1955,7 +1955,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0JpbGxib2FyZFBhc3Nlcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
       "language": "hlsl",
       "lineCount": 204,
       "symbolCount": 56,
@@ -1966,7 +1966,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vbklucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
       "language": "hlsl",
       "lineCount": 49,
       "symbolCount": 20,
@@ -1977,7 +1977,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vblBhc3Nlcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7CommonPasses.hlsl",
       "language": "hlsl",
       "lineCount": 287,
       "symbolCount": 41,
@@ -1988,7 +1988,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0lucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Input.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
       "language": "hlsl",
       "lineCount": 30,
       "symbolCount": 10,
@@ -1999,7 +1999,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN1Bhc3Nlcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
       "language": "hlsl",
       "lineCount": 240,
       "symbolCount": 40,
@@ -2010,7 +2010,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree8.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8.shader",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree8.shader",
       "language": "shaderlab",
       "lineCount": 275,
       "symbolCount": 33,
@@ -2021,7 +2021,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree8Input.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOElucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8Input.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree8Input.hlsl",
       "language": "hlsl",
       "lineCount": 72,
       "symbolCount": 29,
@@ -2032,7 +2032,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlOFBhc3Nlcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
       "language": "hlsl",
       "lineCount": 607,
       "symbolCount": 109,
@@ -2043,7 +2043,7 @@
     {
       "fileId": "<URP>/Shaders/Nature/SpeedTreeUtility.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlVXRpbGl0eS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTreeUtility.hlsl",
+      "displayPath": "<URP>/Shaders/Nature/SpeedTreeUtility.hlsl",
       "language": "hlsl",
       "lineCount": 33,
       "symbolCount": 6,
@@ -2054,7 +2054,7 @@
     {
       "fileId": "<URP>/Shaders/ObjectMotionVectorFallback.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9PYmplY3RNb3Rpb25WZWN0b3JGYWxsYmFjay5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ObjectMotionVectorFallback.shader",
+      "displayPath": "<URP>/Shaders/ObjectMotionVectorFallback.shader",
       "language": "shaderlab",
       "lineCount": 39,
       "symbolCount": 3,
@@ -2065,7 +2065,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 99,
       "symbolCount": 23,
@@ -2076,7 +2076,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRGVwdGhPbmx5UGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
       "language": "hlsl",
       "lineCount": 64,
       "symbolCount": 15,
@@ -2087,7 +2087,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzRWRpdG9yUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
       "language": "hlsl",
       "lineCount": 73,
       "symbolCount": 21,
@@ -2098,7 +2098,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzSW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesInput.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
       "language": "hlsl",
       "lineCount": 154,
       "symbolCount": 9,
@@ -2109,7 +2109,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0LnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLit.shader",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesLit.shader",
       "language": "shaderlab",
       "lineCount": 450,
       "symbolCount": 25,
@@ -2120,7 +2120,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0Rm9yd2FyZFBhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 144,
       "symbolCount": 23,
@@ -2131,7 +2131,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0R2J1ZmZlclBhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 150,
       "symbolCount": 24,
@@ -2142,7 +2142,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzTGl0SW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 167,
       "symbolCount": 57,
@@ -2153,7 +2153,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0LnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLit.shader",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesSimpleLit.shader",
       "language": "shaderlab",
       "lineCount": 458,
       "symbolCount": 28,
@@ -2164,7 +2164,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0Rm9yd2FyZFBhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesSimpleLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 154,
       "symbolCount": 28,
@@ -2175,7 +2175,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0R0J1ZmZlclBhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesSimpleLitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 164,
       "symbolCount": 27,
@@ -2186,7 +2186,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzU2ltcGxlTGl0SW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesSimpleLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesSimpleLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 99,
       "symbolCount": 40,
@@ -2197,7 +2197,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlit.shader",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
       "language": "shaderlab",
       "lineCount": 311,
       "symbolCount": 19,
@@ -2208,7 +2208,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRGb3J3YXJkUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 167,
       "symbolCount": 31,
@@ -2219,7 +2219,7 @@
     {
       "fileId": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXRJbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Particles/ParticlesUnlitInput.hlsl",
+      "displayPath": "<URP>/Shaders/Particles/ParticlesUnlitInput.hlsl",
       "language": "hlsl",
       "lineCount": 85,
       "symbolCount": 33,
@@ -2230,7 +2230,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/Bloom.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9CbG9vbS5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/Bloom.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/Bloom.shader",
       "language": "shaderlab",
       "lineCount": 328,
       "symbolCount": 116,
@@ -2241,7 +2241,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Cb2tlaERlcHRoT2ZGaWVsZC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
       "language": "shaderlab",
       "lineCount": 361,
       "symbolCount": 93,
@@ -2252,7 +2252,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9DYW1lcmFNb3Rpb25CbHVyLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
       "language": "shaderlab",
       "lineCount": 229,
       "symbolCount": 68,
@@ -2263,7 +2263,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9Db21tb24uaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/Common.hlsl",
+      "displayPath": "<URP>/Shaders/PostProcessing/Common.hlsl",
       "language": "hlsl",
       "lineCount": 264,
       "symbolCount": 83,
@@ -2274,7 +2274,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9FZGdlQWRhcHRpdmVTcGF0aWFsVXBzYW1wbGluZy5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
       "language": "shaderlab",
       "lineCount": 68,
       "symbolCount": 15,
@@ -2285,7 +2285,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/FinalPost.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9GaW5hbFBvc3Quc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/FinalPost.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/FinalPost.shader",
       "language": "shaderlab",
       "lineCount": 226,
       "symbolCount": 43,
@@ -2296,7 +2296,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9GWEFBM18xMS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "displayPath": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
       "language": "hlsl",
       "lineCount": 2127,
       "symbolCount": 330,
@@ -2307,7 +2307,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9HYXVzc2lhbkRlcHRoT2ZGaWVsZC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
       "language": "shaderlab",
       "lineCount": 292,
       "symbolCount": 63,
@@ -2318,7 +2318,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/LensFlareDataDriven.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MZW5zRmxhcmVEYXRhRHJpdmVuLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LensFlareDataDriven.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/LensFlareDataDriven.shader",
       "language": "shaderlab",
       "lineCount": 181,
       "symbolCount": 32,
@@ -2329,7 +2329,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MZW5zRmxhcmVTY3JlZW5TcGFjZS5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LensFlareScreenSpace.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/LensFlareScreenSpace.shader",
       "language": "shaderlab",
       "lineCount": 160,
       "symbolCount": 35,
@@ -2340,7 +2340,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVySGRyLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LutBuilderHdr.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
       "language": "shaderlab",
       "lineCount": 262,
       "symbolCount": 72,
@@ -2351,7 +2351,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9MdXRCdWlsZGVyTGRyLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/LutBuilderLdr.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
       "language": "shaderlab",
       "lineCount": 162,
       "symbolCount": 49,
@@ -2362,7 +2362,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9QYW5pbmlQcm9qZWN0aW9uLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/PaniniProjection.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/PaniniProjection.shader",
       "language": "shaderlab",
       "lineCount": 131,
       "symbolCount": 31,
@@ -2373,7 +2373,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/ScalingSetup.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TY2FsaW5nU2V0dXAuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/ScalingSetup.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/ScalingSetup.shader",
       "language": "shaderlab",
       "lineCount": 100,
       "symbolCount": 16,
@@ -2384,7 +2384,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/StopNaN.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdG9wTmFOLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/StopNaN.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/StopNaN.shader",
       "language": "shaderlab",
       "lineCount": 42,
       "symbolCount": 7,
@@ -2395,7 +2395,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "displayPath": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
       "language": "hlsl",
       "lineCount": 1441,
       "symbolCount": 334,
@@ -2406,7 +2406,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
       "language": "shaderlab",
       "lineCount": 72,
       "symbolCount": 4,
@@ -2417,7 +2417,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmdCcmlkZ2UuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
+      "displayPath": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasingBridge.hlsl",
       "language": "hlsl",
       "lineCount": 139,
       "symbolCount": 41,
@@ -2428,7 +2428,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9UZW1wb3JhbEFBLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/TemporalAA.hlsl",
+      "displayPath": "<URP>/Shaders/PostProcessing/TemporalAA.hlsl",
       "language": "hlsl",
       "lineCount": 386,
       "symbolCount": 154,
@@ -2439,7 +2439,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9UZW1wb3JhbEFBLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/TemporalAA.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/TemporalAA.shader",
       "language": "shaderlab",
       "lineCount": 121,
       "symbolCount": 20,
@@ -2450,7 +2450,7 @@
     {
       "fileId": "<URP>/Shaders/PostProcessing/UberPost.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9VYmVyUG9zdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/UberPost.shader",
+      "displayPath": "<URP>/Shaders/PostProcessing/UberPost.shader",
       "language": "shaderlab",
       "lineCount": 360,
       "symbolCount": 96,
@@ -2461,7 +2461,7 @@
     {
       "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaGFkb3dDYXN0ZXJQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/ShadowCasterPass.hlsl",
+      "displayPath": "<URP>/Shaders/ShadowCasterPass.hlsl",
       "language": "hlsl",
       "lineCount": 79,
       "symbolCount": 20,
@@ -2472,7 +2472,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLit.shader",
+      "displayPath": "<URP>/Shaders/SimpleLit.shader",
       "language": "shaderlab",
       "lineCount": 477,
       "symbolCount": 33,
@@ -2483,7 +2483,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 114,
       "symbolCount": 23,
@@ -2494,7 +2494,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRGb3J3YXJkUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/SimpleLitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 232,
       "symbolCount": 30,
@@ -2505,7 +2505,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRHQnVmZmVyUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitGBufferPass.hlsl",
+      "displayPath": "<URP>/Shaders/SimpleLitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 210,
       "symbolCount": 28,
@@ -2516,7 +2516,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRJbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/SimpleLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 93,
       "symbolCount": 33,
@@ -2527,7 +2527,7 @@
     {
       "fileId": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRNZXRhUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SimpleLitMetaPass.hlsl",
+      "displayPath": "<URP>/Shaders/SimpleLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 16,
       "symbolCount": 6,
@@ -2538,7 +2538,7 @@
     {
       "fileId": "<URP>/Shaders/SpatialMappingOcclusion.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ09jY2x1c2lvbi5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SpatialMappingOcclusion.shader",
+      "displayPath": "<URP>/Shaders/SpatialMappingOcclusion.shader",
       "language": "shaderlab",
       "lineCount": 68,
       "symbolCount": 9,
@@ -2549,7 +2549,7 @@
     {
       "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9TcGF0aWFsTWFwcGluZ1dpcmVmcmFtZS5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/SpatialMappingWireframe.shader",
+      "displayPath": "<URP>/Shaders/SpatialMappingWireframe.shader",
       "language": "shaderlab",
       "lineCount": 154,
       "symbolCount": 29,
@@ -2560,7 +2560,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainDetailLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLit.shader",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainDetailLit.shader",
       "language": "shaderlab",
       "lineCount": 263,
       "symbolCount": 37,
@@ -2571,7 +2571,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXRJbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainDetailLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 6,
       "symbolCount": 2,
@@ -2582,7 +2582,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5EZXRhaWxMaXRQYXNzZXMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainDetailLitPasses.hlsl",
       "language": "hlsl",
       "lineCount": 218,
       "symbolCount": 47,
@@ -2593,7 +2593,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLit.shader",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLit.shader",
       "language": "shaderlab",
       "lineCount": 305,
       "symbolCount": 31,
@@ -2604,7 +2604,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitAdd.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRBZGQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitAdd.shader",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitAdd.shader",
       "language": "shaderlab",
       "lineCount": 174,
       "symbolCount": 13,
@@ -2615,7 +2615,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitBase.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitBase.shader",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitBase.shader",
       "language": "shaderlab",
       "lineCount": 240,
       "symbolCount": 25,
@@ -2626,7 +2626,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRCYXNlbWFwR2VuLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitBasemapGen.shader",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitBasemapGen.shader",
       "language": "shaderlab",
       "lineCount": 208,
       "symbolCount": 36,
@@ -2637,7 +2637,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXREZXB0aE5vcm1hbHNQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 110,
       "symbolCount": 25,
@@ -2648,7 +2648,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRJbnB1dC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitInput.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
       "language": "hlsl",
       "lineCount": 176,
       "symbolCount": 93,
@@ -2659,7 +2659,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRNZXRhUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitMetaPass.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 26,
       "symbolCount": 8,
@@ -2670,7 +2670,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5MaXRQYXNzZXMuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
       "language": "hlsl",
       "lineCount": 591,
       "symbolCount": 88,
@@ -2681,7 +2681,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/TerrainTextureNode.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5UZXh0dXJlTm9kZS5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainTextureNode.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/TerrainTextureNode.hlsl",
       "language": "hlsl",
       "lineCount": 7,
       "symbolCount": 2,
@@ -2692,7 +2692,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/WavingGrass.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrass.shader",
+      "displayPath": "<URP>/Shaders/Terrain/WavingGrass.shader",
       "language": "shaderlab",
       "lineCount": 194,
       "symbolCount": 21,
@@ -2703,7 +2703,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/WavingGrassBillboard.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzQmlsbGJvYXJkLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassBillboard.shader",
+      "displayPath": "<URP>/Shaders/Terrain/WavingGrassBillboard.shader",
       "language": "shaderlab",
       "lineCount": 168,
       "symbolCount": 17,
@@ -2714,7 +2714,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzRGVwdGhOb3JtYWxzUGFzcy5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/WavingGrassDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 83,
       "symbolCount": 19,
@@ -2725,7 +2725,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzSW5wdXQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassInput.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
       "language": "hlsl",
       "lineCount": 117,
       "symbolCount": 50,
@@ -2736,7 +2736,7 @@
     {
       "fileId": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1dhdmluZ0dyYXNzUGFzc2VzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/WavingGrassPasses.hlsl",
+      "displayPath": "<URP>/Shaders/Terrain/WavingGrassPasses.hlsl",
       "language": "hlsl",
       "lineCount": 306,
       "symbolCount": 52,
@@ -2747,7 +2747,7 @@
     {
       "fileId": "<URP>/Shaders/Unlit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Unlit.shader",
+      "displayPath": "<URP>/Shaders/Unlit.shader",
       "language": "shaderlab",
       "lineCount": 305,
       "symbolCount": 23,
@@ -2758,7 +2758,7 @@
     {
       "fileId": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdERlcHRoTm9ybWFsc1Bhc3MuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitDepthNormalsPass.hlsl",
+      "displayPath": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
       "language": "hlsl",
       "lineCount": 84,
       "symbolCount": 17,
@@ -2769,7 +2769,7 @@
     {
       "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdEZvcndhcmRQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitForwardPass.hlsl",
+      "displayPath": "<URP>/Shaders/UnlitForwardPass.hlsl",
       "language": "hlsl",
       "lineCount": 174,
       "symbolCount": 31,
@@ -2780,7 +2780,7 @@
     {
       "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdEdCdWZmZXJQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitGBufferPass.hlsl",
+      "displayPath": "<URP>/Shaders/UnlitGBufferPass.hlsl",
       "language": "hlsl",
       "lineCount": 104,
       "symbolCount": 24,
@@ -2791,7 +2791,7 @@
     {
       "fileId": "<URP>/Shaders/UnlitInput.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdElucHV0Lmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitInput.hlsl",
+      "displayPath": "<URP>/Shaders/UnlitInput.hlsl",
       "language": "hlsl",
       "lineCount": 44,
       "symbolCount": 16,
@@ -2802,7 +2802,7 @@
     {
       "fileId": "<URP>/Shaders/UnlitMetaPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdE1ldGFQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/UnlitMetaPass.hlsl",
+      "displayPath": "<URP>/Shaders/UnlitMetaPass.hlsl",
       "language": "hlsl",
       "lineCount": 14,
       "symbolCount": 5,
@@ -2813,7 +2813,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/Blit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0LnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Blit.shader",
+      "displayPath": "<URP>/Shaders/Utils/Blit.shader",
       "language": "shaderlab",
       "lineCount": 55,
       "symbolCount": 9,
@@ -2824,7 +2824,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9CbGl0SERST3ZlcmxheS5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/BlitHDROverlay.shader",
+      "displayPath": "<URP>/Shaders/Utils/BlitHDROverlay.shader",
       "language": "shaderlab",
       "lineCount": 116,
       "symbolCount": 29,
@@ -2835,7 +2835,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.hlsl",
+      "displayPath": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 191,
       "symbolCount": 49,
@@ -2846,7 +2846,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/ClusterDeferred.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9DbHVzdGVyRGVmZXJyZWQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ClusterDeferred.shader",
+      "displayPath": "<URP>/Shaders/Utils/ClusterDeferred.shader",
       "language": "shaderlab",
       "lineCount": 188,
       "symbolCount": 12,
@@ -2857,7 +2857,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/CopyDepth.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGguc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CopyDepth.shader",
+      "displayPath": "<URP>/Shaders/Utils/CopyDepth.shader",
       "language": "shaderlab",
       "lineCount": 28,
       "symbolCount": 1,
@@ -2868,7 +2868,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGhQYXNzLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CopyDepthPass.hlsl",
+      "displayPath": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
       "language": "hlsl",
       "lineCount": 71,
       "symbolCount": 24,
@@ -2879,7 +2879,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/CoreBlit.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdC5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlit.shader",
+      "displayPath": "<URP>/Shaders/Utils/CoreBlit.shader",
       "language": "shaderlab",
       "lineCount": 368,
       "symbolCount": 19,
@@ -2890,7 +2890,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3JlQmxpdENvbG9yQW5kRGVwdGguc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/CoreBlitColorAndDepth.shader",
+      "displayPath": "<URP>/Shaders/Utils/CoreBlitColorAndDepth.shader",
       "language": "shaderlab",
       "lineCount": 54,
       "symbolCount": 1,
@@ -2901,7 +2901,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/FallbackError.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0Vycm9yLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FallbackError.shader",
+      "displayPath": "<URP>/Shaders/Utils/FallbackError.shader",
       "language": "shaderlab",
       "lineCount": 68,
       "symbolCount": 10,
@@ -2912,7 +2912,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/FallbackLoading.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9GYWxsYmFja0xvYWRpbmcuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FallbackLoading.shader",
+      "displayPath": "<URP>/Shaders/Utils/FallbackLoading.shader",
       "language": "shaderlab",
       "lineCount": 69,
       "symbolCount": 10,
@@ -2923,7 +2923,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/FogDeferred.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Gb2dEZWZlcnJlZC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/FogDeferred.hlsl",
+      "displayPath": "<URP>/Shaders/Utils/FogDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 50,
       "symbolCount": 16,
@@ -2934,7 +2934,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/MaterialError.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9NYXRlcmlhbEVycm9yLnNoYWRlcg",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/MaterialError.shader",
+      "displayPath": "<URP>/Shaders/Utils/MaterialError.shader",
       "language": "shaderlab",
       "lineCount": 62,
       "symbolCount": 10,
@@ -2945,7 +2945,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/Sampling.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TYW1wbGluZy5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Sampling.shader",
+      "displayPath": "<URP>/Shaders/Utils/Sampling.shader",
       "language": "shaderlab",
       "lineCount": 46,
       "symbolCount": 8,
@@ -2956,7 +2956,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZUFtYmllbnRPY2NsdXNpb24uc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
+      "displayPath": "<URP>/Shaders/Utils/ScreenSpaceAmbientOcclusion.shader",
       "language": "shaderlab",
       "lineCount": 219,
       "symbolCount": 32,
@@ -2967,7 +2967,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TY3JlZW5TcGFjZVNoYWRvd3Muc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/ScreenSpaceShadows.shader",
+      "displayPath": "<URP>/Shaders/Utils/ScreenSpaceShadows.shader",
       "language": "shaderlab",
       "lineCount": 57,
       "symbolCount": 13,
@@ -2978,7 +2978,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGVmZXJyZWQuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDeferred.hlsl",
+      "displayPath": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
       "language": "hlsl",
       "lineCount": 349,
       "symbolCount": 99,
@@ -2989,7 +2989,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/StencilDeferred.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGVmZXJyZWQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDeferred.shader",
+      "displayPath": "<URP>/Shaders/Utils/StencilDeferred.shader",
       "language": "shaderlab",
       "lineCount": 434,
       "symbolCount": 23,
@@ -3000,7 +3000,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/StencilDitherMaskSeed.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9TdGVuY2lsRGl0aGVyTWFza1NlZWQuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/StencilDitherMaskSeed.shader",
+      "displayPath": "<URP>/Shaders/Utils/StencilDitherMaskSeed.shader",
       "language": "shaderlab",
       "lineCount": 62,
       "symbolCount": 7,
@@ -3011,7 +3011,7 @@
     {
       "fileId": "<URP>/Shaders/Utils/Universal2D.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Vbml2ZXJzYWwyRC5obHNs",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Utils/Universal2D.hlsl",
+      "displayPath": "<URP>/Shaders/Utils/Universal2D.hlsl",
       "language": "hlsl",
       "lineCount": 48,
       "symbolCount": 13,
@@ -3022,7 +3022,7 @@
     {
       "fileId": "<URP>/Shaders/XR/XRMirrorView.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuaGxzbA",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.hlsl",
+      "displayPath": "<URP>/Shaders/XR/XRMirrorView.hlsl",
       "language": "hlsl",
       "lineCount": 97,
       "symbolCount": 21,
@@ -3033,7 +3033,7 @@
     {
       "fileId": "<URP>/Shaders/XR/XRMirrorView.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.shader",
+      "displayPath": "<URP>/Shaders/XR/XRMirrorView.shader",
       "language": "shaderlab",
       "lineCount": 35,
       "symbolCount": 4,
@@ -3044,7 +3044,7 @@
     {
       "fileId": "<URP>/Shaders/XR/XRMotionVector.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1vdGlvblZlY3Rvci5zaGFkZXI",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMotionVector.shader",
+      "displayPath": "<URP>/Shaders/XR/XRMotionVector.shader",
       "language": "shaderlab",
       "lineCount": 104,
       "symbolCount": 13,
@@ -3055,7 +3055,7 @@
     {
       "fileId": "<URP>/Shaders/XR/XROcclusionMesh.shader",
       "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk9jY2x1c2lvbk1lc2guc2hhZGVy",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XROcclusionMesh.shader",
+      "displayPath": "<URP>/Shaders/XR/XROcclusionMesh.shader",
       "language": "shaderlab",
       "lineCount": 72,
       "symbolCount": 9,
@@ -3066,7 +3066,7 @@
     {
       "fileId": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
       "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUlZpc2liaWxpdHlNZXNoSGVscGVyLmhsc2w",
-      "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRVisibilityMeshHelper.hlsl",
+      "displayPath": "<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl",
       "language": "hlsl",
       "lineCount": 36,
       "symbolCount": 6,

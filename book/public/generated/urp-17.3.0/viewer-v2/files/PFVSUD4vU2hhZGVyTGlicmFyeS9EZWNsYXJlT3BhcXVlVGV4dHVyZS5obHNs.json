@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.698Z",
+  "generatedAt": "2026-03-09T21:02:07.810Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZWNsYXJlT3BhcXVlVGV4dHVyZS5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/DeclareOpaqueTexture.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl",
   "language": "hlsl",
   "lineCount": 21,
   "source": "#ifndef UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED\n#define UNITY_DECLARE_OPAQUE_TEXTURE_INCLUDED\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DynamicScalingClamping.hlsl\"\n\nTEXTURE2D_X(_CameraOpaqueTexture);\nSAMPLER(sampler_CameraOpaqueTexture);  //NOTE: Configured at runtime by copy color, can be point or bilinear.\nfloat4 _CameraOpaqueTexture_TexelSize;\n\nfloat3 SampleSceneColor(float2 uv)\n{\n    uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraOpaqueTexture_TexelSize.xy);\n    return SAMPLE_TEXTURE2D_X(_CameraOpaqueTexture, sampler_CameraOpaqueTexture, uv).rgb;\n}\n\nfloat3 LoadSceneColor(uint2 uv)\n{\n    return LOAD_TEXTURE2D_X(_CameraOpaqueTexture, uv).rgb;\n}\n#endif\n",

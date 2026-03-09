@@ -1,0 +1,98 @@
+import type { ViewerV2Binding, ViewerV2Symbol, ViewerV2TypeRef } from "../../types";
+import { buildIncludeLookup } from "../include-graph-utils";
+import { IndexStore } from "../index-store";
+import type { DocumentIndex } from "../types";
+import {
+  collectKnownTypeSet,
+  collectReachableFileIds,
+  collectReachableMacroNameSet,
+  collectReachableTypeNameBuckets,
+  type ReachableTypeNameBuckets,
+} from "./intellisense-context";
+import { collectScopeChain, findInnermostScope } from "./scope-graph";
+
+export type IdentifierResolverContext = {
+  includeTargets: Set<string>;
+  openIncludeDocuments: DocumentIndex[];
+  openIncludeBindingsByName: Map<string, ViewerV2Binding[]>;
+  projectBindingsByName: Map<string, ViewerV2Binding[]>;
+};
+
+export type IntelliSenseRequestMemo = {
+  scopeChainByLine: Map<number, string[]>;
+  typeRefIdByTypeName: Map<string, string | null>;
+  runtimeTypeRefById: Map<string, ViewerV2TypeRef | null>;
+  bestFunctionSymbolByNameAndLine: Map<string, ViewerV2Symbol | null>;
+  structFieldTypeByStructAndMember: Map<string, string | null>;
+  structFieldSymbolsByTypeRefId: Map<string, ViewerV2Symbol[]>;
+};
+
+export type IntelliSenseRequestContext = {
+  store: IndexStore;
+  fileId: string;
+  doc: DocumentIndex;
+  includeTargets: Set<string>;
+  openIncludeDocuments: DocumentIndex[];
+  includeLookup: ReturnType<typeof buildIncludeLookup>;
+  knownFileIds: Set<string>;
+  knownFiles: string[];
+  identifierResolverContext: IdentifierResolverContext;
+  reachableTypeBuckets: ReachableTypeNameBuckets;
+  reachableMacroNames: Set<string>;
+  knownTypeSet: Set<string>;
+  memo: IntelliSenseRequestMemo;
+};
+
+export function createIntelliSenseRequestContext(
+  store: IndexStore,
+  fileId: string,
+): IntelliSenseRequestContext | null {
+  const doc = store.getDocument(fileId);
+  if (!doc) return null;
+
+  const includeTargets = collectReachableFileIds(store, fileId);
+  const openIncludeDocuments = store.getOpenDocuments()
+    .filter((openDoc) => openDoc.fileId !== doc.fileId && includeTargets.has(openDoc.fileId));
+  const knownFileIds = new Set<string>(store.getConfig().files.map((file) => file.fileId));
+  for (const openDoc of store.getOpenDocuments()) {
+    knownFileIds.add(openDoc.fileId);
+  }
+
+  return {
+    store,
+    fileId,
+    doc,
+    includeTargets,
+    openIncludeDocuments,
+    includeLookup: buildIncludeLookup(store.getConfig().includeGraph || [], fileId),
+    knownFileIds,
+    knownFiles: [...knownFileIds],
+    identifierResolverContext: {
+      includeTargets,
+      openIncludeDocuments,
+      openIncludeBindingsByName: new Map<string, ViewerV2Binding[]>(),
+      projectBindingsByName: new Map<string, ViewerV2Binding[]>(),
+    },
+    reachableTypeBuckets: collectReachableTypeNameBuckets(store, doc),
+    reachableMacroNames: collectReachableMacroNameSet(store, doc),
+    knownTypeSet: collectKnownTypeSet(store, doc),
+    memo: {
+      scopeChainByLine: new Map<number, string[]>(),
+      typeRefIdByTypeName: new Map<string, string | null>(),
+      runtimeTypeRefById: new Map<string, ViewerV2TypeRef | null>(),
+      bestFunctionSymbolByNameAndLine: new Map<string, ViewerV2Symbol | null>(),
+      structFieldTypeByStructAndMember: new Map<string, string | null>(),
+      structFieldSymbolsByTypeRefId: new Map<string, ViewerV2Symbol[]>(),
+    },
+  };
+}
+
+export function getRequestScopeChain(context: IntelliSenseRequestContext, line: number): string[] {
+  const cached = context.memo.scopeChainByLine.get(line);
+  if (cached) return cached;
+
+  const scope = findInnermostScope(context.doc.localScopes, line);
+  const scopeChain = collectScopeChain(context.doc.localScopes, scope?.scopeId || null);
+  context.memo.scopeChainByLine.set(line, scopeChain);
+  return scopeChain;
+}

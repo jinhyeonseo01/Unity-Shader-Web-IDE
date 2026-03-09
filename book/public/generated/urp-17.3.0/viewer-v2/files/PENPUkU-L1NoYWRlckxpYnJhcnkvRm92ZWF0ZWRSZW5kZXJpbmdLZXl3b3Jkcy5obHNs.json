@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.673Z",
+  "generatedAt": "2026-03-09T21:02:07.770Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvRm92ZWF0ZWRSZW5kZXJpbmdLZXl3b3Jkcy5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/FoveatedRenderingKeywords.hlsl",
   "language": "hlsl",
   "lineCount": 19,
   "source": "#ifndef UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED\n#define UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED\n\n#if (!defined(UNITY_COMPILER_DXC) && (defined(UNITY_PLATFORM_OSX) || defined(UNITY_PLATFORM_IOS) || defined(UNITY_PLATFORM_VISIONOS)) && defined(SHADER_API_METAL)) || defined(SHADER_API_PS5)\n\n    #define SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER 1\n\n    // On Metal Foveated Rendering is currently not supported with DXC\n    #pragma warning (disable : 3568) // unknown pragma ignored\n\n    #pragma never_use_dxc metal\n    #pragma dynamic_branch _ _FOVEATED_RENDERING_NON_UNIFORM_RASTER\n\n    #pragma warning (default : 3568) // restore unknown pragma ignored\n\n#endif\n\n#endif // UNITY_FOVEATED_RENDERING_KEYWORDS_INCLUDED\n",

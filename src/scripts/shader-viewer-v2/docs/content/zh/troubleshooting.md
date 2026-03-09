@@ -1,3 +1,10 @@
+---
+title: 故障排查 FAQ
+summary: 符号加载失败、高亮、分享链接问题处理
+section: support
+order: 10
+---
+
 # 故障排查 FAQ
 
 本页按“现象 → 检查 → 处理”整理。

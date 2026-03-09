@@ -13,7 +13,7 @@ export type ViewerV2FileLanguage = "hlsl" | "shaderlab";
 export type ViewerV2FileEntry = {
   fileId: string;
   fileKey: string;
-  routePath: string;
+  displayPath: string;
   language: ViewerV2FileLanguage;
   lineCount: number;
   symbolCount: number;
@@ -174,7 +174,7 @@ export type ViewerV2FilePayload = {
   versionDir: string;
   fileId: string;
   fileKey: string;
-  routePath: string;
+  displayPath: string;
   language: ViewerV2FileLanguage;
   lineCount: number;
   source: string;

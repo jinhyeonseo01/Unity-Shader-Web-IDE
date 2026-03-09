@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.690Z",
+  "generatedAt": "2026-03-09T21:02:07.799Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/Version.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVmVyc2lvbi5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/Version.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/Version.hlsl",
   "language": "hlsl",
   "lineCount": 10,
   "source": "// The old version number system below is deprecated whith Graphic Packages that have move as core package of Unity.\n// User should rely on the Macro UNITY_VERSION now to detect which version of Unity is coupled to the current set of pipeline shader\n// Example of usage #if UNITY_VERSION >= 202120 to check if the version is above or equal 2021.2\n#define SHADER_LIBRARY_VERSION_MAJOR 13\n#define SHADER_LIBRARY_VERSION_MINOR 1\n\n#define VERSION_GREATER_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR > major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR >= minor)))\n#define VERSION_LOWER(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR < major) || ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR < minor)))\n#define VERSION_EQUAL(major, minor) ((SHADER_LIBRARY_VERSION_MAJOR == major) && (SHADER_LIBRARY_VERSION_MINOR == minor))\n",

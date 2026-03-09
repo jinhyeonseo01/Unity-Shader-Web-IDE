@@ -1,40 +1,40 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
+import { render } from "astro:content";
 import type { DocEntry } from "../lib/docs";
-import { getAllDocs } from "../lib/docs";
+import { getAllDocs, getRenderableDocByRelativePath } from "../lib/docs";
 import { routePathToSlug } from "../lib/doc-routes";
-import { renderMarkdown, type TocItem } from "../lib/markdown";
+import { toTocItems } from "../lib/markdown";
 
 type PageProps = {
   docs: DocEntry[];
   doc: DocEntry;
-  html: string;
-  toc: TocItem[];
 };
 
 export async function getStaticPaths() {
-  const docs = getAllDocs();
+  const docs = await getAllDocs();
 
   return docs
     .filter((doc) => doc.routePath !== "/")
     .map((doc) => {
       const slug = routePathToSlug(doc.routePath);
-      const rendered = renderMarkdown(doc.content, doc.relativePath, "ko", {
-        stripLeadingH1: true,
-      });
       return {
         params: { slug },
         props: {
           docs,
           doc,
-          html: rendered.html,
-          toc: rendered.toc,
         } satisfies PageProps,
       };
     });
 }
 
-const { docs, doc, html, toc } = Astro.props as PageProps;
+const { docs, doc } = Astro.props as PageProps;
+const renderableDoc = await getRenderableDocByRelativePath(doc.relativePath, "ko");
+if (!renderableDoc) {
+  throw new Error(`문서를 찾을 수 없습니다: ${doc.relativePath}`);
+}
+const { Content, headings } = await render(renderableDoc.renderEntry);
+const toc = toTocItems(headings);
 ---
 
 <DocsLayout
@@ -48,5 +48,5 @@ const { docs, doc, html, toc } = Astro.props as PageProps;
   currentPathLabel={`book/${doc.relativePath}`}
   tocItems={toc}
 >
-  <div set:html={html} />
+  <Content />
 </DocsLayout>

@@ -6,8 +6,8 @@ import { isLocalizedContentAvailable } from "../../lib/i18n";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const locale = "en";
-const docs = getDocsForLocale(locale);
-const homeDoc = getLocalizedDocByRelativePath("index.md", locale);
+const docs = await getDocsForLocale(locale);
+const homeDoc = await getLocalizedDocByRelativePath("index.md", locale);
 
 const title = homeDoc?.title ?? getSiteName(locale);
 const description = homeDoc?.description ?? getSiteDescription(locale);

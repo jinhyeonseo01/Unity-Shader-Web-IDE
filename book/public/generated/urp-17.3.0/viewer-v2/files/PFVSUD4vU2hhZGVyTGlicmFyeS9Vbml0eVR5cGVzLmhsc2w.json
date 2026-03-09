@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.717Z",
+  "generatedAt": "2026-03-09T21:02:07.831Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/UnityTypes.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9Vbml0eVR5cGVzLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/UnityTypes.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/UnityTypes.hlsl",
   "language": "hlsl",
   "lineCount": 22,
   "source": "#ifndef UNIVERSAL_UNITY_TYPES_HLSL\n#define UNIVERSAL_UNITY_TYPES_HLSL\n\n// Match  UnityEngine.TextureWrapMode\n#define URP_TEXTURE_WRAP_MODE_REPEAT       0\n#define URP_TEXTURE_WRAP_MODE_CLAMP        1\n#define URP_TEXTURE_WRAP_MODE_MIRROR       2\n#define URP_TEXTURE_WRAP_MODE_MIRROR_ONCE  3\n// Additional NULL case for shaders\n#define URP_TEXTURE_WRAP_MODE_NONE        -1\n\n// Match  UnityEngine.LightType\n#define URP_LIGHT_TYPE_SPOT        0\n#define URP_LIGHT_TYPE_DIRECTIONAL 1\n#define URP_LIGHT_TYPE_POINT       2\n// Area and Rectangle are aliases\n#define URP_LIGHT_TYPE_AREA        3\n#define URP_LIGHT_TYPE_RECTANGLE   3\n#define URP_LIGHT_TYPE_DISC        4\n\n#endif //UNIVERSAL_UNITY_TYPES_HLSL\n",

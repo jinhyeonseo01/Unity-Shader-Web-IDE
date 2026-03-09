@@ -1,4 +1,4 @@
-import type { ViewerHelpSection } from "../docs/help-docs";
+import type { ViewerHelpSection } from "../docs/help-doc-types";
 
 export type RenderDocsSitemapOptions = {
   sections: ViewerHelpSection[];
@@ -19,7 +19,7 @@ export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
 
   let renderedCount = 0;
   for (const section of options.sections) {
-    const docs = section.docs.filter((doc) => {
+    const docs = section.docs.filter((doc: ViewerHelpSection["docs"][number]) => {
       if (!q) return true;
       return normalize(doc.title).includes(q) || normalize(doc.summary).includes(q) || normalize(doc.docId).includes(q);
     });

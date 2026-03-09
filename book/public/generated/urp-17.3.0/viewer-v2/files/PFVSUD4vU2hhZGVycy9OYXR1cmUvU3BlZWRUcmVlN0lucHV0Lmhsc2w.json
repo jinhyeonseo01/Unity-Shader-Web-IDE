@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.743Z",
+  "generatedAt": "2026-03-09T21:02:07.859Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0lucHV0Lmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7Input.hlsl",
+  "displayPath": "<URP>/Shaders/Nature/SpeedTree7Input.hlsl",
   "language": "hlsl",
   "lineCount": 30,
   "source": "#ifndef UNIVERSAL_SPEEDTREE7_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7_INPUT_INCLUDED\n\n#define SPEEDTREE_Y_UP\n\n#ifdef GEOM_TYPE_BRANCH_DETAIL\n    #define GEOM_TYPE_BRANCH\n#endif\n\n\n#if defined(GEOM_TYPE_FROND) || defined(GEOM_TYPE_LEAF) || defined(GEOM_TYPE_FACING_LEAF)\n#define SPEEDTREE_ALPHATEST\n    half _Cutoff;\n#endif\n\n#ifdef SCENESELECTIONPASS\n    int _ObjectId;\n    int _PassValue;\n#endif\n\n#include \"SpeedTree7CommonInput.hlsl\"\n\n#ifdef GEOM_TYPE_BRANCH_DETAIL\n    sampler2D _DetailTex;\n#endif\n\n#define _Surface 0.0 // Speed Trees are always opaque\n\n#endif\n",

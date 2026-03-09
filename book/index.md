@@ -7,11 +7,11 @@ description: 최신 Unity URP와 고급 셰이더 기법을 중심으로, 렌더
 
 Learning Modern Unity Shaders
 
-## Generated References
+## IDE References
 
-- [생성 레퍼런스 안내](generated/README.md)
-- [URP Lit Map (Stable)](generated/urp-lit-map.md)
-- [Lit Key Symbols Xref](generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [생성 레퍼런스 안내](/ide/docs/)
+- [URP Lit Map (Stable)](/ide/graph/)
+- [Lit Key Symbols Xref](/ide/index/)
 
 ## 시작 경로
 
@@ -28,3 +28,5 @@ pnpm dev
 ```
 
 기본 주소는 `http://127.0.0.1:8088/` 입니다.
+
+

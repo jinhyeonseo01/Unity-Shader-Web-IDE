@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.728Z",
+  "generatedAt": "2026-03-09T21:02:07.843Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1TaGFkb3ctR2VvbWV0cnkuc2hhZGVy",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
+  "displayPath": "<URP>/Shaders/2D/Shadow2D-Shadow-Geometry.shader",
   "language": "shaderlab",
   "lineCount": 55,
   "source": "Shader \"Hidden/Shadow2DShadowGeometry\"\n{\n    Properties\n    {\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 1\n    }\n    SubShader\n    {\n        Tags { \"RenderType\"=\"Opaque\" }\n\n        Cull Off\n        BlendOp Max\n        Blend One One\n        ZWrite Off\n        ZTest Always\n\n        // Process the shadow\n        Pass\n        {\n            Name \"Draw Geometry Shadow (R)\"\n\n            ColorMask R\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex : POSITION;\n            };\n\n            struct Varyings\n            {\n                float4 vertex : SV_POSITION;\n            };\n\n            Varyings vert (Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                return half4(1,1,1,1);\n            }\n            ENDHLSL\n        }\n    }\n}\n",

@@ -1,7 +1,6 @@
 import type { ViewerV2Diagnostic } from "../../types";
 import { IndexStore } from "../index-store";
 import { createQueryEngineSync } from "../semantic/query-engine";
-import { collectReachableMacroNameSet, collectReachableTypeNameSet } from "../semantic/intellisense-context";
 import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 import { resolveCallDiagnostics } from "./diagnostics/call-pass";
 import { resolveIncludeDiagnostics } from "./diagnostics/include-pass";
@@ -13,20 +12,29 @@ import {
   pushDiagnostic,
 } from "./diagnostics/shared";
 
+type DiagnosticsInputCacheEntry = {
+  key: string;
+  maskedLines: string[];
+  semanticLines: Set<number>;
+};
+
+const diagnosticsInputCache = new Map<string, DiagnosticsInputCacheEntry>();
+
 export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2Diagnostic[] {
   const engine = createQueryEngineSync(store, fileId);
   if (!engine) return [];
 
   const doc = engine.doc;
-  const maskedLines = maskCommentsPreserveLayout(doc.source).split("\n");
-  const semanticLines = collectSemanticLineSet(doc, maskedLines.length);
+  const { maskedLines, semanticLines } = getDiagnosticsInputs(doc);
+  const { reachableTypeBuckets, reachableMacroNames } = engine.requestContext;
   const keywordSet = store.getKeywordSet();
   const intrinsicSet = store.getIntrinsicSet();
   const typeSet = new Set<string>([
     ...store.getTypeKeywordSet(),
-    ...collectReachableTypeNameSet(store, doc),
+    ...reachableTypeBuckets.allNames,
   ]);
-  const macroSet = collectReachableMacroNameSet(store, doc);
+  const macroSet = reachableMacroNames;
+  const identifierCandidateCache = new Map<string, ReturnType<typeof engine.resolveIdentifierCandidates>>();
 
   const merged: ViewerV2Diagnostic[] = [];
   const seen = new Set<string>();
@@ -57,6 +65,7 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
     intrinsicSet,
     typeSet,
     macroSet,
+    identifierCandidateCache,
     merged,
     seen,
   );
@@ -68,4 +77,30 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
       return a.code.localeCompare(b.code);
     })
     .slice(0, 500);
+}
+
+export function clearDiagnosticsComputationCache(fileId?: string): void {
+  if (typeof fileId === "string" && fileId.trim()) {
+    diagnosticsInputCache.delete(fileId);
+    return;
+  }
+  diagnosticsInputCache.clear();
+}
+
+function getDiagnosticsInputs(doc: Parameters<typeof collectSemanticLineSet>[0]): DiagnosticsInputCacheEntry {
+  const key = `${doc.version}:${doc.ast.sourceHash}:${doc.language}:${doc.blockMap.length}`;
+  const cached = diagnosticsInputCache.get(doc.fileId);
+  if (cached && cached.key === key) {
+    return cached;
+  }
+
+  const maskedLines = maskCommentsPreserveLayout(doc.source).split("\n");
+  const semanticLines = collectSemanticLineSet(doc, maskedLines.length);
+  const next = {
+    key,
+    maskedLines,
+    semanticLines,
+  };
+  diagnosticsInputCache.set(doc.fileId, next);
+  return next;
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.699Z",
+  "generatedAt": "2026-03-09T21:02:07.811Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/ShaderLibrary/Deprecated.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9EZXByZWNhdGVkLmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/ShaderLibrary/Deprecated.hlsl",
+  "displayPath": "<URP>/ShaderLibrary/Deprecated.hlsl",
   "language": "hlsl",
   "lineCount": 9,
   "source": "#ifndef UNIVERSAL_DEPRECATED_INCLUDED\n#define UNIVERSAL_DEPRECATED_INCLUDED\n\n// Remove in 2023.2.\n// Deprecated define that was used in shadows.hlsl to set the array size of _AdditionalLightsWorldToShadow.\n#define MAX_PUNCTUAL_LIGHT_SHADOW_SLICES_IN_UBO (MAX_VISIBLE_LIGHTS)\n\n#endif // UNIVERSAL_DEPRECATED_INCLUDED\n",

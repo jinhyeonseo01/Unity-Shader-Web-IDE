@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.683Z",
+  "generatedAt": "2026-03-09T21:02:07.789Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<CORE>/ShaderLibrary/SDF2D.hlsl",
   "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvU0RGMkQuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/CORE/ShaderLibrary/SDF2D.hlsl",
+  "displayPath": "<CORE>/ShaderLibrary/SDF2D.hlsl",
   "language": "hlsl",
   "lineCount": 29,
   "source": "#ifndef UNITY_SDF2D_INCLUDED\n#define UNITY_SDF2D_INCLUDED\n\n// Ref: https://www.iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\n\nfloat CircleSDF(float2 position, float radius)\n{\n    return length(position) - radius;\n}\n\nfloat RectangleSDF(float2 position, float2 bound)\n{\n    float2 d = abs(position) - bound;\n    return length(max(d, float2(0, 0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat EllipseSDF(float2 position, float2 r)\n{\n    float2 p  = position;\n    float2 r2 = r*r;\n\n    float  k0 = length(p/r);\n    float  k1 = length(p/r2);\n\n    return k0*(k0 - 1.0)/k1;\n}\n\n#endif // UNITY_SDF2D_INCLUDED\n",

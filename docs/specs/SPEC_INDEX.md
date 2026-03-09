@@ -1,8 +1,8 @@
 ---
 title: Spec Index
 description: Canonical map of specs, runbooks, compatibility pointers, and non-canonical docs.
-updated: 2026-03-09
-spec_version: 1
+updated: 2026-03-10
+spec_version: 2
 ---
 
 # Spec Index
@@ -34,7 +34,6 @@ spec_version: 1
 ### 2.4 Non-Canonical Docs
 
 - Generated artifacts:
-  - `book/generated/**`
   - `book/public/generated/**`
   - `dist/**`
 - Imported/source notes:
@@ -52,8 +51,6 @@ These are not maintained as contract documents.
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - Reference graph runtime:
   - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
-- Legacy v1 viewer bootstrap:
-  - `docs/specs/runtime/BOOTSTRAP_SPEC.md`
 - Generation pipeline and shared config:
   - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - Package fallback policy:
@@ -63,20 +60,21 @@ These are not maintained as contract documents.
 - Operational workflow runbook:
   - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
 
+Retired runtime:
+
+- `docs/specs/runtime/BOOTSTRAP_SPEC.md` exists only as a short retirement note for the removed v1 bootstrap path.
+
 ## 4. Reorganization Rules
 
 - Keep:
   - canonical specs in `docs/specs/**`
   - runbooks in `docs/runbooks/**`
   - agent continuity files at root
-- Merge:
-  - historical `tools/PIPELINE.md` content is absorbed into the canonical generation spec
-- Split:
-  - runtime contracts stay separated by concern (`v1 bootstrap`, `v2 intellisense`, `reference graph`, `site counter`)
 - Demote:
-  - historical spec copies under `tools/**` and `src/scripts/**` become pointer docs
+  - historical spec copies under `tools/**` and `src/scripts/**` to pointer docs
+  - manual one-off maintenance helpers under `tools/manual/**`
 - Exclude:
-  - generated outputs and temporary reports are not spec-maintenance targets
+  - generated outputs and temporary reports from spec-maintenance targets
 
 ## 5. Update Policy
 

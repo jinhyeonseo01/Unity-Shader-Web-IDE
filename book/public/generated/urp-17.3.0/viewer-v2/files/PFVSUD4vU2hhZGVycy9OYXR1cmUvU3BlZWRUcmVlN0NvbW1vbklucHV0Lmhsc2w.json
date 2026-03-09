@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.742Z",
+  "generatedAt": "2026-03-09T21:02:07.858Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9OYXR1cmUvU3BlZWRUcmVlN0NvbW1vbklucHV0Lmhsc2w",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Nature/SpeedTree7CommonInput.hlsl",
+  "displayPath": "<URP>/Shaders/Nature/SpeedTree7CommonInput.hlsl",
   "language": "hlsl",
   "lineCount": 49,
   "source": "#ifndef UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED\n#define UNIVERSAL_SPEEDTREE7COMMON_INPUT_INCLUDED\n\n#if defined(SPEEDTREE_ALPHATEST)\n#define _ALPHATEST_ON\n#endif\n\n#ifdef EFFECT_BUMP\n    #define _NORMALMAP\n#endif\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n\n#ifdef ENABLE_WIND\n    #define WIND_QUALITY_NONE       0\n    #define WIND_QUALITY_FASTEST    1\n    #define WIND_QUALITY_FAST       2\n    #define WIND_QUALITY_BETTER     3\n    #define WIND_QUALITY_BEST       4\n    #define WIND_QUALITY_PALM       5\n\n    uniform half _WindQuality;\n\n    #define SPEEDTREE_8_WIND 1 // v7 & v8 use the same shader wind code\n    #include \"SpeedTreeWind.cginc\"\n#endif\n\nTEXTURE2D(_MainTex);\nSAMPLER(sampler_MainTex);\nfloat4 _MainTex_TexelSize;\n\n#ifdef EFFECT_HUE_VARIATION\n    half4 _HueVariation;\n#endif\n\nhalf4 _Color;\n\n// Shadow Casting Light geometric parameters. These variables are used when applying the shadow Normal Bias and are set by UnityEngine.Rendering.Universal.ShadowUtils.SetupShadowCasterConstantBuffer in com.unity.render-pipelines.universal/Runtime/ShadowUtils.cs\n// For Directional lights, _LightDirection is used when applying shadow Normal Bias.\n// For Spot lights and Point lights, _LightPosition is used to compute the actual light direction because it is different at each shadow caster geometry vertex.\nfloat3 _LightDirection;\nfloat3 _LightPosition;\n\nUNITY_TEXTURE_STREAMING_DEBUG_VARS;\n\n#endif\n",

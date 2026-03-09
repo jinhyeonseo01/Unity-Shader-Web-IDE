@@ -22,17 +22,17 @@ Bundle them into one routine.
 
 > Precedence: [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md)
 
-## 8.0 Accurate Reference (Generated, URP 17.3.0)
+## 8.0 Accurate Reference (IDE, URP 17.3.0)
 
 This repository scans local URP/Core sources to generate “accurate references”.
 
-- Lit Pass/Include Map: [@@TOK_0_14164784@@](book/generated/urp-lit-map.md)
-- Function signature index: [@@TOK_1_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure index (including fields): [@@TOK_2_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Macro index: [@@TOK_3_9ecae65e@@](book/generated/urp-17.3.0/symbols/macros.md)
-- Lit core symbol xref: [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include Map: [@@TOK_0_14164784@@](/ide/graph/)
+- Function signature index: [@@TOK_1_20e1594e@@](/ide/index/)
+- Structure index (including fields): [@@TOK_2_11a7626e@@](/ide/index/)
+- Macro index: [@@TOK_3_9ecae65e@@](/ide/index/)
+- Lit core symbol xref: [@@TOK_4_8394c928@@](/ide/index/)
 
-We recommend looking at Generated first (confirming the location of the definition) → opening the source and reading the context.
+We recommend looking at IDE first (confirming the location of the definition) → opening the source and reading the context.
 
 ## 8.1 Where is the URP/Core source? (embedded vs cache)
 
@@ -45,7 +45,7 @@ Scripts in this repository will take precedence over embedded, and if not found,
 
 - Path analysis utility: `tools/_lib/package-resolve.mjs`
 
-In the Generated document, `<URP>`, `<CORE>` is substituted for absolute paths (prevention of path exposure + reproducibility).
+In the IDE document, `<URP>`, `<CORE>` is substituted for absolute paths (prevention of path exposure + reproducibility).
 
 ## 8.2 Reading URP HLSL as “categories”: 5 layers
 
@@ -77,7 +77,7 @@ If you remember these 3 things:
 
 You can fast track it.
 
-Related symbols (see generated for location of definition):
+Related symbols (see ide for location of definition):
 
 - `USE_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/Core.hlsl:14` / `:16`
 - `_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl:20`, etc.
@@ -91,13 +91,13 @@ The fastest routine for URP HLSL navigation is below.
 Example: If Lit Forward
 
 - `<URP>/Shaders/LitForwardPass.hlsl`
-- `<URP>/Shaders/LitInput.hlsl`The exact include list is at [@@TOK_0_14164784@@](book/generated/urp-lit-map.md).
+- `<URP>/Shaders/LitInput.hlsl`The exact include list is at [@@TOK_0_14164784@@](/ide/graph/).
 
-### 8.4.2 Step 2: Fix “definition location (file/line)” in generated
+### 8.4.2 Step 2: Fix “definition location (file/line)” in ide
 
-- Function signature (return value/parameter): [@@TOK_1_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure field: [@@TOK_2_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Representative reference (xref): [@@TOK_3_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Function signature (return value/parameter): [@@TOK_1_20e1594e@@](/ide/index/)
+- Structure field: [@@TOK_2_11a7626e@@](/ide/index/)
+- Representative reference (xref): [@@TOK_3_8394c928@@](/ide/index/)
 
 Example (URP 17.3.0):
 
@@ -114,7 +114,7 @@ Check which `#if` the definition is wrapped in, which global constants/buffers i
 ## 8.5 File Role Map (URP 17.3.0, Learning Core only)
 
 The table below is a map linking “File → Provided symbol (representative) → Where to use”.  
-See [@@TOK_14_9379ac20@@](book/generated/urp-17.3.0/symbols/files.md) for a full list of symbols.
+See [@@TOK_14_9379ac20@@](/ide/index/) for a full list of symbols.
 
 | File | Role | Representative symbol (example) | Representative consumers |
 |---|---|---|---|
@@ -146,13 +146,13 @@ float eye = LinearEyeDepth(raw, _ZBufferParams);
 > The exact include/function name may vary depending on the URP version.  
 > The key is to carry out “4 steps (creation → declaration → sampling → linearization)” as a checklist.
 
-## 8.7 Search Recipe (Generated + rg)
+## 8.7 Search Recipe (IDE + rg)
 
-### Find quickly in 8.7.1 generated
+### Find quickly in 8.7.1 ide
 
-- Function signature: [@@TOK_0_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure/Field: [@@TOK_1_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
-- Key symbol xref: [@@TOK_2_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Function signature: [@@TOK_0_20e1594e@@](/ide/index/)
+- Structure/Field: [@@TOK_1_11a7626e@@](/ide/index/)
+- Key symbol xref: [@@TOK_2_8394c928@@](/ide/index/)
 
 ### 8.7.2 Finding directly from the source (rg)
 ```powershell
@@ -164,4 +164,6 @@ rg -n "UniversalFragmentPBR\\(" Packages/com.unity.render-pipelines.universal/Sh
 ## Further reading (official/authoritative sources)
 
 - URP Shader Method (Transformations): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+
+
 

@@ -1,19 +1,29 @@
 import type { DocEntry } from "./docs";
 import { getDocShellFallbackText } from "./docs-locale-config.mjs";
-import { localizeDocForLocale } from "./generated-doc-localize";
 import type { Locale } from "./i18n";
 
-export function localizeDocEntryForLocale(doc: DocEntry, locale: Locale): DocEntry {
+export type LocalizedDocSource = {
+  title: string;
+  description: string;
+};
+
+export function localizeDocEntryForLocale(
+  doc: DocEntry,
+  locale: Locale,
+  localizedSource: LocalizedDocSource | null = null,
+): DocEntry {
   if (locale === "ko") {
     return doc;
   }
 
-  const localized = localizeDocForLocale(doc, locale);
+  const localized = localizedSource ?? {
+    title: doc.title,
+    description: doc.description,
+  };
   return {
     ...doc,
     title: toLocalizedShellTitle(localized.title, doc.relativePath, locale),
     description: toLocalizedShellDescription(localized.description),
-    content: localized.content,
   };
 }
 

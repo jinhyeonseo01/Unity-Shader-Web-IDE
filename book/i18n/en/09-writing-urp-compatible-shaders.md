@@ -16,13 +16,13 @@ Compatibility is broadly divided into four categories.
 
 If these four conditions are met simultaneously, the custom shader will operate stably “in an environment similar to the URP built-in Lit series.”
 
-## 9.0 Accurate Reference (Generated, URP 17.3.0)
+## 9.0 Accurate Reference (IDE, URP 17.3.0)
 
 This chapter is intended to be read in conjunction with references automatically extracted from local URP/Core sources, so as not to end up as a “concept checklist”.
 
-- Lit Pass/Include Map: [@@TOK_2_14164784@@](book/generated/urp-lit-map.md)
-- Function/structure/macro index: `book/generated/urp-17.3.0/symbols/*`
-- Lit core symbol xref: [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include Map: [@@TOK_2_14164784@@](/ide/graph/)
+- Function/structure/macro index: `/ide/index/`
+- Lit core symbol xref: [@@TOK_4_8394c928@@](/ide/index/)
 
 In particular, Pass contracts (which LightMode is consumed and when) are fixed in a separate chapter.
 
@@ -67,7 +67,7 @@ So “fully compatible” means:
 
 means.
 
-The 9 LightModes actually included by `Lit.shader` in URP 17.3.0 (as of Generated):
+The 9 LightModes actually included by `Lit.shader` in URP 17.3.0 (as of IDE):
 
 | LightMode | Recommended classification | Main consumption stages (summary) | Remarks |
 |---|---|---|---|
@@ -83,7 +83,7 @@ The 9 LightModes actually included by `Lit.shader` in URP 17.3.0 (as of Generate
 
 Exact include/entry/definition location:
 
-- [@@TOK_18_14164784@@](book/generated/urp-lit-map.md)
+- [@@TOK_18_14164784@@](/ide/graph/)
 
 Contract (when/why consumed) details:- [@@TOK_0_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
 
@@ -176,7 +176,7 @@ In URP 17.3.0, `Core.hlsl` is effectively a “root include”.
 - Pull SRP Core (common) include (`Common.hlsl`, `Packing.hlsl`, etc.)
 - Include URP `Input.hlsl` (global constant/struct/util base)
 
-Related (exact definition location is based on generated):
+Related (exact definition location is based on ide):
 
 - `USE_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/Core.hlsl`
 - `_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`
@@ -254,9 +254,9 @@ Key Checks:
 - Did you know that `GetAdditionalLightsCount()` in Forward+ can return 0?  
   - Solved: Use `LIGHT_LOOP_BEGIN/END` pattern (unify Forward/Forward+ loops within URP into macro)
 
-The exact definition/reference location is fixed by the generated xref:
+The exact definition/reference location is fixed by the IDE Index:
 
-- [@@TOK_4_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [@@TOK_4_8394c928@@](/ide/index/)
 
 Related official documents:
 
@@ -288,3 +288,5 @@ Related official documents:
 
 - Forward+ Additional light keyword/action: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - SRP Batcher: https://docs.unity3d.com/Manual/SRPBatcher.html
+
+

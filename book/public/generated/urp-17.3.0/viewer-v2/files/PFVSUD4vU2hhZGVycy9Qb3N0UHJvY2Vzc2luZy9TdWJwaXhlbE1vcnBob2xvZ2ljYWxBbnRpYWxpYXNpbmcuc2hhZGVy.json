@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.761Z",
+  "generatedAt": "2026-03-09T21:02:07.881Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9Qb3N0UHJvY2Vzc2luZy9TdWJwaXhlbE1vcnBob2xvZ2ljYWxBbnRpYWxpYXNpbmcuc2hhZGVy",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
+  "displayPath": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.shader",
   "language": "shaderlab",
   "lineCount": 72,
   "source": "Shader \"Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing\"\n{\n    Properties\n    {\n        [HideInInspector] _StencilRef (\"_StencilRef\", Int) = 64\n        [HideInInspector] _StencilMask (\"_StencilMask\", Int) = 64\n    }\n\n    HLSLINCLUDE\n        #pragma multi_compile_local _SMAA_PRESET_LOW _SMAA_PRESET_MEDIUM _SMAA_PRESET_HIGH\n    ENDHLSL\n\n    SubShader\n    {\n        Cull Off ZWrite Off ZTest Always\n\n        // Edge detection\n        Pass\n        {\n            Stencil\n            {\n                WriteMask [_StencilMask]\n                Ref [_StencilRef]\n                Comp Always\n                Pass Replace\n            }\n\n            HLSLPROGRAM\n\n                #pragma vertex VertEdge\n                #pragma fragment FragEdge\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n\n        // Blend Weights Calculation\n        Pass\n        {\n            Stencil\n            {\n                WriteMask [_StencilMask]\n                ReadMask [_StencilMask]\n                Ref [_StencilRef]\n                Comp Equal\n                Pass Replace\n            }\n\n            HLSLPROGRAM\n\n                #define USE_FULL_PRECISION_BLIT_TEXTURE 1\n                #pragma vertex VertBlend\n                #pragma fragment FragBlend\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n\n        // Neighborhood Blending\n        Pass\n        {\n            HLSLPROGRAM\n\n                #pragma vertex VertNeighbor\n                #pragma fragment FragNeighbor\n                #include \"SubpixelMorphologicalAntialiasingBridge.hlsl\"\n\n            ENDHLSL\n        }\n    }\n}\n",

@@ -76,12 +76,16 @@ It is important to have the habit of “checking with the source” what you “
 2. Follow the include in the base shader (e.g. Lit)
 3. Jump to the definition of the function you are curious about (e.g. `TransformObjectToHClip`, `GetMainLight`)
 
-## 0.7 (Optional) Automatically generate and follow “accurate reference” (recommended)
+## 0.7 (Optional) Regenerate IDE data and follow it (recommended)
 
-If you are not used to “following by eye” the URP source, it is faster to secure an “accurate reference” first by automatically generating include/signature/xref.
+If you are not used to following the URP source directly, regenerate the `viewer-v2` data first and use the IDE surfaces for include/signature/xref lookup.
 
 - One click: `tools/generate-all.mjs`
-- Output: `book/generated/` (Lit Pass/Include map + function/structure/macro index + xref)
+- Generated data: `book/public/generated/<version>/viewer-v2/`
+- Main IDE entry points:
+  - include graph: `/ide/graph/`
+  - symbol/definition lookup: `/ide/index/`
+  - usage docs: `/ide/docs/`
 
 Run (example):
 ```powershell
@@ -99,4 +103,6 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 - Import Frame Data: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume support custom post: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
+
+
 

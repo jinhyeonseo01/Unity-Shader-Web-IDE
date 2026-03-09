@@ -15,17 +15,17 @@ description: Unity 6.3(6000.3) + URP(17.x)에서 Lit.shader를 기준으로 어�
 > URP는 패키지 버전이 바뀌면 파일 구성/함수 이름이 조금씩 바뀝니다.  
 > 이 문서는 **URP Lit를 기준으로 “역할/연결 구조”** 를 고정해 이해하도록 돕고, 최종 확인은 로컬 패키지 소스로 하도록 설계합니다.
 
-## 16.0 정확 레퍼런스(Generated, URP 17.3.0)
+## 16.0 정확 레퍼런스(IDE, URP 17.3.0)
 
-이 챕터의 “정확성 앵커(anchor)”는 아래 자동 생성물입니다.
+이 챕터의 “정확성 앵커(anchor)”는 IDE surface입니다.
 
-- Lit Pass/Include 맵(Stable): [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
-- Lit Pass/Include 맵(Versioned): [`book/generated/urp-17.3.0/urp-lit-map.md`](book/generated/urp-17.3.0/urp-lit-map.md)
-- Lit 핵심 심볼 xref(정의/대표 참조): [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- 함수 시그니처 인덱스: [`book/generated/urp-17.3.0/symbols/functions.md`](book/generated/urp-17.3.0/symbols/functions.md)
-- 구조체 인덱스(필드 목록 포함): [`book/generated/urp-17.3.0/symbols/structs.md`](book/generated/urp-17.3.0/symbols/structs.md)
+- Lit Pass/Include 맵(Stable): [`/ide/graph/`](/ide/graph/)
+- Lit Pass/Include 맵(Versioned): [`/ide/graph/`](/ide/graph/)
+- Lit 핵심 심볼 xref(정의/대표 참조): [`/ide/index/`](/ide/index/)
+- 함수 시그니처 인덱스: [`/ide/index/`](/ide/index/)
+- 구조체 인덱스(필드 목록 포함): [`/ide/index/`](/ide/index/)
 
-> 원칙: “정의 위치(파일/라인)”는 generated가 1차 정답입니다.  
+> 원칙: “정의 위치(파일/라인)”는 IDE Index가 1차 진입점입니다.  
 > 맥락(왜 그렇게 구현됐나)은 로컬 URP/Core 소스를 열어 읽습니다.
 
 선행:
@@ -48,7 +48,7 @@ Unity 6.3은 보통 `6000.3.*` 에디터 버전을 의미하지만, 셰이더 in
 
 URP `Lit.shader`는 “Lit 머티리얼”이 파이프라인의 여러 단계에 참여할 수 있도록 **여러 ShaderLab Pass의 묶음**으로 구성됩니다.
 
-URP 17.3.0의 `Lit.shader`에는 아래 9개 LightMode Pass가 존재합니다(정확 목록/Include는 [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md) 참고).
+URP 17.3.0의 `Lit.shader`에는 아래 9개 LightMode Pass가 존재합니다(정확 목록/Include는 [`/ide/graph/`](/ide/graph/) 참고).
 
 | Pass Name | LightMode | 언제 소비되나(요약) |
 |---|---|---|
@@ -161,7 +161,7 @@ URP 셰이더에서 가장 중요한 것은 “각 Pass가 어떤 엔트리/출�
 
 Lit Forward는 URP에서 가장 많이 커스터마이즈되는 영역이므로, 아래 심볼들은 반드시 **시그니처/반환값/정의 위치**까지 고정해 두는 것을 권장합니다.
 
-> 원본: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+> 원본: [`/ide/index/`](/ide/index/)
 
 ### 16.5.1 핵심 심볼(반환값/정의 위치)
 
@@ -188,7 +188,7 @@ URP 17.3.0에서 `LitPassFragment`는 반환값 대신 `SV_Target0`(및 조건�
 
 ### 16.5.3 Lit Forward 호출 흐름(단계 고정)
 
-URP Lit Forward 프래그먼트는 대체로 아래 순서로 구성됩니다(정확 호출 지점은 generated xref로 고정).
+URP Lit Forward 프래그먼트는 대체로 아래 순서로 구성됩니다(정확 호출 지점은 IDE Index로 고정).
 
 1. `InitializeStandardLitSurfaceData` — UV/텍스처로 SurfaceData 구성  
 2. `InitializeInputData` — Varyings/normalTS로 InputData 구성  
@@ -255,19 +255,19 @@ InputData는 “그 표면이 씬에서 어디에 있고, 어떤 카메라/조�
 
 으로 빠르게 방향을 잡을 수 있습니다.
 
-## 16.7 “정확 레퍼런스”를 로컬에서 자동 생성하는 방법(추천)
+## 16.7 “정확 레퍼런스”를 로컬에서 재생성하는 방법(추천)
 
-이 책은 “원본(패키지 소스)”을 기준으로 학습하는 것을 목표로 하므로, **include/심볼/xref를 자동 추출**해 “정확 레퍼런스”를 생성하는 워크플로를 제공합니다.
+이 책은 “원본(패키지 소스)”을 기준으로 학습하는 것을 목표로 하므로, `viewer-v2` 데이터를 재생성한 뒤 IDE에서 include/심볼/xref를 탐색하는 워크플로를 제공합니다.
 
 - 원클릭 러너: `tools/generate-all.mjs`
-- 출력 루트: `book/generated/` (stable) + `book/generated/urp-17.3.0/` (versioned)
-- 생성물 목록/실행법: [`book/generated/README.md`](book/generated/README.md)
+- 생성 데이터 루트: `book/public/generated/<version>/viewer-v2/`
+- 사용법/탐색 entry: [`/ide/docs/`](/ide/docs/)
 
 `tools/generate-all.mjs`는 다음을 순서대로 수행합니다.
 
-1. Lit Pass/Include 맵 생성: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
-2. 심볼 인덱스 생성(함수/구조체/매크로/파일): `book/generated/urp-17.3.0/symbols/*`
-3. Lit 핵심 심볼 xref 생성: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+1. `viewer-v2` manifest/file/chunk 데이터 생성
+2. 검증 스크립트로 schema 4 산출물 검사
+3. IDE에서 `/ide/graph/`, [`/ide/index/`](/ide/index/), [`/ide/docs/`](/ide/docs/)를 통해 결과 탐색
 
 실행(예시):
 
@@ -278,8 +278,8 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 생성물은 절대 경로를 그대로 노출하지 않고 `<URP>`, `<CORE>`로 치환합니다.
 
 > 참고  
-> 개별 실행이 필요하면 `tools/generate-urp-lit-map.mjs` 같은 단일 스크립트도 사용할 수 있지만,  
-> “문서-레퍼런스 연결”을 유지하려면 원클릭 러너를 기본 루틴으로 권장합니다.
+> 수동 유지보수 성격의 보조 스크립트는 기본 파이프라인에서 제외되어 `tools/manual/**` 아래로 분리됩니다.  
+> 일상적인 갱신은 `tools/generate-all.mjs` 또는 `pnpm gen:all`을 기본 루틴으로 사용합니다.
 
 ## 16.8 다음으로 무엇을 보면 좋은가?
 
@@ -288,12 +288,15 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 
 ## 16.9 실습 과제(추천)
 
-1. `tools/generate-all.mjs` 실행 후 [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)를 연다.
+1. `tools/generate-all.mjs` 실행 후 [`/ide/graph/`](/ide/graph/)를 연다.
 2. `ForwardLit (UniversalForward)` 섹션에서 include 목록을 본다.
-3. [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)에서 다음을 “정의 위치 → 호출처”로 추적한다.
+3. [`/ide/index/`](/ide/index/)에서 다음을 “정의 위치 → 호출처”로 추적한다.
    - `LitPassFragment`
    - `InitializeStandardLitSurfaceData`
    - `InitializeInputData`
    - `UniversalFragmentPBR`
 4. Frame Debugger로 “DepthNormals pass가 언제 호출되는지”를 실제 프레임에서 확인한다.
+
+
+
 

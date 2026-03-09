@@ -11,24 +11,25 @@ const SCAN_ROOTS = [
 
 const RUNTIME_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".astro", ".html"]);
 
-const EXCLUDED_PATH_PREFIXES = [
-  "src/scripts/shader-viewer/",
-];
+const EXCLUDED_PATH_PREFIXES = [];
+const LEGACY_ROOT_DATASET = ["data", "shader", "viewer", "root"].join("-");
+const LEGACY_BOOTSTRAP_IMPORT_SEGMENT = ["shader", "viewer", "bootstrap"].join("/");
+const LEGACY_BOOTSTRAP_MOUNT = ["mount", "Shader", "Viewer", "Roots"].join("");
 
 const CHECKS = [
   {
-    key: "data-shader-viewer-root",
-    test: (source) => source.includes("data-shader-viewer-root"),
+    key: LEGACY_ROOT_DATASET,
+    test: (source) => source.includes(LEGACY_ROOT_DATASET),
   },
   {
-    key: "mountShaderViewerRoots",
-    test: (source) => source.includes("mountShaderViewerRoots"),
+    key: LEGACY_BOOTSTRAP_MOUNT,
+    test: (source) => source.includes(LEGACY_BOOTSTRAP_MOUNT),
   },
   {
     key: "shader-viewer/bootstrap import",
-    test: (source) => source.includes("scripts/shader-viewer/bootstrap")
-      || source.includes("./shader-viewer/bootstrap")
-      || source.includes("../shader-viewer/bootstrap"),
+    test: (source) => source.includes(`scripts/${LEGACY_BOOTSTRAP_IMPORT_SEGMENT}`)
+      || source.includes(`./${LEGACY_BOOTSTRAP_IMPORT_SEGMENT}`)
+      || source.includes(`../${LEGACY_BOOTSTRAP_IMPORT_SEGMENT}`),
   },
 ];
 

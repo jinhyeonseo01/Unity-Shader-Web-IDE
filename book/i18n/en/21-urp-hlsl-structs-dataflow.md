@@ -16,19 +16,19 @@ This chapter aims to:
 2. `LitPassFragment → UniversalFragmentPBR` Describe the data flow “by field.”
 3. When debugging, make it a habit to narrow down the cause to “which field is empty.”
 
-## 21.0 Accurate Reference (Generated)
+## 21.0 Accurate Reference (IDE)
 
 Primary source for structure definition/field list:
 
-- [@@TOK_3_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
+- [@@TOK_3_11a7626e@@](/ide/index/)
 
 Function signature (to keep track of who fills it):
 
-- [@@TOK_4_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
+- [@@TOK_4_20e1594e@@](/ide/index/)
 
 Lit core symbol xref (definition + representative caller):
 
-- [@@TOK_5_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [@@TOK_5_8394c928@@](/ide/index/)
 
 ## 21.1 Lit data flow (big picture)
 
@@ -51,7 +51,7 @@ flowchart TD
 
 Definition (URP 17.3.0):
 
-- `<URP>/ShaderLibrary/Core.hlsl:259` ([@@TOK_4_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md))
+- `<URP>/ShaderLibrary/Core.hlsl:259` ([@@TOK_4_11a7626e@@](/ide/index/))
 
 Generate function:
 
@@ -138,7 +138,7 @@ Commonly filled functions in Lit Forward:
 - `InitializeInputData(Varyings input, half3 normalTS, out InputData inputData)`  
   - `<URP>/Shaders/LitForwardPass.hlsl:72`
 
-Fields (23 total, based on Generated):
+Fields (23 total, based on IDE):
 
 > The table below is for viewing “field meaning + usually who fills it and where it is used” at a glance.  
 > Which fields are actually populated may depend on project features (Decal/APV/Debug/ProbeVolumes, etc.) and keywords.
@@ -205,3 +205,5 @@ A quick practical debugging routine can be found in the following chapters.
 - Pass contract: [@@TOK_3_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
 - Lit callflow/edit point: [@@TOK_4_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md)
 - Troubleshooting Playbook: [@@TOK_5_a2e9de9a@@](book/24-debugging-playbook-unity6-urp.md)
+
+

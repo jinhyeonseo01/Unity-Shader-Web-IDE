@@ -85,14 +85,13 @@ function collectScopedDocSymbols(doc: DocumentIndex, line: number): ViewerV2Symb
 }
 
 function collectValueCandidates(
-  store: IndexStore,
-  doc: DocumentIndex,
+  engine: QueryEngine,
   prefix: string,
   line: number,
 ): ViewerV2CompletionItem[] {
+  const { store, doc, requestContext } = engine;
   const out: ViewerV2CompletionItem[] = [];
-  const includeTargets = store.getIncludeTargetsTransitive(doc.fileId);
-  includeTargets.add(doc.fileId);
+  const { includeTargets, openIncludeDocuments } = requestContext;
 
   const scopedSymbolIds = new Set(collectScopedDocSymbols(doc, line).map((symbol) => symbol.symbolId));
   for (const symbol of doc.symbols) {
@@ -106,9 +105,7 @@ function collectValueCandidates(
     pushSymbolCompletion(out, symbol, "file symbol · ", 14, prefix);
   }
 
-  for (const openDoc of store.getOpenDocuments()) {
-    if (openDoc.fileId === doc.fileId) continue;
-    if (!includeTargets.has(openDoc.fileId)) continue;
+  for (const openDoc of openIncludeDocuments) {
     for (const symbol of openDoc.symbols) {
       if (symbol.kind === "include" || symbol.kind === "pragma" || symbol.kind === "field" || symbol.kind === "parameter") continue;
       pushSymbolCompletion(out, symbol, "include symbol · ", 18, prefix);
@@ -275,5 +272,5 @@ export async function resolveCompletions(
     return collectTypeCandidates(store, doc, context.activePrefix);
   }
   await control?.yieldCheckpoint("completion:value-candidates");
-  return collectValueCandidates(store, doc, context.activePrefix, position.line);
+  return collectValueCandidates(engine, context.activePrefix, position.line);
 }

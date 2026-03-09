@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.772Z",
+  "generatedAt": "2026-03-09T21:02:07.895Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/Terrain/TerrainTextureNode.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy9UZXJyYWluL1RlcnJhaW5UZXh0dXJlTm9kZS5obHNs",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/Terrain/TerrainTextureNode.hlsl",
+  "displayPath": "<URP>/Shaders/Terrain/TerrainTextureNode.hlsl",
   "language": "hlsl",
   "lineCount": 7,
   "source": "#ifndef UNITY_TERRAIN_PREVIEW_TEXTURE\n#define UNITY_TERRAIN_PREVIEW_TEXTURE\nTEXTURE2D(_TerrainPreviewTexture);\nSAMPLER(sampler_TerrainPreviewTexture);\nfloat4 _TerrainPreviewTexture_TexelSize;\n#endif\n",

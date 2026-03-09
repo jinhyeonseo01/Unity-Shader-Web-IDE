@@ -15,17 +15,17 @@ The goal of this chapter is to help you answer the following questions “withou
 > In URP, the file configuration/function names change slightly when the package version changes.  
 > This document is designed to help you understand by fixing the “role/connection structure” based on **URP Lit, and to do the final verification using the local package source.
 
-## 16.0 Accurate Reference (Generated, URP 17.3.0)
+## 16.0 Accurate Reference (IDE, URP 17.3.0)
 
-The “accuracy anchor” for this chapter is the automatic creation below.
+The “accuracy anchor” for this chapter is the IDE surface below.
 
-- Lit Pass/Include Map (Stable): [@@TOK_5_14164784@@](book/generated/urp-lit-map.md)
-- Lit Pass/Include Map (Versioned): [@@TOK_6_34501e9e@@](book/generated/urp-17.3.0/urp-lit-map.md)
-- Lit core symbol xref (definition/representation reference): [@@TOK_7_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
-- Function signature index: [@@TOK_8_20e1594e@@](book/generated/urp-17.3.0/symbols/functions.md)
-- Structure index (including field list): [@@TOK_9_11a7626e@@](book/generated/urp-17.3.0/symbols/structs.md)
+- Lit Pass/Include Map (Stable): [@@TOK_5_14164784@@](/ide/graph/)
+- Lit Pass/Include Map (Versioned): [@@TOK_6_34501e9e@@](/ide/graph/)
+- Lit core symbol xref (definition/representation reference): [@@TOK_7_8394c928@@](/ide/index/)
+- Function signature index: [@@TOK_8_20e1594e@@](/ide/index/)
+- Structure index (including field list): [@@TOK_9_11a7626e@@](/ide/index/)
 
-> Principle: For “Definition location (file/line)”, generated is the first correct answer.  
+> Principle: For “Definition location (file/line)”, IDE Index is the first answer.  
 > The context (why it is implemented that way) is read by opening the local URP/Core source.
 
 Predecessor:
@@ -48,7 +48,7 @@ Related: [01. 큰그림](01-introduction.md)
 
 URP `Lit.shader` consists of **a bundle of several ShaderLab Passes** to allow “Lit Materials” to participate in multiple stages of the pipeline.
 
-There are 9 LightMode Passes below in `Lit.shader` in URP 17.3.0 (see [@@TOK_16_14164784@@](book/generated/urp-lit-map.md) for exact list/include).
+There are 9 LightMode Passes below in `Lit.shader` in URP 17.3.0 (see [@@TOK_16_14164784@@](/ide/graph/) for exact list/include).
 
 | Pass Name | LightMode | When is it consumed (Summary) |
 |---|---|---|
@@ -157,7 +157,7 @@ Related: [09. URP 호환 셰이더 작성](09-writing-urp-compatible-shaders.md)
 
 Lit Forward is the most customized area in URP, so it is recommended that the symbols below be fixed to the **signature/return value/definition position**.
 
-> Original: [@@TOK_25_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+> Original: [@@TOK_25_8394c928@@](/ide/index/)
 
 ### 16.5.1 Key symbols (return value/definition location)
 
@@ -182,7 +182,7 @@ This form:
 - It is easy to attach additional output when features such as Rendering Layers are turned on.
 - Increases the likelihood that “fully compatible” custom shaders will be combined with URP features.### 16.5.3 Lit Forward call flow (step fixation)
 
-The URP Lit Forward fragment is roughly structured in the following order (the exact call point is fixed by the generated xref):
+The URP Lit Forward fragment is roughly structured in the following order (the exact call point is fixed by the IDE Index):
 
 1. `InitializeStandardLitSurfaceData` — Construct SurfaceData with UV/Texture  
 2. `InitializeInputData` — Configuring InputData with Varyings/normalTS  
@@ -247,29 +247,29 @@ Understanding this separation:
 
 You can quickly get your bearings.
 
-## 16.7 How to automatically generate “accurate references” locally (recommended)
+## 16.7 How to regenerate the accurate reference locally (recommended)
 
-Since this book aims to learn based on the “original (package source)”, it provides a workflow that automatically extracts **include/symbols/xref** to create an “accurate reference”.
+This book is meant to be studied against the original package source, so the recommended workflow is to regenerate `viewer-v2` data and then inspect include/symbol/xref results inside the IDE.
 
 - One-click runner: `tools/generate-all.mjs`
-- Output root: `book/generated/` (stable) + `book/generated/urp-17.3.0/` (versioned)
-- Product list/implementation method: [@@TOK_8_396718ca@@](book/generated/README.md)
+- Generated data root: `book/public/generated/<version>/viewer-v2/`
+- Usage/docs entry: [@@TOK_8_396718ca@@](/ide/docs/)
 
 `tools/generate-all.mjs` does the following in order:
 
-1. Create Lit Pass/Include map: [@@TOK_10_14164784@@](book/generated/urp-lit-map.md)
-2. Create symbol index (function/structure/macro/file): `book/generated/urp-17.3.0/symbols/*`
-3. Creation of Lit core symbol xref: [@@TOK_12_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+1. Generate `viewer-v2` manifest/file/chunk data
+2. Validate the schema 4 output
+3. Explore the results through [@@TOK_10_14164784@@](/ide/graph/), [@@TOK_12_8394c928@@](/ide/index/), and [@@TOK_8_396718ca@@](/ide/docs/)
 
 Run (example):
 ```powershell
 node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ```
-The product does not expose the absolute path as is, but replaces it with `<URP>`, `<CORE>`.
+The generated data does not expose absolute paths directly; it replaces them with `<URP>` and `<CORE>`.
 
 > Note  
-> If you need individual executions, you can also use a single script like `tools/generate-urp-lit-map.mjs`,  
-> To maintain the “document-reference link”, a one-click runner is recommended as the default routine.
+> Manual maintenance helpers are being separated under `tools/manual/**` and are not part of the default pipeline.  
+> Use `tools/generate-all.mjs` or `pnpm gen:all` as the default refresh routine.
 
 ## 16.8 What should we watch next?
 
@@ -278,12 +278,15 @@ The product does not expose the absolute path as is, but replaces it with `<URP>
 
 ## 16.9 Practice assignment (recommended)
 
-1. Run `tools/generate-all.mjs` and open [@@TOK_4_14164784@@](book/generated/urp-lit-map.md).
+1. Run `tools/generate-all.mjs` and open [@@TOK_4_14164784@@](/ide/graph/).
 2. Look at the include list in the `ForwardLit (UniversalForward)` section.
-3. Trace the following from [@@TOK_6_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md) to “Definition location → Call destination”.
+3. Trace the following from [@@TOK_6_8394c928@@](/ide/index/) to “Definition location → Call destination”.
    - `LitPassFragment`
    - `InitializeStandardLitSurfaceData`
    - `InitializeInputData`
    - `UniversalFragmentPBR`
 4. Use the Frame Debugger to check “when DepthNormals pass is called” in the actual frame.
+
+
+
 

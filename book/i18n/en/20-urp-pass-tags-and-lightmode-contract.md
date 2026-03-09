@@ -14,13 +14,13 @@ It's quicker if you rephrase the question this way.
 - “Which project features (Deferred/TAA/XR/2D) **consume** this Pass?”
 
 > Principle  
-> - “Accurate list” is fixed (generated) based on local sources.  
+> - “Accurate list” is fixed (ide) based on local sources.  
 > - “When/Why is it consumed?” looks at URP Runtime (C#) and shader (Pass states) together.
 
-## 20.0 Accurate Reference (Generated)
+## 20.0 Accurate Reference (IDE)
 
-- Lit Pass/Include Map (Exact Pass List): [@@TOK_0_14164784@@](book/generated/urp-lit-map.md)
-- Lit core symbol xref: [@@TOK_1_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include Map (Exact Pass List): [@@TOK_0_14164784@@](/ide/graph/)
+- Lit core symbol xref: [@@TOK_1_8394c928@@](/ide/index/)
 
 ## 20.1 ShaderLab Pass selection rules (summary): URP selects a Pass by ShaderTagId list
 
@@ -76,7 +76,7 @@ As a practical rule, it is safe to manage them separately as “Name is for peop
 
 ## 20.2 URP 17.3.0 9 types of LightMode based on Lit.shader (“actual list”)
 
-LightMode that `Lit.shader` actually includes (based on Generated):
+LightMode that `Lit.shader` actually includes (based on IDE):
 
 - `UniversalForward`
 - `UniversalGBuffer`
@@ -90,7 +90,7 @@ LightMode that `Lit.shader` actually includes (based on Generated):
 
 Check the exact include roots/number here:
 
-- [@@TOK_18_14164784@@](book/generated/urp-lit-map.md)
+- [@@TOK_18_14164784@@](/ide/graph/)
 
 ### 20.2.1 Why is `UniversalForwardOnly` not in the list of 9 Lit types?
 
@@ -281,10 +281,10 @@ To reliably separate the material in a forward-only manner even in the deferred 
 1. Check whether Depth/Normals/History resources are created and in which path they are used.
 2. Check the flow to see if MotionVectors depend on depth (reprojection).
 
-### C) Quickly narrow down the cause with Generated
+### C) Quickly narrow down the cause with IDE
 
-- Check the include roots of the LightMode Pass at [@@TOK_0_14164784@@](book/generated/urp-lit-map.md)
-- Check “definition location + representative call destination” at [@@TOK_1_8394c928@@](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Check the include roots of the LightMode Pass at [@@TOK_0_14164784@@](/ide/graph/)
+- Check “definition location + representative call destination” at [@@TOK_1_8394c928@@](/ide/index/)
 
 ### D) Find missing contracts with source search (quick recipe)
 ```powershell
@@ -318,3 +318,5 @@ If the four conditions below are satisfied, the “Pass contract” reinforcemen
 2. The DepthNormals/MotionVectors resource creation-consumption flow is confirmed in the RenderGraph Viewer.
 3. The same material operates without functional regression in the Deferred/Forward+/XR ON/OFF combination.
 4. Compared to `samples/urp/URP_LitCompatibleTemplate.shader`, the minimum set leaving only the necessary passes is documented.
+
+

@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const DEFAULT_CONFIG = {
-  generatedRoot: "book/generated",
   publicGeneratedRoot: "book/public/generated",
   versionPrefix: "urp-",
   versionDirPattern: "^urp-[^/]+$",
@@ -60,7 +59,6 @@ function mergeConfig(raw) {
     : [...DEFAULT_CONFIG.featuredShaderAliases];
 
   return {
-    generatedRoot: String(raw?.generatedRoot || DEFAULT_CONFIG.generatedRoot),
     publicGeneratedRoot: String(raw?.publicGeneratedRoot || DEFAULT_CONFIG.publicGeneratedRoot),
     versionPrefix: String(raw?.versionPrefix || DEFAULT_CONFIG.versionPrefix),
     versionDirPattern: String(raw?.versionDirPattern || DEFAULT_CONFIG.versionDirPattern),
@@ -115,4 +113,3 @@ export function buildVersionDir(config, version) {
 export function toPosixPath(value) {
   return String(value).replace(/\\/g, "/");
 }
-

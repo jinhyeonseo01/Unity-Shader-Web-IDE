@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.723Z",
+  "generatedAt": "2026-03-09T21:02:07.839Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9JbmNsdWRlL1NoYXBlTGlnaHRWYXJpYWJsZXMuaGxzbA",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/2D/Include/ShapeLightVariables.hlsl",
+  "displayPath": "<URP>/Shaders/2D/Include/ShapeLightVariables.hlsl",
   "language": "hlsl",
   "lineCount": 7,
   "source": "#ifndef SHAPE_LIGHT_VARIABLES\n#define SHAPE_LIGHT_VARIABLES\n\nhalf _HDREmulationScale;\n\n#endif\n",

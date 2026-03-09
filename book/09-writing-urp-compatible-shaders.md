@@ -16,13 +16,13 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Pass 태그/키워드/C
 
 이 4가지를 동시에 만족시키면, “URP 내장 Lit 계열과 같은 환경에서” 커스텀 셰이더가 안정적으로 동작합니다.
 
-## 9.0 정확 레퍼런스(Generated, URP 17.3.0)
+## 9.0 정확 레퍼런스(IDE, URP 17.3.0)
 
 이 챕터는 “개념 체크리스트”로 끝나지 않도록, 로컬 URP/Core 소스에서 자동 추출한 레퍼런스와 함께 읽는 것을 전제로 합니다.
 
-- Lit Pass/Include 맵: [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
-- 함수/구조체/매크로 인덱스: `book/generated/urp-17.3.0/symbols/*`
-- Lit 핵심 심볼 xref: [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- Lit Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
+- 함수/구조체/매크로 인덱스: `/ide/index/`
+- Lit 핵심 심볼 xref: [`/ide/index/`](/ide/index/)
 
 특히 Pass 계약(어떤 LightMode가 언제 소비되나)은 별도 챕터로 고정합니다.
 
@@ -67,7 +67,7 @@ URP는 Render Pass(파이프라인 단계)에서 **LightMode를 기준으로 Sha
 
 는 뜻입니다.
 
-URP 17.3.0의 `Lit.shader`가 실제로 포함하는 LightMode 9종(Generated 기준):
+URP 17.3.0의 `Lit.shader`가 실제로 포함하는 LightMode 9종(IDE 기준):
 
 | LightMode | 권장 분류 | 주 소비 단계(요약) | 비고 |
 |---|---|---|---|
@@ -83,7 +83,7 @@ URP 17.3.0의 `Lit.shader`가 실제로 포함하는 LightMode 9종(Generated �
 
 정확 include/엔트리/정의 위치:
 
-- [`book/generated/urp-lit-map.md`](book/generated/urp-lit-map.md)
+- [`/ide/graph/`](/ide/graph/)
 
 계약(언제/왜 소비되나) 상세:
 
@@ -182,7 +182,7 @@ URP 17.3.0에서 `Core.hlsl`은 사실상 “루트 include”입니다.
 - SRP Core(공통) include를 끌어옴(`Common.hlsl`, `Packing.hlsl` 등)
 - URP `Input.hlsl`을 include(전역 상수/구조체/유틸 기반)
 
-관련(정확 정의 위치는 generated 기준):
+관련(정확 정의 위치는 IDE 기준):
 
 - `USE_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/Core.hlsl`
 - `_CLUSTER_LIGHT_LOOP`: `<URP>/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl`
@@ -262,9 +262,9 @@ URP 제공 매크로/함수를 사용해 **클러스터 루프 경로**를 반�
 - Forward+에서 `GetAdditionalLightsCount()`가 0을 반환할 수 있음을 알고 있는가?  
   - 해결: `LIGHT_LOOP_BEGIN/END` 패턴 사용(URP 내부에서 Forward/Forward+ 루프를 매크로로 통일)
 
-정확 정의/참조 위치는 generated xref로 고정:
+정확 정의/참조 위치는 IDE Index로 고정:
 
-- [`book/generated/urp-17.3.0/xref/lit-key-symbols.md`](book/generated/urp-17.3.0/xref/lit-key-symbols.md)
+- [`/ide/index/`](/ide/index/)
 
 관련 공식 문서:
 
@@ -296,3 +296,5 @@ URP 제공 매크로/함수를 사용해 **클러스터 루프 경로**를 반�
 
 - Forward+ 추가 라이트 키워드/동작: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - SRP Batcher: https://docs.unity3d.com/Manual/SRPBatcher.html
+
+

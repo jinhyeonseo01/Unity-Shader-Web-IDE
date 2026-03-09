@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-09T16:34:23.785Z",
+  "generatedAt": "2026-03-09T21:02:07.912Z",
   "versionDir": "urp-17.3.0",
   "fileId": "<URP>/Shaders/XR/XRMirrorView.shader",
   "fileKey": "PFVSUD4vU2hhZGVycy9YUi9YUk1pcnJvclZpZXcuc2hhZGVy",
-  "routePath": "/generated/urp-17.3.0/code/URP/Shaders/XR/XRMirrorView.shader",
+  "displayPath": "<URP>/Shaders/XR/XRMirrorView.shader",
   "language": "shaderlab",
   "lineCount": 35,
   "source": "Shader \"Hidden/Universal Render Pipeline/XR/XRMirrorView\"\n{\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        HLSLINCLUDE\n            // Foveated rendering currently not supported in dxc on metal\n            #pragma never_use_dxc metal\n        ENDHLSL\n\n        Pass\n        {\n            ZWrite Off ZTest Always Blend Off Cull Off\n\n            HLSLPROGRAM\n                #pragma vertex VertQuad\n                #pragma fragment FragBilinear\n                #pragma multi_compile_local_fragment _ HDR_COLORSPACE_CONVERSION_AND_ENCODING\n                #pragma multi_compile_fragment _ DISABLE_TEXTURE2D_X_ARRAY\n\n                #if defined(DISABLE_TEXTURE2D_X_ARRAY)\n                #define SRC_TEXTURE2D_X_ARRAY 0\n                #else\n                #define SRC_TEXTURE2D_X_ARRAY 1\n                #endif\n                #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n                #include \"Packages/com.unity.render-pipelines.universal/Shaders/XR/XRMirrorView.hlsl\"\n            ENDHLSL\n        }\n    }\n\n    Fallback Off\n}\n",
