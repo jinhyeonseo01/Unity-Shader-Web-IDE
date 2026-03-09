@@ -1,17 +1,15 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import { getAllDocs, getDocByRelativePath } from "../../lib/docs";
+import { getDocsForLocale, getLocalizedDocByRelativePath } from "../../lib/docs";
 import { getSiteDescription, getSiteName } from "../../lib/site-config";
 import { isEnglishContentAvailable } from "../../lib/i18n";
-import { localizeDocForLocale } from "../../lib/generated-doc-localize";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
-const docs = getAllDocs();
-const homeDoc = getDocByRelativePath("index.md");
-const localizedHomeDoc = homeDoc ? localizeDocForLocale(homeDoc, "en") : null;
+const docs = getDocsForLocale("en");
+const homeDoc = getLocalizedDocByRelativePath("index.md", "en");
 
-const title = localizedHomeDoc?.title ?? getSiteName("en");
-const description = localizedHomeDoc?.description ?? getSiteDescription("en");
+const title = homeDoc?.title ?? getSiteName("en");
+const description = homeDoc?.description ?? getSiteDescription("en");
 const localizedContentAvailable = homeDoc
   ? isEnglishContentAvailable(homeDoc.relativePath)
   : false;

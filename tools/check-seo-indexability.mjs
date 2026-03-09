@@ -100,6 +100,16 @@ function readCanonicalHref(htmlSource) {
   return match?.[1]?.trim() || "";
 }
 
+function readTitleText(htmlSource) {
+  const match = htmlSource.match(/<title>([\s\S]*?)<\/title>/i);
+  return stripHtmlToText(match?.[1] || "");
+}
+
+function readFirstTagText(htmlSource, tagName) {
+  const match = htmlSource.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
+  return stripHtmlToText(match?.[1] || "");
+}
+
 function countTagOccurrences(htmlSource, tagName) {
   const matches = htmlSource.match(new RegExp(`<${tagName}\\b`, "gi"));
   return matches ? matches.length : 0;
@@ -108,6 +118,31 @@ function countTagOccurrences(htmlSource, tagName) {
 function hasJsonLdType(htmlSource, typeName) {
   const pattern = new RegExp(`"@type"\\s*:\\s*"${typeName}"`, "i");
   return pattern.test(htmlSource);
+}
+
+function findMarkerIndex(htmlSource, marker) {
+  return htmlSource.indexOf(marker);
+}
+
+function extractDocsSidebarShell(htmlSource) {
+  const match = htmlSource.match(
+    /<div[^>]*data-docs-sidebar-column[^>]*>[\s\S]*?<\/aside>/i,
+  );
+  return match?.[0] || "";
+}
+
+function stripHtmlToText(htmlSource) {
+  return String(htmlSource || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z0-9#]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function containsHangul(text) {
+  return /[\u3131-\u318e\uac00-\ud7a3]/i.test(text);
 }
 
 function checkIdeSeoShell(pathname, htmlSource, errors) {
@@ -126,16 +161,56 @@ function checkIdeSeoShell(pathname, htmlSource, errors) {
   }
 }
 
+function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
+  const mainIndex = findMarkerIndex(htmlSource, "data-docs-main");
+  if (mainIndex < 0) {
+    errors.push(`missing docs main marker: ${pathname}`);
+  }
+
+  const sidebarIndex = findMarkerIndex(htmlSource, "data-docs-sidebar-column");
+  if (sidebarIndex < 0) {
+    errors.push(`missing docs sidebar marker: ${pathname}`);
+  }
+
+  if (mainIndex >= 0 && sidebarIndex >= 0 && mainIndex > sidebarIndex) {
+    errors.push(`docs main content appears after sidebar shell: ${pathname}`);
+  }
+
+  const h1Count = countTagOccurrences(htmlSource, "h1");
+  if (h1Count !== 1) {
+    errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
+  }
+
+  if (locale === "en") {
+    const pageTitle = readTitleText(htmlSource);
+    if (!pageTitle) {
+      errors.push(`missing page title text on english docs/home route: ${pathname}`);
+    } else if (containsHangul(pageTitle)) {
+      errors.push(`english docs/home page title still contains Hangul: ${pathname}`);
+    }
+
+    const primaryHeading = readFirstTagText(htmlSource, "h1");
+    if (!primaryHeading) {
+      errors.push(`missing primary heading text on english docs/home route: ${pathname}`);
+    } else if (containsHangul(primaryHeading)) {
+      errors.push(`english docs/home primary heading still contains Hangul: ${pathname}`);
+    }
+
+    const sidebarShell = stripHtmlToText(extractDocsSidebarShell(htmlSource));
+    if (!sidebarShell) {
+      errors.push(`failed to extract docs sidebar shell: ${pathname}`);
+    } else if (containsHangul(sidebarShell)) {
+      errors.push(`english docs sidebar shell still contains Hangul: ${pathname}`);
+    }
+  }
+}
+
 function checkHomeIdeEmphasis(pathname, htmlSource, errors) {
   if (!htmlSource.includes("data-home-entry-gateway")) {
     errors.push(`missing homepage IDE entry gateway: ${pathname}`);
   }
   if (!htmlSource.includes("data-home-primary-ide-link")) {
     errors.push(`missing homepage primary IDE CTA: ${pathname}`);
-  }
-  const h1Count = countTagOccurrences(htmlSource, "h1");
-  if (h1Count !== 1) {
-    errors.push(`expected exactly one h1 on home route: ${pathname} (${h1Count})`);
   }
 }
 
@@ -230,6 +305,10 @@ function main() {
 
     if (policy.kind === "ide" && policy.workbenchPage === "code") {
       checkIdeSeoShell(url.pathname, htmlSource, errors);
+    }
+
+    if (policy.kind === "home" || policy.kind === "doc") {
+      checkDocsLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
     }
 
     if (policy.kind === "home") {

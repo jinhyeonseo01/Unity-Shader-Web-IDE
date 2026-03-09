@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import { normalizePathSlashes } from "./path-utils";
 import type { Locale } from "./i18n";
 import { t, type I18nTextKey } from "./i18n-text";
+import { localizeDocEntryForLocale } from "./docs-localization";
 import {
   toRoutePath,
 } from "./doc-routes";
@@ -74,6 +75,7 @@ const coreChapterBands: ChapterBand[] = [
 ];
 
 let docsCache: DocEntry[] | null = null;
+const localizedDocsCache = new Map<Locale, DocEntry[]>();
 
 export function getAllDocs(): DocEntry[] {
   if (docsCache) {
@@ -93,6 +95,29 @@ export function getAllDocs(): DocEntry[] {
 export function getDocByRelativePath(relativePath: string): DocEntry | undefined {
   const normalized = normalizePath(relativePath);
   return getAllDocs().find((doc) => doc.relativePath === normalized);
+}
+
+export function getDocsForLocale(locale: Locale = "ko"): DocEntry[] {
+  if (locale === "ko" || locale === "zh" || locale === "ja") {
+    return getAllDocs();
+  }
+
+  const cached = localizedDocsCache.get(locale);
+  if (cached) {
+    return cached;
+  }
+
+  const localizedDocs = getAllDocs().map((doc) => localizeDocEntry(doc, locale));
+  localizedDocsCache.set(locale, localizedDocs);
+  return localizedDocs;
+}
+
+export function getLocalizedDocByRelativePath(
+  relativePath: string,
+  locale: Locale = "ko",
+): DocEntry | undefined {
+  const normalized = normalizePath(relativePath);
+  return getDocsForLocale(locale).find((doc) => doc.relativePath === normalized);
 }
 
 export function groupDocsForSidebar(docs: DocEntry[], locale: Locale = "ko"): SidebarSection[] {
@@ -200,6 +225,10 @@ function readDescription(frontmatterDescription: unknown): string {
 
 function normalizePath(input: string): string {
   return normalizePathSlashes(input);
+}
+
+function localizeDocEntry(doc: DocEntry, locale: Locale): DocEntry {
+  return localizeDocEntryForLocale(doc, locale);
 }
 
 function classifySidebarBucket(relativePath: string): SidebarBucket {

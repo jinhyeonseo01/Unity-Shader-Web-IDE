@@ -34,6 +34,10 @@ export type TocItem = {
   text: string;
 };
 
+type RenderMarkdownOptions = {
+  stripLeadingH1?: boolean;
+};
+
 const markdown = new MarkdownIt({
   html: true,
   linkify: true,
@@ -126,15 +130,41 @@ export function renderMarkdown(
   markdownText: string,
   currentDocRelativePath: string,
   locale: Locale = "ko",
+  options?: RenderMarkdownOptions,
 ): {
   html: string;
   toc: TocItem[];
 } {
   const env = { currentDocRelativePath, locale };
-  const tokens = markdown.parse(markdownText, env) as LinkToken[];
+  const parsedTokens = markdown.parse(markdownText, env) as LinkToken[];
+  const tokens = options?.stripLeadingH1 ? stripLeadingPrimaryHeading(parsedTokens) : parsedTokens;
   const toc = extractToc(tokens);
   const html = markdown.renderer.render(tokens, markdown.options, env);
   return { html, toc };
+}
+
+function stripLeadingPrimaryHeading(tokens: LinkToken[]): LinkToken[] {
+  const headingStartIndex = tokens.findIndex(
+    (token) => token.type === "heading_open" && token.tag === "h1",
+  );
+  let normalizedTokens = tokens;
+
+  if (headingStartIndex >= 0) {
+    const headingEndIndex = tokens.findIndex(
+      (token, index) => index > headingStartIndex && token.type === "heading_close" && token.tag === "h1",
+    );
+    if (headingEndIndex >= 0) {
+      normalizedTokens = tokens.filter((_, index) => index < headingStartIndex || index > headingEndIndex);
+    }
+  }
+
+  for (const token of normalizedTokens) {
+    if ((token.type === "heading_open" || token.type === "heading_close") && token.tag === "h1") {
+      token.tag = "h2";
+    }
+  }
+
+  return normalizedTokens;
 }
 
 function rewriteTokenLink(token: LinkToken, currentDocRelativePath: string, locale: Locale): void {

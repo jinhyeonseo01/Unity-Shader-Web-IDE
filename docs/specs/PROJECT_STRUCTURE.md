@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-10
-spec_version: 6
+spec_version: 7
 ---
 
 # Project Structure Spec
@@ -44,8 +44,11 @@ This document keeps only the information needed to understand project architectu
 - Entry pages: `src/pages/**`
 - Layout shell: `src/layouts/DocsLayout.astro`
 - Sidebar/TOC: `src/components/SidebarNav.astro`, `src/components/TocPanel.astro`
-- Markdown/doc routing: `src/lib/docs.ts`, `src/lib/doc-routes.ts`, `src/lib/markdown.ts`
+- Markdown/doc routing: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`, `src/lib/markdown.ts`
 - Shared SEO helpers (canonical/hreflang/locale metadata): `src/lib/seo.ts`
+- Locale-aware docs shell shaping for indexable English routes is centralized in `src/lib/docs-localization.ts` and consumed through `src/lib/docs.ts#getDocsForLocale()`.
+- `DocsLayout.astro` owns the primary page `h1` for docs/home routes and emits `<main data-docs-main>` before sidebar chrome for SEO verification.
+- Docs/home markdown rendering strips the leading body `h1` on route pages so the layout header remains the only primary heading.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 

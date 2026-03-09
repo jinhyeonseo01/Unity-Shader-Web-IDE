@@ -2,6 +2,17 @@
 
 ## 2026-03-10
 
+- Refactored docs locale-shell shaping after the SEO tranche:
+  - extracted English docs shell-title/description fallback logic into `src/lib/docs-localization.ts`
+  - removed the duplicated page-level relocalization step so English docs page metadata/header/nav all use the same locale-aware `DocEntry`
+  - extended `check:seo-indexability` to fail when sitemap-targeted English docs/home `<title>` or primary `h1` still contain Hangul
+  - fixed the previously unnoticed drift where some English docs pages still rendered mixed-language page titles/headings despite a normalized English sidebar
+- Implemented SEO tranche 2 for docs/home HTML structure and English locale shell consistency:
+  - reordered `DocsLayout` to emit docs/home `<main>` before sidebar chrome in the HTML source while preserving the current desktop layout
+  - made the docs/home layout header the only primary `h1` by stripping the first route markdown `h1` and demoting later body `h1` tokens to `h2`
+  - introduced `getDocsForLocale()` and switched localized docs plus `/en/` home to locale-aware English docs catalogs
+  - added deterministic English fallback shell titles and Hangul-free shell descriptions for partially localized docs without changing body translation policy
+  - extended `check:seo-indexability` to verify docs/home main-first DOM markers, single-`h1` ownership, and Hangul-free sidebar shell text for sitemap-targeted English docs
 - Implemented the IDE main-surface SEO tranche:
   - fixed the `/ide/` vs `/ide/index/` sitemap helper collision with exact IDE route matching
   - made home + `/ide*` required-route presence part of `check:seo-indexability`

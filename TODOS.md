@@ -2,69 +2,35 @@
 
 ## Pending
 
-### 2026-03-10 - Rework docs HTML hierarchy so unique page content leads the DOM and search snippets
+### 2026-03-10 - Decide whether fallback `zh` / `ja` docs should keep base-shell nav text or gain locale-aware shell shaping
 
-- Priority: `P1_SOON`
+- Priority: `P2_LATER`
 - What remains:
-  - Move the docs `<main>` content before the sidebar/nav shell in DOM order while preserving the current visual layout with CSS/grid.
-  - Demote the sidebar brand heading from `h1` and remove duplicate primary headings across `DocsLayout`, `HomeEntryGateway`, and markdown-generated content.
-  - Reduce how much repeated global boilerplate appears before page-specific copy in built HTML for home, chapter, and generated pages.
+  - Decide whether the current `zh` / `ja` fallback docs should keep reusing the base Korean docs catalog for sidebar/nav shell text, or whether they need locale-aware shell titles/labels similar to the new English path.
+  - If the locale policy changes, extend `getDocsForLocale()` and the SEO verification rules without duplicating doc-localization logic.
+  - Document the intended policy explicitly so future route/indexability changes do not accidentally turn mixed-language fallback pages into public search surfaces.
 - Why deferred:
-  - This requires layout/template restructuring plus regression checks across the homepage, regular docs, generated indexes, and accessibility behavior.
+  - The current tranche only needed to fix indexable English routes. `zh` / `ja` fallback docs remain `noindex` and are excluded from sitemap output, so their mixed-language shell is not currently a blocking SEO signal.
 - Objective:
-  - Strengthen page-topic clarity for indexing, title/snippet extraction, and homepage/brand recognition by making unique content dominant in the raw HTML.
+  - Keep locale-surface behavior intentional instead of leaving `zh` / `ja` shell text as an undocumented byproduct of the English-only localization path.
 - Relevant context:
-  - `src/layouts/DocsLayout.astro`
-  - `src/components/HomeEntryGateway.astro`
-  - `dist/index.html`
-  - `dist/generated/urp-17.3.0/symbols/functions/index.html`
-  - `dist/zh/generated/urp-17.3.0/symbols/functions/index.html`
-  - `DocsLayout` currently renders the sidebar `<aside>` before `<main>`, and the sidebar contains site branding, description, quick links, and large nav trees.
-  - Built homepage HTML shows global shell content and long navigation blocks before the page-specific header/body.
-  - The homepage currently ends up with multiple strong headings: sidebar `h1`, layout header `h1`, and `HomeEntryGateway` `h1`.
-  - Generated pages expose a similar pattern: sidebar `h1` first, then layout header `h1`, then markdown body content.
-- Scope:
-  - Docs layout DOM order, heading semantics, homepage hero heading level, and the CSS/order changes needed to preserve the current UI.
-- Current state or attempted approach:
-  - The visual shell is polished, but the rendered HTML emphasizes reusable navigation and site chrome ahead of the unique document body.
-  - This is consistent with the user's symptom that even exact site-name/description queries do not strongly resolve to the homepage.
-- Known blockers or open questions:
-  - Need to decide whether the layout-level title block should remain on pages where markdown already starts with its own top heading.
-  - Need to preserve accessibility, keyboard navigation, and sticky sidebar behavior when DOM order changes.
-  - Indexable English pages currently ship large Korean sidebar/nav blocks because localized doc pages pass the base `docs` list into `groupDocsForSidebar()`, so DOM-order cleanup should be paired with locale-appropriate nav text or a reduced nav surface.
-- Most natural next step:
-  - Prototype a main-first DOM with CSS-driven visual ordering, then inspect built HTML for a single primary heading and earlier page-specific copy on home/generated pages.
-
-### 2026-03-10 - Localize indexable non-Korean docs consistently so raw HTML does not mix locale shell with Korean nav/body blocks
-
-- Priority: `P1_SOON`
-- What remains:
-  - Ensure indexable English docs render locale-appropriate sidebar/navigation titles instead of base Korean `DocEntry.title` values.
-  - Decide whether non-default locales should receive fully localized nav metadata, selectively reduced nav chrome, or page-class-specific suppression until translations exist.
-  - Recheck built `en/**` pages so raw HTML language signals line up with `lang`, `hreflang`, title, description, and visible navigation copy.
-- Why deferred:
-  - This review surfaced it as a structural SEO issue, but it is not as immediately blocking as the `/ide` sitemap regression.
-- Objective:
-  - Prevent indexable locale variants from sending mixed-language DOM signals that weaken hreflang quality and snippet/topic extraction.
-- Relevant context:
-  - `src/lib/localized-doc-page.ts`
   - `src/lib/docs.ts`
-  - `src/lib/generated-doc-localize.ts`
+  - `src/lib/localized-doc-page.ts`
   - `src/layouts/DocsLayout.astro`
-  - `buildLocalizedDocStaticPaths()` passes `docs = getAllDocs()` unchanged into localized page props.
-  - `groupDocsForSidebar()` renders `DocEntry.title` from the base docs catalog, so indexable English pages still output Korean chapter/link titles in the sidebar.
-  - `localizeDocForLocale()` localizes the current page payload, but not the surrounding docs collection used for nav.
-  - Built `dist/en/00-getting-started/index.html` shows English metadata and article copy but a large Korean sidebar/nav block before the article body.
+  - `tools/check-seo-indexability.mjs`
+  - `getDocsForLocale()` now localizes the docs catalog only for `en`; `ko`, `zh`, and `ja` still return the base docs catalog.
+  - `check:seo-indexability` now enforces Hangul-free sidebar shell text only for sitemap-targeted English docs/home routes.
+  - `zh` / `ja` routes are intentionally buildable for navigation fallback but non-indexable by current sitemap/canonical policy.
 - Scope:
-  - Localized docs data shaping, sidebar grouping/title generation, and locale-specific docs shell rendering.
+  - Locale-aware docs catalog policy for fallback locales, docs shell rendering, and any future SEO verification expansion for those routes.
 - Current state or attempted approach:
-  - Fallback `zh`/`ja` pages are intentionally `noindex`, so their mixed-language body is acceptable for navigation fallback.
-  - English pages are indexable, which makes the remaining Korean nav boilerplate materially relevant to search quality.
+  - English was handled first because it is indexable and materially affected public search quality.
+  - No localization work was added for `zh` / `ja` shell titles in this tranche.
 - Known blockers or open questions:
-  - Need to decide whether to localize only titles/descriptions or fully localize section grouping metadata and imported/generated labels too.
-  - Need to avoid duplicating doc-localization logic in both page content and sidebar shaping.
+  - It is still undecided whether `zh` / `ja` should remain fallback navigation surfaces only or move toward fuller locale-specific docs shells.
+  - If they remain `noindex`, full shell localization may not be worth the maintenance cost.
 - Most natural next step:
-  - Introduce a locale-aware docs catalog for sidebar rendering on indexable locales, then inspect built English pages to confirm the DOM is no longer dominated by Korean nav copy.
+  - Set an explicit policy for fallback locales before widening `getDocsForLocale()` beyond English.
 
 ### 2026-03-10 - Tighten low-signal page indexing policy and add repeatable search visibility checks
 
@@ -186,6 +152,45 @@
   - If numbers confirm the overhead, prototype a cached request context for completion + definition first before migrating diagnostics.
 
 ## Completed
+
+### 2026-03-10 - Refactor docs locale-shell shaping into a single source of truth
+
+- Priority: `P3_NICE`
+- Outcome:
+  - Extracted English docs shell localization/fallback-title logic into `src/lib/docs-localization.ts` so `src/lib/docs.ts` no longer mixes file collection/sidebar grouping with locale-specific shell heuristics.
+  - Removed the duplicated page-level relocalization step in `src/lib/localized-doc-page.ts`; English docs page metadata, header `h1`, and sidebar/current-page/chapter-nav shell text now all flow from the same locale-aware `DocEntry`.
+  - Extended `check:seo-indexability` so sitemap-targeted English docs/home routes also fail if the page `<title>` or primary `h1` still contain Hangul.
+- Context:
+  - `src/lib/docs.ts`
+  - `src/lib/docs-localization.ts`
+  - `src/lib/localized-doc-page.ts`
+  - `tools/check-seo-indexability.mjs`
+  - `dist/en/06-command-buffer-and-context/index.html`
+- Notes:
+  - This refactor also fixed the previously unnoticed drift where some English page titles/headings still used mixed-language override titles even after the sidebar had been normalized.
+  - `pnpm check`, `pnpm build`, and `pnpm check:seo-indexability` passed after the refactor.
+
+### 2026-03-10 - SEO tranche 2: main-first docs DOM plus full English nav/shell localization for indexable routes
+
+- Priority: `P1_SOON`
+- Outcome:
+  - Reordered `DocsLayout` so docs/home routes now emit `<main data-docs-main>` before the sidebar shell in source order while preserving the current desktop visual layout with CSS grid placement.
+  - Kept the layout header as the canonical primary `h1` on docs/home routes and normalized route markdown so the first body `h1` is stripped and later body `h1` tokens are demoted to `h2`.
+  - Added a locale-aware docs catalog path via `getDocsForLocale()` and switched localized docs pages plus `/en/` home to use English shell titles/navigation instead of the base Korean docs list.
+  - Added deterministic English fallback shell titles and Hangul-free shell descriptions when no clean English metadata exists, without trying to machine-translate body content.
+  - Extended `check:seo-indexability` to validate docs/home main-first DOM markers, single-`h1` ownership, and Hangul-free sidebar shell text on sitemap-targeted English docs.
+- Context:
+  - `src/layouts/DocsLayout.astro`
+  - `src/lib/docs.ts`
+  - `src/lib/localized-doc-page.ts`
+  - `src/lib/markdown.ts`
+  - `src/pages/[...slug].astro`
+  - `src/pages/en/index.astro`
+  - `tools/check-seo-indexability.mjs`
+  - `dist/en/00-getting-started/index.html`
+- Notes:
+  - `pnpm check`, `pnpm build`, and `pnpm check:seo-indexability` passed after this tranche.
+  - `pnpm build` still prints the pre-existing `markdown-it-attrs` post-build error after Astro reports a completed build; that follow-up remains pending separately.
 
 ### 2026-03-10 - Restore `/ide` sitemap eligibility and harden IDE/home SEO surface verification
 

@@ -19,7 +19,9 @@ export async function getStaticPaths() {
     .filter((doc) => doc.routePath !== "/")
     .map((doc) => {
       const slug = routePathToSlug(doc.routePath);
-      const rendered = renderMarkdown(doc.content, doc.relativePath, "ko");
+      const rendered = renderMarkdown(doc.content, doc.relativePath, "ko", {
+        stripLeadingH1: true,
+      });
       return {
         params: { slug },
         props: {

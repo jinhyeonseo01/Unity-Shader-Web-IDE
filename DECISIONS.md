@@ -41,3 +41,30 @@
   - `/ide` remains immediately usable on first load without a visible marketing gate.
   - Homepage copy and CTA now need to carry the "this site's core is the IDE" message clearly.
   - Future SEO work should evaluate `/ide` and `/` together as a paired search surface rather than trying to make `/ide` itself do both jobs.
+
+## 2026-03-10 - Docs/home routes use a main-first layout shell and locale-aware English nav metadata
+
+- Status: Accepted
+- Context: docs/home routes were emitting large sidebar chrome before page-unique content, and indexable English docs reused the base Korean docs catalog for sidebar/current-page/chapter-nav text. That weakened snippet/topic extraction and left `lang=\"en\"` pages with mixed-language raw HTML.
+- Decision:
+  - `DocsLayout.astro` owns the canonical primary `h1` on docs/home routes and emits `<main data-docs-main>` before sidebar chrome.
+  - Route markdown rendering strips the first body `h1` on docs/home pages and demotes later body `h1` tokens to `h2` so the layout header stays the only primary heading.
+  - Indexable English docs routes use a locale-aware docs catalog through `getDocsForLocale(\"en\")`, and shell titles/descriptions are sanitized independently from full body-translation availability.
+  - `check:seo-indexability` should verify docs/home main-first DOM markers, single-`h1` ownership, and Hangul-free sidebar shell text for sitemap-targeted English docs.
+- Consequences:
+  - Search engines now encounter page-specific docs/home content before large nav chrome in the HTML source.
+  - English sidebar/header/chapter-nav shell text no longer depends on the base Korean docs catalog.
+  - `zh` / `ja` fallback docs remain on the base docs catalog until a later locale-surface policy decision is made.
+
+## 2026-03-10 - English docs page shell and nav shell must share one locale-aware source of truth
+
+- Status: Accepted
+- Context: after the first docs SEO tranche, the English sidebar/nav shell used `getDocsForLocale("en")`, but localized page props still re-ran `localizeDocForLocale()` separately. That let some mixed-language English override titles survive in the page `<title>` and primary `h1` even when the sidebar had already been normalized.
+- Decision:
+  - Centralize English docs shell localization in `src/lib/docs-localization.ts`.
+  - `getDocsForLocale("en")` is the source of truth for English docs shell metadata, fallback title shaping, and localized content selection.
+  - Localized docs pages should reuse that locale-aware `DocEntry` directly for page title/description/content instead of running a second independent localization pass.
+  - `check:seo-indexability` should verify English docs/home `<title>`, primary `h1`, and sidebar shell text together.
+- Consequences:
+  - English docs page metadata/header/nav can no longer drift apart silently.
+  - Future fallback-locale work can extend one localization boundary instead of patching multiple page/shell paths.

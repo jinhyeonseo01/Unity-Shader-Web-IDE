@@ -1,9 +1,8 @@
 import type { DocEntry } from "./docs";
-import { getAllDocs } from "./docs";
+import { getDocsForLocale } from "./docs";
 import { routePathToSlug } from "./doc-routes";
 import { renderMarkdown, type TocItem } from "./markdown";
 import { isLocalizedContentAvailable, type Locale } from "./i18n";
-import { localizeDocForLocale } from "./generated-doc-localize";
 
 export type LocalizedDocPageLocale = Exclude<Locale, "ko">;
 
@@ -18,22 +17,23 @@ export type LocalizedDocPageProps = {
 };
 
 export function buildLocalizedDocStaticPaths(locale: LocalizedDocPageLocale) {
-  const docs = getAllDocs();
+  const docs = getDocsForLocale(locale);
 
   return docs
     .filter((doc) => doc.routePath !== "/")
     .map((doc) => {
       const slug = routePathToSlug(doc.routePath);
-      const localized = localizeDocForLocale(doc, locale);
-      const rendered = renderMarkdown(localized.content, doc.relativePath, locale);
+      const rendered = renderMarkdown(doc.content, doc.relativePath, locale, {
+        stripLeadingH1: true,
+      });
       const localizedContentAvailable = isLocalizedContentAvailable(doc.relativePath, locale);
       return {
         params: { slug },
         props: {
           docs,
           doc,
-          localizedTitle: localized.title,
-          localizedDescription: localized.description,
+          localizedTitle: doc.title,
+          localizedDescription: doc.description,
           html: rendered.html,
           toc: rendered.toc,
           localizedContentAvailable,
