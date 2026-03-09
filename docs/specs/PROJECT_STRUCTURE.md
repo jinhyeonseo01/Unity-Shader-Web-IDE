@@ -1,8 +1,8 @@
 ---
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
-updated: 2026-03-09
-spec_version: 5
+updated: 2026-03-10
+spec_version: 6
 ---
 
 # Project Structure Spec
@@ -61,6 +61,7 @@ This document keeps only the information needed to understand project architectu
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
+- Canonical public IDE route family is `/ide*` only.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 
 ### 3.3 Reference Graph Runtime

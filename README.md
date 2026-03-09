@@ -50,12 +50,12 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 
 ### 사용자용 가이드
 
-사이트 첫 화면(`/`, `/en/`, `/zh/`, `/ja/`)은 두 진입점으로 시작합니다.
+사이트 첫 화면(`/`, `/en/`, `/zh/`, `/ja/`)은 **`/ide`를 핵심 surface로 설명하고 그쪽으로 유도하는 구조**입니다.
 
 1. `Unity Web Shader IDE`:
-- 실제 코드 탐색/검색/그래프/워크스페이스 편집
+- 이 사이트의 대표 product page이며, 실제 코드 탐색/검색/그래프/워크스페이스 편집의 중심 진입점
 2. `학습 로드맵`:
-- 문서 순서 기반 학습
+- `/ide`를 어떤 순서로 읽고 활용할지 안내하는 보조 학습 흐름
 
 IDE에서 자주 쓰는 탭:
 
@@ -87,6 +87,7 @@ pnpm dev
 - 생성 파이프라인: `pnpm gen:all`
 - 권장 검증:
   - `pnpm check:intellisense-v2`
+  - `pnpm check:seo-indexability`
   - `pnpm check:ide-layout`
   - `pnpm check:refgraph-layout`
   - `pnpm check:refgraph-primary`

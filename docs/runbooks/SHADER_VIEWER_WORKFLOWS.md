@@ -1,7 +1,7 @@
 ---
 title: Shader Viewer Workflows
 description: Task-oriented runbooks extracted from canonical specs.
-updated: 2026-03-09
+updated: 2026-03-10
 doc_type: workflow-skill
 ---
 
@@ -52,8 +52,9 @@ If root `Packages/` is incomplete:
 
 1. `pnpm check`
 2. `pnpm check:shader-viewer-index-v2`
-3. `pnpm build`
-4. Spot-check routes:
+3. `pnpm check:seo-indexability`
+4. `pnpm build`
+5. Spot-check routes:
    - `/ide/`
    - `/ide/workspaces/`
    - `/ide/docs/`

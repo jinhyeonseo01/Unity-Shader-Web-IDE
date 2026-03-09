@@ -2,41 +2,6 @@
 
 ## Pending
 
-### 2026-03-10 - Align sitemap output with canonical/indexable URLs and actual locale coverage
-
-- Priority: `P1_SOON`
-- What remains:
-  - Stop emitting sitemap URLs that later render `noindex` or canonicalize to a different locale URL.
-  - Derive localized route inclusion from actual content availability instead of only locale-prefixed route existence.
-  - Add a post-build assertion that every sitemap URL is indexable and points to its intended canonical target.
-- Why deferred:
-  - This turn was a diagnosis/backlog pass only. Fixing it touches route generation, multilingual fallback policy, and build validation.
-- Objective:
-  - Remove contradictory discovery signals that currently ask Google to crawl many URLs that the page itself says not to index.
-- Relevant context:
-  - `astro.config.mjs`
-  - `src/lib/localized-doc-page.ts`
-  - `src/lib/i18n.ts`
-  - `src/lib/seo.ts`
-  - `src/pages/en/[...slug].astro`
-  - `src/pages/zh/[...slug].astro`
-  - `src/pages/ja/[...slug].astro`
-  - `includeInSitemap()` currently returns `true` for every non-`/en` path plus selected `/en/**` paths.
-  - `buildLocalizedDocStaticPaths()` emits localized pages for every doc regardless of whether the locale has real content.
-  - `buildDocsSeoMetadata()` marks fallback locale pages as `noindex,follow` and canonicalizes them back to the default Korean URL.
-  - Local audit on the built site found `128` sitemap URLs whose rendered HTML contains `meta name="robots" content="noindex,follow,max-image-preview:large"`.
-  - Google Search Central says sitemaps should contain the URLs you want shown in Search and should prefer canonical URLs rather than every duplicate/fallback path.
-- Scope:
-  - Sitemap filter, localized static path generation, fallback-locale robots/canonical policy, and any build-time validation used to catch regressions.
-- Current state or attempted approach:
-  - The current implementation keeps unavailable `zh` / `ja` doc routes reachable with localized shell UI, but they intentionally canonicalize to Korean and mark themselves `noindex`.
-  - That fallback behavior is structurally reasonable for manual navigation, but the sitemap currently advertises those same URLs as discovery targets.
-- Known blockers or open questions:
-  - Need a single source of truth for "indexable locale variant".
-  - Need to decide whether unavailable locale pages should stop building entirely, remain buildable but stay off sitemap, or stay accessible only through manual navigation/search UI.
-- Most natural next step:
-  - Introduce an `isIndexableLocaleVariant(doc, locale)` helper, reuse it in static path generation and sitemap inclusion, then validate the built sitemap against rendered robots/canonical tags.
-
 ### 2026-03-10 - Rework docs HTML hierarchy so unique page content leads the DOM and search snippets
 
 - Priority: `P1_SOON`
@@ -66,8 +31,40 @@
 - Known blockers or open questions:
   - Need to decide whether the layout-level title block should remain on pages where markdown already starts with its own top heading.
   - Need to preserve accessibility, keyboard navigation, and sticky sidebar behavior when DOM order changes.
+  - Indexable English pages currently ship large Korean sidebar/nav blocks because localized doc pages pass the base `docs` list into `groupDocsForSidebar()`, so DOM-order cleanup should be paired with locale-appropriate nav text or a reduced nav surface.
 - Most natural next step:
   - Prototype a main-first DOM with CSS-driven visual ordering, then inspect built HTML for a single primary heading and earlier page-specific copy on home/generated pages.
+
+### 2026-03-10 - Localize indexable non-Korean docs consistently so raw HTML does not mix locale shell with Korean nav/body blocks
+
+- Priority: `P1_SOON`
+- What remains:
+  - Ensure indexable English docs render locale-appropriate sidebar/navigation titles instead of base Korean `DocEntry.title` values.
+  - Decide whether non-default locales should receive fully localized nav metadata, selectively reduced nav chrome, or page-class-specific suppression until translations exist.
+  - Recheck built `en/**` pages so raw HTML language signals line up with `lang`, `hreflang`, title, description, and visible navigation copy.
+- Why deferred:
+  - This review surfaced it as a structural SEO issue, but it is not as immediately blocking as the `/ide` sitemap regression.
+- Objective:
+  - Prevent indexable locale variants from sending mixed-language DOM signals that weaken hreflang quality and snippet/topic extraction.
+- Relevant context:
+  - `src/lib/localized-doc-page.ts`
+  - `src/lib/docs.ts`
+  - `src/lib/generated-doc-localize.ts`
+  - `src/layouts/DocsLayout.astro`
+  - `buildLocalizedDocStaticPaths()` passes `docs = getAllDocs()` unchanged into localized page props.
+  - `groupDocsForSidebar()` renders `DocEntry.title` from the base docs catalog, so indexable English pages still output Korean chapter/link titles in the sidebar.
+  - `localizeDocForLocale()` localizes the current page payload, but not the surrounding docs collection used for nav.
+  - Built `dist/en/00-getting-started/index.html` shows English metadata and article copy but a large Korean sidebar/nav block before the article body.
+- Scope:
+  - Localized docs data shaping, sidebar grouping/title generation, and locale-specific docs shell rendering.
+- Current state or attempted approach:
+  - Fallback `zh`/`ja` pages are intentionally `noindex`, so their mixed-language body is acceptable for navigation fallback.
+  - English pages are indexable, which makes the remaining Korean nav boilerplate materially relevant to search quality.
+- Known blockers or open questions:
+  - Need to decide whether to localize only titles/descriptions or fully localize section grouping metadata and imported/generated labels too.
+  - Need to avoid duplicating doc-localization logic in both page content and sidebar shaping.
+- Most natural next step:
+  - Introduce a locale-aware docs catalog for sidebar rendering on indexable locales, then inspect built English pages to confirm the DOM is no longer dominated by Korean nav copy.
 
 ### 2026-03-10 - Tighten low-signal page indexing policy and add repeatable search visibility checks
 
@@ -98,6 +95,33 @@
   - Need to decide whether imported external notes should ever compete with curated first-party learning pages in search.
 - Most natural next step:
   - After fixing sitemap/indexability and DOM hierarchy, review Search Console coverage for `/` and define an explicit index allowlist by content class.
+
+### 2026-03-10 - Investigate the `markdown-it-attrs` post-build error that still prints after a successful Astro build
+
+- Priority: `P2_LATER`
+- What remains:
+  - Isolate which markdown document or token pattern triggers `markdown-it-attrs: Error in pattern 'tables tbody calculate': Cannot read properties of null (reading 'colsnum')`.
+  - Decide whether the right fix is content cleanup, plugin guard/ordering change, or replacing `markdown-it-attrs` behavior for the affected construct.
+  - Confirm localized-doc generation can run without the noisy post-build stack trace.
+- Why deferred:
+  - The SEO tranche needed route/indexability correctness first, and `pnpm build` still completed successfully with valid sitemap output.
+- Objective:
+  - Remove noisy build-time errors and verify the markdown pipeline is not silently producing inconsistent localized doc output.
+- Relevant context:
+  - `src/lib/markdown.ts`
+  - `src/lib/localized-doc-page.ts`
+  - `book/**`
+  - `pnpm build` on 2026-03-10 still printed the `markdown-it-attrs` TypeError after Astro reported `Complete!`, with the stack flowing through `renderMarkdown()` and `buildLocalizedDocStaticPaths()`.
+- Scope:
+  - Markdown plugin configuration/order, offending markdown content, and localized-doc rendering paths.
+- Current state or attempted approach:
+  - No instrumentation was added in this tranche; build correctness was verified via final `dist` output and `pnpm check:seo-indexability`.
+  - The error appears after build completion, so it is currently noisy but not blocking.
+- Known blockers or open questions:
+  - The specific offending document has not been isolated yet.
+  - It is not yet known whether the plugin error is purely cosmetic or indicates skipped/partial token transforms on some pages.
+- Most natural next step:
+  - Instrument `renderMarkdown()` or binary-search the localized docs set to identify the triggering file, then decide whether to patch content, plugin config, or plugin choice.
 
 ### 2026-03-10 - Replace synchronous diagnostics fan-out with a dirty-file scheduler and incremental caches
 
@@ -162,6 +186,57 @@
   - If numbers confirm the overhead, prototype a cached request context for completion + definition first before migrating diagnostics.
 
 ## Completed
+
+### 2026-03-10 - Restore `/ide` sitemap eligibility and harden IDE/home SEO surface verification
+
+- Priority: `P0_NOW`
+- Outcome:
+  - Fixed the SEO route-policy collision by classifying IDE workbench routes with exact-path matching instead of collapsing `/ide/index/` onto `/ide/`.
+  - Restored `/ide/`, `/en/ide/`, `/zh/ide/`, and `/ja/ide/` as required sitemap routes and codified that requirement in `check:seo-indexability`.
+  - Extended `check:seo-indexability` to validate IDE code-route shell markers (`data-ide-seo-shell`, `data-shader-viewer-v2-root`, `WebApplication` JSON-LD) and homepage IDE entry markers (`data-home-entry-gateway`, `data-home-primary-ide-link`) in built HTML.
+  - Reworked the IDE HTML shell so the code route keeps the strong `WebApplication` structured data, while IDE subpages downgrade to lighter `WebPage` structured data with breadcrumb context.
+  - Reframed the homepage body around `/ide` as the primary product surface and demoted the docs sidebar brand heading so the home route now renders a single primary `h1`.
+- Context:
+  - `tools/_lib/seo-route-policy.mjs`
+  - `tools/check-seo-indexability.mjs`
+  - `src/layouts/IdeLayout.astro`
+  - `src/components/HomeEntryGateway.astro`
+  - `src/layouts/DocsLayout.astro`
+  - `src/lib/ide-seo.ts`
+  - `src/pages/index.astro`
+  - `src/pages/en/index.astro`
+  - `src/pages/zh/index.astro`
+  - `src/pages/ja/index.astro`
+  - `dist/sitemap-0.xml`
+- Notes:
+  - `pnpm check`, `pnpm build`, and `pnpm check:seo-indexability` passed for this tranche.
+  - `pnpm build` still prints the pre-existing `markdown-it-attrs` post-build error after Astro reports a completed build; that follow-up remains pending separately.
+
+### 2026-03-10 - Canonicalize IDE public routes to `/ide` and align sitemap/indexability signals
+
+- Priority: `P1_SOON`
+- Outcome:
+  - Removed public `src/pages/**/viewer*.astro` route files so `/ide` is the only IDE page family.
+  - Added a shared SEO route/indexability policy helper and switched `astro.config.mjs` sitemap filtering to that single source of truth.
+  - Kept fallback `zh` / `ja` docs buildable, but excluded non-indexable fallback locale pages and noncanonical IDE subroutes from sitemap output.
+  - Added `pnpm check:seo-indexability` to validate sitemap URLs, rendered `robots`/canonical tags, removed legacy route artifacts, and public-doc route mentions.
+  - Added a `prebuild` clean step so deleted route pages do not linger in `dist`.
+- Context:
+  - `astro.config.mjs`
+  - `package.json`
+  - `tools/_lib/seo-route-policy.mjs`
+  - `tools/check-seo-indexability.mjs`
+  - `tools/clean-build-output.mjs`
+  - `src/pages/viewer.astro`
+  - `src/pages/viewer-v2.astro`
+  - `src/pages/en/viewer.astro`
+  - `src/pages/en/viewer-v2.astro`
+  - `README.md`
+  - `docs/specs/**`
+  - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
+- Notes:
+  - `pnpm build` and `pnpm check:seo-indexability` passed after the clean-build change.
+  - `pnpm build` still prints the pre-existing `markdown-it-attrs` post-build error after Astro reports a completed build; that follow-up remains pending separately.
 
 ### 2026-03-10 - Add cancellation and stale-response coalescing to the LS request path
 

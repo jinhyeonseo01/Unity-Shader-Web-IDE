@@ -1,87 +1,184 @@
 ---
-import type { Locale } from "../lib/i18n";
+import { withLocalePrefix, type Locale } from "../lib/i18n";
+import { getIdePageRoute, type IdeLocale } from "../lib/ide-page-config";
 
 interface Props {
   locale: Locale;
-  ideHref: string;
-  roadmapHref: string;
 }
 
-const { locale, ideHref, roadmapHref } = Astro.props as Props;
-
-const COPY_BY_LOCALE: Record<Locale, {
+type GatewayCopy = {
   eyebrow: string;
   title: string;
   description: string;
-  ideTitle: string;
-  ideDescription: string;
-  ideAction: string;
+  primaryTitle: string;
+  primaryDescription: string;
+  primaryAction: string;
+  secondaryAction: string;
   roadmapTitle: string;
   roadmapDescription: string;
   roadmapAction: string;
-}> = {
+  capabilityLabel: string;
+  capabilityItems: string[];
+  flowLabel: string;
+  flowSteps: Array<{ label: string; href: string }>;
+  supportLinks: Array<{ label: string; href: string }>;
+};
+
+const { locale } = Astro.props as Props;
+const ideLocale = locale as IdeLocale;
+const ideHref = getIdePageRoute(ideLocale, "code");
+const workspacesHref = getIdePageRoute(ideLocale, "edit");
+const graphHref = getIdePageRoute(ideLocale, "graph");
+const docsHref = getIdePageRoute(ideLocale, "docs");
+const quickStartHref = withLocalePrefix("/00-getting-started", locale);
+const roadmapHref = withLocalePrefix("/00-roadmap", locale);
+
+const COPY_BY_LOCALE: Record<Locale, GatewayCopy> = {
   ko: {
-    eyebrow: "시작하기",
-    title: "학습 경로를 선택하세요",
+    eyebrow: "Main Surface",
+    title: "이 사이트의 핵심은 Unity Web Shader IDE입니다",
     description:
-      "Unity Web Shader IDE로 바로 들어가거나, 로드맵 순서대로 URP 렌더링과 셰이더 학습을 시작할 수 있습니다.",
-    ideTitle: "Unity Web Shader IDE",
-    ideDescription:
-      "URP/Core 셰이더를 웹에서 탐색하고 정의 이동·자동완성·시맨틱 하이라이팅 인텔리센스로 빠르게 분석할 수 있는 Shader Viewer V2 IDE입니다.",
-    ideAction: "IDE 열기",
-    roadmapTitle: "학습 로드맵",
+      "문서 허브보다 먼저 `/ide`에서 실제 URP/Core 셰이더를 읽고, 정의/참조 이동과 자동완성, 그래프, 문서를 한 흐름으로 이어가도록 설계된 학습 플랫폼입니다.",
+    primaryTitle: "Unity Web Shader IDE로 바로 시작",
+    primaryDescription:
+      "최신 Unity 6 URP/Core/HLSL 셰이더를 웹에서 즉시 열고, Intellisense와 시맨틱 하이라이트, 심볼 탐색으로 구조를 빠르게 파악합니다.",
+    primaryAction: "IDE 열기",
+    secondaryAction: "Workspaces 열기",
+    roadmapTitle: "로드맵은 IDE 사용 순서를 안내합니다",
     roadmapDescription:
-      "기초부터 파이프라인 실전, 기술 심화까지 권장 순서로 구성된 학습 트랙을 확인합니다.",
+      "빠른 시작과 학습 로드맵을 따라가며 `/ide`의 코드, 그래프, 문서 탭을 어떤 순서로 써야 하는지 연결해서 학습합니다.",
     roadmapAction: "로드맵 보기",
+    capabilityLabel: "IDE로 할 수 있는 일",
+    capabilityItems: [
+      "URP/Core 셰이더 원본을 바로 열어 코드 구조를 읽기",
+      "F12·Shift+F12·자동완성으로 정의/참조 흐름 추적",
+      "Index·Graph·Documents로 심볼과 include 관계 확장 탐색",
+      "Workspaces에서 가상 Assets 파일을 만들고 ZIP으로 가져오기/내보내기",
+    ],
+    flowLabel: "추천 학습 흐름",
+    flowSteps: [
+      { label: "Quick Start", href: quickStartHref },
+      { label: "IDE", href: ideHref },
+      { label: "Graph", href: graphHref },
+      { label: "Documents", href: docsHref },
+    ],
+    supportLinks: [
+      { label: "Workspaces", href: workspacesHref },
+      { label: "Documents", href: docsHref },
+      { label: "로드맵", href: roadmapHref },
+    ],
   },
   en: {
-    eyebrow: "Start",
-    title: "Choose Your Entry Point",
+    eyebrow: "Main Surface",
+    title: "The core of this site is the Unity Web Shader IDE",
     description:
-      "Jump directly into the Unity Web Shader IDE, or follow the structured roadmap to study URP rendering and shaders in sequence.",
-    ideTitle: "Unity Web Shader IDE",
-    ideDescription:
-      "Unity Shader Web IDE for URP/Core analysis with go-to-definition, completion, and semantic highlighting powered by Shader Viewer V2.",
-    ideAction: "Open IDE",
-    roadmapTitle: "Learning Roadmap",
+      "This site is structured around `/ide` first, so you can read real URP/Core shader code and move through definitions, references, graph views, and docs in one connected learning flow.",
+    primaryTitle: "Start directly in Unity Web Shader IDE",
+    primaryDescription:
+      "Open the latest Unity 6 URP/Core/HLSL shaders in the browser and study them with Intellisense, semantic highlighting, symbol search, and graph navigation.",
+    primaryAction: "Open IDE",
+    secondaryAction: "Open Workspaces",
+    roadmapTitle: "The roadmap explains how to use the IDE well",
     roadmapDescription:
-      "Follow the recommended study flow from foundations to pipeline practice and deep-dive tracks.",
+      "Use Quick Start and the learning roadmap to understand when to move from `/ide` code reading into graph, documents, and workspace experimentation.",
     roadmapAction: "View Roadmap",
+    capabilityLabel: "What you can do in the IDE",
+    capabilityItems: [
+      "Open real URP/Core shader source and inspect the structure immediately",
+      "Use go-to-definition, references, and completion to follow symbol flow",
+      "Expand understanding with Index, Graph, and Documents side by side",
+      "Create virtual Assets files in Workspaces and move them with ZIP import/export",
+    ],
+    flowLabel: "Suggested learning flow",
+    flowSteps: [
+      { label: "Quick Start", href: quickStartHref },
+      { label: "IDE", href: ideHref },
+      { label: "Graph", href: graphHref },
+      { label: "Documents", href: docsHref },
+    ],
+    supportLinks: [
+      { label: "Workspaces", href: workspacesHref },
+      { label: "Documents", href: docsHref },
+      { label: "Roadmap", href: roadmapHref },
+    ],
   },
   zh: {
-    eyebrow: "开始",
-    title: "选择你的入口",
+    eyebrow: "Main Surface",
+    title: "这个站点的核心是 Unity Web Shader IDE",
     description:
-      "你可以直接进入 Unity Web Shader IDE，或按照学习路线图循序学习 URP 渲染与着色器。",
-    ideTitle: "Unity Web Shader IDE",
-    ideDescription:
-      "用于 URP/Core 分析的 Unity Shader Web IDE，提供定义跳转、自动补全与语义高亮（Shader Viewer V2）。",
-    ideAction: "打开 IDE",
-    roadmapTitle: "学习路线图",
+      "站点优先围绕 `/ide` 组织，让你先阅读真实的 URP/Core 着色器代码，再把定义跳转、引用、图谱与文档连成一条学习路径。",
+    primaryTitle: "直接进入 Unity Web Shader IDE",
+    primaryDescription:
+      "在浏览器中打开最新 Unity 6 URP/Core/HLSL 着色器，并借助 Intellisense、语义高亮、符号搜索与图谱导航进行学习。",
+    primaryAction: "打开 IDE",
+    secondaryAction: "打开 Workspaces",
+    roadmapTitle: "路线图负责解释如何使用 IDE",
     roadmapDescription:
-      "按照推荐顺序，从基础到管线实践再到技术深潜进行学习。",
+      "通过 Quick Start 与学习路线图，理解何时从 `/ide` 的代码阅读切换到图谱、文档与工作区实验。",
     roadmapAction: "查看路线图",
+    capabilityLabel: "你可以在 IDE 中完成",
+    capabilityItems: [
+      "直接打开真实 URP/Core 着色器源码并理解结构",
+      "使用定义跳转、引用与自动补全追踪符号流",
+      "结合 Index、Graph、Documents 扩展理解",
+      "在 Workspaces 创建虚拟 Assets 文件并进行 ZIP 导入导出",
+    ],
+    flowLabel: "推荐学习流程",
+    flowSteps: [
+      { label: "Quick Start", href: quickStartHref },
+      { label: "IDE", href: ideHref },
+      { label: "Graph", href: graphHref },
+      { label: "Documents", href: docsHref },
+    ],
+    supportLinks: [
+      { label: "Workspaces", href: workspacesHref },
+      { label: "Documents", href: docsHref },
+      { label: "路线图", href: roadmapHref },
+    ],
   },
   ja: {
-    eyebrow: "開始",
-    title: "学習の入口を選択",
+    eyebrow: "Main Surface",
+    title: "このサイトの中心は Unity Web Shader IDE です",
     description:
-      "Unity Web Shader IDE に直接進むか、ロードマップに沿って URP レンダリングとシェーダーを段階的に学べます。",
-    ideTitle: "Unity Web Shader IDE",
-    ideDescription:
-      "URP/Core 解析向けの Unity Shader Web IDE。定義ジャンプ、補完、セマンティックハイライトを提供します。",
-    ideAction: "IDE を開く",
-    roadmapTitle: "学習ロードマップ",
+      "このサイトはまず `/ide` から使う構成で、実際の URP/Core シェーダーコードを読みながら、定義ジャンプ・参照・グラフ・文書を一つの学習導線としてつなげます。",
+    primaryTitle: "Unity Web Shader IDE から直接始める",
+    primaryDescription:
+      "最新 Unity 6 URP/Core/HLSL シェーダーをブラウザで開き、Intellisense、セマンティックハイライト、シンボル検索、グラフ移動で学習できます。",
+    primaryAction: "IDE を開く",
+    secondaryAction: "Workspaces を開く",
+    roadmapTitle: "ロードマップは IDE の使い方を案内します",
     roadmapDescription:
-      "基礎からパイプライン実践、技術ディープダイブまで推奨順で学習できます。",
+      "Quick Start と学習ロードマップを使って、`/ide` のコード読解から graph、documents、workspace 実験へ移る順序を理解します。",
     roadmapAction: "ロードマップを見る",
+    capabilityLabel: "IDE でできること",
+    capabilityItems: [
+      "実際の URP/Core シェーダーソースを開いて構造を把握する",
+      "定義ジャンプ・参照・補完でシンボルの流れを追う",
+      "Index・Graph・Documents を並行して使い理解を広げる",
+      "Workspaces で仮想 Assets ファイルを作り ZIP 入出力で持ち運ぶ",
+    ],
+    flowLabel: "推奨学習フロー",
+    flowSteps: [
+      { label: "Quick Start", href: quickStartHref },
+      { label: "IDE", href: ideHref },
+      { label: "Graph", href: graphHref },
+      { label: "Documents", href: docsHref },
+    ],
+    supportLinks: [
+      { label: "Workspaces", href: workspacesHref },
+      { label: "Documents", href: docsHref },
+      { label: "ロードマップ", href: roadmapHref },
+    ],
   },
 };
 
 const copy = COPY_BY_LOCALE[locale];
 ---
 
-<section class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-white/88 p-5 shadow-[0_30px_75px_-46px_rgba(13,24,39,0.58)] sm:p-7">
+<section
+  data-home-entry-gateway
+  class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-white/88 p-5 shadow-[0_30px_75px_-46px_rgba(13,24,39,0.58)] sm:p-7"
+>
   <div
     class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(73,131,224,0.24),transparent_44%),radial-gradient(circle_at_100%_100%,rgba(29,169,132,0.18),transparent_42%)]"
     aria-hidden="true"
@@ -91,34 +188,58 @@ const copy = COPY_BY_LOCALE[locale];
     <p class="inline-flex items-center rounded-full border border-accent/30 bg-white/85 px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent-ink">
       {copy.eyebrow}
     </p>
-    <h1 class="mt-3 font-display text-[1.9rem] leading-[1.08] tracking-tight text-ink sm:text-[2.25rem]">
+    <h2 class="mt-3 max-w-4xl font-display text-[1.85rem] leading-[1.08] tracking-tight text-ink sm:text-[2.25rem]">
       {copy.title}
-    </h1>
+    </h2>
     <p class="mt-3 max-w-3xl text-[0.95rem] leading-7 text-muted sm:text-base">
       {copy.description}
     </p>
 
-    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+    <div class="mt-6 grid gap-4 lg:grid-cols-[1.3fr_0.95fr]">
       <article class="group relative overflow-hidden rounded-2xl border border-accent/35 bg-gradient-to-br from-white via-accent-soft/40 to-accent-soft/80 p-5 shadow-[0_22px_52px_-34px_rgba(28,68,122,0.6)]">
         <div class="absolute right-4 top-4 rounded-full border border-accent/30 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-accent-ink">
-          IDE
+          /ide
         </div>
-        <h2 class="pr-14 font-display text-[1.3rem] leading-tight text-ink">{copy.ideTitle}</h2>
-        <p class="mt-2 text-sm leading-6 text-muted">{copy.ideDescription}</p>
-        <a
-          href={ideHref}
-          class="mt-4 inline-flex items-center rounded-xl border border-accent/35 bg-white/94 px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/55 hover:bg-white"
-        >
-          {copy.ideAction}
-          <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">↗</span>
-        </a>
+        <h3 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.primaryTitle}</h3>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-muted">{copy.primaryDescription}</p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a
+            href={ideHref}
+            data-home-primary-ide-link
+            class="inline-flex items-center rounded-xl border border-accent/35 bg-white/94 px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/55 hover:bg-white"
+          >
+            {copy.primaryAction}
+            <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">↗</span>
+          </a>
+          <a
+            href={workspacesHref}
+            class="inline-flex items-center rounded-xl border border-line/80 bg-white/92 px-4 py-2 text-sm font-semibold text-ink shadow-sm transition-all hover:-translate-y-px hover:border-accent/35 hover:bg-accent-soft/45"
+          >
+            {copy.secondaryAction}
+          </a>
+        </div>
+
+        <div class="mt-5 rounded-2xl border border-white/70 bg-white/70 p-4">
+          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent-ink">
+            {copy.capabilityLabel}
+          </p>
+          <ul class="mt-3 grid gap-2 text-sm leading-6 text-muted sm:grid-cols-2">
+            {copy.capabilityItems.map((item) => (
+              <li class="flex gap-2">
+                <span class="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </article>
 
       <article class="group relative overflow-hidden rounded-2xl border border-emerald-300/45 bg-gradient-to-br from-white via-emerald-50/80 to-cyan-50/75 p-5 shadow-[0_22px_52px_-34px_rgba(14,73,66,0.44)]">
         <div class="absolute right-4 top-4 rounded-full border border-emerald-300/45 bg-white/92 px-2.5 py-1 font-mono text-[0.66rem] font-semibold tracking-[0.12em] text-emerald-900">
-          DOCS
+          FLOW
         </div>
-        <h2 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.roadmapTitle}</h2>
+        <h3 class="pr-16 font-display text-[1.3rem] leading-tight text-ink">{copy.roadmapTitle}</h3>
         <p class="mt-2 text-sm leading-6 text-muted">{copy.roadmapDescription}</p>
         <a
           href={roadmapHref}
@@ -127,6 +248,35 @@ const copy = COPY_BY_LOCALE[locale];
           {copy.roadmapAction}
           <span class="ml-2 text-base leading-none transition-transform group-hover:translate-x-0.5">→</span>
         </a>
+
+        <div class="mt-5 rounded-2xl border border-white/70 bg-white/78 p-4">
+          <p class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-emerald-900">
+            {copy.flowLabel}
+          </p>
+          <ol class="mt-3 grid gap-2">
+            {copy.flowSteps.map((step, index) => (
+              <li class="flex items-center gap-3 rounded-xl border border-line/70 bg-white/86 px-3 py-2">
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-900 text-xs font-semibold text-white">
+                  {index + 1}
+                </span>
+                <a href={step.href} class="min-w-0 text-sm font-semibold text-ink hover:text-emerald-900">
+                  {step.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          {copy.supportLinks.map((link) => (
+            <a
+              href={link.href}
+              class="rounded-full border border-line/80 bg-white/92 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-emerald-400/55 hover:bg-emerald-50"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
       </article>
     </div>
   </div>

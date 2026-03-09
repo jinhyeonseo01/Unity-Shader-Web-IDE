@@ -8,18 +8,24 @@ status: ready
 ## Current State
 
 - No active in-progress implementation is open.
-- Last completed work unit on 2026-03-10: LS request cancellation/stale-response coalescing for interactive IntelliSense reads (`completion`, `hover`, `definition`, `references`, `signature help`, `semantic tokens`) across protocol, client, bootstrap, worker, and runtime spec.
-- Completed an SEO/indexability audit on 2026-03-10 after a report that the site is not surfacing well on Google for exact site-name/description queries.
-- The strongest confirmed structural issues are:
-  - sitemap entries that point to pages which later self-declare `noindex` or canonicalize elsewhere
-  - docs/home HTML that renders large sidebar boilerplate before page-unique content
-  - duplicate primary-heading signals across shell and page body
-- Based on that audit, the highest-value next execution point is SEO sitemap/indexability cleanup before broader search-visibility tuning. IntelliSense diagnostics scheduling remains pending, but it is no longer the immediate next task.
+- Last completed work unit on 2026-03-10: `/ide` primary-surface SEO hardening plus homepage IDE-emphasis rework.
+- `/viewer` and `/viewer-v2` public page routes were removed from `src/pages/**`; `/ide` is now the only public IDE route family.
+- Sitemap eligibility now comes from a shared SEO route policy helper, and fallback `zh` / `ja` doc pages remain buildable but are no longer advertised as indexable sitemap targets.
+- `/ide/`, `/en/ide/`, `/zh/ide/`, and `/ja/ide/` are back in sitemap as required canonical discovery routes, with `check:seo-indexability` asserting their presence explicitly.
+- IDE code routes now keep the strong `WebApplication` structured-data contract, while IDE subpages use lighter `WebPage` structured data and breadcrumb context so they do not compete with `/ide`.
+- The homepage body now frames `/ide` as the site's core product surface through `HomeEntryGateway`, and the docs sidebar brand heading is no longer an `h1`.
+- Added `pnpm check:seo-indexability` plus a `prebuild` clean step so deleted route artifacts do not linger in `dist` and invalidate SEO verification.
+- The most visible remaining SEO/html issues are now outside the IDE route family:
+  - docs/home DOM order still renders sidebar chrome before page-unique content
+  - indexable English docs still emit large Korean sidebar/nav blocks in raw HTML
+- Indexable English docs still emit large Korean sidebar/nav blocks in raw HTML because localized pages reuse the base docs catalog for sidebar rendering.
+- A pre-existing `markdown-it-attrs` post-build error still prints after Astro reports a completed build; this tranche did not investigate that Markdown pipeline issue.
+- With the IDE canonical surface repaired, the next high-value SEO task is broader docs DOM/locale cleanup rather than more `/ide` route surgery. IntelliSense diagnostics scheduling remains pending, but it is no longer the immediate next task.
 
 ## Next Execution Point
 
 1. Read `AGENT_RULES.md`, `TODOS.md`, `CHANGELOG_AGENT.md`, and `DECISIONS.md`.
-2. Open `astro.config.mjs`, `src/lib/seo.ts`, `src/lib/localized-doc-page.ts`, `src/lib/i18n.ts`, and `src/layouts/DocsLayout.astro`.
-3. Start with the highest-value pending SEO item in `TODOS.md`: align sitemap output with canonical/indexable URLs and actual locale coverage.
-4. Validate the built sitemap against rendered `robots` / canonical tags, then inspect built home/generated HTML to confirm DOM order and heading hierarchy.
-5. After sitemap/indexability cleanup, move to the docs DOM-hierarchy item before broader index-policy tuning or the deferred IntelliSense diagnostics work.
+2. Open `src/layouts/DocsLayout.astro`, `src/components/HomeEntryGateway.astro`, `src/lib/localized-doc-page.ts`, and `src/lib/docs.ts`.
+3. Rework docs DOM hierarchy so unique page content leads the HTML before large sidebar chrome, while preserving the visual layout with CSS ordering.
+4. Localize indexable English sidebar/nav text so `lang="en"` pages stop emitting large Korean nav blocks in raw HTML.
+5. Validate with `pnpm check`, `pnpm build`, and `pnpm check:seo-indexability`, then inspect representative built pages (`/`, `/en/`, generated docs) for heading count and DOM ordering.

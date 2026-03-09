@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-09
-spec_version: 8
+updated: 2026-03-10
+spec_version: 10
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -36,8 +36,10 @@ Non-scope: v1 viewer bootstrap.
   - `/ja/ide/index/`
   - `/ja/ide/graph/`
   - `/ja/ide/docs/`
-- Legacy `/viewer` and `/viewer-v2` routes redirect to locale-matching `/ide` targets.
-- Legacy redirect routes must stay out of sitemap emission and should expose `noindex,follow` with canonical target hints.
+- `/ide*` is the only public IDE route family.
+- No legacy viewer-route aliases remain in app route surfaces.
+- `/ide/`, `/en/ide/`, `/zh/ide/`, `/ja/ide/` are the primary IDE discovery routes and must remain required sitemap targets.
+- `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, but they are secondary to the code route in search/discovery priority.
 
 ## 2. Architecture
 
@@ -207,7 +209,7 @@ Notifications:
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Graph (`/ide/graph`, `/en/ide/graph`, `/zh/ide/graph`, `/ja/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
 - Graph host/runtime event contract is centralized in `src/scripts/shader-viewer-v2/graph/events.ts` (`shader-refgraph:set-root`) to keep bootstrap and graph runtime in sync.
-- Graph node file-link action in IDE host must navigate to v2 code viewer route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `file` query for the selected node file.
+- Graph node file-link action in IDE host must navigate to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `file` query for the selected node file.
 - Workbench page-id alias parsing (`viewer/workspaces/symbol-index/reference-graph/documents`) is centralized in `state/workbench-state.ts` and reused by bootstrap/share-link flows.
 - Graph page applies focus layout mode so include-graph canvas can use full main width while side file/outline panels are hidden.
 - Main workbench grid keeps fixed row ownership (`toolbar`, `tabs`, `workbench`, `footer`) even when page-specific rows are hidden.
@@ -231,6 +233,8 @@ Notifications:
 - IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
 - IDE route HTML should publish social preview image metadata (`og:image`, `twitter:image`) using shared site OG asset (`/images/ogImage.jpg`) and `twitter:card=summary_large_image`; file asset URLs must not append a trailing slash.
 - IDE route HTML shell should expose a `<noscript>` fallback summary for non-JS crawlers/basic browsers, including representative URP/Core shader file IDs and route links (`code/workspaces/index/graph/docs`).
+- IDE code route (`/ide/` + locale variants) should publish `WebApplication` structured data and act as the canonical product surface for crawler discovery.
+- IDE secondary routes (`workspaces/index/graph/docs`) should publish lighter `WebPage`-level structured data plus breadcrumb context, not compete with the code route as equivalent app surfaces.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
@@ -247,7 +251,8 @@ Notifications:
   - Documents page renders a heading-based TOC sidebar that auto-enables on sufficient docs-surface width and auto-hides on narrow widths.
   - TOC active marker follows scroll with offset-aware tolerance and applies bottom-range closest-heading snap so click-jump + top spacing stay consistent even near document end.
 - Initial IDE HTML should keep an off-screen SEO/accessibility scaffold outside the JS root:
-  - hidden `h1` using the route SEO title
+  - a single hidden `h1` using the route SEO title
+  - short summary text and feature bullets for the active route
   - crawlable related links (`home`, `quick start`, `roadmap`, IDE subpages)
   - `application/ld+json` describing the IDE as a `WebApplication` plus localized breadcrumb data
 

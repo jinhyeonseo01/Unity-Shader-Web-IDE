@@ -1,0 +1,297 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const DEFAULT_LOCALE = "ko";
+const SUPPORTED_LOCALES = ["ko", "en", "zh", "ja"];
+const INDEXABLE_HOME_LOCALES = new Set(SUPPORTED_LOCALES);
+const IDE_PAGE_ROUTES = {
+  ko: {
+    code: "/ide/",
+    edit: "/ide/workspaces/",
+    index: "/ide/index/",
+    graph: "/ide/graph/",
+    docs: "/ide/docs/",
+  },
+  en: {
+    code: "/en/ide/",
+    edit: "/en/ide/workspaces/",
+    index: "/en/ide/index/",
+    graph: "/en/ide/graph/",
+    docs: "/en/ide/docs/",
+  },
+  zh: {
+    code: "/zh/ide/",
+    edit: "/zh/ide/workspaces/",
+    index: "/zh/ide/index/",
+    graph: "/zh/ide/graph/",
+    docs: "/zh/ide/docs/",
+  },
+  ja: {
+    code: "/ja/ide/",
+    edit: "/ja/ide/workspaces/",
+    index: "/ja/ide/index/",
+    graph: "/ja/ide/graph/",
+    docs: "/ja/ide/docs/",
+  },
+};
+const REMOVED_LEGACY_ROUTE_PATHS = new Set([
+  "/viewer/",
+  "/viewer-v2/",
+  "/en/viewer/",
+  "/en/viewer-v2/",
+]);
+const REQUIRED_SITEMAP_ROUTE_PATHS = SUPPORTED_LOCALES.flatMap((locale) => [
+  locale === DEFAULT_LOCALE ? "/" : `/${locale}/`,
+  IDE_PAGE_ROUTES[locale].code,
+]);
+
+let docsRouteIndexCache = null;
+let ideRouteLookupCache = null;
+
+function splitPathSuffix(pathname) {
+  const normalized = String(pathname || "/").trim();
+  if (!normalized) return { pathOnly: "/", suffix: "" };
+  const match = normalized.match(/^([^?#]*)([?#].*)?$/);
+  const pathOnly = match?.[1] || "/";
+  const suffix = match?.[2] || "";
+  return { pathOnly, suffix };
+}
+
+function decodePathname(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function normalizeRoutePath(pathname) {
+  const { pathOnly, suffix } = splitPathSuffix(pathname);
+  const raw = decodePathname(String(pathOnly || "/").trim());
+  if (!raw || raw === "/") return `/${suffix}`;
+  const segments = raw.replace(/^\/+|\/+$/g, "");
+  if (!segments) return `/${suffix}`;
+  if (segments.endsWith("/index")) {
+    return `/${segments.slice(0, -"/index".length)}/${suffix}`;
+  }
+  return `/${segments}/${suffix}`;
+}
+
+export function normalizeExactRoutePath(pathname) {
+  const { pathOnly, suffix } = splitPathSuffix(pathname);
+  const raw = decodePathname(String(pathOnly || "/").trim());
+  if (!raw || raw === "/") return `/${suffix}`;
+  const segments = raw.replace(/^\/+|\/+$/g, "");
+  if (!segments) return `/${suffix}`;
+  return `/${segments}/${suffix}`;
+}
+
+function stripLocalePrefix(pathname) {
+  const normalized = normalizeRoutePath(pathname);
+  for (const locale of SUPPORTED_LOCALES) {
+    if (locale === DEFAULT_LOCALE) continue;
+    const prefix = `/${locale}`;
+    if (normalized === prefix || normalized === `${prefix}/`) {
+      return { locale, baseRoutePath: "/" };
+    }
+    if (normalized.startsWith(`${prefix}/`)) {
+      return {
+        locale,
+        baseRoutePath: normalizeRoutePath(normalized.slice(prefix.length)),
+      };
+    }
+  }
+  return { locale: DEFAULT_LOCALE, baseRoutePath: normalized };
+}
+
+function toRoutePath(relativePath) {
+  const normalized = String(relativePath || "").replace(/\\/g, "/").replace(/\.md$/i, "");
+  if (normalized.toLowerCase() === "index") {
+    return "/";
+  }
+  if (normalized.toLowerCase().endsWith("/index")) {
+    return `/${normalized.slice(0, -"/index".length)}/`;
+  }
+  return `/${normalized}`;
+}
+
+function getDocsRouteIndex() {
+  if (docsRouteIndexCache) {
+    return docsRouteIndexCache;
+  }
+
+  const docsRoot = path.join(process.cwd(), "book");
+  const routePathToRelativePath = new Map();
+  const relativePathToRoutePath = new Map();
+
+  const collectDocs = (currentDir, relativeDir = "") => {
+    if (!fs.existsSync(currentDir)) return;
+    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
+
+    for (const entry of entries) {
+      if (entry.name === ".vitepress" || entry.name === "i18n") {
+        continue;
+      }
+
+      const absolutePath = path.join(currentDir, entry.name);
+      const relativePath = relativeDir
+        ? path.posix.join(relativeDir, entry.name)
+        : entry.name;
+
+      if (entry.isDirectory()) {
+        collectDocs(absolutePath, relativePath);
+        continue;
+      }
+
+      if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".md")) {
+        continue;
+      }
+
+      const normalizedRelativePath = relativePath.replace(/\\/g, "/");
+      const routePath = normalizeRoutePath(toRoutePath(normalizedRelativePath));
+      routePathToRelativePath.set(routePath, normalizedRelativePath);
+      relativePathToRoutePath.set(normalizedRelativePath, routePath);
+    }
+  };
+
+  collectDocs(docsRoot);
+  docsRouteIndexCache = {
+    routePathToRelativePath,
+    relativePathToRoutePath,
+  };
+  return docsRouteIndexCache;
+}
+
+function getIdeRouteLookup() {
+  if (ideRouteLookupCache) {
+    return ideRouteLookupCache;
+  }
+
+  const lookup = new Map();
+  for (const locale of SUPPORTED_LOCALES) {
+    const pageRoutes = IDE_PAGE_ROUTES[locale];
+    for (const [page, routePath] of Object.entries(pageRoutes)) {
+      lookup.set(normalizeExactRoutePath(routePath), {
+        locale,
+        workbenchPage: page,
+      });
+    }
+  }
+  ideRouteLookupCache = lookup;
+  return ideRouteLookupCache;
+}
+
+export function isLocalizedContentAvailable(relativePath, locale) {
+  if (locale === DEFAULT_LOCALE) return true;
+
+  const normalized = String(relativePath || "").replace(/\\/g, "/").trim();
+  if (!normalized) return false;
+
+  if ((locale === "zh" || locale === "ja") && normalized === "index.md") {
+    return true;
+  }
+
+  if (locale === "en" && normalized.startsWith("generated/")) {
+    return true;
+  }
+
+  const overridePath = path.join(process.cwd(), "book", "i18n", locale, ...normalized.split("/"));
+  return fs.existsSync(overridePath);
+}
+
+export function getSeoRoutePolicy(pathname) {
+  const exactPath = normalizeExactRoutePath(pathname);
+  const normalizedPath = normalizeRoutePath(pathname);
+
+  if (REMOVED_LEGACY_ROUTE_PATHS.has(exactPath)) {
+    return {
+      pathname: exactPath,
+      locale: null,
+      baseRoutePath: null,
+      relativePath: null,
+      kind: "removed-legacy",
+      workbenchPage: null,
+      localizedContentAvailable: false,
+      indexable: false,
+      sitemapEligible: false,
+      reason: "removed-legacy-route",
+    };
+  }
+
+  const ideRoute = getIdeRouteLookup().get(exactPath);
+  if (ideRoute) {
+    const isCodeRoute = ideRoute.workbenchPage === "code";
+    return {
+      pathname: exactPath,
+      locale: ideRoute.locale,
+      baseRoutePath: IDE_PAGE_ROUTES.ko[ideRoute.workbenchPage],
+      relativePath: null,
+      kind: "ide",
+      workbenchPage: ideRoute.workbenchPage,
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: isCodeRoute,
+      reason: isCodeRoute ? "primary-ide-route" : "secondary-ide-route",
+    };
+  }
+
+  const { locale, baseRoutePath } = stripLocalePrefix(normalizedPath);
+  if (baseRoutePath === "/" && INDEXABLE_HOME_LOCALES.has(locale)) {
+    return {
+      pathname: normalizedPath,
+      locale,
+      baseRoutePath,
+      relativePath: "index.md",
+      kind: "home",
+      workbenchPage: null,
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: true,
+      reason: "localized-home-route",
+    };
+  }
+
+  const relativePath = getDocsRouteIndex().routePathToRelativePath.get(baseRoutePath) || null;
+  if (relativePath) {
+    const localizedContentAvailable = isLocalizedContentAvailable(relativePath, locale);
+    const indexable = locale === DEFAULT_LOCALE ? true : localizedContentAvailable;
+    return {
+      pathname: normalizedPath,
+      locale,
+      baseRoutePath,
+      relativePath,
+      kind: "doc",
+      workbenchPage: null,
+      localizedContentAvailable,
+      indexable,
+      sitemapEligible: indexable,
+      reason: indexable ? "indexable-doc-route" : "fallback-locale-doc-route",
+    };
+  }
+
+  return {
+    pathname: normalizedPath,
+    locale,
+    baseRoutePath,
+    relativePath: null,
+    kind: "unknown",
+    workbenchPage: null,
+    localizedContentAvailable: false,
+    indexable: false,
+    sitemapEligible: false,
+    reason: "unknown-route",
+  };
+}
+
+export function isSitemapEligiblePath(pathname) {
+  return getSeoRoutePolicy(pathname).sitemapEligible;
+}
+
+export function getRemovedLegacyRoutePaths() {
+  return [...REMOVED_LEGACY_ROUTE_PATHS];
+}
+
+export function getRequiredSitemapRoutePaths() {
+  return [...REQUIRED_SITEMAP_ROUTE_PATHS];
+}

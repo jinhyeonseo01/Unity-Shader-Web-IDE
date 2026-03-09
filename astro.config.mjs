@@ -1,41 +1,13 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
+import { isSitemapEligiblePath } from "./tools/_lib/seo-route-policy.mjs";
 
 const siteUrl = (process.env.SITE_URL || "https://uslearn.clerindev.com").replace(/\/+$/, "");
 const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 
 function includeInSitemap(page) {
-  const pathname = new URL(page).pathname;
-  // Skip legacy meta-refresh redirect placeholders so the IDE routes stay canonical.
-  if (
-    pathname === "/viewer" ||
-    pathname === "/viewer/" ||
-    pathname === "/viewer-v2" ||
-    pathname === "/viewer-v2/" ||
-    pathname === "/en/viewer" ||
-    pathname === "/en/viewer/" ||
-    pathname === "/en/viewer-v2" ||
-    pathname === "/en/viewer-v2/"
-  ) {
-    return false;
-  }
-
-  if (!pathname.startsWith("/en")) return true;
-
-  if (pathname === "/en" || pathname === "/en/") return true;
-  if (pathname === "/en/ide" || pathname === "/en/ide/") return true;
-  if (pathname.startsWith("/en/generated/")) return true;
-
-  const match = pathname.match(/^\/en\/(\d{2})-/);
-  if (match) {
-    const chapter = Number(match[1]);
-    if (!Number.isNaN(chapter) && chapter >= 0 && chapter <= 22) {
-      return true;
-    }
-  }
-
-  return false;
+  return isSitemapEligiblePath(new URL(page).pathname);
 }
 
 export default defineConfig({

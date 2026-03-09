@@ -3,14 +3,11 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
 import { getAllDocs, getDocByRelativePath } from "../../lib/docs";
 import { getSiteDescription, getSiteName } from "../../lib/site-config";
 import { isEnglishContentAvailable } from "../../lib/i18n";
-import { withLocalePrefix } from "../../lib/i18n";
 import { localizeDocForLocale } from "../../lib/generated-doc-localize";
-import { getIdePageRoute } from "../../lib/ide-page-config";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const docs = getAllDocs();
 const homeDoc = getDocByRelativePath("index.md");
-const roadmapDoc = getDocByRelativePath("00-roadmap.md");
 const localizedHomeDoc = homeDoc ? localizeDocForLocale(homeDoc, "en") : null;
 
 const title = localizedHomeDoc?.title ?? getSiteName("en");
@@ -18,8 +15,6 @@ const description = localizedHomeDoc?.description ?? getSiteDescription("en");
 const localizedContentAvailable = homeDoc
   ? isEnglishContentAvailable(homeDoc.relativePath)
   : false;
-const ideHref = getIdePageRoute("en", "code");
-const roadmapHref = withLocalePrefix(roadmapDoc?.routePath || "/00-roadmap/", "en");
 ---
 
 <DocsLayout
@@ -33,5 +28,5 @@ const roadmapHref = withLocalePrefix(roadmapDoc?.routePath || "/00-roadmap/", "e
   currentPathLabel="book/index.md"
   tocItems={[]}
 >
-  <HomeEntryGateway locale="en" ideHref={ideHref} roadmapHref={roadmapHref} />
+  <HomeEntryGateway locale="en" />
 </DocsLayout>

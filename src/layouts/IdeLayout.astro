@@ -22,7 +22,6 @@ import {
 } from "../lib/ide-page-config";
 import {
   getViewerHelpCatalog,
-  type ViewerHelpCatalog,
   type ViewerHelpLocale,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
 
@@ -162,41 +161,57 @@ const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
 }));
 const ideCodeUrl = toAbsoluteSeoUrl(getIdePageRoute(locale, "code"), Astro.site, Astro.url, "route");
 const ideStructuredData = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "@id": `${canonicalUrl}#webapp`,
-    name: seoScaffoldText.appLabel,
-    alternateName: seoTitle,
-    url: canonicalUrl,
-    description: seoDescription,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Any",
-    browserRequirements: seoScaffoldText.browserRequirements,
-    inLanguage: htmlLang,
-    isAccessibleForFree: true,
-    image: seoImageUrl,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: getSiteName(locale),
-      url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
-      logo: {
-        "@type": "ImageObject",
-        url: seoLogoUrl,
+  workbenchPage === "code"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": `${canonicalUrl}#webapp`,
+        name: seoScaffoldText.appLabel,
+        alternateName: seoTitle,
+        url: canonicalUrl,
+        description: seoDescription,
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Any",
+        browserRequirements: seoScaffoldText.browserRequirements,
+        inLanguage: htmlLang,
+        isAccessibleForFree: true,
+        image: seoImageUrl,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        publisher: {
+          "@type": "Organization",
+          name: getSiteName(locale),
+          url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+          logo: {
+            "@type": "ImageObject",
+            url: seoLogoUrl,
+          },
+        },
+        featureList: seoScaffoldText.featureList,
+        hasPart: noscriptRoutesAbsolute.map((route) => ({
+          "@type": "WebPage",
+          name: route.label,
+          url: route.absoluteHref,
+        })),
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        name: seoTitle,
+        url: canonicalUrl,
+        description: seoDescription,
+        inLanguage: htmlLang,
+        isPartOf: {
+          "@type": "WebApplication",
+          "@id": `${ideCodeUrl}#webapp`,
+          name: seoScaffoldText.appLabel,
+          url: ideCodeUrl,
+        },
       },
-    },
-    featureList: seoScaffoldText.featureList,
-    hasPart: noscriptRoutesAbsolute.map((route) => ({
-      "@type": "WebPage",
-      name: route.label,
-      url: route.absoluteHref,
-    })),
-  },
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -283,10 +298,22 @@ function serializeJsonForScript(value: unknown): string {
     <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
   </head>
   <body class="shader-viewer-ide-page">
+    <a
+      href="#ide-app-root"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
+    >
+      {seoScaffoldText.appLabel}
+    </a>
+
     {/* Keep a crawlable heading/link scaffold outside the fullscreen JS app shell. */}
-    <div class="sr-only" data-ide-seo-scaffold>
+    <section class="sr-only" data-ide-seo-shell data-ide-seo-scaffold>
       <h1>{seoTitle}</h1>
       <p>{seoDescription}</p>
+      <ul>
+        {seoScaffoldText.featureList.map((feature) => (
+          <li>{feature}</li>
+        ))}
+      </ul>
       <nav aria-label={seoScaffoldText.internalLinksLabel}>
         <ul>
           {seoSupportLinks.map((link) => (
@@ -301,10 +328,10 @@ function serializeJsonForScript(value: unknown): string {
           ))}
         </ul>
       </nav>
-    </div>
+    </section>
     <noscript>
       <main class="shader-viewer-ide-noscript">
-        <h1>{noscriptText.heading}</h1>
+        <h2>{noscriptText.heading}</h2>
         <p>{noscriptText.description}</p>
         <p>{noscriptText.note}</p>
 
@@ -331,6 +358,7 @@ function serializeJsonForScript(value: unknown): string {
     {
       viewerVersion ? (
         <div
+          id="ide-app-root"
           data-shader-viewer-v2-root
           data-viewer-version={viewerVersion}
           data-locale={rootDataset.locale}

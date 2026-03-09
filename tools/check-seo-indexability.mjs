@@ -1,0 +1,271 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  getRemovedLegacyRoutePaths,
+  getRequiredSitemapRoutePaths,
+  getSeoRoutePolicy,
+  normalizeExactRoutePath,
+  normalizeRoutePath,
+} from "./_lib/seo-route-policy.mjs";
+
+const repoRoot = process.cwd();
+const distRoot = path.join(repoRoot, "dist");
+const publicSurfaceFiles = [
+  path.join(repoRoot, "README.md"),
+];
+const publicSurfaceRoots = [
+  path.join(repoRoot, "docs", "specs"),
+  path.join(repoRoot, "docs", "runbooks"),
+];
+const LEGACY_ROUTE_PATTERN = /(^|[\s`(,:])\/(?:en\/)?viewer(?:-v2)?\/?(?=[\s`),.:]|$)/m;
+
+function pathExists(targetPath) {
+  return fs.existsSync(targetPath);
+}
+
+function collectFiles(rootDir, predicate) {
+  if (!pathExists(rootDir)) return [];
+  const out = [];
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    const entries = fs.readdirSync(current, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
+    for (const entry of entries) {
+      const absolutePath = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(absolutePath);
+        continue;
+      }
+      if (entry.isFile() && predicate(absolutePath)) {
+        out.push(absolutePath);
+      }
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+}
+
+function collectSitemapUrls() {
+  if (!pathExists(distRoot)) {
+    throw new Error("dist directory is missing. Run `pnpm build` first.");
+  }
+
+  const sitemapFiles = fs
+    .readdirSync(distRoot, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^sitemap-\d+\.xml$/i.test(entry.name))
+    .map((entry) => path.join(distRoot, entry.name))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+
+  if (sitemapFiles.length === 0) {
+    throw new Error("No `dist/sitemap-*.xml` files found. Run `pnpm build` first.");
+  }
+
+  const urls = [];
+  const seen = new Set();
+  for (const sitemapPath of sitemapFiles) {
+    const source = fs.readFileSync(sitemapPath, "utf8");
+    const matches = source.matchAll(/<loc>([^<]+)<\/loc>/g);
+    for (const match of matches) {
+      const url = match[1].trim();
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      urls.push(url);
+    }
+  }
+  return urls;
+}
+
+function resolveBuiltHtmlPath(pathname) {
+  const normalizedPath = normalizeRoutePath(pathname);
+  const trimmedPath = normalizedPath.replace(/^\/+/, "").replace(/\/+$/, "");
+  if (!trimmedPath) {
+    return path.join(distRoot, "index.html");
+  }
+
+  const directoryIndexPath = path.join(distRoot, ...trimmedPath.split("/"), "index.html");
+  if (pathExists(directoryIndexPath)) {
+    return directoryIndexPath;
+  }
+
+  return path.join(distRoot, `${trimmedPath}.html`);
+}
+
+function readRobotsMeta(htmlSource) {
+  const match = htmlSource.match(/<meta[^>]+name=["']robots["'][^>]+content=["']([^"']+)["'][^>]*>/i);
+  return match?.[1]?.trim() || "";
+}
+
+function readCanonicalHref(htmlSource) {
+  const match = htmlSource.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["'][^>]*>/i);
+  return match?.[1]?.trim() || "";
+}
+
+function countTagOccurrences(htmlSource, tagName) {
+  const matches = htmlSource.match(new RegExp(`<${tagName}\\b`, "gi"));
+  return matches ? matches.length : 0;
+}
+
+function hasJsonLdType(htmlSource, typeName) {
+  const pattern = new RegExp(`"@type"\\s*:\\s*"${typeName}"`, "i");
+  return pattern.test(htmlSource);
+}
+
+function checkIdeSeoShell(pathname, htmlSource, errors) {
+  if (!htmlSource.includes("data-ide-seo-shell")) {
+    errors.push(`missing IDE SEO shell marker: ${pathname}`);
+  }
+  if (!htmlSource.includes("data-shader-viewer-v2-root")) {
+    errors.push(`missing IDE app root marker: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "WebApplication")) {
+    errors.push(`missing WebApplication structured data: ${pathname}`);
+  }
+  const h1Count = countTagOccurrences(htmlSource, "h1");
+  if (h1Count !== 1) {
+    errors.push(`expected exactly one h1 on IDE route: ${pathname} (${h1Count})`);
+  }
+}
+
+function checkHomeIdeEmphasis(pathname, htmlSource, errors) {
+  if (!htmlSource.includes("data-home-entry-gateway")) {
+    errors.push(`missing homepage IDE entry gateway: ${pathname}`);
+  }
+  if (!htmlSource.includes("data-home-primary-ide-link")) {
+    errors.push(`missing homepage primary IDE CTA: ${pathname}`);
+  }
+  const h1Count = countTagOccurrences(htmlSource, "h1");
+  if (h1Count !== 1) {
+    errors.push(`expected exactly one h1 on home route: ${pathname} (${h1Count})`);
+  }
+}
+
+function collectLegacyRouteMentions() {
+  const markdownFiles = publicSurfaceRoots.flatMap((rootDir) =>
+    collectFiles(rootDir, (absolutePath) => absolutePath.toLowerCase().endsWith(".md")),
+  );
+  const candidates = [...publicSurfaceFiles, ...markdownFiles].filter(pathExists);
+  const findings = [];
+
+  for (const filePath of candidates) {
+    const source = fs.readFileSync(filePath, "utf8");
+    const lines = source.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!LEGACY_ROUTE_PATTERN.test(line)) continue;
+      findings.push({
+        filePath,
+        lineNo: index + 1,
+        line: line.trim(),
+      });
+    }
+  }
+
+  return findings;
+}
+
+function formatFilePath(filePath) {
+  return path.relative(repoRoot, filePath).replace(/\\/g, "/");
+}
+
+function main() {
+  const errors = [];
+  const sitemapUrls = collectSitemapUrls();
+  const exactSitemapPaths = new Set(
+    sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
+  );
+
+  for (const requiredPath of getRequiredSitemapRoutePaths()) {
+    const exactRequiredPath = normalizeExactRoutePath(requiredPath);
+    if (!exactSitemapPaths.has(exactRequiredPath)) {
+      errors.push(`required canonical route missing from sitemap: ${exactRequiredPath}`);
+    }
+  }
+
+  for (const sitemapUrl of sitemapUrls) {
+    const url = new URL(sitemapUrl);
+    const policy = getSeoRoutePolicy(url.pathname);
+    if (!policy.sitemapEligible) {
+      errors.push(`sitemap includes non-eligible route: ${url.pathname} (${policy.reason})`);
+      continue;
+    }
+
+    const htmlPath = resolveBuiltHtmlPath(url.pathname);
+    if (!pathExists(htmlPath)) {
+      errors.push(`missing built HTML for sitemap route: ${url.pathname} -> ${formatFilePath(htmlPath)}`);
+      continue;
+    }
+
+    const htmlSource = fs.readFileSync(htmlPath, "utf8");
+    const robots = readRobotsMeta(htmlSource);
+    if (!robots) {
+      errors.push(`missing robots meta: ${url.pathname}`);
+    } else if (/^\s*noindex\b/i.test(robots)) {
+      errors.push(`sitemap route renders noindex: ${url.pathname} (${robots})`);
+    }
+
+    const canonicalHref = readCanonicalHref(htmlSource);
+    if (!canonicalHref) {
+      errors.push(`missing canonical href: ${url.pathname}`);
+      continue;
+    }
+
+    let canonicalUrl;
+    try {
+      canonicalUrl = new URL(canonicalHref);
+    } catch {
+      errors.push(`invalid canonical href: ${url.pathname} (${canonicalHref})`);
+      continue;
+    }
+
+    if (canonicalUrl.origin !== url.origin) {
+      errors.push(`canonical origin mismatch: ${url.pathname} -> ${canonicalHref}`);
+      continue;
+    }
+
+    const canonicalPath = normalizeRoutePath(canonicalUrl.pathname);
+    const expectedPath = normalizeRoutePath(url.pathname);
+    if (canonicalPath !== expectedPath) {
+      errors.push(`canonical path mismatch: ${url.pathname} -> ${canonicalHref}`);
+    }
+
+    if (policy.kind === "ide" && policy.workbenchPage === "code") {
+      checkIdeSeoShell(url.pathname, htmlSource, errors);
+    }
+
+    if (policy.kind === "home") {
+      checkHomeIdeEmphasis(url.pathname, htmlSource, errors);
+    }
+  }
+
+  for (const legacyPath of getRemovedLegacyRoutePaths()) {
+    const htmlPath = resolveBuiltHtmlPath(legacyPath);
+    if (pathExists(htmlPath)) {
+      errors.push(`removed legacy route still built: ${formatFilePath(htmlPath)}`);
+    }
+  }
+
+  const legacyMentions = collectLegacyRouteMentions();
+  for (const finding of legacyMentions) {
+    errors.push(
+      `legacy route mention remains in public docs: ${formatFilePath(finding.filePath)}:${finding.lineNo} -> ${finding.line}`,
+    );
+  }
+
+  if (errors.length > 0) {
+    console.error("[check-seo-indexability] failed");
+    for (const error of errors) {
+      console.error(`- ${error}`);
+    }
+    process.exit(1);
+  }
+
+  console.log(`[check-seo-indexability] ok (${sitemapUrls.length} sitemap URLs checked)`);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error("[check-seo-indexability] failed");
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
