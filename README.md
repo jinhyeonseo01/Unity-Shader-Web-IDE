@@ -16,22 +16,26 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 - 바로 실습하며 따라가려면: `book/00-getting-started.md`  
 - 필요한 챕터만 찾아보려면: `book/13-reference-cheatsheet.md`
 - URP 17.3.0 “정확 레퍼런스” 자동 생성(권장): `node tools/generate-all.mjs --unity-project-root .` → `book/generated/`
-- AI 작업용 프로젝트 구조 명세: `PROJECT_STRUCTURE.md`
+- AI 작업용 프로젝트 구조 명세: `docs/specs/PROJECT_STRUCTURE.md`
 
 ## AI Spec Index
 
 AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인덱스를 제공합니다.
 
 - 통합 인덱스(우선 진입점): `AGENTS.md`
-- Web Shader IDE / Viewer V2 런타임·인텔리센스 명세: `src/scripts/shader-viewer/INTELLISENSE_V2_SPEC.md`
-- Reference Graph 런타임 명세(정본): `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
-- 생성 스크립트 명세(정본, mjs): `tools/GENERATION_SCRIPTS_SPEC.md`
-- 패키지 fallback 정책: `tools/PACKAGE_FALLBACK_POLICY.md`
-- Cloudflare Pages + D1 카운터 명세: `tools/SITE_COUNTER_SPEC.md`
-- 워크플로우 런북(스킬형 문서): `docs/skills/SHADER_VIEWER_WORKFLOWS.md`
+- 상세 작업 원칙: `AGENT_RULES.md`
+- 연속성 상태 파일: `CURRENT_PLAN.md`, `TODOS.md`, `CHANGELOG_AGENT.md`, `DECISIONS.md`
+- 통합 명세 인덱스: `docs/specs/SPEC_INDEX.md`
+- 프로젝트 구조 명세: `docs/specs/PROJECT_STRUCTURE.md`
+- Web Shader IDE / Viewer V2 런타임·인텔리센스 명세: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Reference Graph 런타임 명세: `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
+- 생성 스크립트 명세: `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
+- 패키지 fallback 정책: `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
+- Cloudflare Pages + D1 카운터 명세: `docs/specs/platform/SITE_COUNTER_SPEC.md`
+- 워크플로우 런북: `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
 
 참고:
-- `src/scripts/shader-viewer/REFERENCE_GRAPH_IMPLEMENTATION.md`는 호환용 포인터 문서입니다.
+- 루트/`tools/`/`src/scripts/` 아래의 동일 이름 문서는 호환용 포인터 문서로 유지됩니다.
 - `book/generated/**`, `book/public/generated/**`, `dist/**`는 생성 산출물이므로 정본 명세가 아닙니다.
 
 ### Agent Working Rules
@@ -40,7 +44,7 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 2. 동작이 바뀌는 작업은 같은 변경에서 관련 명세도 함께 최신화합니다.
 3. 구현/조사 전에 먼저 Read Order의 명세를 한 번 스캔합니다.
 4. 명세가 가리키는 코드 경로도 편집 전에 함께 스캔합니다.
-5. 상세 작업 원칙과 판단 기준은 `AGENTS.md`의 `Project Working Principles`를 정본으로 따릅니다.
+5. 상세 작업 원칙과 판단 기준은 `AGENT_RULES.md`를 정본으로 따릅니다.
 
 ## 웹 뷰어로 읽기
 
@@ -95,7 +99,7 @@ pnpm dev
 ### Cloudflare Pages + D1 방문 카운터 설정
 
 사이트 전역 방문 카운트 API는 `GET /api/site-counter` 경로의 Pages Function으로 동작합니다.
-상세 구현/운영 명세는 `tools/SITE_COUNTER_SPEC.md`를 참고하세요.
+상세 구현/운영 명세는 `docs/specs/platform/SITE_COUNTER_SPEC.md`를 참고하세요.
 문서 레이아웃에서는 사이드바에 `오늘/누적` 값을 표시하고, IDE 라우트(`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`)에서는 동일 API를 백그라운드 호출해 방문 카운트를 반영합니다. IDE 상단 우측 네비 그룹에는 영문 텍스트 `total: <n> today: <n>` 형태로 카운트가 표시됩니다.
 
 1. Cloudflare Dashboard에서 D1 데이터베이스를 준비합니다.

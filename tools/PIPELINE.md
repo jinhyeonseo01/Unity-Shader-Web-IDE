@@ -1,43 +1,10 @@
-# Generated Pipeline Configuration
+# Generation Pipeline Note
 
-This repository uses a single shared config file for generated shader artifacts:
+Canonical document:
 
-- `tools/generated-pipeline.config.json`
+- `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 
-The config is consumed by:
+Historical note:
 
-- `tools/generate-all.mjs`
-- `tools/generate-shader-viewer-index.mjs`
-- `tools/verify-shader-viewer-index.mjs`
-- `tools/generate-urp-hlsl-symbol-index.mjs`
-- `tools/generate-urp-hlsl-xref.mjs`
-- `tools/generate-urp-lit-map.mjs`
-
-## Why
-
-To make version changes and project migration easier, package metadata and output roots are centralized.
-
-## Main fields
-
-- `generatedRoot`: markdown output root (default: `book/generated`)
-- `publicGeneratedRoot`: JSON/static output root (default: `book/public/generated`)
-- `versionPrefix`: generated version directory prefix (default: `urp-`)
-- `versionDirPattern`: version directory match regex for index/verify scripts
-- `packages`: package definitions used for source scanning and alias mapping
-  - `scope`: code scope directory name (e.g. `URP`, `CORE`)
-  - `alias`: canonical alias token (e.g. `<URP>`, `<CORE>`)
-  - `packageName`: Unity package name
-  - `required`: whether missing package should fail generation
-  - `sourceSubdirs`: folders scanned for shader sources
-  - `isPrimary`: package used for version directory naming
-
-## Migration notes
-
-1. Copy `tools/generated-pipeline.config.json` to the target project.
-2. Update `packages` definitions (scope/alias/packageName/sourceSubdirs).
-3. Adjust `versionPrefix` / `versionDirPattern` if your version dir naming differs.
-4. Run:
-   - `node tools/generate-all.mjs --unity-project-root "<UNITY_PROJECT_ROOT>"`
-5. Validate:
-   - `node tools/verify-shader-viewer-index.mjs`
-
+- This file used to describe the shared generation config.
+- That content is now merged into the canonical generation spec.
