@@ -7,6 +7,10 @@ import {
   type LocaleCode,
 } from "./locale-core";
 import {
+  isGeneratedDocRuntimeLocalizedLocale,
+  isLocalizedHomeLocale,
+} from "./docs-locale-config.mjs";
+import {
   stripLocalePrefixFromRoutePath,
   withLocalePrefixByCode,
 } from "./locale-routing";
@@ -37,20 +41,14 @@ export function isLocalizedContentAvailable(relativePath: string, locale: Locale
   const normalized = String(relativePath || "").replace(/\\/g, "/").trim();
   if (!normalized) return false;
 
-  if ((locale === "zh" || locale === "ja") && normalized === "index.md") {
-    // Home gateway UI is explicitly localized for zh/ja.
+  if (normalized === "index.md" && isLocalizedHomeLocale(locale)) {
     return true;
   }
 
-  if (locale === "en" && normalized.startsWith("generated/")) {
-    // Generated docs currently ship with runtime localization for English.
+  if (normalized.startsWith("generated/") && isGeneratedDocRuntimeLocalizedLocale(locale)) {
     return true;
   }
 
   const overridePath = path.join(process.cwd(), "book", "i18n", locale, ...normalized.split("/"));
   return fs.existsSync(overridePath);
-}
-
-export function isEnglishContentAvailable(relativePath: string): boolean {
-  return isLocalizedContentAvailable(relativePath, "en");
 }

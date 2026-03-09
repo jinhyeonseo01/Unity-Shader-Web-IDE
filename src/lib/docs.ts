@@ -98,7 +98,7 @@ export function getDocByRelativePath(relativePath: string): DocEntry | undefined
 }
 
 export function getDocsForLocale(locale: Locale = "ko"): DocEntry[] {
-  if (locale === "ko" || locale === "zh" || locale === "ja") {
+  if (locale === "ko") {
     return getAllDocs();
   }
 

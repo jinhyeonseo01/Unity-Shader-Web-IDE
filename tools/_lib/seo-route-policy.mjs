@@ -1,5 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+  isGeneratedDocRuntimeLocalizedLocale,
+  isLocalizedHomeLocale,
+} from "../../src/lib/docs-locale-config.mjs";
 
 const DEFAULT_LOCALE = "ko";
 const SUPPORTED_LOCALES = ["ko", "en", "zh", "ja"];
@@ -188,11 +192,11 @@ export function isLocalizedContentAvailable(relativePath, locale) {
   const normalized = String(relativePath || "").replace(/\\/g, "/").trim();
   if (!normalized) return false;
 
-  if ((locale === "zh" || locale === "ja") && normalized === "index.md") {
+  if (normalized === "index.md" && isLocalizedHomeLocale(locale)) {
     return true;
   }
 
-  if (locale === "en" && normalized.startsWith("generated/")) {
+  if (normalized.startsWith("generated/") && isGeneratedDocRuntimeLocalizedLocale(locale)) {
     return true;
   }
 

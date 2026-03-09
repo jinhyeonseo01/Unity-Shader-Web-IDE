@@ -2,16 +2,17 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import { getDocsForLocale, getLocalizedDocByRelativePath } from "../../lib/docs";
 import { getSiteDescription, getSiteName } from "../../lib/site-config";
-import { isEnglishContentAvailable } from "../../lib/i18n";
+import { isLocalizedContentAvailable } from "../../lib/i18n";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
-const docs = getDocsForLocale("en");
-const homeDoc = getLocalizedDocByRelativePath("index.md", "en");
+const locale = "en";
+const docs = getDocsForLocale(locale);
+const homeDoc = getLocalizedDocByRelativePath("index.md", locale);
 
-const title = homeDoc?.title ?? getSiteName("en");
-const description = homeDoc?.description ?? getSiteDescription("en");
+const title = homeDoc?.title ?? getSiteName(locale);
+const description = homeDoc?.description ?? getSiteDescription(locale);
 const localizedContentAvailable = homeDoc
-  ? isEnglishContentAvailable(homeDoc.relativePath)
+  ? isLocalizedContentAvailable(homeDoc.relativePath, locale)
   : false;
 ---
 
@@ -21,10 +22,10 @@ const localizedContentAvailable = homeDoc
   docs={docs}
   currentRoute="/en/"
   baseRoutePath="/"
-  locale="en"
+  locale={locale}
   localizedContentAvailable={localizedContentAvailable}
   currentPathLabel="book/index.md"
   tocItems={[]}
 >
-  <HomeEntryGateway locale="en" />
+  <HomeEntryGateway locale={locale} />
 </DocsLayout>

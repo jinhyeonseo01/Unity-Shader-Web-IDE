@@ -1,12 +1,13 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import { getAllDocs } from "../../lib/docs";
+import { getDocsForLocale } from "../../lib/docs";
+import { isLocalizedContentAvailable } from "../../lib/i18n";
 import { getSiteDescription, getSiteName } from "../../lib/site-config";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const locale = "ja";
-const docs = getAllDocs();
-const localizedContentAvailable = true;
+const docs = getDocsForLocale(locale);
+const localizedContentAvailable = isLocalizedContentAvailable("index.md", locale);
 const title = getSiteName(locale);
 const description = getSiteDescription(locale);
 ---

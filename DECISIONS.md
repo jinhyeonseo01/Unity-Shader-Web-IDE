@@ -68,3 +68,18 @@
 - Consequences:
   - English docs page metadata/header/nav can no longer drift apart silently.
   - Future fallback-locale work can extend one localization boundary instead of patching multiple page/shell paths.
+
+## 2026-03-10 - Non-Korean docs localization uses shared locale policy/data modules instead of English-only inline logic
+
+- Status: Accepted
+- Context: after the English shell cleanup, generated-doc localization and docs-shell fallback logic were still structurally biased toward `en`. `zh` / `ja` generated docs were excluded from runtime localization, user-facing fallback labels still lived inline in code, and runtime `isLocalizedContentAvailable()` could drift from the SEO route-policy helper.
+- Decision:
+  - `src/lib/docs-locale-config.mjs` is the shared locale-policy/fallback-text source for docs runtime and SEO tooling.
+  - `src/lib/generated-doc-localization-data.mjs` owns user-facing generated-doc phrase translations for `en/zh/ja`; `generated-doc-localize.ts` should consume that data instead of inline replacement tables.
+  - `getDocsForLocale(locale)` should localize all non-Korean docs shells through one path, with localized imported-note fallback labels and no separate page-vs-shell relocalization branch.
+  - `generated/**` docs are treated as runtime-localized content for `en`, `zh`, and `ja`.
+  - `check:seo-indexability` should enforce Hangul-free `<title>`, primary `h1`, and sidebar shell text for every sitemap-targeted non-Korean docs/home route, not just English.
+- Consequences:
+  - `zh` / `ja` generated docs now participate in the same localization/indexability flow as English generated docs.
+  - User-facing docs-shell/generated-doc strings now live in dedicated locale data modules instead of inline branches.
+  - Runtime localization policy and sitemap eligibility now share the same generated-doc locale contract, reducing drift risk.

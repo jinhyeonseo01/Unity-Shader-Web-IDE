@@ -181,26 +181,26 @@ function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
     errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
   }
 
-  if (locale === "en") {
+  if (locale !== "ko") {
     const pageTitle = readTitleText(htmlSource);
     if (!pageTitle) {
-      errors.push(`missing page title text on english docs/home route: ${pathname}`);
+      errors.push(`missing page title text on localized docs/home route: ${pathname}`);
     } else if (containsHangul(pageTitle)) {
-      errors.push(`english docs/home page title still contains Hangul: ${pathname}`);
+      errors.push(`localized docs/home page title still contains Hangul: ${pathname}`);
     }
 
     const primaryHeading = readFirstTagText(htmlSource, "h1");
     if (!primaryHeading) {
-      errors.push(`missing primary heading text on english docs/home route: ${pathname}`);
+      errors.push(`missing primary heading text on localized docs/home route: ${pathname}`);
     } else if (containsHangul(primaryHeading)) {
-      errors.push(`english docs/home primary heading still contains Hangul: ${pathname}`);
+      errors.push(`localized docs/home primary heading still contains Hangul: ${pathname}`);
     }
 
     const sidebarShell = stripHtmlToText(extractDocsSidebarShell(htmlSource));
     if (!sidebarShell) {
       errors.push(`failed to extract docs sidebar shell: ${pathname}`);
     } else if (containsHangul(sidebarShell)) {
-      errors.push(`english docs sidebar shell still contains Hangul: ${pathname}`);
+      errors.push(`localized docs sidebar shell still contains Hangul: ${pathname}`);
     }
   }
 }

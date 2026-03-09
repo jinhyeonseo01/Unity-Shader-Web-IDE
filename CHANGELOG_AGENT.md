@@ -2,6 +2,14 @@
 
 ## 2026-03-10
 
+- Generalized docs locale policy beyond English:
+  - added shared locale config/fallback text in `src/lib/docs-locale-config.mjs`
+  - moved generated-doc translation phrases into `src/lib/generated-doc-localization-data.mjs`
+  - refactored `src/lib/generated-doc-localize.ts` so non-Korean locales all use the same override -> generated-runtime-localize flow
+  - widened `getDocsForLocale()` and localized home routes so `en/zh/ja` now share one locale-aware docs catalog path
+  - updated runtime `isLocalizedContentAvailable()` and SEO route policy to treat `generated/**` as localized for `en/zh/ja`
+  - extended `check:seo-indexability` from English-only Hangul checks to all sitemap-targeted localized docs/home routes
+  - verified `zh` / `ja` generated docs now build and land in sitemap as localized public pages
 - Refactored docs locale-shell shaping after the SEO tranche:
   - extracted English docs shell-title/description fallback logic into `src/lib/docs-localization.ts`
   - removed the duplicated page-level relocalization step so English docs page metadata/header/nav all use the same locale-aware `DocEntry`

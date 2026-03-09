@@ -2,36 +2,6 @@
 
 ## Pending
 
-### 2026-03-10 - Decide whether fallback `zh` / `ja` docs should keep base-shell nav text or gain locale-aware shell shaping
-
-- Priority: `P2_LATER`
-- What remains:
-  - Decide whether the current `zh` / `ja` fallback docs should keep reusing the base Korean docs catalog for sidebar/nav shell text, or whether they need locale-aware shell titles/labels similar to the new English path.
-  - If the locale policy changes, extend `getDocsForLocale()` and the SEO verification rules without duplicating doc-localization logic.
-  - Document the intended policy explicitly so future route/indexability changes do not accidentally turn mixed-language fallback pages into public search surfaces.
-- Why deferred:
-  - The current tranche only needed to fix indexable English routes. `zh` / `ja` fallback docs remain `noindex` and are excluded from sitemap output, so their mixed-language shell is not currently a blocking SEO signal.
-- Objective:
-  - Keep locale-surface behavior intentional instead of leaving `zh` / `ja` shell text as an undocumented byproduct of the English-only localization path.
-- Relevant context:
-  - `src/lib/docs.ts`
-  - `src/lib/localized-doc-page.ts`
-  - `src/layouts/DocsLayout.astro`
-  - `tools/check-seo-indexability.mjs`
-  - `getDocsForLocale()` now localizes the docs catalog only for `en`; `ko`, `zh`, and `ja` still return the base docs catalog.
-  - `check:seo-indexability` now enforces Hangul-free sidebar shell text only for sitemap-targeted English docs/home routes.
-  - `zh` / `ja` routes are intentionally buildable for navigation fallback but non-indexable by current sitemap/canonical policy.
-- Scope:
-  - Locale-aware docs catalog policy for fallback locales, docs shell rendering, and any future SEO verification expansion for those routes.
-- Current state or attempted approach:
-  - English was handled first because it is indexable and materially affected public search quality.
-  - No localization work was added for `zh` / `ja` shell titles in this tranche.
-- Known blockers or open questions:
-  - It is still undecided whether `zh` / `ja` should remain fallback navigation surfaces only or move toward fuller locale-specific docs shells.
-  - If they remain `noindex`, full shell localization may not be worth the maintenance cost.
-- Most natural next step:
-  - Set an explicit policy for fallback locales before widening `getDocsForLocale()` beyond English.
-
 ### 2026-03-10 - Tighten low-signal page indexing policy and add repeatable search visibility checks
 
 - Priority: `P2_LATER`
@@ -45,10 +15,13 @@
   - Improve homepage dominance for brand-like exact-match queries and prevent low-signal deep pages from becoming the main public representation of the site.
 - Relevant context:
   - `src/lib/docs.ts`
+  - `src/lib/docs-localization.ts`
+  - `src/lib/docs-locale-config.mjs`
+  - `src/lib/generated-doc-localization-data.mjs`
   - `src/pages/index.astro`
   - `src/components/HomeEntryGateway.astro`
   - `astro.config.mjs`
-  - Built sitemap composition from the current site is heavily skewed toward deep pages: `home=4`, `chapter=174`, `ide=4`, `generated_*=48`, `imported_*=72`, `other=12`.
+  - After the locale-policy refactor, `generated/**` docs are now indexable for `en`, `zh`, and `ja`, so public search surface is even more skewed toward deep/generated routes than before.
   - Public search spot-checks suggest the domain is at least partially indexed, but discovery is biased toward deep document pages rather than the homepage/site entity.
   - Without Search Console data, repository inspection cannot fully separate HTML signal problems from external factors such as domain authority, age, or crawl frequency.
 - Scope:
@@ -152,6 +125,31 @@
   - If numbers confirm the overhead, prototype a cached request context for completion + definition first before migrating diagnostics.
 
 ## Completed
+
+### 2026-03-10 - Generalize docs locale policy and generated-doc localization for `en/zh/ja`
+
+- Priority: `P2_LATER`
+- Outcome:
+  - Replaced the English-only generated-doc localization path with a shared non-Korean locale policy.
+  - Added shared locale config/fallback text in `src/lib/docs-locale-config.mjs` so runtime and SEO policy use the same generated-doc availability contract.
+  - Moved generated-doc translation phrases out of inline logic into `src/lib/generated-doc-localization-data.mjs`.
+  - Extended `getDocsForLocale()` to localize all non-Korean docs shells, using one fallback-title path for `en/zh/ja` and localized imported-note labels from data instead of inline strings.
+  - Made `zh` / `ja` generated docs runtime-localized and sitemap-eligible, then expanded `check:seo-indexability` so all sitemap-targeted localized docs/home routes fail on Hangul leakage in `<title>`, primary `h1`, or sidebar shell text.
+- Context:
+  - `src/lib/docs-locale-config.mjs`
+  - `src/lib/generated-doc-localization-data.mjs`
+  - `src/lib/generated-doc-localize.ts`
+  - `src/lib/docs-localization.ts`
+  - `src/lib/docs.ts`
+  - `src/lib/i18n.ts`
+  - `src/pages/en/index.astro`
+  - `src/pages/zh/index.astro`
+  - `src/pages/ja/index.astro`
+  - `tools/_lib/seo-route-policy.mjs`
+  - `tools/check-seo-indexability.mjs`
+- Notes:
+  - `pnpm check`, `pnpm build`, and `pnpm check:seo-indexability` passed after the refactor.
+  - `pnpm build` still prints the pre-existing `markdown-it-attrs` post-build error after Astro reports a completed build; that issue remains tracked separately.
 
 ### 2026-03-10 - Refactor docs locale-shell shaping into a single source of truth
 
