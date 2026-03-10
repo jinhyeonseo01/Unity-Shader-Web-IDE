@@ -1,5 +1,19 @@
 # DECISIONS
 
+## 2026-03-11 - Localized home routes use a dedicated landing shell instead of the docs layout
+
+- Status: Accepted
+- Context: the root and localized home routes had already been repositioned as the site's visible `/ide` explanation surface, but they still rendered inside `DocsLayout.astro`. That kept the docs sidebar, site counter block, and docs-shell hierarchy competing with the primary product CTA on first paint, which limited how strongly the homepage could sell `/ide` as the main surface.
+- Decision:
+  - move `/`, `/en/`, `/zh/`, and `/ja/` onto a dedicated `HomeLayout.astro`
+  - keep `DocsLayout.astro` docs-only again
+  - make the home first fold product-led, with `/ide` as the dominant CTA and a styled IDE mockup proving the workflow visually
+  - keep docs, roadmap, graph, and workspaces available as supporting routes rather than first-screen competitors
+- Consequences:
+  - home-route SEO/indexability still follows the shared route policy, but layout ownership is now separate from authored-doc routes
+  - `DocsLayout.astro` no longer needs home-route visual/state branches
+  - future homepage changes can evolve as product landing work without reopening docs-shell behavior
+
 ## 2026-03-11 - Local Astro validation is standardized on Node 22 instead of absorbing the Windows Node 24 toolchain bug
 
 - Status: Accepted

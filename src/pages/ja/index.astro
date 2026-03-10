@@ -1,27 +1,21 @@
 ---
-import DocsLayout from "../../layouts/DocsLayout.astro";
-import { getDocsForLocale } from "../../lib/docs";
+import HomeLayout from "../../layouts/HomeLayout.astro";
 import { isLocalizedContentAvailable } from "../../lib/i18n";
 import { getHomeSeoDescription, getHomeSeoTitle } from "../../lib/site-config";
 import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
 
 const locale = "ja";
-const docs = await getDocsForLocale(locale);
 const localizedContentAvailable = isLocalizedContentAvailable("index.md", locale);
 const title = getHomeSeoTitle(locale);
 const description = getHomeSeoDescription(locale);
 ---
 
-<DocsLayout
+<HomeLayout
   title={title}
   description={description}
-  docs={docs}
   currentRoute="/ja/"
-  baseRoutePath="/"
   locale="ja"
   localizedContentAvailable={localizedContentAvailable}
-  currentPathLabel="book/index.md"
-  tocItems={[]}
 >
   <HomeEntryGateway locale="ja" />
-</DocsLayout>
+</HomeLayout>

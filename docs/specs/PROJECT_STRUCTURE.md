@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-11
-spec_version: 14
+spec_version: 15
 ---
 
 # Project Structure Spec
@@ -46,8 +46,11 @@ This document keeps only the information needed to understand project architectu
 ### 3.1 Docs Site Runtime
 
 - Entry pages: `src/pages/**`
-- Layout shell: `src/layouts/DocsLayout.astro`
+- Layout shells:
+  - `src/layouts/DocsLayout.astro`
+  - `src/layouts/HomeLayout.astro`
 - Sidebar/TOC: `src/components/SidebarNav.astro`, `src/components/TocPanel.astro`
+- Home landing surface: `src/components/HomeEntryGateway.astro`
 - Astro content collections: `src/content.config.ts`
 - Docs query/composition: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`
 - Markdown presentation/custom transforms: `src/plugins/remark-docs-content.mjs`, `src/plugins/rehype-markdown-presentation.mjs`
@@ -67,7 +70,9 @@ This document keeps only the information needed to understand project architectu
 - Docs/home route SEO is driven by the shared route policy:
   - indexable: `/`, `/en/`, Korean authored docs, English docs with real localized content
   - non-indexable but still buildable: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` routes
-- `DocsLayout.astro` owns the primary page `h1` for docs/home routes, emits `<main data-docs-main>` before sidebar chrome for SEO verification, emits structured data only for indexable home/docs routes, and marks indexable docs/home content for build-time Pagefind indexing.
+- `HomeLayout.astro` owns localized home-route rendering and the dedicated `/ide`-first landing shell.
+- `DocsLayout.astro` is docs-only again: it owns authored-doc route `h1` rendering, sidebar/TOC chrome, and doc-route structured data.
+- `HomeLayout.astro` and `DocsLayout.astro` must both honor the shared route policy, emit structured data for their indexable surfaces, and mark indexable docs/home content for build-time Pagefind indexing.
 - Build output now includes `dist/pagefind/**` for indexable public docs/home routes only; `/ide*` and current `noindex` support surfaces stay out of Pagefind scope.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime

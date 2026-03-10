@@ -166,7 +166,7 @@ Fast local mode exists to preserve immediate responsiveness when precise trackin
 
 Behavior:
 
-- precise tracking mode selection is session-scoped; closing the tab resets it to default-off
+- precise tracking mode selection is session-scoped; closing the tab resets it to default-on
 - interactive hover/completion/signature reads may carry a direct Monaco document snapshot and should not synchronously flush the heavier dependent-refresh path first
 - inactive semantic dimming and inactive branch-range dimming default to on and persist independently through `localStorage`
 - if precise tracking is off, those dimming preferences remain stored but are treated as runtime-inactive until precise tracking is re-enabled

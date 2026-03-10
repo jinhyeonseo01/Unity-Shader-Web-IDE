@@ -19,6 +19,9 @@ export const TECH_BLOG_BUTTON_LABEL_ZH = t("zh", "site.techBlogButtonLabel");
 export const TECH_BLOG_BUTTON_LABEL_JA = t("ja", "site.techBlogButtonLabel");
 export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
 export const SITE_OG_IMAGE = "/images/ogImage.jpg";
+export const SITE_OG_IMAGE_TYPE = "image/jpeg";
+export const SITE_OG_IMAGE_WIDTH = 1536;
+export const SITE_OG_IMAGE_HEIGHT = 1024;
 
 export const HOME_DEFAULT_TITLE = SITE_NAME;
 

@@ -385,7 +385,7 @@ Additional internal notification payload contracts:
   - the same group also exposes `백그라운드 정밀 준비`, enabled by default and persisted through `localStorage`; it controls whether active-file precise warm-up should start automatically after file open/edit
   - the two dimming toggles remain indented child options beneath the preprocess group
   - the same panel exposes a cache-clear action for highlight analysis; it must clear persisted precise preprocess snapshots plus in-memory highlight-analysis caches, and the next precise analysis may take several seconds
-  - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-off baseline
+  - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-on baseline
   - inactive semantic dimming and inactive branch-range dimming persist through `localStorage`, default to `on`, and should keep their stored `on/off` state even when precise tracking is off
   - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
   - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)

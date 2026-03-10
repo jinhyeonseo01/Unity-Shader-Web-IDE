@@ -1,27 +1,21 @@
 ---
-import DocsLayout from "../layouts/DocsLayout.astro";
-import { getAllDocs } from "../lib/docs";
+import HomeLayout from "../layouts/HomeLayout.astro";
 import {
   getHomeSeoDescription,
   getHomeSeoTitle,
 } from "../lib/site-config";
 import HomeEntryGateway from "../components/HomeEntryGateway.astro";
 
-const docs = await getAllDocs();
 const title = getHomeSeoTitle("ko");
 const description = getHomeSeoDescription("ko");
 ---
 
-<DocsLayout
+<HomeLayout
   title={title}
   description={description}
-  docs={docs}
   currentRoute="/"
-  baseRoutePath="/"
   locale="ko"
   localizedContentAvailable={true}
-  currentPathLabel="book/index.md"
-  tocItems={[]}
 >
   <HomeEntryGateway locale="ko" />
-</DocsLayout>
+</HomeLayout>

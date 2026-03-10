@@ -2,7 +2,7 @@
 title: Docs Pipeline Spec
 description: Canonical content/render/search contract for public docs and `/ide/docs`.
 updated: 2026-03-11
-spec_version: 2
+spec_version: 3
 ---
 
 # Docs Pipeline Spec
@@ -50,6 +50,16 @@ Out of scope:
   - `ViewerHelpDoc.html`
 
 ## 3. Render Pipeline
+
+### 3.0 Route Shell Ownership
+
+- Localized home routes (`/`, `/en/`, `/zh/`, `/ja/`) render through `src/layouts/HomeLayout.astro`.
+- Public authored doc routes render through `src/layouts/DocsLayout.astro`.
+- The home layout and docs layout must stay aligned on:
+  - shared SEO route policy
+  - alternate-locale/canonical metadata
+  - Pagefind marker contract
+  - indexable-route structured data
 
 ### 3.1 Global Astro Integrations
 
@@ -109,7 +119,7 @@ Project-specific shared transforms stay in repo-local plugins:
 Marker contract:
 
 - indexable public docs/home:
-  - `data-pagefind-body`
+  - `data-pagefind-body` emitted by `HomeLayout.astro` or `DocsLayout.astro` depending on route kind
 - excluded surfaces:
   - `data-pagefind-ignore="all"`
 

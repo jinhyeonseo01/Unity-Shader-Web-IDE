@@ -2,7 +2,14 @@
 import "../styles/site.css";
 import { withLocalePrefix } from "../lib/i18n";
 import { resolveViewerPageContext } from "../lib/viewer-page";
-import { getSiteName, SITE_OG_IMAGE, TECH_BLOG_OG_PROFILE_IMAGE } from "../lib/site-config";
+import {
+  getSiteName,
+  SITE_OG_IMAGE,
+  SITE_OG_IMAGE_HEIGHT,
+  SITE_OG_IMAGE_TYPE,
+  SITE_OG_IMAGE_WIDTH,
+  TECH_BLOG_OG_PROFILE_IMAGE,
+} from "../lib/site-config";
 import {
   IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
   getIdeNoscriptText,
@@ -258,6 +265,7 @@ function serializeJsonForScript(value: unknown): string {
 <html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
+    <title>{seoTitle}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="description" content={seoDescription} />
@@ -278,15 +286,16 @@ function serializeJsonForScript(value: unknown): string {
     <meta property="og:description" content={seoDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={seoImageUrl} />
+    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
+    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
     <meta property="og:image:alt" content={seoTitle} />
-    <meta property="og:logo" content={seoLogoUrl} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={seoTitle} />
     <meta name="twitter:description" content={seoDescription} />
     <meta name="twitter:image" content={seoImageUrl} />
-
-    <title>{seoTitle}</title>
+    <meta name="twitter:image:alt" content={seoTitle} />
     <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
   </head>
   <body class="shader-viewer-ide-page" data-pagefind-ignore="all">

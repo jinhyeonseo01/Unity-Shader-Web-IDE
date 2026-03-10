@@ -123,6 +123,22 @@ function readMetaDescription(htmlSource) {
   return stripHtmlToText(match?.[1] || "");
 }
 
+function hasMetaNameContent(htmlSource, metaName) {
+  const pattern = new RegExp(
+    `<meta[^>]+name=["']${escapeRegExp(metaName)}["'][^>]+content=["']([^"']+)["'][^>]*>`,
+    "i",
+  );
+  return Boolean(htmlSource.match(pattern)?.[1]?.trim());
+}
+
+function hasMetaPropertyContent(htmlSource, propertyName) {
+  const pattern = new RegExp(
+    `<meta[^>]+property=["']${escapeRegExp(propertyName)}["'][^>]+content=["']([^"']+)["'][^>]*>`,
+    "i",
+  );
+  return Boolean(htmlSource.match(pattern)?.[1]?.trim());
+}
+
 function readFirstTagText(htmlSource, tagName) {
   const match = htmlSource.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
   return stripHtmlToText(match?.[1] || "");
@@ -159,8 +175,32 @@ function stripHtmlToText(htmlSource) {
     .trim();
 }
 
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function containsHangul(text) {
   return /[\u3131-\u318e\uac00-\ud7a3]/i.test(text);
+}
+
+function checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors) {
+  if (locale === "ko") {
+    return;
+  }
+
+  const pageTitle = readTitleText(htmlSource);
+  if (!pageTitle) {
+    errors.push(`missing page title text on localized docs/home route: ${pathname}`);
+  } else if (containsHangul(pageTitle)) {
+    errors.push(`localized docs/home page title still contains Hangul: ${pathname}`);
+  }
+
+  const primaryHeading = readFirstTagText(htmlSource, "h1");
+  if (!primaryHeading) {
+    errors.push(`missing primary heading text on localized docs/home route: ${pathname}`);
+  } else if (containsHangul(primaryHeading)) {
+    errors.push(`localized docs/home primary heading still contains Hangul: ${pathname}`);
+  }
 }
 
 function checkIdeSeoShell(pathname, htmlSource, errors) {
@@ -202,21 +242,9 @@ function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
     errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
   }
 
+  checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors);
+
   if (locale !== "ko") {
-    const pageTitle = readTitleText(htmlSource);
-    if (!pageTitle) {
-      errors.push(`missing page title text on localized docs/home route: ${pathname}`);
-    } else if (containsHangul(pageTitle)) {
-      errors.push(`localized docs/home page title still contains Hangul: ${pathname}`);
-    }
-
-    const primaryHeading = readFirstTagText(htmlSource, "h1");
-    if (!primaryHeading) {
-      errors.push(`missing primary heading text on localized docs/home route: ${pathname}`);
-    } else if (containsHangul(primaryHeading)) {
-      errors.push(`localized docs/home primary heading still contains Hangul: ${pathname}`);
-    }
-
     const sidebarShell = stripHtmlToText(extractDocsSidebarShell(htmlSource));
     if (!sidebarShell) {
       errors.push(`failed to extract docs sidebar shell: ${pathname}`);
@@ -224,6 +252,15 @@ function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
       errors.push(`localized docs sidebar shell still contains Hangul: ${pathname}`);
     }
   }
+}
+
+function checkHomeLayoutSeoShell(pathname, htmlSource, locale, errors) {
+  const h1Count = countTagOccurrences(htmlSource, "h1");
+  if (h1Count !== 1) {
+    errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
+  }
+
+  checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors);
 }
 
 function checkHomeIdeEmphasis(pathname, htmlSource, errors) {
@@ -376,12 +413,35 @@ function main() {
       errors.push(`canonical path mismatch: ${url.pathname} -> ${canonicalHref}`);
     }
 
+    if (!hasMetaPropertyContent(htmlSource, "og:image:type")) {
+      errors.push(`missing og:image:type meta: ${url.pathname}`);
+    }
+    if (!hasMetaPropertyContent(htmlSource, "og:image:width")) {
+      errors.push(`missing og:image:width meta: ${url.pathname}`);
+    }
+    if (!hasMetaPropertyContent(htmlSource, "og:image:height")) {
+      errors.push(`missing og:image:height meta: ${url.pathname}`);
+    }
+    if (!hasMetaNameContent(htmlSource, "twitter:image:alt")) {
+      errors.push(`missing twitter:image:alt meta: ${url.pathname}`);
+    }
+
     if (policy.kind === "ide" && policy.workbenchPage === "code") {
       checkIdeSeoShell(url.pathname, htmlSource, errors);
     }
 
-    if (policy.kind === "home" || policy.kind === "doc") {
+    if (policy.kind === "doc") {
       checkDocsLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
+      if (!hasPagefindBodyMarker(htmlSource)) {
+        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
+      }
+      if (hasPagefindIgnoreAll(htmlSource)) {
+        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
+      }
+    }
+
+    if (policy.kind === "home") {
+      checkHomeLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
       if (!hasPagefindBodyMarker(htmlSource)) {
         errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
       }

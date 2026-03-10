@@ -5,6 +5,61 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Normalized home/docs/IDE head SEO scaffolding and extracted home-facing copy into dedicated i18n data:
+  - moved home-screen visible labels/copy out of `HomeEntryGateway.astro` and `HomeLayout.astro` into `src/lib/home-i18n.ts` so localized home text is no longer component-local inline data
+  - confirmed the generated `<title>` position was following the explicit Astro layout head order, not an unexpected Astro reordering, and moved `title` directly under `meta charset` in `HomeLayout.astro`, `DocsLayout.astro`, and `IdeLayout.astro`
+  - added `twitter:image:alt` plus `og:image:type/width/height`, removed the non-standard `og:logo` meta, and added `Organization` publisher structured data to home/docs routes while keeping existing route-level SEO policy intact
+  - revalidated with:
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
+- Applied a second professional-polish pass to the localized home landing and screenshot presentation:
+  - retuned `src/components/HomeEntryGateway.astro` type hierarchy, text alignment rhythm, panel spacing, and numbered step badges so the hero, section headers, and supporting copy read with more consistent product-page proportions
+  - replaced the single `/ide` preview with a captured multi-shot `/ide*` gallery covering Code, Documents, Index, Graph, and Workspaces, with horizontal scroll, prev/next controls, dot navigation, and synced localized captions/notes
+  - reduced the gallery screenshot framing to a slightly tighter readable aspect so code and panel content stay legible inside the landing layout
+  - kept the top-left home control and segmented header nav in `src/layouts/HomeLayout.astro`, while the updated `src/styles/site.css` home font stack continues to favor readability over the earlier heavier presentation
+  - captured and shipped the new gallery assets under `book/public/images/home-ide-gallery-*.png`
+  - revalidated with:
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
+- Refined the localized home landing for readability and cleaner `/ide` framing:
+  - retuned `src/components/HomeEntryGateway.astro` so the hero copy stays localized in `ko/en/zh/ja`, the home `h1` remains explicitly `Unity Web Shader IDE`-first for SEO, and the tag row reads like actual chip tags instead of flat badges
+  - simplified the `/ide` preview treatment into a plain screenshot figure with captioned notes, removing the faux browser chrome and heavy dark panel treatment behind the image
+  - polished `src/layouts/HomeLayout.astro` with a more intentional left home/brand button, softer rounded navigation controls, and cleaner localized labels for English/Chinese/Japanese nav actions
+  - added home-only locale-aware typography in `src/styles/site.css` so the landing reads more comfortably without changing the broader docs/IDE font contract
+  - updated `tools/check-seo-indexability.mjs` so home routes validate against `HomeLayout.astro` instead of expecting docs-sidebar markers, while still requiring the primary IDE CTA and IDE-first home copy
+  - revalidated with:
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
+- Rebuilt the localized home routes as a dedicated landing shell around `/ide`:
+  - added `src/layouts/HomeLayout.astro` and moved `/`, `/en/`, `/zh/`, `/ja/` off `DocsLayout.astro`
+  - rewrote `src/components/HomeEntryGateway.astro` from the old two-card gateway into a product landing with a strong `/ide` hero, an actual captured `/ide` screenshot, capability grid, guided learning flow, and supporting surface links
+  - removed home-only visual/state branches from `DocsLayout.astro` so it is docs-only again, and dropped the old sidebar-only primary IDE CTA path from `SidebarNav.astro`
+  - updated canonical structure/docs-pipeline specs and continuity files so home-route ownership now points at `HomeLayout.astro`
+- Retuned the new home landing away from the earlier rounded/gradient-heavy aesthetic:
+  - reduced corner roundness and removed the most aggressive gradient treatment across `HomeLayout.astro` and `HomeEntryGateway.astro`
+  - changed the top navigation hierarchy so `IDE 열기` / `Open IDE` is the first nav action and the old quick-start nav slot now points to a localized `학습 트랙` / `Learning Track` link
+  - captured a real local `/ide` screenshot and shipped it as `book/public/images/home-ide-hero.png` for the hero panel instead of the synthetic mockup
+  - changed the header-side supporting CTA from another `/ide` button to `Workspaces` so `/ide` stays dominant without duplicating the same action in every slot
+- Investigated identifier/protocol consistency across indexing, parsing, semantic IR, query/runtime, and validation layers:
+  - confirmed that the current runtime is not using one cleanly documented symbol-identity contract yet
+  - the strongest mismatches are:
+    - `symbolId` vs `symbolKey` as practical identity/stability handles
+    - callable matching through `resolvedOverloadKey === signatureHash`
+    - synthetic runtime namespaces such as `sym:include-target:*`
+    - schema/runtime/spec/source-check assumptions not all describing the same rules
+  - recorded a new deferred backlog item to standardize protocol tiers and canonical semantic identities across schema, parser, semantic IR, query/runtime, and generator/validator layers before more host-context bridging or deeper request-context expansion lands
+- Changed the default precise-highlight tracking baseline to enabled:
+  - `DEFAULT_PRECISE_BRANCH_TRACKING` now starts as `true`
+  - session-scoped persistence behavior stays the same, but a full tab close now resets the precise-mode toggle to the default-on baseline instead of default-off
+  - updated canonical runtime/spec continuity text to match the new default
+- Reviewed and recorded a deferred host-context bridge idea for standalone `.hlsl` navigation:
+  - added a new lowest-priority backlog item for a future highlight-popover tab that lets users treat an opened `.hlsl` as originating from a selected top-level `.shader` host/pass
+  - recorded that the implementation should behave like a host-context bridge rather than a raw include-text hack, with optional manual extra `.hlsl` additions as a secondary path
+  - expanded the backlog item so the bridge protocol also covers host-pass `multi_compile` / variant context instead of only sibling includes
+  - recorded the intended mode split:
+    - fast mode first cut can stay interactive-read-only
+    - precise mode should ultimately share the same bridge for diagnostics, semantic tokens, and inactive-branch dimming
+  - captured that this may justify a request-context / analysis-context refactor so both workers consume one bridge object instead of growing separate host-context special cases
 - Standardized local Astro validation on Node 22 instead of chasing the Windows Node 24 `spawn EPERM` path:
   - added `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs`
   - Astro-facing local commands (`pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`) now fail fast with a short toolchain message on unsupported runtimes before Astro/Vite boot

@@ -2,50 +2,21 @@
 import type { SidebarSection } from "../lib/docs";
 import { withLocalePrefix, type Locale } from "../lib/i18n";
 import { t } from "../lib/i18n-text";
-import { getIdePageRoute } from "../lib/ide-page-config";
 
 interface Props {
   sections: SidebarSection[];
   currentRoute: string;
   locale?: Locale;
-  showPrimaryIdeCta?: boolean;
 }
 
-const { sections, currentRoute, locale = "ko", showPrimaryIdeCta = false } = Astro.props as Props;
+const { sections, currentRoute, locale = "ko" } = Astro.props as Props;
 const navAriaLabel = t(locale, "sidebar.nav.aria");
-const ideCtaBadge = t(locale, "sidebar.ideCta.badge");
-const ideCtaTitle = t(locale, "sidebar.ideCta.title");
-const ideCtaDescription = t(locale, "sidebar.ideCta.description");
-const ideCtaAction = t(locale, "sidebar.ideCta.action");
-const ideHref = getIdePageRoute(locale, "code");
 
 const docHref = (doc: { routePath: string }) => withLocalePrefix(doc.routePath, locale);
 const isDocActive = (doc: { routePath: string }) => docHref(doc) === currentRoute;
 ---
 
 <nav class="mt-6 space-y-4" aria-label={navAriaLabel}>
-  {
-    // Home route gets a prominent IDE CTA so users can quickly jump into the main app.
-    showPrimaryIdeCta && (
-      <a
-        href={ideHref}
-        class="group block rounded-2xl border border-accent/35 bg-gradient-to-br from-accent/18 via-white to-accent-soft/85 p-4 shadow-[0_18px_40px_-24px_rgba(36,72,140,0.68)] transition-all hover:-translate-y-[1px] hover:border-accent/55 hover:from-accent/22 hover:to-accent-soft"
-      >
-        <div class="flex items-center justify-between gap-3">
-          <span class="rounded-full border border-accent/35 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] text-accent-ink">
-            {ideCtaBadge}
-          </span>
-          <span class="text-lg leading-none text-accent-ink transition-transform group-hover:translate-x-0.5">↗</span>
-        </div>
-        <h2 class="mt-2 text-[1.1rem] font-semibold tracking-tight text-ink">{ideCtaTitle}</h2>
-        <p class="mt-1 text-sm leading-6 text-muted">{ideCtaDescription}</p>
-        <p class="mt-3 inline-flex items-center rounded-lg border border-accent/35 bg-white/90 px-2.5 py-1.5 text-sm font-semibold text-accent-ink">
-          {ideCtaAction}
-        </p>
-      </a>
-    )
-  }
-
   {sections.map((section) => (
     <section class="rounded-2xl border border-line/70 bg-paper/85 p-3 shadow-[0_12px_36px_-24px_rgba(14,26,36,0.45)]">
       <div class="mb-2 border-b border-line/70 pb-2">

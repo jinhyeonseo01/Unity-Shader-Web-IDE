@@ -185,6 +185,83 @@
 - Most natural next step:
   - After tranche 4, do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
 
+### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
+
+- Priority: `P2_LATER`
+- What remains:
+  - Define one explicit identifier/lookup contract for Shader Viewer v2 instead of leaving symbol identity split across partially-overlapping fields and conventions.
+  - Keep separate canonical identity domains where they are justified, but document and align them:
+    - symbol identity: `symbolId`
+    - reference identity: `refId`
+    - binding identity: `bindingId`
+    - type identity: `typeRefId`
+    - scope identity: `scopeId`
+    - callable overload identity: decide whether `signatureHash` is the canonical overload key or whether a clearer dedicated `overloadKey` field should replace the current informal coupling
+  - Explicitly classify protocol tiers:
+    - persisted schema IDs/keys
+    - runtime-normalized IDs/keys for opened documents
+    - synthetic/ephemeral runtime IDs such as include-target pseudo symbols
+  - Resolve the current “soft optional in types, effectively required in practice” ambiguity around `symbolKey`.
+    - either make it a documented required derived key everywhere it matters
+    - or demote it from runtime/source-check assumptions and stop treating it like a hidden canonical identifier
+  - Align parser/generator/runtime naming around callable resolution:
+    - `signatureHash`
+    - `resolvedOverloadKey`
+    - `overloadGroupId`
+  - Tighten validators/source-checks so they verify identifier invariants rather than only field presence:
+    - symbol/reference/binding/type linkage
+    - callable-overload resolution invariants
+    - synthetic runtime IDs never leaking into persisted schema unexpectedly
+  - Update canonical specs so the protocol is documented in one place before further host-context bridge or deeper request-context work lands.
+- Why deferred:
+  - The runtime works today, but the investigation showed enough protocol drift that new flow features are harder to reason about than they should be.
+  - The same conceptual identity currently shows up through different fields depending on layer:
+    - `symbolId` for most runtime matching
+    - `symbolKey` as a sometimes-derived lookup/stability key
+    - `signatureHash` reused as callable-overload identity
+    - `resolvedOverloadKey` on references
+    - synthetic IDs such as `sym:include-target:*`
+  - Leaving that implicit makes future features like host-shader context bridging, stricter validation, and cross-worker consistency more expensive.
+- Objective:
+  - Make symbol/reference/binding/type/scope identity rules explicit, uniform, and extensible enough that fast/precise paths, generated data, opened-document parsing, and query/runtime helpers all speak the same protocol family.
+  - Reduce future mismatch risk between indexing, highlighting, definition/reference resolution, symbol-index UI, and validation tooling.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/types.ts`
+  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+  - `src/scripts/shader-viewer-v2/worker/shaderlab-router.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic-ir/**`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts`
+  - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
+  - `tools/generate-shader-viewer-index-v2.mjs`
+  - `tools/verify-shader-viewer-index-v2.mjs`
+  - `tools/check-intellisense-v2.mjs`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
+- Current status:
+  - Public schema/runtime types expose multiple identity-like fields without one explicit canonical identifier section in the spec.
+  - `parse-document.ts` normalizes `symbolKey` and fills `resolvedOverloadKey` from `signatureHash`, which is a real runtime coupling but not a clearly documented protocol rule.
+  - `reference-resolver.ts` currently matches callable references through a mixed contract:
+    - `reference.symbolId`
+    - `reference.resolvedSymbolId`
+    - `reference.resolvedOverloadKey === symbol.signatureHash`
+  - semantic IR is mostly `symbolId`-anchored, but also derives local IDs such as `bind:${symbol.symbolId}` and `field:${symbol.symbolId}` without a documented tiering rule.
+  - `query-engine.ts` creates synthetic include-target pseudo symbols with their own namespace (`sym:include-target:*` / `include-target:*`).
+  - generator/source-check logic currently assumes `symbolKey` is universally available and call refs carry both `resolvedSymbolId` and `resolvedOverloadKey`, but the spec does not state those invariants clearly enough.
+  - `symbol-index-model.ts` still carries a fallback stable-id generator, which is another sign that the identifier contract is not yet strong enough end-to-end.
+- Open questions:
+  - Should `symbolKey` remain part of the long-term contract, or should it become an explicitly secondary derived lookup key only?
+  - Is `signatureHash` the right canonical callable-overload identity, or should the runtime introduce a clearer named field and migrate `resolvedOverloadKey` to it?
+  - Which synthetic runtime symbols deserve formal namespace rules, and which should stay intentionally ephemeral and excluded from persisted schema?
+  - Should the first unification pass stay schema/runtime-compatible and mostly spec/validator-driven, or is one coordinated rename/migration worth the churn?
+- Most natural next step:
+  - Do a spec-first protocol pass before code churn:
+    - add one explicit identifier-protocol section to `INTELLISENSE_V2_SPEC.md`
+    - extend `GENERATION_SCRIPTS_SPEC.md` with generation-side identifier invariants
+    - decide canonical vs derived vs synthetic ID classes
+  - Then align generator/parser/runtime/checks in one coordinated tranche instead of making more ad-hoc field-level fixes.
+
 ### 2026-03-11 - Revisit the steady-state policy for wrapped runtime tracing after the current bug-hunting pass
 
 - Priority: `P2_LATER`
@@ -249,6 +326,89 @@
   - Is a visible button best paired with a one-click console clear/export affordance later, or should this stay strictly toggle-only?
 - Most natural next step:
   - If browser debugging remains frequent after the current stabilization wave, add one small debug toggle bound to the existing wrapper and keep the source-check/spec wording explicit that trace points must remain high-signal and flow-oriented.
+
+### 2026-03-11 - Add a host-shader context bridge preset for standalone `.hlsl` definition/navigation in the highlight popover
+
+- Priority: `P3_NICE`
+- What remains:
+  - Design a new highlight-settings capability that lets the IDE treat an opened standalone `.hlsl` file as if it is being compiled from a selected top-level `.shader` host context.
+  - Model this as a host-context bridge/preset, not as a raw text include hack:
+    - select a `.shader` host file
+    - optionally select or infer a specific `HLSLPROGRAM ... ENDHLSL` block / pass scope inside that host
+    - make definition/hover/reference visibility include the sibling includes and declarations that are in scope from that host block
+  - Support a manual supplement path similar in spirit to custom macro defines:
+    - manually add extra `.hlsl` bridge includes when a host `.shader` alone is not enough
+    - keep this clearly secondary to the host-shader preset so the main path stays understandable
+  - Make the bridge protocol strong enough to carry pass-program compilation context, not just sibling include visibility:
+    - includes reachable from the selected host `HLSLPROGRAM`
+    - `#pragma multi_compile`, `shader_feature`, and related variant-defining directives from that host program block
+    - any future pass-local context metadata needed to reconstruct the same IntelliSense truth that the parent `.shader` would provide
+  - Scope the first behavior split explicitly by mode:
+    - fast mode: bridge should first affect interactive reads only (`F12`, hover, references, completion/signature help if useful)
+    - precise mode: once the bridge exists, the same host/pass context should also feed diagnostics, semantic tokens, and inactive-branch dimming so the precise pipeline stays internally consistent
+  - Expose the eventual UX under a new tab in the highlight popover rather than overloading the current macro/preprocess rows.
+  - Keep the feature explicitly contextual:
+    - copy should read closer to “treat this file as originating from this `.shader` host/pass”
+    - avoid implying that the selected `.shader` becomes a global project-wide include source
+- Why deferred:
+  - This is a meaningful correctness/UX enhancement for standalone pass/helper `.hlsl` files such as `LitForwardPass.hlsl`, but it depends on broader popover information architecture work first.
+  - The user already wants the highlight popover to gain tabbed organization; this bridge UX should land after that foundation instead of forcing another one-off row into the current single-panel layout.
+  - The immediate bug investigation already identified the core limitation: definition visibility currently follows only the current file's own include closure, not the containing ShaderLab host/pass context.
+- Objective:
+  - Fix the class of navigation failures where a pass/helper `.hlsl` file references functions or declarations made visible by a sibling include in the parent `.shader` `HLSLPROGRAM` block.
+  - Let users recover realistic host compilation context for standalone file study/debugging without opening the entire `.shader` every time.
+  - Reuse the existing mental model of “extra analysis context” from macro presets, while keeping host-context semantics more explicit than macros.
+  - Preserve structural clarity by making bridge context a first-class analysis input instead of another ad-hoc special case layered onto file-local include reachability.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+  - `src/scripts/shader-viewer-v2/highlight-macro-controls.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - The current definition engine only sees the current file plus its own transitive include closure.
+  - That is insufficient for URP-style pass snippets such as `<URP>/Shaders/LitForwardPass.hlsl`, where the real compile context comes from a parent `.shader` that includes both `LitInput.hlsl` and `LitForwardPass.hlsl` in the same `HLSLPROGRAM`.
+  - The immediate `.shader` precise-mode regression was fixed, but standalone `.hlsl` host-context visibility is still a structural limitation rather than a one-off bug.
+  - A separate popup-tab backlog item was not found in the current canonical `TODOS.md`, so this item is recorded with an explicit dependency on that future popover-tab rework instead of assuming the UI foundation already exists.
+  - The current runtime also does not have one canonical “analysis context overlay” concept that can be shared cleanly by:
+    - fast interactive reads
+    - precise preprocess/diagnostics truth
+    - semantic token generation
+    - inactive-branch dimming
+  - That means this feature may justify a small structural refactor around request-context assembly instead of only patching more conditions into the existing include-target checks.
+- Open questions:
+  - Should the bridge be represented internally as:
+    - a selected host `.shader` + pass/program identity
+    - a resolved “context file set” overlay
+    - or a small synthetic host request context assembled on demand for the worker?
+  - Should the implementation create a dedicated `analysis context bridge` object that both workers consume, rather than teaching each resolver/preprocess path to reinterpret host `.shader` metadata independently?
+  - How should fast-mode interactive-only behavior and precise-mode full-pipeline behavior share code without creating two subtly different bridge semantics?
+  - How should pass disambiguation work when one `.shader` contains multiple `HLSLPROGRAM` blocks that each include different helper files?
+  - How should `#pragma multi_compile` / `shader_feature` be translated into the existing define/macro model:
+    - eager union of possible defines
+    - selected preset variant
+    - or a dedicated host-program variant descriptor that the precise pipeline can interpret more accurately?
+  - Should manual extra `.hlsl` additions be literal files only, or can they also be stored as named presets alongside macro presets?
+  - What is the canonical persistence key and scope:
+    - per file
+    - per workspace/session
+    - or per project package/version?
+  - Does this feature require a broader cleanup of how standalone snippet files are modeled versus top-level ShaderLab hosts in the manifest/index layer?
+- Most natural next step:
+  - First land the deferred highlight-popover tabbed UI work.
+  - Then prototype the bridge at a shared request-context / analysis-context layer rather than only in Monaco provider code:
+    - build a synthetic host/pass context for one selected `.hlsl`
+    - prove that `resolveIdentifierCandidates()` can see sibling host includes such as `LitInput.hlsl` and nested includes such as `ParallaxMapping.hlsl`
+    - prove that host-program `multi_compile` metadata can be surfaced into the define/preprocess truth path
+    - keep the first cut limited to fast interactive reads
+    - only after that, widen the same bridge object into precise diagnostics/semantic-token/inactive-branch flows and finalize the popover UX/persistence model
 
 ### 2026-03-10 - Tighten post-tranche-1 bootstrap startup flow and worker boot sequencing
 
@@ -510,129 +670,26 @@
     - shared user-facing warning copy for slower initial load/highlight analysis
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
-### 2026-03-10 - Redesign the homepage IDE pitch section into a product-grade landing surface
-
-- Priority: `P1_SOON`
-- What remains:
-  - Replace the current root-page gateway presentation with a deliberate homepage design that sells the Unity Web Shader IDE as the site's primary product surface.
-  - Define the new information hierarchy, copy strategy, fold layout, CTA strategy, and visual direction before implementation.
-  - Decide whether the current root page should keep using the full docs shell/sidebar at first paint or whether the homepage needs its own more product-first layout treatment.
-- Why deferred:
-  - The current homepage copy does state the correct product message, but it was shipped as a fast content emphasis pass inside the existing docs layout rather than as a full landing-page redesign.
-  - A proper renewal needs explicit design planning because it touches hierarchy, SEO copy, navigation balance, and possibly layout ownership on the root route.
-- Objective:
-  - Make the root homepage feel intentional, premium, and product-led so the primary CTA is obviously `/ide`, while docs and roadmap remain supporting paths rather than competing surfaces.
-- Relevant context:
-  - `src/pages/index.astro`
-  - `src/components/HomeEntryGateway.astro`
-  - `src/layouts/DocsLayout.astro`
-  - `dist/index.html`
-  - `src/styles/site.css`
-  - `src/lib/seo.ts`
-  - `docs/specs/PROJECT_STRUCTURE.md`
-  - `DECISIONS.md` (`/ide` remains app-first; homepage carries the visible IDE explanation surface)
-- Current status:
-  - Root page still inherits the docs shell, so the large chapter sidebar, site counter block, language switcher, and imported-notes navigation compete visually with the IDE gateway content from the first screen.
-  - The actual product thesis now lives in the page `h1` and metadata, but the visible landing treatment is still the same two-card docs-shell gateway rather than a purpose-built product fold.
-  - The current design language is functional but visually generic: two soft-gradient cards, long explanatory paragraphs, and similar visual weight between the primary IDE card and the roadmap/flow card.
-  - CTA hierarchy is not strong enough for the stated product priority; `/ide` is present, but not dramatically dominant.
-- Open questions:
-  - Should the homepage become a dedicated landing layout with a lighter or collapsed docs navigation, or should it remain inside `DocsLayout` with a specialized hero/fold treatment?
-  - Should the first fold include a visual proof element such as IDE UI crop, file graph snapshot, code pane motif, or symbolic "workflow strip" rather than text-first cards?
-  - How much of the roadmap/docs explanation should stay above the fold versus move into lower supporting sections?
-  - Should homepage SEO copy and visual copy be unified around explicit product terms like `Unity Web Shader IDE`, `URP/Core/HLSL`, `intellisense`, `go to definition`, and `semantic highlight`?
-- Most natural next step:
-  - Produce a homepage renewal mini-spec that covers layout options, section ordering, copy hierarchy, visual direction, CTA priorities, and responsive behavior, then implement in one cohesive design tranche rather than piecemeal tweaks.
-
 ## Completed
 
-- 2026-03-11 - Standardized local Astro validation on Node 22 and removed the open `spawn EPERM` blocker status
-  - Added `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs` so Astro-facing commands fail fast on unsupported runtimes instead of surfacing the deeper `astro sync` / `spawn EPERM` stack.
-  - Guarded `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview` through the shared preflight while leaving unrelated non-Astro scripts alone.
-  - Updated canonical docs, runbook guidance, and decision/continuity records so the supported local Astro runtime is now explicitly Node `22.12.0` (`>=22.12.0 <23`).
+### 2026-03-11 - Add a multi-shot home gallery and second-pass professional spacing/type polish
 
-- 2026-03-11 - Added wrapped runtime tracing for the modularized IDE runtime and fixed the bootstrap download-helper regression
-  - Added `src/scripts/shader-viewer-v2/runtime-trace.ts` as the single wrapped console-trace surface for bootstrap/controller/worker-client flow logs.
-  - Instrumented the main bug-prone runtime seams:
-    - bootstrap mount/startup phases
-    - worker creation and init sync
-    - LS request/notification lifecycle
-    - document open/update/navigation flow
-    - highlight precise warm-up/navigation gating
-    - workbench/workspace action entrypoints
-    - Monaco interactive request entrypoints
-  - Restored a bootstrap-local `triggerFileDownload(...)` helper so the controller dependency wiring no longer crashes `/ide*` with `triggerFileDownload is not defined`.
-  - Updated runtime specs and source checks so the centralized tracing path and download-helper wiring are guarded by `pnpm check:intellisense-v2`.
+- Outcome:
+  - the home landing now uses a horizontally scrollable `/ide*` screenshot gallery instead of a single hero preview, with localized slides for Code, Documents, Index, Graph, and Workspaces
+  - gallery captions and supporting notes now change with the active slide, and the screenshot crop/aspect was tightened so page content remains readable inside the landing composition
+  - type scale, text alignment rhythm, panel padding/gaps, and numbered step badges were retuned so the overall home surface reads more like a finished product page than a rough docs gateway
+  - the top-left home control, header nav grouping, and home-only font stack continue to support the cleaner landing hierarchy without reopening the docs-shell layout
+- Validation:
+  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
 
-- 2026-03-10 - Analyzed the `shader-viewer-v2` monolith/refactor surfaces and recorded staged backlog items
-  - Reviewed `bootstrap.ts` as the dominant orchestration hotspot (~6.4k lines) and wrote a staged, behavior-neutral modularization plan into the pending backlog.
-  - Reviewed other large mixed-responsibility files and added deferred candidates for:
-    - `worker/ls-worker.ts`
-    - `worker/hlsl-parser.ts`
-    - `worker/preprocess/hlsl-preprocessor.ts`
-    - `i18n.ts`
-    - `ui/layout.ts`
-    - `symbol-index-loader.ts`
-  - No runtime behavior changed in this cycle; the result is planning/backlog continuity only.
+### 2026-03-11 - Refine the localized home landing readability and screenshot presentation
 
-- 2026-03-10 - Restored open-first file switching while keeping precise highlight-analysis warm-up
-  - File-open/indexing paths now use a fast/local preprocess mode so newly opened files become visible before precise include-aware branch analysis completes.
-  - Added worker request `refreshDocumentAnalysis` so the active file can restore precise include-aware truth as a background warm-up after the file is already mounted.
-  - Warm-up still refreshes diagnostics, semantic tokens, and inactive-branch decorations after the precise reparse completes, but scrolling/reading no longer wait on precise startup.
-  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
-- 2026-03-10 - Standardized the docs pipeline around Astro-native content, expressive code blocks, and build-time search
-  - Added `@astrojs/mdx` as a foundation-first public docs authoring extension and widened public docs collections to accept `.md` plus `.mdx` while preserving canonical internal `*.md` route identity.
-  - Replaced the retired repo-local `highlight.js` code-block presentation path with `astro-expressive-code` for public docs and `/ide/docs` help content.
-  - Standardized shared markdown authoring features across public docs and IDE help:
-    - admonitions/directives
-    - math via KaTeX
-    - external-link normalization
-  - Added build-time `pagefind` indexing for indexable public docs/home routes only, with explicit pagefind body/ignore markers in the layout layer.
-  - Added explicit string-HTML sanitization for `/ide/docs` compiled help HTML before it is serialized into `ViewerHelpCatalog`.
-  - Added a dedicated canonical docs-pipeline spec and updated structure/runtime continuity docs.
-  - Validation completed with `pnpm build`, `pnpm check:intellisense-v2`, and `pnpm check:seo-indexability`.
-- 2026-03-10 - Fixed highlight-analysis loading popup visibility and replaced singleton ownership with an owner-scoped popup stack
-  - Replaced the single loading card DOM with a shared loading stack container that can render multiple owner cards at once.
-  - Introduced owner-scoped popup upsert/remove behavior so `project-symbols` and `highlight-analysis` each keep at most one card and cannot dismiss each other's loading state.
-  - Removed the hidden-state dependency from highlight-analysis popup sync so precision-toggle, preset, and macro-sync actions can always surface their card when required.
-  - Rewired project-symbol hydration and highlight-analysis busy paths onto the same owner-aware controller while preserving the existing loading-card visual design.
-  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
-- 2026-03-10 - Split precise preprocess tracking from inactive-branch dimming and added shared loading progress UX
-  - Added a dedicated `전처리 정밀 추적` mode that defaults to off and keeps fast local preprocess truth for immediate highlight refresh when disabled.
-  - `비활성 브랜치 흐리게 표시` is now gated behind precision mode and uses persisted dim preference only as a visual secondary toggle.
-  - Added worker/main-thread progress wiring (`setHighlightAnalysisMode`, `highlightAnalysisProgress`) so slow precise highlight-analysis syncs can show a delayed spinner popup plus recursive include-visit count.
-  - Reused the same spinner treatment for project symbol loading and tightened preprocess regression coverage to prove fast/local vs precise/composite branch-truth behavior.
-  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
-- 2026-03-10 - Added include-aware branch truth, richer Lit preset behavior, and busy-state UI for highlight analysis
-  - `lit-default` now acts as an opaque-rich URP Lit learning preset instead of a minimal lighting-only bundle, while `default-engine` remains the initial selection and `None` remains an explicit opt-out.
-  - Worker preprocessing now computes include-aware composite branch truth over reachable/preloaded include sources, so include-derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS` can activate downstream consumer-file `#elif defined(...)` lines.
-  - Active define descriptors now preserve `originFileId`, and the preprocess runtime keeps bounded local-directive/composite-summary caches for repeat requests.
-  - Highlight-settings recompute paths now show a delayed busy/loading popup only when macro sync or dimming warm-up takes long enough to matter, while temporarily disabling popover controls.
-  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
-- 2026-03-10 - Refactored preprocess truth for external macro branch precision
-  - Conditional directive line state is now post-evaluation, so taken `#elif` lines and their body lines no longer disagree on active/inactive truth.
-  - Preprocess state now keeps an active-define descriptor table alongside the compatibility `defines` set, preserving define source/kind/line/guard/replacement metadata for the currently selected variant.
-  - Nested derived defines and selected conditional macro variants such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` now flow through the same preprocess truth consumed by semantic highlighting and diagnostics.
-  - Added `tools/check-intellisense-preprocess.mjs` runtime regressions and wired them into `pnpm check:intellisense-v2`.
-- 2026-03-10 - Filled the highlight-settings macro control section in the IDE popup
-  - Replaced the placeholder macro area with a real highlight-settings panel:
-    - built-in presets
-    - import/export
-    - session-persisted per-macro toggles
-    - current-context and saved-custom sections
-  - Added worker-side external macro injection so preprocessor branch evaluation, inactive-branch dimming, semantic macro highlighting, and diagnostics all observe the same active external macro state.
-  - Added hybrid macro catalog support:
-    - fixed built-in URP/core/platform groups
-    - current-context `.shader` pragma/define extraction from the active shader or open dependent shader hosts
-  - Recorded the flat-toggle/no-implicit-dependency policy in the runtime spec and decision log.
-- 2026-03-10 - SEO surface hardening for Google indexability
-  - Tightened the shared route policy so sitemap/indexability now focuses on `/`, `/en/`, Korean docs, English localized docs, and IDE code routes.
-  - Marked `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs as buildable but `noindex`/non-sitemap support surfaces.
-  - Reframed home-route title/description/`h1` around `Unity Web Shader IDE`, added structured data to indexable home/docs pages, and strengthened `pnpm check:seo-indexability`.
-  - Validation completed with `pnpm build` and `pnpm check:seo-indexability`; `pnpm check` remained blocked by a Windows `astro sync` `spawn EPERM` issue that is now tracked separately.
-- 2026-03-10 - Expanded the IDE highlight macro catalog and helper-source coverage
-  - Added missing Unity/URP external keywords such as `_FORWARD_PLUS`, decal/DBuffer variants, reflection/lightmap variants, DOTS instancing, motion-vector, and debug/editor flags to the built-in macro catalog.
-  - Added new preset bundles for deferred decals, reflection probes, DOTS instancing, and motion vectors while keeping `_FORWARD_PLUS` and `_CLUSTER_LIGHT_LOOP` visible together for compatibility-learning workflows.
-  - Taught current-context extraction to include macros supplied through known `#include_with_pragmas` helper files such as `ProbeVolumeVariants`, `RenderingLayers`, `DOTS`, `FoveatedRenderingKeywords`, and the forward-plus compatibility helper.
-  - Extended `tools/check-intellisense-v2.mjs` so the expanded built-in, preset, and helper contract is guarded by source-level assertions.
-- Historical completed backlog entries were cleared by user request.
+- Outcome:
+  - localized home hero and nav copy now read cleanly across `ko/en/zh/ja`, with English and Chinese home routes keeping their own hero text instead of falling back to the Korean-first phrasing
+  - the home landing now uses a cleaner brand/home button, softer radii, chip-style tags, and a simplified `/ide` screenshot figure with captioned notes instead of faux browser chrome
+  - home-only locale-aware typography now improves first-fold readability without reopening the docs-shell or IDE runtime font contracts
+  - `tools/check-seo-indexability.mjs` now validates `HomeLayout.astro` as a dedicated home shell instead of expecting docs-sidebar markers on `/`, `/en/`, `/zh/`, and `/ja/`
+- Validation:
+  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`

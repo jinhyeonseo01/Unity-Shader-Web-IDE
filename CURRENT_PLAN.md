@@ -16,7 +16,8 @@ status: ready
   - public docs + IDE help: mermaid/table/admonition presentation shaping, math, and standardized external-link handling
 - Docs code fences now render through `astro-expressive-code` instead of the retired repo-local `highlight.js` wrapper path.
 - Public docs/home now generate a `pagefind` search index at build time:
-  - `DocsLayout.astro` marks indexable docs/home content with `data-pagefind-body`
+  - `HomeLayout.astro` marks localized home-route content
+  - `DocsLayout.astro` marks authored docs-route content
   - `/ide*` and current `noindex` support surfaces emit `data-pagefind-ignore="all"`
 - `/ide/docs` compiled help HTML is sanitized at the string-HTML boundary before it is serialized into `ViewerHelpCatalog`.
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
@@ -26,7 +27,14 @@ status: ready
 - Indexable home/docs routes now emit route-level structured data:
   - home: `WebSite` + `WebPage`
   - docs: `WebPage` + `BreadcrumbList`
-- Root and English home metadata and primary `h1` now frame the site as a `Unity Web Shader IDE` learning surface instead of a generic docs hub.
+- Localized home routes now render through `src/layouts/HomeLayout.astro` instead of `DocsLayout.astro`:
+  - the home surface is now a dedicated product landing shell with no docs sidebar
+  - `/ide` is the dominant CTA and the first fold now uses a horizontally scrollable captured `/ide*` gallery with synced localized captions/notes and a sharper, less gradient-heavy product-site presentation instead of the older two-card docs-shell gateway
+- Localized home landing polish is now tuned for readability and cleaner product framing:
+  - `HomeEntryGateway.astro` keeps the hero/nav copy localized across `ko/en/zh/ja`, with IDE-first home `h1` text still preserved for SEO
+  - home-only typography now uses a more readable locale-aware stack, hero tags render as real chips, header/body type scale and panel spacing are more consistent, numbered step badges read like product UI instead of raw counters, and the `/ide*` preview is now a slimmer multi-shot gallery with synced captions instead of faux browser chrome
+- SEO validation now treats `HomeLayout.astro` separately from `DocsLayout.astro` while keeping the IDE-entry CTA and IDE-first copy checks for home routes.
+- Root and English home metadata and landing hero now frame the site as a `Unity Web Shader IDE` learning surface instead of a generic docs hub.
 - Worker diagnostics are now cache-backed and scheduled in the worker:
   - current file recomputes synchronously on open/update
   - dependent or config-triggered open files refresh asynchronously through a dirty-file queue
@@ -34,7 +42,7 @@ status: ready
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
-  - precise branch tracking remains default-off and now persists only through `sessionStorage`, so closing the tab resets it
+  - precise branch tracking now defaults to on and persists only through `sessionStorage`, so closing the tab resets it
   - preprocess-related toggles are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with the two dimming controls rendered as subordinate options
   - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
   - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
@@ -105,7 +113,7 @@ status: ready
   - file switches mount the Monaco model through a fast local preprocess/indexing path first
   - precise include-aware branch analysis for a newly opened file now runs as a background warm-up after the file is already visible, so reading and scrolling are not blocked by precise startup
 - Highlight settings now separate preprocess precision from visual dimming:
-  - `전처리 추적 정확도 향상 모드` defaults to off and keeps fast local preprocess truth for immediate highlight refresh
+  - `전처리 추적 정확도 향상 모드` now defaults to on; turning it off still restores the fast local preprocess truth path for immediate highlight refresh
   - include-aware composite preprocess, recursive-visit progress counting, and busy popup are used only when precision tracking is on
   - visual dimming is now split into two independent layers:
     - `비활성 전처리 및 동작 흐리게 표시`: semantic inactive token dimming
@@ -131,21 +139,19 @@ status: ready
 
 ## Next Execution Point
 
-1. Bring the remaining `P1_SOON` backlog item forward:
-   - redesign the homepage IDE pitch section into a more product-grade landing surface around `/ide`
-2. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
+1. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
    - split the remaining `mountSingle()` startup body into explicit restore/init/register/open phases
    - reconsider whether worker boot/listener hookup deserves its own helper/controller surface
-3. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
+2. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
    - verify `/ide*` boot, initial file open, definition navigation, and workspace/share flows in a browser session now that tracing is available centrally
    - decide whether the trace default should stay `on`, flip back to `off`, or move behind a more explicit debug-only switch after the current bug-hunting pass
    - keep the new high-signal policy: flow logs stay, noisy per-snapshot/per-lookup spam should not come back outside anomaly events
-4. Run the second-pass split on the largest extracted controllers:
+3. Run the second-pass split on the largest extracted controllers:
    - `workbench-pages-controller.ts`
    - `workspace-runtime-controller.ts`
-5. After the controller boundaries settle, do the deferred structure/flow follow-up:
+4. After the controller boundaries settle, do the deferred structure/flow follow-up:
    - canonical spec refresh for the modularized `bootstrap/**` runtime
-6. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
+5. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
