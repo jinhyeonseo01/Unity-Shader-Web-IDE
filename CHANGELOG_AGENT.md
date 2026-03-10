@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Implemented include-aware highlight branch truth, richer Lit preset behavior, and busy-state UI:
+  - redefined `lit-default` as an opaque-rich URP Lit preset while keeping `default-engine` as the initial selection and `baseline-none` as explicit opt-out
+  - added include-aware composite preprocess evaluation over worker-available/preloaded reachable include sources so include-derived defines can activate downstream consumer-file conditional lines
+  - extended active define descriptors with `originFileId` and added bounded local-directive/composite-summary caches in the preprocess runtime
+  - reused the standard loading popup for slower highlight-analysis syncs (dimming warm-up, preset apply, macro toggle/import) while disabling highlight-settings controls during the in-flight recompute
+  - extended `tools/check-intellisense-preprocess.mjs` with richer Lit preset, include-derived define, variant-selection, and cycle-safety regressions
+  - verified the tranche with `pnpm check:intellisense-v2` and `pnpm build`
 - Refactored preprocess truth for external macro branch precision:
   - conditional directive line state is now recorded post-evaluation, so taken `#elif` / `#else` lines agree with the branch body on active/inactive truth
   - preprocess state now keeps an active-define descriptor table alongside the compatibility `defines` set, preserving source/kind/line/guard/replacement metadata for the selected active variant

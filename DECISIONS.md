@@ -119,6 +119,20 @@
   - Expand built-in groups/presets to cover missing URP forward/deferred, decal/DBuffer, reflection/lightmap, DOTS, motion-vector, and debug/editor keywords.
   - Treat known helper files such as `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers as curated current-context keyword sources.
 - Consequences:
-  - Learners can directly toggle the keyword names they actually see in current URP shader sources, including compatibility names that still appear in generated code.
-  - Current-context macro extraction no longer depends only on direct host pragmas/defines.
-  - The helper mapping remains explicit and reviewable; widening it further should happen intentionally as new helper keyword sources are adopted.
+- Learners can directly toggle the keyword names they actually see in current URP shader sources, including compatibility names that still appear in generated code.
+- Current-context macro extraction no longer depends only on direct host pragmas/defines.
+- The helper mapping remains explicit and reviewable; widening it further should happen intentionally as new helper keyword sources are adopted.
+
+## 2026-03-10 - Highlight branch analysis uses include-aware composite preprocess, but keeps a conservative initial preset
+
+- Status: Accepted
+- Context: users need external macro presets to behave more like real URP learning scenarios, and branch dimming/highlighting must follow include-derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`. At the same time, the initial IDE state should stay conservative, and slow recomputes should be visible instead of feeling frozen.
+- Decision:
+  - Keep `default-engine` as the initial macro preset, but redefine `lit-default` as a richer opaque URP Lit learning bundle rather than a minimal lighting-only set.
+  - Evaluate highlight branch truth through an include-aware composite preprocess path that can carry active `#define/#undef` effects from worker-available/preloaded include sources back into the consumer file.
+  - Preserve a pragmatic runtime model: stack-guarded composite evaluation plus bounded caches, not full compiler-grade SCC/fixed-point or numeric macro expansion.
+  - Reuse the standard loading popup only for slower highlight-analysis syncs, while disabling highlight-settings controls during that in-flight work.
+- Consequences:
+  - Include-derived macro chains can now drive downstream `#if/#elif defined(...)` truth and inactive-branch highlighting more accurately.
+  - Precision still depends on the relevant include sources being loaded/preloaded into the worker.
+  - The shipped default remains conservative, while richer presets stay opt-in learning bundles.

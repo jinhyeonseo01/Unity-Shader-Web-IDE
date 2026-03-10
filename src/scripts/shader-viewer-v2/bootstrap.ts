@@ -268,6 +268,9 @@ type RuntimeState = {
   highlightSavedCustomMacros: Set<string>;
   highlightContextMacros: string[];
   highlightContextSourceFileIds: string[];
+  highlightAnalysisBusy: boolean;
+  highlightAnalysisPopupTimerId: number | null;
+  highlightAnalysisPopupShownAt: number;
   codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];
   navForward: ViewerV2NavigationEntry[];
@@ -2819,6 +2822,60 @@ function persistInactiveSemanticDimmingEnabled(enabled: boolean): void {
   }
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, Math.max(0, Math.floor(ms)));
+  });
+}
+
+async function runWithHighlightAnalysisBusyUi<T>(
+  state: RuntimeState,
+  task: () => Promise<T>,
+): Promise<T> {
+  const loadingWasHidden = state.layout.loadingEl.hidden;
+  const popupDelayMs = 120;
+  const minVisibleMs = 180;
+  const previousStatus = state.layout.toolbarStatusEl.textContent || "";
+  const syncingStatus = text(state, "status.highlightSettings.analysisSyncing");
+
+  state.highlightAnalysisBusy = true;
+  setStatus(state, syncingStatus);
+  syncHighlightSettingsUi(state);
+
+  if (loadingWasHidden) {
+    state.highlightAnalysisPopupTimerId = window.setTimeout(() => {
+      state.highlightAnalysisPopupTimerId = null;
+      state.highlightAnalysisPopupShownAt = performance.now();
+      setLoadingPopup(
+        state.layout,
+        text(state, "loading.popup.highlightAnalysisTitle"),
+        text(state, "loading.popup.highlightAnalysisDetail"),
+      );
+    }, popupDelayMs);
+  }
+
+  try {
+    return await task();
+  } finally {
+    if (state.highlightAnalysisPopupTimerId !== null) {
+      window.clearTimeout(state.highlightAnalysisPopupTimerId);
+      state.highlightAnalysisPopupTimerId = null;
+    }
+    if (loadingWasHidden && !state.layout.loadingEl.hidden) {
+      const visibleForMs = performance.now() - state.highlightAnalysisPopupShownAt;
+      if (visibleForMs < minVisibleMs) {
+        await delay(minVisibleMs - visibleForMs);
+      }
+      hideLoadingPopupUi(state.layout);
+    }
+    if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
+      setStatus(state, previousStatus);
+    }
+    state.highlightAnalysisBusy = false;
+    syncHighlightSettingsUi(state);
+  }
+}
+
 const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
   "default-engine": "layout.highlightSettings.presets.default-engine.label",
   "baseline-none": "layout.highlightSettings.presets.baseline-none.label",
@@ -2887,12 +2944,14 @@ function getHighlightPresetLabel(state: RuntimeState, presetId: HighlightMacroPr
 function createHighlightSettingsSwitch(
   state: RuntimeState,
   enabled: boolean,
+  disabled: boolean,
   ariaLabel: string,
   onClick: () => void | Promise<void>,
 ): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "shader-viewer-v2-switch";
+  button.disabled = disabled;
   button.setAttribute("aria-label", ariaLabel);
   button.setAttribute("aria-pressed", enabled ? "true" : "false");
   button.classList.toggle("is-enabled", enabled);
@@ -2940,6 +2999,7 @@ function renderHighlightMacroControls(state: RuntimeState): void {
     presetSelectEl.dataset.renderKey = currentOptionsKey;
   }
   presetSelectEl.value = state.highlightMacroPresetId;
+  presetSelectEl.disabled = state.highlightAnalysisBusy;
 
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
   sectionsEl.replaceChildren();
@@ -3016,6 +3076,7 @@ function renderHighlightMacroControls(state: RuntimeState): void {
       const toggleEl = createHighlightSettingsSwitch(
         state,
         enabled,
+        state.highlightAnalysisBusy,
         text(state, "layout.highlightSettings.macros.toggle.aria", { macro: macroName }),
         () => toggleHighlightMacro(state, macroName),
       );
@@ -3077,9 +3138,27 @@ async function refreshHighlightMacroContextCatalog(state: RuntimeState): Promise
   }
 }
 
+async function warmHighlightAnalysisForCurrentFile(state: RuntimeState): Promise<void> {
+  const currentFileId = state.documentState.currentFileId;
+  if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
+    return;
+  }
+  await preloadIncludeDocumentsForFile(state, currentFileId);
+  await flushPendingDocumentUpdate(state, currentFileId);
+  if (!state.modelByFileId.has(currentFileId)) {
+    return;
+  }
+  const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+  state.diagnosticsByFileId.set(currentFileId, diagnostics);
+  applyDiagnosticsForFile(state, currentFileId);
+  state.semanticTokenCacheByFileId.clear();
+  refreshSemanticTokensForActiveModel(state);
+}
+
 async function syncExternalHighlightMacrosToWorker(state: RuntimeState): Promise<void> {
   const currentFileId = state.documentState.currentFileId;
   if (currentFileId) {
+    await preloadIncludeDocumentsForFile(state, currentFileId);
     await flushPendingDocumentUpdate(state, currentFileId);
   }
 
@@ -3129,7 +3208,9 @@ async function commitHighlightMacroSelection(
   syncHighlightSettingsUi(state);
 
   try {
-    await syncExternalHighlightMacrosToWorker(state);
+    await runWithHighlightAnalysisBusyUi(state, async () => {
+      await syncExternalHighlightMacrosToWorker(state);
+    });
     persistHighlightMacroSettings(state);
     if (options?.statusText) {
       setStatus(state, options.statusText);
@@ -3222,7 +3303,14 @@ function syncHighlightSettingsUi(state: RuntimeState): void {
   button.classList.toggle("is-active", isOpen);
   toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
   toggle.classList.toggle("is-enabled", enabled);
+  toggle.disabled = state.highlightAnalysisBusy;
   toggleState.textContent = text(state, enabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
+  state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
+  state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
+  state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
+  state.layout.highlightSettingsImportInputEl.disabled = state.highlightAnalysisBusy;
+  popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
+  popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
   renderHighlightMacroControls(state);
   popover.hidden = !isOpen;
   if (isOpen) {
@@ -3233,13 +3321,25 @@ function syncHighlightSettingsUi(state: RuntimeState): void {
   }
 }
 
-function applyInactiveSemanticDimmingSetting(
+async function applyInactiveSemanticDimmingSetting(
   state: RuntimeState,
   enabled: boolean,
   options?: { persist?: boolean; announce?: boolean },
-): void {
+): Promise<void> {
   const nextEnabled = !!enabled;
   const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
+  if (changed && nextEnabled) {
+    try {
+      await runWithHighlightAnalysisBusyUi(state, async () => {
+        await warmHighlightAnalysisForCurrentFile(state);
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] highlight analysis warmup failed", { error });
+      setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
   state.inactiveSemanticDimmingEnabled = nextEnabled;
   state.root.dataset.semanticInactiveDimming = nextEnabled ? "true" : "false";
   if (options?.persist !== false) {
@@ -5087,7 +5187,7 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
     event.stopPropagation();
-    applyInactiveSemanticDimmingSetting(state, !state.inactiveSemanticDimmingEnabled);
+    void applyInactiveSemanticDimmingSetting(state, !state.inactiveSemanticDimmingEnabled);
   });
 
   state.layout.highlightSettingsPresetSelectEl.addEventListener("change", (event) => {
@@ -5445,6 +5545,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     highlightSavedCustomMacros: new Set(storedHighlightMacroSettings.savedCustomMacros),
     highlightContextMacros: [],
     highlightContextSourceFileIds: [],
+    highlightAnalysisBusy: false,
+    highlightAnalysisPopupTimerId: null,
+    highlightAnalysisPopupShownAt: 0,
     codeZoomPercent: initialZoomPercent,
     navBack: [],
     navForward: [],

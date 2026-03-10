@@ -190,6 +190,7 @@ export function parseDocument(params: {
   }>;
   previousAst?: { parser: "fallback-regex" | "external-grammar" | "token-only"; sourceHash: string; lineCount: number; version: number } | null;
   externalDefines?: Iterable<string>;
+  preprocessOverride?: DocumentIndex["preprocess"] | null;
 }): DocumentIndex {
   let normalizedSource = params.source;
   let preprocess: DocumentIndex["preprocess"] | null = null;
@@ -198,7 +199,7 @@ export function parseDocument(params: {
     const lines = normalizedSource.split("\n");
     // Keep preprocessor state for diagnostics/routing, but retain full symbols/tokens
     // so completion/highlighting stays stable even when build-time defines are unknown.
-    preprocess = preprocessHlslSource({
+    preprocess = params.preprocessOverride || preprocessHlslSource({
       fileId: params.fileId,
       source: normalizedSource,
       includeGraph: params.includeGraph || [],

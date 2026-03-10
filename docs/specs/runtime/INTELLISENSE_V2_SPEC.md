@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 18
+spec_version: 19
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -64,6 +64,10 @@ Monaco Main Thread
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
 - Persist toolbar highlight-settings state for inactive-branch dimming and external macro presets/custom toggles.
+- Reuse the standard loading popup for slow highlight-analysis syncs:
+  - turning inactive-branch dimming on may warm up include-aware branch truth for the active file
+  - preset changes, per-macro toggles, and macro import may trigger the same sync path
+  - highlight-settings controls stay disabled while that sync is in flight
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
   - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
@@ -108,10 +112,12 @@ Monaco Main Thread
   - `StructRegistry`
   - `SemanticUse`
 - Preprocessor state (include/define/active-branch) is part of semantic context.
-- Preprocessor truth is directive-aware and post-evaluation:
+- Preprocessor truth is directive-aware, post-evaluation, and include-aware across worker-available/preloaded reachable include sources:
   - conditional directive lines (`#if/#ifdef/#ifndef/#elif/#else`) must record the branch truth that applies after that directive is evaluated, so a taken `#elif` line and its body cannot disagree on active/inactive state
-  - preprocess state keeps compatibility `defines: Set<string>` plus an active-define descriptor table (`name`, `source`, `kind`, `line`, `guardExpr`, `replacementText`, `parameters`)
+  - preprocess state keeps compatibility `defines: Set<string>` plus an active-define descriptor table (`name`, `source`, `kind`, `originFileId`, `line`, `guardExpr`, `replacementText`, `parameters`)
+  - include-aware evaluation must let active child-file `#define/#undef` mutations affect parent-file lines after the include site, so downstream `defined(NAME)` checks can observe include-derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`
   - nested conditional `#define` chains and selected conditional macro variants must materialize through that same preprocess truth model
+  - cycle safety is provided by stack-guarded recursive include evaluation plus bounded summary caching; full compiler-grade SCC/fixed-point modeling remains out of scope
   - full replacement-text numeric expansion in `#if` expressions remains out of scope; the evaluator stays `defined(NAME)` / membership-first
 
 ### 4.3 Failure Policy
@@ -303,22 +309,28 @@ Additional internal request payload contracts:
 - IDE highlight settings also expose session-scoped external macro controls:
   - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)
   - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
+  - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `UNITY_INSTANCING_ENABLED`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
   - built-in presets are exact flat macro sets with no implicit dependency resolution
   - built-in macro groups should cover the main Unity/URP external keyword families used in learning workflows, including:
     - forward/cluster lighting and decal/DBuffer variants
     - GI, lightmap, probe-volume, and reflection-probe variants
     - DOTS instancing, render-pass, motion-vector, and debug/editor variant flags
   - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
-- Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations are applied.
+- Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations and include-driven mutations are applied.
 - Worker preprocess truth must keep conditional directive-line state, derived active define membership, and selected conditional macro variants aligned:
   - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
+- Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources, so include-derived defines can affect downstream conditional lines in the consumer file.
 - `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
   - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
   - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
   - known `#include_with_pragmas` helper keyword sources (for example `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers) should also contribute context macros
   - pure local `.hlsl` `#define` declarations are not listed as macro-control candidates
 - External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift.
+- Slow highlight-analysis syncs triggered by dimming warm-up, preset apply, per-macro toggle, or macro import should:
+  - keep the popover mounted but disable its interactive controls while busy
+  - reuse the standard loading popup only after a short delay so quick updates do not flicker
+  - restore the normal toolbar status once the sync completes
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.
 - Comment context suppresses hover/completion/definition/reference/signature.
@@ -356,6 +368,10 @@ Additional internal request payload contracts:
 - Diagnostics hot-path helpers should reuse doc-version-scoped inputs (`maskedLines`, semantic-line sets) and per-run identifier-resolution results for repeated undefined-symbol checks.
 - Include graph resolution in query/preprocess hot paths should use prebuilt lookup maps (`byLiteral`, `byLine`, `range`) scoped by source file, not repeated full includeGraph scans.
 - Transitive include-target closure should use memoized BFS per source file and invalidate on include graph updates.
+- Preprocess hot paths should keep:
+  - a file-scoped local directive-program cache keyed by source/include fingerprint
+  - a composite preprocess summary cache keyed by source file, external macro fingerprint, and reachable-source fingerprint
+  - bounded cache growth plus stack-guarded include recursion so include-aware branch analysis cannot recurse indefinitely
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
 - Index tab kind-select options should be cached and re-rendered only when the option set (or locale) changes, not on every search input event.
 

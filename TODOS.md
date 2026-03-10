@@ -69,6 +69,12 @@
 
 ## Completed
 
+- 2026-03-10 - Added include-aware branch truth, richer Lit preset behavior, and busy-state UI for highlight analysis
+  - `lit-default` now acts as an opaque-rich URP Lit learning preset instead of a minimal lighting-only bundle, while `default-engine` remains the initial selection and `None` remains an explicit opt-out.
+  - Worker preprocessing now computes include-aware composite branch truth over reachable/preloaded include sources, so include-derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS` can activate downstream consumer-file `#elif defined(...)` lines.
+  - Active define descriptors now preserve `originFileId`, and the preprocess runtime keeps bounded local-directive/composite-summary caches for repeat requests.
+  - Highlight-settings recompute paths now show a delayed busy/loading popup only when macro sync or dimming warm-up takes long enough to matter, while temporarily disabling popover controls.
+  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
 - 2026-03-10 - Refactored preprocess truth for external macro branch precision
   - Conditional directive line state is now post-evaluation, so taken `#elif` lines and their body lines no longer disagree on active/inactive truth.
   - Preprocess state now keeps an active-define descriptor table alongside the compatibility `defines` set, preserving define source/kind/line/guard/replacement metadata for the currently selected variant.

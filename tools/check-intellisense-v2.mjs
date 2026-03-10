@@ -98,8 +98,10 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
   assert(
-    preprocessSource.includes("externalDefines") && preprocessSource.includes("activeDefineTable"),
-    "preprocessor must accept externalDefines and keep active define descriptors",
+    preprocessSource.includes("externalDefines")
+      && preprocessSource.includes("activeDefineTable")
+      && preprocessSource.includes("preprocessHlslSourceComposite"),
+    "preprocessor must accept externalDefines, keep active define descriptors, and expose composite preprocess evaluation",
   );
   assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
   assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
@@ -110,12 +112,19 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     bootstrapSource.includes("highlight-macro-catalog")
       && bootstrapSource.includes("setExternalMacros")
+      && bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
+      && bootstrapSource.includes("loading.popup.highlightAnalysisTitle")
       && bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
-    "bootstrap must sync external macros and refresh current context catalog",
+    "bootstrap must sync external macros, refresh current context catalog, and expose highlight-analysis busy handling",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")
+      && macroControlsSource.includes("_MAIN_LIGHT_SHADOWS_CASCADE")
+      && macroControlsSource.includes("_NORMALMAP")
+      && macroControlsSource.includes("_EMISSION")
+      && macroControlsSource.includes("_OCCLUSIONMAP")
+      && macroControlsSource.includes("_DETAIL_MULX2")
       && macroControlsSource.includes("_DBUFFER_MRT1")
       && macroControlsSource.includes("_REFLECTION_PROBE_BLENDING")
       && macroControlsSource.includes("DOTS_INSTANCING_ON")

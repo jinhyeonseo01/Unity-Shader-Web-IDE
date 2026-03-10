@@ -101,13 +101,14 @@ const EN_TEXT = {
   "layout.highlightSettings.presets.baseline-none.description":
     "Inject no external macros at all, including the normal engine/platform baseline.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
-  "layout.highlightSettings.presets.lit-default.description": "Main-light shadows plus standard additional-light URP Lit flow.",
+  "layout.highlightSettings.presets.lit-default.description":
+    "Opaque-rich URP Lit baseline with cascaded main-light shadows, additional lights, and common material features enabled.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
-    "Lit baseline plus clear-coat, metallic, smoothness, and occlusion features.",
+    "Opaque-rich Lit baseline plus clear-coat and richer surface controls for ComplexLit-style materials.",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
   "layout.highlightSettings.presets.terrain-lit-default.description":
-    "Lit baseline plus terrain masking, normals, and lightmap-oriented features.",
+    "Opaque-rich Lit baseline plus terrain mask, lightmap, and per-pixel terrain-normal features.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
     "Lit baseline with baked lighting, mixed-light, and shadowmask keywords.",
@@ -251,6 +252,8 @@ const EN_TEXT = {
 
   "loading.popup.indexTitle": "Loading Symbol Index",
   "loading.popup.projectTitle": "Loading Project Symbols",
+  "loading.popup.highlightAnalysisTitle": "Updating Highlight Analysis",
+  "loading.popup.highlightAnalysisDetail": "Recomputing include-aware preprocess truth...",
   "loading.popup.defaultMessage": "Loading...",
   "loading.progress.indexMetadata": "Loading index metadata ({loaded}/{total})",
   "loading.progress.chunksPayload": "Loading chunk payloads...",
@@ -269,6 +272,7 @@ const EN_TEXT = {
   "status.symbol.retry.button.title": "Retry project symbol loading",
   "status.highlightSettings.inactiveDim.enabled": "Inactive branch dimming enabled.",
   "status.highlightSettings.inactiveDim.disabled": "Inactive branch dimming disabled.",
+  "status.highlightSettings.analysisSyncing": "Updating highlight analysis...",
   "status.highlightSettings.macros.presetApplied": "Highlight preset applied · {preset}",
   "status.highlightSettings.macros.imported": "Highlight macro settings imported · {count} enabled",
   "status.highlightSettings.macros.exported": "Highlight macro settings exported · {count} enabled",
@@ -448,13 +452,13 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
-    "주광 그림자와 추가광 중심의 기본 URP Lit 흐름입니다.",
+    "cascaded 주광 그림자, 추가광, 그리고 대표적인 머티리얼 기능까지 켠 불투명 URP Lit baseline입니다.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
-    "Lit baseline에 clear-coat, metallic, smoothness, occlusion 기능을 더합니다.",
+    "불투명 Lit baseline 위에 clear-coat와 더 풍부한 표면 제어를 더한 ComplexLit 계열 프리셋입니다.",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
   "layout.highlightSettings.presets.terrain-lit-default.description":
-    "Lit baseline에 terrain mask, normal, lightmap 관련 기능을 더합니다.",
+    "불투명 Lit baseline 위에 terrain mask, lightmap, per-pixel terrain normal 기능을 더합니다.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
     "Lit baseline에 baked lighting, mixed light, shadowmask 키워드를 더합니다.",
@@ -593,6 +597,8 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
 
   "loading.popup.indexTitle": "심볼 인덱스 로딩 중",
   "loading.popup.projectTitle": "프로젝트 심볼 로딩 중",
+  "loading.popup.highlightAnalysisTitle": "하이라이트 분석 갱신 중",
+  "loading.popup.highlightAnalysisDetail": "include-aware 전처리 truth를 다시 계산하는 중...",
   "loading.popup.defaultMessage": "로딩 중...",
   "loading.progress.indexMetadata": "인덱스 메타데이터 로딩 ({loaded}/{total})",
   "loading.progress.chunksPayload": "청크 데이터 로딩 중...",
@@ -611,6 +617,7 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.retry.button.title": "프로젝트 심볼 로딩 다시 시도",
   "status.highlightSettings.inactiveDim.enabled": "비활성 브랜치 흐리기 표시를 켰습니다.",
   "status.highlightSettings.inactiveDim.disabled": "비활성 브랜치 흐리기 표시를 껐습니다.",
+  "status.highlightSettings.analysisSyncing": "하이라이트 분석을 갱신하는 중...",
   "status.highlightSettings.macros.presetApplied": "하이라이트 프리셋 적용됨 · {preset}",
   "status.highlightSettings.macros.imported": "하이라이트 매크로 설정 가져오기 완료 · {count}개 활성",
   "status.highlightSettings.macros.exported": "하이라이트 매크로 설정 내보내기 완료 · {count}개 활성",
@@ -724,11 +731,20 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.state.off": "关",
   "layout.highlightSettings.macros.title": "宏控制",
   "layout.highlightSettings.macros.description": "切换当前 IDE 会话中应视为激活的外部宏，以驱动预处理分支求值。",
+  "layout.highlightSettings.presets.lit-default.description":
+    "更接近标准不透明 URP Lit 的预设：级联主光阴影、附加光以及常见材质特性默认开启。",
+  "layout.highlightSettings.presets.complexlit-default.description":
+    "在更丰富的不透明 Lit 基线上追加 clear-coat 与更复杂的表面控制。",
+  "layout.highlightSettings.presets.terrain-lit-default.description":
+    "在更丰富的不透明 Lit 基线上追加 terrain mask、lightmap 与逐像素地形法线特性。",
   "editor.mode.view": "查看",
   "editor.mode.edit": "编辑",
   "status.symbol.retry.button.label": "重试",
+  "loading.popup.highlightAnalysisTitle": "正在更新高亮分析",
+  "loading.popup.highlightAnalysisDetail": "正在重新计算 include-aware 预处理 truth...",
   "status.highlightSettings.inactiveDim.enabled": "已启用非活动分支弱化显示。",
   "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
+  "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
   "layout.files.subtitle.generated": "生成源码",
   "quickstart.heading": "开始使用",
   "quickstart.description": "从下方代表性文件开始，或在左侧 Files 面板中打开任意文件。",
@@ -781,11 +797,20 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.title": "マクロ制御",
   "layout.highlightSettings.macros.description":
     "現在の IDE セッションで有効として扱う外部マクロを切り替え、プリプロセッサ分岐評価に反映します。",
+  "layout.highlightSettings.presets.lit-default.description":
+    "標準的な不透明 URP Lit に近いプリセットで、カスケード主ライト影・追加ライト・代表的なマテリアル機能を有効にします。",
+  "layout.highlightSettings.presets.complexlit-default.description":
+    "よりリッチな不透明 Lit ベースに clear-coat と複雑な表面制御を追加します。",
+  "layout.highlightSettings.presets.terrain-lit-default.description":
+    "よりリッチな不透明 Lit ベースに terrain mask・lightmap・per-pixel terrain normal を追加します。",
   "editor.mode.view": "表示",
   "editor.mode.edit": "編集",
   "status.symbol.retry.button.label": "再試行",
+  "loading.popup.highlightAnalysisTitle": "ハイライト解析を更新中",
+  "loading.popup.highlightAnalysisDetail": "include-aware なプリプロセス truth を再計算しています...",
   "status.highlightSettings.inactiveDim.enabled": "非アクティブ分岐の暗表示を有効にしました。",
   "status.highlightSettings.inactiveDim.disabled": "非アクティブ分岐の暗表示を無効にしました。",
+  "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",
   "layout.files.subtitle.generated": "生成ソース",
   "quickstart.heading": "はじめに",
   "quickstart.description": "代表ファイルから開始するか、左側 Files パネルで任意のファイルを開いてください。",

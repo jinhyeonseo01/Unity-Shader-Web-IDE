@@ -1,8 +1,9 @@
 import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
+import { resolveHighlightPresetMacros } from "../src/scripts/shader-viewer-v2/highlight-macro-controls";
 import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
 import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
 import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
-import { preprocessHlslSource } from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
+import { preprocessHlslSource, preprocessHlslSourceComposite } from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
 import { resolveSemanticTokens } from "../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
 import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../src/scripts/shader-viewer-v2/worker/types";
 
@@ -44,11 +45,23 @@ function expectDefine(preprocess: PreprocessState, name: string): PreprocessActi
   return descriptor;
 }
 
-function createEmptyConfig(fileId: string, lineCount: number): ProjectIndexConfig {
+function hashString(input: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+  }
+  return `h${(hash >>> 0).toString(16)}`;
+}
+
+function createConfig(params: {
+  files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
+  includeGraph?: ProjectIndexConfig["includeGraph"];
+}): ProjectIndexConfig {
   return {
     schemaVersion: "4.0",
     catalog: DEFAULT_UNITY_LANGUAGE_CATALOG,
-    files: [{ fileId, language: "hlsl", lineCount }],
+    files: params.files,
     domains: {
       macro: { symbols: [], references: [] },
       include: { symbols: [], references: [] },
@@ -57,7 +70,7 @@ function createEmptyConfig(fileId: string, lineCount: number): ProjectIndexConfi
     },
     types: [],
     bindings: [],
-    includeGraph: [],
+    includeGraph: [...(params.includeGraph || [])],
   };
 }
 
@@ -68,7 +81,9 @@ function createOpenDocument(params: {
 }): { store: IndexStore; doc: ReturnType<typeof parseDocument> } {
   const { fileId, source, externalMacros } = params;
   const store = new IndexStore();
-  store.configure(createEmptyConfig(fileId, source.split("\n").length));
+  store.configure(createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: source.split("\n").length }],
+  }));
   store.setExternalMacros(externalMacros);
   const doc = parseDocument({
     fileId,
@@ -79,6 +94,71 @@ function createOpenDocument(params: {
   });
   store.setDocument(doc);
   return { store, doc };
+}
+
+function createIncludeEdge(
+  sourceFileId: string,
+  target: string,
+  line: number,
+  literal: string,
+): ProjectIndexConfig["includeGraph"][number] {
+  return {
+    sourceFileId,
+    literal,
+    target,
+    kind: "include",
+    languageContext: "hlsl",
+    range: {
+      start: { line, col: 1 },
+      end: { line, col: Math.max(1, literal.length + 12) },
+    },
+  };
+}
+
+function buildReachableSourceFingerprint(store: IndexStore, fileId: string, source: string): string {
+  const reachable = new Set<string>([fileId, ...store.getIncludeTargetsTransitive(fileId)]);
+  return [...reachable]
+    .sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }))
+    .map((nextFileId) => {
+      if (nextFileId === fileId) {
+        return `${nextFileId}:${hashString(source.replace(/\r\n/g, "\n"))}`;
+      }
+      const doc = store.getDocument(nextFileId);
+      return doc ? `${nextFileId}:${doc.ast.sourceHash}` : "";
+    })
+    .filter(Boolean)
+    .join("|");
+}
+
+function openCompositeDocument(params: {
+  store: IndexStore;
+  fileId: string;
+  source: string;
+  version?: number;
+}): ReturnType<typeof parseDocument> {
+  const includeGraph = params.store.getConfig().includeGraph;
+  const preprocessOverride = preprocessHlslSourceComposite({
+    fileId: params.fileId,
+    source: params.source,
+    includeGraph,
+    externalDefines: params.store.getExternalMacros(),
+    resolveIncludeSource: (targetFileId) => {
+      if (targetFileId === params.fileId) return params.source;
+      return params.store.getDocument(targetFileId)?.source || null;
+    },
+    reachableSourceFingerprint: buildReachableSourceFingerprint(params.store, params.fileId, params.source),
+  });
+  const doc = parseDocument({
+    fileId: params.fileId,
+    language: "hlsl",
+    source: params.source,
+    version: params.version || 1,
+    includeGraph,
+    externalDefines: params.store.getExternalMacros(),
+    preprocessOverride,
+  });
+  params.store.setDocument(doc);
+  return doc;
 }
 
 function findSemanticToken(params: {
@@ -157,6 +237,68 @@ const CONDITIONAL_VARIANT_SOURCE = createSource([
   "}",
 ]);
 
+const INCLUDE_DERIVED_DEFINE_CHILD_SOURCE = createSource([
+  "#if !defined(_RECEIVE_SHADOWS_OFF)",
+  "    #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)",
+  "        #define MAIN_LIGHT_CALCULATE_SHADOWS",
+  "    #endif",
+  "#endif",
+]);
+
+const INCLUDE_DERIVED_DEFINE_PARENT_SOURCE = createSource([
+  "#include \"Shadows.hlsl\"",
+  "#if 0",
+  "float4 shadowCoord = 0;",
+  "#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)",
+  "float4 shadowCoord = 1;",
+  "#else",
+  "float4 shadowCoord = 2;",
+  "#endif",
+]);
+
+const INCLUDE_VARIANT_CHILD_SOURCE = createSource([
+  "#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)",
+  "    #define SAMPLE_SHADOWMASK(uv) SAMPLE_TEXTURE2D_LIGHTMAP(unity_ShadowMask, samplerunity_ShadowMask, uv);",
+  "#elif !defined(LIGHTMAP_ON)",
+  "    #define SAMPLE_SHADOWMASK(uv) unity_ProbesOcclusion;",
+  "#else",
+  "    #define SAMPLE_SHADOWMASK(uv) half4(1, 1, 1, 1);",
+  "#endif",
+  "",
+  "#if defined(LIGHTMAP_ON) || defined(LIGHTMAP_SHADOW_MIXING) || defined(SHADOWS_SHADOWMASK)",
+  "#define CALCULATE_BAKED_SHADOWS",
+  "#endif",
+]);
+
+const INCLUDE_VARIANT_PARENT_SOURCE = createSource([
+  "#include \"ShadowMaskVariants.hlsl\"",
+  "#if defined(CALCULATE_BAKED_SHADOWS)",
+  "half4 UseShadowMask() : SV_Target {",
+  "    return SAMPLE_SHADOWMASK(0);",
+  "}",
+  "#else",
+  "half4 UseShadowMask() : SV_Target {",
+  "    return half4(0, 0, 0, 0);",
+  "}",
+  "#endif",
+]);
+
+const CYCLIC_INCLUDE_A_SOURCE = createSource([
+  "#ifndef A_GUARD",
+  "#define A_GUARD",
+  "#include \"B.hlsl\"",
+  "#define A_DONE",
+  "#endif",
+]);
+
+const CYCLIC_INCLUDE_B_SOURCE = createSource([
+  "#ifndef B_GUARD",
+  "#define B_GUARD",
+  "#include \"A.hlsl\"",
+  "#define B_DONE",
+  "#endif",
+]);
+
 function testConditionalDirectiveLineTruth(): void {
   const preprocess = preprocessHlslSource({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -227,6 +369,157 @@ function testConditionalVariantSelection(): void {
   );
 }
 
+function testLitPresetContract(): void {
+  const litPreset = new Set(resolveHighlightPresetMacros("lit-default"));
+  assert(litPreset.has("_MAIN_LIGHT_SHADOWS_CASCADE"), "lit-default must enable _MAIN_LIGHT_SHADOWS_CASCADE");
+  assert(litPreset.has("_NORMALMAP"), "lit-default must enable _NORMALMAP");
+  assert(litPreset.has("_EMISSION"), "lit-default must enable _EMISSION");
+  assert(litPreset.has("_METALLICSPECGLOSSMAP"), "lit-default must enable _METALLICSPECGLOSSMAP");
+  assert(litPreset.has("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A"), "lit-default must enable smoothness texture flag");
+  assert(litPreset.has("_OCCLUSIONMAP"), "lit-default must enable _OCCLUSIONMAP");
+  assert(litPreset.has("_DETAIL_MULX2"), "lit-default must enable _DETAIL_MULX2");
+  assert(!litPreset.has("_RECEIVE_SHADOWS_OFF"), "lit-default must not enable _RECEIVE_SHADOWS_OFF");
+  assert(!litPreset.has("_SURFACE_TYPE_TRANSPARENT"), "lit-default must not enable transparent surface");
+  assert(!litPreset.has("_ALPHATEST_ON"), "lit-default must not enable alpha test by default");
+  assert(!litPreset.has("_SPECULAR_SETUP"), "lit-default must not switch to the specular workflow by default");
+}
+
+async function testIncludeAwareDerivedDefineTruth(): Promise<void> {
+  const childFileId = "Tests/Shadows.hlsl";
+  const parentFileId = "Tests/LitForwardPass.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Shadows.hlsl")];
+  const store = new IndexStore();
+  store.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_DERIVED_DEFINE_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  store.setExternalMacros(["_MAIN_LIGHT_SHADOWS_CASCADE"]);
+
+  openCompositeDocument({ store, fileId: childFileId, source: INCLUDE_DERIVED_DEFINE_CHILD_SOURCE });
+  const parentDoc = openCompositeDocument({ store, fileId: parentFileId, source: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE });
+  const derivedDefine = expectDefine(parentDoc.preprocess, "MAIN_LIGHT_CALCULATE_SHADOWS");
+  assert(derivedDefine.originFileId === childFileId, "include-derived macro must keep originFileId from child include");
+
+  const activeElifLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
+  const activeBodyLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "float4 shadowCoord = 1;");
+  const elseLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#else");
+  expectLineState(parentDoc.preprocess, activeElifLine, "active", "include-derived-elif");
+  expectLineState(parentDoc.preprocess, activeBodyLine, "active", "include-derived-body");
+  expectLineState(parentDoc.preprocess, elseLine, "inactive", "include-derived-else");
+
+  const tokens = await resolveSemanticTokens(store, parentFileId);
+  const macroToken = findSemanticToken({
+    source: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE,
+    tokens: tokens.tokens,
+    line: activeElifLine,
+    name: "MAIN_LIGHT_CALCULATE_SHADOWS",
+  });
+  assert(macroToken?.tokenType === "macro", "include-derived define use-site should semantic-highlight as macro");
+  assert(!macroToken?.tokenModifiers?.includes("inactive"), "include-derived define use-site must stay active");
+
+  const disabledStore = new IndexStore();
+  disabledStore.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_DERIVED_DEFINE_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  disabledStore.setExternalMacros(["_MAIN_LIGHT_SHADOWS_CASCADE", "_RECEIVE_SHADOWS_OFF"]);
+  openCompositeDocument({ store: disabledStore, fileId: childFileId, source: INCLUDE_DERIVED_DEFINE_CHILD_SOURCE });
+  const disabledParentDoc = openCompositeDocument({
+    store: disabledStore,
+    fileId: parentFileId,
+    source: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE,
+  });
+  expectLineState(disabledParentDoc.preprocess, activeElifLine, "inactive", "include-derived-disabled-elif");
+  expectLineState(disabledParentDoc.preprocess, elseLine, "active", "include-derived-disabled-else");
+}
+
+function testIncludeAwareConditionalVariantSelection(): void {
+  const childFileId = "Tests/ShadowMaskVariants.hlsl";
+  const parentFileId = "Tests/LightingConsumer.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "ShadowMaskVariants.hlsl")];
+  const lightmapStore = new IndexStore();
+  lightmapStore.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_VARIANT_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_VARIANT_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  lightmapStore.setExternalMacros(["SHADOWS_SHADOWMASK", "LIGHTMAP_ON"]);
+  openCompositeDocument({ store: lightmapStore, fileId: childFileId, source: INCLUDE_VARIANT_CHILD_SOURCE });
+  const lightmapParentDoc = openCompositeDocument({
+    store: lightmapStore,
+    fileId: parentFileId,
+    source: INCLUDE_VARIANT_PARENT_SOURCE,
+  });
+  const selectedVariant = expectDefine(lightmapParentDoc.preprocess, "SAMPLE_SHADOWMASK");
+  assert(
+    selectedVariant.replacementText?.includes("SAMPLE_TEXTURE2D_LIGHTMAP"),
+    "include-aware variant selection must keep the LIGHTMAP_ON shadowmask variant",
+  );
+  expectDefine(lightmapParentDoc.preprocess, "CALCULATE_BAKED_SHADOWS");
+  expectLineState(
+    lightmapParentDoc.preprocess,
+    findLineContaining(INCLUDE_VARIANT_PARENT_SOURCE, "#if defined(CALCULATE_BAKED_SHADOWS)"),
+    "active",
+    "include-variant-lightmap-branch",
+  );
+  const lightmapDiagnostics = provideDiagnostics(lightmapStore, parentFileId);
+  const lightmapUndefinedMacroCall = lightmapDiagnostics.find((item) => (
+    item.code === "SEMANTIC_UNDEFINED_FUNCTION" && item.message.includes("SAMPLE_SHADOWMASK")
+  ));
+  assert(!lightmapUndefinedMacroCall, "include-aware shadowmask macro call must not report undefined function");
+
+  const noLightmapStore = new IndexStore();
+  noLightmapStore.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_VARIANT_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_VARIANT_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  noLightmapStore.setExternalMacros(["SHADOWS_SHADOWMASK"]);
+  openCompositeDocument({ store: noLightmapStore, fileId: childFileId, source: INCLUDE_VARIANT_CHILD_SOURCE });
+  const noLightmapParentDoc = openCompositeDocument({
+    store: noLightmapStore,
+    fileId: parentFileId,
+    source: INCLUDE_VARIANT_PARENT_SOURCE,
+  });
+  const noLightmapVariant = expectDefine(noLightmapParentDoc.preprocess, "SAMPLE_SHADOWMASK");
+  assert(
+    noLightmapVariant.replacementText?.includes("unity_ProbesOcclusion"),
+    "include-aware variant selection must keep the !LIGHTMAP_ON shadowmask variant",
+  );
+}
+
+function testCompositeCycleSafety(): void {
+  const fileA = "Tests/A.hlsl";
+  const fileB = "Tests/B.hlsl";
+  const includeGraph = [
+    createIncludeEdge(fileA, fileB, 3, "B.hlsl"),
+    createIncludeEdge(fileB, fileA, 3, "A.hlsl"),
+  ];
+  const store = new IndexStore();
+  store.configure(createConfig({
+    files: [
+      { fileId: fileA, language: "hlsl", lineCount: CYCLIC_INCLUDE_A_SOURCE.split("\n").length },
+      { fileId: fileB, language: "hlsl", lineCount: CYCLIC_INCLUDE_B_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+
+  openCompositeDocument({ store, fileId: fileB, source: CYCLIC_INCLUDE_B_SOURCE });
+  const docA = openCompositeDocument({ store, fileId: fileA, source: CYCLIC_INCLUDE_A_SOURCE });
+  expectDefine(docA.preprocess, "A_DONE");
+  expectDefine(docA.preprocess, "B_DONE");
+}
+
 async function testDownstreamIntegration(): Promise<void> {
   const conditionalDoc = createOpenDocument({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -289,11 +582,15 @@ async function testDownstreamIntegration(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  testLitPresetContract();
   testConditionalDirectiveLineTruth();
   testNestedDerivedDefinePropagation();
   testConditionalVariantSelection();
+  await testIncludeAwareDerivedDefineTruth();
+  testIncludeAwareConditionalVariantSelection();
+  testCompositeCycleSafety();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=4\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=7\n");
 }
 
 void main().catch((error) => {

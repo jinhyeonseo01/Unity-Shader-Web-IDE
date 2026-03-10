@@ -11,6 +11,7 @@ import type {
 import type { ViewerV2Diagnostic } from "../types";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
+import { preprocessHlslSourceComposite } from "./preprocess/hlsl-preprocessor";
 import { provideCompletions } from "./providers/completion";
 import { provideHover } from "./providers/hover";
 import { provideDefinitions } from "./providers/definition";
@@ -44,6 +45,30 @@ function resolveIncludeGraph() {
   return store.getConfig().includeGraph;
 }
 
+function hashString(input: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+  }
+  return `h${(hash >>> 0).toString(16)}`;
+}
+
+function computeReachableSourceFingerprint(fileId: string, source: string): string {
+  const reachable = new Set<string>([fileId, ...store.getIncludeTargetsTransitive(fileId)]);
+  const parts: string[] = [];
+  for (const nextFileId of [...reachable].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }))) {
+    if (nextFileId === fileId) {
+      parts.push(`${nextFileId}:${hashString(source.replace(/\r\n/g, "\n"))}`);
+      continue;
+    }
+    const doc = store.getDocument(nextFileId);
+    if (!doc) continue;
+    parts.push(`${nextFileId}:${doc.ast.sourceHash}`);
+  }
+  return parts.join("|");
+}
+
 function parseIncomingDocument(
   input: {
     fileId: string;
@@ -53,21 +78,49 @@ function parseIncomingDocument(
   },
   previous?: DocumentIndex | null,
 ): DocumentIndex {
+  const normalizedSource = input.source.replace(/\r\n/g, "\n");
+  const includeGraph = resolveIncludeGraph();
+  const preprocessOverride = preprocessHlslSourceComposite({
+    fileId: input.fileId,
+    source: normalizedSource,
+    includeGraph,
+    externalDefines: store.getExternalMacros(),
+    resolveIncludeSource: (nextFileId) => {
+      if (nextFileId === input.fileId) return normalizedSource;
+      const doc = store.getDocument(nextFileId);
+      return doc ? doc.source : null;
+    },
+    reachableSourceFingerprint: computeReachableSourceFingerprint(input.fileId, normalizedSource),
+  });
   return parseDocument({
     ...input,
-    includeGraph: resolveIncludeGraph(),
+    source: normalizedSource,
+    includeGraph,
     previousAst: previous?.ast || null,
     externalDefines: store.getExternalMacros(),
+    preprocessOverride,
   });
 }
 
-function reparseOpenDocumentsWithCurrentMacros(): string[] {
+function reparseOpenDocumentSet(fileIds: Iterable<string>): string[] {
   const reparsedFileIds: string[] = [];
-  for (const doc of store.getOpenDocuments()) {
+  const seen = new Set<string>();
+  for (const fileId of fileIds) {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId || seen.has(normalizedFileId)) {
+      continue;
+    }
+    seen.add(normalizedFileId);
+    const doc = store.getDocument(normalizedFileId);
+    if (!doc) continue;
     store.setDocument(parseIncomingDocument(doc, doc));
-    reparsedFileIds.push(doc.fileId);
+    reparsedFileIds.push(normalizedFileId);
   }
   return reparsedFileIds;
+}
+
+function reparseAllOpenDocuments(): string[] {
+  return reparseOpenDocumentSet(store.getOpenDocuments().map((doc) => doc.fileId));
 }
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
@@ -244,22 +297,32 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
+        const reparsedFileIds = reparseAllOpenDocuments();
+        clearDiagnosticsComputationCache();
+        for (const fileId of reparsedFileIds) {
+          clearDiagnosticsState(fileId);
+        }
         bumpDiagnosticsProjectRevision();
-        enqueueDiagnosticsRefresh(store.getOpenDocuments().map((doc) => doc.fileId));
+        enqueueDiagnosticsRefresh(reparsedFileIds);
         respondOk(message.id, { ok: true });
         return;
       }
       case "setIncludeGraph": {
         store.setIncludeGraph(message.payload.includeGraph);
+        const reparsedFileIds = reparseAllOpenDocuments();
+        clearDiagnosticsComputationCache();
+        for (const fileId of reparsedFileIds) {
+          clearDiagnosticsState(fileId);
+        }
         bumpDiagnosticsProjectRevision();
-        enqueueDiagnosticsRefresh(store.getOpenDocuments().map((doc) => doc.fileId));
+        enqueueDiagnosticsRefresh(reparsedFileIds);
         respondOk(message.id, { ok: true });
         return;
       }
       case "setExternalMacros": {
         const changed = store.setExternalMacros(message.payload.enabledMacros);
         if (changed) {
-          const openFileIds = reparseOpenDocumentsWithCurrentMacros();
+          const openFileIds = reparseAllOpenDocuments();
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -274,10 +337,14 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
         store.setDocument(parseIncomingDocument(payload, previous));
+        const reparsedDependentFileIds = reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
-        enqueueDiagnosticsRefresh(store.getOpenDependentFileIds(payload.fileId));
+        for (const fileId of reparsedDependentFileIds) {
+          clearDiagnosticsState(fileId);
+        }
+        enqueueDiagnosticsRefresh(reparsedDependentFileIds);
         respondOk(message.id, { ok: true });
         return;
       }
@@ -285,10 +352,14 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
         store.setDocument(parseIncomingDocument(payload, previous));
+        const reparsedDependentFileIds = reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
-        enqueueDiagnosticsRefresh(store.getOpenDependentFileIds(payload.fileId));
+        for (const fileId of reparsedDependentFileIds) {
+          clearDiagnosticsState(fileId);
+        }
+        enqueueDiagnosticsRefresh(reparsedDependentFileIds);
         respondOk(message.id, { ok: true });
         return;
       }

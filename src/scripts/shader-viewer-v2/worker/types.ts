@@ -55,6 +55,7 @@ export type PreprocessActiveDefine = {
   name: string;
   source: "external" | "directive";
   kind: "object" | "function" | "external";
+  originFileId: string | null;
   line: number | null;
   guardExpr: string | null;
   replacementText: string | null;
