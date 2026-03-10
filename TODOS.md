@@ -59,6 +59,49 @@
     - provider registration, editor commands, and model listeners
   - Keep `mountSingle()` as the composition root and re-run `pnpm check:intellisense-v2` and `pnpm build` after that extraction.
 
+### 2026-03-11 - Split the tranche-3 workbench/workspace controllers a second time before they become new hotspots
+
+- Priority: `P2_LATER`
+- What remains:
+  - Break `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` (currently ~1110 lines) into smaller adjacent helpers instead of keeping page/session/tab/docs/index/graph orchestration in one file.
+  - Break `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts` (currently ~1243 lines) into smaller adjacent helpers instead of keeping workspace mutation, selection/context-menu, share/import/export, and runtime sync in one file.
+  - Keep `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts` as the thin aggregation surface unless its API surface itself starts to sprawl.
+- Why deferred:
+  - Tranche 3 optimized for safe extraction out of `bootstrap.ts`, not for final module size. That was the right tradeoff for this pass, but it left two second-order controller files well above the preferred steady-state size range.
+  - Starting a second split before tranche 4 lands would mix workbench/page/workspace re-splitting with the still-pending editor/document lifecycle extraction and make validation harder.
+- Objective:
+  - Prevent `workbench-pages-controller.ts` and `workspace-runtime-controller.ts` from becoming replacement monoliths after the original `bootstrap.ts` shrink.
+  - Move the controller layer toward smaller, domain-shaped files that match actual ownership boundaries and are easier to review and trace.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/state/**`
+  - `src/scripts/shader-viewer-v2/ui/**`
+  - `src/scripts/shader-viewer-v2/workspace/**`
+- Current status:
+  - `workbench-controller.ts` is already a thin entrypoint/facade (~131 lines).
+  - `workbench-pages-controller.ts` currently mixes:
+    - route/session helpers
+    - quick-start, tab strip, files panel orchestration
+    - docs/index/graph page rendering and page-state application
+    - symbol/index page loading state reflection
+  - `workspace-runtime-controller.ts` currently mixes:
+    - workspace selection badge + context-menu behavior
+    - file/folder mutation helpers
+    - workspace share payload apply/build, zip import/export, and viewer-context actions
+    - runtime sync/remap cleanup after workspace mutations
+- Open questions:
+  - Should `workbench-pages-controller.ts` split first by page surface (`docs`, `index`, `graph`, `editor-shell`) or by interaction type (`route/session`, `tabs/files`, `page renderers`)?
+  - Should `workspace-runtime-controller.ts` keep mutation primitives and share/import/export in one file, or should runtime sync/remap bookkeeping become its own helper first?
+  - Is the right steady-state shape more controller factories, or pure helper modules hidden behind the current controller factory?
+- Most natural next step:
+  - After tranche 4 lands, do one second-pass split with behavior-neutral extraction only:
+    - `workbench-pages-controller.ts` -> route/session helper + tabs/files/quick-start helper + docs/index/graph page helper
+    - `workspace-runtime-controller.ts` -> selection/context-menu helper + mutation helper + share/import/export helper + runtime-sync helper
+  - Keep `workbench-controller.ts` as the only bootstrap-facing façade while those internal splits happen.
+
 ### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
 
 - Priority: `P2_LATER`

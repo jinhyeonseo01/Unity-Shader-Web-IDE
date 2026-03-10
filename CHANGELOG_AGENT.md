@@ -5,6 +5,9 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Reviewed the tranche-3 controller sizes after the extraction landed and added a deferred second-pass split backlog:
+  - `workbench-pages-controller.ts` and `workspace-runtime-controller.ts` are acceptable as an intermediate extraction step, but not as a preferred steady-state size
+  - added a handoff-ready `TODOS.md` item describing how to split those files again after tranche 4 without reopening the bootstrap monolith
 - Completed `bootstrap.ts` refactor tranche 3 without changing runtime behavior:
   - extracted workbench/page/workspace orchestration into `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`, `workbench-pages-controller.ts`, and `workspace-runtime-controller.ts`
   - rewired `bootstrap.ts` to create a workbench controller, route startup/session/share restore through it, and delegate file/tab/page/workspace side effects through its surface
