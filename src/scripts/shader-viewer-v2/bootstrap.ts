@@ -108,6 +108,7 @@ import {
   type MonacoRegistrationController,
 } from "./bootstrap/monaco-registration-controller";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
+import { getLiveModelForFile } from "./bootstrap/model-registry";
 let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
@@ -588,7 +589,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
 function refreshActiveFileStatus(state: RuntimeState): void {
   const fileId = state.documentState.currentFileId;
   if (!fileId) return;
-  const model = state.modelByFileId.get(fileId);
+  const model = getLiveModelForFile(state, fileId);
   if (!model) return;
   setStatus(state, buildFileStatusMessage(fileId, model.getLineCount(), {
     projectSymbolsReady: state.projectSymbolsReady,

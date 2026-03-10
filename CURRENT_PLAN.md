@@ -88,6 +88,17 @@ status: ready
   - `src/scripts/shader-viewer-v2/runtime-trace.ts` is the single console-trace switch surface for bootstrap/controllers/worker-client flow logging
   - key bootstrap mount phases, worker init, LS request lifecycles, highlight preprocess orchestration, document sync/open flows, workbench/workspace actions, and Monaco interactive request entrypoints now emit structured `[shader-viewer-v2][trace]` records
   - the current debugging default is trace-on, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+  - trace noise is now trimmed again after the precise `.shader` fix: routine payload reads no longer emit `load-file-payload`, and `snapshot-payload-fallback` is limited to active/tracked-file anomalies instead of every include preload
+- Precise-mode definition navigation now re-syncs the active document snapshot into the interactive worker before applying a computed precise preprocess snapshot:
+  - this prevents `applyPrecisePreprocessSnapshot` from being skipped on version/source-hash mismatch during `F12` / context-menu definition navigation after the user-visible precise wait path
+  - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
+  - definition tracing now also emits `definition-navigation-not-ready`, `definition-resolved`, `definition-no-target`, and `definition-navigate` runtime trace events
+- Monaco model identity is now hardened behind a shared model registry helper:
+  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` is now the only supported place for live-model lookup, URI-to-file reconciliation, and model disposal across extracted bootstrap controllers
+  - `state.modelByFileId` / `state.modelFileIdByUri` are now treated as repairable caches, not an authoritative source of truth
+  - the precise `.shader` navigation investigation showed that relying on raw map membership was too fragile once the runtime was split across multiple controllers
+- Worker-client runtime traces now preserve nested `documentSnapshot.sourceLength` summaries correctly:
+  - request-dispatch traces for snapshot-carrying interactive and precise-worker requests no longer falsely show `sourceLength: 0` when the payload was already normalized into `{ version, sourceLength }`
 - The `triggerFileDownload` bootstrap regression introduced during tranche 4 wiring is fixed:
   - export/share/download controller deps now receive a restored bootstrap-local download helper again, so `/ide*` no longer fails during mount with `triggerFileDownload is not defined`
 - File-open sequencing is open-first again:
@@ -113,28 +124,30 @@ status: ready
   - `pnpm build`
   - `pnpm check:seo-indexability`
   - `pnpm check:intellisense-v2`
-- Current validation gap:
-  - `pnpm check` / `pnpm exec astro check` currently fail in this Windows environment during `astro sync` with `GenerateContentTypesError: spawn EPERM`, so reliable standalone Astro type/content verification is still pending.
-  - Repro is now narrowed to environment-level Node child-process spawning:
-    - direct shell `net use` works, but Node `child_process.exec/execFile` throws `spawn EPERM`
-    - a standard Windows-only `vite.resolve.preserveSymlinks` attempt did not restore `astro check`
-    - that same attempt also broke `astro build` with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`, so it was reverted
+- Local Astro validation contract:
+  - Astro-facing local commands are now intentionally supported only on Node `22.12.0` or another Node `22.x` runtime satisfying `>=22.12.0 <23`.
+  - `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs` enforce that contract.
+  - Unsupported runtimes now fail fast before Astro/Vite boot with a short toolchain message instead of surfacing the deeper Windows `astro sync` / `spawn EPERM` stack.
 
 ## Next Execution Point
 
-1. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
+1. Bring the remaining `P1_SOON` backlog item forward:
+   - redesign the homepage IDE pitch section into a more product-grade landing surface around `/ide`
+2. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
    - split the remaining `mountSingle()` startup body into explicit restore/init/register/open phases
    - reconsider whether worker boot/listener hookup deserves its own helper/controller surface
-2. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
+3. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
    - verify `/ide*` boot, initial file open, definition navigation, and workspace/share flows in a browser session now that tracing is available centrally
    - decide whether the trace default should stay `on`, flip back to `off`, or move behind a more explicit debug-only switch after the current bug-hunting pass
-3. Run the second-pass split on the largest extracted controllers:
+   - keep the new high-signal policy: flow logs stay, noisy per-snapshot/per-lookup spam should not come back outside anomaly events
+4. Run the second-pass split on the largest extracted controllers:
    - `workbench-pages-controller.ts`
    - `workspace-runtime-controller.ts`
-4. After the controller boundaries settle, do the deferred structure/flow follow-up:
+5. After the controller boundaries settle, do the deferred structure/flow follow-up:
    - canonical spec refresh for the modularized `bootstrap/**` runtime
-5. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
+6. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
-6. Keep the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` investigation open in parallel because baseline validation is still incomplete on this machine.
+7. Treat Node 24 Astro compatibility as an optional later compatibility tranche, not an active blocker:
+   - keep the current Node 22 local-toolchain contract unless broader support becomes worth the maintenance cost

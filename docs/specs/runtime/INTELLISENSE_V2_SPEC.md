@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-11
-spec_version: 25
+spec_version: 28
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -40,6 +40,11 @@ Non-scope: v1 viewer bootstrap.
 - No legacy viewer-route aliases remain in app route surfaces.
 - `/ide/`, `/en/ide/`, `/zh/ide/`, `/ja/ide/` are the primary IDE discovery routes and must remain required sitemap targets.
 - `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, but they are secondary to the code route in search/discovery priority.
+- Local runtime verification for `/ide*` must use `http://localhost[:port]/...` in the current Windows environment:
+  - supported local Astro command flow remains `pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`
+  - those Astro-facing commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`
+  - the repo fails fast on unsupported runtimes before Astro/Vite starts; Node 24 is intentionally unsupported for this local command path
+  - `127.0.0.1` is not a reliable manual/browser access host for this project on that environment, even when the port matches
 
 ## 2. Architecture
 
@@ -70,6 +75,8 @@ Monaco Main Thread
   - virtual workspace runtime mutation, share/import/export, selection/context-menu handling, and workspace-to-runtime sync now flow through `bootstrap/workspace-runtime-controller.ts`
   - editor/document lifecycle orchestration now flows through `bootstrap/editor-document-controller.ts`
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`
+  - Monaco model identity, URI-to-file reconciliation, and live-model repair now flow through `bootstrap/model-registry.ts`
+  - `state.modelByFileId` / `state.modelFileIdByUri` are cache/index structures only; the authoritative live document identity is the Monaco model registered at `inmemory://shader-v2/<encoded fileId>`
 - Persist toolbar highlight-settings state for:
   - precise preprocess tracking
   - inactive-branch dimming preference
@@ -92,6 +99,8 @@ Monaco Main Thread
   - bootstrap/controllers/worker-client flow logs must use the shared wrapper instead of ad-hoc `console.log(...)`
   - the current bootstrap-debug default is `on`, so live flow logs appear immediately until the central switch policy is revisited
   - tracing is centrally controllable through the runtime helper, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+  - trace points should stay high-signal and flow-oriented; repetitive model/snapshot internals should be summarized only through anomaly events such as `model-registry-repair` or `snapshot-payload-fallback`
+  - routine include-preload/static-payload reads should not emit per-file flow logs by default; `snapshot-payload-fallback` is reserved for active/tracked-file anomalies where the runtime expected a live Monaco model but had to fall back to payload source
 - Workbench session snapshot/storage helpers are isolated in:
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
@@ -406,6 +415,8 @@ Additional internal notification payload contracts:
 - In precise mode, F12 / Find References should prefer short user-visible waiting over wrong targets:
   - if the active file is not `precise-ready`, the request is promoted to a user-blocking precise-preprocess task
   - the shared loading popup should switch to an accurate-navigation copy while waiting
+  - before the precise snapshot is applied, the main thread should synchronize the latest active-document snapshot into the interactive worker so version/source-hash checks cannot silently reject the precise apply step
+  - the interactive worker must validate precise snapshot apply against the live document source hash, not parser-specific AST/router hashes, so ShaderLab host files and plain HLSL files follow the same readiness rule
   - navigation continues only after the interactive worker has applied the precise snapshot or the request is canceled
 - Newly opened files should not wait for precise include-aware branch analysis before becoming visible:
   - initial `openDocument` indexing for file-open and include-preload paths may use a fast/local preprocess path even when precise tracking is enabled

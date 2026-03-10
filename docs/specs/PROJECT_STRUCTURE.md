@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-11
-spec_version: 13
+spec_version: 14
 ---
 
 # Project Structure Spec
@@ -76,6 +76,7 @@ This document keeps only the information needed to understand project architectu
 - Bootstrap support modules:
   - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`

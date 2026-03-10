@@ -33,6 +33,7 @@ import {
   persistPreciseBranchTrackingEnabled,
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
+import { getLiveModelForFile, getTrackedModelFileIds } from "./model-registry";
 
 export type MonacoCancellationTokenLike = {
   isCancellationRequested?: boolean;
@@ -160,6 +161,7 @@ function resolvePreciseAnalysisState(state: RuntimeState, fileId: string): FileP
 }
 
 function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: string): string {
+  getLiveModelForFile(state, fileId);
   const version = state.modelVersionByFileId.get(fileId) || 1;
   const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
   return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}`;
@@ -189,7 +191,8 @@ function markAllOpenPreciseAnalysisStates(
   state: RuntimeState,
   status: PreciseAnalysisStatus,
 ): void {
-  for (const [fileId, version] of state.modelVersionByFileId.entries()) {
+  for (const fileId of getTrackedModelFileIds(state)) {
+    const version = state.modelVersionByFileId.get(fileId) || 1;
     markPreciseAnalysisState(state, fileId, status, null, version);
   }
 }
@@ -342,7 +345,7 @@ export function createPreprocessAnalysisController(
   }
 
   async function requestInactiveBranchRangesForFile(fileId: string): Promise<LSInactiveBranchRangesResponse | null> {
-    if (!fileId || !state.modelByFileId.has(fileId)) {
+    if (!fileId || !getLiveModelForFile(state, fileId)) {
       return null;
     }
     const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
@@ -364,7 +367,7 @@ export function createPreprocessAnalysisController(
   }
 
   function clearInactiveBranchRangeDecorationsForFile(fileId: string): void {
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
     if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
       model.deltaDecorations(previous, []);
@@ -375,7 +378,7 @@ export function createPreprocessAnalysisController(
   function clearAllInactiveBranchRangeDecorations(): void {
     const fileIds = new Set<string>([
       ...state.inactiveBranchRangeDecorationIdsByFileId.keys(),
-      ...state.modelByFileId.keys(),
+      ...getTrackedModelFileIds(state),
     ]);
     for (const fileId of fileIds) {
       clearInactiveBranchRangeDecorationsForFile(fileId);
@@ -386,7 +389,7 @@ export function createPreprocessAnalysisController(
     fileId: string,
     payload: LSInactiveBranchRangesResponse | null | undefined,
   ): void {
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     if (!model || typeof model.deltaDecorations !== "function") {
       state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
       return;
@@ -470,7 +473,7 @@ export function createPreprocessAnalysisController(
     options?: { syncPreciseWorker?: boolean },
   ): Promise<void> {
     const currentFileId = state.documentState.currentFileId;
-    if (!currentFileId || !state.modelByFileId.has(currentFileId)) {
+    if (!currentFileId || !getLiveModelForFile(state, currentFileId)) {
       return;
     }
     const snapshot = await deps.captureDocumentSnapshot(state, currentFileId);
@@ -544,10 +547,36 @@ export function createPreprocessAnalysisController(
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
-    const snapshot = await deps.captureDocumentSnapshot(state, fileId);
+    const capturedSnapshot = await deps.captureDocumentSnapshot(state, fileId);
+    const baseSnapshot: LSDocumentSnapshot = {
+      source: capturedSnapshot.source,
+      version: capturedSnapshot.version,
+    };
+    traceRuntime("highlight", "precise-warmup-snapshot-ready", {
+      fileId,
+      analysisKey,
+      version: baseSnapshot.version,
+      sourceLength: baseSnapshot.source.length,
+    });
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
       return;
     }
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.lsClient,
+        indexedFileIds: state.indexedWorkerDocsByFileId,
+      },
+      fileId,
+      {
+        snapshot: {
+          source: baseSnapshot.source,
+          version: baseSnapshot.version,
+        },
+        analysisMode: "fast",
+        force: true,
+      },
+    );
     await deps.syncDocumentToWorkerTarget(
       state,
       {
@@ -557,7 +586,10 @@ export function createPreprocessAnalysisController(
       },
       fileId,
       {
-        snapshot,
+        snapshot: {
+          source: baseSnapshot.source,
+          version: baseSnapshot.version,
+        },
         analysisMode: "fast",
         force: true,
       },
@@ -585,22 +617,47 @@ export function createPreprocessAnalysisController(
       // eslint-disable-next-line no-await-in-loop
       await delay(0);
     }
+    const preciseRequestSnapshot: LSDocumentSnapshot = {
+      source: baseSnapshot.source,
+      version: baseSnapshot.version,
+    };
+    traceRuntime("highlight", "precise-warmup-request-dispatch", {
+      fileId,
+      analysisKey,
+      version: preciseRequestSnapshot.version,
+      sourceLength: preciseRequestSnapshot.source.length,
+    });
     const result = await state.preciseAnalysisClient.request("computePrecisePreprocessSnapshot", {
       fileId,
       analysisKey,
-      documentSnapshot: snapshot,
+      documentSnapshot: preciseRequestSnapshot,
       progressToken,
     }, {
       requestKey: `precise-preprocess:${fileId}`,
       dropStale: true,
     });
     if (result.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
+      traceRuntime("highlight", "precise-warmup-drop-stale", {
+        fileId,
+        expectedAnalysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
+        resultAnalysisKey: result.analysisKey,
+      });
       return;
     }
     const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", result);
     if (!applyResult.applied) {
+      traceRuntime("highlight", "precise-snapshot-apply-skipped", {
+        fileId,
+        analysisKey,
+        version: result.version,
+      });
       return;
     }
+    traceRuntime("highlight", "precise-snapshot-applied", {
+      fileId,
+      analysisKey,
+      version: result.version,
+    });
     markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
     if (state.documentState.currentFileId === fileId) {
       state.semanticTokenCacheByFileId.clear();
@@ -748,6 +805,7 @@ export function createPreprocessAnalysisController(
     if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
       return Promise.resolve();
     }
+    getLiveModelForFile(state, fileId);
     const version = state.modelVersionByFileId.get(fileId) || 1;
     requestInteractiveIncludePreloadTask(fileId);
     const promise = enqueuePreprocessTask({
@@ -834,8 +892,14 @@ export function createPreprocessAnalysisController(
       }
       throw error;
     }
-    return !isCancellationRequested(cancelToken)
+    const ready = !isCancellationRequested(cancelToken)
       && isPreciseAnalysisReadyForFile(state, fileId, buildHighlightAnalysisWarmupKey(state, fileId));
+    traceRuntime("highlight", "ensure-navigation-ready-complete", {
+      fileId,
+      ready,
+      preciseState: resolvePreciseAnalysisState(state, fileId)?.status || null,
+    });
+    return ready;
   }
 
   async function syncHighlightAnalysisModeToWorker(
@@ -871,7 +935,7 @@ export function createPreprocessAnalysisController(
       state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
     );
     const currentFileId = state.documentState.currentFileId;
-    if (currentFileId && state.modelByFileId.has(currentFileId)) {
+    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
       const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
       state.diagnosticsByFileId.set(currentFileId, diagnostics);
       deps.applyDiagnosticsForFile(state, currentFileId);
@@ -916,7 +980,7 @@ export function createPreprocessAnalysisController(
       state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
     );
     const currentFileId = state.documentState.currentFileId;
-    if (currentFileId && state.modelByFileId.has(currentFileId)) {
+    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
       const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
       state.diagnosticsByFileId.set(currentFileId, diagnostics);
       deps.applyDiagnosticsForFile(state, currentFileId);

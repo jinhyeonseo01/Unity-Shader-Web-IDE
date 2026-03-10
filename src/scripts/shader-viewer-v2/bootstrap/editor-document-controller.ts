@@ -22,6 +22,14 @@ import {
   type RuntimeState,
   type ViewerV2NavigationEntry,
 } from "./runtime-state";
+import {
+  getLiveModelForFile,
+  getModelDocumentVersion,
+  getModelFileId,
+  getTrackedModelFileIds,
+  toModelUri,
+  trackModelForFile,
+} from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -84,10 +92,6 @@ export type EditorDocumentController = {
   registerModelSync: () => void;
 };
 
-function toModelUri(monaco: MonacoLike, fileId: string): any {
-  return monaco.Uri.parse(`inmemory://shader-v2/${encodeURIComponent(fileId)}`);
-}
-
 function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
   const source = String(file.source || "");
   const lineCount = Math.max(1, source.split(/\r?\n/).length);
@@ -125,20 +129,6 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
   };
 }
 
-function getModelDocumentVersion(model: any): number {
-  const version = Number(model?.getVersionId?.() || model?.getAlternativeVersionId?.() || 1);
-  return Number.isFinite(version) && version > 0 ? Math.floor(version) : 1;
-}
-
-function getModelFileId(state: RuntimeState, model: any): string {
-  const uri = String(model?.uri || "");
-  const fileId = state.modelFileIdByUri.get(uri);
-  if (!fileId) {
-    throw new Error(`Unmapped model uri: ${uri}`);
-  }
-  return fileId;
-}
-
 function setFileStatus(
   state: RuntimeState,
   deps: EditorDocumentControllerDeps,
@@ -159,10 +149,12 @@ function captureDocumentSnapshotFromModel(
   fileId: string,
   model: any,
 ): LSDocumentSnapshot {
+  trackModelForFile(state, fileId, model);
   const version = getModelDocumentVersion(model);
+  const source = String(model?.getValue?.() || "");
   state.modelVersionByFileId.set(fileId, version);
   return {
-    source: String(model?.getValue?.() || ""),
+    source,
     version,
   };
 }
@@ -204,10 +196,6 @@ export function createEditorDocumentController(
   deps: EditorDocumentControllerDeps,
 ): EditorDocumentController {
   async function loadFilePayload(fileId: string): Promise<ViewerV2FilePayload> {
-    traceRuntime("document", "load-file-payload", {
-      fileId,
-      isVirtual: isVirtualFileId(fileId),
-    });
     if (isVirtualFileId(fileId)) {
       const virtual = getVirtualFileById(state.virtualWorkspace, fileId);
       if (!virtual) {
@@ -250,7 +238,7 @@ export function createEditorDocumentController(
     if (!entry) {
       return;
     }
-    const hasModel = state.modelByFileId.has(fileId);
+    const hasModel = !!getLiveModelForFile(state, fileId);
     const snapshot = options?.snapshot || await captureDocumentSnapshot(fileId);
     const syncedVersion = target.syncedVersionByFileId?.get(fileId) || 0;
     const isIndexed = target.indexedFileIds.has(fileId);
@@ -276,9 +264,9 @@ export function createEditorDocumentController(
   async function ensureModel(fileId: string): Promise<any> {
     traceRuntime("document", "ensure-model", {
       fileId,
-      hasExistingModel: state.modelByFileId.has(fileId),
+      hasExistingModel: !!getLiveModelForFile(state, fileId),
     });
-    const existing = state.modelByFileId.get(fileId);
+    const existing = getLiveModelForFile(state, fileId);
     if (existing) return existing;
 
     const entry = state.documentState.filesById.get(fileId);
@@ -291,9 +279,7 @@ export function createEditorDocumentController(
     const source = typeof sessionValue === "string" ? sessionValue : payload.source;
     const uri = toModelUri(state.monaco, fileId);
     const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
-    state.modelByFileId.set(fileId, model);
-    state.modelFileIdByUri.set(String(model.uri), fileId);
-    state.modelVersionByFileId.set(fileId, getModelDocumentVersion(model));
+    trackModelForFile(state, fileId, model);
     await syncDocumentToWorkerTarget(
       {
         client: state.lsClient,
@@ -314,16 +300,36 @@ export function createEditorDocumentController(
     return model;
   }
 
+  function resolveSnapshotPayloadFallbackReason(fileId: string): string | null {
+    if (state.documentState.currentFileId === fileId) {
+      return "current-file-no-live-model";
+    }
+    if (state.modelByFileId.has(fileId) || state.modelVersionByFileId.has(fileId)) {
+      return "tracked-file-no-live-model";
+    }
+    return null;
+  }
+
   async function captureDocumentSnapshot(fileId: string): Promise<LSDocumentSnapshot> {
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     if (model) {
       return captureDocumentSnapshotFromModel(state, fileId, model);
     }
     const payload = await loadFilePayload(fileId);
-    return {
+    const snapshot = {
       source: String(payload.source || ""),
       version: 1,
     };
+    const fallbackReason = resolveSnapshotPayloadFallbackReason(fileId);
+    if (fallbackReason) {
+      traceRuntime("document", "snapshot-payload-fallback", {
+        fileId,
+        reason: fallbackReason,
+        version: snapshot.version,
+        sourceLength: snapshot.source.length,
+      });
+    }
+    return snapshot;
   }
 
   async function sendDocumentUpdate(fileId: string): Promise<void> {
@@ -337,7 +343,7 @@ export function createEditorDocumentController(
       return;
     }
     const run = (async () => {
-      const model = state.modelByFileId.get(fileId);
+      const model = getLiveModelForFile(state, fileId);
       const entry = state.documentState.filesById.get(fileId);
       if (!model || !entry) return;
       state.inactiveBranchRangesByFileId.delete(fileId);
@@ -416,7 +422,7 @@ export function createEditorDocumentController(
   }
 
   function applyDiagnosticsForFile(fileId: string): void {
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     if (!model) return;
     const diagnosticsEnabled = deps.workbench.isEditWorkspacePageActive() && state.uiState.isEditable;
     if (!diagnosticsEnabled) {
@@ -444,7 +450,7 @@ export function createEditorDocumentController(
   }
 
   function applyAllKnownDiagnostics(): void {
-    for (const fileId of state.modelByFileId.keys()) {
+    for (const fileId of getTrackedModelFileIds(state)) {
       applyDiagnosticsForFile(fileId);
     }
   }

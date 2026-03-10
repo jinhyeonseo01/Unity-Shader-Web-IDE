@@ -206,7 +206,7 @@ async function applyPrecisePreprocessSnapshot(message: Extract<LSAnyRequest, { m
     respondOk(message.id, { ok: true, applied: false });
     return;
   }
-  if (previous.version !== payload.version || previous.ast.sourceHash !== payload.sourceHash) {
+  if (previous.version !== payload.version || hashPrecisePreprocessSource(previous.source) !== payload.sourceHash) {
     respondOk(message.id, { ok: true, applied: false });
     return;
   }

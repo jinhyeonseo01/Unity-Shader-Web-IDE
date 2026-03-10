@@ -89,6 +89,7 @@ import {
   WORKSPACE_IMPORT_EXTENSIONS,
 } from "./constants";
 import { traceRuntime } from "../runtime-trace";
+import { disposeModelForFile, getLiveModelForFile, tryGetModelFileId } from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -339,7 +340,7 @@ export function createWorkspaceRuntimeController(
       deps.setStatus(state, deps.text(state, "status.export.file.failedNotFound", { fileId }));
       return;
     }
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     const content = model
       ? String(model.getValue() || "")
       : String((await deps.loadFilePayload(state, fileId)).source || "");
@@ -495,15 +496,12 @@ export function createWorkspaceRuntimeController(
     state.inactiveBranchRangesByFileId.delete(fileId);
     safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
 
-    const model = state.modelByFileId.get(fileId);
+    const model = getLiveModelForFile(state, fileId);
     if (model) {
       if (state.editor.getModel() === model) {
         state.editor.setModel(null);
       }
-      state.modelByFileId.delete(fileId);
-      state.modelVersionByFileId.delete(fileId);
-      state.modelFileIdByUri.delete(String(model.uri || ""));
-      model.dispose?.();
+      disposeModelForFile(state, fileId);
     }
 
     state.documentState.filesById.delete(fileId);
@@ -596,7 +594,7 @@ export function createWorkspaceRuntimeController(
     const current = state.documentState.currentFileId;
     if (current && state.documentState.filesById.has(current)) {
       const editorModel = state.editor.getModel();
-      const currentModelFileId = editorModel ? state.modelFileIdByUri.get(String(editorModel.uri || "")) || null : null;
+      const currentModelFileId = editorModel ? tryGetModelFileId(state, editorModel) : null;
       if (currentModelFileId !== current) {
         await deps.openFile(state, current, state.currentNav?.line, state.currentNav?.col);
         return;

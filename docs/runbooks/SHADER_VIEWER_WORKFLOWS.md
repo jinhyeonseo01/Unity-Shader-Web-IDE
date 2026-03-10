@@ -1,7 +1,7 @@
 ---
 title: Shader Viewer Workflows
 description: Task-oriented runbooks extracted from canonical specs.
-updated: 2026-03-10
+updated: 2026-03-11
 doc_type: workflow-skill
 ---
 
@@ -55,6 +55,8 @@ If root `Packages/` is incomplete:
 
 ## 5. Pre-Deploy Checklist
 
+Run the Astro-facing commands on supported Node `22.12.0` first.
+
 1. `pnpm check`
 2. `pnpm check:intellisense-v2`
 3. `pnpm check:seo-indexability`
@@ -66,3 +68,37 @@ If root `Packages/` is incomplete:
    - `/ide/graph/`
    - `/ide/docs/`
    - `/en/ide/`
+
+## 6. Local Runtime Verification
+
+Use the normal local command flow:
+
+```bash
+pnpm dev
+pnpm build
+pnpm preview
+```
+
+Local Astro commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`.
+
+- Pinned toolchain files:
+  - `.nvmrc`
+  - `.node-version`
+- Guarded commands:
+  - `pnpm dev`
+  - `pnpm build`
+  - `pnpm check`
+  - `pnpm preview`
+- Unsupported runtime behavior:
+  - the repo now fails fast with a short toolchain message before Astro/Vite starts
+  - Node 24 is intentionally unsupported for this local Astro command path
+
+Manual browser verification for this project should use `localhost`, not `127.0.0.1`, in the current Windows environment.
+
+- Good:
+  - `http://localhost:4321/`
+  - `http://localhost:4321/ide/`
+  - `http://localhost:4321/ide/?svv2Trace=1`
+- Not reliable on this environment:
+  - `http://127.0.0.1:4321/`
+  - `http://127.0.0.1:4321/ide/`

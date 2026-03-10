@@ -141,7 +141,26 @@ export class ShaderViewerV2LsClient {
     }
 
     const id = this.nextRequestId++;
-    const message: LSRequest<M> = { id, method, payload };
+    const rawSnapshot =
+      payload && typeof payload === "object" && "documentSnapshot" in (payload as Record<string, unknown>)
+        ? (payload as Record<string, unknown>).documentSnapshot
+        : null;
+    traceRuntime("worker-client", "request-normalize", {
+      workerLabel: this.workerLabel,
+      method,
+      fileId:
+        payload && typeof payload === "object" && "fileId" in (payload as Record<string, unknown>)
+          ? (payload as Record<string, unknown>).fileId
+          : null,
+      rawDocumentSnapshot: rawSnapshot && typeof rawSnapshot === "object"
+        ? {
+            version: (rawSnapshot as { version?: unknown }).version ?? null,
+            sourceLength: String((rawSnapshot as { source?: unknown }).source || "").length,
+          }
+        : null,
+    });
+    const normalizedPayload = normalizeRequestPayload(payload) as LSRequestMap[M]["payload"];
+    const message: LSRequest<M> = { id, method, payload: normalizedPayload };
     traceRuntime("worker-client", "request-dispatch", {
       workerLabel: this.workerLabel,
       id,
@@ -149,7 +168,7 @@ export class ShaderViewerV2LsClient {
       requestKey,
       generation,
       dropStale,
-      payload: summarizeRequestPayload(payload),
+      payload: summarizeRequestPayload(normalizedPayload),
     });
     const promise = new Promise<LSRequestMap[M]["result"]>((resolve, reject) => {
       this.pending.set(id, {
@@ -296,4 +315,28 @@ function summarizeRequestPayload(payload: unknown): Record<string, unknown> {
         }
       : null,
   };
+}
+
+function normalizeRequestPayload<T>(payload: T): T {
+  if (!payload || typeof payload !== "object") {
+    return payload;
+  }
+  const input = payload as Record<string, unknown>;
+  if (!("documentSnapshot" in input)) {
+    return payload;
+  }
+  const snapshot = input.documentSnapshot;
+  if (!snapshot || typeof snapshot !== "object") {
+    return {
+      ...input,
+      documentSnapshot: null,
+    } as T;
+  }
+  return {
+    ...input,
+    documentSnapshot: {
+      source: String((snapshot as { source?: unknown }).source || ""),
+      version: Number((snapshot as { version?: unknown }).version || 1),
+    },
+  } as T;
 }

@@ -5,6 +5,34 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Standardized local Astro validation on Node 22 instead of chasing the Windows Node 24 `spawn EPERM` path:
+  - added `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs`
+  - Astro-facing local commands (`pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`) now fail fast with a short toolchain message on unsupported runtimes before Astro/Vite boot
+  - updated canonical docs, runbook guidance, decision records, and backlog status so Node `22.12.0` (`>=22.12.0 <23`) is the supported local Astro runtime contract for this repo
+- Added a new lowest-priority backlog follow-up for runtime trace UX:
+  - the future UI-facing trace on/off button should bind to the existing wrapped control surface instead of creating a second debug path
+  - the backlog entry also locks in the policy that trace output should stay high-signal and flow-oriented rather than drifting back toward routine per-file noise
+- Tightened the new runtime tracing after validating the precise `.shader` fix in a real browser session:
+  - verified on `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLit.shader` that precise-mode `F12` on `#include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"` now switches the active model to `<URP>/Shaders/LitForwardPass.hlsl`
+  - removed the too-noisy `document load-file-payload` trace and limited `snapshot-payload-fallback` to active/tracked-file anomalies so include-preload/background warm-up no longer flood the console during normal flow inspection
+  - updated the runtime spec and source-check to preserve that higher-signal trace policy
+- Hardened Monaco model identity flow after the precise `.shader` navigation investigation:
+  - added `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` as the shared helper for canonical `inmemory://shader-v2/<fileId>` model lookup, URI-to-file reconciliation, tracked-model repair, and model disposal
+  - replaced raw `state.modelByFileId` / `state.modelFileIdByUri` reads across the extracted bootstrap controllers with the shared registry helper so precise warm-up, inactive-range refresh, navigation, workbench share/export, workspace runtime sync, and active-file status all consult the same live-model path
+  - trimmed the noisiest temporary snapshot/model trace events and kept only higher-signal anomaly-style events such as `model-registry-repair` and `snapshot-payload-fallback`
+  - updated the canonical runtime/structure specs and `tools/check-intellisense-v2.mjs` so the new model-registry invariant is documented and source-checked
+- Fixed the remaining precise-mode ShaderLab definition-navigation regression and corrected a misleading trace:
+  - `applyPrecisePreprocessSnapshot` in the interactive worker now validates against `hashPrecisePreprocessSource(previous.source)` instead of `previous.ast.sourceHash`, so `.shader` hosts no longer reject precise snapshots just because ShaderLab ASTs use router-style source hashes
+  - corrected runtime trace summarization for nested `documentSnapshot` payloads that already expose `sourceLength`, so `worker-client request-dispatch` no longer falsely reports `sourceLength: 0`
+  - revalidated with `pnpm check:intellisense-v2`, `pnpm build`, and a Playwright browser repro on `Lit.shader` where precise-mode go-to-definition now opens `<URP>/Shaders/LitForwardPass.hlsl`
+- Fixed a precise-mode definition-navigation regression after the bootstrap modularization:
+  - precise `F12` / context-menu definition waits now re-sync the latest active-document snapshot into the interactive worker before `applyPrecisePreprocessSnapshot`
+  - this avoids silent version/source-hash apply rejection that could leave precise-mode navigation with no resulting file/tab transition while fast mode still worked
+  - added extra runtime trace points around precise-snapshot apply skip/success and definition resolve/navigate/no-target outcomes so the next navigation regression is easier to inspect
+- Recorded the current local runtime access constraint in canonical docs:
+  - `pnpm dev`, `pnpm build`, and `pnpm preview` remain the supported local command flow
+  - manual browser validation for `/ide*` should use `http://localhost[:port]/...` in this Windows environment
+  - `127.0.0.1` is now documented as an unreliable local access host for the project on that environment
 - Added wrapped runtime tracing for the modularized Shader Viewer v2 runtime and fixed the current bootstrap blocker:
   - created `src/scripts/shader-viewer-v2/runtime-trace.ts` as the shared trace wrapper with central query/localStorage control
   - instrumented bootstrap startup phases, worker init, LS request/notification flow, highlight preprocess orchestration, editor/document sync/open/navigation flow, workbench/workspace action entrypoints, and Monaco interactive request entrypoints

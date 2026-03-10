@@ -44,6 +44,7 @@ import {
 import { normalizeRoutePath, resolveConfiguredSiteOrigin } from "./routing";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
 import { traceRuntime } from "../runtime-trace";
+import { tryGetModelFileId } from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -199,7 +200,7 @@ export function createWorkbenchPagesController(
     const position = state.editor.getPosition();
     if (!model || !position) return;
     try {
-      const fileId = state.modelFileIdByUri.get(String(model.uri || ""));
+      const fileId = tryGetModelFileId(state, model);
       if (!fileId) return;
       state.tabCursorByFileId.set(fileId, normalizeTabCursor(position.lineNumber, position.column));
     } catch {
@@ -843,7 +844,7 @@ export function createWorkbenchPagesController(
     const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
-    const currentModelFileId = model ? state.modelFileIdByUri.get(String(model.uri || "")) || null : null;
+    const currentModelFileId = model ? tryGetModelFileId(state, model) : null;
     const currentLine = Math.max(1, position?.lineNumber || 1);
     const currentCol = Math.max(1, position?.column || 1);
 
@@ -913,7 +914,7 @@ export function createWorkbenchPagesController(
   function exportCurrentFile(): void {
     const model = state.editor.getModel();
     if (!model) return;
-    const fileId = state.modelFileIdByUri.get(String(model.uri || ""));
+    const fileId = tryGetModelFileId(state, model);
     if (!fileId) return;
     const content = String(model.getValue() || "");
     deps.triggerFileDownload(fileId.split("/").at(-1) || "shader.hlsl", content);

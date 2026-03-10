@@ -108,6 +108,45 @@
     - `workspace-runtime-controller.ts` -> selection/context-menu helper + mutation helper + share/import/export helper + runtime-sync helper
   - Keep `workbench-controller.ts` as the only bootstrap-facing façade while those internal splits happen.
 
+### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
+
+- Priority: `P2_LATER`
+- What remains:
+  - Decide whether `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` should stay as a shared helper or become its own explicit runtime-state slice/controller.
+  - Reduce the exposure of raw `RuntimeState.modelByFileId` / `modelFileIdByUri` so future controller code does not bypass the canonical live-model path by accident.
+  - Re-split the current document-source path so “live Monaco snapshot capture” and “static payload fallback for unopened files” are different helpers/contracts instead of being hidden behind the same `captureDocumentSnapshot(...)` name.
+  - Add a focused regression harness around model-registry repair cases:
+    - canonical Monaco model exists but `modelByFileId` is missing or stale
+    - URI map points at the wrong file id
+    - disposed tracked model remains in the state map
+    - precise warm-up / definition navigation still resolve the right active file after the registry self-repairs
+- Why deferred:
+  - The immediate runtime bug is already fixed by centralizing live-model lookup through `bootstrap/model-registry.ts`, and the current cycle is better spent stabilizing behavior plus specs than widening into another runtime-state redesign.
+  - The extracted bootstrap controllers now share the helper, so the remaining work is about tightening ownership and tests rather than urgent correctness.
+- Objective:
+  - Make model lifecycle/identity a first-class runtime contract instead of an incidental pair of mutable maps on `RuntimeState`.
+  - Reduce future re-discovery cost when precise warm-up, workspace sync, or Monaco provider flows interact with model creation/disposal.
+  - Make flow tracing easier to interpret by separating routine include-preload payload reads from true “open file lost its live model” anomalies.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - bootstrap-derived controllers no longer do direct raw model-map reads; they now reconcile through `bootstrap/model-registry.ts`
+  - `tools/check-intellisense-v2.mjs` asserts the shared-helper path and rejects the old controller-local lookup helpers
+  - the remaining raw map access is intentionally concentrated in `runtime-state.ts` and `model-registry.ts`
+- Open questions:
+  - Should the raw maps remain public on `RuntimeState`, or should later refactors hide them behind a narrower API surface?
+  - Is a source-level assertion enough, or should there be a small runtime/unit harness around URI-repair and disposed-model cleanup?
+  - Does startup/model listener ownership ultimately belong with `editor-document-controller.ts` or a future dedicated model-lifecycle module?
+  - Should payload-loader ownership remain inside `editor-document-controller.ts`, or should a later `document-source-loader` helper own non-Monaco source retrieval for include preload / background warm-up?
+- Most natural next step:
+  - After the current startup/second-pass controller split work, add one small regression-focused test or harness around model-registry repair and then decide whether a dedicated model-lifecycle slice is justified.
+
 ### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
 
 - Priority: `P2_LATER`
@@ -173,6 +212,43 @@
   - Should the eventual default be environment-sensitive (`dev` only) or simply default-off everywhere once the current investigation ends?
 - Most natural next step:
   - Use the current wrapped tracing path in a real browser session, then decide whether to keep the default-on posture or dial it back while preserving the same central wrapper.
+
+### 2026-03-11 - Add a lowest-priority UI toggle for wrapped runtime tracing without weakening trace discipline
+
+- Priority: `P3_NICE`
+- What remains:
+  - Add one lightweight UI-facing trace toggle/button that binds to the existing wrapped runtime trace control surface instead of introducing a second debug path.
+  - Keep the same central on/off contract:
+    - `src/scripts/shader-viewer-v2/runtime-trace.ts`
+    - `svv2Trace` query-param override
+    - `shader-viewer-v2.debug.runtimeTrace.v1` persisted override
+  - Decide the least-intrusive placement:
+    - hidden debug affordance in the IDE shell
+    - or a small settings/debug row that stays out of the normal learning workflow
+  - Preserve the current higher-signal logging rule when the toggle is on:
+    - flow milestones and meaningful state transitions
+    - anomaly events when invariants break
+    - no return to noisy per-file/per-include routine spam
+- Why deferred:
+  - The wrapped trace path already works for current debugging through query/localStorage control, so a visible button is convenience rather than a correctness blocker.
+  - Adding a UI control too early risks legitimizing noisy logging if the signal policy is not kept explicit.
+- Objective:
+  - Make it cheap to turn flow tracing on and off during browser debugging without reopening source files or query strings.
+  - Keep trace output useful for real flow diagnosis by treating the wrapper as the only sanctioned logging surface and keeping routine internals summarized unless they indicate an anomaly.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/**`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - Runtime tracing is already centrally wrapped and can be turned on/off through query/localStorage state.
+  - Recent cleanup already removed the noisiest routine trace points and kept only higher-signal flow/anomaly events.
+- Open questions:
+  - Should the future button be session-scoped only, or should it write the same persisted override used today?
+  - Should the eventual UI expose a single master trace toggle only, or also allow a future category filter without weakening the central wrapper rule?
+  - Is a visible button best paired with a one-click console clear/export affordance later, or should this stay strictly toggle-only?
+- Most natural next step:
+  - If browser debugging remains frequent after the current stabilization wave, add one small debug toggle bound to the existing wrapper and keep the source-check/spec wording explicit that trace points must remain high-signal and flow-oriented.
 
 ### 2026-03-10 - Tighten post-tranche-1 bootstrap startup flow and worker boot sequencing
 
@@ -365,42 +441,35 @@
 - Most natural next step:
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
-### 2026-03-10 - Investigate `pnpm check` failing during `astro sync` on Windows (`spawn EPERM`)
+### 2026-03-11 - Revisit Node 24 compatibility for Astro-facing local commands only if it becomes worth the maintenance cost
 
-- Priority: `P1_SOON`
+- Priority: `P3_NICE`
 - What remains:
-  - Restore a reliable local `pnpm check` / `pnpm exec astro check` path on this Windows environment.
-  - Determine whether the failure is caused by Astro/Vite realpath handling, local filesystem permissions, cache state, or a project-specific content/config edge.
+  - Decide later whether this repo should support Node 24 for `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview`, or continue treating Node 22 as the only supported local Astro runtime.
+  - If compatibility is revisited, scope it as an explicit toolchain-compatibility tranche instead of mixing it into normal feature/refactor work.
+  - Re-check whether newer Astro/Vite/Node releases remove the current Windows realpath/child-process failure without a repo-side shim.
 - Why deferred:
-  - This SEO tranche completed with `pnpm build` and `pnpm check:seo-indexability`, but the planned `pnpm check` verification could not be completed because `astro sync` aborts before actual content/type diagnostics run.
+  - The immediate validation problem is already resolved as a support-policy decision: local Astro validation is now standardized on Node `22.12.0` with a fail-fast preflight on unsupported runtimes.
+  - Absorbing the Windows Node 24 issue now would likely require repo-side compatibility hacks around external toolchain behavior, which is a worse risk/reward tradeoff than pinning the supported runtime.
 - Objective:
-  - Re-establish `pnpm check` as a dependable baseline validation command so future backlog work is not forced to rely on build-only confirmation.
+  - Keep future Node 24 support as an intentional compatibility investment rather than accidental maintenance debt.
+  - Re-open the question only if the team explicitly wants broader local toolchain support later.
 - Relevant context:
-  - `pnpm check`
-  - `pnpm exec astro check`
-  - `src/content.config.ts`
-  - `astro.config.mjs`
-  - `.astro/**`
-  - Windows error observed on 2026-03-10:
-    - `GenerateContentTypesError`
-    - `astro sync command failed to generate content collection types: spawn EPERM`
-    - Vite stack includes `optimizeSafeRealPathSync` / `getRealPath`
+  - `tools/ensure-supported-astro-runtime.mjs`
+  - `.nvmrc`
+  - `.node-version`
+  - `package.json`
+  - `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
+  - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
 - Current status:
-  - `pnpm build` succeeds and content sync succeeds as part of build.
-  - `pnpm check:seo-indexability` succeeds on the newly built output.
-  - Standalone `pnpm check` and `pnpm exec astro check` both fail early with the same `spawn EPERM` before emitting useful type/content diagnostics.
-  - Repro is now narrowed further:
-    - direct shell `net use` works
-    - Node `child_process.exec/execFile` fails with `spawn EPERM` in this environment
-    - Vite's Windows realpath optimization path was one trigger, but a standard `vite.resolve.preserveSymlinks = true` attempt did not fix `astro check`
-    - that same `preserveSymlinks` attempt also broke `astro build` with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`, so it was reverted
+  - unsupported runtimes now fail fast before Astro/Vite boot with a short actionable toolchain message
+  - the supported local Astro runtime is Node `22.12.0` (allowed range `>=22.12.0 <23`)
+  - the earlier `spawn EPERM` investigation pointed at environment-level Node child-process failure on the Vite Windows realpath optimization path (`optimizeSafeRealPathSync` -> `exec("net use")`)
 - Open questions:
-  - Is this a stable repo-local repro or a host-specific transient issue tied to this Windows machine?
-  - Is the remaining blocker primarily the environment's inability to let Node spawn helper processes (for example esbuild service startup), rather than Vite realpath alone?
-  - Does clearing `.astro`/Vite cache or changing path-resolution behavior unblock `astro sync`, or is the issue now clearly outside repo config?
-  - Is the failure connected to specific content entries, or purely to Astro/Vite realpath probing on this filesystem?
+  - Is Node 24 support actually valuable enough to justify a repo-side workaround if upstream toolchains do not fix it themselves?
+  - If support is revisited, should the repo accept a wrapper/shim, or only a clean upstream-compatible path?
 - Most natural next step:
-  - Inspect the exact Node/esbuild child-process startup path used by `astro sync` on this machine, then decide whether the durable fix belongs in local Node/environment handling or in a narrower repo-side compatibility setting than `preserveSymlinks`.
+  - Leave the current Node 22 contract in place and revisit only when either upstream behavior changes or broader local runtime support becomes a real requirement.
 
 ### 2026-03-10 - Add safe cache-disable switches for symbol cache and persisted preprocess cache
 
@@ -476,6 +545,11 @@
   - Produce a homepage renewal mini-spec that covers layout options, section ordering, copy hierarchy, visual direction, CTA priorities, and responsive behavior, then implement in one cohesive design tranche rather than piecemeal tweaks.
 
 ## Completed
+
+- 2026-03-11 - Standardized local Astro validation on Node 22 and removed the open `spawn EPERM` blocker status
+  - Added `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs` so Astro-facing commands fail fast on unsupported runtimes instead of surfacing the deeper `astro sync` / `spawn EPERM` stack.
+  - Guarded `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview` through the shared preflight while leaving unrelated non-Astro scripts alone.
+  - Updated canonical docs, runbook guidance, and decision/continuity records so the supported local Astro runtime is now explicitly Node `22.12.0` (`>=22.12.0 <23`).
 
 - 2026-03-11 - Added wrapped runtime tracing for the modularized IDE runtime and fixed the bootstrap download-helper regression
   - Added `src/scripts/shader-viewer-v2/runtime-trace.ts` as the single wrapped console-trace surface for bootstrap/controller/worker-client flow logs.

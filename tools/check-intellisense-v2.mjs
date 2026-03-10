@@ -67,6 +67,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-controller.ts");
   const bootstrapEditorDocumentControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "editor-document-controller.ts");
   const bootstrapMonacoRegistrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-registration-controller.ts");
+  const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -95,6 +96,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeControllerSource = await fs.readFile(bootstrapWorkspaceRuntimeControllerPath, "utf8");
   const bootstrapEditorDocumentControllerSource = await fs.readFile(bootstrapEditorDocumentControllerPath, "utf8");
   const bootstrapMonacoRegistrationControllerSource = await fs.readFile(bootstrapMonacoRegistrationControllerPath, "utf8");
+  const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -165,6 +167,10 @@ async function verifyRuntimeSource(repoRoot) {
   assert(workerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
   assert(workerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
   assert(workerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
+  assert(
+    workerSource.includes("hashPrecisePreprocessSource(previous.source)"),
+    "interactive worker must validate precise snapshot apply against the live document source hash",
+  );
   assert(workerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
   assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
@@ -188,6 +194,27 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"open-file-start\"")
       && bootstrapMonacoRegistrationControllerSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\""),
     "runtime tracing must be centrally wrapped and wired through bootstrap, worker init, LS request flow, highlight orchestration, and document/Monaco entrypoints",
+  );
+  assert(
+    bootstrapModelRegistrySource.includes("getLiveModelForFile")
+      && bootstrapModelRegistrySource.includes("tryGetModelFileId")
+      && bootstrapModelRegistrySource.includes("model-registry-repair")
+      && bootstrapEditorDocumentControllerSource.includes("snapshot-payload-fallback")
+      && bootstrapEditorDocumentControllerSource.includes("current-file-no-live-model")
+      && bootstrapEditorDocumentControllerSource.includes("tracked-file-no-live-model")
+      && bootstrapEditorDocumentControllerSource.includes("getTrackedModelFileIds")
+      && bootstrapPreprocessControllerSource.includes("getLiveModelForFile")
+      && bootstrapMonacoRegistrationControllerSource.includes("resolveModelFileIdFromUri")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("disposeModelForFile")
+      && bootstrapWorkbenchPagesControllerSource.includes("tryGetModelFileId")
+      && !bootstrapEditorDocumentControllerSource.includes("function getLiveModelForFile(")
+      && !bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"load-file-payload\"")
+      && !bootstrapEditorDocumentControllerSource.includes("capture-snapshot-from-model")
+      && !bootstrapEditorDocumentControllerSource.includes("resolve-live-model")
+      && !bootstrapEditorDocumentControllerSource.includes("replace-model-from-uri")
+      && !bootstrapEditorDocumentControllerSource.includes("recover-model-from-uri")
+      && !bootstrapMonacoRegistrationControllerSource.includes("function getModelFileId("),
+    "bootstrap-derived controllers must share one model-registry helper and keep only high-signal model/snapshot tracing",
   );
   assert(
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
@@ -214,12 +241,16 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessControllerSource.includes("ensureNavigationReady")
       && bootstrapPreprocessControllerSource.includes("computePrecisePreprocessSnapshot")
       && bootstrapPreprocessControllerSource.includes("applyPrecisePreprocessSnapshot")
+      && bootstrapPreprocessControllerSource.includes("precise-snapshot-applied")
+      && bootstrapPreprocessControllerSource.includes("precise-snapshot-apply-skipped")
       && bootstrapPreprocessControllerSource.includes("documentSnapshot")
       && bootstrapPreprocessControllerSource.includes("applyInactiveBranchRangeDimmingSetting")
       && bootstrapPreprocessControllerSource.includes("refreshInactiveRangesForActiveFile")
       && bootstrapPreprocessControllerSource.includes("loading.popup.preprocessAnalysisTitle")
       && bootstrapPreprocessControllerSource.includes("loading.popup.preciseNavigationTitle")
       && bootstrapPreprocessControllerSource.includes("loading.popup.highlightAnalysisProgress")
+      && bootstrapMonacoRegistrationControllerSource.includes("definition-resolved")
+      && bootstrapMonacoRegistrationControllerSource.includes("definition-navigate")
       && bootstrapSource.includes("renderLoadingLabelContent")
       && bootstrapSource.includes("createHighlightPreprocessController")
       && bootstrapSource.includes("resolveBootstrapRouting")
@@ -286,6 +317,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("createMonacoRegistrationController")
       && bootstrapSource.includes("editorDocumentControllerByState")
       && bootstrapSource.includes("requireEditorDocumentController")
+      && bootstrapSource.includes("getLiveModelForFile")
       && bootstrapSource.includes("editorDocumentController.registerModelSync()")
       && bootstrapSource.includes("monacoRegistrationController.registerProviders()")
       && bootstrapSource.includes("monacoRegistrationController.registerEditorCommands()")

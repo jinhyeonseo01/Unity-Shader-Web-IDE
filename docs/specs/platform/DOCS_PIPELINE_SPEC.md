@@ -1,8 +1,8 @@
 ---
 title: Docs Pipeline Spec
 description: Canonical content/render/search contract for public docs and `/ide/docs`.
-updated: 2026-03-10
-spec_version: 1
+updated: 2026-03-11
+spec_version: 2
 ---
 
 # Docs Pipeline Spec
@@ -124,7 +124,23 @@ This tranche adds only index generation, not search UI.
 - Sanitizer implementation:
   - `src/lib/rendered-html-sanitizer.ts`
 
-## 6. Invariants
+## 6. Local Astro Toolchain Contract
+
+- Local Astro-facing commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`.
+- The repository pins that contract through:
+  - `.nvmrc`
+  - `.node-version`
+  - `package.json` `engines.node`
+  - `tools/ensure-supported-astro-runtime.mjs`
+- The guarded command set is:
+  - `pnpm dev`
+  - `pnpm build`
+  - `pnpm check`
+  - `pnpm preview`
+- Unsupported runtimes must fail fast before Astro/Vite boot so local users see a short actionable toolchain error instead of the deeper `astro sync` / `spawn EPERM` stack.
+- Node 24 is intentionally unsupported for the Astro-facing local command path in this tranche.
+
+## 7. Invariants
 
 - Public route shape stays unchanged.
 - `/ide/docs` remains markdown-authored and precompiled; no MDX support is promised there yet.
@@ -132,11 +148,13 @@ This tranche adds only index generation, not search UI.
 - Code-block renderer changes must not affect Monaco/editor/runtime highlighting.
 - Search indexing must not pull `/ide*` or other `noindex` support surfaces into Pagefind.
 
-## 7. Validation
+## 8. Validation
 
 Minimum validation after docs-pipeline changes:
 
+- run Astro-facing commands on supported Node 22 only
 - `pnpm build`
+- `pnpm check`
 - `pnpm check:intellisense-v2`
 - `pnpm check:seo-indexability`
 

@@ -1,5 +1,34 @@
 # DECISIONS
 
+## 2026-03-11 - Local Astro validation is standardized on Node 22 instead of absorbing the Windows Node 24 toolchain bug
+
+- Status: Accepted
+- Context: `pnpm check` and standalone `astro check` were failing on this Windows machine inside `astro sync` with `GenerateContentTypesError: spawn EPERM`. Investigation narrowed the problem to environment-level Node child-process spawning on the Vite Windows realpath optimization path (`optimizeSafeRealPathSync` -> `exec("net use")`), not to a project content/config regression. Attempting repo-side Vite workarounds such as `preserveSymlinks` did not restore `astro check` and also risked destabilizing normal builds.
+- Decision:
+  - treat the issue as a supported-local-toolchain contract problem, not as a repo-side Windows/Vite compatibility patch target
+  - pin the local Astro-facing runtime to Node `22.12.0` with the allowed range `>=22.12.0 <23`
+  - enforce that contract through `.nvmrc`, `.node-version`, `package.json` `engines.node`, and a shared `tools/ensure-supported-astro-runtime.mjs` preflight
+  - apply the preflight to `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview` so unsupported runtimes fail fast with an actionable message before Astro/Vite boot
+  - leave Node 24 compatibility as a separate future choice instead of folding it into the main runtime contract now
+- Consequences:
+  - `pnpm check` is no longer tracked as an open repo bug on this machine; the supported path is to use Node 22 for Astro-facing commands
+  - unsupported runtimes now fail clearly instead of surfacing a misleading content/sync stack
+  - if Node 24 compatibility is desired later, it should return as an explicit compatibility tranche rather than an incidental workaround
+
+## 2026-03-11 - Monaco model identity must be derived from canonical URI lookup, not raw runtime-state maps
+
+- Status: Accepted
+- Context: the precise `.shader` definition-navigation regression took longer to isolate because the runtime was split across multiple extracted bootstrap controllers, but live-document truth still depended on ad-hoc direct reads of `state.modelByFileId` / `state.modelFileIdByUri`. In practice Monaco could already hold the correct `inmemory://shader-v2/<fileId>` model while one controller still believed no model existed, which made precise warm-up and navigation flow harder to reason about.
+- Decision:
+  - add one shared `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` helper as the only supported place for live-model lookup, URI-to-file reconciliation, tracked-model repair, and runtime model disposal
+  - treat `state.modelByFileId` / `state.modelFileIdByUri` as repairable caches only; the authoritative runtime identity is the Monaco model addressed by canonical `inmemory://shader-v2/<encoded fileId>` URI
+  - route extracted bootstrap controllers through the shared helper instead of allowing new direct map lookups
+  - keep runtime tracing at the flow/anomaly level by logging registry repair/fallback events, not every low-level snapshot capture or map lookup
+- Consequences:
+  - precise warm-up, inactive-range refresh, workbench/share/export flows, workspace sync, and Monaco provider paths now consult one consistent live-model source
+  - future refactors should hide or narrow direct access to the raw model maps rather than proliferating them across new controllers
+  - the remaining follow-up is structural: decide later whether the model registry should become its own dedicated runtime-state slice instead of staying as a shared bootstrap helper
+
 ## 2026-03-11 - Runtime flow tracing is centralized behind one wrapped helper
 
 - Status: Accepted

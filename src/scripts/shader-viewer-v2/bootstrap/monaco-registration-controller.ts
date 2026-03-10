@@ -20,6 +20,7 @@ import type {
 import type { EditorDocumentController } from "./editor-document-controller";
 import type { MonacoCancellationTokenLike } from "./highlight-preprocess-controller";
 import { traceRuntime } from "../runtime-trace";
+import { getModelFileId, resolveModelFileIdFromUri } from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -86,15 +87,6 @@ function toWorkerPosition(position: { lineNumber: number; column: number }) {
   return { line: position.lineNumber, col: position.column };
 }
 
-function getModelFileId(state: RuntimeState, model: any): string {
-  const uri = String(model?.uri || "");
-  const fileId = state.modelFileIdByUri.get(uri);
-  if (!fileId) {
-    throw new Error(`Unmapped model uri: ${uri}`);
-  }
-  return fileId;
-}
-
 function isCancellationRequested(token: MonacoCancellationTokenLike | null | undefined): boolean {
   return token?.isCancellationRequested === true;
 }
@@ -121,7 +113,7 @@ function isInteractiveRequestStale(
   snapshot: InteractiveRequestSnapshot,
 ): boolean {
   const currentVersion = state.modelVersionByFileId.get(snapshot.fileId) || 1;
-  const currentFileIdByUri = state.modelFileIdByUri.get(snapshot.requestUri) || snapshot.fileId;
+  const currentFileIdByUri = resolveModelFileIdFromUri(state, snapshot.requestUri) || snapshot.fileId;
   return state.projectConfigInFlight
     || snapshot.requestEpoch !== state.projectConfigEpoch
     || snapshot.requestVersion !== currentVersion
@@ -232,6 +224,11 @@ export function createMonacoRegistrationController(
     const cancelToken = options?.cancelToken || null;
     const requestKey = options?.requestKey || `definition:${fileId}`;
     if (!await deps.highlight.ensureNavigationReady(fileId, cancelToken)) {
+      traceRuntime("monaco", "definition-navigation-not-ready", {
+        source,
+        fileId,
+        requestKey,
+      });
       return [];
     }
     const locations = await requestInteractiveLs(model, requestKey, "getDefinitions", {
@@ -247,6 +244,13 @@ export function createMonacoRegistrationController(
       col: position.column,
       count: locations.length,
     });
+    traceRuntime("monaco", "definition-resolved", {
+      source,
+      fileId,
+      line: position.lineNumber,
+      col: position.column,
+      count: locations.length,
+    });
     return locations;
   }
 
@@ -254,8 +258,18 @@ export function createMonacoRegistrationController(
     locations: ViewerV2Location[],
     options?: { trackHistory?: boolean },
   ): Promise<void> {
-    if (locations.length === 0) return;
+    if (locations.length === 0) {
+      traceRuntime("monaco", "definition-no-target");
+      return;
+    }
     const first = [...locations].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+    traceRuntime("monaco", "definition-navigate", {
+      targetFileId: first.fileId,
+      line: first.range.start.line,
+      col: first.range.start.col,
+      score: first.score || 0,
+      trackHistory: options?.trackHistory === true,
+    });
     await deps.editorDocument.navigateToEntry(
       {
         fileId: first.fileId,

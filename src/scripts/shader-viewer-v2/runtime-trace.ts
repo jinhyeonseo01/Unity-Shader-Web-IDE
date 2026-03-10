@@ -70,9 +70,12 @@ function summarizeForTrace(value: unknown, depth = 0): unknown {
       }
       if (key === "documentSnapshot" && nested && typeof nested === "object") {
         const snapshot = nested as Record<string, unknown>;
+        const sourceLength = snapshot.sourceLength;
         summary.documentSnapshot = {
           version: snapshot.version ?? null,
-          sourceLength: String(snapshot.source || "").length,
+          sourceLength: typeof sourceLength === "number"
+            ? sourceLength
+            : String(snapshot.source || "").length,
         };
         continue;
       }
