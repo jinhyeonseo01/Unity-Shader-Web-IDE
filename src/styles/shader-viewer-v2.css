@@ -24,9 +24,9 @@
     --svv2-docs-code-bg: #2d2d30;
     --svv2-docs-code: #dcdcaa;
     --svv2-docs-pre-bg: #1f1f1f;
-    --svv2-loading-bg: rgba(18, 21, 27, 0.92);
-    --svv2-loading-border: #4a5566;
-    --svv2-loading-glow: rgba(122, 163, 216, 0.26);
+    --svv2-loading-bg: rgba(37, 37, 38, 0.97);
+    --svv2-loading-border: #3c3c3c;
+    --svv2-loading-glow: rgba(0, 122, 204, 0.18);
     --svv2-topnav-height: 2.5rem;
     --svv2-topnav-font-size: 0.78rem;
     --svv2-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
@@ -715,9 +715,9 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-spinner {
     display: inline-block;
     border-radius: 999px;
-    border: 2px solid rgba(184, 215, 255, 0.2);
-    border-right-color: #7abfff;
-    border-top-color: #7abfff;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-right-color: #3794ff;
+    border-top-color: #3794ff;
     animation: shader-viewer-v2-spinner-rotate 0.72s linear infinite;
     box-sizing: border-box;
     flex: 0 0 auto;
@@ -2707,17 +2707,18 @@
     min-width: 20rem;
     max-width: min(30rem, calc(100vw - 1.4rem));
     border: 1px solid var(--svv2-loading-border);
-    border-radius: 0.48rem;
+    border-radius: 0.24rem;
     background: var(--svv2-loading-bg);
-    color: #dfe8f7;
-    padding: 0.66rem 0.84rem 0.62rem;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--svv2-loading-glow);
+    color: #cccccc;
+    padding: 0.68rem 0.82rem 0.64rem;
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--svv2-loading-glow);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    column-gap: 0.6rem;
-    row-gap: 0.24rem;
+    column-gap: 0.62rem;
+    row-gap: 0.22rem;
     font-family: var(--svv2-ui-font);
+    backdrop-filter: blur(10px);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-indicator {
@@ -2739,17 +2740,18 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-title {
     margin: 0;
     grid-column: 2;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #b8d7ff;
+    color: #3794ff;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-detail {
     margin: 0;
     grid-column: 2;
-    font-size: 0.78rem;
-    color: #e6ecfa;
+    font-size: 0.79rem;
+    color: #d4d4d4;
     white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2758,8 +2760,8 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-meta {
     margin: 0;
     grid-column: 2;
-    font-size: 0.7rem;
-    color: #a9c8ef;
+    font-size: 0.71rem;
+    color: #9cdcfe;
     letter-spacing: 0.01em;
   }
 
