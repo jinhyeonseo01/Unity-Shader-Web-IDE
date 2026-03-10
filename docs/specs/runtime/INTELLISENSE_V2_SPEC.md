@@ -56,13 +56,16 @@ Monaco Main Thread
 
 ## 3. Responsibility Split
 
-### 3.1 Main Thread (`bootstrap.ts`, `ui/*`, `state/*`)
+### 3.1 Main Thread (`bootstrap.ts`, `bootstrap/*`, `ui/*`, `state/*`)
 
 - Render IDE layout/tabs/panels.
 - Keep document/workspace UI state.
 - Bridge Monaco providers to worker RPC.
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
+- Keep `bootstrap.ts` as the composition root while moving feature orchestration into focused `bootstrap/*` helpers:
+  - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
+  - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now live in `bootstrap/preprocess-analysis-controller.ts`
 - Persist toolbar highlight-settings state for:
   - precise preprocess tracking
   - inactive-branch dimming preference
@@ -86,14 +89,20 @@ Monaco Main Thread
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
 - Shared runtime fetch/retry helpers are centralized in `src/scripts/shared/http/fetch-json.ts`.
 - Documents/help view consumes a server-preloaded `ViewerHelpCatalog` payload from `IdeLayout.astro` and does not run a browser-side markdown renderer fallback path.
+- File-open sequencing must stay open-first:
+  - opening a file should mount the Monaco model and restore read/scroll interaction before precise highlight-analysis warm-up finishes
+  - precise include-aware branch analysis for a newly opened file runs as a background warm-up task after the file is already visible
 
 ### 3.2 Worker (`worker/**`)
 
-- Open/update/close documents.
-- Parse + semantic indexing.
-- Domain-aware query routing.
-- Resolve completion/hover/definition/reference/signature/symbol/diagnostics.
-- Emit diagnostics notifications.
+- Interactive LS worker (`worker/ls-worker.ts`)
+  - remains the single Monaco-facing source of truth for open-document parse state, semantic queries, semantic tokens, inactive-branch decorations, and diagnostics publishing
+  - accepts snapshot-carrying interactive read payloads so hover/completion/definition/reference/signature requests do not have to synchronously flush the full `updateDocument` path first
+- Precise analysis worker (`worker/precise-analysis-worker.ts`)
+  - computes precise include-aware preprocess snapshots in background
+  - does not answer Monaco providers directly
+  - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
+- Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.
 
 ## 4. Parsing Model
 
@@ -218,12 +227,15 @@ Requests:
 - `setPreprocessSnapshotCacheDebugMode`
 - `setExternalMacros`
 - `openDocument`, `updateDocument`, `closeDocument`
+- `refreshDocumentAnalysis`
 - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`
 - `getSignatureHelp`, `getDocumentSymbols`, `getDiagnostics`
 - `getInactiveBranchRanges`
 - `getSemanticTokens`
 - `getMacroControlCatalog`
 - `mapHostToEmbedded`, `mapEmbeddedToHost`
+- `applyPrecisePreprocessSnapshot`
+- `computePrecisePreprocessSnapshot`
 
 Notifications:
 
@@ -241,12 +253,24 @@ Additional internal request payload contracts:
 - `setExternalMacros`
   - request: `{ enabledMacros: string[]; progressToken?: string | null }`
   - response: `{ ok: true }`
+- `refreshDocumentAnalysis`
+  - request: `{ fileId: string; progressToken?: string | null }`
+  - response: `{ ok: true }`
 - `getMacroControlCatalog`
   - request: `{ fileId: string }`
   - response: `{ contextMacros: string[]; sourceFileIds: string[] }`
 - `getInactiveBranchRanges`
   - request: `{ fileId: string }`
   - response: `{ fileId: string; docVersion: number; ranges: Array<{ startLine: number; endLine: number }> }`
+- interactive read payloads
+  - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`, `getSignatureHelp`, and `getSemanticTokens` may carry `documentSnapshot?: { source: string; version: number }`
+  - the interactive worker must materialize that snapshot before running the read so unsaved Monaco edits do not have to synchronously travel through the heavier dependent-refresh path
+- `applyPrecisePreprocessSnapshot`
+  - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot }`
+  - response: `{ ok: true; applied: boolean }`
+- `computePrecisePreprocessSnapshot`
+  - request: `{ fileId: string; analysisKey: string; documentSnapshot?: { source: string; version: number }; progressToken?: string | null }`
+  - response: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot }`
 
 Additional internal notification payload contracts:
 
@@ -340,6 +364,10 @@ Additional internal notification payload contracts:
   - semantic dimming toggle (`비활성 전처리 및 동작 흐리게 표시`) controls semantic `inactive` token coloration only
   - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
 - IDE highlight settings also expose session-scoped external macro controls:
+  - preprocess-related controls are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with a master `전처리 추적 정확도 향상 모드` toggle in the panel header
+  - the same group also exposes `백그라운드 정밀 준비`, enabled by default and persisted through `localStorage`; it controls whether active-file precise warm-up should start automatically after file open/edit
+  - the two dimming toggles remain indented child options beneath the preprocess group
+  - the same panel exposes a cache-clear action for highlight analysis; it must clear persisted precise preprocess snapshots plus in-memory highlight-analysis caches, and the next precise analysis may take several seconds
   - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-off baseline
   - inactive semantic dimming and inactive branch-range dimming persist through `localStorage`, default to `on`, and should keep their stored `on/off` state even when precise tracking is off
   - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
@@ -362,6 +390,19 @@ Additional internal notification payload contracts:
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
 - Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources only when precise tracking is enabled, so include-derived defines can affect downstream conditional lines in the consumer file.
 - When precise tracking is already enabled from persisted settings, the first active-file open after mount and later active-file switches should proactively warm the current file through the precise include-aware path instead of waiting for a hover/completion-triggered include preload.
+- File-level readiness must be explicit on the main thread:
+  - `fast-ready`
+  - `precise-pending`
+  - `precise-ready`
+  - `stale`
+- In precise mode, F12 / Find References should prefer short user-visible waiting over wrong targets:
+  - if the active file is not `precise-ready`, the request is promoted to a user-blocking precise-preprocess task
+  - the shared loading popup should switch to an accurate-navigation copy while waiting
+  - navigation continues only after the interactive worker has applied the precise snapshot or the request is canceled
+- Newly opened files should not wait for precise include-aware branch analysis before becoming visible:
+  - initial `openDocument` indexing for file-open and include-preload paths may use a fast/local preprocess path even when precise tracking is enabled
+  - the active file then restores precise include-aware truth through a follow-up background precise snapshot compute/apply cycle running behind the already-mounted model
+  - this preserves immediate file-open/scroll responsiveness while keeping the eventual branch-truth contract unchanged once warm-up completes
 - `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
   - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
   - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
@@ -376,7 +417,7 @@ Additional internal notification payload contracts:
   - show animated loading feedback, and add a throttled recursive include-visit count while precise-mode recompute is visible
   - when the highlight-analysis popup is visible, the cumulative analysis-step counter should render immediately from `0` instead of hiding the progress line until the first worker progress event arrives
   - the displayed count is cumulative across main-thread include preload work and worker-side recursive include visits during the same busy session, so it should continue increasing instead of resetting per file
-  - use the owner-scoped shared popup stack so highlight-analysis cards can coexist with project-symbol hydration cards instead of racing for a singleton popup
+  - use the owner-scoped shared popup stack so preprocess-analysis cards can coexist with project-symbol hydration cards instead of racing for a singleton popup
   - restore the normal toolbar status once the sync completes
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.

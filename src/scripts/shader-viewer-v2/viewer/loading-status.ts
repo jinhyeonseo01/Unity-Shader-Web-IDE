@@ -7,7 +7,7 @@ export type ViewerSymbolSnapshot = {
   projectSymbolsFailed: boolean;
 };
 
-export type ViewerV2LoadingPopupOwner = "project-symbols" | "highlight-analysis" | "legacy-default";
+export type ViewerV2LoadingPopupOwner = "project-symbols" | "preprocess-analysis" | "legacy-default";
 
 export type ViewerV2LoadingPopupContent = {
   title: string;

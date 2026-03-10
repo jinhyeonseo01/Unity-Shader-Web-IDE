@@ -58,6 +58,13 @@ async function verifyRuntimeSource(repoRoot) {
     "scanner.ts",
   );
   const bootstrapPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap.ts");
+  const bootstrapConstantsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "constants.ts");
+  const bootstrapHighlightControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-controller.ts");
+  const bootstrapHighlightUiPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui.ts");
+  const bootstrapPreprocessControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-controller.ts");
+  const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
+  const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
+  const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
@@ -66,11 +73,19 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessSerializationPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-serialization.ts");
   const preprocessStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-store.ts");
   const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
+  const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
+  const bootstrapConstantsSource = await fs.readFile(bootstrapConstantsPath, "utf8");
+  const bootstrapHighlightControllerSource = await fs.readFile(bootstrapHighlightControllerPath, "utf8");
+  const bootstrapHighlightUiSource = await fs.readFile(bootstrapHighlightUiPath, "utf8");
+  const bootstrapPreprocessControllerSource = await fs.readFile(bootstrapPreprocessControllerPath, "utf8");
+  const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
+  const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
+  const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
   const protocolSource = await fs.readFile(protocolPath, "utf8");
   const layoutSource = await fs.readFile(layoutPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
@@ -79,10 +94,14 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessSerializationSource = await fs.readFile(preprocessSerializationPath, "utf8");
   const preprocessStoreSource = await fs.readFile(preprocessStorePath, "utf8");
   const workerSource = await fs.readFile(workerPath, "utf8");
+  const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
-  assert(bootstrapSource.includes("\"inactive\""), "bootstrap semantic token legend must include 'inactive'");
+  assert(
+    bootstrapConstantsSource.includes("\"inactive\""),
+    "bootstrap semantic token legend must include 'inactive'",
+  );
   assert(
     semanticSource.includes("isConditionalPreprocessorLine"),
     "semantic token resolver must support conditional preprocessor macro highlighting",
@@ -106,6 +125,9 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("setPreprocessSnapshotCacheDebugMode"), "LS protocol must expose preprocess snapshot cache debug configuration");
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
   assert(protocolSource.includes("getInactiveBranchRanges"), "LS protocol must expose getInactiveBranchRanges");
+  assert(protocolSource.includes("documentSnapshot"), "LS protocol must expose snapshot-carrying interactive payloads");
+  assert(protocolSource.includes("applyPrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot apply requests");
+  assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
   assert(
     preprocessSource.includes("externalDefines")
@@ -127,33 +149,63 @@ async function verifyRuntimeSource(repoRoot) {
   assert(workerSource.includes("setPreprocessSnapshotCacheDebugMode"), "worker must handle preprocess snapshot cache debug configuration");
   assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
   assert(workerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
+  assert(workerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
+  assert(workerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
   assert(workerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
+  assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
+  assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
   assert(layoutSource.includes("data-svv2-highlight-settings-preset-select"), "layout must render preset-select host");
   assert(layoutSource.includes("data-svv2-highlight-settings-close"), "layout must render highlight-settings close button");
-  assert(layoutSource.includes("data-svv2-highlight-settings-precision-toggle"), "layout must render precision-toggle host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-group-toggle"), "layout must render precision-toggle host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-background-toggle"), "layout must render background precise preparation toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
   assert(
-    bootstrapSource.includes("highlight-macro-catalog")
-      && bootstrapSource.includes("setExternalMacros")
-      && bootstrapSource.includes("setHighlightAnalysisMode")
-      && bootstrapSource.includes("getInactiveBranchRanges")
-      && bootstrapSource.includes("resolvePreciseBranchTrackingEnabled")
-      && bootstrapSource.includes("resolveInactiveBranchRangeDimmingEnabled")
-      && bootstrapSource.includes("setPreprocessSnapshotCacheDebugMode")
-      && bootstrapSource.includes("PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY")
-      && bootstrapSource.includes("highlightAnalysisProgressToken")
-      && bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
-      && bootstrapSource.includes("applyInactiveBranchRangeDimmingSetting")
-      && bootstrapSource.includes("refreshInactiveBranchRangeDecorationsForActiveFile")
-      && bootstrapSource.includes("loading.popup.highlightAnalysisTitle")
-      && bootstrapSource.includes("loading.popup.highlightAnalysisProgress")
+    bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
+      && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
+      && bootstrapHighlightControllerSource.includes("handleActiveFileChanged")
+      && bootstrapHighlightControllerSource.includes("ensureNavigationReady")
+      && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("layout.highlightSettings.state.on")
+      && bootstrapPreprocessControllerSource.includes("highlight-macro-catalog")
+      && bootstrapWorkerClientsSource.includes("setExternalMacros")
+      && bootstrapWorkerClientsSource.includes("setHighlightAnalysisMode")
+      && bootstrapPreprocessControllerSource.includes("getInactiveBranchRanges")
+      && bootstrapSettingsSource.includes("resolvePreciseBranchTrackingEnabled")
+      && bootstrapSettingsSource.includes("resolveInactiveBranchRangeDimmingEnabled")
+      && bootstrapWorkerClientsSource.includes("setPreprocessSnapshotCacheDebugMode")
+      && bootstrapConstantsSource.includes("PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY")
+      && bootstrapPreprocessControllerSource.includes("highlightAnalysisProgressToken")
+      && bootstrapPreprocessControllerSource.includes("runWithBusyUi")
+      && bootstrapPreprocessControllerSource.includes("backgroundPrecisePreparationEnabled")
+      && bootstrapWorkerClientsSource.includes("createPreciseAnalysisWorker")
+      && bootstrapPreprocessControllerSource.includes("requestPreciseAnalysisWarmupForFile")
+      && bootstrapPreprocessControllerSource.includes("ensureNavigationReady")
+      && bootstrapPreprocessControllerSource.includes("computePrecisePreprocessSnapshot")
+      && bootstrapPreprocessControllerSource.includes("applyPrecisePreprocessSnapshot")
+      && bootstrapPreprocessControllerSource.includes("documentSnapshot")
+      && bootstrapPreprocessControllerSource.includes("applyInactiveBranchRangeDimmingSetting")
+      && bootstrapPreprocessControllerSource.includes("refreshInactiveRangesForActiveFile")
+      && bootstrapPreprocessControllerSource.includes("loading.popup.preprocessAnalysisTitle")
+      && bootstrapPreprocessControllerSource.includes("loading.popup.preciseNavigationTitle")
+      && bootstrapPreprocessControllerSource.includes("loading.popup.highlightAnalysisProgress")
       && bootstrapSource.includes("renderLoadingLabelContent")
-      && bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
-      && bootstrapSource.includes("highlightSettingsRangeToggleEl.addEventListener")
+      && bootstrapSource.includes("createHighlightPreprocessController")
+      && bootstrapSource.includes("resolveBootstrapRouting")
+      && bootstrapSource.includes("resolveBootstrapSettings")
+      && bootstrapSource.includes("createRuntimeState")
+      && bootstrapSource.includes("initializeWorkerClients")
+      && bootstrapRuntimeStateSource.includes("createRuntimeState")
+      && !bootstrapSource.includes("prepareInteractiveFileRequest")
+      && !bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
+      && !bootstrapSource.includes("ensurePreciseAnalysisReadyForNavigation")
+      && !bootstrapSource.includes("refreshInactiveBranchRangeDecorationsForActiveFile")
+      && !bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
-    "bootstrap must split highlight precision mode, sync external macros, expose inactive-branch range decorations, refresh current context catalog, and expose highlight-analysis busy handling",
+    "bootstrap must split highlight precision mode, carry snapshots into interactive reads, drive the background precise worker, and expose preprocess-analysis busy handling",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")

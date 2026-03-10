@@ -26,6 +26,14 @@ At first you may only see lexical highlighting; after symbols hydrate, cross-fil
 3. After hydration, semantic tokens/diagnostics refresh.
 4. Cross-file completion/definition becomes more accurate.
 
+## Precise mode behavior
+
+- Opening a file stays open-first. The editor becomes usable before precise include-aware analysis finishes.
+- In precise mode, the IDE can warm a precise preprocess snapshot in background for the active file.
+- Hover, completion, and signature help do not wait for that warm-up.
+- `F12` / `Shift+F12` may briefly show an accuracy popup and wait for the precise snapshot when fast-local truth could jump to the wrong place.
+- The Highlight panel exposes `Background Precise Preparation` if you want the warm-up to happen automatically after open/edit.
+
 ## Three conditions for reliable definition/reference navigation
 
 Definition/reference navigation is usually most stable when:

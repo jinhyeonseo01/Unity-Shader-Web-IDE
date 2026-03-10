@@ -1,0 +1,1204 @@
+import type { LSHighlightAnalysisProgressPayload, LSInactiveBranchRangesResponse, LSDocumentSnapshot } from "../ls/protocol";
+import { removeLoadingPopup as removeLoadingPopupUi, upsertLoadingPopup } from "../viewer/loading-status";
+import {
+  LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+  PREPROCESS_TASK_PRIORITY_BACKGROUND,
+  PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
+  PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+} from "./constants";
+import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
+import {
+  getEnabledHighlightMacroList,
+  isEffectiveInactiveBranchRangeDimmingEnabled,
+  isEffectiveInactiveSemanticDimmingEnabled,
+  normalizeHighlightMacroSet,
+  persistHighlightMacroSettings,
+  rememberSavedCustomHighlightMacros,
+  syncHighlightMacroPresetId,
+  type HighlightTextFn,
+} from "./highlight-preprocess-ui";
+import type {
+  FilePreciseAnalysisState,
+  PreprocessBackgroundTask,
+  PreprocessBackgroundTaskKind,
+  PreprocessBackgroundTaskPopupPolicy,
+  PreciseAnalysisStatus,
+  RuntimeState,
+} from "./runtime-state";
+import {
+  persistBackgroundPrecisePreparationEnabled,
+  persistInactiveBranchRangeDimmingEnabled,
+  persistInactiveSemanticDimmingEnabled,
+  persistPreciseBranchTrackingEnabled,
+} from "./settings";
+
+export type MonacoCancellationTokenLike = {
+  isCancellationRequested?: boolean;
+};
+
+export type HighlightAnalysisBusyUiOptions = {
+  trackProgress?: boolean;
+  popupMode?: "auto" | "immediate";
+  popupTitle?: string;
+  popupDetail?: string;
+  statusText?: string;
+};
+
+export type HighlightPreprocessAnalysisDeps = {
+  text: HighlightTextFn;
+  setStatus: (state: RuntimeState, text: string) => void;
+  flushPendingDocumentUpdate: (state: RuntimeState, fileId: string) => Promise<void>;
+  captureDocumentSnapshot: (state: RuntimeState, fileId: string) => Promise<LSDocumentSnapshot>;
+  syncDocumentToWorkerTarget: (
+    state: RuntimeState,
+    target: {
+      client: RuntimeState["lsClient"];
+      indexedFileIds: Set<string>;
+      syncedVersionByFileId?: Map<string, number>;
+    },
+    fileId: string,
+    options?: {
+      snapshot?: LSDocumentSnapshot;
+      analysisMode?: "current" | "fast";
+      force?: boolean;
+    },
+  ) => Promise<void>;
+  applyDiagnosticsForFile: (state: RuntimeState, fileId: string) => void;
+  refreshSemanticTokensForActiveModel: (state: RuntimeState) => void;
+  registerShaderV2Languages: (
+    monaco: RuntimeState["monaco"],
+    catalog: RuntimeState["catalog"],
+    options: { dimInactiveSemanticTokens: boolean },
+  ) => void;
+  isLsRequestCancelledError: (error: unknown) => boolean;
+  syncUi: () => void;
+};
+
+let highlightAnalysisProgressSequence = 0;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, Math.max(0, Math.floor(ms)));
+  });
+}
+
+function createHighlightAnalysisProgressToken(): string {
+  highlightAnalysisProgressSequence += 1;
+  return `highlight-analysis-${Date.now()}-${highlightAnalysisProgressSequence}`;
+}
+
+function formatHighlightAnalysisProgressMeta(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  recursiveVisitCount: number,
+): string {
+  return text(state, "loading.popup.highlightAnalysisProgress", {
+    count: recursiveVisitCount,
+  });
+}
+
+function getHighlightAnalysisProgressCount(state: RuntimeState): number {
+  return Math.max(0, state.highlightAnalysisPreloadStepCount + state.highlightAnalysisRecursiveVisitCount);
+}
+
+function syncHighlightAnalysisLoadingPopup(state: RuntimeState, deps: HighlightPreprocessAnalysisDeps): void {
+  upsertLoadingPopup(
+    state.layout,
+    LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+    {
+      title: state.highlightAnalysisPopupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle"),
+      detail: state.highlightAnalysisPopupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
+      meta: formatHighlightAnalysisProgressMeta(state, deps.text, getHighlightAnalysisProgressCount(state)),
+    },
+  );
+}
+
+function bumpHighlightAnalysisProgressCount(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+  delta = 1,
+): void {
+  if (!state.highlightAnalysisBusy) {
+    return;
+  }
+  const normalizedDelta = Math.max(0, Math.floor(Number(delta) || 0));
+  if (normalizedDelta <= 0) {
+    return;
+  }
+  state.highlightAnalysisPreloadStepCount += normalizedDelta;
+  if (state.highlightAnalysisPopupVisible) {
+    syncHighlightAnalysisLoadingPopup(state, deps);
+  }
+}
+
+function collectTransitiveIncludeTargets(
+  includeTargetsBySource: Map<string, Set<string>>,
+  rootFileId: string,
+  maxTargets = 220,
+): string[] {
+  const out = new Set<string>();
+  const queue = [...(includeTargetsBySource.get(rootFileId) || [])];
+  while (queue.length > 0 && out.size < maxTargets) {
+    const next = queue.shift() || "";
+    if (!next || out.has(next)) continue;
+    out.add(next);
+    const children = includeTargetsBySource.get(next);
+    if (!children) continue;
+    for (const child of children) queue.push(child);
+  }
+  return [...out];
+}
+
+function markPreciseAnalysisState(
+  state: RuntimeState,
+  fileId: string,
+  status: PreciseAnalysisStatus,
+  analysisKey: string | null,
+  version: number,
+  taskId: string | null = null,
+): void {
+  state.preciseAnalysisStateByFileId.set(fileId, {
+    status,
+    analysisKey,
+    version: Math.max(1, Math.floor(Number(version || 1))),
+    taskId,
+  });
+}
+
+function resolvePreciseAnalysisState(state: RuntimeState, fileId: string): FilePreciseAnalysisState | null {
+  return state.preciseAnalysisStateByFileId.get(fileId) || null;
+}
+
+function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: string): string {
+  const version = state.modelVersionByFileId.get(fileId) || 1;
+  const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
+  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}`;
+}
+
+function isPreciseAnalysisReadyForFile(state: RuntimeState, fileId: string, analysisKey: string): boolean {
+  const current = resolvePreciseAnalysisState(state, fileId);
+  return !!current && current.status === "precise-ready" && current.analysisKey === analysisKey;
+}
+
+function buildPreprocessTaskKey(
+  kind: PreprocessBackgroundTaskKind,
+  fileId: string,
+  analysisKey: string | null,
+): string {
+  return `${kind}\u0000${fileId}\u0000${analysisKey || ""}`;
+}
+
+function comparePreprocessTaskPriority(left: PreprocessBackgroundTask, right: PreprocessBackgroundTask): number {
+  if (left.priority !== right.priority) {
+    return right.priority - left.priority;
+  }
+  return left.createdAt - right.createdAt;
+}
+
+function markAllOpenPreciseAnalysisStates(
+  state: RuntimeState,
+  status: PreciseAnalysisStatus,
+): void {
+  for (const [fileId, version] of state.modelVersionByFileId.entries()) {
+    markPreciseAnalysisState(state, fileId, status, null, version);
+  }
+}
+
+function isCancellationRequested(token: MonacoCancellationTokenLike | null | undefined): boolean {
+  return token?.isCancellationRequested === true;
+}
+
+export function createPreprocessAnalysisController(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+): {
+  runWithBusyUi: <T>(task: () => Promise<T>, options?: HighlightAnalysisBusyUiOptions) => Promise<T>;
+  registerWorkerListeners: () => void;
+  refreshHighlightMacroContextCatalog: () => Promise<void>;
+  handleActiveFileChanged: (
+    fileId: string,
+    options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
+  ) => Promise<void>;
+  handleDocumentUpdated: (fileId: string) => void;
+  ensureNavigationReady: (
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<boolean>;
+  refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+  syncHighlightAnalysisModeToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
+  syncExternalHighlightMacrosToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
+  applyInactiveSemanticDimmingSetting: (
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ) => Promise<void>;
+  applyBackgroundPrecisePreparationSetting: (
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ) => Promise<void>;
+  applyInactiveBranchRangeDimmingSetting: (
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ) => Promise<void>;
+  applyPreciseBranchTrackingSetting: (
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ) => Promise<void>;
+  commitHighlightMacroSelection: (
+    nextEnabledMacros: Iterable<unknown>,
+    options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null },
+  ) => Promise<void>;
+  clearHighlightAnalysisCachesFromUi: () => Promise<void>;
+} {
+  async function runWithBusyUi<T>(
+    task: () => Promise<T>,
+    options?: HighlightAnalysisBusyUiOptions,
+  ): Promise<T> {
+    const popupDelayMs = 120;
+    const minVisibleMs = 180;
+    const popupMode = options?.popupMode || "auto";
+    const previousStatus = state.layout.toolbarStatusEl.textContent || "";
+    const syncingStatus = options?.statusText || deps.text(state, "status.highlightSettings.analysisSyncing");
+    const progressToken = options?.trackProgress ? createHighlightAnalysisProgressToken() : null;
+    const showHighlightAnalysisPopup = () => {
+      state.highlightAnalysisPopupTimerId = null;
+      state.highlightAnalysisPopupShownAt = performance.now();
+      state.highlightAnalysisPopupVisible = true;
+      syncHighlightAnalysisLoadingPopup(state, deps);
+    };
+
+    state.highlightAnalysisBusy = true;
+    state.highlightAnalysisProgressToken = progressToken;
+    state.highlightAnalysisPreloadStepCount = 0;
+    state.highlightAnalysisRecursiveVisitCount = 0;
+    state.highlightAnalysisPopupTitle = options?.popupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle");
+    state.highlightAnalysisPopupDetail = options?.popupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail");
+    state.highlightAnalysisPopupVisible = false;
+    deps.setStatus(state, syncingStatus);
+    deps.syncUi();
+
+    if (popupMode === "immediate") {
+      showHighlightAnalysisPopup();
+    } else {
+      state.highlightAnalysisPopupTimerId = window.setTimeout(() => {
+        showHighlightAnalysisPopup();
+      }, popupDelayMs);
+    }
+
+    try {
+      return await task();
+    } finally {
+      if (state.highlightAnalysisPopupTimerId !== null) {
+        window.clearTimeout(state.highlightAnalysisPopupTimerId);
+        state.highlightAnalysisPopupTimerId = null;
+      }
+      if (state.highlightAnalysisPopupVisible) {
+        const visibleForMs = performance.now() - state.highlightAnalysisPopupShownAt;
+        if (visibleForMs < minVisibleMs) {
+          await delay(minVisibleMs - visibleForMs);
+        }
+        removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
+        state.highlightAnalysisPopupVisible = false;
+        state.highlightAnalysisPopupShownAt = 0;
+      }
+      if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
+        deps.setStatus(state, previousStatus);
+      }
+      state.highlightAnalysisProgressToken = null;
+      state.highlightAnalysisPreloadStepCount = 0;
+      state.highlightAnalysisRecursiveVisitCount = 0;
+      state.highlightAnalysisPopupTitle = deps.text(state, "loading.popup.preprocessAnalysisTitle");
+      state.highlightAnalysisPopupDetail = deps.text(state, "loading.popup.preprocessAnalysisDetail");
+      state.highlightAnalysisBusy = false;
+      deps.syncUi();
+    }
+  }
+
+  async function refreshHighlightMacroContextCatalog(): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
+      state.highlightContextMacros = [];
+      state.highlightContextSourceFileIds = [];
+      deps.syncUi();
+      return;
+    }
+    try {
+      await deps.flushPendingDocumentUpdate(state, currentFileId);
+      const catalog = await state.lsClient.request("getMacroControlCatalog", { fileId: currentFileId }, {
+        requestKey: "highlight-macro-catalog",
+        dropStale: true,
+      });
+      state.highlightContextMacros = normalizeMacroTokenList(
+        catalog.contextMacros.filter((name) => !isBuiltInHighlightMacro(name)),
+      );
+      state.highlightContextSourceFileIds = [...catalog.sourceFileIds];
+      rememberSavedCustomHighlightMacros(
+        state,
+        state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)),
+      );
+      deps.syncUi();
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error)) return;
+      console.warn("[shader-viewer-v2] getMacroControlCatalog failed", { fileId: currentFileId, error });
+    }
+  }
+
+  async function requestInactiveBranchRangesForFile(fileId: string): Promise<LSInactiveBranchRangesResponse | null> {
+    if (!fileId || !state.modelByFileId.has(fileId)) {
+      return null;
+    }
+    const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
+    const requestEpoch = state.projectConfigEpoch;
+    const result = await state.lsClient.request("getInactiveBranchRanges", { fileId }, {
+      requestKey: `inactive-branch-ranges:${fileId}`,
+      dropStale: true,
+    });
+    const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
+    if (
+      result.fileId !== fileId
+      || currentVersion !== requestVersion
+      || requestEpoch !== state.projectConfigEpoch
+      || result.docVersion !== currentVersion
+    ) {
+      return null;
+    }
+    return result;
+  }
+
+  function clearInactiveBranchRangeDecorationsForFile(fileId: string): void {
+    const model = state.modelByFileId.get(fileId);
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
+      model.deltaDecorations(previous, []);
+    }
+    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+  }
+
+  function clearAllInactiveBranchRangeDecorations(): void {
+    const fileIds = new Set<string>([
+      ...state.inactiveBranchRangeDecorationIdsByFileId.keys(),
+      ...state.modelByFileId.keys(),
+    ]);
+    for (const fileId of fileIds) {
+      clearInactiveBranchRangeDecorationsForFile(fileId);
+    }
+  }
+
+  function applyInactiveBranchRangeDecorationsForFile(
+    fileId: string,
+    payload: LSInactiveBranchRangesResponse | null | undefined,
+  ): void {
+    const model = state.modelByFileId.get(fileId);
+    if (!model || typeof model.deltaDecorations !== "function") {
+      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+      return;
+    }
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state) || !payload || payload.ranges.length === 0) {
+      const nextIds = model.deltaDecorations(previous, []);
+      if (nextIds.length > 0) {
+        state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
+      } else {
+        state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+      }
+      return;
+    }
+
+    const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
+    const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
+    const decorations = payload.ranges.map((range) => {
+      const startLine = clamp(Math.floor(Number(range.startLine || 0)), 1, lineCount);
+      const endLine = clamp(Math.floor(Number(range.endLine || 0)), startLine, lineCount);
+      const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
+      return {
+        range: new state.monaco.Range(startLine, 1, endLine, endColumn),
+        options: {
+          inlineClassName: "shader-viewer-v2-inactive-branch-range",
+          stickiness,
+        },
+      };
+    });
+    const nextIds = model.deltaDecorations(previous, decorations);
+    if (nextIds.length > 0) {
+      state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
+    } else {
+      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+    }
+  }
+
+  async function refreshInactiveBranchRangeDecorationsForFile(
+    fileId: string,
+    options?: { forceRequest?: boolean },
+  ): Promise<void> {
+    if (!fileId) {
+      return;
+    }
+    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state)) {
+      clearInactiveBranchRangeDecorationsForFile(fileId);
+      return;
+    }
+    const cached = state.inactiveBranchRangesByFileId.get(fileId);
+    const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
+    if (!options?.forceRequest && cached && cached.docVersion === currentVersion) {
+      applyInactiveBranchRangeDecorationsForFile(fileId, cached);
+      return;
+    }
+    try {
+      const payload = await requestInactiveBranchRangesForFile(fileId);
+      if (!payload) {
+        return;
+      }
+      state.inactiveBranchRangesByFileId.set(fileId, payload);
+      if (state.documentState.currentFileId === fileId) {
+        applyInactiveBranchRangeDecorationsForFile(fileId, payload);
+      }
+    } catch (error) {
+      if (!deps.isLsRequestCancelledError(error)) {
+        console.warn("[shader-viewer-v2] getInactiveBranchRanges failed", { fileId, error });
+      }
+    }
+  }
+
+  async function refreshInactiveRangesForActiveFile(options?: { forceRequest?: boolean }): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      clearAllInactiveBranchRangeDecorations();
+      return;
+    }
+    await refreshInactiveBranchRangeDecorationsForFile(currentFileId, options);
+  }
+
+  async function syncCurrentInteractiveDocumentState(
+    options?: { syncPreciseWorker?: boolean },
+  ): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId || !state.modelByFileId.has(currentFileId)) {
+      return;
+    }
+    const snapshot = await deps.captureDocumentSnapshot(state, currentFileId);
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.lsClient,
+        indexedFileIds: state.indexedWorkerDocsByFileId,
+      },
+      currentFileId,
+      {
+        snapshot,
+        analysisMode: "fast",
+        force: true,
+      },
+    );
+    if (options?.syncPreciseWorker !== false) {
+      await deps.syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.preciseAnalysisClient,
+          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+        },
+        currentFileId,
+        {
+          snapshot,
+          analysisMode: "fast",
+          force: true,
+        },
+      );
+    }
+  }
+
+  async function runInteractiveIncludePreloadTask(fileId: string): Promise<void> {
+    const targets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((target) => target !== fileId);
+    for (const nextFileId of targets) {
+      if (!state.documentState.filesById.has(nextFileId)) {
+        continue;
+      }
+      try {
+        // Keep include preload cooperative so higher-priority tasks can cut in between files.
+        // eslint-disable-next-line no-await-in-loop
+        await deps.syncDocumentToWorkerTarget(
+          state,
+          {
+            client: state.lsClient,
+            indexedFileIds: state.indexedWorkerDocsByFileId,
+          },
+          nextFileId,
+          {
+            analysisMode: "fast",
+          },
+        );
+      } catch (error) {
+        console.warn("[shader-viewer-v2] include preload failed", { fileId: nextFileId, error });
+      } finally {
+        bumpHighlightAnalysisProgressCount(state, deps);
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await delay(0);
+    }
+  }
+
+  async function runPrecisePreprocessTask(
+    fileId: string,
+    analysisKey: string,
+    progressToken: string | null,
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return;
+    }
+    const snapshot = await deps.captureDocumentSnapshot(state, fileId);
+    if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
+      return;
+    }
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.preciseAnalysisClient,
+        indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+        syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+      },
+      fileId,
+      {
+        snapshot,
+        analysisMode: "fast",
+        force: true,
+      },
+    );
+    const includeTargets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((target) => target !== fileId);
+    for (const nextFileId of includeTargets) {
+      if (!state.documentState.filesById.has(nextFileId)) {
+        continue;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await deps.syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.preciseAnalysisClient,
+          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+        },
+        nextFileId,
+        {
+          analysisMode: "fast",
+        },
+      );
+      bumpHighlightAnalysisProgressCount(state, deps);
+      // eslint-disable-next-line no-await-in-loop
+      await delay(0);
+    }
+    const result = await state.preciseAnalysisClient.request("computePrecisePreprocessSnapshot", {
+      fileId,
+      analysisKey,
+      documentSnapshot: snapshot,
+      progressToken,
+    }, {
+      requestKey: `precise-preprocess:${fileId}`,
+      dropStale: true,
+    });
+    if (result.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
+      return;
+    }
+    const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", result);
+    if (!applyResult.applied) {
+      return;
+    }
+    markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
+    if (state.documentState.currentFileId === fileId) {
+      state.semanticTokenCacheByFileId.clear();
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+      deps.refreshSemanticTokensForActiveModel(state);
+    }
+  }
+
+  function schedulePreprocessTaskRunner(): void {
+    if (state.preprocessTaskRunner) {
+      return;
+    }
+    state.preprocessTaskRunner = (async () => {
+      try {
+        while (state.preprocessTaskQueue.length > 0) {
+          state.preprocessTaskQueue.sort(comparePreprocessTaskPriority);
+          const task = state.preprocessTaskQueue.shift() || null;
+          if (!task) {
+            break;
+          }
+          if (!state.preprocessTaskByKey.has(task.taskKey)) {
+            continue;
+          }
+          task.status = "running";
+          try {
+            for (const dependencyKey of task.dependsOn) {
+              const dependency = state.preprocessTaskByKey.get(dependencyKey);
+              if (dependency) {
+                // eslint-disable-next-line no-await-in-loop
+                await dependency.promise;
+              }
+            }
+            await task.run();
+            task.resolve();
+          } catch (error) {
+            task.reject(error);
+          } finally {
+            state.preprocessTaskByKey.delete(task.taskKey);
+          }
+        }
+      } finally {
+        state.preprocessTaskRunner = null;
+        if (state.preprocessTaskQueue.length > 0) {
+          schedulePreprocessTaskRunner();
+        }
+      }
+    })();
+  }
+
+  function enqueuePreprocessTask(
+    input: {
+      kind: PreprocessBackgroundTaskKind;
+      fileId: string;
+      analysisKey: string | null;
+      priority: number;
+      popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
+      progressToken?: string | null;
+      dependsOn?: string[];
+      run: () => Promise<void>;
+    },
+  ): Promise<void> {
+    const taskKey = buildPreprocessTaskKey(input.kind, input.fileId, input.analysisKey);
+    const existing = state.preprocessTaskByKey.get(taskKey);
+    if (existing) {
+      existing.priority = Math.max(existing.priority, input.priority);
+      if (!existing.progressToken && input.progressToken) {
+        existing.progressToken = input.progressToken;
+      }
+      return existing.promise;
+    }
+    let resolveTask = () => {};
+    let rejectTask = (_error: unknown) => {};
+    const promise = new Promise<void>((resolve, reject) => {
+      resolveTask = resolve;
+      rejectTask = reject;
+    });
+    const task: PreprocessBackgroundTask = {
+      taskId: `preprocess-task-${++state.preprocessTaskSequence}`,
+      taskKey,
+      kind: input.kind,
+      fileId: input.fileId,
+      analysisKey: input.analysisKey,
+      priority: input.priority,
+      popupPolicy: input.popupPolicy || "none",
+      dependsOn: [...(input.dependsOn || [])],
+      progressToken: input.progressToken || null,
+      createdAt: Date.now(),
+      status: "pending",
+      run: input.run,
+      promise,
+      resolve: resolveTask,
+      reject: rejectTask,
+    };
+    state.preprocessTaskByKey.set(taskKey, task);
+    state.preprocessTaskQueue.push(task);
+    schedulePreprocessTaskRunner();
+    return promise;
+  }
+
+  function requestInteractiveIncludePreloadTask(fileId: string): Promise<void> {
+    if (!fileId || !state.documentState.filesById.has(fileId)) {
+      return Promise.resolve();
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    return enqueuePreprocessTask({
+      kind: "interactive-include-preload",
+      fileId,
+      analysisKey,
+      priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      popupPolicy: "none",
+      run: () => runInteractiveIncludePreloadTask(fileId),
+    });
+  }
+
+  function requestPreciseAnalysisWarmupForFile(
+    fileId: string,
+    options?: {
+      priority?: number;
+      progressToken?: string | null;
+      popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
+      force?: boolean;
+    },
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled) {
+      return Promise.resolve();
+    }
+    if (!options?.force && !state.backgroundPrecisePreparationEnabled) {
+      return Promise.resolve();
+    }
+    if (!fileId || !state.documentState.filesById.has(fileId)) {
+      return Promise.resolve();
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+      return Promise.resolve();
+    }
+    const version = state.modelVersionByFileId.get(fileId) || 1;
+    requestInteractiveIncludePreloadTask(fileId);
+    const promise = enqueuePreprocessTask({
+      kind: "precise-preprocess",
+      fileId,
+      analysisKey,
+      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      popupPolicy: options?.popupPolicy || "none",
+      progressToken: options?.progressToken || null,
+      run: () => runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null),
+    });
+    const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
+    markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
+    return promise;
+  }
+
+  function cancelQueuedPreprocessTasks(
+    predicate: (task: PreprocessBackgroundTask) => boolean,
+  ): void {
+    const canceledTaskKeys = new Set<string>();
+    for (const task of state.preprocessTaskQueue) {
+      if (!predicate(task)) {
+        continue;
+      }
+      canceledTaskKeys.add(task.taskKey);
+      task.resolve();
+      state.preprocessTaskByKey.delete(task.taskKey);
+    }
+    if (canceledTaskKeys.size === 0) {
+      return;
+    }
+    state.preprocessTaskQueue = state.preprocessTaskQueue.filter((task) => !canceledTaskKeys.has(task.taskKey));
+  }
+
+  function scheduleActiveFilePrecisePreparation(priority = PREPROCESS_TASK_PRIORITY_BACKGROUND): void {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      return;
+    }
+    requestInteractiveIncludePreloadTask(currentFileId);
+    if (!state.preciseBranchTrackingEnabled || !state.backgroundPrecisePreparationEnabled) {
+      return;
+    }
+    void requestPreciseAnalysisWarmupForFile(currentFileId, { priority }).catch((error) => {
+      console.warn("[shader-viewer-v2] background precise preparation failed", { fileId: currentFileId, error });
+    });
+  }
+
+  async function ensureNavigationReady(
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ): Promise<boolean> {
+    if (!state.preciseBranchTrackingEnabled) {
+      return true;
+    }
+    if (isCancellationRequested(cancelToken)) {
+      return false;
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+      return true;
+    }
+    try {
+      await runWithBusyUi(async () => {
+        await requestPreciseAnalysisWarmupForFile(fileId, {
+          priority: PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
+          progressToken: state.highlightAnalysisProgressToken,
+          popupPolicy: "immediate",
+          force: true,
+        });
+      }, {
+        trackProgress: true,
+        popupMode: "immediate",
+        popupTitle: deps.text(state, "loading.popup.preciseNavigationTitle"),
+        popupDetail: deps.text(state, "loading.popup.preciseNavigationDetail"),
+      });
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error) || isCancellationRequested(cancelToken)) {
+        return false;
+      }
+      throw error;
+    }
+    return !isCancellationRequested(cancelToken)
+      && isPreciseAnalysisReadyForFile(state, fileId, buildHighlightAnalysisWarmupKey(state, fileId));
+  }
+
+  async function syncHighlightAnalysisModeToWorker(
+    options?: { progressToken?: string | null },
+  ): Promise<void> {
+    await syncCurrentInteractiveDocumentState({ syncPreciseWorker: false });
+    state.inactiveBranchRangesByFileId.clear();
+    clearAllInactiveBranchRangeDecorations();
+    state.projectConfigInFlight = true;
+    state.projectConfigEpoch += 1;
+    try {
+      await Promise.all([
+        state.lsClient.request("setHighlightAnalysisMode", {
+          preciseBranchTracking: state.preciseBranchTrackingEnabled,
+          progressToken: options?.progressToken || null,
+        }),
+        state.preciseAnalysisClient.request("setHighlightAnalysisMode", {
+          preciseBranchTracking: state.preciseBranchTrackingEnabled,
+          progressToken: null,
+        }),
+      ]);
+    } finally {
+      state.projectConfigInFlight = false;
+      state.projectConfigEpoch += 1;
+    }
+
+    markAllOpenPreciseAnalysisStates(
+      state,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+    );
+    const currentFileId = state.documentState.currentFileId;
+    if (currentFileId && state.modelByFileId.has(currentFileId)) {
+      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+      state.diagnosticsByFileId.set(currentFileId, diagnostics);
+      deps.applyDiagnosticsForFile(state, currentFileId);
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+
+    state.semanticTokenCacheByFileId.clear();
+    deps.refreshSemanticTokensForActiveModel(state);
+    scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+  }
+
+  async function syncExternalHighlightMacrosToWorker(
+    options?: { progressToken?: string | null },
+  ): Promise<void> {
+    await syncCurrentInteractiveDocumentState();
+    state.inactiveBranchRangesByFileId.clear();
+    clearAllInactiveBranchRangeDecorations();
+    state.projectConfigInFlight = true;
+    state.projectConfigEpoch += 1;
+    try {
+      await Promise.all([
+        state.lsClient.request("setExternalMacros", {
+          enabledMacros: getEnabledHighlightMacroList(state),
+          progressToken: options?.progressToken || null,
+        }),
+        state.preciseAnalysisClient.request("setExternalMacros", {
+          enabledMacros: getEnabledHighlightMacroList(state),
+          progressToken: null,
+        }),
+      ]);
+    } finally {
+      state.projectConfigInFlight = false;
+      state.projectConfigEpoch += 1;
+    }
+
+    markAllOpenPreciseAnalysisStates(
+      state,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+    );
+    const currentFileId = state.documentState.currentFileId;
+    if (currentFileId && state.modelByFileId.has(currentFileId)) {
+      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+      state.diagnosticsByFileId.set(currentFileId, diagnostics);
+      deps.applyDiagnosticsForFile(state, currentFileId);
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+
+    state.semanticTokenCacheByFileId.clear();
+    deps.refreshSemanticTokensForActiveModel(state);
+    scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+  }
+
+  async function applyInactiveSemanticDimmingSetting(
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ): Promise<void> {
+    const nextEnabled = !!enabled;
+    const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
+    const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
+    state.inactiveSemanticDimmingEnabled = nextEnabled;
+    const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
+    state.root.dataset.semanticInactiveDimming = nextEffective ? "true" : "false";
+    if (options?.persist !== false) {
+      persistInactiveSemanticDimmingEnabled(nextEnabled);
+    }
+    if (previousEffective !== nextEffective) {
+      deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
+    }
+    deps.syncUi();
+    if (changed && options?.announce !== false) {
+      deps.setStatus(
+        state,
+        deps.text(state, nextEnabled ? "status.highlightSettings.inactiveDim.enabled" : "status.highlightSettings.inactiveDim.disabled"),
+      );
+    }
+  }
+
+  async function applyBackgroundPrecisePreparationSetting(
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ): Promise<void> {
+    const nextEnabled = !!enabled;
+    const changed = state.backgroundPrecisePreparationEnabled !== nextEnabled;
+    state.backgroundPrecisePreparationEnabled = nextEnabled;
+    if (options?.persist !== false) {
+      persistBackgroundPrecisePreparationEnabled(nextEnabled);
+    }
+    if (!nextEnabled) {
+      cancelQueuedPreprocessTasks(
+        (task) => task.kind === "precise-preprocess" && task.status === "pending" && task.priority <= PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+      );
+    } else {
+      scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
+    }
+    deps.syncUi();
+    if (changed && options?.announce !== false) {
+      deps.setStatus(
+        state,
+        deps.text(
+          state,
+          nextEnabled
+            ? "status.highlightSettings.backgroundPreparation.enabled"
+            : "status.highlightSettings.backgroundPreparation.disabled",
+        ),
+      );
+    }
+  }
+
+  async function applyInactiveBranchRangeDimmingSetting(
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ): Promise<void> {
+    const nextEnabled = !!enabled;
+    const changed = state.inactiveBranchRangeDimmingEnabled !== nextEnabled;
+    state.inactiveBranchRangeDimmingEnabled = nextEnabled;
+    state.root.dataset.inactiveBranchRangeDimming = nextEnabled ? "true" : "false";
+    if (options?.persist !== false) {
+      persistInactiveBranchRangeDimmingEnabled(nextEnabled);
+    }
+    if (!nextEnabled) {
+      clearAllInactiveBranchRangeDecorations();
+    } else {
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+    deps.syncUi();
+    if (changed && options?.announce !== false) {
+      deps.setStatus(
+        state,
+        deps.text(
+          state,
+          nextEnabled
+            ? "status.highlightSettings.inactiveRange.enabled"
+            : "status.highlightSettings.inactiveRange.disabled",
+        ),
+      );
+    }
+  }
+
+  async function applyPreciseBranchTrackingSetting(
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ): Promise<void> {
+    const nextEnabled = !!enabled;
+    const changed = state.preciseBranchTrackingEnabled !== nextEnabled;
+    if (!changed) {
+      deps.syncUi();
+      return;
+    }
+
+    const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
+    state.preciseBranchTrackingEnabled = nextEnabled;
+    state.root.dataset.preciseBranchTracking = nextEnabled ? "true" : "false";
+
+    try {
+      await runWithBusyUi(async () => {
+        await syncHighlightAnalysisModeToWorker({
+          progressToken: state.highlightAnalysisProgressToken,
+        });
+      }, {
+        trackProgress: nextEnabled,
+        popupMode: "immediate",
+      });
+    } catch (error) {
+      state.preciseBranchTrackingEnabled = !nextEnabled;
+      state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
+      deps.syncUi();
+      console.warn("[shader-viewer-v2] highlight precision mode update failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+      return;
+    }
+
+    if (options?.persist !== false) {
+      persistPreciseBranchTrackingEnabled(nextEnabled);
+    }
+    if (!nextEnabled) {
+      cancelQueuedPreprocessTasks((task) => task.kind === "precise-preprocess" && task.status === "pending");
+    } else {
+      scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+    }
+    const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
+    if (previousEffective !== nextEffective) {
+      deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
+    }
+    deps.syncUi();
+    await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    if (options?.announce !== false) {
+      deps.setStatus(
+        state,
+        deps.text(
+          state,
+          nextEnabled
+            ? "status.highlightSettings.preciseTracking.enabled"
+            : "status.highlightSettings.preciseTracking.disabled",
+        ),
+      );
+    }
+  }
+
+  async function commitHighlightMacroSelection(
+    nextEnabledMacros: Iterable<unknown>,
+    options?: {
+      nextSavedCustomMacros?: Iterable<unknown>;
+      statusText?: string | null;
+    },
+  ): Promise<void> {
+    const previousEnabled = new Set(state.highlightEnabledMacros);
+    const previousSavedCustom = new Set(state.highlightSavedCustomMacros);
+    const previousPresetId = state.highlightMacroPresetId;
+    const normalizedEnabled = normalizeHighlightMacroSet(nextEnabledMacros);
+    const savedCustom = options?.nextSavedCustomMacros
+      ? normalizeHighlightMacroSet(options.nextSavedCustomMacros)
+      : new Set(previousSavedCustom);
+
+    state.highlightEnabledMacros = normalizedEnabled;
+    state.highlightSavedCustomMacros = new Set(
+      [...savedCustom].filter((name) => !isBuiltInHighlightMacro(name)),
+    );
+    rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
+    syncHighlightMacroPresetId(state);
+    deps.syncUi();
+
+    try {
+      await runWithBusyUi(async () => {
+        await syncExternalHighlightMacrosToWorker({
+          progressToken: state.highlightAnalysisProgressToken,
+        });
+      }, {
+        trackProgress: state.preciseBranchTrackingEnabled,
+        popupMode: "immediate",
+      });
+      persistHighlightMacroSettings(state);
+      if (options?.statusText) {
+        deps.setStatus(state, options.statusText);
+      }
+    } catch (error) {
+      state.highlightEnabledMacros = previousEnabled;
+      state.highlightSavedCustomMacros = previousSavedCustom;
+      state.highlightMacroPresetId = previousPresetId;
+      deps.syncUi();
+      throw error;
+    }
+  }
+
+  async function clearHighlightAnalysisCachesFromUi(): Promise<void> {
+    try {
+      await Promise.all([
+        state.lsClient.request("clearHighlightAnalysisCaches", {}),
+        state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {}),
+      ]);
+      cancelQueuedPreprocessTasks(() => true);
+      state.semanticTokenCacheByFileId.clear();
+      state.inactiveBranchRangesByFileId.clear();
+      markAllOpenPreciseAnalysisStates(
+        state,
+        state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+      );
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
+      deps.syncUi();
+      scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
+    } catch (error) {
+      console.warn("[shader-viewer-v2] highlight cache clear failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.clearFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  function handleHighlightAnalysisProgress(payload: LSHighlightAnalysisProgressPayload): void {
+    if (!payload.progressToken || payload.progressToken !== state.highlightAnalysisProgressToken) {
+      return;
+    }
+    state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
+    if (state.highlightAnalysisPopupVisible) {
+      syncHighlightAnalysisLoadingPopup(state, deps);
+    }
+  }
+
+  function registerWorkerListeners(): void {
+    state.lsClient.onDiagnostics((fileId, diagnostics) => {
+      state.inactiveBranchRangesByFileId.delete(fileId);
+      state.diagnosticsByFileId.set(fileId, diagnostics);
+      deps.applyDiagnosticsForFile(state, fileId);
+      if (fileId === state.documentState.currentFileId) {
+        void refreshInactiveBranchRangeDecorationsForFile(fileId, { forceRequest: true });
+      }
+    });
+    state.lsClient.onHighlightAnalysisProgress(handleHighlightAnalysisProgress);
+    state.preciseAnalysisClient.onHighlightAnalysisProgress(handleHighlightAnalysisProgress);
+  }
+
+  async function handleActiveFileChanged(
+    fileId: string,
+    options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
+  ): Promise<void> {
+    if (!fileId) {
+      clearAllInactiveBranchRangeDecorations();
+      return;
+    }
+    if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
+      void refreshHighlightMacroContextCatalog();
+    }
+    if (options?.awaitDecorations === false) {
+      void refreshInactiveBranchRangeDecorationsForFile(fileId);
+    } else {
+      await refreshInactiveBranchRangeDecorationsForFile(fileId);
+    }
+    requestInteractiveIncludePreloadTask(fileId);
+    scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
+  }
+
+  function handleDocumentUpdated(fileId: string): void {
+    state.inactiveBranchRangesByFileId.delete(fileId);
+    requestInteractiveIncludePreloadTask(fileId);
+    markPreciseAnalysisState(state, fileId, "stale", null, state.modelVersionByFileId.get(fileId) || 1);
+    if (state.preciseBranchTrackingEnabled && state.backgroundPrecisePreparationEnabled && state.documentState.currentFileId === fileId) {
+      void requestPreciseAnalysisWarmupForFile(fileId).catch((error) => {
+        console.warn("[shader-viewer-v2] background precise preparation failed", { fileId, error });
+      });
+    }
+    if (state.highlightSettingsPopoverOpen && state.documentState.currentFileId === fileId) {
+      void refreshHighlightMacroContextCatalog();
+    }
+  }
+
+  return {
+    runWithBusyUi,
+    registerWorkerListeners,
+    refreshHighlightMacroContextCatalog,
+    handleActiveFileChanged,
+    handleDocumentUpdated,
+    ensureNavigationReady,
+    refreshInactiveRangesForActiveFile,
+    syncHighlightAnalysisModeToWorker,
+    syncExternalHighlightMacrosToWorker,
+    applyInactiveSemanticDimmingSetting,
+    applyBackgroundPrecisePreparationSetting,
+    applyInactiveBranchRangeDimmingSetting,
+    applyPreciseBranchTrackingSetting,
+    commitHighlightMacroSelection,
+    clearHighlightAnalysisCachesFromUi,
+  };
+}

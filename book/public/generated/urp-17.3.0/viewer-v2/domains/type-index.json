@@ -1,8 +1,8 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-10T10:08:46.458Z",
+  "generatedAt": "2026-03-10T10:45:31.882Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-10T19:08",
+  "buildVersion": "2026-03-10T19:45",
   "kind": "shader-viewer-domain-index-v4",
   "domain": "type",
   "symbolCount": 465,

@@ -35,6 +35,7 @@ status: ready
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
   - precise branch tracking remains default-off and now persists only through `sessionStorage`, so closing the tab resets it
+  - preprocess-related toggles are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with the two dimming controls rendered as subordinate options
   - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
   - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
@@ -56,8 +57,31 @@ status: ready
   - toggling precision mode, changing presets, toggling macros, or importing macro JSON now reuses the standard loading popup immediately so toolbar actions provide visible feedback
   - precise-mode recompute continues to attach the recursive-visit progress counter, and popover controls stay disabled while sync is in flight
   - project-symbol hydration and highlight-analysis now render through an owner-scoped loading popup stack, so the two flows can coexist without racing to overwrite or hide a singleton popup
+- Interactive navigation and precise preprocess preparation are now split more aggressively:
+  - interactive reads carry `documentSnapshot { source, version }` directly into the interactive worker instead of synchronously waiting on `prepareInteractiveFileRequest()`-style include preload + flush work
+  - precise include-aware preprocess now runs in a dedicated `precise-analysis-worker` and is applied back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`
+  - precise-mode `F12` / `Shift+F12` now gate on per-file readiness (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and show an accuracy popup only when navigation must wait for the precise snapshot
+  - highlight settings now include a persisted `백그라운드 정밀 준비` toggle (default on) for automatic active-file warm-up after open/edit
+- `src/scripts/shader-viewer-v2/bootstrap.ts` is now the dominant maintainability hotspot:
+  - it is roughly 6.4k lines and still mixes boot/runtime construction, workspace/files/docs/index controllers, highlight/preprocess orchestration, Monaco registration, worker sync, and navigation history
+  - a staged refactor backlog now exists so future work can extract modules without attempting a risky big-bang rewrite
+  - tranche 1 foundation extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
+    - `constants.ts`
+    - `settings.ts`
+    - `routing.ts`
+    - `runtime-state.ts`
+    - `worker-clients.ts`
+  - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, and initial worker sync, while feature controllers still remain in `bootstrap.ts`
+  - tranche 2 highlight/preprocess extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
+    - `highlight-preprocess-controller.ts`
+    - `highlight-preprocess-ui.ts`
+    - `preprocess-analysis-controller.ts`
+  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, or highlight-settings UI binding/render implementation directly
+- File-open sequencing is open-first again:
+  - file switches mount the Monaco model through a fast local preprocess/indexing path first
+  - precise include-aware branch analysis for a newly opened file now runs as a background warm-up after the file is already visible, so reading and scrolling are not blocked by precise startup
 - Highlight settings now separate preprocess precision from visual dimming:
-  - `전처리 정밀 추적` defaults to off and keeps fast local preprocess truth for immediate highlight refresh
+  - `전처리 추적 정확도 향상 모드` defaults to off and keeps fast local preprocess truth for immediate highlight refresh
   - include-aware composite preprocess, recursive-visit progress counting, and busy popup are used only when precision tracking is on
   - visual dimming is now split into two independent layers:
     - `비활성 전처리 및 동작 흐리게 표시`: semantic inactive token dimming
@@ -85,6 +109,14 @@ status: ready
 
 ## Next Execution Point
 
-1. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
-2. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.
-3. After that, add explicit debug/runtime cache-disable switches for symbol caching and persisted precise preprocess snapshots so cold-path troubleshooting can be done safely without code edits, and so later UI controls have a stable internal contract to bind to.
+1. Start `bootstrap.ts` refactor tranche 3:
+   - workspace/files/docs/index controllers first if UI/workbench work is next
+   - otherwise editor/document lifecycle if IntelliSense/editor work is next
+2. After tranche 3, extract the next controller block from `bootstrap.ts`:
+   - editor/document lifecycle if tranche 3 took workspace/files/docs/index
+   - otherwise workspace/files/docs/index if tranche 3 took editor/document lifecycle
+3. Once `bootstrap.ts` is materially smaller, revisit the next modularization candidate:
+   - `worker/ls-worker.ts`
+   - parser/preprocess internals
+   - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
+4. Keep the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` investigation open in parallel because baseline validation is still incomplete on this machine.

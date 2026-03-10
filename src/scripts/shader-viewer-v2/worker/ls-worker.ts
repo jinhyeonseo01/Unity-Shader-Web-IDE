@@ -11,25 +11,14 @@ import type {
 import type { ViewerV2Diagnostic } from "../types";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
-import { preprocessHlslSourceComposite } from "./preprocess/hlsl-preprocessor";
+import { clearPreprocessEvaluationCaches } from "./preprocess/hlsl-preprocessor";
+import { deserializePrecisePreprocessSnapshot } from "./preprocess/persisted-cache-serialization";
+import { clearPersistedPrecisePreprocessSnapshots } from "./preprocess/persisted-cache-store";
 import {
-  buildExternalMacroFingerprint,
-  createPersistedPrecisePreprocessEntryMetadata,
-  isPersistedPrecisePreprocessEligible,
-  PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
-  shouldDebugVerifyPersistedPreciseSnapshot,
-} from "./preprocess/persisted-cache-policy";
-import {
-  deserializePrecisePreprocessSnapshot,
-  hashPersistedPrecisePreprocessSnapshot,
-  serializePrecisePreprocessSnapshot,
-} from "./preprocess/persisted-cache-serialization";
-import {
-  readPersistedPrecisePreprocessSnapshot,
-  removePersistedPrecisePreprocessSnapshot,
-  touchPersistedPrecisePreprocessSnapshot,
-  writePersistedPrecisePreprocessSnapshot,
-} from "./preprocess/persisted-cache-store";
+  hashPrecisePreprocessSource,
+  resolvePrecisePreprocessState,
+  type PrecisePreprocessProgressReporter,
+} from "./preprocess/precise-preprocess-runtime";
 import { provideCompletions } from "./providers/completion";
 import { provideHover } from "./providers/hover";
 import { provideDefinitions } from "./providers/definition";
@@ -41,7 +30,7 @@ import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
 import { provideSemanticTokens } from "./providers/semantic-tokens";
 import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
 import { buildMacroControlCatalog } from "./macro-control-catalog";
-import type { DocumentIndex, PreprocessState } from "./types";
+import type { DocumentIndex } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -59,13 +48,7 @@ let diagnosticsProjectRevision = 0;
 let diagnosticsDrainScheduled = false;
 let preciseBranchTrackingEnabled = false;
 let verifyPersistedPreciseSnapshotsEnabled = false;
-const MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES = 256;
 const reachableSourceFingerprintCache = new Map<string, string>();
-
-type ReachableSourceFingerprintResult = {
-  fingerprint: string;
-  complete: boolean;
-};
 
 type HighlightAnalysisProgressReporter = {
   progressToken: string;
@@ -130,169 +113,20 @@ function resolveIncludeGraph() {
   return store.getConfig().includeGraph;
 }
 
-function hashString(input: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i);
-    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-  }
-  return `h${(hash >>> 0).toString(16)}`;
-}
-
-function trimBoundedCache<K, V>(cache: Map<K, V>, maxEntries: number): void {
-  while (cache.size > maxEntries) {
-    const firstKey = cache.keys().next().value;
-    if (firstKey === undefined) {
-      break;
-    }
-    cache.delete(firstKey);
-  }
-}
-
-function setBoundedCacheEntry<K, V>(cache: Map<K, V>, key: K, value: V, maxEntries: number): void {
-  cache.set(key, value);
-  trimBoundedCache(cache, maxEntries);
-}
-
-function buildReachableSourceFingerprintResult(fileId: string, source: string): ReachableSourceFingerprintResult {
-  const reachable = new Set<string>([fileId, ...store.getIncludeTargetsTransitive(fileId)]);
-  const parts: string[] = [];
-  let complete = true;
-  for (const nextFileId of [...reachable].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }))) {
-    if (nextFileId === fileId) {
-      parts.push(`${nextFileId}:${hashString(source.replace(/\r\n/g, "\n"))}`);
-      continue;
-    }
-    const doc = store.getDocument(nextFileId);
-    if (!doc) {
-      complete = false;
-      continue;
-    }
-    parts.push(`${nextFileId}:${doc.ast.sourceHash}`);
+function toPreciseProgressReporter(
+  reporter: HighlightAnalysisProgressReporter | null | undefined,
+): PrecisePreprocessProgressReporter | null {
+  if (!reporter) {
+    return null;
   }
   return {
-    fingerprint: parts.join("|"),
-    complete,
+    resetCompositeVisitTracking() {
+      reporter.lastCompositeVisitCount = 0;
+    },
+    trackCompositeVisit(recursiveVisitCount: number) {
+      trackHighlightAnalysisVisit(reporter, recursiveVisitCount);
+    },
   };
-}
-
-function computeReachableSourceFingerprint(fileId: string, source: string): ReachableSourceFingerprintResult {
-  const normalizedSource = source.replace(/\r\n/g, "\n");
-  const cacheKey = [
-    fileId,
-    hashString(normalizedSource),
-    store.getIncludeGraphRevision(),
-    store.getOpenDocumentContentRevision(),
-  ].join("\u0000");
-  const cached = reachableSourceFingerprintCache.get(cacheKey);
-  if (cached) {
-    const [fingerprint = "", completeness = "0"] = cached.split("\u0001");
-    return {
-      fingerprint,
-      complete: completeness === "1",
-    };
-  }
-  const result = buildReachableSourceFingerprintResult(fileId, normalizedSource);
-  setBoundedCacheEntry(
-    reachableSourceFingerprintCache,
-    cacheKey,
-    `${result.fingerprint}\u0001${result.complete ? "1" : "0"}`,
-    MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES,
-  );
-  return result;
-}
-
-function resolveFreshPrecisePreprocessState(params: {
-  fileId: string;
-  source: string;
-  includeGraph: ReturnType<typeof resolveIncludeGraph>;
-  reachableSourceFingerprint: string;
-  progressReporter?: HighlightAnalysisProgressReporter | null;
-}): PreprocessState {
-  if (params.progressReporter) {
-    params.progressReporter.lastCompositeVisitCount = 0;
-  }
-  return preprocessHlslSourceComposite({
-    fileId: params.fileId,
-    source: params.source,
-    includeGraph: params.includeGraph,
-    externalDefines: store.getExternalMacros(),
-    resolveIncludeSource: (nextFileId) => {
-      if (nextFileId === params.fileId) return params.source;
-      const doc = store.getDocument(nextFileId);
-      return doc ? doc.source : null;
-    },
-    reachableSourceFingerprint: params.reachableSourceFingerprint,
-    onCompositeVisit: (recursiveVisitCount) => {
-      trackHighlightAnalysisVisit(params.progressReporter || null, recursiveVisitCount);
-    },
-  });
-}
-
-async function resolvePrecisePreprocessState(params: {
-  fileId: string;
-  source: string;
-  includeGraph: ReturnType<typeof resolveIncludeGraph>;
-  progressReporter?: HighlightAnalysisProgressReporter | null;
-}): Promise<PreprocessState> {
-  const reachableSource = computeReachableSourceFingerprint(params.fileId, params.source);
-  const externalMacroFingerprint = buildExternalMacroFingerprint(store.getExternalMacros());
-  const cacheMetadata = createPersistedPrecisePreprocessEntryMetadata({
-    fileId: params.fileId,
-    sourceHash: hashString(params.source),
-    reachableSourceFingerprint: reachableSource.fingerprint,
-    externalMacroFingerprint,
-    precisionMode: "precise",
-    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
-  });
-  const eligible = reachableSource.complete && isPersistedPrecisePreprocessEligible(params.fileId);
-  if (eligible) {
-    const cachedEntry = await readPersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
-    if (cachedEntry) {
-      try {
-        const cachedState = deserializePrecisePreprocessSnapshot(cachedEntry.snapshot);
-        void touchPersistedPrecisePreprocessSnapshot(cachedEntry);
-        if (shouldDebugVerifyPersistedPreciseSnapshot(verifyPersistedPreciseSnapshotsEnabled, cacheMetadata.cacheKey)) {
-          const freshState = resolveFreshPrecisePreprocessState({
-            ...params,
-            reachableSourceFingerprint: reachableSource.fingerprint,
-          });
-          const cachedHash = hashPersistedPrecisePreprocessSnapshot(cachedEntry.snapshot);
-          const freshHash = hashPersistedPrecisePreprocessSnapshot(freshState);
-          if (cachedHash !== freshHash) {
-            console.warn("[shader-viewer-v2] persisted preprocess snapshot mismatch; evicting cache entry", {
-              fileId: params.fileId,
-            });
-            void removePersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
-            void writePersistedPrecisePreprocessSnapshot({
-              ...cacheMetadata,
-              snapshot: serializePrecisePreprocessSnapshot(freshState),
-            });
-          }
-          return freshState;
-        }
-        return cachedState;
-      } catch (error) {
-        console.warn("[shader-viewer-v2] persisted preprocess snapshot was invalid; recomputing", {
-          fileId: params.fileId,
-          error,
-        });
-        void removePersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
-      }
-    }
-  }
-
-  const freshState = resolveFreshPrecisePreprocessState({
-    ...params,
-    reachableSourceFingerprint: reachableSource.fingerprint,
-  });
-  if (eligible) {
-    void writePersistedPrecisePreprocessSnapshot({
-      ...cacheMetadata,
-      snapshot: serializePrecisePreprocessSnapshot(freshState),
-    });
-  }
-  return freshState;
 }
 
 async function parseIncomingDocument(
@@ -301,6 +135,7 @@ async function parseIncomingDocument(
     language: "hlsl" | "shaderlab";
     source: string;
     version: number;
+    analysisMode?: "current" | "fast";
   },
   previous?: DocumentIndex | null,
   options?: {
@@ -309,12 +144,16 @@ async function parseIncomingDocument(
 ): Promise<DocumentIndex> {
   const normalizedSource = input.source.replace(/\r\n/g, "\n");
   const includeGraph = resolveIncludeGraph();
-  const preprocessOverride = preciseBranchTrackingEnabled
+  const usePrecisePreprocess = preciseBranchTrackingEnabled && input.analysisMode !== "fast";
+  const preprocessOverride = usePrecisePreprocess
     ? await resolvePrecisePreprocessState({
+        store,
         fileId: input.fileId,
         source: normalizedSource,
         includeGraph,
-        progressReporter: options?.progressReporter || null,
+        progressReporter: toPreciseProgressReporter(options?.progressReporter || null),
+        verifyPersistedPreciseSnapshotsEnabled,
+        reachableSourceFingerprintCache,
       })
     : null;
   return parseDocument({
@@ -327,10 +166,74 @@ async function parseIncomingDocument(
   });
 }
 
+function shouldIgnoreIncomingDocument(previous: DocumentIndex | null | undefined, version: number): boolean {
+  if (!previous) {
+    return false;
+  }
+  return version < previous.version;
+}
+
+async function materializeDocumentSnapshot(
+  fileId: string,
+  snapshot: { source: string; version: number } | null | undefined,
+): Promise<void> {
+  if (!snapshot) {
+    return;
+  }
+  const previous = store.getDocument(fileId);
+  if (shouldIgnoreIncomingDocument(previous, snapshot.version)) {
+    return;
+  }
+  const language = previous?.language
+    || store.getConfig().files.find((entry) => entry.fileId === fileId)?.language
+    || "hlsl";
+  const parsed = await parseIncomingDocument({
+    fileId,
+    language,
+    source: snapshot.source,
+    version: snapshot.version,
+    analysisMode: "fast",
+  }, previous, {
+    progressReporter: null,
+  });
+  store.setDocument(parsed);
+}
+
+async function applyPrecisePreprocessSnapshot(message: Extract<LSAnyRequest, { method: "applyPrecisePreprocessSnapshot" }>): Promise<void> {
+  const payload = message.payload;
+  const previous = store.getDocument(payload.fileId);
+  if (!previous || shouldIgnoreIncomingDocument(previous, payload.version)) {
+    respondOk(message.id, { ok: true, applied: false });
+    return;
+  }
+  if (previous.version !== payload.version || previous.ast.sourceHash !== payload.sourceHash) {
+    respondOk(message.id, { ok: true, applied: false });
+    return;
+  }
+  const preprocessOverride = deserializePrecisePreprocessSnapshot(payload.snapshot);
+  const next = parseDocument({
+    fileId: previous.fileId,
+    language: previous.language,
+    source: previous.source,
+    version: previous.version,
+    includeGraph: resolveIncludeGraph(),
+    previousAst: previous.ast,
+    externalDefines: store.getExternalMacros(),
+    preprocessOverride,
+  });
+  store.setDocument(next);
+  clearDiagnosticsState(payload.fileId);
+  dirtyDiagnosticsFileIds.add(payload.fileId);
+  recomputeDiagnosticsSnapshot(payload.fileId);
+  publishDiagnostics(payload.fileId);
+  respondOk(message.id, { ok: true, applied: true });
+}
+
 async function reparseOpenDocumentSet(
   fileIds: Iterable<string>,
   options?: {
     progressReporter?: HighlightAnalysisProgressReporter | null;
+    analysisMode?: "current" | "fast";
   },
 ): Promise<string[]> {
   const reparsedFileIds: string[] = [];
@@ -343,7 +246,13 @@ async function reparseOpenDocumentSet(
     seen.add(normalizedFileId);
     const doc = store.getDocument(normalizedFileId);
     if (!doc) continue;
-    store.setDocument(await parseIncomingDocument(doc, doc, options));
+    store.setDocument(await parseIncomingDocument({
+      fileId: doc.fileId,
+      language: doc.language,
+      source: doc.source,
+      version: doc.version,
+      analysisMode: options?.analysisMode,
+    }, doc, options));
     reparsedFileIds.push(normalizedFileId);
   }
   return reparsedFileIds;
@@ -351,6 +260,7 @@ async function reparseOpenDocumentSet(
 
 async function reparseAllOpenDocuments(options?: {
   progressReporter?: HighlightAnalysisProgressReporter | null;
+  analysisMode?: "current" | "fast";
 }): Promise<string[]> {
   return reparseOpenDocumentSet(store.getOpenDocuments().map((doc) => doc.fileId), options);
 }
@@ -544,6 +454,12 @@ function clearDiagnosticsState(fileId: string): void {
   clearDiagnosticsComputationCache(fileId);
 }
 
+async function clearHighlightAnalysisCaches(): Promise<void> {
+  clearPreprocessEvaluationCaches();
+  reachableSourceFingerprintCache.clear();
+  await clearPersistedPrecisePreprocessSnapshots();
+}
+
 async function handleInteractiveRequest<M extends LSMethod>(
   message: Extract<LSAnyRequest, { method: M }>,
   run: (control: RequestControl) => Promise<LSResponse<M>["result"]>,
@@ -551,6 +467,12 @@ async function handleInteractiveRequest<M extends LSMethod>(
   activeRequests.set(message.id, { canceled: false });
   const control = createRequestControl(message.id, () => activeRequests.get(message.id)?.canceled === true);
   try {
+    if ("documentSnapshot" in message.payload) {
+      await materializeDocumentSnapshot(
+        String((message.payload as { fileId?: unknown }).fileId || ""),
+        (message.payload as { documentSnapshot?: { source: string; version: number } | null }).documentSnapshot || null,
+      );
+    }
     const result = await run(control);
     respondOk(message.id, result);
   } catch (error) {
@@ -574,7 +496,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
-        const reparsedFileIds = await reparseAllOpenDocuments();
+        const reparsedFileIds = await reparseAllOpenDocuments({ analysisMode: "fast" });
         clearDiagnosticsComputationCache();
         for (const fileId of reparsedFileIds) {
           clearDiagnosticsState(fileId);
@@ -586,7 +508,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       }
       case "setIncludeGraph": {
         store.setIncludeGraph(message.payload.includeGraph);
-        const reparsedFileIds = await reparseAllOpenDocuments();
+        const reparsedFileIds = await reparseAllOpenDocuments({ analysisMode: "fast" });
         clearDiagnosticsComputationCache();
         for (const fileId of reparsedFileIds) {
           clearDiagnosticsState(fileId);
@@ -601,13 +523,15 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         respondOk(message.id, { ok: true });
         return;
       }
+      case "clearHighlightAnalysisCaches": {
+        await clearHighlightAnalysisCaches();
+        respondOk(message.id, { ok: true });
+        return;
+      }
       case "setExternalMacros": {
-        const progressReporter = preciseBranchTrackingEnabled
-          ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
-          : null;
         const changed = store.setExternalMacros(message.payload.enabledMacros);
         if (changed) {
-          const openFileIds = await reparseAllOpenDocuments({ progressReporter });
+          const openFileIds = await reparseAllOpenDocuments({ analysisMode: "fast" });
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -615,7 +539,6 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           bumpDiagnosticsProjectRevision();
           enqueueDiagnosticsRefresh(openFileIds);
         }
-        flushHighlightAnalysisProgress(progressReporter);
         respondOk(message.id, { ok: true });
         return;
       }
@@ -623,11 +546,8 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         const nextEnabled = !!message.payload.preciseBranchTracking;
         const changed = preciseBranchTrackingEnabled !== nextEnabled;
         preciseBranchTrackingEnabled = nextEnabled;
-        const progressReporter = preciseBranchTrackingEnabled
-          ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
-          : null;
         if (changed) {
-          const openFileIds = await reparseAllOpenDocuments({ progressReporter });
+          const openFileIds = await reparseAllOpenDocuments({ analysisMode: "fast" });
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -635,15 +555,20 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           bumpDiagnosticsProjectRevision();
           enqueueDiagnosticsRefresh(openFileIds);
         }
-        flushHighlightAnalysisProgress(progressReporter);
         respondOk(message.id, { ok: true });
         return;
       }
       case "openDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
+        if (shouldIgnoreIncomingDocument(previous, payload.version)) {
+          respondOk(message.id, { ok: true });
+          return;
+        }
         store.setDocument(await parseIncomingDocument(payload, previous));
-        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
+        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId), {
+          analysisMode: "fast",
+        });
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
@@ -657,8 +582,14 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "updateDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
+        if (shouldIgnoreIncomingDocument(previous, payload.version)) {
+          respondOk(message.id, { ok: true });
+          return;
+        }
         store.setDocument(await parseIncomingDocument(payload, previous));
-        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
+        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId), {
+          analysisMode: "fast",
+        });
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
@@ -673,6 +604,35 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         const payload = message.payload;
         store.deleteDocument(payload.fileId);
         clearDiagnosticsState(payload.fileId);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "applyPrecisePreprocessSnapshot": {
+        await applyPrecisePreprocessSnapshot(message);
+        return;
+      }
+      case "refreshDocumentAnalysis": {
+        const payload = message.payload;
+        const doc = store.getDocument(payload.fileId);
+        if (!doc) {
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        const progressReporter = preciseBranchTrackingEnabled
+          ? createHighlightAnalysisProgressReporter(payload.progressToken)
+          : null;
+        store.setDocument(await parseIncomingDocument({
+          fileId: doc.fileId,
+          language: doc.language,
+          source: doc.source,
+          version: doc.version,
+          analysisMode: "current",
+        }, doc, { progressReporter }));
+        clearDiagnosticsState(payload.fileId);
+        dirtyDiagnosticsFileIds.add(payload.fileId);
+        recomputeDiagnosticsSnapshot(payload.fileId);
+        publishDiagnostics(payload.fileId);
+        flushHighlightAnalysisProgress(progressReporter);
         respondOk(message.id, { ok: true });
         return;
       }

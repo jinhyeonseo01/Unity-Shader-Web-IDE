@@ -1,5 +1,60 @@
 # DECISIONS
 
+## 2026-03-10 - `bootstrap.ts` should be reduced through staged extraction, not a big-bang rewrite
+
+- Status: Accepted
+- Context: `src/scripts/shader-viewer-v2/bootstrap.ts` has grown to roughly 6.4k lines and now mixes boot/runtime construction, worker orchestration, workspace/files/docs/index controllers, highlight/preprocess flows, Monaco registration, navigation history, and page-mount sequencing. That makes it the dominant change-risk surface for almost every new IDE feature.
+- Decision:
+  - treat `bootstrap.ts` as a composition-root/orchestration target, not a permanent home for feature logic
+  - refactor it in behavior-neutral tranches instead of attempting a broad rewrite
+  - sequence extraction by dependency density:
+    - boot/runtime foundation first
+    - highlight/preprocess orchestration second
+    - workspace/files/docs/index controllers third
+    - editor/provider/command registration last
+  - validate every tranche with `pnpm check:intellisense-v2` and `pnpm build` before continuing
+- Consequences:
+  - future modularization work has an explicit safety rule: prefer extraction and composition over redesigning the runtime all at once
+  - `mountSingle()` should get thinner over time, while controller logic moves into dedicated modules
+  - other refactor candidates can wait until the main orchestration hotspot is no longer the single biggest review and regression risk
+
+## 2026-03-10 - Bootstrap tranche 1 uses dedicated foundation helpers before controller extraction
+
+- Status: Accepted
+- Context: the first safe reduction step for `src/scripts/shader-viewer-v2/bootstrap.ts` was the boot/runtime foundation path, not feature-controller logic. That path already had clear seams around constants, persisted settings, route/help/deep-link resolution, runtime-state construction, and initial worker creation/sync.
+- Decision:
+  - extract the first bootstrap tranche into dedicated modules under `src/scripts/shader-viewer-v2/bootstrap/**`
+  - keep the tranche limited to:
+    - `constants.ts`
+    - `settings.ts`
+    - `routing.ts`
+    - `runtime-state.ts`
+    - `worker-clients.ts`
+  - leave highlight/workbench/editor/provider logic in `bootstrap.ts` for later controller-focused tranches
+  - update source-level runtime checks so they validate the split foundation modules instead of hard-coding every invariant to `bootstrap.ts` only
+- Consequences:
+  - `mountSingle()` is now a clearer composition root for boot-time wiring
+  - later controller extraction can target narrower feature blocks without reopening the boot/runtime construction path
+  - source-contract checks must treat `bootstrap/**` as the new foundation surface, not only the monolithic root file
+
+## 2026-03-10 - Precise navigation uses snapshot-carrying interactive reads plus a separate precise-analysis worker
+
+- Status: Accepted
+- Context: interactive definition/hover/completion requests were previously sharing one worker with the heavy include-aware precise warm-up path, and the main thread synchronously waited on include preload plus `updateDocument` flush work before dispatching interactive reads. That made `F12` feel stalled and let background precise work contend with user-triggered navigation.
+- Decision:
+  - keep the Monaco-facing interactive worker as the single source of truth for visible document state, diagnostics, and provider queries
+  - move heavy precise include-aware preprocess computation into a dedicated `precise-analysis-worker`
+  - send `documentSnapshot { source, version }` with interactive reads so current-buffer hover/completion/definition/reference can run without synchronously flushing the full document-update path first
+  - represent per-file precise readiness explicitly (`fast-ready`, `precise-pending`, `precise-ready`, `stale`)
+  - in precise mode, let `F12` / Find References wait briefly for an accurate precise snapshot when the file is not `precise-ready`, instead of knowingly navigating with stale fast-local truth
+  - expose automatic active-file warm-up through a default-on `background precise preparation` toggle in Highlight settings
+- Consequences:
+  - hover/completion/signature help and file-open responsiveness no longer queue behind the old single-worker precise warm-up path
+  - precise definition/reference navigation keeps accuracy as the higher-order constraint, but only blocks when the active file actually still needs the precise snapshot
+  - worker responsibilities are clearer: one worker answers Monaco, the other computes precise preprocess state
+  - true mid-compute preemption is still a separate future concern if traces show the dedicated precise worker itself must become interruptible
+
+
 ## 2026-03-09 - Canonical documentation layout
 
 - Status: Accepted

@@ -190,6 +190,20 @@ export async function removePersistedPrecisePreprocessSnapshot(cacheKey: string)
   }
 }
 
+export async function clearPersistedPrecisePreprocessSnapshots(): Promise<void> {
+  const db = await openPrecisePreprocessCacheDatabase();
+  if (!db) {
+    return;
+  }
+  try {
+    const tx = db.transaction(PRECISE_PREPROCESS_CACHE_STORE_NAME, "readwrite");
+    tx.objectStore(PRECISE_PREPROCESS_CACHE_STORE_NAME).clear();
+    await waitForTransaction(tx);
+  } catch {
+    // Bulk cache clearing is best-effort only.
+  }
+}
+
 export async function touchPersistedPrecisePreprocessSnapshot(
   entry: PersistedPrecisePreprocessCacheEntry,
 ): Promise<void> {

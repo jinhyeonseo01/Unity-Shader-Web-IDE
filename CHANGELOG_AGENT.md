@@ -5,6 +5,47 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Reviewed the extracted `bootstrap/**` modules after tranche 2 and registered two deferred follow-ups:
+  - corrected the stale tranche-state wording in `TODOS.md` so the staged bootstrap refactor backlog now reflects tranche 1 and tranche 2 as completed and tranche 3 as the next execution point
+  - added a lower-priority backlog item to refresh canonical specs and capture runtime flow records for the modularized bootstrap-derived files once the split wave settles
+  - added a lower-priority backlog item for a wrapped runtime tracing/logger path so bug-hunting logs can be enabled and disabled centrally instead of scattering raw `console.log(...)` calls
+- Completed `bootstrap.ts` refactor tranche 2 without changing runtime behavior:
+  - extracted highlight/preprocess orchestration into `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`, `highlight-preprocess-ui.ts`, and `preprocess-analysis-controller.ts`
+  - rewired `bootstrap.ts` to create a single highlight/preprocess controller and call it for UI bindings, worker listeners, active-file transitions, document-update warm-up, and precise-mode navigation gating
+  - removed the old busy-popup, preprocess task queue, precise readiness, highlight-settings UI binding/render, and inactive-branch range request/apply implementation bodies from `bootstrap.ts`
+  - updated `tools/check-intellisense-v2.mjs` and canonical structure/runtime specs so source checks and docs point at the new controller modules instead of the old monolith
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
+- Reviewed the modularized `bootstrap/**` foundation after tranche 1 and recorded the next deferred cleanup targets:
+  - added backlog follow-ups for startup-flow sequencing, worker boot/listener contract cleanup, and possible worker-init batching after the current controller extractions
+  - added backlog follow-ups for splitting `bootstrap/runtime-state.ts`, `bootstrap/settings.ts`, and `bootstrap/routing.ts` further so the new helper modules do not become second-order monoliths
+  - noted the source-check follow-up to make `tools/check-intellisense-v2.mjs` less tied to concrete bootstrap file placement
+- Completed `bootstrap.ts` refactor tranche 1 without changing runtime behavior:
+  - extracted boot/runtime foundation helpers into `src/scripts/shader-viewer-v2/bootstrap/constants.ts`, `settings.ts`, `routing.ts`, `runtime-state.ts`, and `worker-clients.ts`
+  - rewired `mountSingle()` to resolve routing/settings first, build runtime state through `createRuntimeState(...)`, and run initial worker sync through `initializeWorkerClients(...)`
+  - updated `tools/check-intellisense-v2.mjs` so source assertions understand the new foundation-module split instead of assuming every contract string still lives inside `bootstrap.ts`
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
+- Reviewed the growing modularization risk around the IDE runtime and recorded a refactor backlog:
+  - analyzed `src/scripts/shader-viewer-v2/bootstrap.ts` as the primary orchestration hotspot (~6.4k lines) and documented a staged, behavior-neutral extraction plan in `TODOS.md`
+  - added deferred modularization candidates for `worker/ls-worker.ts`, parser/preprocess internals, and data-heavy UI resource files such as `i18n.ts`, `ui/layout.ts`, and `symbol-index-loader.ts`
+  - aligned `CURRENT_PLAN.md` so the next safe execution point is the first bootstrap refactor tranche rather than adding more features to the monolith
+- Reworked precise-mode navigation and background preprocess preparation around a two-worker contract:
+  - interactive Monaco reads now carry `documentSnapshot { source, version }` directly into the interactive LS worker, so hover/completion/definition/reference no longer synchronously wait on the old include-preload + flush preparation path
+  - added a dedicated `precise-analysis-worker` that computes precise include-aware preprocess snapshots and applies them back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`
+  - added per-file precise readiness state (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and changed precise-mode `F12` / `Shift+F12` to wait for an accurate snapshot only when needed, with a dedicated accuracy popup
+  - added a persisted `백그라운드 정밀 준비` toggle to Highlight settings so active-file precise warm-up can run automatically after open/edit
+  - updated runtime checks, canonical specs, and `/ide/docs` IntelliSense help to reflect the new snapshot-driven interactive path and two-worker warm-up model
+  - validated with `pnpm build` and `pnpm check:intellisense-v2`
+- Restructured the highlight-settings preprocess controls into a clearer parent/child panel:
+  - `전처리 추적 정확도 향상 모드` now renders as the single parent settings group for preprocess precision
+  - removed the redundant child `정확도 모드` toggle because it was wired to the same `preciseBranchTrackingEnabled` state as the parent master toggle
+  - `비활성 전처리 및 동작 흐리게 표시` and `비활성 브랜치 구간 흐리게 표시` remain as the indented child rows under that parent panel
+  - updated all shipped locales for the new subgroup labeling without changing runtime behavior
+  - added a cache-clear action at the bottom of the preprocess tracking section so persisted precise preprocess snapshots and in-memory highlight-analysis caches can be flushed before the next cold-path analysis
+- Restored open-first file switching while keeping precise highlight-analysis warm-up:
+  - newly opened files now go through fast/local `openDocument` indexing so the Monaco model can mount before precise include-aware branch analysis completes
+  - added worker request `refreshDocumentAnalysis` so the active file can reparse under the current precise mode as a background warm-up after the file is already visible
+  - include preload paths also use fast open/indexing, while warm-up still refreshes diagnostics, semantic tokens, and inactive-branch decorations once the precise reparse completes
+  - validated with `pnpm check:intellisense-v2` and `pnpm build`
 - Standardized the docs pipeline around Astro-native content, code blocks, and search:
   - added `@astrojs/mdx` as a foundation-first public docs authoring extension and widened public docs collections to accept `.md` plus `.mdx` while keeping canonical internal `*.md` identity
   - replaced the repo-local `highlight.js` code-block presentation path with `astro-expressive-code` for public docs and `/ide/docs` help rendering

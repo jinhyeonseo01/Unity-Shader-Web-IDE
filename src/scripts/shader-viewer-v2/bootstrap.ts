@@ -15,10 +15,9 @@ import type {
 import type { UnityLanguageCatalog } from "./language/catalog";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
-import { isLsRequestCancelledError, ShaderViewerV2LsClient } from "./ls/client";
+import { isLsRequestCancelledError, type ShaderViewerV2LsClient } from "./ls/client";
 import type {
-  LSHighlightAnalysisProgressPayload,
-  LSInactiveBranchRangesResponse,
+  LSDocumentSnapshot,
   LSRequestMap,
 } from "./ls/protocol";
 import {
@@ -31,21 +30,15 @@ import {
   buildLoadingPopupContent,
   removeLoadingPopup as removeLoadingPopupUi,
   upsertLoadingPopup,
-  type ViewerV2LoadingPopupOwner,
 } from "./viewer/loading-status";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "./i18n";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   detectHighlightMacroPresetId,
-  HIGHLIGHT_BUILTIN_MACRO_GROUPS,
   HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
   HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
-  HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
-  HIGHLIGHT_MACRO_PRESETS,
-  HIGHLIGHT_MACRO_SECTION_ORDER,
   isBuiltInHighlightMacro,
   normalizeMacroTokenList,
-  resolveHighlightPresetMacros,
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "./highlight-macro-controls";
@@ -54,12 +47,8 @@ import {
   showViewerContextMenu,
   type ViewerContextActionId,
 } from "./viewer/context-menu";
-import { createDocumentState } from "./state/document-state";
-import { createInitialUiState, parseCollapsedDataset } from "./state/ui-state";
 import {
-  createInitialWorkbenchState,
   isEditorWorkbenchPageId,
-  parseViewerV2WorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
   type ViewerV2WorkbenchSurfaceMode,
   type ViewerV2WorkbenchPageId,
@@ -94,23 +83,16 @@ import {
   collectIndexKindOptions,
 } from "./index/symbol-index-model";
 import {
-  createSymbolIndexQueryCache,
   querySymbolIndex,
   resetSymbolIndexQueryCache,
-  type SymbolIndexQueryCache,
 } from "./index/symbol-index-query";
-import type {
-  ViewerHelpCatalog,
-  ViewerHelpDoc,
-  ViewerHelpLocale,
-} from "./docs/help-doc-types";
+import type { ViewerHelpDoc } from "./docs/help-doc-types";
 import {
   hideDocsToc,
   registerDocsTocResizeObserver,
   renderDocsToc,
   resetDocsTocState,
   syncDocsTocActiveFromScroll,
-  type ViewerV2DocsTocEntry,
 } from "./docs/toc";
 import {
   renderVirtualWorkspacePanel,
@@ -122,13 +104,10 @@ import {
   applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
   buildWorkspaceSharePayload as buildWorkspaceSharePayloadCore,
   encodeWorkspaceSharePayload,
-  parseDeepLinkStateFromUrl as parseDeepLinkStateFromUrlCore,
-  resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore,
   resolveSharedWorkspaceFileId as resolveSharedWorkspaceFileIdCore,
   SHARE_PAGE_QUERY_PARAM,
   SHARE_WORKSPACE_QUERY_PARAM,
   toWorkspaceRelativePath,
-  type ParsedDeepLinkState,
   type WorkspaceSharePayloadV1,
 } from "./workspace/share-link";
 import {
@@ -144,7 +123,6 @@ import {
   hideWorkspaceContextMenu as hideWorkspaceContextMenuCore,
   isWorkspaceRootFolder as isWorkspaceRootFolderCore,
   showWorkspaceContextMenu as showWorkspaceContextMenuCore,
-  type WorkspaceClipboard,
   type WorkspaceContextActionId,
 } from "./workspace/context-menu";
 import {
@@ -159,7 +137,6 @@ import {
   type WorkspaceZipCandidate,
 } from "./workspace/zip-transfer";
 import {
-  createInitialVirtualWorkspaceState,
   copyVirtualFile,
   copyVirtualFolder,
   createVirtualFile,
@@ -174,7 +151,6 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
   listVirtualWorkspaceFolders,
-  listVirtualWorkspaceSupportedExtensions,
   moveVirtualFile,
   moveVirtualFolder,
   persistVirtualWorkspaceState,
@@ -185,7 +161,6 @@ import {
   updateVirtualFileSource,
   VIRTUAL_WORKSPACE_ROOT_PATH,
   type VirtualWorkspaceFileRemap,
-  type VirtualWorkspaceState,
   type VirtualWorkspaceFile,
 } from "./state/virtual-workspace-state";
 import {
@@ -202,214 +177,68 @@ import {
 } from "./graph/events";
 import { copyText } from "../shared/clipboard";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
-import { normalizeLocaleCode } from "../../lib/locale-core";
 import {
   buildQuickStartGroups,
   isQuickStartTabId,
   QUICK_START_TAB_ID,
   type QuickStartGroup,
 } from "./bootstrap/quick-start";
-
-type MonacoLike = any;
-
-type ViewerV2NavigationEntry = {
-  fileId: string;
-  line: number;
-  col: number;
-};
-
-type ViewerV2LocaleRouteMap = Record<ViewerV2Locale, Record<ViewerV2WorkbenchPageId, string>>;
-
-type RuntimeState = {
-  root: HTMLElement;
-  monaco: MonacoLike;
-  editor: any;
-  locale: ViewerV2Locale;
-  localeRoutes: ViewerV2LocaleRouteMap;
-  workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
-  helpCatalog: ViewerHelpCatalog;
-  helpDocsById: Map<string, ViewerHelpDoc>;
-  activeHelpDocId: string | null;
-  manifest: ViewerV2Manifest;
-  catalog: UnityLanguageCatalog;
-  layout: ReturnType<typeof mountViewerV2Layout>;
-  lsClient: ShaderViewerV2LsClient;
-  documentState: ReturnType<typeof createDocumentState>;
-  uiState: ReturnType<typeof createInitialUiState>;
-  workbenchState: ReturnType<typeof createInitialWorkbenchState>;
-  modelByFileId: Map<string, any>;
-  modelFileIdByUri: Map<string, string>;
-  modelVersionByFileId: Map<string, number>;
-  filePayloadPromises: Map<string, Promise<ViewerV2FilePayload>>;
-  diagnosticsByFileId: Map<string, ViewerV2Diagnostic[]>;
-  updateTimers: Map<string, number>;
-  updateInFlightByFileId: Map<string, Promise<void>>;
-  indexedWorkerDocsByFileId: Set<string>;
-  includeTargetsBySource: Map<string, Set<string>>;
-  baseIncludeGraph: ViewerV2Manifest["includeGraph"];
-  includeLiteralToTargets: Map<string, string[]>;
-  virtualWorkspace: VirtualWorkspaceState;
-  virtualIncludeEdgesBySource: Map<string, ViewerV2Manifest["includeGraph"]>;
-  includePreloadPromises: Map<string, Promise<void>>;
-  projectSymbolsReady: boolean;
-  projectSymbolsFailed: boolean;
-  projectSymbolHydrationInFlight: boolean;
-  projectSymbolCount: number;
-  projectReferenceCount: number;
-  projectChunkCount: number;
-  projectIndexEntries: ViewerV2IndexSymbolEntry[];
-  indexQueryCache: SymbolIndexQueryCache;
-  indexKindOptions: string[];
-  indexKindOptionsRenderKey: string;
-  indexQuery: string;
-  indexKindFilter: string;
-  projectConfigEpoch: number;
-  projectConfigInFlight: boolean;
-  semanticTokenCacheByFileId: Map<string, Uint32Array>;
-  preciseBranchTrackingEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
-  highlightSettingsPopoverOpen: boolean;
-  highlightMacroPresetId: HighlightMacroPresetId;
-  highlightEnabledMacros: Set<string>;
-  highlightSavedCustomMacros: Set<string>;
-  highlightContextMacros: string[];
-  highlightContextSourceFileIds: string[];
-  highlightAnalysisBusy: boolean;
-  highlightAnalysisPopupTimerId: number | null;
-  highlightAnalysisPopupShownAt: number;
-  highlightAnalysisPopupVisible: boolean;
-  highlightAnalysisProgressToken: string | null;
-  highlightAnalysisPreloadStepCount: number;
-  highlightAnalysisRecursiveVisitCount: number;
-  highlightAnalysisWarmupRunner: Promise<void> | null;
-  highlightAnalysisWarmupPendingFileId: string | null;
-  highlightAnalysisWarmedKeyByFileId: Map<string, string>;
-  inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
-  inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
-  codeZoomPercent: number;
-  navBack: ViewerV2NavigationEntry[];
-  navForward: ViewerV2NavigationEntry[];
-  currentNav: ViewerV2NavigationEntry | null;
-  tabCursorByFileId: Map<string, ViewerV2TabCursor>;
-  workspaceClipboard: WorkspaceClipboard | null;
-  workspaceSelectedEntryKeys: Set<VirtualWorkspaceEntryKey>;
-  workspaceSelectionAnchorKey: VirtualWorkspaceEntryKey | null;
-  workspaceEditModeInitialized: boolean;
-  quickStartGroups: QuickStartGroup[];
-  graphSelectedFileId: string | null;
-  graphBootstrapped: boolean;
-  graphBootstrapPromise: Promise<void> | null;
-  docsTocEntries: ViewerV2DocsTocEntry[];
-  docsTocActiveId: string | null;
-  docsTocResizeObserver: ResizeObserver | null;
-};
-
-type MonacoCommandService = {
-  executeCommand: (commandId: string, ...args: unknown[]) => Promise<unknown>;
-  __svv2DefinitionBridgeInstalled?: boolean;
-};
-
-type DefinitionNavigationSource =
-  | "provider-definition"
-  | "editor-keyboard"
-  | "editor-mouse-modifier"
-  | "editor-context-menu";
-
-const SEMANTIC_TOKEN_LEGEND = {
-  tokenTypes: [
-    "namespace",
-    "type",
-    "struct",
-    "function",
-    "variable",
-    "parameter",
-    "property",
-    "macro",
-    "keyword",
-    "string",
-    "number",
-  ],
-  tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary", "inactive"],
-} as const;
-
-const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
-const MIN_EDITOR_ZOOM_PERCENT = 40;
-const MAX_EDITOR_ZOOM_PERCENT = 200;
-const EDITOR_ZOOM_STEP_PERCENT = 8;
-const DEFAULT_EDITOR_FONT_SIZE_PX = 13;
-const MIN_EDITOR_FONT_SIZE_PX = 8;
-const CODE_VIEWER_TAB_SIZE = 2;
-const WORKSPACE_EDITOR_TAB_SIZE = 4;
-// Bump storage key to reset legacy persisted zoom and ensure default starts at 100%.
-const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
-const PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY = "shader-viewer-v2.highlight.precisePreprocess.v1";
-const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
-const INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveBranchRanges.v1";
-const DEFAULT_PRECISE_BRANCH_TRACKING = false;
-const DEFAULT_INACTIVE_SEMANTIC_DIMMING = true;
-const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = true;
-const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
-const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
-const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
-const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
-const PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.preprocessSnapshotVerify.v1";
-const DEFINITION_NAV_COMMAND_IDS = [
-  "editor.action.revealDefinition",
-  "editor.action.revealDefinitionAside",
-  "editor.action.revealDeclaration",
-  "editor.action.revealDeclarationAside",
-  "editor.action.goToDeclaration",
-  "editor.action.openDeclarationToTheSide",
-] as const;
-
-let highlightAnalysisProgressSequence = 0;
-const PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS = 3000;
-const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
-const LOADING_POPUP_OWNER_PROJECT_SYMBOLS: ViewerV2LoadingPopupOwner = "project-symbols";
-const LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS: ViewerV2LoadingPopupOwner = "highlight-analysis";
+import {
+  CODE_VIEWER_TAB_SIZE,
+  DEFAULT_EDITOR_ZOOM_PERCENT,
+  DEFINITION_NAV_COMMAND_IDS,
+  DEFINITION_NAV_DEBUG_STORAGE_KEY,
+  EDITOR_ZOOM_STEP_PERCENT,
+  INDEX_PAGE_MAX_VISIBLE_RESULTS,
+  LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
+  MAX_EDITOR_ZOOM_PERCENT,
+  MIN_EDITOR_ZOOM_PERCENT,
+  PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY,
+  PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS,
+  PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS,
+  SEMANTIC_TOKEN_LEGEND,
+  WORKSPACE_EDITOR_TAB_SIZE,
+  WORKSPACE_FILE_EXTENSIONS,
+  WORKSPACE_IMPORT_EXTENSIONS,
+} from "./bootstrap/constants";
+import {
+  createRuntimeState,
+  type DefinitionNavigationSource,
+  type MonacoCommandService,
+  type MonacoLike,
+  type RuntimeState,
+  type ViewerV2NavigationEntry,
+} from "./bootstrap/runtime-state";
+import {
+  normalizeRoutePath,
+  resolveBootstrapRouting,
+  resolveConfiguredSiteOrigin,
+} from "./bootstrap/routing";
+import {
+  editorFontSizeFromZoomPercent,
+  persistBackgroundPrecisePreparationEnabled,
+  persistInactiveBranchRangeDimmingEnabled,
+  persistInactiveSemanticDimmingEnabled,
+  persistPreciseBranchTrackingEnabled,
+  resolveBootstrapSettings,
+  storeEditorZoomPercent,
+} from "./bootstrap/settings";
+import {
+  createHighlightPreprocessController,
+  type HighlightPreprocessController,
+  type MonacoCancellationTokenLike,
+} from "./bootstrap/highlight-preprocess-controller";
+import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 let definitionNavigationDebugEnabledCache: boolean | null = null;
 let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
+const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 
-function normalizeRoutePath(pathname: string): string {
-  const normalized = String(pathname || "").trim().replace(/\\/g, "/");
-  if (!normalized) return "/";
-  const withLeadingSlash = normalized.startsWith("/") ? normalized : `/${normalized}`;
-  const noTrailingSlash = withLeadingSlash.replace(/\/+$/, "");
-  return `${noTrailingSlash || "/"}/`;
-}
-
-function parseViewerLocale(value: unknown): ViewerV2Locale {
-  return normalizeLocaleCode(value);
-}
-
-function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
-  const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
-  const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
-  const koIndex = normalizeRoutePath(root.dataset.routeKoIndex || "/ide/index/");
-  const koGraph = normalizeRoutePath(root.dataset.routeKoGraph || "/ide/graph/");
-  const koDocs = normalizeRoutePath(root.dataset.routeKoDocs || "/ide/docs/");
-  const enCode = normalizeRoutePath(root.dataset.routeEnCode || "/en/ide/");
-  const enEdit = normalizeRoutePath(root.dataset.routeEnEdit || "/en/ide/workspaces/");
-  const enIndex = normalizeRoutePath(root.dataset.routeEnIndex || "/en/ide/index/");
-  const enGraph = normalizeRoutePath(root.dataset.routeEnGraph || "/en/ide/graph/");
-  const enDocs = normalizeRoutePath(root.dataset.routeEnDocs || "/en/ide/docs/");
-  const zhCode = normalizeRoutePath(root.dataset.routeZhCode || "/zh/ide/");
-  const zhEdit = normalizeRoutePath(root.dataset.routeZhEdit || "/zh/ide/workspaces/");
-  const zhIndex = normalizeRoutePath(root.dataset.routeZhIndex || "/zh/ide/index/");
-  const zhGraph = normalizeRoutePath(root.dataset.routeZhGraph || "/zh/ide/graph/");
-  const zhDocs = normalizeRoutePath(root.dataset.routeZhDocs || "/zh/ide/docs/");
-  const jaCode = normalizeRoutePath(root.dataset.routeJaCode || "/ja/ide/");
-  const jaEdit = normalizeRoutePath(root.dataset.routeJaEdit || "/ja/ide/workspaces/");
-  const jaIndex = normalizeRoutePath(root.dataset.routeJaIndex || "/ja/ide/index/");
-  const jaGraph = normalizeRoutePath(root.dataset.routeJaGraph || "/ja/ide/graph/");
-  const jaDocs = normalizeRoutePath(root.dataset.routeJaDocs || "/ja/ide/docs/");
-  return {
-    ko: { code: koCode, edit: koEdit, index: koIndex, graph: koGraph, docs: koDocs },
-    en: { code: enCode, edit: enEdit, index: enIndex, graph: enGraph, docs: enDocs },
-    zh: { code: zhCode, edit: zhEdit, index: zhIndex, graph: zhGraph, docs: zhDocs },
-    ja: { code: jaCode, edit: jaEdit, index: jaIndex, graph: jaGraph, docs: jaDocs },
-  };
+function requireHighlightController(state: RuntimeState): HighlightPreprocessController {
+  const controller = highlightControllerByState.get(state);
+  if (!controller) {
+    throw new Error("Highlight preprocess controller has not been initialized.");
+  }
+  return controller;
 }
 
 function getActiveWorkbenchRoutePath(state: RuntimeState): string {
@@ -583,68 +412,6 @@ function restoreWorkbenchSessionSnapshot(
   return openTabFileIds.length > 0 || !!activeTabFileId;
 }
 
-// URL deep-link parsing and workspace payload codecs live in `workspace/share-link.ts`.
-function parseDeepLinkStateFromUrl(): ParsedDeepLinkState {
-  return parseDeepLinkStateFromUrlCore();
-}
-
-function parseHelpDocIdFromUrl(url: URL = new URL(window.location.href)): string | null {
-  const raw = String(url.searchParams.get("doc") || "").trim();
-  return raw || null;
-}
-
-function parsePreloadedHelpCatalog(root: HTMLElement, locale: ViewerV2Locale): ViewerHelpCatalog | null {
-  const payloadEl = root.querySelector<HTMLScriptElement>("[data-svv2-help-catalog]");
-  const raw = String(payloadEl?.textContent || "").trim();
-  if (!raw) return null;
-
-  try {
-    const parsed = JSON.parse(raw) as Partial<ViewerHelpCatalog>;
-    if (!parsed || parsed.locale !== locale || !Array.isArray(parsed.sections)) {
-      return null;
-    }
-
-    return {
-      locale,
-      sections: parsed.sections
-        .map((section) => {
-          const sectionId = String((section as any)?.sectionId || "").trim();
-          const label = String((section as any)?.label || "").trim();
-          const docsRaw = Array.isArray((section as any)?.docs) ? (section as any).docs : [];
-          if (!sectionId || !label) return null;
-
-          const docs = docsRaw
-            .map((doc: any): ViewerHelpCatalog["sections"][number]["docs"][number] => ({
-              docId: String(doc?.docId || "").trim(),
-              title: String(doc?.title || "").trim(),
-              summary: String(doc?.summary || "").trim(),
-              markdown: String(doc?.markdown || ""),
-              html: String(doc?.html || ""),
-            }))
-            .filter((doc: ViewerHelpCatalog["sections"][number]["docs"][number]) => !!doc.docId && !!doc.title);
-
-          if (docs.length === 0) return null;
-          return { sectionId, label, docs };
-        })
-        .filter((section): section is ViewerHelpCatalog["sections"][number] => !!section),
-    };
-  } catch (error) {
-    console.warn("[shader-viewer-v2] failed to parse preloaded help catalog", error);
-    return null;
-  }
-}
-
-async function loadHelpCatalogFallback(locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
-  return {
-    locale,
-    sections: [],
-  };
-}
-
-function resolveConfiguredSiteOrigin(): string {
-  return resolveConfiguredSiteOriginCore();
-}
-
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
 }
@@ -680,11 +447,6 @@ function isEffectiveInactiveSemanticDimmingEnabled(state: RuntimeState): boolean
 
 function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState): boolean {
   return state.preciseBranchTrackingEnabled && state.inactiveBranchRangeDimmingEnabled;
-}
-
-function createHighlightAnalysisProgressToken(): string {
-  highlightAnalysisProgressSequence += 1;
-  return `highlight-analysis-${Date.now()}-${highlightAnalysisProgressSequence}`;
 }
 
 function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {
@@ -862,9 +624,10 @@ function activateQuickStartTab(
   state: RuntimeState,
   options?: { ensureTab?: boolean; focusEditor?: boolean },
 ): void {
+  const highlightController = requireHighlightController(state);
   captureActiveEditorCursor(state);
   if (state.highlightSettingsPopoverOpen) {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
   }
   if (options?.ensureTab !== false) {
     ensureTabFileOpen(state.workbenchState.openTabFileIds, QUICK_START_TAB_ID);
@@ -873,7 +636,7 @@ function activateQuickStartTab(
   state.documentState.currentFileId = null;
   state.currentNav = null;
   state.editor.setModel(null);
-  clearAllInactiveBranchRangeDecorations(state);
+  void highlightController.refreshInactiveRangesForActiveFile();
   renderOutlinePanel({
     outline: [],
     listEl: state.layout.outlineListEl,
@@ -886,7 +649,7 @@ function activateQuickStartTab(
   if (state.highlightSettingsPopoverOpen) {
     state.highlightContextMacros = [];
     state.highlightContextSourceFileIds = [];
-    syncHighlightSettingsUi(state);
+    highlightController.syncUi();
   }
   updateNavigationButtons(state);
   if (options?.focusEditor) {
@@ -925,20 +688,6 @@ function updateSymbolLoadIndicator(state: RuntimeState): void {
 
 function normalizeIncludeLiteral(value: string): string {
   return String(value || "").trim().replace(/\\/g, "/");
-}
-
-function buildIncludeLiteralTargetIndex(
-  includeGraph: ViewerV2Manifest["includeGraph"],
-): Map<string, string[]> {
-  const map = new Map<string, string[]>();
-  for (const edge of includeGraph || []) {
-    const literal = normalizeIncludeLiteral(edge.literal || "");
-    if (!literal || !edge.target) continue;
-    const list = map.get(literal) || [];
-    if (!list.includes(edge.target)) list.push(edge.target);
-    map.set(literal, list);
-  }
-  return map;
 }
 
 function composeIncludeGraph(state: RuntimeState): ViewerV2Manifest["includeGraph"] {
@@ -1116,7 +865,19 @@ function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
 async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
   const includeGraph = composeIncludeGraph(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(includeGraph);
-  await state.lsClient.request("setIncludeGraph", { includeGraph });
+  await Promise.all([
+    state.lsClient.request("setIncludeGraph", { includeGraph }),
+    state.preciseAnalysisClient.request("setIncludeGraph", { includeGraph }),
+  ]);
+  for (const [fileId, version] of state.modelVersionByFileId.entries()) {
+    markPreciseAnalysisState(
+      state,
+      fileId,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+      null,
+      version,
+    );
+  }
 }
 
 function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerV2Manifest["files"][number] {
@@ -1524,8 +1285,11 @@ async function dropRuntimeFile(state: RuntimeState, fileId: string): Promise<voi
   state.semanticTokenCacheByFileId.delete(fileId);
   state.tabCursorByFileId.delete(fileId);
   state.virtualIncludeEdgesBySource.delete(fileId);
-  state.includePreloadPromises.delete(fileId);
   state.indexedWorkerDocsByFileId.delete(fileId);
+  state.preciseAnalysisIndexedDocsByFileId.delete(fileId);
+  state.preciseAnalysisDocVersionByFileId.delete(fileId);
+  state.preciseAnalysisStateByFileId.delete(fileId);
+  state.inactiveBranchRangesByFileId.delete(fileId);
   safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
 
   const model = state.modelByFileId.get(fileId);
@@ -1561,7 +1325,10 @@ async function dropRuntimeFile(state: RuntimeState, fileId: string): Promise<voi
   state.workspaceSelectionAnchorKey = selectionState.anchorKey;
 
   try {
-    await state.lsClient.request("closeDocument", { fileId });
+    await Promise.all([
+      state.lsClient.request("closeDocument", { fileId }),
+      state.preciseAnalysisClient.request("closeDocument", { fileId }),
+    ]);
   } catch (error) {
     console.warn("[shader-viewer-v2] closeDocument failed", { fileId, error });
   }
@@ -2829,971 +2596,6 @@ function exportActiveHelpDoc(state: RuntimeState): void {
   setStatus(state, text(state, "status.export.doc.done", { fileName }));
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
-function normalizeEditorZoomPercent(raw: unknown): number {
-  if (raw === null || raw === undefined) return DEFAULT_EDITOR_ZOOM_PERCENT;
-  if (typeof raw === "string" && raw.trim().length === 0) return DEFAULT_EDITOR_ZOOM_PERCENT;
-  const parsed = typeof raw === "number" ? raw : Number(raw);
-  if (!Number.isFinite(parsed)) return DEFAULT_EDITOR_ZOOM_PERCENT;
-  return clamp(Math.round(parsed), MIN_EDITOR_ZOOM_PERCENT, MAX_EDITOR_ZOOM_PERCENT);
-}
-
-function editorFontSizeFromZoomPercent(percent: number): number {
-  return Math.max(
-    MIN_EDITOR_FONT_SIZE_PX,
-    Math.round((DEFAULT_EDITOR_FONT_SIZE_PX * percent) / DEFAULT_EDITOR_ZOOM_PERCENT),
-  );
-}
-
-function resolvePreciseBranchTrackingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.preciseBranchTracking;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_PRECISE_BRANCH_TRACKING);
-  }
-  try {
-    return parseCollapsedDataset(
-      window.sessionStorage.getItem(PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY),
-      DEFAULT_PRECISE_BRANCH_TRACKING,
-    );
-  } catch {
-    return DEFAULT_PRECISE_BRANCH_TRACKING;
-  }
-}
-
-function persistPreciseBranchTrackingEnabled(enabled: boolean): void {
-  try {
-    window.sessionStorage.setItem(PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY, enabled ? "true" : "false");
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
-  }
-}
-
-function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.semanticInactiveDimming;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_SEMANTIC_DIMMING);
-  }
-  try {
-    return parseCollapsedDataset(
-      window.localStorage.getItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY),
-      DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-    );
-  } catch {
-    return DEFAULT_INACTIVE_SEMANTIC_DIMMING;
-  }
-}
-
-function persistInactiveSemanticDimmingEnabled(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY, enabled ? "true" : "false");
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
-  }
-}
-
-function resolveInactiveBranchRangeDimmingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.inactiveBranchRangeDimming;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING);
-  }
-  try {
-    return parseCollapsedDataset(
-      window.localStorage.getItem(INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY),
-      DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
-    );
-  } catch {
-    return DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING;
-  }
-}
-
-function persistInactiveBranchRangeDimmingEnabled(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY, enabled ? "true" : "false");
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
-  }
-}
-
-function formatHighlightAnalysisProgressMeta(state: RuntimeState, recursiveVisitCount: number): string {
-  return text(state, "loading.popup.highlightAnalysisProgress", {
-    count: recursiveVisitCount,
-  });
-}
-
-function getHighlightAnalysisProgressCount(state: RuntimeState): number {
-  return Math.max(0, state.highlightAnalysisPreloadStepCount + state.highlightAnalysisRecursiveVisitCount);
-}
-
-function bumpHighlightAnalysisProgressCount(state: RuntimeState, delta = 1): void {
-  if (!state.highlightAnalysisBusy) {
-    return;
-  }
-  const normalizedDelta = Math.max(0, Math.floor(Number(delta) || 0));
-  if (normalizedDelta <= 0) {
-    return;
-  }
-  state.highlightAnalysisPreloadStepCount += normalizedDelta;
-  if (state.highlightAnalysisPopupVisible) {
-    syncHighlightAnalysisLoadingPopup(state);
-  }
-}
-
-function syncHighlightAnalysisLoadingPopup(state: RuntimeState): void {
-  upsertLoadingPopup(
-    state.layout,
-    LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS,
-    {
-      title: text(state, "loading.popup.highlightAnalysisTitle"),
-      detail: text(state, "loading.popup.highlightAnalysisDetail"),
-      meta: formatHighlightAnalysisProgressMeta(state, getHighlightAnalysisProgressCount(state)),
-    },
-  );
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, Math.max(0, Math.floor(ms)));
-  });
-}
-
-type HighlightAnalysisBusyUiOptions = {
-  trackProgress?: boolean;
-  popupMode?: "auto" | "immediate";
-};
-
-async function runWithHighlightAnalysisBusyUi<T>(
-  state: RuntimeState,
-  task: () => Promise<T>,
-  options?: HighlightAnalysisBusyUiOptions,
-): Promise<T> {
-  const popupDelayMs = 120;
-  const minVisibleMs = 180;
-  const popupMode = options?.popupMode || "auto";
-  const previousStatus = state.layout.toolbarStatusEl.textContent || "";
-  const syncingStatus = text(state, "status.highlightSettings.analysisSyncing");
-  const progressToken = options?.trackProgress ? createHighlightAnalysisProgressToken() : null;
-  const showHighlightAnalysisPopup = () => {
-    state.highlightAnalysisPopupTimerId = null;
-    state.highlightAnalysisPopupShownAt = performance.now();
-    state.highlightAnalysisPopupVisible = true;
-    syncHighlightAnalysisLoadingPopup(state);
-  };
-
-  state.highlightAnalysisBusy = true;
-  state.highlightAnalysisProgressToken = progressToken;
-  state.highlightAnalysisPreloadStepCount = 0;
-  state.highlightAnalysisRecursiveVisitCount = 0;
-  state.highlightAnalysisPopupVisible = false;
-  setStatus(state, syncingStatus);
-  syncHighlightSettingsUi(state);
-
-  if (popupMode === "immediate") {
-    showHighlightAnalysisPopup();
-  } else {
-    state.highlightAnalysisPopupTimerId = window.setTimeout(() => {
-      showHighlightAnalysisPopup();
-    }, popupDelayMs);
-  }
-
-  try {
-    return await task();
-  } finally {
-    if (state.highlightAnalysisPopupTimerId !== null) {
-      window.clearTimeout(state.highlightAnalysisPopupTimerId);
-      state.highlightAnalysisPopupTimerId = null;
-    }
-    if (state.highlightAnalysisPopupVisible) {
-      const visibleForMs = performance.now() - state.highlightAnalysisPopupShownAt;
-      if (visibleForMs < minVisibleMs) {
-        await delay(minVisibleMs - visibleForMs);
-      }
-      removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS);
-      state.highlightAnalysisPopupVisible = false;
-      state.highlightAnalysisPopupShownAt = 0;
-    }
-    if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
-      setStatus(state, previousStatus);
-    }
-    state.highlightAnalysisProgressToken = null;
-    state.highlightAnalysisPreloadStepCount = 0;
-    state.highlightAnalysisRecursiveVisitCount = 0;
-    state.highlightAnalysisBusy = false;
-    syncHighlightSettingsUi(state);
-  }
-}
-
-const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
-  "default-engine": "layout.highlightSettings.presets.default-engine.label",
-  "baseline-none": "layout.highlightSettings.presets.baseline-none.label",
-  "lit-default": "layout.highlightSettings.presets.lit-default.label",
-  "complexlit-default": "layout.highlightSettings.presets.complexlit-default.label",
-  "terrain-lit-default": "layout.highlightSettings.presets.terrain-lit-default.label",
-  "lit-lightmapped": "layout.highlightSettings.presets.lit-lightmapped.label",
-  "lit-forwardplus": "layout.highlightSettings.presets.lit-forwardplus.label",
-  "lit-deferred-decals": "layout.highlightSettings.presets.lit-deferred-decals.label",
-  "lit-reflection-probes": "layout.highlightSettings.presets.lit-reflection-probes.label",
-  "lit-dots-instanced": "layout.highlightSettings.presets.lit-dots-instanced.label",
-  "lit-motion-vectors": "layout.highlightSettings.presets.lit-motion-vectors.label",
-  "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.label",
-  "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.label",
-  custom: "layout.highlightSettings.presets.custom.label",
-};
-
-const HIGHLIGHT_SECTION_TITLE_KEY_BY_ID: Record<
-  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
-  Parameters<typeof getViewerV2Text>[1]
-> = {
-  "current-context": "layout.highlightSettings.sections.currentContext.title",
-  "urp-lighting": "layout.highlightSettings.sections.urpLighting.title",
-  "gi-probe": "layout.highlightSettings.sections.giProbe.title",
-  "material-surface": "layout.highlightSettings.sections.materialSurface.title",
-  "engine-platform": "layout.highlightSettings.sections.enginePlatform.title",
-  "saved-custom": "layout.highlightSettings.sections.savedCustom.title",
-};
-
-const HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID: Record<
-  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
-  Parameters<typeof getViewerV2Text>[1]
-> = {
-  "current-context": "layout.highlightSettings.sections.currentContext.description",
-  "urp-lighting": "layout.highlightSettings.sections.urpLighting.description",
-  "gi-probe": "layout.highlightSettings.sections.giProbe.description",
-  "material-surface": "layout.highlightSettings.sections.materialSurface.description",
-  "engine-platform": "layout.highlightSettings.sections.enginePlatform.description",
-  "saved-custom": "layout.highlightSettings.sections.savedCustom.description",
-};
-
-const HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID: Record<
-  "current-context" | "saved-custom",
-  Parameters<typeof getViewerV2Text>[1]
-> = {
-  "current-context": "layout.highlightSettings.sections.currentContext.empty",
-  "saved-custom": "layout.highlightSettings.sections.savedCustom.empty",
-};
-
-const HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID: Record<
-  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
-  Parameters<typeof getViewerV2Text>[1]
-> = {
-  "current-context": "layout.highlightSettings.macroDescription.currentContext",
-  "urp-lighting": "layout.highlightSettings.macroDescription.urpLighting",
-  "gi-probe": "layout.highlightSettings.macroDescription.giProbe",
-  "material-surface": "layout.highlightSettings.macroDescription.materialSurface",
-  "engine-platform": "layout.highlightSettings.macroDescription.enginePlatform",
-  "saved-custom": "layout.highlightSettings.macroDescription.savedCustom",
-};
-
-function getHighlightPresetLabel(state: RuntimeState, presetId: HighlightMacroPresetId): string {
-  return text(state, HIGHLIGHT_PRESET_LABEL_KEY_BY_ID[presetId]);
-}
-
-function createHighlightSettingsSwitch(
-  state: RuntimeState,
-  enabled: boolean,
-  disabled: boolean,
-  ariaLabel: string,
-  onClick: () => void | Promise<void>,
-): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "shader-viewer-v2-switch";
-  button.disabled = disabled;
-  button.setAttribute("aria-label", ariaLabel);
-  button.setAttribute("aria-pressed", enabled ? "true" : "false");
-  button.classList.toggle("is-enabled", enabled);
-
-  const track = document.createElement("span");
-  track.className = "shader-viewer-v2-switch-track";
-  const thumb = document.createElement("span");
-  thumb.className = "shader-viewer-v2-switch-thumb";
-  track.appendChild(thumb);
-
-  const label = document.createElement("span");
-  label.className = "shader-viewer-v2-switch-label";
-  label.textContent = text(state, enabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
-
-  button.appendChild(track);
-  button.appendChild(label);
-  button.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void onClick();
-  });
-  return button;
-}
-
-function renderHighlightMacroControls(state: RuntimeState): void {
-  syncHighlightMacroPresetId(state);
-
-  const presetSelectEl = state.layout.highlightSettingsPresetSelectEl;
-  const nextPresetOptions = [
-    { presetId: "default-engine" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "default-engine") },
-    { presetId: "baseline-none" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "baseline-none") },
-    { presetId: "custom" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "custom") },
-    ...HIGHLIGHT_MACRO_PRESETS
-      .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none")
-      .map((preset) => ({ presetId: preset.presetId as HighlightMacroPresetId, label: getHighlightPresetLabel(state, preset.presetId) })),
-  ];
-  const currentOptionsKey = nextPresetOptions.map((option) => `${option.presetId}:${option.label}`).join("|");
-  if ((presetSelectEl.dataset.renderKey || "") !== currentOptionsKey) {
-    presetSelectEl.replaceChildren();
-    for (const option of nextPresetOptions) {
-      const optionEl = document.createElement("option");
-      optionEl.value = option.presetId;
-      optionEl.textContent = option.label;
-      presetSelectEl.appendChild(optionEl);
-    }
-    presetSelectEl.dataset.renderKey = currentOptionsKey;
-  }
-  presetSelectEl.value = state.highlightMacroPresetId;
-  presetSelectEl.disabled = state.highlightAnalysisBusy;
-
-  const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
-  sectionsEl.replaceChildren();
-  const contextMacroSet = new Set(state.highlightContextMacros);
-  const savedCustomMacros = normalizeMacroTokenList(
-    [...state.highlightSavedCustomMacros].filter((name) => !contextMacroSet.has(name)),
-  );
-
-  for (const sectionId of HIGHLIGHT_MACRO_SECTION_ORDER) {
-    let macroNames: string[] = [];
-    if (sectionId === "current-context") {
-      macroNames = normalizeMacroTokenList(state.highlightContextMacros.filter((name) => !isBuiltInHighlightMacro(name)));
-    } else if (sectionId === "saved-custom") {
-      macroNames = savedCustomMacros;
-    } else {
-      macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
-    }
-
-    const sectionEl = document.createElement("section");
-    sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
-
-    const headEl = document.createElement("div");
-    headEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
-    const titleEl = document.createElement("p");
-    titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
-    titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[sectionId]);
-    const descriptionEl = document.createElement("p");
-    descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
-    descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
-    headEl.appendChild(titleEl);
-    headEl.appendChild(descriptionEl);
-    sectionEl.appendChild(headEl);
-
-    if (sectionId === "current-context" && state.highlightContextSourceFileIds.length > 0) {
-      const sourceSummaryEl = document.createElement("p");
-      sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
-      sourceSummaryEl.textContent = text(state, "layout.highlightSettings.sections.currentContext.sources", {
-        count: state.highlightContextSourceFileIds.length,
-        files: state.highlightContextSourceFileIds.join(", "),
-      });
-      sectionEl.appendChild(sourceSummaryEl);
-    }
-
-    if (macroNames.length === 0) {
-      if (sectionId === "current-context" || sectionId === "saved-custom") {
-        const emptyEl = document.createElement("p");
-        emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
-        emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID[sectionId]);
-        sectionEl.appendChild(emptyEl);
-      }
-      sectionsEl.appendChild(sectionEl);
-      continue;
-    }
-
-    const listEl = document.createElement("div");
-    listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
-    const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID[sectionId]);
-    for (const macroName of macroNames) {
-      const rowEl = document.createElement("div");
-      rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
-
-      const copyEl = document.createElement("div");
-      copyEl.className = "shader-viewer-v2-highlight-settings-copy";
-      const rowTitleEl = document.createElement("p");
-      rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
-      rowTitleEl.textContent = macroName;
-      const rowDescriptionEl = document.createElement("p");
-      rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
-      rowDescriptionEl.textContent = rowDescription;
-      copyEl.appendChild(rowTitleEl);
-      copyEl.appendChild(rowDescriptionEl);
-
-      const enabled = state.highlightEnabledMacros.has(macroName);
-      const toggleEl = createHighlightSettingsSwitch(
-        state,
-        enabled,
-        state.highlightAnalysisBusy,
-        text(state, "layout.highlightSettings.macros.toggle.aria", { macro: macroName }),
-        () => toggleHighlightMacro(state, macroName),
-      );
-
-      rowEl.appendChild(copyEl);
-      rowEl.appendChild(toggleEl);
-      listEl.appendChild(rowEl);
-    }
-    sectionEl.appendChild(listEl);
-    sectionsEl.appendChild(sectionEl);
-  }
-}
-
-function positionHighlightSettingsPopover(state: RuntimeState): void {
-  const popover = state.layout.highlightSettingsPopoverEl;
-  const anchor = state.layout.highlightSettingsButtonEl;
-  if (popover.hidden) return;
-
-  const rootRect = state.root.getBoundingClientRect();
-  const anchorRect = anchor.getBoundingClientRect();
-  const gap = 10;
-  const margin = 12;
-  const maxLeft = Math.max(margin, state.root.clientWidth - popover.offsetWidth - margin);
-  const preferredLeft = anchorRect.right - rootRect.left - popover.offsetWidth;
-  const fallbackTop = anchorRect.top - rootRect.top - popover.offsetHeight - gap;
-  const preferredTop = anchorRect.bottom - rootRect.top + gap;
-  const maxTop = Math.max(margin, state.root.clientHeight - popover.offsetHeight - margin);
-
-  const left = clamp(preferredLeft, margin, maxLeft);
-  const top = preferredTop <= maxTop ? preferredTop : Math.max(margin, fallbackTop);
-
-  popover.style.left = `${Math.round(left)}px`;
-  popover.style.top = `${Math.round(top)}px`;
-}
-
-async function refreshHighlightMacroContextCatalog(state: RuntimeState): Promise<void> {
-  const currentFileId = state.documentState.currentFileId;
-  if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
-    state.highlightContextMacros = [];
-    state.highlightContextSourceFileIds = [];
-    syncHighlightSettingsUi(state);
-    return;
-  }
-  try {
-    await flushPendingDocumentUpdate(state, currentFileId);
-    const catalog = await state.lsClient.request("getMacroControlCatalog", { fileId: currentFileId }, {
-      requestKey: "highlight-macro-catalog",
-      dropStale: true,
-    });
-    state.highlightContextMacros = normalizeMacroTokenList(
-      catalog.contextMacros.filter((name) => !isBuiltInHighlightMacro(name)),
-    );
-    state.highlightContextSourceFileIds = [...catalog.sourceFileIds];
-    rememberSavedCustomHighlightMacros(state, state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)));
-    syncHighlightSettingsUi(state);
-  } catch (error) {
-    if (isLsRequestCancelledError(error)) return;
-    console.warn("[shader-viewer-v2] getMacroControlCatalog failed", { fileId: currentFileId, error });
-  }
-}
-
-function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: string): string {
-  const version = state.modelVersionByFileId.get(fileId) || 1;
-  const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
-  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}`;
-}
-
-async function warmHighlightAnalysisForFile(state: RuntimeState, fileId: string): Promise<void> {
-  if (!fileId || !state.documentState.filesById.has(fileId)) {
-    return;
-  }
-  if (state.preciseBranchTrackingEnabled) {
-    await preloadIncludeDocumentsForFile(state, fileId);
-  }
-  await flushPendingDocumentUpdate(state, fileId);
-  bumpHighlightAnalysisProgressCount(state);
-  if (!state.modelByFileId.has(fileId)) {
-    return;
-  }
-  const diagnostics = await state.lsClient.request("getDiagnostics", { fileId });
-  bumpHighlightAnalysisProgressCount(state);
-  state.diagnosticsByFileId.set(fileId, diagnostics);
-  applyDiagnosticsForFile(state, fileId);
-  state.highlightAnalysisWarmedKeyByFileId.set(fileId, buildHighlightAnalysisWarmupKey(state, fileId));
-  if (state.documentState.currentFileId !== fileId) {
-    return;
-  }
-  await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
-  state.semanticTokenCacheByFileId.clear();
-  refreshSemanticTokensForActiveModel(state);
-}
-
-function requestHighlightAnalysisWarmupForFile(state: RuntimeState, fileId: string): void {
-  if (!state.preciseBranchTrackingEnabled) {
-    state.highlightAnalysisWarmupPendingFileId = null;
-    return;
-  }
-  if (!fileId || !state.documentState.filesById.has(fileId)) {
-    return;
-  }
-
-  const currentWarmKey = buildHighlightAnalysisWarmupKey(state, fileId);
-  if (state.highlightAnalysisWarmedKeyByFileId.get(fileId) === currentWarmKey) {
-    return;
-  }
-
-  state.highlightAnalysisWarmupPendingFileId = fileId;
-  if (state.highlightAnalysisWarmupRunner) {
-    return;
-  }
-
-  state.highlightAnalysisWarmupRunner = (async () => {
-    try {
-      while (state.highlightAnalysisWarmupPendingFileId) {
-        const nextFileId = state.highlightAnalysisWarmupPendingFileId;
-        state.highlightAnalysisWarmupPendingFileId = null;
-        if (!nextFileId || !state.preciseBranchTrackingEnabled) {
-          continue;
-        }
-        if (state.documentState.currentFileId !== nextFileId) {
-          continue;
-        }
-
-        const nextWarmKey = buildHighlightAnalysisWarmupKey(state, nextFileId);
-        if (state.highlightAnalysisWarmedKeyByFileId.get(nextFileId) === nextWarmKey) {
-          continue;
-        }
-
-        while (state.highlightAnalysisBusy) {
-          await delay(30);
-        }
-        if (!state.preciseBranchTrackingEnabled || state.documentState.currentFileId !== nextFileId) {
-          continue;
-        }
-
-        try {
-          await runWithHighlightAnalysisBusyUi(state, async () => {
-            await warmHighlightAnalysisForFile(state, nextFileId);
-          }, {
-            trackProgress: true,
-            popupMode: "auto",
-          });
-        } catch (error) {
-          console.warn("[shader-viewer-v2] highlight warm-up failed", { fileId: nextFileId, error });
-        }
-      }
-    } finally {
-      state.highlightAnalysisWarmupRunner = null;
-      if (state.highlightAnalysisWarmupPendingFileId) {
-        requestHighlightAnalysisWarmupForFile(state, state.highlightAnalysisWarmupPendingFileId);
-      }
-    }
-  })();
-}
-
-async function syncHighlightAnalysisModeToWorker(
-  state: RuntimeState,
-  options?: {
-    preloadIncludes?: boolean;
-    progressToken?: string | null;
-  },
-): Promise<void> {
-  const currentFileId = state.documentState.currentFileId;
-  if (currentFileId && options?.preloadIncludes) {
-    await preloadIncludeDocumentsForFile(state, currentFileId);
-  }
-  if (currentFileId) {
-    await flushPendingDocumentUpdate(state, currentFileId);
-  }
-
-  state.inactiveBranchRangesByFileId.clear();
-  clearAllInactiveBranchRangeDecorations(state);
-  state.projectConfigInFlight = true;
-  state.projectConfigEpoch += 1;
-  try {
-    await state.lsClient.request("setHighlightAnalysisMode", {
-      preciseBranchTracking: state.preciseBranchTrackingEnabled,
-      progressToken: options?.progressToken || null,
-    });
-  } finally {
-    state.projectConfigInFlight = false;
-    state.projectConfigEpoch += 1;
-  }
-
-  if (currentFileId && state.modelByFileId.has(currentFileId)) {
-    const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
-    state.diagnosticsByFileId.set(currentFileId, diagnostics);
-    applyDiagnosticsForFile(state, currentFileId);
-    await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
-    state.highlightAnalysisWarmedKeyByFileId.set(currentFileId, buildHighlightAnalysisWarmupKey(state, currentFileId));
-  }
-
-  state.semanticTokenCacheByFileId.clear();
-  refreshSemanticTokensForActiveModel(state);
-}
-
-async function syncExternalHighlightMacrosToWorker(
-  state: RuntimeState,
-  options?: {
-    preloadIncludes?: boolean;
-    progressToken?: string | null;
-  },
-): Promise<void> {
-  const currentFileId = state.documentState.currentFileId;
-  if (currentFileId && options?.preloadIncludes) {
-    await preloadIncludeDocumentsForFile(state, currentFileId);
-  }
-  if (currentFileId) {
-    await flushPendingDocumentUpdate(state, currentFileId);
-  }
-
-  state.inactiveBranchRangesByFileId.clear();
-  clearAllInactiveBranchRangeDecorations(state);
-  state.projectConfigInFlight = true;
-  state.projectConfigEpoch += 1;
-  try {
-    await state.lsClient.request("setExternalMacros", {
-      enabledMacros: getEnabledHighlightMacroList(state),
-      progressToken: options?.progressToken || null,
-    });
-  } finally {
-    state.projectConfigInFlight = false;
-    state.projectConfigEpoch += 1;
-  }
-
-  if (currentFileId && state.modelByFileId.has(currentFileId)) {
-    const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
-    state.diagnosticsByFileId.set(currentFileId, diagnostics);
-    applyDiagnosticsForFile(state, currentFileId);
-    await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
-    state.highlightAnalysisWarmedKeyByFileId.set(currentFileId, buildHighlightAnalysisWarmupKey(state, currentFileId));
-  }
-
-  state.semanticTokenCacheByFileId.clear();
-  refreshSemanticTokensForActiveModel(state);
-}
-
-async function commitHighlightMacroSelection(
-  state: RuntimeState,
-  nextEnabledMacros: Iterable<unknown>,
-  options?: {
-    nextSavedCustomMacros?: Iterable<unknown>;
-    statusText?: string | null;
-  },
-): Promise<void> {
-  const previousEnabled = new Set(state.highlightEnabledMacros);
-  const previousSavedCustom = new Set(state.highlightSavedCustomMacros);
-  const previousPresetId = state.highlightMacroPresetId;
-  const normalizedEnabled = normalizeHighlightMacroSet(nextEnabledMacros);
-  const savedCustom = options?.nextSavedCustomMacros
-    ? normalizeHighlightMacroSet(options.nextSavedCustomMacros)
-    : new Set(previousSavedCustom);
-
-  state.highlightEnabledMacros = normalizedEnabled;
-  state.highlightSavedCustomMacros = new Set(
-    [...savedCustom].filter((name) => !isBuiltInHighlightMacro(name)),
-  );
-  rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
-  syncHighlightMacroPresetId(state);
-  syncHighlightSettingsUi(state);
-
-  try {
-    await runWithHighlightAnalysisBusyUi(state, async () => {
-      await syncExternalHighlightMacrosToWorker(state, {
-        preloadIncludes: state.preciseBranchTrackingEnabled,
-        progressToken: state.highlightAnalysisProgressToken,
-      });
-    }, {
-      trackProgress: state.preciseBranchTrackingEnabled,
-      popupMode: "immediate",
-    });
-    persistHighlightMacroSettings(state);
-    if (options?.statusText) {
-      setStatus(state, options.statusText);
-    }
-  } catch (error) {
-    state.highlightEnabledMacros = previousEnabled;
-    state.highlightSavedCustomMacros = previousSavedCustom;
-    state.highlightMacroPresetId = previousPresetId;
-    syncHighlightSettingsUi(state);
-    throw error;
-  }
-}
-
-async function applyHighlightMacroPreset(
-  state: RuntimeState,
-  presetId: Exclude<HighlightMacroPresetId, "custom">,
-): Promise<void> {
-  try {
-    await commitHighlightMacroSelection(state, resolveHighlightPresetMacros(presetId), {
-      statusText: text(state, "status.highlightSettings.macros.presetApplied", {
-        preset: getHighlightPresetLabel(state, presetId),
-      }),
-    });
-  } catch (error) {
-    console.warn("[shader-viewer-v2] highlight preset apply failed", { presetId, error });
-    setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
-      reason: error instanceof Error ? error.message : String(error),
-    }));
-  }
-}
-
-async function toggleHighlightMacro(state: RuntimeState, macroName: string): Promise<void> {
-  const next = new Set(state.highlightEnabledMacros);
-  if (next.has(macroName)) next.delete(macroName);
-  else next.add(macroName);
-  try {
-    await commitHighlightMacroSelection(state, next);
-  } catch (error) {
-    console.warn("[shader-viewer-v2] highlight macro toggle failed", { macroName, error });
-    setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
-      reason: error instanceof Error ? error.message : String(error),
-    }));
-  }
-}
-
-async function exportHighlightMacroSettings(state: RuntimeState): Promise<void> {
-  triggerFileDownload(
-    HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
-    JSON.stringify(serializeHighlightMacroSettings(state), null, 2),
-    "application/json;charset=utf-8",
-  );
-  setStatus(state, text(state, "status.highlightSettings.macros.exported", {
-    count: getEnabledHighlightMacroList(state).length,
-  }));
-}
-
-async function importHighlightMacroSettings(state: RuntimeState, file: File | null | undefined): Promise<void> {
-  if (!file) return;
-  try {
-    const raw = await file.text();
-    const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
-    const enabledMacros = normalizeMacroTokenList(parsed?.enabledMacros || []);
-    const savedCustomMacros = normalizeMacroTokenList([
-      ...(parsed?.savedCustomMacros || []),
-      ...enabledMacros,
-    ]);
-    await commitHighlightMacroSelection(state, enabledMacros, {
-      nextSavedCustomMacros: savedCustomMacros,
-      statusText: text(state, "status.highlightSettings.macros.imported", {
-        count: enabledMacros.length,
-      }),
-    });
-  } catch (error) {
-    console.warn("[shader-viewer-v2] highlight macro import failed", { error });
-    setStatus(state, text(state, "status.highlightSettings.macros.importFailed", {
-      reason: error instanceof Error ? error.message : String(error),
-    }));
-  }
-}
-
-function syncHighlightSettingsUi(state: RuntimeState): void {
-  const isOpen = state.highlightSettingsPopoverOpen;
-  const preciseEnabled = state.preciseBranchTrackingEnabled;
-  const storedDimEnabled = state.inactiveSemanticDimmingEnabled;
-  const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
-  const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
-  const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
-  const button = state.layout.highlightSettingsButtonEl;
-  const precisionToggle = state.layout.highlightSettingsPrecisionToggleEl;
-  const precisionToggleState = state.layout.highlightSettingsPrecisionToggleStateEl;
-  const toggle = state.layout.highlightSettingsToggleEl;
-  const toggleState = state.layout.highlightSettingsToggleStateEl;
-  const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
-  const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
-  const popover = state.layout.highlightSettingsPopoverEl;
-
-  button.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  button.classList.toggle("is-active", isOpen);
-  precisionToggle.setAttribute("aria-pressed", preciseEnabled ? "true" : "false");
-  precisionToggle.classList.toggle("is-enabled", preciseEnabled);
-  precisionToggle.disabled = state.highlightAnalysisBusy;
-  precisionToggleState.textContent = text(
-    state,
-    preciseEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-  );
-  toggle.setAttribute("aria-pressed", storedDimEnabled ? "true" : "false");
-  toggle.classList.toggle("is-enabled", storedDimEnabled);
-  toggle.classList.toggle("is-suspended", !preciseEnabled && storedDimEnabled);
-  toggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
-  toggleState.textContent = text(
-    state,
-    storedDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-  );
-  rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
-  rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
-  rangeToggle.classList.toggle("is-suspended", !preciseEnabled && storedRangeDimEnabled);
-  rangeToggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
-  rangeToggleState.textContent = text(
-    state,
-    storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-  );
-  state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
-  state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
-  state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
-  state.layout.highlightSettingsImportInputEl.disabled = state.highlightAnalysisBusy;
-  popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
-  popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
-  state.root.dataset.preciseBranchTracking = preciseEnabled ? "true" : "false";
-  state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
-  state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
-  renderHighlightMacroControls(state);
-  popover.hidden = !isOpen;
-  if (isOpen) {
-    positionHighlightSettingsPopover(state);
-  } else {
-    popover.style.removeProperty("left");
-    popover.style.removeProperty("top");
-  }
-}
-
-async function applyInactiveSemanticDimmingSetting(
-  state: RuntimeState,
-  enabled: boolean,
-  options?: { persist?: boolean; announce?: boolean },
-): Promise<void> {
-  const nextEnabled = !!enabled;
-  const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
-  const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-  state.inactiveSemanticDimmingEnabled = nextEnabled;
-  const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-  state.root.dataset.semanticInactiveDimming = nextEffective ? "true" : "false";
-  if (options?.persist !== false) {
-    persistInactiveSemanticDimmingEnabled(nextEnabled);
-  }
-  if (previousEffective !== nextEffective) {
-    registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
-  }
-  syncHighlightSettingsUi(state);
-  if (changed && options?.announce !== false) {
-    setStatus(
-      state,
-      text(state, nextEnabled ? "status.highlightSettings.inactiveDim.enabled" : "status.highlightSettings.inactiveDim.disabled"),
-    );
-  }
-}
-
-async function applyInactiveBranchRangeDimmingSetting(
-  state: RuntimeState,
-  enabled: boolean,
-  options?: { persist?: boolean; announce?: boolean },
-): Promise<void> {
-  const nextEnabled = !!enabled;
-  const changed = state.inactiveBranchRangeDimmingEnabled !== nextEnabled;
-  state.inactiveBranchRangeDimmingEnabled = nextEnabled;
-  state.root.dataset.inactiveBranchRangeDimming = nextEnabled ? "true" : "false";
-  if (options?.persist !== false) {
-    persistInactiveBranchRangeDimmingEnabled(nextEnabled);
-  }
-  if (!nextEnabled) {
-    clearAllInactiveBranchRangeDecorations(state);
-  } else {
-    await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
-  }
-  syncHighlightSettingsUi(state);
-  if (changed && options?.announce !== false) {
-    setStatus(
-      state,
-      text(
-        state,
-        nextEnabled
-          ? "status.highlightSettings.inactiveRange.enabled"
-          : "status.highlightSettings.inactiveRange.disabled",
-      ),
-    );
-  }
-}
-
-async function applyPreciseBranchTrackingSetting(
-  state: RuntimeState,
-  enabled: boolean,
-  options?: { persist?: boolean; announce?: boolean },
-): Promise<void> {
-  const nextEnabled = !!enabled;
-  const changed = state.preciseBranchTrackingEnabled !== nextEnabled;
-  if (!changed) {
-    syncHighlightSettingsUi(state);
-    return;
-  }
-
-  const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-  state.preciseBranchTrackingEnabled = nextEnabled;
-  state.root.dataset.preciseBranchTracking = nextEnabled ? "true" : "false";
-
-  try {
-    await runWithHighlightAnalysisBusyUi(state, async () => {
-      await syncHighlightAnalysisModeToWorker(state, {
-        preloadIncludes: nextEnabled,
-        progressToken: state.highlightAnalysisProgressToken,
-      });
-    }, {
-      trackProgress: nextEnabled,
-      popupMode: "immediate",
-    });
-  } catch (error) {
-    state.preciseBranchTrackingEnabled = !nextEnabled;
-    state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
-    syncHighlightSettingsUi(state);
-    console.warn("[shader-viewer-v2] highlight precision mode update failed", { error });
-    setStatus(state, text(state, "status.highlightSettings.macros.updateFailed", {
-      reason: error instanceof Error ? error.message : String(error),
-    }));
-    return;
-  }
-
-  if (options?.persist !== false) {
-    persistPreciseBranchTrackingEnabled(nextEnabled);
-  }
-  const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-  if (previousEffective !== nextEffective) {
-    registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
-  }
-  syncHighlightSettingsUi(state);
-  await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
-  if (options?.announce !== false) {
-    setStatus(
-      state,
-      text(
-        state,
-        nextEnabled
-          ? "status.highlightSettings.preciseTracking.enabled"
-          : "status.highlightSettings.preciseTracking.disabled",
-      ),
-    );
-  }
-}
-
-function setHighlightSettingsPopoverOpen(state: RuntimeState, open: boolean): void {
-  const nextOpen = !!open;
-  const wasOpen = state.highlightSettingsPopoverOpen;
-  state.highlightSettingsPopoverOpen = nextOpen;
-  syncHighlightSettingsUi(state);
-  if (nextOpen) {
-    void refreshHighlightMacroContextCatalog(state);
-    window.requestAnimationFrame(() => {
-      if (state.highlightSettingsPopoverOpen) {
-        state.layout.highlightSettingsPrecisionToggleEl.focus({ preventScroll: true });
-      }
-    });
-    return;
-  }
-  if (!wasOpen) return;
-  const activeEl = document.activeElement;
-  if (activeEl instanceof HTMLElement && state.layout.highlightSettingsPopoverEl.contains(activeEl)) {
-    state.layout.highlightSettingsButtonEl.focus({ preventScroll: true });
-  }
-}
-
-function isHighlightSettingsPopoverTarget(state: RuntimeState, target: EventTarget | null): boolean {
-  return target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
-}
-
-function loadStoredEditorZoomPercent(): number {
-  try {
-    return normalizeEditorZoomPercent(window.localStorage.getItem(EDITOR_ZOOM_STORAGE_KEY));
-  } catch {
-    return DEFAULT_EDITOR_ZOOM_PERCENT;
-  }
-}
-
-function storeEditorZoomPercent(percent: number): void {
-  try {
-    window.localStorage.setItem(EDITOR_ZOOM_STORAGE_KEY, String(normalizeEditorZoomPercent(percent)));
-  } catch {
-    // Ignore storage errors in private mode/restricted environments.
-  }
-}
-
 function syncEditorZoomUi(state: RuntimeState): void {
   state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
   state.layout.zoomOutEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
@@ -3818,24 +2620,6 @@ function setEditorZoomPercent(
     storeEditorZoomPercent(normalized);
   }
   syncEditorZoomUi(state);
-}
-
-function collectTransitiveIncludeTargets(
-  includeTargetsBySource: Map<string, Set<string>>,
-  rootFileId: string,
-  maxTargets = 220,
-): string[] {
-  const out = new Set<string>();
-  const queue = [...(includeTargetsBySource.get(rootFileId) || [])];
-  while (queue.length > 0 && out.size < maxTargets) {
-    const next = queue.shift() || "";
-    if (!next || out.has(next)) continue;
-    out.add(next);
-    const children = includeTargetsBySource.get(next);
-    if (!children) continue;
-    for (const child of children) queue.push(child);
-  }
-  return [...out];
 }
 
 function applyEditorModeState(state: RuntimeState, announce = false): void {
@@ -4024,65 +2808,95 @@ async function ensureModel(state: RuntimeState, fileId: string): Promise<any> {
   const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
   state.modelByFileId.set(fileId, model);
   state.modelFileIdByUri.set(String(model.uri), fileId);
-  state.modelVersionByFileId.set(fileId, 1);
-  await state.lsClient.request("openDocument", {
+  state.modelVersionByFileId.set(fileId, getModelDocumentVersion(model));
+  await syncDocumentToWorkerTarget(
+    state,
+    {
+      client: state.lsClient,
+      indexedFileIds: state.indexedWorkerDocsByFileId,
+    },
     fileId,
-    language: entry.language,
-    source: String(model.getValue() || ""),
-    version: 1,
-  });
-  state.indexedWorkerDocsByFileId.add(fileId);
+    {
+      snapshot: captureDocumentSnapshotFromModel(state, fileId, model),
+      analysisMode: "fast",
+      force: true,
+    },
+  );
+  markPreciseAnalysisState(state, fileId, "fast-ready", null, state.modelVersionByFileId.get(fileId) || 1);
   return model;
 }
 
-async function ensureWorkerDocumentIndexed(state: RuntimeState, fileId: string): Promise<void> {
-  if (state.indexedWorkerDocsByFileId.has(fileId)) return;
-  if (state.modelByFileId.has(fileId)) {
-    state.indexedWorkerDocsByFileId.add(fileId);
-    return;
-  }
-  const entry = state.documentState.filesById.get(fileId);
-  if (!entry) return;
-  const payload = await loadFilePayload(state, fileId);
-  await state.lsClient.request("openDocument", {
-    fileId,
-    language: entry.language,
-    source: String(payload.source || ""),
-    version: 1,
-  });
-  state.indexedWorkerDocsByFileId.add(fileId);
+type WorkerDocumentSyncTarget = {
+  client: ShaderViewerV2LsClient;
+  indexedFileIds: Set<string>;
+  syncedVersionByFileId?: Map<string, number>;
+};
+
+function getModelDocumentVersion(model: any): number {
+  const version = Number(model?.getVersionId?.() || model?.getAlternativeVersionId?.() || 1);
+  return Number.isFinite(version) && version > 0 ? Math.floor(version) : 1;
 }
 
-async function preloadIncludeDocumentsForFile(state: RuntimeState, fileId: string): Promise<void> {
-  const existing = state.includePreloadPromises.get(fileId);
-  if (existing) return existing;
-  const task = (async () => {
-    const targets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
-      .filter((target) => target !== fileId);
-    const queue = [...targets];
-    const workers = Math.max(1, Math.min(4, queue.length));
-    const jobs = Array.from({ length: workers }, async () => {
-      while (queue.length > 0) {
-        const next = queue.shift() || "";
-        if (!next) continue;
-        try {
-          // Pre-index include chain docs in worker to stabilize member completion/definition.
-          // Keep this detached from Monaco model creation to limit UI memory growth.
-          // eslint-disable-next-line no-await-in-loop
-          await ensureWorkerDocumentIndexed(state, next);
-        } catch (error) {
-          console.warn("[shader-viewer-v2] include preload failed", { fileId: next, error });
-        } finally {
-          bumpHighlightAnalysisProgressCount(state);
-        }
-      }
-    });
-    await Promise.all(jobs);
-  })();
-  state.includePreloadPromises.set(fileId, task);
-  await task.finally(() => {
-    state.includePreloadPromises.delete(fileId);
+function captureDocumentSnapshotFromModel(
+  state: RuntimeState,
+  fileId: string,
+  model: any,
+): LSDocumentSnapshot {
+  const version = getModelDocumentVersion(model);
+  state.modelVersionByFileId.set(fileId, version);
+  return {
+    source: String(model?.getValue?.() || ""),
+    version,
+  };
+}
+
+async function captureDocumentSnapshot(state: RuntimeState, fileId: string): Promise<LSDocumentSnapshot> {
+  const model = state.modelByFileId.get(fileId);
+  if (model) {
+    return captureDocumentSnapshotFromModel(state, fileId, model);
+  }
+  const payload = await loadFilePayload(state, fileId);
+  return {
+    source: String(payload.source || ""),
+    version: 1,
+  };
+}
+
+async function syncDocumentToWorkerTarget(
+  state: RuntimeState,
+  target: WorkerDocumentSyncTarget,
+  fileId: string,
+  options?: {
+    snapshot?: LSDocumentSnapshot | null;
+    analysisMode?: "current" | "fast";
+    force?: boolean;
+  },
+): Promise<void> {
+  const entry = state.documentState.filesById.get(fileId);
+  if (!entry) {
+    return;
+  }
+  const hasModel = state.modelByFileId.has(fileId);
+  const snapshot = options?.snapshot || await captureDocumentSnapshot(state, fileId);
+  const syncedVersion = target.syncedVersionByFileId?.get(fileId) || 0;
+  const isIndexed = target.indexedFileIds.has(fileId);
+  if (!options?.force) {
+    if (!hasModel && isIndexed && !target.syncedVersionByFileId) {
+      return;
+    }
+    if (isIndexed && target.syncedVersionByFileId && syncedVersion >= snapshot.version) {
+      return;
+    }
+  }
+  await target.client.request(isIndexed ? "updateDocument" : "openDocument", {
+    fileId,
+    language: entry.language,
+    source: snapshot.source,
+    version: snapshot.version,
+    analysisMode: options?.analysisMode || "fast",
   });
+  target.indexedFileIds.add(fileId);
+  target.syncedVersionByFileId?.set(fileId, snapshot.version);
 }
 
 async function sendDocumentUpdate(state: RuntimeState, fileId: string): Promise<void> {
@@ -4095,10 +2909,9 @@ async function sendDocumentUpdate(state: RuntimeState, fileId: string): Promise<
     const model = state.modelByFileId.get(fileId);
     const entry = state.documentState.filesById.get(fileId);
     if (!model || !entry) return;
-    const version = (state.modelVersionByFileId.get(fileId) || 0) + 1;
-    state.modelVersionByFileId.set(fileId, version);
     state.inactiveBranchRangesByFileId.delete(fileId);
-    const source = String(model.getValue() || "");
+    const snapshot = captureDocumentSnapshotFromModel(state, fileId, model);
+    const source = snapshot.source;
     safeSessionStorageSet(state.documentState.sessionStoragePrefix + fileId, source);
     if (isVirtualFileId(fileId)) {
       updateVirtualFileSource(state.virtualWorkspace, fileId, source);
@@ -4106,15 +2919,36 @@ async function sendDocumentUpdate(state: RuntimeState, fileId: string): Promise<
       rebuildVirtualIncludeEdgesForFile(state, fileId);
       await syncIncludeGraphToWorker(state);
     }
-    await state.lsClient.request("updateDocument", {
-      fileId,
-      language: entry.language,
-      source,
-      version,
-    });
-    if (state.highlightSettingsPopoverOpen && state.documentState.currentFileId === fileId) {
-      void refreshHighlightMacroContextCatalog(state);
-    }
+    await Promise.all([
+      syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.lsClient,
+          indexedFileIds: state.indexedWorkerDocsByFileId,
+        },
+        fileId,
+        {
+          snapshot,
+          analysisMode: "fast",
+          force: true,
+        },
+      ),
+      syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.preciseAnalysisClient,
+          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+        },
+        fileId,
+        {
+          snapshot,
+          analysisMode: "fast",
+          force: true,
+        },
+      ),
+    ]);
+    requireHighlightController(state).handleDocumentUpdated(fileId);
   })().finally(() => {
     state.updateInFlightByFileId.delete(fileId);
   });
@@ -4129,10 +2963,6 @@ async function flushPendingDocumentUpdate(state: RuntimeState, fileId: string): 
   state.updateTimers.delete(fileId);
   await sendDocumentUpdate(state, fileId);
 }
-
-type MonacoCancellationTokenLike = {
-  isCancellationRequested?: boolean;
-};
 
 type InteractiveRequestSnapshot = {
   fileId: string;
@@ -4185,27 +3015,6 @@ function isInteractiveRequestStale(
     || state.lsClient.getLatestGeneration(snapshot.requestKey) !== snapshot.requestGeneration;
 }
 
-async function prepareInteractiveFileRequest(
-  state: RuntimeState,
-  fileId: string,
-  token: MonacoCancellationTokenLike | null | undefined,
-  options?: {
-    preloadIncludes?: boolean;
-    flushPendingUpdate?: boolean;
-  },
-): Promise<boolean> {
-  if (isCancellationRequested(token)) return false;
-  if (options?.preloadIncludes) {
-    await preloadIncludeDocumentsForFile(state, fileId);
-    if (isCancellationRequested(token)) return false;
-  }
-  if (options?.flushPendingUpdate !== false) {
-    await flushPendingDocumentUpdate(state, fileId);
-    if (isCancellationRequested(token)) return false;
-  }
-  return !isCancellationRequested(token);
-}
-
 async function requestInteractiveLs<M extends InteractiveLsMethod>(
   state: RuntimeState,
   model: any,
@@ -4216,7 +3025,11 @@ async function requestInteractiveLs<M extends InteractiveLsMethod>(
 ): Promise<LSRequestMap[M]["result"] | null> {
   if (isCancellationRequested(token)) return null;
   try {
-    const promise = state.lsClient.request(method, payload, {
+    const payloadWithSnapshot = {
+      ...payload,
+      documentSnapshot: await captureDocumentSnapshot(state, payload.fileId),
+    } as LSRequestMap[M]["payload"];
+    const promise = state.lsClient.request(method, payloadWithSnapshot, {
       cancelToken: token,
       requestKey,
       dropStale: true,
@@ -4224,7 +3037,7 @@ async function requestInteractiveLs<M extends InteractiveLsMethod>(
     const snapshot = captureInteractiveRequestSnapshot(
       state,
       model,
-      payload.fileId,
+      payloadWithSnapshot.fileId,
       requestKey,
       state.lsClient.getLatestGeneration(requestKey),
     );
@@ -4287,140 +3100,6 @@ function applyAllKnownDiagnostics(state: RuntimeState): void {
   for (const fileId of state.modelByFileId.keys()) {
     applyDiagnosticsForFile(state, fileId);
   }
-}
-
-function clearInactiveBranchRangeDecorationsForFile(state: RuntimeState, fileId: string): void {
-  const model = state.modelByFileId.get(fileId);
-  const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
-  if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
-    model.deltaDecorations(previous, []);
-  }
-  state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-}
-
-function clearAllInactiveBranchRangeDecorations(state: RuntimeState): void {
-  const fileIds = new Set<string>([
-    ...state.inactiveBranchRangeDecorationIdsByFileId.keys(),
-    ...state.modelByFileId.keys(),
-  ]);
-  for (const fileId of fileIds) {
-    clearInactiveBranchRangeDecorationsForFile(state, fileId);
-  }
-}
-
-function applyInactiveBranchRangeDecorationsForFile(
-  state: RuntimeState,
-  fileId: string,
-  payload: LSInactiveBranchRangesResponse | null | undefined,
-): void {
-  const model = state.modelByFileId.get(fileId);
-  if (!model || typeof model.deltaDecorations !== "function") {
-    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-    return;
-  }
-  const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
-  if (!isEffectiveInactiveBranchRangeDimmingEnabled(state) || !payload || payload.ranges.length === 0) {
-    const nextIds = model.deltaDecorations(previous, []);
-    if (nextIds.length > 0) {
-      state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
-    } else {
-      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-    }
-    return;
-  }
-
-  const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
-  const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
-  const decorations = payload.ranges
-    .map((range) => {
-      const startLine = clamp(Math.floor(Number(range.startLine || 0)), 1, lineCount);
-      const endLine = clamp(Math.floor(Number(range.endLine || 0)), startLine, lineCount);
-      const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
-      return {
-        range: new state.monaco.Range(startLine, 1, endLine, endColumn),
-        options: {
-          inlineClassName: "shader-viewer-v2-inactive-branch-range",
-          stickiness,
-        },
-      };
-    });
-  const nextIds = model.deltaDecorations(previous, decorations);
-  if (nextIds.length > 0) {
-    state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
-  } else {
-    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-  }
-}
-
-async function requestInactiveBranchRangesForFile(
-  state: RuntimeState,
-  fileId: string,
-): Promise<LSInactiveBranchRangesResponse | null> {
-  if (!fileId || !state.modelByFileId.has(fileId)) {
-    return null;
-  }
-  const requestVersion = state.modelVersionByFileId.get(fileId) || 1;
-  const requestEpoch = state.projectConfigEpoch;
-  const result = await state.lsClient.request("getInactiveBranchRanges", { fileId }, {
-    requestKey: `inactive-branch-ranges:${fileId}`,
-    dropStale: true,
-  });
-  const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
-  if (
-    result.fileId !== fileId
-    || currentVersion !== requestVersion
-    || requestEpoch !== state.projectConfigEpoch
-    || result.docVersion !== currentVersion
-  ) {
-    return null;
-  }
-  return result;
-}
-
-async function refreshInactiveBranchRangeDecorationsForFile(
-  state: RuntimeState,
-  fileId: string,
-  options?: { forceRequest?: boolean },
-): Promise<void> {
-  if (!fileId) {
-    return;
-  }
-  if (!isEffectiveInactiveBranchRangeDimmingEnabled(state)) {
-    clearInactiveBranchRangeDecorationsForFile(state, fileId);
-    return;
-  }
-  const cached = state.inactiveBranchRangesByFileId.get(fileId);
-  const currentVersion = state.modelVersionByFileId.get(fileId) || 1;
-  if (!options?.forceRequest && cached && cached.docVersion === currentVersion) {
-    applyInactiveBranchRangeDecorationsForFile(state, fileId, cached);
-    return;
-  }
-  try {
-    const payload = await requestInactiveBranchRangesForFile(state, fileId);
-    if (!payload) {
-      return;
-    }
-    state.inactiveBranchRangesByFileId.set(fileId, payload);
-    if (state.documentState.currentFileId === fileId) {
-      applyInactiveBranchRangeDecorationsForFile(state, fileId, payload);
-    }
-  } catch (error) {
-    if (!isLsRequestCancelledError(error)) {
-      console.warn("[shader-viewer-v2] getInactiveBranchRanges failed", { fileId, error });
-    }
-  }
-}
-
-async function refreshInactiveBranchRangeDecorationsForActiveFile(
-  state: RuntimeState,
-  options?: { forceRequest?: boolean },
-): Promise<void> {
-  const currentFileId = state.documentState.currentFileId;
-  if (!currentFileId) {
-    clearAllInactiveBranchRangeDecorations(state);
-    return;
-  }
-  await refreshInactiveBranchRangeDecorationsForFile(state, currentFileId, options);
 }
 
 function refreshSemanticTokensForActiveModel(state: RuntimeState): void {
@@ -4525,9 +3204,10 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
 }
 
 async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> {
+  const highlightController = requireHighlightController(state);
   captureActiveEditorCursor(state);
   if (state.highlightSettingsPopoverOpen) {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
   }
   const tabs = state.workbenchState.openTabFileIds;
   const index = tabs.indexOf(fileId);
@@ -4608,13 +3288,13 @@ function focusEditorPosition(
 }
 
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
+  const highlightController = requireHighlightController(state);
   captureActiveEditorCursor(state);
   if (state.highlightSettingsPopoverOpen) {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
   }
-  clearAllInactiveBranchRangeDecorations(state);
+  await highlightController.refreshInactiveRangesForActiveFile();
   const model = await ensureModel(state, fileId);
-  void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
   state.documentState.currentFileId = fileId;
   if (!isGraphPageActive(state)) {
@@ -4652,16 +3332,15 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   });
 
   renderFilesList(state, fileId);
-  if (state.highlightSettingsPopoverOpen) {
-    void refreshHighlightMacroContextCatalog(state);
-  }
   ensureGraphRootDataset(state);
   syncActiveFileQueryParam(state, fileId);
 
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
-  await refreshInactiveBranchRangeDecorationsForFile(state, fileId);
-  requestHighlightAnalysisWarmupForFile(state, fileId);
+  await highlightController.handleActiveFileChanged(fileId, {
+    awaitDecorations: true,
+    refreshContextIfOpen: true,
+  });
   updateNavigationButtons(state);
   persistWorkbenchSessionSnapshot(state);
 }
@@ -4712,15 +3391,19 @@ async function configureProjectState(
   state.projectConfigInFlight = true;
   state.projectConfigEpoch += 1;
   try {
-    await state.lsClient.request("configureProject", {
-      schemaVersion: "4.0",
+    const request = {
+      schemaVersion: "4.0" as const,
       catalog,
       files: toProjectFileDescriptors(state),
       domains: payload.domains,
       types: payload.types,
       bindings: payload.bindings,
       includeGraph: composeIncludeGraph(state),
-    });
+    };
+    await Promise.all([
+      state.lsClient.request("configureProject", request),
+      state.preciseAnalysisClient.request("configureProject", request),
+    ]);
   } finally {
     state.projectConfigInFlight = false;
     state.projectConfigEpoch += 1;
@@ -4865,6 +3548,7 @@ function scheduleProjectSymbolHydration(state: RuntimeState): void {
 }
 
 async function registerProviders(state: RuntimeState): Promise<void> {
+  const highlightController = requireHighlightController(state);
   const monaco = state.monaco;
   const tokenTypeIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenTypes.map((item, index) => [item, index]));
   const tokenModifierIndex = new Map<string, number>(SEMANTIC_TOKEN_LEGEND.tokenModifiers.map((item, index) => [item, index]));
@@ -4939,8 +3623,6 @@ async function registerProviders(state: RuntimeState): Promise<void> {
         if (!fileId) return [];
         const locations = await resolveDefinitionLocationsAtPosition(state, model, fileId, position, {
           source: "provider-definition",
-          preloadIncludes: true,
-          flushPendingUpdate: true,
           cancelToken: token,
           requestKey: `definition:${fileId}`,
         });
@@ -4953,11 +3635,7 @@ async function registerProviders(state: RuntimeState): Promise<void> {
         const fileId = tryGetModelFileId(model, "references");
         if (!fileId) return [];
         const requestKey = `references:${fileId}`;
-        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
-          preloadIncludes: true,
-          flushPendingUpdate: true,
-        });
-        if (!ready) return [];
+        if (!await highlightController.ensureNavigationReady(fileId, token)) return [];
         const locations = await requestInteractiveLs(state, model, requestKey, "getReferences", {
           fileId,
           position: toWorkerPosition(position),
@@ -4971,10 +3649,6 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "hover");
         if (!fileId) return null;
-        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
-          flushPendingUpdate: true,
-        });
-        if (!ready) return null;
         const hover = await requestInteractiveLs(state, model, `hover:${fileId}`, "getHover", {
           fileId,
           position: toWorkerPosition(position),
@@ -4992,11 +3666,6 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
         const fileId = tryGetModelFileId(model, "completion");
         if (!fileId) return { suggestions: [] };
-        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
-          preloadIncludes: true,
-          flushPendingUpdate: true,
-        });
-        if (!ready) return { suggestions: [] };
         const items = await requestInteractiveLs(state, model, `completion:${fileId}`, "getCompletions", {
           fileId,
           position: toWorkerPosition(position),
@@ -5039,10 +3708,6 @@ async function registerProviders(state: RuntimeState): Promise<void> {
       ) => {
         const fileId = tryGetModelFileId(model, "signature-help");
         if (!fileId) return { value: null, dispose: () => {} };
-        const ready = await prepareInteractiveFileRequest(state, fileId, token, {
-          flushPendingUpdate: true,
-        });
-        if (!ready) return { value: null, dispose: () => {} };
         const help = await requestInteractiveLs(state, model, `signature-help:${fileId}`, "getSignatureHelp", {
           fileId,
           position: toWorkerPosition(position),
@@ -5193,22 +3858,15 @@ async function resolveDefinitionLocationsAtPosition(
   position: { lineNumber: number; column: number },
   options?: {
     source?: DefinitionNavigationSource;
-    preloadIncludes?: boolean;
-    flushPendingUpdate?: boolean;
     cancelToken?: MonacoCancellationTokenLike | null;
     requestKey?: string;
   },
 ): Promise<ViewerV2Location[]> {
+  const highlightController = requireHighlightController(state);
   const source = options?.source || "provider-definition";
-  const preloadIncludes = options?.preloadIncludes !== false;
-  const flushPendingUpdate = options?.flushPendingUpdate !== false;
   const cancelToken = options?.cancelToken || null;
   const requestKey = options?.requestKey || `definition:${fileId}`;
-  const ready = await prepareInteractiveFileRequest(state, fileId, cancelToken, {
-    preloadIncludes,
-    flushPendingUpdate,
-  });
-  if (!ready) {
+  if (!await highlightController.ensureNavigationReady(fileId, cancelToken)) {
     return [];
   }
   const locations = await requestInteractiveLs(state, model, requestKey, "getDefinitions", {
@@ -5247,8 +3905,6 @@ async function runGoToDefinitionFromEditor(state: RuntimeState, source: Definiti
   try {
     const locations = await resolveDefinitionLocationsAtPosition(state, model, fileId, position, {
       source,
-      preloadIncludes: true,
-      flushPendingUpdate: true,
     });
     await maybeNavigateToLocation(state, locations, { trackHistory: true });
   } catch (error) {
@@ -5257,6 +3913,7 @@ async function runGoToDefinitionFromEditor(state: RuntimeState, source: Definiti
 }
 
 function registerEditorCommands(state: RuntimeState): void {
+  const highlightController = requireHighlightController(state);
   const monaco = state.monaco;
   const runEditorAction = (actionId: string, payload: unknown = null) => {
     state.editor.trigger("keyboard", actionId, payload);
@@ -5561,7 +4218,7 @@ function registerEditorCommands(state: RuntimeState): void {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      setHighlightSettingsPopoverOpen(state, false);
+      highlightController.setPopoverOpen(false);
       if (isGoDef) {
         runGoToDefinition("editor-keyboard");
       } else if (isHistoryBack) {
@@ -5596,19 +4253,20 @@ function registerEditorCommands(state: RuntimeState): void {
   );
 
   state.layout.navBackEl.addEventListener("click", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     void navigateHistory(state, "back");
   });
   state.layout.navForwardEl.addEventListener("click", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     void navigateHistory(state, "forward");
   });
   updateNavigationButtons(state);
 }
 
 function registerUiBindings(state: RuntimeState): void {
+  const highlightController = requireHighlightController(state);
   state.layout.languageSelectEl.addEventListener("change", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     const nextLocale = parseViewerLocale(state.layout.languageSelectEl.value);
     if (nextLocale === state.locale) return;
     persistWorkbenchSessionSnapshot(state);
@@ -5617,7 +4275,7 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.featureNavEl.addEventListener("click", (event) => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     const target = event.target as HTMLElement | null;
     const link = target?.closest?.("a[data-svv2-feature]") as HTMLAnchorElement | null;
     if (!link) return;
@@ -5631,14 +4289,14 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.indexSearchInputEl.addEventListener("input", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     state.indexQuery = state.layout.indexSearchInputEl.value || "";
     if (!isIndexPageActive(state)) return;
     renderIndexPage(state);
   });
 
   state.layout.indexKindSelectEl.addEventListener("change", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
     if (!isIndexPageActive(state)) return;
     renderIndexPage(state);
@@ -5691,7 +4349,7 @@ function registerUiBindings(state: RuntimeState): void {
   });
 
   state.layout.modeSelectEl.addEventListener("change", () => {
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     if (!isEditWorkspacePageActive(state)) {
       state.uiState.isEditable = false;
       applyEditorModeState(state, false);
@@ -5712,7 +4370,7 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.exportButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     if (isEditWorkspacePageActive(state)) {
       exportWorkspaceZip(state);
       return;
@@ -5726,71 +4384,10 @@ function registerUiBindings(state: RuntimeState): void {
 
   state.layout.shareButtonEl.addEventListener("click", () => {
     hideWorkspaceContextMenu(state);
-    setHighlightSettingsPopoverOpen(state, false);
+    highlightController.setPopoverOpen(false);
     void copyShareLink(state);
   });
-
-  state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    hideWorkspaceContextMenu(state);
-    setHighlightSettingsPopoverOpen(state, !state.highlightSettingsPopoverOpen);
-  });
-
-  state.layout.highlightSettingsCloseEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setHighlightSettingsPopoverOpen(state, false);
-  });
-
-  state.layout.highlightSettingsPrecisionToggleEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void applyPreciseBranchTrackingSetting(state, !state.preciseBranchTrackingEnabled);
-  });
-
-  state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void applyInactiveSemanticDimmingSetting(state, !state.inactiveSemanticDimmingEnabled);
-  });
-
-  state.layout.highlightSettingsRangeToggleEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void applyInactiveBranchRangeDimmingSetting(state, !state.inactiveBranchRangeDimmingEnabled);
-  });
-
-  state.layout.highlightSettingsPresetSelectEl.addEventListener("change", (event) => {
-    event.stopPropagation();
-    const nextPresetId = state.layout.highlightSettingsPresetSelectEl.value as HighlightMacroPresetId;
-    if (nextPresetId === "custom") {
-      syncHighlightSettingsUi(state);
-      return;
-    }
-    void applyHighlightMacroPreset(state, nextPresetId);
-  });
-
-  state.layout.highlightSettingsExportEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void exportHighlightMacroSettings(state);
-  });
-
-  state.layout.highlightSettingsImportEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-    state.layout.highlightSettingsImportInputEl.click();
-  });
-
-  state.layout.highlightSettingsImportInputEl.addEventListener("change", () => {
-    const file = state.layout.highlightSettingsImportInputEl.files?.[0] || null;
-    state.layout.highlightSettingsImportInputEl.value = "";
-    void importHighlightMacroSettings(state, file);
-  });
-
-  state.layout.highlightSettingsPopoverEl.addEventListener("pointerdown", (event) => {
-    event.stopPropagation();
-  });
-  state.layout.highlightSettingsPopoverEl.addEventListener("click", (event) => {
-    event.stopPropagation();
-  });
-  state.layout.highlightSettingsPopoverEl.addEventListener("wheel", (event) => {
-    event.stopPropagation();
-  }, { passive: true });
+  highlightController.registerUiBindings();
 
   state.layout.symbolRetryButtonEl.addEventListener("click", () => {
     void requestProjectSymbolHydration(state);
@@ -5864,24 +4461,13 @@ function registerUiBindings(state: RuntimeState): void {
     if (!state.layout.workspaceContextMenuEl.hidden) {
       hideWorkspaceContextMenu(state);
     }
-    if (!state.layout.highlightSettingsPopoverEl.hidden) {
-      setHighlightSettingsPopoverOpen(state, false);
-    }
   });
 
   window.addEventListener("resize", () => {
     hideWorkspaceContextMenu(state);
-    if (!state.layout.highlightSettingsPopoverEl.hidden) {
-      positionHighlightSettingsPopover(state);
-    }
   });
   window.addEventListener("scroll", (event) => {
     hideWorkspaceContextMenu(state);
-    if (!state.layout.highlightSettingsPopoverEl.hidden) {
-      if (!isHighlightSettingsPopoverTarget(state, event.target)) {
-        positionHighlightSettingsPopover(state);
-      }
-    }
   }, true);
   window.addEventListener("pagehide", () => {
     persistWorkbenchSessionSnapshot(state);
@@ -5892,16 +4478,21 @@ function registerUiBindings(state: RuntimeState): void {
 }
 
 function registerModelSync(state: RuntimeState): void {
+  const highlightController = requireHighlightController(state);
   state.editor.onDidChangeModel(() => {
     const model = state.editor.getModel();
     if (!model) {
-      clearAllInactiveBranchRangeDecorations(state);
+      void highlightController.refreshInactiveRangesForActiveFile();
       return;
     }
     const fileId = getModelFileId(state, model);
+    state.modelVersionByFileId.set(fileId, getModelDocumentVersion(model));
     state.documentState.currentFileId = fileId;
     setFileStatus(state, fileId, model.getLineCount());
-    void refreshInactiveBranchRangeDecorationsForFile(state, fileId);
+    void highlightController.handleActiveFileChanged(fileId, {
+      awaitDecorations: false,
+      refreshContextIfOpen: false,
+    });
   });
 
   state.editor.onDidChangeCursorPosition((event: any) => {
@@ -5925,6 +4516,10 @@ function registerModelSync(state: RuntimeState): void {
     const model = state.editor.getModel();
     if (!model) return;
     const fileId = getModelFileId(state, model);
+    const version = getModelDocumentVersion(model);
+    state.modelVersionByFileId.set(fileId, version);
+    markPreciseAnalysisState(state, fileId, "stale", null, version);
+    state.inactiveBranchRangesByFileId.delete(fileId);
     state.semanticTokenCacheByFileId.delete(fileId);
     debounceUpdateDocument(state, fileId);
   });
@@ -5998,55 +4593,29 @@ function registerEditorZoomControls(state: RuntimeState): void {
   syncEditorZoomUi(state);
 }
 
-function createLanguageServiceWorker(): Worker {
-  // Keep worker entry as a static `new URL()` expression so bundlers emit a JS worker chunk.
-  return new Worker(new URL("./worker/ls-worker.ts", import.meta.url), { type: "module" });
-}
-
 async function mountSingle(root: HTMLElement): Promise<void> {
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
     throw new Error("Missing data-viewer-version for viewer-v2 root.");
   }
-  const locale = parseViewerLocale(root.dataset.locale);
-  root.setAttribute("data-svv2-locale", locale);
-  const localeRoutes = resolveLocaleRouteMap(root);
-  const routePageId = parseViewerV2WorkbenchPageId(root.dataset.workbenchPage) || "code";
-  const workbenchPageRoutes = localeRoutes[locale];
+  const routing = await resolveBootstrapRouting(root);
+  root.setAttribute("data-svv2-locale", routing.locale);
+  const settings = resolveBootstrapSettings(root);
 
   const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
   const catalog = await loadUnityLanguageCatalog(manifest);
   const quickStartGroups = buildQuickStartGroups(manifest.files);
-  const deepLink = parseDeepLinkStateFromUrl();
-  const deepLinkHelpDocId = parseHelpDocIdFromUrl();
-  const preloadedHelpCatalog = parsePreloadedHelpCatalog(root, locale);
-  const helpCatalog = preloadedHelpCatalog || await loadHelpCatalogFallback(locale);
-  const helpDocsById = new Map<string, ViewerHelpDoc>();
-  for (const section of helpCatalog.sections) {
-    for (const doc of section.docs) {
-      helpDocsById.set(doc.docId, doc);
-    }
-  }
-  let activeHelpDocId = deepLinkHelpDocId && helpDocsById.has(deepLinkHelpDocId)
-    ? deepLinkHelpDocId
-    : (helpCatalog.sections.flatMap((section) => section.docs)[0]?.docId || null);
-  const preciseBranchTrackingEnabled = resolvePreciseBranchTrackingEnabled(root);
-  const dimInactiveSemanticTokens = resolveInactiveSemanticDimmingEnabled(root);
-  const dimInactiveBranchRanges = resolveInactiveBranchRangeDimmingEnabled(root);
-  const storedHighlightMacroSettings = readStoredHighlightMacroSettings();
 
   registerShaderV2Languages(monaco, catalog, {
-    dimInactiveSemanticTokens,
+    dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
-  const layout = mountViewerV2Layout(root, locale);
-  const uiState = createInitialUiState(root);
-  const initialZoomPercent = loadStoredEditorZoomPercent();
+  const layout = mountViewerV2Layout(root, routing.locale);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-v2-dark",
     minimap: { enabled: true },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
-    fontSize: editorFontSizeFromZoomPercent(initialZoomPercent),
+    fontSize: editorFontSizeFromZoomPercent(settings.initialZoomPercent),
     scrollBeyondLastLine: false,
     automaticLayout: true,
     mouseWheelZoom: false,
@@ -6057,123 +4626,58 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     insertSpaces: true,
   });
 
-  const lsClient = new ShaderViewerV2LsClient(createLanguageServiceWorker());
-  const documentState = createDocumentState(manifest);
-  const workbenchState = createInitialWorkbenchState();
-  workbenchState.activePageId = routePageId;
-  const virtualWorkspace = createInitialVirtualWorkspaceState(manifest.versionDir);
-  if (routePageId === "edit") {
-    // Pre-sync UI mode before first render pass to avoid initial "View" flash on Workspaces route.
-    uiState.isEditable = true;
-  }
-  const state: RuntimeState = {
+  const workerClients = createWorkerClients();
+  const state = createRuntimeState({
     root,
     monaco,
     editor,
-    locale,
-    localeRoutes,
-    workbenchPageRoutes,
-    helpCatalog,
-    helpDocsById,
-    activeHelpDocId,
+    locale: routing.locale,
+    localeRoutes: routing.localeRoutes,
+    workbenchPageRoutes: routing.workbenchPageRoutes,
+    helpCatalog: routing.helpCatalog,
+    helpDocsById: routing.helpDocsById,
+    activeHelpDocId: routing.activeHelpDocId,
     manifest,
     catalog,
     layout,
-    lsClient,
-    documentState,
-    uiState,
-    workbenchState,
-    modelByFileId: new Map(),
-    modelFileIdByUri: new Map(),
-    modelVersionByFileId: new Map(),
-    filePayloadPromises: new Map(),
-    diagnosticsByFileId: new Map(),
-    updateTimers: new Map(),
-    updateInFlightByFileId: new Map(),
-    indexedWorkerDocsByFileId: new Set(),
-    includeTargetsBySource: new Map(),
-    baseIncludeGraph: manifest.includeGraph || [],
-    includeLiteralToTargets: buildIncludeLiteralTargetIndex(manifest.includeGraph || []),
-    virtualWorkspace,
-    virtualIncludeEdgesBySource: new Map(),
-    includePreloadPromises: new Map(),
-    projectSymbolsReady: false,
-    projectSymbolsFailed: false,
-    projectSymbolHydrationInFlight: false,
-    projectSymbolCount: 0,
-    projectReferenceCount: 0,
-    projectChunkCount: 0,
-    projectIndexEntries: [],
-    indexQueryCache: createSymbolIndexQueryCache(),
-    indexKindOptions: ["all"],
-    indexKindOptionsRenderKey: "",
-    indexQuery: "",
-    indexKindFilter: "all",
-    projectConfigEpoch: 0,
-    projectConfigInFlight: false,
-    semanticTokenCacheByFileId: new Map(),
-    preciseBranchTrackingEnabled,
-    inactiveSemanticDimmingEnabled: dimInactiveSemanticTokens,
-    inactiveBranchRangeDimmingEnabled: dimInactiveBranchRanges,
-    highlightSettingsPopoverOpen: false,
-    highlightMacroPresetId: storedHighlightMacroSettings.presetId,
-    highlightEnabledMacros: new Set(storedHighlightMacroSettings.enabledMacros),
-    highlightSavedCustomMacros: new Set(storedHighlightMacroSettings.savedCustomMacros),
-    highlightContextMacros: [],
-    highlightContextSourceFileIds: [],
-    highlightAnalysisBusy: false,
-    highlightAnalysisPopupTimerId: null,
-    highlightAnalysisPopupShownAt: 0,
-    highlightAnalysisPopupVisible: false,
-    highlightAnalysisProgressToken: null,
-    highlightAnalysisPreloadStepCount: 0,
-    highlightAnalysisRecursiveVisitCount: 0,
-    highlightAnalysisWarmupRunner: null,
-    highlightAnalysisWarmupPendingFileId: null,
-    highlightAnalysisWarmedKeyByFileId: new Map(),
-    inactiveBranchRangesByFileId: new Map(),
-    inactiveBranchRangeDecorationIdsByFileId: new Map(),
-    codeZoomPercent: initialZoomPercent,
-    navBack: [],
-    navForward: [],
-    currentNav: null,
-    tabCursorByFileId: new Map(),
-    workspaceClipboard: null,
-    workspaceSelectedEntryKeys: new Set<VirtualWorkspaceEntryKey>([
-      toWorkspaceFolderSelectionKey(virtualWorkspace.selectedFolderPath || virtualWorkspace.rootPath),
-    ]),
-    workspaceSelectionAnchorKey: toWorkspaceFolderSelectionKey(
-      virtualWorkspace.selectedFolderPath || virtualWorkspace.rootPath,
-    ),
-    workspaceEditModeInitialized: false,
+    lsClient: workerClients.lsClient,
+    preciseAnalysisClient: workerClients.preciseAnalysisClient,
+    routePageId: routing.routePageId,
+    storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
+    preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
+    backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
+    inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
+    inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
     quickStartGroups,
-    graphSelectedFileId: null,
-    graphBootstrapped: false,
-    graphBootstrapPromise: null,
-    docsTocEntries: [],
-    docsTocActiveId: null,
-    docsTocResizeObserver: null,
-  };
+    initialZoomPercent: settings.initialZoomPercent,
+  });
+  const highlightController = createHighlightPreprocessController(state, {
+    text,
+    setStatus,
+    flushPendingDocumentUpdate,
+    captureDocumentSnapshot,
+    syncDocumentToWorkerTarget,
+    applyDiagnosticsForFile,
+    refreshSemanticTokensForActiveModel,
+    registerShaderV2Languages,
+    triggerFileDownload,
+    isLsRequestCancelledError,
+  });
+  highlightControllerByState.set(state, highlightController);
   state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
   state.root.dataset.semanticInactiveDimming = isEffectiveInactiveSemanticDimmingEnabled(state) ? "true" : "false";
   state.root.dataset.inactiveBranchRangeDimming = isEffectiveInactiveBranchRangeDimmingEnabled(state) ? "true" : "false";
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
-  syncHighlightSettingsUi(state);
-  await state.lsClient.request("setPreprocessSnapshotCacheDebugMode", {
-    verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
-  });
-  await state.lsClient.request("setHighlightAnalysisMode", {
-    preciseBranchTracking: state.preciseBranchTrackingEnabled,
-  });
-  await state.lsClient.request("setExternalMacros", {
+  highlightController.syncUi();
+  await initializeWorkerClients(state, {
     enabledMacros: getEnabledHighlightMacroList(state),
-    progressToken: null,
+    verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
   });
   void refreshTopbarCounter(state.layout.topbarCounterEl);
 
-  let preferredDeepLinkFileId = deepLink.fileId;
-  if (deepLink.workspacePayload) {
-    const restored = applyWorkspaceSharePayload(state, deepLink.workspacePayload);
+  let preferredDeepLinkFileId = routing.deepLink.fileId;
+  if (routing.deepLink.workspacePayload) {
+    const restored = applyWorkspaceSharePayload(state, routing.deepLink.workspacePayload);
     if (restored.restored) {
       // Shared workspace links should land in Workspaces with editable context.
       state.workbenchState.activePageId = "edit";
@@ -6185,13 +4689,16 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     } else {
       console.warn("[shader-viewer-v2] workspace share payload decode failed");
     }
-  } else if (deepLink.pageId) {
-    state.workbenchState.activePageId = deepLink.pageId;
+  } else if (routing.deepLink.pageId) {
+    state.workbenchState.activePageId = routing.deepLink.pageId;
   }
   syncActivePageRoutePath(state);
 
   registerVirtualWorkspaceFiles(state);
-  const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId || !!deepLink.line || !!deepLink.col || !!deepLink.workspacePayload;
+  const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
+    || !!routing.deepLink.line
+    || !!routing.deepLink.col
+    || !!routing.deepLink.workspacePayload;
   if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
     const savedSession = readWorkbenchSessionSnapshot(state, state.workbenchState.activePageId);
     if (savedSession) {
@@ -6201,23 +4708,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   rebuildAllVirtualIncludeEdges(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
 
-  lsClient.onDiagnostics((fileId, diagnostics) => {
-    state.inactiveBranchRangesByFileId.delete(fileId);
-    state.diagnosticsByFileId.set(fileId, diagnostics);
-    applyDiagnosticsForFile(state, fileId);
-    if (fileId === state.documentState.currentFileId) {
-      void refreshInactiveBranchRangeDecorationsForFile(state, fileId, { forceRequest: true });
-    }
-  });
-  lsClient.onHighlightAnalysisProgress((payload: LSHighlightAnalysisProgressPayload) => {
-    if (!payload.progressToken || payload.progressToken !== state.highlightAnalysisProgressToken) {
-      return;
-    }
-    state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
-    if (state.highlightAnalysisPopupVisible) {
-      syncHighlightAnalysisLoadingPopup(state);
-    }
-  });
+  highlightController.registerWorkerListeners();
 
   // Load editor first with a lightweight index, then hydrate project symbols in background.
   await configureProjectState(state, catalog, {
@@ -6253,7 +4744,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       preferredDeepLinkFileId = workspaceResolved;
     }
   }
-  const hasExplicitLocationRequest = !!preferredDeepLinkFileId || !!deepLink.line || !!deepLink.col;
+  const hasExplicitLocationRequest = !!preferredDeepLinkFileId
+    || !!routing.deepLink.line
+    || !!routing.deepLink.col;
   const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
     ? state.workbenchState.activeTabFileId
     : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
@@ -6264,7 +4757,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     : null;
 
   if (initialFileId) {
-    await openFile(state, initialFileId, deepLink.line || undefined, deepLink.col || undefined);
+    await openFile(state, initialFileId, routing.deepLink.line || undefined, routing.deepLink.col || undefined);
     applyAllKnownDiagnostics(state);
   } else {
     if (state.workbenchState.activePageId === "code") {

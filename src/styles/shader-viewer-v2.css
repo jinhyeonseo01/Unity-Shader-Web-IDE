@@ -457,6 +457,70 @@
     background: #2d2d30;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group {
+    display: grid;
+    gap: 0.56rem;
+    padding: 0.66rem 0.68rem 0.72rem;
+    border: 1px solid #3c3c3c;
+    border-radius: 0.32rem;
+    background: #2a2a2d;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.56rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-head-copy {
+    display: grid;
+    gap: 0.24rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-title {
+    margin: 0;
+    color: #f1f1f1;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-description {
+    margin: 0;
+    color: #9d9d9d;
+    font-size: 0.69rem;
+    line-height: 1.45;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-toggle {
+    margin-top: -0.04rem;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-children {
+    display: grid;
+    gap: 0.46rem;
+    margin-left: 0.42rem;
+    padding-left: 0.78rem;
+    border-left: 1px solid #3b3b3f;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row--nested {
+    padding: 0.58rem 0.62rem;
+    border-color: #353539;
+    background: #262629;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row--action {
+    align-items: start;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-cache-button {
+    min-width: 8.25rem;
+    margin-top: 0.04rem;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-copy,
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-reserved {
     display: grid;

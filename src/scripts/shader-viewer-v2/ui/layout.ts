@@ -109,12 +109,15 @@ export type ViewerV2Layout = {
   highlightSettingsButtonEl: HTMLButtonElement;
   highlightSettingsPopoverEl: HTMLElement;
   highlightSettingsCloseEl: HTMLButtonElement;
-  highlightSettingsPrecisionToggleEl: HTMLButtonElement;
-  highlightSettingsPrecisionToggleStateEl: HTMLElement;
+  highlightSettingsGroupToggleEl: HTMLButtonElement;
+  highlightSettingsGroupToggleStateEl: HTMLElement;
   highlightSettingsToggleEl: HTMLButtonElement;
   highlightSettingsToggleStateEl: HTMLElement;
+  highlightSettingsBackgroundPrepToggleEl: HTMLButtonElement;
+  highlightSettingsBackgroundPrepToggleStateEl: HTMLElement;
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
+  highlightSettingsClearCacheEl: HTMLButtonElement;
   highlightSettingsPresetSelectEl: HTMLSelectElement;
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
@@ -387,60 +390,95 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           <span class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--inline" data-svv2-icon-highlight-settings-close></span>
         </button>
       </div>
-      <div class="shader-viewer-v2-highlight-settings-row">
-        <div class="shader-viewer-v2-highlight-settings-copy">
-          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.preciseTracking.title")}</p>
-          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.preciseTracking.description")}</p>
+      <section class="shader-viewer-v2-highlight-settings-group">
+        <div class="shader-viewer-v2-highlight-settings-group-head">
+          <div class="shader-viewer-v2-highlight-settings-group-head-copy">
+            <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.preciseTracking.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-group-description">${text("layout.highlightSettings.preciseTracking.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-switch shader-viewer-v2-highlight-settings-group-toggle"
+            data-svv2-highlight-settings-group-toggle
+            aria-label="${text("layout.highlightSettings.preciseTracking.aria")}"
+            aria-pressed="false"
+          >
+            <span class="shader-viewer-v2-switch-track">
+              <span class="shader-viewer-v2-switch-thumb"></span>
+            </span>
+            <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-group-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+          </button>
         </div>
-        <button
-          type="button"
-          class="shader-viewer-v2-switch"
-          data-svv2-highlight-settings-precision-toggle
-          aria-label="${text("layout.highlightSettings.preciseTracking.aria")}"
-          aria-pressed="false"
-        >
-          <span class="shader-viewer-v2-switch-track">
-            <span class="shader-viewer-v2-switch-thumb"></span>
-          </span>
-          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-precision-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-        </button>
-      </div>
-      <div class="shader-viewer-v2-highlight-settings-row">
-        <div class="shader-viewer-v2-highlight-settings-copy">
-          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
-          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
+        <div class="shader-viewer-v2-highlight-settings-group-children">
+          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
+            <div class="shader-viewer-v2-highlight-settings-copy">
+              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.backgroundPreparation.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.backgroundPreparation.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-viewer-v2-switch"
+              data-svv2-highlight-settings-background-toggle
+              aria-label="${text("layout.highlightSettings.backgroundPreparation.aria")}"
+              aria-pressed="false"
+            >
+              <span class="shader-viewer-v2-switch-track">
+                <span class="shader-viewer-v2-switch-thumb"></span>
+              </span>
+              <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-background-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+            </button>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
+            <div class="shader-viewer-v2-highlight-settings-copy">
+              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-viewer-v2-switch"
+              data-svv2-highlight-settings-toggle
+              aria-label="${text("layout.highlightSettings.inactiveDim.aria")}"
+              aria-pressed="false"
+            >
+              <span class="shader-viewer-v2-switch-track">
+                <span class="shader-viewer-v2-switch-thumb"></span>
+              </span>
+              <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+            </button>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
+            <div class="shader-viewer-v2-highlight-settings-copy">
+              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-viewer-v2-switch"
+              data-svv2-highlight-settings-range-toggle
+              aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
+              aria-pressed="false"
+            >
+              <span class="shader-viewer-v2-switch-track">
+                <span class="shader-viewer-v2-switch-thumb"></span>
+              </span>
+              <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+            </button>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested shader-viewer-v2-highlight-settings-row--action">
+            <div class="shader-viewer-v2-highlight-settings-copy">
+              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.cacheClear.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.cacheClear.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-highlight-settings-cache-button"
+              data-svv2-highlight-settings-clear-cache
+            >
+              ${text("layout.highlightSettings.cacheClear.button")}
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          class="shader-viewer-v2-switch"
-          data-svv2-highlight-settings-toggle
-          aria-label="${text("layout.highlightSettings.inactiveDim.aria")}"
-          aria-pressed="false"
-        >
-          <span class="shader-viewer-v2-switch-track">
-            <span class="shader-viewer-v2-switch-thumb"></span>
-          </span>
-          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-        </button>
-      </div>
-      <div class="shader-viewer-v2-highlight-settings-row">
-        <div class="shader-viewer-v2-highlight-settings-copy">
-          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
-          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
-        </div>
-        <button
-          type="button"
-          class="shader-viewer-v2-switch"
-          data-svv2-highlight-settings-range-toggle
-          aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
-          aria-pressed="false"
-        >
-          <span class="shader-viewer-v2-switch-track">
-            <span class="shader-viewer-v2-switch-thumb"></span>
-          </span>
-          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-        </button>
-      </div>
+      </section>
       <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
       <div class="shader-viewer-v2-highlight-settings-controls">
         <div class="shader-viewer-v2-highlight-settings-copy">
@@ -544,12 +582,15 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-button]")!,
     highlightSettingsPopoverEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-popover]")!,
     highlightSettingsCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-close]")!,
-    highlightSettingsPrecisionToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-precision-toggle]")!,
-    highlightSettingsPrecisionToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-precision-toggle-state]")!,
+    highlightSettingsGroupToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-group-toggle]")!,
+    highlightSettingsGroupToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-group-toggle-state]")!,
     highlightSettingsToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-toggle]")!,
     highlightSettingsToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-toggle-state]")!,
+    highlightSettingsBackgroundPrepToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-background-toggle]")!,
+    highlightSettingsBackgroundPrepToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-background-toggle-state]")!,
     highlightSettingsRangeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-range-toggle]")!,
     highlightSettingsRangeToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-range-toggle-state]")!,
+    highlightSettingsClearCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-cache]")!,
     highlightSettingsPresetSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-preset-select]")!,
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,

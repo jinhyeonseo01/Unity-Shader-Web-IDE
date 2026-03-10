@@ -74,6 +74,14 @@ This document keeps only the information needed to understand project architectu
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
 - Bootstrap support modules:
+  - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`

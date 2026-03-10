@@ -1,0 +1,155 @@
+import {
+  HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
+  resolveHighlightPresetMacros,
+  type HighlightMacroPresetId,
+  type PersistedHighlightMacroSettings,
+} from "../highlight-macro-controls";
+import { createPreprocessAnalysisController, type HighlightPreprocessAnalysisDeps, type MonacoCancellationTokenLike } from "./preprocess-analysis-controller";
+import {
+  createHighlightPreprocessUi,
+  getEnabledHighlightMacroList,
+  type HighlightTextFn,
+} from "./highlight-preprocess-ui";
+import type { RuntimeState } from "./runtime-state";
+
+export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
+  triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
+};
+
+export type HighlightPreprocessController = {
+  syncUi: () => void;
+  registerUiBindings: () => void;
+  registerWorkerListeners: () => void;
+  setPopoverOpen: (open: boolean) => void;
+  isPopoverTarget: (target: EventTarget | null) => boolean;
+  handleActiveFileChanged: (
+    fileId: string,
+    options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
+  ) => Promise<void>;
+  handleDocumentUpdated: (fileId: string) => void;
+  ensureNavigationReady: (
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<boolean>;
+  refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+};
+
+function getHighlightPresetLabel(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  presetId: HighlightMacroPresetId,
+): string {
+  return text(state, `layout.highlightSettings.presets.${presetId}.label` as Parameters<HighlightTextFn>[1]);
+}
+
+export function createHighlightPreprocessController(
+  state: RuntimeState,
+  deps: HighlightPreprocessControllerDeps,
+): HighlightPreprocessController {
+  let syncUi = () => {};
+  const analysis = createPreprocessAnalysisController(state, {
+    ...deps,
+    syncUi: () => syncUi(),
+  });
+
+  async function applyHighlightMacroPreset(
+    presetId: Exclude<HighlightMacroPresetId, "custom">,
+  ): Promise<void> {
+    try {
+      await analysis.commitHighlightMacroSelection(resolveHighlightPresetMacros(presetId), {
+        statusText: deps.text(state, "status.highlightSettings.macros.presetApplied", {
+          preset: getHighlightPresetLabel(state, deps.text, presetId),
+        }),
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] highlight preset apply failed", { presetId, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function toggleHighlightMacro(macroName: string): Promise<void> {
+    const next = new Set(state.highlightEnabledMacros);
+    if (next.has(macroName)) next.delete(macroName);
+    else next.add(macroName);
+    try {
+      await analysis.commitHighlightMacroSelection(next);
+    } catch (error) {
+      console.warn("[shader-viewer-v2] highlight macro toggle failed", { macroName, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function exportHighlightMacroSettings(): Promise<void> {
+    deps.triggerFileDownload(
+      HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
+      JSON.stringify({
+        schemaVersion: 2,
+        selectedPresetId: state.highlightMacroPresetId,
+        enabledMacros: getEnabledHighlightMacroList(state),
+        savedCustomMacros: [...state.highlightSavedCustomMacros],
+      } satisfies PersistedHighlightMacroSettings, null, 2),
+      "application/json;charset=utf-8",
+    );
+    deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.exported", {
+      count: getEnabledHighlightMacroList(state).length,
+    }));
+  }
+
+  async function importHighlightMacroSettings(file: File | null | undefined): Promise<void> {
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
+      const enabledMacros = parsed?.enabledMacros || [];
+      const savedCustomMacros = [
+        ...(parsed?.savedCustomMacros || []),
+        ...enabledMacros,
+      ];
+      await analysis.commitHighlightMacroSelection(enabledMacros, {
+        nextSavedCustomMacros: savedCustomMacros,
+        statusText: deps.text(state, "status.highlightSettings.macros.imported", {
+          count: enabledMacros.length,
+        }),
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] highlight macro import failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.importFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  const ui = createHighlightPreprocessUi(state, deps.text, {
+    onRefreshContextCatalog: () => {
+      void analysis.refreshHighlightMacroContextCatalog();
+    },
+    onTogglePreciseBranchTracking: () => analysis.applyPreciseBranchTrackingSetting(!state.preciseBranchTrackingEnabled),
+    onToggleBackgroundPrecisePreparation: () => analysis.applyBackgroundPrecisePreparationSetting(!state.backgroundPrecisePreparationEnabled),
+    onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
+    onToggleInactiveBranchRangeDimming: () => analysis.applyInactiveBranchRangeDimmingSetting(!state.inactiveBranchRangeDimmingEnabled),
+    onClearHighlightAnalysisCaches: () => analysis.clearHighlightAnalysisCachesFromUi(),
+    onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
+    onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
+    onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
+    onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
+  });
+  syncUi = () => ui.syncUi();
+
+  return {
+    syncUi: () => ui.syncUi(),
+    registerUiBindings: () => ui.registerUiBindings(),
+    registerWorkerListeners: () => analysis.registerWorkerListeners(),
+    setPopoverOpen: (open) => ui.setPopoverOpen(open),
+    isPopoverTarget: (target) => ui.isPopoverTarget(target),
+    handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
+    handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
+    ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),
+    refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
+  };
+}
+
+export type { MonacoCancellationTokenLike };

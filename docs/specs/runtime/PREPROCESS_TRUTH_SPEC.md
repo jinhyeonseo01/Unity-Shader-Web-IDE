@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-10
-spec_version: 3
+spec_version: 4
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -35,6 +35,7 @@ This spec covers:
 - Include-aware derived-define propagation across worker-available/preloaded reachable include files.
 - Main-thread inactive-branch visuals that consume worker preprocess truth.
 - Persisted precise preprocess snapshot caching for generated/read-only files.
+- The highlight settings preprocess panel may clear persisted precise preprocess snapshots and related in-memory highlight-analysis caches on demand; the next precise analysis after a clear is expected to take the cold path again.
 
 This spec does not cover:
 
@@ -166,6 +167,7 @@ Fast local mode exists to preserve immediate responsiveness when precise trackin
 Behavior:
 
 - precise tracking mode selection is session-scoped; closing the tab resets it to default-off
+- interactive hover/completion/signature reads may carry a direct Monaco document snapshot and should not synchronously flush the heavier dependent-refresh path first
 - inactive semantic dimming and inactive branch-range dimming default to on and persist independently through `localStorage`
 - if precise tracking is off, those dimming preferences remain stored but are treated as runtime-inactive until precise tracking is re-enabled
 - evaluates only the current document source
@@ -187,6 +189,17 @@ Activation:
 
 - if precise tracking is already enabled when the viewer mounts, the first active file should be proactively warmed through precise composite evaluation after open instead of waiting for the first interactive hover/completion request
 - later active-file switches should follow the same proactive warm-up rule
+- proactive precise warm-up is controlled by a `background precise preparation` toggle in the highlight settings panel; it defaults to `on` and persists through `localStorage`
+- proactive warm-up must remain open-first:
+  - file-open/indexing paths may use fast/local preprocess to make the file visible immediately
+  - precise composite evaluation is then restored by a follow-up warm-up pass behind the already-mounted model so reading/scrolling is not blocked by precise analysis startup
+- architecture contract:
+  - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
+  - a separate background worker computes precise composite preprocess snapshots
+  - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
+- readiness contract:
+  - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
+  - in precise mode, definition/reference navigation should wait for `precise-ready` instead of knowingly navigating with stale fast-local truth
 
 ### 7.1 Input Model
 
@@ -254,6 +267,9 @@ Contract:
   - `lineStates`
 - Corrupt or shape-invalid entries must be deleted and recomputed fresh.
 - Debug-only sampled verification may recompute a subset of persisted hits and compare normalized snapshot hashes before deciding whether to keep or evict the entry.
+- Persisted or freshly computed precise snapshots are not consumed directly by Monaco providers.
+  - they are first applied back into the interactive worker
+  - interactive navigation/hover/completion then run against the updated interactive-worker document state
 
 ## 8. Flow Details by Trigger
 

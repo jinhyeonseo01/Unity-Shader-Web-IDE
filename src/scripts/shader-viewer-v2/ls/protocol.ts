@@ -14,6 +14,7 @@ import type {
   ViewerV2SemanticTokens,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
+import type { PersistedPrecisePreprocessSnapshot } from "../worker/preprocess/persisted-cache-serialization";
 
 export type LSPosition = {
   line: number;
@@ -46,6 +47,19 @@ export type LSMacroControlCatalogResponse = {
 export type LSHighlightAnalysisProgressPayload = {
   progressToken: string;
   recursiveVisitCount: number;
+};
+
+export type LSDocumentSnapshot = {
+  source: string;
+  version: number;
+};
+
+export type LSPrecisePreprocessSnapshotPayload = {
+  fileId: string;
+  version: number;
+  analysisKey: string;
+  sourceHash: string;
+  snapshot: PersistedPrecisePreprocessSnapshot;
 };
 
 export type LSRequestMap = {
@@ -98,36 +112,64 @@ export type LSRequestMap = {
     payload: { verifyPersistedPreciseSnapshots: boolean };
     result: { ok: true };
   };
+  clearHighlightAnalysisCaches: {
+    payload: {};
+    result: { ok: true };
+  };
   openDocument: {
-    payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
+    payload: {
+      fileId: string;
+      language: "hlsl" | "shaderlab";
+      source: string;
+      version: number;
+      analysisMode?: "current" | "fast";
+    };
     result: { ok: true };
   };
   updateDocument: {
-    payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
+    payload: {
+      fileId: string;
+      language: "hlsl" | "shaderlab";
+      source: string;
+      version: number;
+      analysisMode?: "current" | "fast";
+    };
     result: { ok: true };
   };
   closeDocument: {
     payload: { fileId: string };
     result: { ok: true };
   };
+  applyPrecisePreprocessSnapshot: {
+    payload: LSPrecisePreprocessSnapshotPayload;
+    result: { ok: true; applied: boolean };
+  };
+  refreshDocumentAnalysis: {
+    payload: { fileId: string; progressToken?: string | null };
+    result: { ok: true };
+  };
+  computePrecisePreprocessSnapshot: {
+    payload: { fileId: string; analysisKey: string; documentSnapshot?: LSDocumentSnapshot; progressToken?: string | null };
+    result: LSPrecisePreprocessSnapshotPayload;
+  };
   getCompletions: {
-    payload: { fileId: string; position: LSPosition };
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2CompletionItem[];
   };
   getHover: {
-    payload: { fileId: string; position: LSPosition };
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2Hover | null;
   };
   getDefinitions: {
-    payload: { fileId: string; position: LSPosition };
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2Location[];
   };
   getReferences: {
-    payload: { fileId: string; position: LSPosition };
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2Location[];
   };
   getSignatureHelp: {
-    payload: { fileId: string; position: LSPosition };
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2SignatureHelp | null;
   };
   getDocumentSymbols: {
@@ -143,7 +185,7 @@ export type LSRequestMap = {
     result: LSInactiveBranchRangesResponse;
   };
   getSemanticTokens: {
-    payload: { fileId: string };
+    payload: { fileId: string; documentSnapshot?: LSDocumentSnapshot };
     result: ViewerV2SemanticTokens;
   };
   getMacroControlCatalog: {

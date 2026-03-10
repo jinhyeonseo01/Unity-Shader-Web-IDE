@@ -2,6 +2,323 @@
 
 ## Pending
 
+### 2026-03-10 - Refactor `bootstrap.ts` in staged, behavior-neutral tranches
+
+- Priority: `P1_SOON`
+- What remains:
+  - Break `src/scripts/shader-viewer-v2/bootstrap.ts` (currently ~6.4k lines) into smaller modules without changing runtime behavior.
+  - Extract the refactor in dependency order instead of by arbitrary line ranges:
+    - tranche 1: boot/runtime foundation
+      - completed on 2026-03-10
+    - tranche 2: highlight/preprocess orchestration
+      - completed on 2026-03-10
+    - tranche 3: workspace/files/docs/index page controllers
+    - tranche 4: editor/provider/command registration
+  - Leave `mountSingle()` as a thin composition root that mostly wires modules together and sequences startup.
+- Why deferred:
+  - The recent precise-navigation and background-analysis work increased `bootstrap.ts` further and made it the single highest-risk edit surface in the IDE runtime.
+  - A big-bang rewrite would be hard to validate because `bootstrap.ts` currently mixes route parsing, persisted settings, worker sync, Monaco registration, workspace mutations, docs rendering, navigation history, and page mounting.
+- Objective:
+  - Reduce change risk and review cost by moving `bootstrap.ts` toward a controller/composition-root role instead of a catch-all lifecycle file.
+  - Make future feature work land in focused modules instead of extending the monolith further.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/state/**`
+  - `src/scripts/shader-viewer-v2/ui/**`
+  - `src/scripts/shader-viewer-v2/workspace/**`
+  - `src/scripts/shader-viewer-v2/viewer/**`
+  - `src/scripts/shader-viewer-v2/docs/**`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - Tranche 1 foundation extraction is complete:
+    - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+  - Tranche 2 highlight/preprocess extraction is complete:
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `mountSingle()` now delegates boot routing/settings/runtime-state/worker-init and highlight/preprocess orchestration through extracted helpers, but `bootstrap.ts` still owns:
+    - workspace/files/docs/index/graph page controllers
+    - Monaco provider registration, editor commands, model sync, navigation history, and worker document sync
+  - Several extractable support modules already exist (`state/virtual-workspace-state.ts`, `workspace/share-link.ts`, `highlight-macro-controls.ts`, `ui/layout.ts`), which means the next tranche should expand reuse rather than inventing a new architecture from scratch.
+- Open questions:
+  - Should `RuntimeState` move wholesale into a dedicated module first, or should state slices be extracted together with each controller?
+  - How much controller API surface should remain function-based versus becoming small module objects/factories?
+  - Should tranche 3 prioritize workbench/page/workspace flow, or should editor/document lifecycle move first if the next change is IntelliSense-heavy?
+- Most natural next step:
+  - Start tranche 3 by extracting the workspace/files/docs/index controller layer first unless the next feature wave is editor-only:
+    - page switching and route-state reflection
+    - quick start, tab strip, files list, docs/index/graph orchestration
+    - workspace selection, share/import/export, and context-menu flows
+  - Keep `mountSingle()` as the composition root and re-run `pnpm check:intellisense-v2` and `pnpm build` after that extraction.
+
+### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
+
+- Priority: `P2_LATER`
+- What remains:
+  - Run a dedicated documentation pass over the extracted bootstrap-derived modules once tranche 3 and tranche 4 land:
+    - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+    - later tranche modules for workbench/page/workspace and editor/document lifecycle
+  - Update the canonical specs so they describe the post-split ownership and startup/runtime flow instead of only the original `bootstrap.ts` monolith.
+  - Record the operational flow in enough detail that future work can follow startup order, active-file transitions, document-update sync, precise warm-up, and navigation gating without re-deriving it from code.
+- Why deferred:
+  - The bootstrap split is still mid-wave, so documenting the extracted module boundaries in detail right now would create churn while tranche 3 and tranche 4 are still pending.
+  - The current specs mention the existence of the extracted modules, but they do not yet serve as a durable flow map for the new controller boundaries.
+- Objective:
+  - Make the modularized bootstrap structure a first-class documented runtime instead of a code-only refactor.
+  - Reduce re-discovery cost when later changes touch boot sequencing, worker sync, controller ownership, or navigation flow.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/**`
+  - `docs/specs/PROJECT_STRUCTURE.md`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+  - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
+- Current status:
+  - Tranche 1 and tranche 2 are already extracted, but the specs still focus more on the old monolith and only lightly note the new helper/controller layout.
+  - There is not yet one canonical flow record for startup phases, worker boot/listener attachment, active-file change handling, document-update fan-out, or precise-navigation gating across the split modules.
+- Open questions:
+  - Should the flow record live entirely in the canonical specs, or should one supporting runbook/sequence note be added for operational tracing?
+  - Is a diagram warranted once tranche 3 and tranche 4 settle the final controller boundaries?
+- Most natural next step:
+  - After tranche 4, do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
+
+### 2026-03-10 - Add wrapped runtime flow tracing for bootstrap controllers and worker orchestration
+
+- Priority: `P2_LATER`
+- What remains:
+  - Add a small debug logging wrapper instead of scattering raw `console.log(...)` calls across the runtime.
+  - Use that wrapper to instrument the main bug-prone bootstrap/runtime flow points:
+    - startup sequencing
+    - worker creation and initial sync
+    - active-file changes
+    - document snapshot/update sync
+    - precise warm-up queue/promotions
+    - navigation gating for `F12` / references
+    - worker listener events, popup state transitions, and background-task promotion/drop paths
+  - Make the tracing globally controllable so it can be turned on/off in one place later without hunting down individual logs.
+- Why deferred:
+  - The runtime is still being modularized, so adding tracing before the next controller extractions would either create avoidable churn or leave logs in files that are about to move again.
+  - Ad-hoc `console.log(...)` inserts would create cleanup debt and make the later debugging surface inconsistent.
+- Objective:
+  - Create a single opt-in tracing path that helps recognize live runtime bugs without permanently polluting production flow code.
+  - Keep future debugging cheap by standardizing categories, prefixes, and the global enable/disable contract from the start.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/**`
+  - `src/scripts/shader-viewer-v2/worker-client.ts`
+  - `src/scripts/shader-viewer-v2/ui/loading-popup.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - There is no dedicated runtime trace helper for the modularized bootstrap/controllers, so debugging still depends on one-off inspection or temporary local logs.
+  - Recent work added more asynchronous flow edges between controllers and two workers, which increases the value of consistent event tracing.
+- Open questions:
+  - Should the logging wrapper be driven by one debug flag in persisted settings, a query param, a build-time dev guard, or some combination?
+  - Is one shared `bootstrap/runtime-trace` helper enough, or should worker-client tracing be a sibling helper with the same switch surface?
+- Most natural next step:
+  - After the next bootstrap controller extraction, introduce one thin tracing helper and wire the highest-churn flow edges through it first before broadening coverage.
+
+### 2026-03-10 - Tighten post-tranche-1 bootstrap startup flow and worker boot sequencing
+
+- Priority: `P2_LATER`
+- What remains:
+  - Split the remaining `mountSingle()` startup body into explicit phases instead of one long inline sequence:
+    - initial context restore (`deep link`, shared-workspace payload, saved session)
+    - worker bridge/listener attachment
+    - project-state configure
+    - controller/provider registration
+    - initial target open and background hydration
+  - Move worker listener binding into a dedicated startup/worker-bridge helper so worker creation, initial sync, and event hookup are not spread across multiple areas of `bootstrap.ts`.
+  - Revisit the current multi-request worker boot contract (`setPreprocessSnapshotCacheDebugMode` -> `setHighlightAnalysisMode` -> `setExternalMacros`) and decide whether a later batched init request is worth it for startup clarity or latency.
+- Why deferred:
+  - Tranche 1 intentionally stopped at safe extraction boundaries, so the startup order is still encoded inline inside `mountSingle()`.
+  - The current flow works, but shared-workspace restore, saved-session restore, include-graph rebuild, worker event hookup, controller registration, and initial open are still interleaved enough that boot-order assumptions remain hard to audit.
+- Objective:
+  - Make the modularized bootstrap read like a documented startup pipeline instead of a large imperative block.
+  - Reduce the chance of future regressions when worker boot, deep-link restore, or initial file-open behavior changes.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+- Current status:
+  - Tranche 1 extracted routing/settings/runtime-state/worker-init, but `mountSingle()` still directly owns most of the startup choreography after `initializeWorkerClients(...)`.
+  - Worker event bridges are registered after workspace/session restoration and include-graph rebuild, so the effective startup contract still depends on call ordering across several inline blocks.
+- Open questions:
+  - Should worker bridge attachment happen before any deep-link/session restore that can influence the first opened file?
+  - Should worker creation, listener hookup, and initial sync become one controller-level contract even if the underlying RPCs remain separate?
+  - Is a later batched worker-init request useful, or is the clearer win simply moving the existing requests behind a single helper?
+- Most natural next step:
+  - After tranche 3 or tranche 4 settles the next startup-sensitive extraction, extract a startup-flow or worker-bootstrap controller that owns the post-foundation phases without changing behavior.
+
+### 2026-03-10 - Split extracted bootstrap foundation helpers before they become mini-monoliths
+
+- Priority: `P2_LATER`
+- What remains:
+  - Break `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` into smaller internal slices:
+    - `RuntimeState` type surface versus `createRuntimeState(...)`
+    - domain-specific state factories for editor/document, workbench/page, preprocess/highlight, docs/help, and index/graph concerns
+    - standalone include-literal index helpers
+  - Split `src/scripts/shader-viewer-v2/bootstrap/settings.ts` by concern so editor zoom persistence is not coupled to highlight/preprocess storage and macro-setting restore.
+  - Split `src/scripts/shader-viewer-v2/bootstrap/routing.ts` by concern so locale/route/deep-link resolution is separate from help-catalog parsing and initial help-doc activation.
+  - Make `tools/check-intellisense-v2.mjs` less file-layout-sensitive so later bootstrap extractions do not require brittle source-location adjustments every time a helper moves.
+- Why deferred:
+  - Tranche 1 reduced the main `bootstrap.ts` hotspot safely, but it also concentrated several unrelated concerns into a handful of large helper files.
+  - Extracting those helpers further is easier once the matching controller tranches land, because the natural boundaries become clearer.
+- Objective:
+  - Prevent the new `bootstrap/**` helpers from becoming second-order hotspots after the original monolith shrinks.
+  - Keep future review and feature work aligned to smaller domains instead of broad "foundation" files.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `tools/check-intellisense-v2.mjs`
+- Current status:
+  - `runtime-state.ts` still defines a very wide `RuntimeState` plus the factory that initializes almost every domain map/set, and it imports from docs, layout, workspace, state, and index layers.
+  - `settings.ts` currently mixes editor zoom persistence, precise/background-prep toggles, inactive-dimming toggles, and highlight macro restore in one file.
+  - `routing.ts` currently mixes locale route normalization, deep-link parsing, help-catalog parsing, fallback loading, and initial help-doc activation.
+  - `tools/check-intellisense-v2.mjs` already had to learn the tranche-1 helper split, which exposed that some checks are still coupled to concrete file placement rather than the intended contract.
+- Open questions:
+  - Should `RuntimeState` be split by controller ownership, or should the first cut separate only type declarations from factories/utilities?
+  - Should help-doc bootstrap stay under routing, or move beside the docs/help catalog code it serves?
+  - Is the right harness improvement structure-aware source scanning, or more behavior-oriented runtime assertions?
+- Most natural next step:
+  - As each later bootstrap tranche lands, peel the matching settings/routing/state slice into a smaller adjacent helper instead of doing another one-shot split.
+
+### 2026-03-10 - Split `ls-worker.ts` into request routing, document lifecycle, and diagnostics scheduling
+
+- Priority: `P2_LATER`
+- What remains:
+  - Refactor `src/scripts/shader-viewer-v2/worker/ls-worker.ts` so it no longer mixes:
+    - protocol dispatch
+    - document parse/update/materialization
+    - diagnostics queue/drain behavior
+    - precise snapshot apply logic
+    - progress publication
+  - Move those concerns into smaller worker-local modules with narrow exports.
+- Why deferred:
+  - The new two-worker architecture clarified responsibilities, but `ls-worker.ts` still acts as a second orchestration hub and will become harder to change safely if more interactive features land there.
+- Objective:
+  - Keep the Monaco-facing worker understandable and make request-specific testing easier.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
+  - `src/scripts/shader-viewer-v2/worker/request-control.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
+- Current status:
+  - The file is only ~680 lines, but responsibility density is high because protocol routing, queueing, and document/preprocess lifecycle all share one scope.
+  - Recent snapshot-carrying interactive reads and `applyPrecisePreprocessSnapshot` support added more orchestration pressure.
+- Open questions:
+  - Should diagnostics scheduling live beside the worker router, or in a dedicated diagnostics-controller module?
+  - Should the document-materialization path be shared with `precise-analysis-worker.ts`, or remain duplicated but intentionally smaller?
+- Most natural next step:
+  - Extract a `worker/document-store-controller` style module first, then peel off diagnostics scheduling second.
+
+### 2026-03-10 - Refactor parser/preprocess cores into smaller internal modules before the next feature wave
+
+- Priority: `P2_LATER`
+- What remains:
+  - Split the large analysis-core files into narrower internal units:
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+  - Candidate submodules:
+    - function/signature parsing helpers
+    - symbol/outline extraction helpers
+    - directive parsing / conditional evaluation
+    - define-table fingerprint/cache helpers
+    - include-expansion orchestration
+- Why deferred:
+  - These files are still behaving correctly and already sit behind stable worker APIs, so they are not the safest first refactor target.
+  - But they are large enough that future feature requests will otherwise keep pushing more logic into already-dense files.
+- Objective:
+  - Preserve current behavior while lowering the cost of future parser/preprocess improvements and regressions.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `tools/check-intellisense-preprocess.mjs`
+- Current status:
+  - `precise-preprocess-runtime.ts` already proved that extracting stable preprocess subflows is feasible.
+  - `hlsl-preprocessor.ts` still owns both evaluator logic and several cache/fingerprint helpers.
+  - `hlsl-parser.ts` still mixes utility scanning, function signature parsing, and symbol/outline collection in one file.
+- Open questions:
+  - Is the next boundary best drawn by syntax concern, or by exported use-case (`outline`, `locals`, `diagnostics support`)?
+  - Should parser/preprocess extraction happen before or after worker-router refactors?
+- Most natural next step:
+  - Start with helper-only extraction that has no API impact, then add focused regression tests around the moved helpers.
+
+### 2026-03-10 - Split data-heavy UI resource files (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`) before they become second-order bottlenecks
+
+- Priority: `P3_NICE`
+- What remains:
+  - Review and potentially refactor these files into narrower ownership units:
+    - `src/scripts/shader-viewer-v2/i18n.ts`
+    - `src/scripts/shader-viewer-v2/ui/layout.ts`
+    - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
+  - Candidate directions:
+    - locale dictionaries per language plus typed shared keys
+    - layout template fragments / element-query helpers separated from one long HTML template
+    - symbol loader split into cache layer, chunk transport layer, and aggregation/progress layer
+- Why deferred:
+  - None of these are the highest current change-risk surface compared with `bootstrap.ts`, but each is large and structurally mixed enough to become slower to review over time.
+- Objective:
+  - Keep data-heavy or template-heavy files from turning into new monoliths after `bootstrap.ts` is reduced.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/i18n.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
+  - `src/scripts/shader-viewer-v2/docs/**`
+- Current status:
+  - `i18n.ts` is approaching 1k lines of flat locale data plus key lookups.
+  - `layout.ts` combines icon mounting, the full shell HTML template, and the queried element contract in one file.
+  - `symbol-index-loader.ts` combines retry policy, cache policy, concurrency control, progress messaging, and chunk aggregation.
+- Open questions:
+  - Which of these should move first once the bootstrap tranche is underway?
+  - Is typed-key generation worth the complexity for `i18n.ts`, or is per-locale file split enough?
+- Most natural next step:
+  - Reassess these after the bootstrap controller wave is further along, using actual edit-frequency/pain from the next feature cycle.
+
+### 2026-03-10 - Add true cooperative interruption to the precise-analysis worker if latency still matters
+
+- Priority: `P2_LATER`
+- What remains:
+  - Decide whether the dedicated `precise-analysis-worker` needs mid-compute cancellation/yield checkpoints instead of the current stale-drop-only cancellation model.
+  - If needed, thread request cancellation deeper into precise composite preprocess evaluation so a newer user-blocking navigation request can cut in faster than an older background warm-up that is already computing.
+- Why deferred:
+  - The current tranche already removed the main UX regression by separating interactive reads from the heavy precise compute worker, so hover/completion/file-open no longer queue behind the old single-worker precise warm-up path.
+  - Remaining risk is narrower now: once a background precise compute has already started on the dedicated worker, a later promoted navigation request still cannot truly preempt the in-flight evaluator.
+- Objective:
+  - Keep the current two-worker contract, but leave room for a later tranche to make the precise worker itself more interruptible if real-world traces still show unacceptable waits.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+- Current status:
+  - Interactive reads now carry snapshots directly and stay on the Monaco-facing worker.
+  - Precise composite preprocess moved to a separate worker and applies back through `applyPrecisePreprocessSnapshot`.
+  - Cancellation currently drops stale responses, but does not stop a precise compute already in progress.
+- Open questions:
+  - Is worker separation alone sufficient on realistic large include graphs?
+  - Can the evaluator gain safe yield/cancel checkpoints without weakening the current pure/synchronous parse contract too much?
+  - Should true interruption happen inside the evaluator, or one layer above it through chunked multi-step orchestration?
+- Most natural next step:
+  - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
+
 ### 2026-03-10 - Investigate `pnpm check` failing during `astro sync` on Windows (`spawn EPERM`)
 
 - Priority: `P1_SOON`
@@ -114,6 +431,22 @@
 
 ## Completed
 
+- 2026-03-10 - Analyzed the `shader-viewer-v2` monolith/refactor surfaces and recorded staged backlog items
+  - Reviewed `bootstrap.ts` as the dominant orchestration hotspot (~6.4k lines) and wrote a staged, behavior-neutral modularization plan into the pending backlog.
+  - Reviewed other large mixed-responsibility files and added deferred candidates for:
+    - `worker/ls-worker.ts`
+    - `worker/hlsl-parser.ts`
+    - `worker/preprocess/hlsl-preprocessor.ts`
+    - `i18n.ts`
+    - `ui/layout.ts`
+    - `symbol-index-loader.ts`
+  - No runtime behavior changed in this cycle; the result is planning/backlog continuity only.
+
+- 2026-03-10 - Restored open-first file switching while keeping precise highlight-analysis warm-up
+  - File-open/indexing paths now use a fast/local preprocess mode so newly opened files become visible before precise include-aware branch analysis completes.
+  - Added worker request `refreshDocumentAnalysis` so the active file can restore precise include-aware truth as a background warm-up after the file is already mounted.
+  - Warm-up still refreshes diagnostics, semantic tokens, and inactive-branch decorations after the precise reparse completes, but scrolling/reading no longer wait on precise startup.
+  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
 - 2026-03-10 - Standardized the docs pipeline around Astro-native content, expressive code blocks, and build-time search
   - Added `@astrojs/mdx` as a foundation-first public docs authoring extension and widened public docs collections to accept `.md` plus `.mdx` while preserving canonical internal `*.md` route identity.
   - Replaced the retired repo-local `highlight.js` code-block presentation path with `astro-expressive-code` for public docs and `/ide/docs` help content.

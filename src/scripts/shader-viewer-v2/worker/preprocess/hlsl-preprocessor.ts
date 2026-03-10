@@ -39,7 +39,7 @@ type EvaluateDirectiveProgramParams = {
 const MAX_PREPROCESS_CACHE_ENTRIES = 320;
 const localDirectiveProgramCache = new Map<string, LocalDirectiveProgram>();
 const compositeSummaryCache = new Map<string, PreprocessState>();
-const defineTableFingerprintCache = new WeakMap<DefineTable, string>();
+let defineTableFingerprintCache = new WeakMap<DefineTable, string>();
 
 function hashString(input: string): string {
   let hash = 2166136261;
@@ -658,6 +658,12 @@ export function preprocessHlslSource(params: {
     externalDefineNames,
     expandIncludes: false,
   });
+}
+
+export function clearPreprocessEvaluationCaches(): void {
+  localDirectiveProgramCache.clear();
+  compositeSummaryCache.clear();
+  defineTableFingerprintCache = new WeakMap<DefineTable, string>();
 }
 
 export function preprocessHlslSourceComposite(params: {
