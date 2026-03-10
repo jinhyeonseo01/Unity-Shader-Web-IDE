@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { sanitizeRenderedMarkdownHtml } from "../../../lib/rendered-html-sanitizer";
 import type {
   ViewerHelpCatalog,
   ViewerHelpDoc,
@@ -136,7 +137,7 @@ async function buildViewerHelpDoc(
   const markdown = normalizeMarkdownSource(
     module ? String(module.rawContent() || "") : String(entry.body || ""),
   );
-  const html = module ? String(await module.compiledContent()) : "";
+  const html = module ? sanitizeRenderedMarkdownHtml(String(await module.compiledContent())) : "";
 
   return {
     docId,

@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-10
-spec_version: 9
+spec_version: 10
 ---
 
 # Project Structure Spec
@@ -52,15 +52,23 @@ This document keeps only the information needed to understand project architectu
 - Docs query/composition: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`
 - Markdown presentation/custom transforms: `src/plugins/remark-docs-content.mjs`, `src/plugins/rehype-markdown-presentation.mjs`
 - Heading/TOC adapter helpers: `src/lib/markdown.ts`
+- String-HTML sanitizer boundary: `src/lib/rendered-html-sanitizer.ts`
 - Shared SEO helpers and route policy: `src/lib/seo.ts`, `src/lib/seo-route-policy.mjs`
 - Public authored docs stay physically under `book/**` and are loaded through the `authoredDocs` / `docOverrides` collections instead of synchronous filesystem scans.
+- Public authored docs now accept `.md` and `.mdx`; internal canonical doc identity remains `*.md` so route/localization contracts stay stable.
 - Public docs pages render collection entries through `astro:content` `render()` and use shared remark/rehype plugins for project-specific behavior such as leading-body-`h1` normalization, locale-aware internal doc-link rewriting, mermaid/code/table presentation, and TOC heading extraction.
+- Shared markdown features for public docs and IDE help now include:
+  - directives/admonitions via `remark-directive`, `remark-github-admonitions-to-directives`, and `remark-directive-rehype`
+  - math via `remark-math` and `rehype-katex`
+  - external-link normalization via `rehype-external-links`
+- Fenced code blocks now render through `astro-expressive-code`; the historical repo-local `highlight.js` wrapper contract is retired.
 - Locale-aware docs shell shaping for non-Korean routes is centralized in `src/lib/docs-localization.ts` and consumed through `src/lib/docs.ts#getDocsForLocale()`.
 - Docs collection intentionally excludes retired `book/generated/**` at the loader boundary.
 - Docs/home route SEO is driven by the shared route policy:
   - indexable: `/`, `/en/`, Korean authored docs, English docs with real localized content
   - non-indexable but still buildable: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` routes
-- `DocsLayout.astro` owns the primary page `h1` for docs/home routes, emits `<main data-docs-main>` before sidebar chrome for SEO verification, and emits structured data only for indexable home/docs routes.
+- `DocsLayout.astro` owns the primary page `h1` for docs/home routes, emits `<main data-docs-main>` before sidebar chrome for SEO verification, emits structured data only for indexable home/docs routes, and marks indexable docs/home content for build-time Pagefind indexing.
+- Build output now includes `dist/pagefind/**` for indexable public docs/home routes only; `/ide*` and current `noindex` support surfaces stay out of Pagefind scope.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
@@ -88,8 +96,10 @@ This document keeps only the information needed to understand project architectu
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 - Canonical public IDE route family is `/ide*` only.
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.
+- `/ide/docs` compiled help HTML is sanitized before it is serialized into `ViewerHelpCatalog` and before the client mounts it through `innerHTML`.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - Dedicated preprocess-flow companion spec: `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+- Dedicated docs/content/render/search companion spec: `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
 
 ### 3.3 Reference Graph Runtime
 

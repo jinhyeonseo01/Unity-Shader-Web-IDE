@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 21
+spec_version: 22
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -306,6 +306,7 @@ Additional internal notification payload contracts:
   - Each help markdown file must declare frontmatter: `title`, `summary`, `section`, `order`.
   - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`).
   - Server-side catalog builder `src/scripts/shader-viewer-v2/docs/help-docs.ts` maps content entries to the `ViewerHelpCatalog` wire shape (`docId`, `title`, `summary`, `markdown`, `html`).
+  - Compiled help HTML must be sanitized before it is serialized into `ViewerHelpCatalog`, so the client only mounts already-sanitized string HTML.
   - `IdeLayout.astro` preloads the localized help catalog into the HTML shell, and `bootstrap.ts` treats that preloaded payload as the source of truth.
   - Browser-side markdown rendering fallback is retired; if precompiled help HTML is unavailable, runtime may only fall back to plain-text `<pre>` display of stored markdown.
   - Documents page renders a heading-based TOC sidebar that auto-enables on sufficient docs-surface width and auto-hides on narrow widths.

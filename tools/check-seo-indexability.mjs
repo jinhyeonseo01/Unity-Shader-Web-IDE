@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  IDE_PAGE_ROUTES,
   INDEXABLE_HOME_LOCALES,
   SUPPORTED_SEO_LOCALES,
   getDocsRouteEntries,
@@ -13,6 +14,7 @@ import {
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
+const pagefindRoot = path.join(distRoot, "pagefind");
 const publicSurfaceFiles = [
   path.join(repoRoot, "README.md"),
 ];
@@ -103,6 +105,14 @@ function readCanonicalHref(htmlSource) {
   return match?.[1]?.trim() || "";
 }
 
+function hasPagefindBodyMarker(htmlSource) {
+  return /data-pagefind-body(?:=(?:""|"true"|true))?/i.test(htmlSource);
+}
+
+function hasPagefindIgnoreAll(htmlSource) {
+  return /data-pagefind-ignore=["']all["']/i.test(htmlSource);
+}
+
 function readTitleText(htmlSource) {
   const match = htmlSource.match(/<title>([\s\S]*?)<\/title>/i);
   return stripHtmlToText(match?.[1] || "");
@@ -162,6 +172,9 @@ function checkIdeSeoShell(pathname, htmlSource, errors) {
   }
   if (!hasJsonLdType(htmlSource, "WebApplication")) {
     errors.push(`missing WebApplication structured data: ${pathname}`);
+  }
+  if (!hasPagefindIgnoreAll(htmlSource)) {
+    errors.push(`IDE route must opt out of pagefind indexing: ${pathname}`);
   }
   const h1Count = countTagOccurrences(htmlSource, "h1");
   if (h1Count !== 1) {
@@ -297,6 +310,14 @@ function withLocalePrefix(routePath, locale) {
 function main() {
   const errors = [];
   const sitemapUrls = collectSitemapUrls();
+  if (!pathExists(pagefindRoot)) {
+    errors.push("pagefind output is missing. Run `pnpm build` and ensure postbuild indexing succeeds.");
+  } else {
+    const pagefindEntries = fs.readdirSync(pagefindRoot);
+    if (pagefindEntries.length === 0) {
+      errors.push("pagefind output directory is empty.");
+    }
+  }
   const exactSitemapPaths = new Set(
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
@@ -361,6 +382,12 @@ function main() {
 
     if (policy.kind === "home" || policy.kind === "doc") {
       checkDocsLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
+      if (!hasPagefindBodyMarker(htmlSource)) {
+        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
+      }
+      if (hasPagefindIgnoreAll(htmlSource)) {
+        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
+      }
     }
 
     if (policy.kind === "home") {
@@ -386,6 +413,20 @@ function main() {
     ),
   ];
 
+  for (const locale of SUPPORTED_SEO_LOCALES) {
+    for (const routePath of Object.values(IDE_PAGE_ROUTES[locale])) {
+      const htmlPath = resolveBuiltHtmlPath(routePath);
+      if (!pathExists(htmlPath)) {
+        errors.push(`missing built HTML for IDE route: ${normalizeExactRoutePath(routePath)} -> ${formatFilePath(htmlPath)}`);
+        continue;
+      }
+      const htmlSource = fs.readFileSync(htmlPath, "utf8");
+      if (!hasPagefindIgnoreAll(htmlSource)) {
+        errors.push(`IDE route must opt out of pagefind indexing: ${normalizeExactRoutePath(routePath)}`);
+      }
+    }
+  }
+
   for (const noindexPath of explicitNoindexPaths) {
     const exactPath = normalizeExactRoutePath(noindexPath);
     if (exactSitemapPaths.has(exactPath)) {
@@ -402,6 +443,9 @@ function main() {
     const robots = readRobotsMeta(htmlSource);
     if (!/^\s*noindex\b/i.test(robots)) {
       errors.push(`support route must render noindex: ${exactPath} (${robots || "missing robots"})`);
+    }
+    if (!hasPagefindIgnoreAll(htmlSource)) {
+      errors.push(`support route must opt out of pagefind indexing: ${exactPath}`);
     }
     if (
       hasJsonLdType(htmlSource, "WebSite") ||

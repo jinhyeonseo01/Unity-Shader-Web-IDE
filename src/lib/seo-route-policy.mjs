@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isLocalizedHomeLocale } from "./docs-locale-config.mjs";
+import {
+  hasSupportedDocSourceExtension,
+  stripDocSourceExtension,
+  toCanonicalDocRelativePath,
+} from "./doc-source-path.mjs";
 
 export const DEFAULT_SEO_LOCALE = "ko";
 export const SUPPORTED_SEO_LOCALES = ["ko", "en", "zh", "ja"];
@@ -109,7 +114,7 @@ function stripLocalePrefix(pathname) {
 }
 
 function toRoutePath(relativePath) {
-  const normalized = String(relativePath || "").replace(/\\/g, "/").replace(/\.md$/i, "");
+  const normalized = stripDocSourceExtension(String(relativePath || "").replace(/\\/g, "/"));
   if (normalized.toLowerCase() === "index") {
     return "/";
   }
@@ -148,11 +153,11 @@ function getDocsRouteIndex() {
         continue;
       }
 
-      if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".md")) {
+      if (!entry.isFile() || !hasSupportedDocSourceExtension(entry.name)) {
         continue;
       }
 
-      const normalizedRelativePath = relativePath.replace(/\\/g, "/");
+      const normalizedRelativePath = toCanonicalDocRelativePath(relativePath.replace(/\\/g, "/"));
       const routePath = normalizeRoutePath(toRoutePath(normalizedRelativePath));
       routePathToRelativePath.set(routePath, normalizedRelativePath);
       relativePathToRoutePath.set(normalizedRelativePath, routePath);
@@ -205,8 +210,9 @@ export function isLocalizedContentAvailable(relativePath, locale) {
     return true;
   }
 
-  const overridePath = path.join(process.cwd(), "book", "i18n", locale, ...normalized.split("/"));
-  return fs.existsSync(overridePath);
+  const withoutExtension = stripDocSourceExtension(normalized);
+  const overrideBase = path.join(process.cwd(), "book", "i18n", locale, ...withoutExtension.split("/"));
+  return fs.existsSync(`${overrideBase}.md`) || fs.existsSync(`${overrideBase}.mdx`);
 }
 
 export function getSeoRoutePolicy(pathname) {

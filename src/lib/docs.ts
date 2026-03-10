@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { normalizePathSlashes } from "./path-utils";
 import type { Locale } from "./i18n";
 import { t, type I18nTextKey } from "./i18n-text";
+import { stripDocSourceExtension, toCanonicalDocRelativePath } from "./doc-source-path.mjs";
 import {
   localizeDocEntryForLocale,
   type LocalizedDocSource,
@@ -273,8 +274,7 @@ function isAuthoredDocEntry(entryId: string): boolean {
 }
 
 function normalizeCollectionEntryRelativePath(entryId: string): string {
-  const normalized = normalizePath(entryId);
-  return normalized.toLowerCase().endsWith(".md") ? normalized : `${normalized}.md`;
+  return toCanonicalDocRelativePath(normalizePath(entryId));
 }
 
 function parseOverrideEntryId(
@@ -312,7 +312,7 @@ function readTitle(frontmatterTitle: unknown, markdownBody: string, relativePath
 
   const normalized = normalizePath(relativePath);
   const stem = normalized.split("/").pop() || normalized;
-  return stem.replace(/\.md$/i, "");
+  return stripDocSourceExtension(stem);
 }
 
 function readDescription(frontmatterDescription: unknown): string {
@@ -418,7 +418,7 @@ function groupKeyFromPath(relativePath: string, prefix: string): string {
     ? relativePath.slice(prefix.length)
     : relativePath;
   const [firstSegment] = stripped.split("/");
-  if (!firstSegment || firstSegment.toLowerCase().endsWith(".md")) {
+  if (!firstSegment || /\.(?:md|mdx)$/iu.test(firstSegment)) {
     return "overview";
   }
   return firstSegment;
@@ -430,7 +430,7 @@ function formatGroupTitle(key: string, locale: Locale): string {
   }
 
   return key
-    .replace(/\.md$/i, "")
+    .replace(/\.(?:md|mdx)$/iu, "")
     .split(/[-_]+/g)
     .filter(Boolean)
     .map((part) =>

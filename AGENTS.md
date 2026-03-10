@@ -46,6 +46,7 @@ This file is the short project index. Detailed implementation and review rules l
 - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
 - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
+- `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
 - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
 - `docs/specs/platform/SITE_COUNTER_SPEC.md`

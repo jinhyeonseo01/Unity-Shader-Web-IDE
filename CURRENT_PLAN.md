@@ -9,10 +9,16 @@ status: ready
 
 - Public product surface is now authored docs plus `/ide*`.
 - Public authored docs load through `src/content.config.ts` (`authoredDocs` / `docOverrides`) and render with `astro:content` `render()`.
+- Public authored docs now accept both `.md` and `.mdx` while keeping canonical internal doc identity as `*.md`.
 - `/ide/docs` help loads through the `ideHelpDocs` collection and preloads server-built compiled HTML in the IDE shell.
 - Project-specific markdown behavior lives in shared Astro remark/rehype plugins:
   - public docs: leading body `h1` normalization and locale-aware internal doc-link rewriting
-  - public docs + IDE help: mermaid/code/table presentation shaping
+  - public docs + IDE help: mermaid/table/admonition presentation shaping, math, and standardized external-link handling
+- Docs code fences now render through `astro-expressive-code` instead of the retired repo-local `highlight.js` wrapper path.
+- Public docs/home now generate a `pagefind` search index at build time:
+  - `DocsLayout.astro` marks indexable docs/home content with `data-pagefind-body`
+  - `/ide*` and current `noindex` support surfaces emit `data-pagefind-ignore="all"`
+- `/ide/docs` compiled help HTML is sanitized at the string-HTML boundary before it is serialized into `ViewerHelpCatalog`.
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
 - Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
   - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and IDE code routes

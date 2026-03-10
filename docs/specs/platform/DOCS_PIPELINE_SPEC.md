@@ -1,0 +1,147 @@
+---
+title: Docs Pipeline Spec
+description: Canonical content/render/search contract for public docs and `/ide/docs`.
+updated: 2026-03-10
+spec_version: 1
+---
+
+# Docs Pipeline Spec
+
+## 1. Scope
+
+- Public docs/home content under `book/**`
+- Localized public doc overrides under `book/i18n/**`
+- IDE help docs under `src/scripts/shader-viewer-v2/docs/content/**`
+- Shared markdown feature pipeline, code-block renderer, and build-time search indexing
+
+Out of scope:
+
+- Monaco/editor highlighting inside `/ide`
+- IntelliSense/runtime worker behavior
+- Search UI
+
+## 2. Source Contract
+
+### 2.1 Public Docs
+
+- Collections:
+  - `authoredDocs`
+  - `docOverrides`
+- Physical source roots:
+  - `book/**`
+  - `book/i18n/**`
+- Accepted source extensions:
+  - `.md`
+  - `.mdx`
+- Internal canonical doc identity remains `*.md` even when the physical source file is `.mdx`.
+  - This preserves existing route/path contracts and localized-shell lookups.
+
+### 2.2 IDE Help Docs
+
+- Collection:
+  - `ideHelpDocs`
+- Physical source root:
+  - `src/scripts/shader-viewer-v2/docs/content/**`
+- Accepted source extension in this tranche:
+  - `.md` only
+- Output contract remains:
+  - `ViewerHelpCatalog`
+  - `ViewerHelpDoc.markdown`
+  - `ViewerHelpDoc.html`
+
+## 3. Render Pipeline
+
+### 3.1 Global Astro Integrations
+
+- `@astrojs/mdx`
+- `astro-expressive-code`
+- `@astrojs/sitemap`
+
+### 3.2 Shared Markdown Features
+
+Shared markdown features for public docs and IDE help:
+
+- directives:
+  - `remark-directive`
+  - `remark-github-admonitions-to-directives`
+  - `remark-directive-rehype`
+- math:
+  - `remark-math`
+  - `rehype-katex`
+- external links:
+  - `rehype-external-links`
+
+Project-specific shared transforms stay in repo-local plugins:
+
+- `src/plugins/remark-docs-content.mjs`
+  - leading body `h1` removal for public docs
+  - remaining body `h1 -> h2`
+  - locale-aware internal doc-link rewriting
+- `src/plugins/rehype-markdown-presentation.mjs`
+  - mermaid fence conversion to `.mermaid`
+  - table wrapper injection via `.md-table-wrap`
+  - admonition element normalization to `.md-admonition`
+
+### 3.3 Code Blocks
+
+- Primary fenced-code renderer:
+  - `astro-expressive-code`
+- Theme contract:
+  - dark-only, VS Dark-adjacent presentation
+  - local visual tuning happens in repo CSS, not in a repo-local highlight.js wrapper
+- The previous repo-local `highlight.js` wrapper contract (`md-code-block*`) is retired.
+
+## 4. Search Indexing Contract
+
+- Build-time indexer:
+  - `pagefind`
+- Output path:
+  - `dist/pagefind/**`
+- Indexed surfaces:
+  - `/`
+  - `/en/`
+  - indexable public docs/home routes
+- Excluded surfaces:
+  - all `/ide*`
+  - current `noindex` docs/home surfaces
+  - support locales and imported-note routes already excluded by route policy
+
+Marker contract:
+
+- indexable public docs/home:
+  - `data-pagefind-body`
+- excluded surfaces:
+  - `data-pagefind-ignore="all"`
+
+This tranche adds only index generation, not search UI.
+
+## 5. Sanitization Boundary
+
+- Public docs rendered through Astro `<Content />` are not string-sanitized in this tranche.
+- Sanitization is applied only at the real string-HTML boundary:
+  - `/ide/docs` compiled HTML before it is serialized into `ViewerHelpCatalog`
+  - the client consumes that already-sanitized HTML via `innerHTML`
+- Sanitizer implementation:
+  - `src/lib/rendered-html-sanitizer.ts`
+
+## 6. Invariants
+
+- Public route shape stays unchanged.
+- `/ide/docs` remains markdown-authored and precompiled; no MDX support is promised there yet.
+- Shared markdown feature behavior must not diverge again between public docs and IDE help.
+- Code-block renderer changes must not affect Monaco/editor/runtime highlighting.
+- Search indexing must not pull `/ide*` or other `noindex` support surfaces into Pagefind.
+
+## 7. Validation
+
+Minimum validation after docs-pipeline changes:
+
+- `pnpm build`
+- `pnpm check:intellisense-v2`
+- `pnpm check:seo-indexability`
+
+`check:seo-indexability` is also responsible for verifying:
+
+- `dist/pagefind/**` exists
+- indexable docs/home routes carry `data-pagefind-body`
+- excluded routes carry `data-pagefind-ignore="all"`

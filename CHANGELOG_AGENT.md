@@ -5,6 +5,16 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Standardized the docs pipeline around Astro-native content, code blocks, and search:
+  - added `@astrojs/mdx` as a foundation-first public docs authoring extension and widened public docs collections to accept `.md` plus `.mdx` while keeping canonical internal `*.md` identity
+  - replaced the repo-local `highlight.js` code-block presentation path with `astro-expressive-code` for public docs and `/ide/docs` help rendering
+  - added shared markdown authoring features for public docs and IDE help:
+    - directives/admonitions
+    - math via KaTeX
+    - standardized external-link normalization
+  - added build-time `pagefind` indexing for indexable public docs/home routes only, with explicit pagefind body/ignore markers in docs/home and IDE layouts
+  - added an explicit string-HTML sanitizer boundary for `/ide/docs` compiled help HTML before `ViewerHelpCatalog` serialization
+  - validated with `pnpm build`, `pnpm check:intellisense-v2`, and `pnpm check:seo-indexability`
 - Investigated the Windows `pnpm check` / `astro sync` `spawn EPERM` failure further:
   - confirmed direct shell `net use` works while Node `child_process.exec/execFile` fails with `spawn EPERM` on this machine
   - tested the standard Windows-only `vite.resolve.preserveSymlinks` workaround and found it insufficient: `astro check` still failed, while `astro build` regressed with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`

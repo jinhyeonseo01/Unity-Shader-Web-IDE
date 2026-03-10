@@ -1,13 +1,4 @@
-function getNormalizedFilePath(file) {
-  const historyPath = Array.isArray(file?.history) && file.history.length > 0
-    ? file.history[0]
-    : "";
-  return String(file?.path || historyPath || "").replace(/\\/g, "/");
-}
-
-function isIdeHelpMarkdownFile(file) {
-  return getNormalizedFilePath(file).includes("/src/scripts/shader-viewer-v2/docs/content/");
-}
+const ADMONITION_TAG_NAMES = new Set(["note", "tip", "important", "warning", "caution"]);
 
 function isElement(node) {
   return !!node && node.type === "element" && typeof node.tagName === "string";
@@ -24,30 +15,6 @@ function getClassNames(node) {
   return [];
 }
 
-function normalizeFenceLanguage(language) {
-  const normalized = String(language || "").trim().toLowerCase();
-  if (!normalized) {
-    return "";
-  }
-  if (normalized === "c#" || normalized === "cs" || normalized === "csharp") {
-    return "csharp";
-  }
-  if (normalized === "shader" || normalized === "shaderlab") {
-    return "shaderlab";
-  }
-  return normalized;
-}
-
-function formatFenceLanguageLabel(language) {
-  if (language === "csharp") {
-    return "C#";
-  }
-  if (language === "shaderlab") {
-    return "ShaderLab";
-  }
-  return String(language || "").toUpperCase();
-}
-
 function getPropertyValue(node, propertyName) {
   if (!node?.properties) {
     return "";
@@ -62,6 +29,20 @@ function getPropertyValue(node, propertyName) {
     return camelValue.trim();
   }
   return "";
+}
+
+function normalizeFenceLanguage(language) {
+  const normalized = String(language || "").trim().toLowerCase();
+  if (!normalized) {
+    return "";
+  }
+  if (normalized === "c#" || normalized === "cs" || normalized === "csharp") {
+    return "csharp";
+  }
+  if (normalized === "shader" || normalized === "shaderlab") {
+    return "shaderlab";
+  }
+  return normalized;
 }
 
 function resolveCodeFenceLanguage(preNode, codeNode) {
@@ -108,54 +89,54 @@ function createElement(tagName, properties, children = []) {
   };
 }
 
-function isExternalHref(href) {
-  const normalized = String(href || "").trim().toLowerCase();
-  return (
-    normalized.startsWith("http://") ||
-    normalized.startsWith("https://") ||
-    normalized.startsWith("//")
+function toAdmonitionLabel(tagName) {
+  return String(tagName || "").trim().toUpperCase();
+}
+
+function wrapAdmonition(node) {
+  const kind = node.tagName;
+  const existingClasses = getClassNames(node);
+  const className = Array.from(
+    new Set(["md-admonition", `md-admonition--${kind}`, ...existingClasses]),
+  );
+  const titleNode = createElement(
+    "p",
+    { className: ["md-admonition__label"] },
+    [{ type: "text", value: toAdmonitionLabel(kind) }],
+  );
+
+  return createElement(
+    "div",
+    {
+      ...node.properties,
+      className,
+      "data-admonition-kind": kind,
+      "data-admonition-label": toAdmonitionLabel(kind),
+    },
+    [titleNode, ...(Array.isArray(node.children) ? node.children : [])],
   );
 }
 
-function mergeRelTokens(currentRel, requiredTokens) {
-  const tokens = new Set(
-    String(currentRel || "")
-      .split(/\s+/u)
-      .map((value) => value.trim().toLowerCase())
-      .filter(Boolean),
-  );
-
-  for (const token of requiredTokens) {
-    tokens.add(token);
-  }
-
-  return Array.from(tokens).join(" ");
-}
-
-function visitTree(parent, file) {
+function visitTree(parent) {
   if (!parent || !Array.isArray(parent.children)) {
     return;
   }
-
-  const ideHelpFile = isIdeHelpMarkdownFile(file);
 
   for (let index = 0; index < parent.children.length; index += 1) {
     let node = parent.children[index];
 
     if (!isElement(node)) {
       if (Array.isArray(node?.children)) {
-        visitTree(node, file);
+        visitTree(node);
       }
       continue;
     }
 
-    if (node.tagName === "a" && ideHelpFile) {
-      const href = getPropertyValue(node, "href");
-      if (isExternalHref(href)) {
-        node.properties = node.properties || {};
-        node.properties.target = "_blank";
-        node.properties.rel = mergeRelTokens(node.properties.rel, ["noopener", "noreferrer"]);
-      }
+    if (ADMONITION_TAG_NAMES.has(node.tagName)) {
+      node = wrapAdmonition(node);
+      parent.children[index] = node;
+      visitTree(node);
+      continue;
     }
 
     if (node.tagName === "table") {
@@ -163,16 +144,11 @@ function visitTree(parent, file) {
         node = createElement("div", { className: ["md-table-wrap"] }, [node]);
         parent.children[index] = node;
       }
-      visitTree(node, file);
+      visitTree(node);
       continue;
     }
 
     if (node.tagName === "pre") {
-      if (isElement(parent) && getClassNames(parent).includes("md-code-block")) {
-        visitTree(node, file);
-        continue;
-      }
-
       const codeNode = node.children.find(
         (child) => isElement(child) && child.tagName === "code",
       );
@@ -186,34 +162,14 @@ function visitTree(parent, file) {
         );
         continue;
       }
-
-      if (language) {
-        const wrapper = createElement(
-          "div",
-          {
-            className: ["md-code-block", `md-code-block--${language}`],
-            "data-code-lang": language,
-          },
-          [
-            createElement(
-              "div",
-              { className: ["md-code-block__lang"] },
-              [{ type: "text", value: formatFenceLanguageLabel(language) }],
-            ),
-            node,
-          ],
-        );
-        parent.children[index] = wrapper;
-        node = wrapper;
-      }
     }
 
-    visitTree(node, file);
+    visitTree(node);
   }
 }
 
 export default function rehypeMarkdownPresentation() {
-  return (tree, file) => {
-    visitTree(tree, file);
+  return (tree) => {
+    visitTree(tree);
   };
 }

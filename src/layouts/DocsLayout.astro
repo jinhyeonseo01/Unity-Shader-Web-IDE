@@ -250,7 +250,10 @@ function serializeJsonForScript(value: unknown): string {
       <script type="application/ld+json" is:inline set:html={docsStructuredDataJson}></script>
     )}
   </head>
-  <body class="min-h-screen bg-shell text-ink antialiased selection:bg-accent-soft selection:text-ink">
+  <body
+    class="min-h-screen bg-shell text-ink antialiased selection:bg-accent-soft selection:text-ink"
+    data-pagefind-ignore={routeSeoPolicy.indexable ? undefined : "all"}
+  >
     <div
       class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_8%_0%,#eaf1ff_0%,transparent_35%),radial-gradient(circle_at_100%_20%,#eef6ff_0%,transparent_30%),linear-gradient(to_bottom,#f9fbff,#f3f7ff)]"
       aria-hidden="true"
@@ -271,6 +274,7 @@ function serializeJsonForScript(value: unknown): string {
       <main
         class="min-w-0 px-2 py-4 md:px-5 md:py-6 xl:px-6 xl:py-7 lg:col-start-2"
         data-docs-main
+        data-pagefind-body={routeSeoPolicy.indexable ? true : undefined}
       >
         <header
           class:list={[

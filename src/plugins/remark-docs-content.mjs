@@ -1,4 +1,5 @@
 import { rewriteMarkdownHref } from "../lib/doc-routes-core.mjs";
+import { toCanonicalDocRelativePath } from "../lib/doc-source-path.mjs";
 
 function getNormalizedFilePath(file) {
   const historyPath = Array.isArray(file?.history) && file.history.length > 0
@@ -11,12 +12,12 @@ function getPublicDocRelativePath(file) {
   const normalizedPath = getNormalizedFilePath(file);
   const localizedMatch = normalizedPath.match(/\/book\/i18n\/[^/]+\/(.+)$/);
   if (localizedMatch?.[1]) {
-    return localizedMatch[1];
+    return toCanonicalDocRelativePath(localizedMatch[1]);
   }
 
   const baseMatch = normalizedPath.match(/\/book\/(.+)$/);
   if (baseMatch?.[1]) {
-    return baseMatch[1];
+    return toCanonicalDocRelativePath(baseMatch[1]);
   }
 
   return "";

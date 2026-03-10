@@ -114,6 +114,17 @@
 
 ## Completed
 
+- 2026-03-10 - Standardized the docs pipeline around Astro-native content, expressive code blocks, and build-time search
+  - Added `@astrojs/mdx` as a foundation-first public docs authoring extension and widened public docs collections to accept `.md` plus `.mdx` while preserving canonical internal `*.md` route identity.
+  - Replaced the retired repo-local `highlight.js` code-block presentation path with `astro-expressive-code` for public docs and `/ide/docs` help content.
+  - Standardized shared markdown authoring features across public docs and IDE help:
+    - admonitions/directives
+    - math via KaTeX
+    - external-link normalization
+  - Added build-time `pagefind` indexing for indexable public docs/home routes only, with explicit pagefind body/ignore markers in the layout layer.
+  - Added explicit string-HTML sanitization for `/ide/docs` compiled help HTML before it is serialized into `ViewerHelpCatalog`.
+  - Added a dedicated canonical docs-pipeline spec and updated structure/runtime continuity docs.
+  - Validation completed with `pnpm build`, `pnpm check:intellisense-v2`, and `pnpm check:seo-indexability`.
 - 2026-03-10 - Fixed highlight-analysis loading popup visibility and replaced singleton ownership with an owner-scoped popup stack
   - Replaced the single loading card DOM with a shared loading stack container that can render multiple owner cards at once.
   - Introduced owner-scoped popup upsert/remove behavior so `project-symbols` and `highlight-analysis` each keep at most one card and cannot dismiss each other's loading state.

@@ -2,7 +2,7 @@
 title: Spec Index
 description: Canonical map of specs, runbooks, compatibility pointers, and non-canonical docs.
 updated: 2026-03-10
-spec_version: 2
+spec_version: 3
 ---
 
 # Spec Index
@@ -51,6 +51,8 @@ These are not maintained as contract documents.
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - Shader Viewer v2 preprocess truth, branch analysis, and inactive-branch visual flow:
   - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+- Public docs/help content, markdown rendering, code blocks, and search indexing:
+  - `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
 - Reference graph runtime:
   - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - Generation pipeline and shared config:

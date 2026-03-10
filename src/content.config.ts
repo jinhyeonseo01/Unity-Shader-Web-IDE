@@ -4,7 +4,7 @@ import { glob } from "astro/loaders";
 const authoredDocs = defineCollection({
   loader: glob({
     base: "./book",
-    pattern: ["**/*.md", "!generated/**", "!i18n/**"],
+    pattern: ["**/*.{md,mdx}", "!generated/**", "!i18n/**"],
   }),
   schema: z.object({
     title: z.string().optional(),
@@ -15,7 +15,7 @@ const authoredDocs = defineCollection({
 const docOverrides = defineCollection({
   loader: glob({
     base: "./book/i18n",
-    pattern: "**/*.md",
+    pattern: "**/*.{md,mdx}",
   }),
   schema: z.object({
     title: z.string().optional(),

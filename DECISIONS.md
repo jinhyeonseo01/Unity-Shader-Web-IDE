@@ -187,3 +187,24 @@
   - Reloads can skip expensive precise preprocess recomputation for stable generated files without weakening correctness for workspace/edit flows.
   - Symbol caching and preprocess caching intentionally use different storage mechanisms because their invalidation and data shapes differ.
   - Corrupt, stale, or partial persisted preprocess snapshots are easy to discard because restore is exact-match only and falls back to fresh compute.
+
+## 2026-03-10 - Docs pipeline is Astro-native content/MDX plus expressive-code and public-only Pagefind
+
+- Status: Accepted
+- Context: the repo had already moved public docs and `/ide/docs` help onto Astro content collections, but code-block rendering, docs/help markdown features, and search indexing were still partially custom and inconsistent. Public docs also needed a standard path for future richer authoring without dragging IDE/runtime semantics into the same migration.
+- Decision:
+  - Keep the docs pipeline Astro-native:
+    - public authored docs accept `.md` and optional `.mdx`
+    - `/ide/docs` help remains markdown-only in this tranche
+  - Use `astro-expressive-code` as the fenced-code renderer for public docs and IDE help instead of reviving the retired repo-local `highlight.js` wrapper contract.
+  - Standardize shared markdown authoring features through shared Astro remark/rehype plugins:
+    - directives/admonitions
+    - math via KaTeX
+    - external-link normalization
+  - Generate `pagefind` search indexes only for indexable public docs/home routes; `/ide*` and current `noindex` support surfaces remain excluded.
+  - Keep `sanitize-html` limited to the real string-HTML boundary for `/ide/docs` compiled help HTML instead of wrapping the public Astro `<Content />` path in post-render sanitization.
+- Consequences:
+  - Public docs authoring can grow into MDX without changing route shape or dragging IDE/runtime contracts into the same surface.
+  - Docs/help code-block output is now standardized around expressive-code rather than a local highlight wrapper that required bespoke CSS/DOM maintenance.
+  - Search indexing is available as build output now (`dist/pagefind/**`), while search UI can stay a later tranche.
+  - Sanitization responsibility stays narrow and explicit, which reduces the chance of mixing AST-based rendering concerns with string-HTML mount concerns.

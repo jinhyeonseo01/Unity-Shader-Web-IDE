@@ -1,7 +1,13 @@
 import path from "node:path";
+import {
+  hasSupportedDocSourceExtension,
+  normalizeDocSourcePath,
+  stripDocSourceExtension,
+  toCanonicalDocRelativePath,
+} from "./doc-source-path.mjs";
 
 function normalizePathSlashes(input) {
-  return String(input || "").replace(/\\/g, "/");
+  return normalizeDocSourcePath(input);
 }
 
 function trimSlashes(input) {
@@ -69,7 +75,7 @@ function toRelativeRouteHref(fromRoutePath, toRoutePath) {
 }
 
 export function toRoutePath(relativePath) {
-  const normalized = normalizePathSlashes(relativePath).replace(/\.md$/i, "");
+  const normalized = stripDocSourceExtension(normalizePathSlashes(relativePath));
   if (normalized.toLowerCase() === "index") {
     return "/";
   }
@@ -119,16 +125,18 @@ export function rewriteMarkdownHref(href, currentDocRelativePath) {
     candidateRelativePath = pathPart.slice("book/".length);
     wasBookPrefixed = true;
   } else if (pathPart.startsWith("/")) {
-    if (pathPart.toLowerCase().endsWith(".md")) {
+    if (hasSupportedDocSourceExtension(pathPart)) {
       candidateRoutePath = toRoutePath(pathPart.slice(1));
     } else if (/\.[a-z0-9]+$/i.test(pathPart)) {
       return href;
     } else {
       candidateRoutePath = normalizeRoutePath(pathPart);
     }
-  } else if (pathPart.endsWith(".md")) {
+  } else if (hasSupportedDocSourceExtension(pathPart)) {
     const baseDir = path.posix.dirname(normalizePathSlashes(currentDocRelativePath));
-    candidateRelativePath = path.posix.normalize(path.posix.join(baseDir, pathPart));
+    candidateRelativePath = toCanonicalDocRelativePath(
+      path.posix.normalize(path.posix.join(baseDir, pathPart)),
+    );
   } else {
     return href;
   }
@@ -139,7 +147,7 @@ export function rewriteMarkdownHref(href, currentDocRelativePath) {
   }
 
   if (candidateRelativePath) {
-    if (candidateRelativePath.toLowerCase().endsWith(".md")) {
+    if (hasSupportedDocSourceExtension(candidateRelativePath)) {
       candidateRoutePath = toRoutePath(candidateRelativePath);
     } else if (wasBookPrefixed) {
       if (/\.[a-z0-9]+$/i.test(candidateRelativePath)) {

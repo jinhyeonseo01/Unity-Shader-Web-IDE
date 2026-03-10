@@ -289,7 +289,7 @@ function serializeJsonForScript(value: unknown): string {
     <title>{seoTitle}</title>
     <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
   </head>
-  <body class="shader-viewer-ide-page">
+  <body class="shader-viewer-ide-page" data-pagefind-ignore="all">
     <a
       href="#ide-app-root"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"

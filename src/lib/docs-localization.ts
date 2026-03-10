@@ -1,3 +1,4 @@
+import { stripDocSourceExtension } from "./doc-source-path.mjs";
 import type { DocEntry } from "./docs";
 import { getDocShellFallbackText } from "./docs-locale-config.mjs";
 import type { Locale } from "./i18n";
@@ -83,7 +84,7 @@ function buildFallbackTitle(relativePath: string, locale: Locale): string {
 }
 
 function getFallbackTitleStem(relativePath: string): string {
-  const normalized = String(relativePath || "").replace(/\\/g, "/").replace(/\.md$/i, "");
+  const normalized = stripDocSourceExtension(String(relativePath || "").replace(/\\/g, "/"));
   const segments = normalized.split("/").filter(Boolean);
   const lastSegment = segments[segments.length - 1] || normalized;
   if (lastSegment.toLowerCase() !== "index") {
@@ -126,7 +127,7 @@ function extractAsciiTitleHint(input: string): string {
 }
 
 function buildImportedFallbackTitle(relativePath: string, locale: Locale): string {
-  const normalized = String(relativePath || "").replace(/\\/g, "/").replace(/\.md$/i, "");
+  const normalized = stripDocSourceExtension(String(relativePath || "").replace(/\\/g, "/"));
   const segments = normalized.split("/").filter(Boolean);
   const parentTitle = humanizeAsciiSlug(segments[segments.length - 2] || "imported-note", locale);
   const stem = segments[segments.length - 1] || normalized;
