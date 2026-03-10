@@ -18,6 +18,21 @@
   - `mountSingle()` should get thinner over time, while controller logic moves into dedicated modules
   - other refactor candidates can wait until the main orchestration hotspot is no longer the single biggest review and regression risk
 
+## 2026-03-11 - Bootstrap tranche 3 splits workbench/page UI from workspace runtime mutation
+
+- Status: Accepted
+- Context: after tranche 1 and tranche 2, `bootstrap.ts` still directly owned workbench page routing, quick-start/tab/files/docs/index/graph UI orchestration, workspace share/import/export flows, and virtual-workspace mutation/runtime sync. That left the bootstrap root coupled to both page rendering and workspace mutation logic even though the natural boundaries were already visible.
+- Decision:
+  - keep `bootstrap.ts` as a composition root and extract tranche 3 into three adjacent helpers under `src/scripts/shader-viewer-v2/bootstrap/**`
+  - use `workbench-controller.ts` as the single bootstrap-facing surface for this tranche
+  - keep page/workbench UI orchestration in `workbench-pages-controller.ts`
+  - keep virtual-workspace mutation, share/import/export, and runtime sync in `workspace-runtime-controller.ts`
+  - preserve existing runtime contracts, URL/query semantics, storage keys, and worker protocol while moving implementation bodies out of `bootstrap.ts`
+- Consequences:
+  - `bootstrap.ts` now depends on one controller surface instead of directly importing most workbench/page/workspace helpers
+  - future tranche 4 work can focus on editor/document lifecycle and Monaco registration without reopening the extracted workbench/workspace codepaths
+  - the workbench/workspace split is now an explicit architectural boundary that later docs and tracing work should follow
+
 ## 2026-03-10 - Bootstrap tranche 1 uses dedicated foundation helpers before controller extraction
 
 - Status: Accepted

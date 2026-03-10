@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-10
-spec_version: 22
+updated: 2026-03-11
+spec_version: 23
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -66,6 +66,8 @@ Monaco Main Thread
 - Keep `bootstrap.ts` as the composition root while moving feature orchestration into focused `bootstrap/*` helpers:
   - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now live in `bootstrap/preprocess-analysis-controller.ts`
+  - workbench/page routing, quick-start/tab/files/docs/index/graph page UI orchestration now flows through `bootstrap/workbench-controller.ts` and `bootstrap/workbench-pages-controller.ts`
+  - virtual workspace runtime mutation, share/import/export, selection/context-menu handling, and workspace-to-runtime sync now flow through `bootstrap/workspace-runtime-controller.ts`
 - Persist toolbar highlight-settings state for:
   - precise preprocess tracking
   - inactive-branch dimming preference

@@ -3,6 +3,16 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-11
+
+- Completed `bootstrap.ts` refactor tranche 3 without changing runtime behavior:
+  - extracted workbench/page/workspace orchestration into `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`, `workbench-pages-controller.ts`, and `workspace-runtime-controller.ts`
+  - rewired `bootstrap.ts` to create a workbench controller, route startup/session/share restore through it, and delegate file/tab/page/workspace side effects through its surface
+  - removed the stale workbench/page/workspace import surface from `bootstrap.ts` so the root file now depends on the controller entrypoints instead of directly importing the moved UI/workspace helpers
+  - updated `tools/check-intellisense-v2.mjs` and canonical structure/runtime specs so tranche 3 is covered by source checks and docs
+  - aligned `CURRENT_PLAN.md` and `TODOS.md` so tranche 4 editor/document lifecycle extraction is now the next execution point
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
+
 ## 2026-03-10
 
 - Reviewed the extracted `bootstrap/**` modules after tranche 2 and registered two deferred follow-ups:

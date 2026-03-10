@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-10
+updated: 2026-03-11
 status: ready
 ---
 
@@ -63,7 +63,7 @@ status: ready
   - precise-mode `F12` / `Shift+F12` now gate on per-file readiness (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and show an accuracy popup only when navigation must wait for the precise snapshot
   - highlight settings now include a persisted `백그라운드 정밀 준비` toggle (default on) for automatic active-file warm-up after open/edit
 - `src/scripts/shader-viewer-v2/bootstrap.ts` is now the dominant maintainability hotspot:
-  - it is roughly 6.4k lines and still mixes boot/runtime construction, workspace/files/docs/index controllers, highlight/preprocess orchestration, Monaco registration, worker sync, and navigation history
+  - it is roughly 6.4k lines and still mixes boot/runtime construction, editor/document lifecycle, Monaco registration, worker sync, and navigation history
   - a staged refactor backlog now exists so future work can extract modules without attempting a risky big-bang rewrite
   - tranche 1 foundation extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `constants.ts`
@@ -71,12 +71,16 @@ status: ready
     - `routing.ts`
     - `runtime-state.ts`
     - `worker-clients.ts`
-  - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, and initial worker sync, while feature controllers still remain in `bootstrap.ts`
+  - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, initial worker sync, and controller creation
   - tranche 2 highlight/preprocess extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `highlight-preprocess-controller.ts`
     - `highlight-preprocess-ui.ts`
     - `preprocess-analysis-controller.ts`
-  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, or highlight-settings UI binding/render implementation directly
+  - tranche 3 workbench/page/workspace extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
+    - `workbench-controller.ts`
+    - `workbench-pages-controller.ts`
+    - `workspace-runtime-controller.ts`
+  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, or the workbench/files/docs/index/workspace controller bodies directly
 - File-open sequencing is open-first again:
   - file switches mount the Monaco model through a fast local preprocess/indexing path first
   - precise include-aware branch analysis for a newly opened file now runs as a background warm-up after the file is already visible, so reading and scrolling are not blocked by precise startup
@@ -109,12 +113,12 @@ status: ready
 
 ## Next Execution Point
 
-1. Start `bootstrap.ts` refactor tranche 3:
-   - workspace/files/docs/index controllers first if UI/workbench work is next
-   - otherwise editor/document lifecycle if IntelliSense/editor work is next
-2. After tranche 3, extract the next controller block from `bootstrap.ts`:
-   - editor/document lifecycle if tranche 3 took workspace/files/docs/index
-   - otherwise workspace/files/docs/index if tranche 3 took editor/document lifecycle
+1. Start `bootstrap.ts` refactor tranche 4:
+   - editor/document lifecycle first
+   - then provider/command registration if a clean split still fits the same safe tranche
+2. After tranche 4, revisit the remaining bootstrap-derived follow-ups:
+   - startup-flow / worker-boot sequencing cleanup
+   - extracted foundation helper splits (`runtime-state.ts`, `settings.ts`, `routing.ts`)
 3. Once `bootstrap.ts` is materially smaller, revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals

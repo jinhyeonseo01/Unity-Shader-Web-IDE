@@ -62,6 +62,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapHighlightControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-controller.ts");
   const bootstrapHighlightUiPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui.ts");
   const bootstrapPreprocessControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-controller.ts");
+  const bootstrapWorkbenchControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-controller.ts");
+  const bootstrapWorkbenchPagesControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-controller.ts");
+  const bootstrapWorkspaceRuntimeControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-controller.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -83,6 +86,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapHighlightControllerSource = await fs.readFile(bootstrapHighlightControllerPath, "utf8");
   const bootstrapHighlightUiSource = await fs.readFile(bootstrapHighlightUiPath, "utf8");
   const bootstrapPreprocessControllerSource = await fs.readFile(bootstrapPreprocessControllerPath, "utf8");
+  const bootstrapWorkbenchControllerSource = await fs.readFile(bootstrapWorkbenchControllerPath, "utf8");
+  const bootstrapWorkbenchPagesControllerSource = await fs.readFile(bootstrapWorkbenchPagesControllerPath, "utf8");
+  const bootstrapWorkspaceRuntimeControllerSource = await fs.readFile(bootstrapWorkspaceRuntimeControllerPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -206,6 +212,41 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
     "bootstrap must split highlight precision mode, carry snapshots into interactive reads, drive the background precise worker, and expose preprocess-analysis busy handling",
+  );
+  assert(
+    bootstrapWorkbenchControllerSource.includes("createWorkbenchController")
+      && bootstrapWorkbenchControllerSource.includes("registerVirtualWorkspaceFiles")
+      && bootstrapWorkbenchControllerSource.includes("syncProjectSymbolUiState")
+      && bootstrapWorkbenchControllerSource.includes("resolveSharedWorkspaceFileId")
+      && bootstrapWorkbenchPagesControllerSource.includes("createWorkbenchPagesController")
+      && bootstrapWorkbenchPagesControllerSource.includes("activateQuickStartTab")
+      && bootstrapWorkbenchPagesControllerSource.includes("closeFileTab")
+      && bootstrapWorkbenchPagesControllerSource.includes("applyWorkbenchPageState")
+      && bootstrapWorkbenchPagesControllerSource.includes("syncProjectSymbolUiState")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeController")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("applyWorkspaceSharePayload")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("syncVirtualWorkspaceRuntime")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("registerVirtualWorkspaceFiles")
+      && bootstrapSource.includes("createWorkbenchController")
+      && bootstrapSource.includes("workbenchControllerByState")
+      && bootstrapSource.includes("requireWorkbenchController")
+      && bootstrapSource.includes("workbenchController.registerUiBindings()")
+      && bootstrapSource.includes("workbenchController.registerVirtualWorkspaceFiles()")
+      && bootstrapSource.includes("workbenchController.applyWorkspaceSharePayload")
+      && bootstrapSource.includes("workbenchController.readSessionSnapshot")
+      && bootstrapSource.includes("workbenchController.restoreSessionSnapshot")
+      && bootstrapSource.includes("workbenchController.handleFileOpened")
+      && bootstrapSource.includes("workbenchController.activateQuickStartTab")
+      && bootstrapSource.includes("workbenchController.resolveSharedWorkspaceFileId")
+      && !bootstrapSource.includes("function renderFilesList(")
+      && !bootstrapSource.includes("function renderTabStrip(")
+      && !bootstrapSource.includes("function renderIndexPage(")
+      && !bootstrapSource.includes("function syncLanguageSelector(")
+      && !bootstrapSource.includes("function closeFileTab(")
+      && !bootstrapSource.includes("function registerUiBindings(")
+      && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime(")
+      && !bootstrapSource.includes("function buildShareUrl("),
+    "bootstrap must route workbench/page/workspace orchestration through extracted controllers instead of keeping local workbench helpers",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")

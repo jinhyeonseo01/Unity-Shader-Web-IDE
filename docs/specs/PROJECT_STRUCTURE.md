@@ -1,8 +1,8 @@
 ---
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
-updated: 2026-03-10
-spec_version: 10
+updated: 2026-03-11
+spec_version: 11
 ---
 
 # Project Structure Spec
@@ -82,6 +82,9 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`

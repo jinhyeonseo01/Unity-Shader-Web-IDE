@@ -1,0 +1,137 @@
+import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import {
+  createWorkbenchPagesController,
+  type WorkbenchPagesController,
+} from "./workbench-pages-controller";
+import {
+  createWorkspaceRuntimeController,
+  type WorkspaceRuntimeController,
+  type WorkspaceRuntimeSyncOptions,
+} from "./workspace-runtime-controller";
+import type { ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
+import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
+import type { ViewerV2FilePayload } from "../types";
+
+type TextFn = (
+  state: RuntimeState,
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
+type NavigateToEntryFn = (
+  state: RuntimeState,
+  entry: ViewerV2NavigationEntry,
+  options?: { trackHistory?: boolean; clearForward?: boolean },
+) => Promise<void>;
+
+export type WorkbenchControllerDeps = {
+  text: TextFn;
+  setStatus: (state: RuntimeState, text: string) => void;
+  openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
+  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
+  navigateToEntry: NavigateToEntryFn;
+  applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
+  applyAllKnownDiagnostics: (state: RuntimeState) => void;
+  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
+  triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
+  registerHighlightUiBindings: () => void;
+  setHighlightPopoverOpen: (open: boolean) => void;
+  syncHighlightUi: () => void;
+  refreshHighlightInactiveRanges: () => Promise<void>;
+  updateNavigationButtons: () => void;
+  applyPanelCollapseState: (state: RuntimeState) => void;
+};
+
+export type WorkbenchController = {
+  syncUi: () => void;
+  registerUiBindings: () => void;
+  syncActivePageRoutePath: () => void;
+  syncActiveFileQueryParam: (fileId: string | null) => void;
+  captureActiveEditorCursor: () => void;
+  persistSessionSnapshot: (pageId?: ViewerV2WorkbenchPageId) => void;
+  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
+  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  applyWorkspaceSharePayload: (
+    payload: WorkspaceSharePayloadV1,
+  ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
+  syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
+  activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
+  handleFileOpened: (fileId: string | null) => void;
+  closeFileTab: (fileId: string) => Promise<void>;
+  applyWorkbenchPageState: () => void;
+  syncProjectSymbolUiState: () => void;
+  focusFilesSearch: () => void;
+  registerVirtualWorkspaceFiles: () => void;
+  isEditorEditableContext: () => boolean;
+  isCurrentFileLocalizableVirtual: () => boolean;
+  isEditWorkspacePageActive: () => boolean;
+  resolveSharedWorkspaceFileId: (pathOrId: string) => string | null;
+};
+
+export function createWorkbenchController(
+  state: RuntimeState,
+  deps: WorkbenchControllerDeps,
+): WorkbenchController {
+  let pages!: WorkbenchPagesController;
+  const workspace: WorkspaceRuntimeController = createWorkspaceRuntimeController(state, {
+    text: deps.text,
+    setStatus: deps.setStatus,
+    openFile: deps.openFile,
+    loadFilePayload: deps.loadFilePayload,
+    syncIncludeGraphToWorker: deps.syncIncludeGraphToWorker,
+    triggerFileDownload: deps.triggerFileDownload,
+    renderTabStrip: () => pages.renderTabStrip(),
+    renderFilesList: (activeFileId) => pages.renderFilesList(activeFileId),
+    syncActiveFileQueryParam: (fileId) => pages.syncActiveFileQueryParam(fileId),
+    persistSessionSnapshot: (pageId) => pages.persistSessionSnapshot(pageId),
+    activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
+    activateWorkspacePageForEditing: (fileId) => pages.activateWorkspacePageForEditing(fileId),
+    isEditWorkspacePageActive: () => pages.isEditWorkspacePageActive(),
+  });
+  pages = createWorkbenchPagesController(state, {
+    text: deps.text,
+    setStatus: deps.setStatus,
+    openFile: deps.openFile,
+    navigateToEntry: deps.navigateToEntry,
+    applyEditorModeState: deps.applyEditorModeState,
+    applyAllKnownDiagnostics: deps.applyAllKnownDiagnostics,
+    requestProjectSymbolHydration: deps.requestProjectSymbolHydration,
+    triggerFileDownload: deps.triggerFileDownload,
+    setHighlightPopoverOpen: deps.setHighlightPopoverOpen,
+    syncHighlightUi: deps.syncHighlightUi,
+    refreshHighlightInactiveRanges: deps.refreshHighlightInactiveRanges,
+    updateNavigationButtons: deps.updateNavigationButtons,
+    applyPanelCollapseState: deps.applyPanelCollapseState,
+    workspace,
+  });
+
+  return {
+    syncUi: () => pages.syncUi(),
+    registerUiBindings: () => {
+      deps.registerHighlightUiBindings();
+      pages.registerUiBindings();
+      workspace.registerUiBindings();
+    },
+    syncActivePageRoutePath: () => pages.syncActivePageRoutePath(),
+    syncActiveFileQueryParam: (fileId) => pages.syncActiveFileQueryParam(fileId),
+    captureActiveEditorCursor: () => pages.captureActiveEditorCursor(),
+    persistSessionSnapshot: (pageId) => pages.persistSessionSnapshot(pageId),
+    readSessionSnapshot: (pageId) => pages.readSessionSnapshot(pageId),
+    restoreSessionSnapshot: (snapshot) => pages.restoreSessionSnapshot(snapshot),
+    applyWorkspaceSharePayload: (payload) => workspace.applyWorkspaceSharePayload(payload),
+    syncVirtualWorkspaceRuntime: (options) => workspace.syncVirtualWorkspaceRuntime(options),
+    activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
+    handleFileOpened: (fileId) => pages.handleFileOpened(fileId),
+    closeFileTab: (fileId) => pages.closeFileTab(fileId),
+    applyWorkbenchPageState: () => pages.applyWorkbenchPageState(),
+    syncProjectSymbolUiState: () => pages.syncProjectSymbolUiState(),
+    focusFilesSearch: () => pages.focusFilesSearch(),
+    registerVirtualWorkspaceFiles: () => workspace.registerVirtualWorkspaceFiles(),
+    isEditorEditableContext: () => workspace.isEditorEditableContext(),
+    isCurrentFileLocalizableVirtual: () => workspace.isCurrentFileLocalizableVirtual(),
+    isEditWorkspacePageActive: () => pages.isEditWorkspacePageActive(),
+    resolveSharedWorkspaceFileId: (pathOrId) => workspace.resolveSharedWorkspaceFileId(pathOrId),
+  };
+}

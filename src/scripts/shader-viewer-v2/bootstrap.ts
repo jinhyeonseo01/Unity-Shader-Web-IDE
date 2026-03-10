@@ -31,7 +31,7 @@ import {
   removeLoadingPopup as removeLoadingPopupUi,
   upsertLoadingPopup,
 } from "./viewer/loading-status";
-import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "./i18n";
+import { getViewerV2Text, type ViewerV2Locale } from "./i18n";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   detectHighlightMacroPresetId,
@@ -43,39 +43,17 @@ import {
   type PersistedHighlightMacroSettings,
 } from "./highlight-macro-controls";
 import {
-  getViewerContextActions,
-  showViewerContextMenu,
-  type ViewerContextActionId,
-} from "./viewer/context-menu";
-import {
   isEditorWorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
-  type ViewerV2WorkbenchSurfaceMode,
-  type ViewerV2WorkbenchPageId,
 } from "./state/workbench-state";
 import {
   normalizeTabCursor,
   safeSessionStorageGet,
-  safeSessionStorageRemove,
   safeSessionStorageSet,
-  toWorkbenchSessionStorageKey,
-  type ViewerV2TabCursor,
-  type WorkbenchSessionSnapshotV1,
 } from "./state/session-storage";
-import {
-  buildWorkbenchSessionSnapshot as buildWorkbenchSessionSnapshotCore,
-  parseWorkbenchSessionSnapshot as parseWorkbenchSessionSnapshotCore,
-  restoreWorkbenchSessionSnapshot as restoreWorkbenchSessionSnapshotCore,
-} from "./state/workbench-session";
-import { ensureTabFileOpen, moveTabFileToEnd, reorderTabFiles } from "./state/tab-strip-state";
 import { mountViewerV2Layout } from "./ui/layout";
-import { renderFeatureNav } from "./ui/feature-nav";
-import { renderFilesPanel } from "./ui/files-panel";
 import { renderOutlinePanel } from "./ui/outline-panel";
-import { renderTopTabs } from "./ui/top-tabs";
-import { renderDocsSitemap } from "./ui/docs-sitemap";
 import {
-  renderSymbolIndexEntries,
   type ViewerV2IndexSymbolEntry,
 } from "./ui/symbol-index-page";
 import {
@@ -83,105 +61,25 @@ import {
   collectIndexKindOptions,
 } from "./index/symbol-index-model";
 import {
-  querySymbolIndex,
   resetSymbolIndexQueryCache,
 } from "./index/symbol-index-query";
-import type { ViewerHelpDoc } from "./docs/help-doc-types";
 import {
-  hideDocsToc,
   registerDocsTocResizeObserver,
-  renderDocsToc,
-  resetDocsTocState,
-  syncDocsTocActiveFromScroll,
 } from "./docs/toc";
-import {
-  renderVirtualWorkspacePanel,
-  type VirtualWorkspaceContextTarget,
-  type VirtualWorkspaceDragEntry,
-} from "./ui/virtual-workspace-panel";
 import { refreshTopbarCounter } from "./ui/topbar-counter";
 import {
-  applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
-  buildWorkspaceSharePayload as buildWorkspaceSharePayloadCore,
-  encodeWorkspaceSharePayload,
-  resolveSharedWorkspaceFileId as resolveSharedWorkspaceFileIdCore,
-  SHARE_PAGE_QUERY_PARAM,
-  SHARE_WORKSPACE_QUERY_PARAM,
-  toWorkspaceRelativePath,
-  type WorkspaceSharePayloadV1,
-} from "./workspace/share-link";
-import {
-  getPathExtension as getPathExtensionCore,
-  normalizeZipEntryPath as normalizeZipEntryPathCore,
-  toWorkspaceExportPath as toWorkspaceExportPathCore,
-  toWorkspaceImportPath as toWorkspaceImportPathCore,
-} from "./workspace/zip-paths";
-import {
-  createWorkspaceClipboard,
-  getWorkspaceContextActions as getWorkspaceContextActionsCore,
-  getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
-  hideWorkspaceContextMenu as hideWorkspaceContextMenuCore,
-  isWorkspaceRootFolder as isWorkspaceRootFolderCore,
-  showWorkspaceContextMenu as showWorkspaceContextMenuCore,
-  type WorkspaceContextActionId,
-} from "./workspace/context-menu";
-import {
-  promptWorkspaceFileNameWithExtension as promptWorkspaceFileNameWithExtensionCore,
-  promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore,
-} from "./workspace/file-prompts";
-import { buildWorkspaceFileTemplate } from "./workspace/file-templates";
-import {
-  buildWorkspaceZipBytes,
-  collectWorkspaceZipCandidates,
-  tryReadWorkspaceZipArchive,
-  type WorkspaceZipCandidate,
-} from "./workspace/zip-transfer";
-import {
-  copyVirtualFile,
-  copyVirtualFolder,
-  createVirtualFile,
-  createVirtualFolder,
-  deleteVirtualFile,
-  deleteVirtualFolder,
   getVirtualFileById,
   getVirtualFileByPath,
   getVirtualFilePathFromId,
-  getVirtualFileParentPath,
-  getVirtualFolderParentPath,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
-  listVirtualWorkspaceFolders,
-  moveVirtualFile,
-  moveVirtualFolder,
   persistVirtualWorkspaceState,
-  renameVirtualFile,
-  renameVirtualFolder,
-  selectVirtualWorkspaceFolder,
-  toggleVirtualWorkspaceFolderCollapsed,
   updateVirtualFileSource,
-  VIRTUAL_WORKSPACE_ROOT_PATH,
-  type VirtualWorkspaceFileRemap,
   type VirtualWorkspaceFile,
 } from "./state/virtual-workspace-state";
-import {
-  normalizeWorkspaceSelectionState,
-  removeWorkspaceSelectionFileId,
-  remapWorkspaceSelectionFileIds,
-  summarizeWorkspaceSelection,
-  toWorkspaceFileSelectionKey,
-  toWorkspaceFolderSelectionKey,
-  type VirtualWorkspaceEntryKey,
-} from "./state/workspace-selection-state";
-import {
-  dispatchShaderRefGraphSetRoot,
-} from "./graph/events";
-import { copyText } from "../shared/clipboard";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import {
   buildQuickStartGroups,
-  isQuickStartTabId,
-  QUICK_START_TAB_ID,
-  type QuickStartGroup,
 } from "./bootstrap/quick-start";
 import {
   CODE_VIEWER_TAB_SIZE,
@@ -210,16 +108,10 @@ import {
   type ViewerV2NavigationEntry,
 } from "./bootstrap/runtime-state";
 import {
-  normalizeRoutePath,
   resolveBootstrapRouting,
-  resolveConfiguredSiteOrigin,
 } from "./bootstrap/routing";
 import {
   editorFontSizeFromZoomPercent,
-  persistBackgroundPrecisePreparationEnabled,
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
-  persistPreciseBranchTrackingEnabled,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
@@ -228,10 +120,15 @@ import {
   type HighlightPreprocessController,
   type MonacoCancellationTokenLike,
 } from "./bootstrap/highlight-preprocess-controller";
+import {
+  createWorkbenchController,
+  type WorkbenchController,
+} from "./bootstrap/workbench-controller";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 let definitionNavigationDebugEnabledCache: boolean | null = null;
 let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
+const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
 
 function requireHighlightController(state: RuntimeState): HighlightPreprocessController {
   const controller = highlightControllerByState.get(state);
@@ -241,64 +138,12 @@ function requireHighlightController(state: RuntimeState): HighlightPreprocessCon
   return controller;
 }
 
-function getActiveWorkbenchRoutePath(state: RuntimeState): string {
-  return state.workbenchPageRoutes[state.workbenchState.activePageId];
-}
-
-function buildWorkbenchNavigationUrl(
-  state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId,
-  options?: { fileId?: string | null; line?: number | null; col?: number | null },
-): URL {
-  const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
-  if (options?.fileId) {
-    url.searchParams.set("file", String(options.fileId));
+function requireWorkbenchController(state: RuntimeState): WorkbenchController {
+  const controller = workbenchControllerByState.get(state);
+  if (!controller) {
+    throw new Error("Workbench controller has not been initialized.");
   }
-  if (options?.line && Number.isFinite(options.line) && options.line > 0) {
-    url.searchParams.set("line", String(Math.max(1, Math.floor(options.line))));
-  }
-  if (options?.col && Number.isFinite(options.col) && options.col > 0) {
-    url.searchParams.set("col", String(Math.max(1, Math.floor(options.col))));
-  }
-  return url;
-}
-
-function syncActivePageRoutePath(state: RuntimeState): void {
-  const before = window.location.href;
-  const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath(state));
-  const currentUrl = new URL(window.location.href);
-  const currentPath = normalizeRoutePath(currentUrl.pathname);
-  currentUrl.searchParams.delete(SHARE_PAGE_QUERY_PARAM);
-  if (!isDocsPageActive(state)) {
-    currentUrl.searchParams.delete("doc");
-  }
-  if (currentPath !== targetPath) {
-    currentUrl.pathname = targetPath;
-  }
-  const next = currentUrl.toString();
-  if (next === before) return;
-  window.history.replaceState(window.history.state, "", next);
-}
-
-function syncActiveFileQueryParam(state: RuntimeState, fileId: string | null): void {
-  const before = window.location.href;
-  const currentUrl = new URL(window.location.href);
-  const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath(state));
-  const currentPath = normalizeRoutePath(currentUrl.pathname);
-  if (currentPath !== targetPath) {
-    currentUrl.pathname = targetPath;
-  }
-  if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
-    currentUrl.searchParams.delete("file");
-  } else if (fileId && state.documentState.filesById.has(fileId)) {
-    currentUrl.searchParams.set("file", fileId);
-  } else {
-    currentUrl.searchParams.delete("file");
-  }
-  currentUrl.searchParams.delete(SHARE_PAGE_QUERY_PARAM);
-  const next = currentUrl.toString();
-  if (next === before) return;
-  window.history.replaceState(window.history.state, "", next);
+  return controller;
 }
 
 function escapeHtml(value: string): string {
@@ -324,92 +169,6 @@ function toMonacoRange(monaco: MonacoLike, range: { start: { line: number; col: 
 
 function toWorkerPosition(position: { lineNumber: number; column: number }) {
   return { line: position.lineNumber, col: position.column };
-}
-
-function isWorkbenchTabFileRestorable(
-  state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId,
-  fileId: string,
-): boolean {
-  if (isQuickStartTabId(fileId)) {
-    return pageId === "code";
-  }
-  return state.documentState.filesById.has(fileId);
-}
-
-function captureActiveEditorCursor(state: RuntimeState): void {
-  const model = state.editor.getModel();
-  const position = state.editor.getPosition();
-  if (!model || !position) return;
-  try {
-    const fileId = getModelFileId(state, model);
-    state.tabCursorByFileId.set(fileId, normalizeTabCursor(position.lineNumber, position.column));
-  } catch {
-    // Ignore unmapped model while editor/model transitions are in-flight.
-  }
-}
-
-function buildWorkbenchSessionSnapshot(
-  state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId,
-): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> {
-  captureActiveEditorCursor(state);
-  return buildWorkbenchSessionSnapshotCore(
-    pageId,
-    state.workbenchState.openTabFileIds,
-    state.workbenchState.activeTabFileId,
-    state.tabCursorByFileId,
-    (fileId) => isWorkbenchTabFileRestorable(state, pageId, fileId),
-  );
-}
-
-function persistWorkbenchSessionSnapshot(
-  state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
-): void {
-  if (!isEditorWorkbenchPageId(pageId)) return;
-  const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
-  const snapshot = buildWorkbenchSessionSnapshot(state, pageId);
-  safeSessionStorageSet(key, JSON.stringify(snapshot));
-}
-
-function readWorkbenchSessionSnapshot(
-  state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId,
-): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null {
-  if (!isEditorWorkbenchPageId(pageId)) return null;
-  const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
-  const raw = safeSessionStorageGet(key);
-  if (!raw) return null;
-  return parseWorkbenchSessionSnapshotCore(raw, pageId);
-}
-
-function restoreWorkbenchSessionSnapshot(
-  state: RuntimeState,
-  snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>,
-): boolean {
-  if (!snapshot || !isEditorWorkbenchPageId(snapshot.pageId)) return false;
-  const restored = restoreWorkbenchSessionSnapshotCore(
-    snapshot,
-    (fileId) => isWorkbenchTabFileRestorable(state, snapshot.pageId, fileId),
-  );
-  const { openTabFileIds, activeTabFileId, tabCursorByFileId } = restored;
-  state.tabCursorByFileId = tabCursorByFileId;
-
-  state.workbenchState.openTabFileIds = openTabFileIds;
-  state.workbenchState.activeTabFileId = activeTabFileId;
-  state.documentState.currentFileId = activeTabFileId && !isQuickStartTabId(activeTabFileId)
-    ? activeTabFileId
-    : null;
-  if (state.documentState.currentFileId) {
-    const cursor = state.tabCursorByFileId.get(state.documentState.currentFileId);
-    state.currentNav = cursor
-      ? normalizeNavEntry(state.documentState.currentFileId, cursor.line, cursor.col)
-      : null;
-  } else {
-    state.currentNav = null;
-  }
-  return openTabFileIds.length > 0 || !!activeTabFileId;
 }
 
 function setStatus(state: RuntimeState, text: string): void {
@@ -530,160 +289,6 @@ function readStoredHighlightMacroSettings(): {
   } catch {
     return createDefaultHighlightMacroSettings();
   }
-}
-
-function toFileLabel(fileId: string): string {
-  const normalized = String(fileId || "").replace(/\\/g, "/");
-  const segments = normalized.split("/");
-  return segments[segments.length - 1] || fileId;
-}
-
-function getQuickStartGroupTitle(state: RuntimeState, kind: QuickStartGroup["kind"]): string {
-  if (kind === "shader") return text(state, "quickstart.group.shader");
-  if (kind === "hlsl") return text(state, "quickstart.group.hlsl");
-  if (kind === "fullscreen") return text(state, "quickstart.group.fullscreen");
-  if (kind === "ui") return text(state, "quickstart.group.ui");
-  if (kind === "cg") return text(state, "quickstart.group.cg");
-  return text(state, "quickstart.group.compute");
-}
-
-function renderEditorQuickStart(state: RuntimeState): void {
-  const showQuickStart = state.workbenchState.activePageId === "code" && isQuickStartTabId(state.workbenchState.activeTabFileId);
-  state.layout.quickStartEl.hidden = !showQuickStart;
-  state.layout.editorEl.hidden = showQuickStart;
-  if (!showQuickStart) {
-    // Re-layout Monaco after returning from empty-state surface.
-    window.requestAnimationFrame(() => {
-      state.editor.layout();
-    });
-    return;
-  }
-
-  const container = state.layout.quickStartEl;
-  container.innerHTML = "";
-  const card = document.createElement("div");
-  card.className = "shader-viewer-v2-quick-start-card";
-
-  const heading = document.createElement("h2");
-  heading.className = "shader-viewer-v2-quick-start-title";
-  heading.textContent = text(state, "quickstart.heading");
-  card.appendChild(heading);
-
-  const description = document.createElement("p");
-  description.className = "shader-viewer-v2-quick-start-description";
-  description.textContent = text(state, "quickstart.description");
-  card.appendChild(description);
-
-  const groupsWrap = document.createElement("div");
-  groupsWrap.className = "shader-viewer-v2-quick-start-groups";
-
-  let renderedButtonCount = 0;
-  for (const group of state.quickStartGroups) {
-    if (group.fileIds.length === 0) continue;
-    const section = document.createElement("section");
-    section.className = "shader-viewer-v2-quick-start-group";
-
-    const label = document.createElement("h3");
-    label.className = "shader-viewer-v2-quick-start-group-title";
-    label.textContent = getQuickStartGroupTitle(state, group.kind);
-    section.appendChild(label);
-
-    const row = document.createElement("div");
-    row.className = "shader-viewer-v2-quick-start-actions";
-    for (const fileId of group.fileIds) {
-      if (!state.documentState.filesById.has(fileId)) continue;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "shader-viewer-v2-quick-start-btn";
-      button.textContent = toFileLabel(fileId);
-      button.title = fileId;
-      button.addEventListener("click", () => {
-        void openFile(state, fileId);
-      });
-      row.appendChild(button);
-      renderedButtonCount += 1;
-    }
-    if (row.childElementCount > 0) {
-      section.appendChild(row);
-      groupsWrap.appendChild(section);
-    }
-  }
-
-  if (renderedButtonCount === 0) {
-    const empty = document.createElement("p");
-    empty.className = "shader-viewer-v2-quick-start-empty";
-    empty.textContent = text(state, "quickstart.empty");
-    card.appendChild(empty);
-  } else {
-    card.appendChild(groupsWrap);
-  }
-  container.appendChild(card);
-}
-
-function activateQuickStartTab(
-  state: RuntimeState,
-  options?: { ensureTab?: boolean; focusEditor?: boolean },
-): void {
-  const highlightController = requireHighlightController(state);
-  captureActiveEditorCursor(state);
-  if (state.highlightSettingsPopoverOpen) {
-    highlightController.setPopoverOpen(false);
-  }
-  if (options?.ensureTab !== false) {
-    ensureTabFileOpen(state.workbenchState.openTabFileIds, QUICK_START_TAB_ID);
-  }
-  state.workbenchState.activeTabFileId = QUICK_START_TAB_ID;
-  state.documentState.currentFileId = null;
-  state.currentNav = null;
-  state.editor.setModel(null);
-  void highlightController.refreshInactiveRangesForActiveFile();
-  renderOutlinePanel({
-    outline: [],
-    listEl: state.layout.outlineListEl,
-    emptyText: getViewerV2Text(state.locale, "outline.empty"),
-    onSelect: () => {},
-  });
-  renderTabStrip(state);
-  renderFilesList(state, null);
-  syncActiveFileQueryParam(state, null);
-  if (state.highlightSettingsPopoverOpen) {
-    state.highlightContextMacros = [];
-    state.highlightContextSourceFileIds = [];
-    highlightController.syncUi();
-  }
-  updateNavigationButtons(state);
-  if (options?.focusEditor) {
-    state.editor.focus();
-  }
-  persistWorkbenchSessionSnapshot(state);
-}
-
-function updateSymbolLoadIndicator(state: RuntimeState): void {
-  const indicator = state.layout.symbolLoadIndicatorEl;
-  const retryButton = state.layout.symbolRetryButtonEl;
-  if (state.projectSymbolsReady) {
-    indicator.hidden = true;
-    indicator.classList.remove("is-error");
-    retryButton.hidden = true;
-    retryButton.disabled = false;
-    return;
-  }
-  indicator.hidden = false;
-  if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
-    indicator.classList.add("is-error");
-    indicator.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
-    indicator.title = getViewerV2Text(state.locale, "status.symbol.failed.title");
-    retryButton.hidden = false;
-    retryButton.disabled = false;
-    retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
-    retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
-    return;
-  }
-  indicator.classList.remove("is-error");
-  renderLoadingLabelContent(indicator, getViewerV2Text(state.locale, "layout.symbols.loading"));
-  indicator.title = getViewerV2Text(state.locale, "status.symbol.loading.title");
-  retryButton.hidden = true;
-  retryButton.disabled = state.projectSymbolHydrationInFlight;
 }
 
 function normalizeIncludeLiteral(value: string): string {
@@ -895,1707 +500,6 @@ function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerV2Manifest["files
   };
 }
 
-function registerVirtualWorkspaceFiles(state: RuntimeState): void {
-  for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
-    state.documentState.filesById.set(file.fileId, toVirtualFileEntry(file));
-  }
-}
-
-function isEditWorkspacePageActive(state: RuntimeState): boolean {
-  return state.workbenchState.activePageId === "edit";
-}
-
-function getWorkbenchSurfaceMode(state: RuntimeState): ViewerV2WorkbenchSurfaceMode {
-  return resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).surfaceMode;
-}
-
-function isIndexPageActive(state: RuntimeState): boolean {
-  return getWorkbenchSurfaceMode(state) === "index";
-}
-
-function isGraphPageActive(state: RuntimeState): boolean {
-  return getWorkbenchSurfaceMode(state) === "graph";
-}
-
-function isDocsPageActive(state: RuntimeState): boolean {
-  return getWorkbenchSurfaceMode(state) === "docs";
-}
-
-function isCurrentFileLocalizableVirtual(state: RuntimeState): boolean {
-  const currentFileId = state.documentState.currentFileId;
-  return !!currentFileId && isVirtualFileId(currentFileId);
-}
-
-function isEditorEditableContext(state: RuntimeState): boolean {
-  return isEditWorkspacePageActive(state) && state.uiState.isEditable && isCurrentFileLocalizableVirtual(state);
-}
-
-function applyFilesPanelModeState(state: RuntimeState): void {
-  const isEditPage = isEditWorkspacePageActive(state);
-  const isDocsPage = isDocsPageActive(state);
-  state.layout.filesTitleEl.textContent = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.explorer.title")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.sitemap.title") : getViewerV2Text(state.locale, "layout.files.title"));
-  state.layout.filesSubtitleEl.textContent = isEditPage
-    ? state.virtualWorkspace.rootPath
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.help.subtitle") : getViewerV2Text(state.locale, "layout.files.subtitle.generated"));
-  state.layout.filesActionsEl.hidden = !isEditPage;
-  state.layout.filesSearchInputEl.placeholder = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.workspace.search")
-    : (isDocsPage
-      ? getViewerV2Text(state.locale, "files.mode.docs.search")
-      : getViewerV2Text(state.locale, "layout.files.search.generated"));
-  state.layout.filesEmptyEl.textContent = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.workspace.empty")
-    : (isDocsPage
-      ? getViewerV2Text(state.locale, "files.mode.docs.empty")
-      : getViewerV2Text(state.locale, "layout.files.empty.generated"));
-  state.layout.exportButtonEl.textContent = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.workspace.export")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
-  state.layout.exportButtonEl.title = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.workspace.exportTitle")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.exportTitle") : getViewerV2Text(state.locale, "files.mode.file.exportTitle"));
-  state.layout.shareButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.share");
-  state.layout.shareButtonEl.title = isEditPage
-    ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
-    : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.shareTitle") : getViewerV2Text(state.locale, "files.mode.code.shareTitle"));
-  updateWorkspaceSelectionBadge(state);
-}
-
-function hideWorkspaceContextMenu(state: RuntimeState): void {
-  hideWorkspaceContextMenuCore(state.layout.workspaceContextMenuEl);
-}
-
-function isWorkspaceRootFolder(state: RuntimeState, folderPath: string): boolean {
-  return isWorkspaceRootFolderCore(state.virtualWorkspace.rootPath, folderPath);
-}
-
-function normalizeRuntimeWorkspaceSelection(state: RuntimeState): void {
-  const selectionState = {
-    selectedEntryKeys: state.workspaceSelectedEntryKeys,
-    anchorKey: state.workspaceSelectionAnchorKey,
-  };
-  normalizeWorkspaceSelectionState(
-    state.virtualWorkspace,
-    selectionState,
-    state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
-  );
-  state.workspaceSelectedEntryKeys = selectionState.selectedEntryKeys;
-  state.workspaceSelectionAnchorKey = selectionState.anchorKey;
-}
-
-function updateWorkspaceSelectionBadge(state: RuntimeState): void {
-  const badge = state.layout.filesSelectionSummaryEl;
-  if (!isEditWorkspacePageActive(state)) {
-    badge.hidden = true;
-    badge.textContent = "";
-    badge.removeAttribute("title");
-    return;
-  }
-
-  normalizeRuntimeWorkspaceSelection(state);
-  const summary = summarizeWorkspaceSelection(state.workspaceSelectedEntryKeys);
-  if (summary.total <= 1) {
-    badge.hidden = true;
-    badge.textContent = "";
-    badge.removeAttribute("title");
-    return;
-  }
-
-  badge.hidden = false;
-  badge.textContent = getViewerV2Text(state.locale, "workspace.selection.count", { count: summary.total });
-  const detailParts: string[] = [];
-  if (summary.fileCount > 0) {
-    detailParts.push(
-      getViewerV2Text(
-        state.locale,
-        summary.fileCount === 1 ? "workspace.selection.detail.file.one" : "workspace.selection.detail.file.other",
-        { count: summary.fileCount },
-      ),
-    );
-  }
-  if (summary.folderCount > 0) {
-    detailParts.push(
-      getViewerV2Text(
-        state.locale,
-        summary.folderCount === 1 ? "workspace.selection.detail.folder.one" : "workspace.selection.detail.folder.other",
-        { count: summary.folderCount },
-      ),
-    );
-  }
-  badge.title = detailParts.join(", ");
-}
-
-function toSingleFileRemap(
-  previousFileId: string,
-  previousPath: string,
-  file: VirtualWorkspaceFile,
-): VirtualWorkspaceFileRemap[] {
-  return [{ previousFileId, previousPath, file }];
-}
-
-function getTargetFolderPath(state: RuntimeState, target: VirtualWorkspaceContextTarget): string {
-  return getWorkspaceContextTargetFolderPathCore(
-    target,
-    state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
-  );
-}
-
-function getWorkspaceContextActions(state: RuntimeState, target: VirtualWorkspaceContextTarget) {
-  return getWorkspaceContextActionsCore(state.virtualWorkspace.rootPath, target, !!state.workspaceClipboard, state.locale);
-}
-
-function showWorkspaceContextMenu(
-  state: RuntimeState,
-  target: VirtualWorkspaceContextTarget,
-  point: { x: number; y: number },
-): void {
-  if (!isEditWorkspacePageActive(state)) return;
-  showWorkspaceContextMenuCore({
-    menuEl: state.layout.workspaceContextMenuEl,
-    actions: getWorkspaceContextActions(state, target),
-    point,
-    onAction: (actionId) => {
-      void runWorkspaceContextAction(state, actionId, target);
-    },
-  });
-}
-
-function toViewerRelativePathForFileId(fileId: string): string {
-  if (!isVirtualFileId(fileId)) return fileId;
-  const virtualPath = getVirtualFilePathFromId(fileId);
-  if (!virtualPath) return fileId;
-  return toWorkspaceRelativePath(virtualPath) || virtualPath;
-}
-
-function toLocalizedWorkspacePath(fileId: string): string {
-  const normalized = String(fileId || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
-  const withoutMarker = normalized
-    .replace(/^<([^>]+)>\//, "$1/")
-    .replace(/^<([^>]+)>$/, "$1");
-  const relative = withoutMarker || "localized.hlsl";
-  return `${VIRTUAL_WORKSPACE_ROOT_PATH}/Localized/${relative}`;
-}
-
-function activateWorkspacePageForEditing(state: RuntimeState, fileId?: string): boolean {
-  if (state.workbenchState.activePageId !== "edit") {
-    const url = buildWorkbenchNavigationUrl(state, "edit", {
-      fileId: fileId || null,
-      line: 1,
-      col: 1,
-    });
-    window.location.assign(url.toString());
-    return false;
-  }
-  state.workspaceEditModeInitialized = true;
-  state.uiState.isEditable = true;
-  applyWorkbenchPageState(state);
-  return true;
-}
-
-async function localizeViewerFileToWorkspace(state: RuntimeState, fileId: string): Promise<void> {
-  if (isVirtualFileId(fileId)) {
-    const canStay = activateWorkspacePageForEditing(state, fileId);
-    if (!canStay) return;
-    await openFile(state, fileId);
-    setStatus(state, text(state, "status.localize.alreadyOpened"));
-    return;
-  }
-  const entry = state.documentState.filesById.get(fileId);
-  if (!entry) {
-    setStatus(state, text(state, "status.localize.failedNotFound"));
-    return;
-  }
-  const payload = await loadFilePayload(state, fileId);
-  const localizedPath = toLocalizedWorkspacePath(fileId);
-  const existing = getVirtualFileByPath(state.virtualWorkspace, localizedPath);
-  if (existing) {
-    const canStay = activateWorkspacePageForEditing(state, existing.fileId);
-    if (!canStay) return;
-    await openFile(state, existing.fileId);
-    setStatus(state, text(state, "status.localize.alreadyExists", { path: existing.path }));
-    return;
-  }
-
-  const parentPath = getVirtualFileParentPath(localizedPath);
-  const filename = localizedPath.split("/").pop() || "localized.hlsl";
-  const ensured = ensureVirtualFolderPath(state, parentPath);
-  if (!ensured) {
-    setStatus(state, text(state, "status.localize.failedEnsureFolder"));
-    return;
-  }
-  const created = createVirtualFile(state.virtualWorkspace, parentPath, filename, String(payload.source || ""));
-  if (!created.ok) {
-    setStatus(state, text(state, "status.localize.failedReason", { reason: created.reason }));
-    return;
-  }
-  await finalizeWorkspaceMutation(state, {
-    syncOptions: { preferredOpenFileId: created.file.fileId },
-    statusText: text(state, "status.localize.completed", { path: created.file.path }),
-  });
-  const canStay = activateWorkspacePageForEditing(state, created.file.fileId);
-  if (!canStay) return;
-  await openFile(state, created.file.fileId);
-}
-
-async function runViewerContextAction(
-  state: RuntimeState,
-  actionId: ViewerContextActionId,
-  fileId: string,
-): Promise<void> {
-  if (actionId === "copy-relative-path") {
-    const includePath = toViewerRelativePathForFileId(fileId);
-    hideWorkspaceContextMenu(state);
-    const copied = await copyText(includePath);
-    if (!copied) {
-      setStatus(state, text(state, "status.copyRelativePath.failed", { path: includePath }));
-      return;
-    }
-    setStatus(state, text(state, "status.copyRelativePath.copied", { path: includePath }));
-    return;
-  }
-  if (actionId === "export-file") {
-    hideWorkspaceContextMenu(state);
-    await exportFileById(state, fileId);
-    return;
-  }
-  if (actionId === "localize-to-workspace") {
-    hideWorkspaceContextMenu(state);
-    await localizeViewerFileToWorkspace(state, fileId);
-  }
-}
-
-function showViewerFileContextMenu(
-  state: RuntimeState,
-  fileId: string,
-  point: { x: number; y: number },
-): void {
-  const entry = state.documentState.filesById.get(fileId);
-  if (!entry) return;
-  const canLocalize = !isVirtualFileId(fileId);
-  showViewerContextMenu({
-    menuEl: state.layout.workspaceContextMenuEl,
-    actions: getViewerContextActions(state.locale, canLocalize),
-    point,
-    onAction: (actionId) => {
-      void runViewerContextAction(state, actionId, fileId);
-    },
-  });
-}
-
-function resolveWorkspaceTargetFromSelectionKey(
-  state: RuntimeState,
-  key: VirtualWorkspaceEntryKey,
-): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null {
-  if (key.startsWith("file:")) {
-    const fileId = key.slice("file:".length);
-    const file = getVirtualFileById(state.virtualWorkspace, fileId);
-    if (!file) return null;
-    return { kind: "file", fileId, filePath: file.path };
-  }
-  if (key.startsWith("folder:")) {
-    const folderPath = key.slice("folder:".length);
-    if (!state.virtualWorkspace.folders.has(folderPath)) return null;
-    return { kind: "folder", folderPath };
-  }
-  return null;
-}
-
-function resolvePrimaryWorkspaceSelectionTarget(
-  state: RuntimeState,
-): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null {
-  normalizeRuntimeWorkspaceSelection(state);
-  const anchorKey = state.workspaceSelectionAnchorKey;
-  if (anchorKey && state.workspaceSelectedEntryKeys.has(anchorKey)) {
-    const fromAnchor = resolveWorkspaceTargetFromSelectionKey(state, anchorKey);
-    if (fromAnchor) return fromAnchor;
-  }
-  for (const key of state.workspaceSelectedEntryKeys) {
-    const target = resolveWorkspaceTargetFromSelectionKey(state, key);
-    if (target) return target;
-  }
-  return null;
-}
-
-function setAllWorkspaceFoldersCollapsed(state: RuntimeState, collapsed: boolean): void {
-  const rootPath = state.virtualWorkspace.rootPath;
-  state.virtualWorkspace.collapsedFolderPaths.clear();
-  if (!collapsed) return;
-  // Keep root visible and collapse only descendants to match IDE explorer behavior.
-  for (const folderPath of listVirtualWorkspaceFolders(state.virtualWorkspace)) {
-    if (folderPath === rootPath) continue;
-    state.virtualWorkspace.collapsedFolderPaths.add(folderPath);
-  }
-}
-
-function applyFileRemapsToState(
-  state: RuntimeState,
-  fileRemaps: VirtualWorkspaceFileRemap[],
-): void {
-  if (fileRemaps.length === 0) return;
-  const remapMap = new Map<string, string>(fileRemaps.map((item) => [item.previousFileId, item.file.fileId]));
-  state.workbenchState.openTabFileIds = state.workbenchState.openTabFileIds.map((fileId) => remapMap.get(fileId) || fileId);
-  state.workbenchState.activeTabFileId = state.workbenchState.activeTabFileId
-    ? (remapMap.get(state.workbenchState.activeTabFileId) || state.workbenchState.activeTabFileId)
-    : null;
-  state.documentState.currentFileId = remapMap.get(state.documentState.currentFileId || "") || state.documentState.currentFileId;
-  state.navBack = state.navBack.map((entry) => ({
-    ...entry,
-    fileId: remapMap.get(entry.fileId) || entry.fileId,
-  }));
-  state.navForward = state.navForward.map((entry) => ({
-    ...entry,
-    fileId: remapMap.get(entry.fileId) || entry.fileId,
-  }));
-  if (state.currentNav) {
-    state.currentNav = {
-      ...state.currentNav,
-      fileId: remapMap.get(state.currentNav.fileId) || state.currentNav.fileId,
-    };
-  }
-  if (state.tabCursorByFileId.size > 0) {
-    const next = new Map<string, ViewerV2TabCursor>();
-    for (const [fileId, cursor] of state.tabCursorByFileId.entries()) {
-      next.set(remapMap.get(fileId) || fileId, cursor);
-    }
-    state.tabCursorByFileId = next;
-  }
-  const selectionState = {
-    selectedEntryKeys: state.workspaceSelectedEntryKeys,
-    anchorKey: state.workspaceSelectionAnchorKey,
-  };
-  remapWorkspaceSelectionFileIds(selectionState, remapMap);
-  state.workspaceSelectedEntryKeys = selectionState.selectedEntryKeys;
-  state.workspaceSelectionAnchorKey = selectionState.anchorKey;
-}
-
-async function dropRuntimeFile(state: RuntimeState, fileId: string): Promise<void> {
-  if (!isVirtualFileId(fileId)) return;
-
-  const timer = state.updateTimers.get(fileId);
-  if (timer) {
-    window.clearTimeout(timer);
-    state.updateTimers.delete(fileId);
-  }
-  state.updateInFlightByFileId.delete(fileId);
-  state.filePayloadPromises.delete(fileId);
-  state.documentState.filePayloadCache.delete(fileId);
-  state.diagnosticsByFileId.delete(fileId);
-  state.semanticTokenCacheByFileId.delete(fileId);
-  state.tabCursorByFileId.delete(fileId);
-  state.virtualIncludeEdgesBySource.delete(fileId);
-  state.indexedWorkerDocsByFileId.delete(fileId);
-  state.preciseAnalysisIndexedDocsByFileId.delete(fileId);
-  state.preciseAnalysisDocVersionByFileId.delete(fileId);
-  state.preciseAnalysisStateByFileId.delete(fileId);
-  state.inactiveBranchRangesByFileId.delete(fileId);
-  safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
-
-  const model = state.modelByFileId.get(fileId);
-  if (model) {
-    if (state.editor.getModel() === model) {
-      state.editor.setModel(null);
-    }
-    state.modelByFileId.delete(fileId);
-    state.modelVersionByFileId.delete(fileId);
-    state.modelFileIdByUri.delete(String(model.uri || ""));
-    model.dispose?.();
-  }
-
-  state.documentState.filesById.delete(fileId);
-  state.workbenchState.openTabFileIds = state.workbenchState.openTabFileIds.filter((tabFileId) => tabFileId !== fileId);
-  if (state.workbenchState.activeTabFileId === fileId) {
-    state.workbenchState.activeTabFileId = null;
-  }
-  if (state.documentState.currentFileId === fileId) {
-    state.documentState.currentFileId = null;
-  }
-  state.navBack = state.navBack.filter((entry) => entry.fileId !== fileId);
-  state.navForward = state.navForward.filter((entry) => entry.fileId !== fileId);
-  if (state.currentNav?.fileId === fileId) {
-    state.currentNav = null;
-  }
-  const selectionState = {
-    selectedEntryKeys: state.workspaceSelectedEntryKeys,
-    anchorKey: state.workspaceSelectionAnchorKey,
-  };
-  removeWorkspaceSelectionFileId(selectionState, fileId);
-  state.workspaceSelectedEntryKeys = selectionState.selectedEntryKeys;
-  state.workspaceSelectionAnchorKey = selectionState.anchorKey;
-
-  try {
-    await Promise.all([
-      state.lsClient.request("closeDocument", { fileId }),
-      state.preciseAnalysisClient.request("closeDocument", { fileId }),
-    ]);
-  } catch (error) {
-    console.warn("[shader-viewer-v2] closeDocument failed", { fileId, error });
-  }
-}
-
-async function syncVirtualWorkspaceRuntime(
-  state: RuntimeState,
-  options?: {
-    preferredOpenFileId?: string | null;
-    fileRemaps?: VirtualWorkspaceFileRemap[];
-    removedFileIds?: string[];
-  },
-): Promise<void> {
-  const remaps = options?.fileRemaps || [];
-  // Rename/move can change virtual file IDs; remap open tabs/history before syncing live docs.
-  applyFileRemapsToState(state, remaps);
-
-  const virtualFiles = listVirtualWorkspaceFiles(state.virtualWorkspace);
-  const liveVirtualIds = new Set(virtualFiles.map((file) => file.fileId));
-  const removed = new Set(options?.removedFileIds || []);
-  for (const remap of remaps) {
-    if (remap.previousFileId !== remap.file.fileId) {
-      removed.add(remap.previousFileId);
-    }
-  }
-
-  for (const fileId of state.documentState.filesById.keys()) {
-    if (!isVirtualFileId(fileId)) continue;
-    if (!liveVirtualIds.has(fileId)) {
-      removed.add(fileId);
-    }
-  }
-
-  for (const file of virtualFiles) {
-    state.documentState.filesById.set(file.fileId, toVirtualFileEntry(file));
-  }
-
-  for (const fileId of removed) {
-    // eslint-disable-next-line no-await-in-loop
-    await dropRuntimeFile(state, fileId);
-  }
-
-  state.workbenchState.openTabFileIds = state.workbenchState.openTabFileIds
-    .filter((fileId) => isQuickStartTabId(fileId) || state.documentState.filesById.has(fileId));
-  if (
-    state.workbenchState.activeTabFileId
-    && !isQuickStartTabId(state.workbenchState.activeTabFileId)
-    && !state.documentState.filesById.has(state.workbenchState.activeTabFileId)
-  ) {
-    state.workbenchState.activeTabFileId = state.workbenchState.openTabFileIds[0] || null;
-  }
-
-  rebuildAllVirtualIncludeEdges(state);
-  await syncIncludeGraphToWorker(state);
-  normalizeRuntimeWorkspaceSelection(state);
-  renderTabStrip(state);
-  renderFilesList(state, state.documentState.currentFileId);
-  hideWorkspaceContextMenu(state);
-
-  const preferred = options?.preferredOpenFileId && state.documentState.filesById.has(options.preferredOpenFileId)
-    ? options.preferredOpenFileId
-    : null;
-  if (preferred) {
-    await openFile(state, preferred);
-    return;
-  }
-
-  const current = state.documentState.currentFileId;
-  if (current && state.documentState.filesById.has(current)) {
-    const editorModel = state.editor.getModel();
-    const currentModelFileId = editorModel ? state.modelFileIdByUri.get(String(editorModel.uri || "")) || null : null;
-    if (currentModelFileId !== current) {
-      await openFile(state, current, state.currentNav?.line, state.currentNav?.col);
-      return;
-    }
-    syncActiveFileQueryParam(state, current);
-    persistWorkbenchSessionSnapshot(state);
-    return;
-  }
-  const fallback = state.workbenchState.activeTabFileId
-    || state.workbenchState.openTabFileIds[0]
-    || state.manifest.initialFileId
-    || state.manifest.files[0]?.fileId
-    || null;
-  if (isQuickStartTabId(fallback)) {
-    activateQuickStartTab(state, { ensureTab: false });
-    return;
-  }
-  if (fallback && state.documentState.filesById.has(fallback)) {
-    await openFile(state, fallback);
-    return;
-  }
-  persistWorkbenchSessionSnapshot(state);
-}
-
-async function finalizeWorkspaceMutation(
-  state: RuntimeState,
-  options: {
-    statusText?: string;
-    syncOptions?: Parameters<typeof syncVirtualWorkspaceRuntime>[1];
-    refreshFilesListOnly?: boolean;
-  },
-): Promise<void> {
-  // Persist first so reload/share keeps the latest workspace mutation.
-  persistVirtualWorkspaceState(state.virtualWorkspace);
-  if (options.syncOptions) {
-    await syncVirtualWorkspaceRuntime(state, options.syncOptions);
-  } else if (options.refreshFilesListOnly) {
-    renderFilesList(state, state.documentState.currentFileId);
-    hideWorkspaceContextMenu(state);
-  }
-  if (options.statusText) {
-    setStatus(state, options.statusText);
-  }
-}
-
-function setWorkspaceClipboard(
-  state: RuntimeState,
-  mode: "copy" | "cut",
-  target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>,
-): void {
-  state.workspaceClipboard = createWorkspaceClipboard(mode, target);
-}
-
-function resolveWorkspaceClipboardFileSource(state: RuntimeState): VirtualWorkspaceFile | null {
-  const clipboard = state.workspaceClipboard;
-  if (!clipboard || clipboard.kind !== "file") return null;
-  if (clipboard.fileId) {
-    return getVirtualFileById(state.virtualWorkspace, clipboard.fileId);
-  }
-  return getVirtualFileByPath(state.virtualWorkspace, clipboard.path);
-}
-
-function promptWorkspaceFileNameWithExtension(
-  state: RuntimeState,
-  defaultFilename = "new-file.hlsl",
-): string | null {
-  const locale = state.locale;
-  return promptWorkspaceFileNameWithExtensionCore({
-    defaultFilename,
-    supportedExtensions: WORKSPACE_FILE_EXTENSIONS,
-    importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
-    texts: {
-      fileNamePrompt: getViewerV2Text(locale, "prompt.workspace.fileName"),
-      extensionSelectPrompt: (optionLines: string) =>
-        getViewerV2Text(locale, "prompt.workspace.extension.select", { options: optionLines }),
-      invalidExtensionSelection: (max: number) =>
-        getViewerV2Text(locale, "prompt.workspace.extension.invalid", { max }),
-      importExtensionPrompt: (summary: string, total: number) =>
-        getViewerV2Text(locale, "prompt.workspace.importExtensions", { summary, entries: total }),
-    },
-  });
-}
-
-async function createWorkspaceFolderAt(state: RuntimeState, parentPath: string): Promise<void> {
-  const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-  const input = window.prompt(text(state, "prompt.workspace.folderName"), "new-folder");
-  if (input === null) return;
-  const created = createVirtualFolder(state.virtualWorkspace, parent, input);
-  if (!created.ok) {
-    setStatus(state, text(state, "status.workspace.createFolder.failed", { reason: created.reason }));
-    return;
-  }
-  await finalizeWorkspaceMutation(state, {
-    refreshFilesListOnly: true,
-    statusText: text(state, "status.workspace.createFolder.created", { path: created.folderPath }),
-  });
-}
-
-async function createWorkspaceFileAt(state: RuntimeState, parentPath: string): Promise<void> {
-  const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-  const input = promptWorkspaceFileNameWithExtension(state, "new-file.hlsl");
-  if (input === null) return;
-  const initialSource = buildWorkspaceFileTemplate(input);
-  const created = createVirtualFile(state.virtualWorkspace, parent, input, initialSource);
-  if (!created.ok) {
-    setStatus(state, text(state, "status.workspace.createFile.failed", { reason: created.reason }));
-    return;
-  }
-  await finalizeWorkspaceMutation(state, {
-    syncOptions: { preferredOpenFileId: created.file.fileId },
-    statusText: text(state, "status.workspace.createFile.created", { path: created.file.path }),
-  });
-}
-
-async function moveWorkspaceEntryByDrag(
-  state: RuntimeState,
-  entry: VirtualWorkspaceDragEntry,
-  targetFolderPath: string,
-): Promise<void> {
-  // DnD in explorer is modeled as move-only to stay consistent with VS Code file tree drag behavior.
-  if (entry.kind === "file") {
-    const moved = moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath);
-    if (!moved.ok) {
-      setStatus(state, text(state, "status.workspace.move.failed", { reason: moved.reason }));
-      return;
-    }
-    await finalizeWorkspaceMutation(state, {
-      syncOptions: {
-        preferredOpenFileId: moved.file.fileId,
-        fileRemaps: toSingleFileRemap(moved.previousFileId, moved.previousPath, moved.file),
-      },
-      statusText: text(state, "status.workspace.movedFile", { path: moved.file.path }),
-    });
-    return;
-  }
-
-  const moved = moveVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
-  if (!moved.ok) {
-    setStatus(state, text(state, "status.workspace.move.failed", { reason: moved.reason }));
-    return;
-  }
-  await finalizeWorkspaceMutation(state, {
-    syncOptions: { fileRemaps: moved.fileRemaps },
-    statusText: text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
-  });
-}
-
-async function runWorkspaceContextAction(
-  state: RuntimeState,
-  actionId: WorkspaceContextActionId,
-  target: VirtualWorkspaceContextTarget,
-): Promise<void> {
-  const targetFolder = getTargetFolderPath(state, target);
-  switch (actionId) {
-    case "open-file": {
-      if (target.kind !== "file") return;
-      hideWorkspaceContextMenu(state);
-      await openFile(state, target.fileId);
-      return;
-    }
-    case "new-folder": {
-      await createWorkspaceFolderAt(state, targetFolder);
-      return;
-    }
-    case "new-file": {
-      await createWorkspaceFileAt(state, targetFolder);
-      return;
-    }
-    case "duplicate": {
-      if (target.kind === "empty") return;
-      if (target.kind === "file") {
-        const parentPath = getVirtualFileParentPath(target.filePath);
-        const copied = copyVirtualFile(state.virtualWorkspace, target.fileId, parentPath);
-        if (!copied.ok) {
-          setStatus(state, text(state, "status.workspace.duplicate.failed", { reason: copied.reason }));
-          return;
-        }
-        await finalizeWorkspaceMutation(state, {
-          syncOptions: { preferredOpenFileId: copied.file.fileId },
-          statusText: text(state, "status.workspace.duplicatedFile", { path: copied.file.path }),
-        });
-        return;
-      }
-      if (isWorkspaceRootFolder(state, target.folderPath)) return;
-      const parentPath = getVirtualFolderParentPath(target.folderPath) || state.virtualWorkspace.rootPath;
-      const copied = copyVirtualFolder(state.virtualWorkspace, target.folderPath, parentPath);
-      if (!copied.ok) {
-        setStatus(state, text(state, "status.workspace.duplicate.failed", { reason: copied.reason }));
-        return;
-      }
-      await finalizeWorkspaceMutation(state, {
-        syncOptions: { preferredOpenFileId: copied.files[0]?.fileId || null },
-        statusText: text(state, "status.workspace.duplicatedFolder", { path: copied.folderPath }),
-      });
-      return;
-    }
-    case "copy-relative-path": {
-      if (target.kind === "empty") return;
-      const absolutePath = target.kind === "file" ? target.filePath : target.folderPath;
-      // Workspace copy path keeps the root folder name so pasted include paths stay explicit (`Assets/...`).
-      const normalizedPath = String(absolutePath || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
-      const relativePath = normalizedPath || state.virtualWorkspace.rootPath;
-      hideWorkspaceContextMenu(state);
-      const copied = await copyText(relativePath);
-      if (!copied) {
-        setStatus(state, text(state, "status.workspace.copyPath.failed", { path: relativePath }));
-        return;
-      }
-      setStatus(state, text(state, "status.workspace.copyPath.copied", { path: relativePath }));
-      return;
-    }
-    case "collapse-all":
-    case "expand-all": {
-      setAllWorkspaceFoldersCollapsed(state, actionId === "collapse-all");
-      await finalizeWorkspaceMutation(state, {
-        refreshFilesListOnly: true,
-        statusText: actionId === "collapse-all"
-          ? text(state, "status.workspace.folders.collapsed")
-          : text(state, "status.workspace.folders.expanded"),
-      });
-      return;
-    }
-    case "copy":
-    case "cut": {
-      if (target.kind === "empty") return;
-      if (target.kind === "folder" && isWorkspaceRootFolder(state, target.folderPath)) return;
-      setWorkspaceClipboard(state, actionId, target);
-      hideWorkspaceContextMenu(state);
-      const label = target.kind === "file" ? target.filePath : target.folderPath;
-      setStatus(state, actionId === "copy"
-        ? text(state, "status.workspace.clipboard.copied", { path: label })
-        : text(state, "status.workspace.clipboard.cut", { path: label }));
-      return;
-    }
-    case "rename": {
-      if (target.kind === "empty") return;
-      if (target.kind === "file") {
-        const filename = target.filePath.split("/").pop() || "renamed.hlsl";
-        const input = window.prompt(text(state, "prompt.workspace.renameFile"), filename);
-        if (input === null) return;
-        const renamed = renameVirtualFile(state.virtualWorkspace, target.fileId, input);
-        if (!renamed.ok) {
-          setStatus(state, text(state, "status.workspace.rename.failed", { reason: renamed.reason }));
-          return;
-        }
-        await finalizeWorkspaceMutation(state, {
-          syncOptions: {
-            preferredOpenFileId: renamed.file.fileId,
-            fileRemaps: toSingleFileRemap(renamed.previousFileId, renamed.previousPath, renamed.file),
-          },
-          statusText: text(state, "status.workspace.renamedFile", { path: renamed.file.path }),
-        });
-        return;
-      }
-
-      const name = target.folderPath.split("/").pop() || "renamed-folder";
-      const input = window.prompt(text(state, "prompt.workspace.renameFolder"), name);
-      if (input === null) return;
-      const renamed = renameVirtualFolder(state.virtualWorkspace, target.folderPath, input);
-      if (!renamed.ok) {
-        setStatus(state, text(state, "status.workspace.rename.failed", { reason: renamed.reason }));
-        return;
-      }
-      await finalizeWorkspaceMutation(state, {
-        syncOptions: { fileRemaps: renamed.fileRemaps },
-        statusText: text(state, "status.workspace.renamedFolder", { path: renamed.folderPath }),
-      });
-      return;
-    }
-    case "delete": {
-      if (target.kind === "empty") return;
-      const label = target.kind === "file" ? target.filePath : target.folderPath;
-      const yes = window.confirm(text(state, "prompt.workspace.deleteConfirm", { label }));
-      if (!yes) return;
-
-      if (target.kind === "file") {
-        const removed = deleteVirtualFile(state.virtualWorkspace, target.fileId);
-        if (!removed.ok) {
-          setStatus(state, text(state, "status.workspace.delete.failed", { reason: removed.reason }));
-          return;
-        }
-        await finalizeWorkspaceMutation(state, {
-          syncOptions: { removedFileIds: [removed.fileId] },
-          statusText: text(state, "status.workspace.deletedFile", { path: label }),
-        });
-        return;
-      }
-
-      const removed = deleteVirtualFolder(state.virtualWorkspace, target.folderPath);
-      if (!removed.ok) {
-        setStatus(state, text(state, "status.workspace.delete.failed", { reason: removed.reason }));
-        return;
-      }
-      await finalizeWorkspaceMutation(state, {
-        syncOptions: { removedFileIds: removed.removedFileIds },
-        statusText: text(state, "status.workspace.deletedFolder", { path: label }),
-      });
-      return;
-    }
-    case "paste": {
-      const clipboard = state.workspaceClipboard;
-      if (!clipboard) return;
-      if (clipboard.kind === "file") {
-        const source = resolveWorkspaceClipboardFileSource(state);
-        if (!source) {
-          setStatus(state, text(state, "status.workspace.paste.failedSourceMissing"));
-          return;
-        }
-
-        if (clipboard.mode === "copy") {
-          const copied = copyVirtualFile(state.virtualWorkspace, source.fileId, targetFolder);
-          if (!copied.ok) {
-            setStatus(state, text(state, "status.workspace.paste.failedReason", { reason: copied.reason }));
-            return;
-          }
-          await finalizeWorkspaceMutation(state, {
-            syncOptions: { preferredOpenFileId: copied.file.fileId },
-            statusText: text(state, "status.workspace.pastedFile", { path: copied.file.path }),
-          });
-          return;
-        }
-
-        const moved = moveVirtualFile(state.virtualWorkspace, source.fileId, targetFolder);
-        if (!moved.ok) {
-          setStatus(state, text(state, "status.workspace.paste.failedReason", { reason: moved.reason }));
-          return;
-        }
-        state.workspaceClipboard = null;
-        await finalizeWorkspaceMutation(state, {
-          syncOptions: {
-            preferredOpenFileId: moved.file.fileId,
-            fileRemaps: toSingleFileRemap(moved.previousFileId, moved.previousPath, moved.file),
-          },
-          statusText: text(state, "status.workspace.movedFile", { path: moved.file.path }),
-        });
-        return;
-      }
-
-      const sourceFolder = clipboard.path;
-      if (clipboard.mode === "copy") {
-        const copied = copyVirtualFolder(state.virtualWorkspace, sourceFolder, targetFolder);
-        if (!copied.ok) {
-          setStatus(state, text(state, "status.workspace.paste.failedReason", { reason: copied.reason }));
-          return;
-        }
-        await finalizeWorkspaceMutation(state, {
-          syncOptions: { preferredOpenFileId: copied.files[0]?.fileId || null },
-          statusText: text(state, "status.workspace.pastedFolder", { path: copied.folderPath }),
-        });
-        return;
-      }
-
-      const moved = moveVirtualFolder(state.virtualWorkspace, sourceFolder, targetFolder);
-      if (!moved.ok) {
-        setStatus(state, text(state, "status.workspace.paste.failedReason", { reason: moved.reason }));
-        return;
-      }
-      state.workspaceClipboard = null;
-      await finalizeWorkspaceMutation(state, {
-        syncOptions: { fileRemaps: moved.fileRemaps },
-        statusText: text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
-      });
-      return;
-    }
-    default:
-      return;
-  }
-}
-
-function normalizeZipEntryPath(path: string): string {
-  return normalizeZipEntryPathCore(path);
-}
-
-function getPathExtension(path: string): string {
-  return getPathExtensionCore(path);
-}
-
-function toWorkspaceImportPath(state: RuntimeState, entryPath: string): string | null {
-  return toWorkspaceImportPathCore(state.virtualWorkspace.rootPath, entryPath);
-}
-
-function toWorkspaceExportPath(state: RuntimeState, workspacePath: string): string {
-  return toWorkspaceExportPathCore(state.virtualWorkspace.rootPath, workspacePath);
-}
-
-function ensureVirtualFolderPath(state: RuntimeState, folderPath: string): boolean {
-  const normalized = normalizeZipEntryPath(folderPath || state.virtualWorkspace.rootPath);
-  if (!normalized) return false;
-  const parts = normalized.split("/");
-  let cursor = state.virtualWorkspace.rootPath;
-  const start = (parts[0] || "").toLowerCase() === state.virtualWorkspace.rootPath.toLowerCase() ? 1 : 0;
-  for (let index = start; index < parts.length; index += 1) {
-    const segment = parts[index];
-    if (!segment) continue;
-    const next = `${cursor}/${segment}`;
-    if (!state.virtualWorkspace.folders.has(next)) {
-      const created = createVirtualFolder(state.virtualWorkspace, cursor, segment);
-      if (!created.ok) return false;
-    }
-    cursor = next;
-  }
-  return true;
-}
-
-function exportWorkspaceZip(state: RuntimeState): void {
-  const files = listVirtualWorkspaceFiles(state.virtualWorkspace);
-  if (files.length === 0) {
-    setStatus(state, text(state, "status.workspace.export.skipped"));
-    return;
-  }
-  const zipped = buildWorkspaceZipBytes(
-    files.map((file) => ({ path: file.path, source: String(file.source || "") })),
-    (workspacePath) => toWorkspaceExportPath(state, workspacePath),
-  );
-  const blobBytes = new Uint8Array(zipped);
-  const blob = new Blob([blobBytes], { type: "application/zip" });
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  const filename = `${state.manifest.versionDir}-workspace-${stamp}.zip`;
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-  setStatus(state, text(state, "status.workspace.export.done", { count: files.length }));
-}
-
-function promptWorkspaceImportExtensions(
-  state: RuntimeState,
-  candidates: WorkspaceZipCandidate[],
-): Set<string> | null {
-  return promptWorkspaceImportExtensionsCore(candidates, undefined, {
-    fileNamePrompt: getViewerV2Text(state.locale, "prompt.workspace.fileName"),
-    extensionSelectPrompt: (optionLines: string) =>
-      getViewerV2Text(state.locale, "prompt.workspace.extension.select", { options: optionLines }),
-    invalidExtensionSelection: (max: number) =>
-      getViewerV2Text(state.locale, "prompt.workspace.extension.invalid", { max }),
-    importExtensionPrompt: (summary: string, total: number) =>
-      getViewerV2Text(state.locale, "prompt.workspace.importExtensions", { summary, entries: total }),
-  });
-}
-
-async function importWorkspaceZip(state: RuntimeState, file: File): Promise<void> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const readArchive = tryReadWorkspaceZipArchive(bytes);
-  if (!readArchive.ok || !readArchive.archive) {
-    setStatus(state, text(state, "status.workspace.import.failed", {
-      message: readArchive.error || text(state, "status.workspace.import.invalidArchive"),
-    }));
-    return;
-  }
-
-  const candidates = collectWorkspaceZipCandidates({
-    archive: readArchive.archive,
-    importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
-    normalizeZipEntryPath,
-    getPathExtension,
-    toWorkspaceImportPath: (zipPath) => toWorkspaceImportPath(state, zipPath),
-  });
-
-  if (candidates.length === 0) {
-    setStatus(state, text(state, "status.workspace.import.skippedNoReadable"));
-    return;
-  }
-
-  const selectedExtensions = promptWorkspaceImportExtensions(state, candidates);
-  if (!selectedExtensions || selectedExtensions.size === 0) {
-    setStatus(state, text(state, "status.workspace.import.canceled"));
-    return;
-  }
-
-  const selected = candidates.filter((candidate) => selectedExtensions.has(candidate.extension));
-  if (selected.length === 0) {
-    setStatus(state, text(state, "status.workspace.import.skippedNoMatched"));
-    return;
-  }
-
-  const importedIds: string[] = [];
-  for (const candidate of selected) {
-    const slash = candidate.workspacePath.lastIndexOf("/");
-    const folderPath = slash > 0 ? candidate.workspacePath.slice(0, slash) : state.virtualWorkspace.rootPath;
-    const filename = slash > 0 ? candidate.workspacePath.slice(slash + 1) : candidate.workspacePath;
-    if (!ensureVirtualFolderPath(state, folderPath)) continue;
-
-    const existing = getVirtualFileByPath(state.virtualWorkspace, candidate.workspacePath);
-    if (existing) {
-      updateVirtualFileSource(state.virtualWorkspace, existing.fileId, candidate.source);
-      state.documentState.filesById.set(existing.fileId, toVirtualFileEntry(existing));
-      rebuildVirtualIncludeEdgesForFile(state, existing.fileId);
-      importedIds.push(existing.fileId);
-      continue;
-    }
-
-    const created = createVirtualFile(state.virtualWorkspace, folderPath, filename, candidate.source);
-    if (!created.ok) continue;
-    state.documentState.filesById.set(created.file.fileId, toVirtualFileEntry(created.file));
-    rebuildVirtualIncludeEdgesForFile(state, created.file.fileId);
-    importedIds.push(created.file.fileId);
-  }
-
-  if (importedIds.length === 0) {
-    setStatus(state, text(state, "status.workspace.import.failedNoCreated"));
-    return;
-  }
-
-  persistVirtualWorkspaceState(state.virtualWorkspace);
-  await syncIncludeGraphToWorker(state);
-  renderFilesList(state, importedIds[0] || state.documentState.currentFileId);
-  await openFile(state, importedIds[0]);
-  setStatus(state, text(state, "status.workspace.import.done", {
-    count: importedIds.length,
-    name: file.name,
-  }));
-}
-
-// Build/share/apply workspace snapshots through the dedicated workspace share module.
-function buildWorkspaceSharePayload(state: RuntimeState): WorkspaceSharePayloadV1 {
-  return buildWorkspaceSharePayloadCore({
-    workspace: state.virtualWorkspace,
-    openTabFileIds: state.workbenchState.openTabFileIds,
-    activeTabFileId: state.workbenchState.activeTabFileId,
-  });
-}
-
-function resolveSharedWorkspaceFileId(state: RuntimeState, pathOrId: string): string | null {
-  return resolveSharedWorkspaceFileIdCore(state.virtualWorkspace, pathOrId);
-}
-
-function applyWorkspaceSharePayload(
-  state: RuntimeState,
-  payload: WorkspaceSharePayloadV1,
-): { restored: boolean; preferredFileId: string | null; fileCount: number } {
-  const restored = applyWorkspaceSharePayloadCore(state.virtualWorkspace, payload);
-  state.workbenchState.openTabFileIds = [...restored.openTabFileIds];
-  state.workbenchState.activeTabFileId = restored.activeTabFileId;
-  state.documentState.currentFileId = restored.preferredFileId;
-  state.workspaceSelectedEntryKeys = new Set<VirtualWorkspaceEntryKey>([
-    toWorkspaceFolderSelectionKey(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath),
-  ]);
-  state.workspaceSelectionAnchorKey = toWorkspaceFolderSelectionKey(
-    state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
-  );
-  persistVirtualWorkspaceState(state.virtualWorkspace);
-  return {
-    restored: restored.restored,
-    preferredFileId: restored.preferredFileId,
-    fileCount: restored.fileCount,
-  };
-}
-
-function buildShareUrl(state: RuntimeState): {
-  url: string;
-  workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
-} {
-  const pageId = state.workbenchState.activePageId;
-  const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
-  const model = state.editor.getModel();
-  const position = state.editor.getPosition();
-  const currentModelFileId = model ? getModelFileId(state, model) : null;
-  const currentLine = Math.max(1, position?.lineNumber || 1);
-  const currentCol = Math.max(1, position?.column || 1);
-
-  if (isEditWorkspacePageActive(state)) {
-    const payload = buildWorkspaceSharePayload(state);
-    const encoded = encodeWorkspaceSharePayload(payload);
-    url.searchParams.set(SHARE_WORKSPACE_QUERY_PARAM, encoded.encoded);
-    let shareFileId = currentModelFileId && isVirtualFileId(currentModelFileId) ? currentModelFileId : null;
-    if (!shareFileId && state.workbenchState.activeTabFileId && isVirtualFileId(state.workbenchState.activeTabFileId)) {
-      shareFileId = state.workbenchState.activeTabFileId;
-    }
-    if (!shareFileId) {
-      shareFileId = listVirtualWorkspaceFiles(state.virtualWorkspace)[0]?.fileId || null;
-    }
-    if (shareFileId) {
-      url.searchParams.set("file", shareFileId);
-      const isCurrentFile = currentModelFileId === shareFileId;
-      url.searchParams.set("line", String(isCurrentFile ? currentLine : 1));
-      url.searchParams.set("col", String(isCurrentFile ? currentCol : 1));
-    }
-    return {
-      url: url.toString(),
-      workspaceMeta: {
-        fileCount: payload.f.length,
-        rawBytes: encoded.rawBytes,
-        compressedBytes: encoded.compressedBytes,
-      },
-    };
-  }
-
-  if (isDocsPageActive(state)) {
-    if (state.activeHelpDocId) {
-      url.searchParams.set("doc", state.activeHelpDocId);
-    }
-    return { url: url.toString(), workspaceMeta: null };
-  }
-
-  if (isIndexPageActive(state) || isGraphPageActive(state)) {
-    return { url: url.toString(), workspaceMeta: null };
-  }
-
-  let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
-  if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
-    shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
-  }
-  if (shareFileId) {
-    url.searchParams.set("file", shareFileId);
-    url.searchParams.set("line", String(currentLine));
-    url.searchParams.set("col", String(currentCol));
-  }
-  return { url: url.toString(), workspaceMeta: null };
-}
-
-async function copyShareLink(state: RuntimeState): Promise<void> {
-  const share = buildShareUrl(state);
-  const copied = await copyText(share.url);
-  if (!copied) {
-    setStatus(state, text(state, "status.share.copy.failed", { url: share.url }));
-    return;
-  }
-  if (share.workspaceMeta) {
-    setStatus(state, text(state, "status.share.copied.workspace", {
-      fileCount: share.workspaceMeta.fileCount,
-      compressedBytes: share.workspaceMeta.compressedBytes,
-    }));
-    return;
-  }
-  if (isDocsPageActive(state)) {
-    setStatus(state, text(state, "status.share.copied.document"));
-    return;
-  }
-  if (isIndexPageActive(state) || isGraphPageActive(state)) {
-    setStatus(state, text(state, "status.share.copied.code"));
-    return;
-  }
-  setStatus(state, text(state, "status.share.copied.code"));
-}
-
-function resolveHelpDocById(state: RuntimeState, docId: string | null): ViewerHelpDoc | null {
-  const key = String(docId || "").trim();
-  if (!key) return null;
-  return state.helpDocsById.get(key) || null;
-}
-
-function renderActiveHelpDoc(state: RuntimeState): void {
-  const active = resolveHelpDocById(state, state.activeHelpDocId)
-    || state.helpCatalog.sections.flatMap((section) => section.docs)[0]
-    || null;
-  if (!active) {
-    state.layout.docsContentEl.innerHTML = `<p>${text(state, "docs.empty.notFound")}</p>`;
-    resetDocsTocState(state);
-    hideDocsToc(state);
-    return;
-  }
-  state.activeHelpDocId = active.docId;
-  const html = String(active.html || "").trim();
-  if (html) {
-    state.layout.docsContentEl.innerHTML = html;
-  } else {
-    state.layout.docsContentEl.innerHTML = "";
-    const fallback = document.createElement("pre");
-    fallback.textContent = active.markdown;
-    state.layout.docsContentEl.append(fallback);
-  }
-  renderDocsToc(state);
-  if (isDocsPageActive(state)) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("doc", active.docId);
-    window.history.replaceState(window.history.state, "", url.toString());
-  }
-}
-
-function renderFilesList(state: RuntimeState, activeFileId: string | null): void {
-  const resolvedActiveFileId = isGraphPageActive(state)
-    ? (state.graphSelectedFileId || activeFileId)
-    : activeFileId;
-  if (isDocsPageActive(state)) {
-    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
-    state.layout.filesListEl.classList.add("shader-viewer-v2-list--docs-sitemap");
-    state.layout.filesListEl.oncontextmenu = null;
-    renderDocsSitemap({
-      sections: state.helpCatalog.sections,
-      query: state.uiState.filesQuery,
-      activeDocId: state.activeHelpDocId,
-      listEl: state.layout.filesListEl,
-      emptyEl: state.layout.filesEmptyEl,
-      onSelect: (docId) => {
-        state.activeHelpDocId = docId;
-        renderFilesList(state, state.documentState.currentFileId);
-        renderActiveHelpDoc(state);
-      },
-    });
-    updateWorkspaceSelectionBadge(state);
-    return;
-  }
-
-  if (isEditWorkspacePageActive(state)) {
-    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
-    normalizeRuntimeWorkspaceSelection(state);
-    renderVirtualWorkspacePanel({
-      folders: listVirtualWorkspaceFolders(state.virtualWorkspace),
-      files: listVirtualWorkspaceFiles(state.virtualWorkspace),
-      query: state.uiState.filesQuery,
-      activeFileId: resolvedActiveFileId,
-      selectedFolderPath: state.virtualWorkspace.selectedFolderPath,
-      selectedEntryKeys: state.workspaceSelectedEntryKeys,
-      selectionAnchorKey: state.workspaceSelectionAnchorKey,
-      collapsedFolderPaths: state.virtualWorkspace.collapsedFolderPaths,
-      listEl: state.layout.filesListEl,
-      emptyEl: state.layout.filesEmptyEl,
-      onToggleFolder: (folderPath) => {
-        toggleVirtualWorkspaceFolderCollapsed(state.virtualWorkspace, folderPath);
-        persistVirtualWorkspaceState(state.virtualWorkspace);
-        renderFilesList(state, state.documentState.currentFileId);
-      },
-      onSelectionChange: (selectedEntryKeys, selectionAnchorKey) => {
-        state.workspaceSelectedEntryKeys = new Set(selectedEntryKeys);
-        state.workspaceSelectionAnchorKey = selectionAnchorKey;
-        updateWorkspaceSelectionBadge(state);
-      },
-      onSelectFolder: (folderPath) => {
-        selectVirtualWorkspaceFolder(state.virtualWorkspace, folderPath);
-        state.workspaceSelectedEntryKeys = new Set<VirtualWorkspaceEntryKey>([
-          ...state.workspaceSelectedEntryKeys,
-          toWorkspaceFolderSelectionKey(folderPath),
-        ]);
-        if (!state.workspaceSelectionAnchorKey) {
-          state.workspaceSelectionAnchorKey = toWorkspaceFolderSelectionKey(folderPath);
-        }
-        updateWorkspaceSelectionBadge(state);
-        persistVirtualWorkspaceState(state.virtualWorkspace);
-        renderFilesList(state, state.documentState.currentFileId);
-      },
-      onSelectFile: (fileId) => {
-        state.workspaceSelectedEntryKeys = new Set<VirtualWorkspaceEntryKey>([
-          toWorkspaceFileSelectionKey(fileId),
-        ]);
-        state.workspaceSelectionAnchorKey = toWorkspaceFileSelectionKey(fileId);
-        updateWorkspaceSelectionBadge(state);
-        void openFile(state, fileId);
-      },
-      onContextMenu: (target, point) => {
-        showWorkspaceContextMenu(state, target, point);
-      },
-      onDropEntry: (entry, targetFolderPath) => {
-        void moveWorkspaceEntryByDrag(state, entry, targetFolderPath);
-      },
-    });
-    updateWorkspaceSelectionBadge(state);
-    return;
-  }
-
-  state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
-  state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
-  state.layout.filesListEl.oncontextmenu = null;
-  updateWorkspaceSelectionBadge(state);
-  renderFilesPanel({
-    files: state.manifest.files,
-    query: state.uiState.filesQuery,
-    activeFileId: resolvedActiveFileId,
-    listEl: state.layout.filesListEl,
-    emptyEl: state.layout.filesEmptyEl,
-    quickStart: {
-      title: text(state, "quickstart.files.title"),
-      label: text(state, "quickstart.tab.label"),
-      active: isQuickStartTabId(state.workbenchState.activeTabFileId),
-      onSelect: () => {
-        activateQuickStartTab(state, { ensureTab: true, focusEditor: true });
-      },
-    },
-    onSelect: (fileId) => {
-      if (isGraphPageActive(state)) {
-        selectGraphRootFromFilesPanel(state, fileId);
-        return;
-      }
-      void openFile(state, fileId);
-    },
-    onContextMenu: (fileId, point) => {
-      showViewerFileContextMenu(state, fileId, point);
-    },
-  });
-}
-
-function ensureFileTabOpen(state: RuntimeState, fileId: string): void {
-  ensureTabFileOpen(state.workbenchState.openTabFileIds, fileId);
-  state.workbenchState.activeTabFileId = fileId;
-}
-
-function reorderOpenTabs(
-  state: RuntimeState,
-  draggedFileId: string,
-  targetFileId: string,
-  placement: "before" | "after",
-): void {
-  const changed = reorderTabFiles(state.workbenchState.openTabFileIds, draggedFileId, targetFileId, placement);
-  if (!changed) return;
-  renderTabStrip(state);
-  persistWorkbenchSessionSnapshot(state);
-}
-
-function reorderOpenTabsToEnd(state: RuntimeState, draggedFileId: string): void {
-  const changed = moveTabFileToEnd(state.workbenchState.openTabFileIds, draggedFileId);
-  if (!changed) return;
-  renderTabStrip(state);
-  persistWorkbenchSessionSnapshot(state);
-}
-
-function renderTabStrip(state: RuntimeState): void {
-  const quickStartLabel = text(state, "quickstart.tab.label");
-  renderTopTabs({
-    tabFileIds: state.workbenchState.openTabFileIds,
-    activeFileId: state.workbenchState.activeTabFileId,
-    filesById: state.documentState.filesById,
-    containerEl: state.layout.tabStripEl,
-    tabLabelById: {
-      [QUICK_START_TAB_ID]: quickStartLabel,
-    },
-    isTabClosable: (fileId, tabCount) => !isQuickStartTabId(fileId) || tabCount > 1,
-    onSelect: (fileId) => {
-      if (isQuickStartTabId(fileId)) {
-        activateQuickStartTab(state, { ensureTab: false, focusEditor: true });
-        return;
-      }
-      void openFile(state, fileId);
-    },
-    onClose: (fileId) => {
-      void closeFileTab(state, fileId);
-    },
-    onReorder: (draggedFileId, targetFileId, placement) => {
-      reorderOpenTabs(state, draggedFileId, targetFileId, placement);
-    },
-    onReorderToEnd: (draggedFileId) => {
-      reorderOpenTabsToEnd(state, draggedFileId);
-    },
-    labels: {
-      emptyText: getViewerV2Text(state.locale, "tabs.empty"),
-      closeTabTitle: getViewerV2Text(state.locale, "tabs.close.title"),
-      closeTabAria: (tabLabel: string) => getViewerV2Text(state.locale, "tabs.close.aria", { label: tabLabel }),
-    },
-    onContextMenu: (fileId, point) => {
-      showViewerFileContextMenu(state, fileId, point);
-    },
-  });
-  renderEditorQuickStart(state);
-}
-
-function ensureWorkspaceDefaultEditMode(state: RuntimeState): void {
-  if (!isEditWorkspacePageActive(state)) return;
-  if (state.workspaceEditModeInitialized) return;
-  // Workspaces should start in edit mode on first entry.
-  state.uiState.isEditable = true;
-  state.workspaceEditModeInitialized = true;
-}
-
-function ensureGraphRootDataset(state: RuntimeState): void {
-  state.layout.graphRootEl.dataset.viewerVersion = state.manifest.versionDir;
-  const fileId = state.graphSelectedFileId
-    || state.documentState.currentFileId
-    || state.root.dataset.fileId
-    || state.manifest.initialFileId
-    || state.manifest.files[0]?.fileId
-    || "";
-  if (fileId) {
-    state.layout.graphRootEl.dataset.fileId = fileId;
-  } else {
-    delete state.layout.graphRootEl.dataset.fileId;
-  }
-}
-
-function selectGraphRootFromFilesPanel(state: RuntimeState, fileId: string): void {
-  if (!fileId || !state.documentState.filesById.has(fileId)) return;
-  state.graphSelectedFileId = fileId;
-  ensureGraphRootDataset(state);
-  renderFilesList(state, fileId);
-  dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, {
-    fileId,
-    resetViewport: true,
-    syncUrl: true,
-    interactionBoost: true,
-    historyMode: "push",
-  });
-}
-
-async function ensureGraphPageMounted(state: RuntimeState): Promise<void> {
-  ensureGraphRootDataset(state);
-  if (state.graphBootstrapped) return;
-  if (state.graphBootstrapPromise) {
-    await state.graphBootstrapPromise;
-    return;
-  }
-  state.graphBootstrapPromise = import("../reference-graph/reference-graph")
-    .then(({ mountShaderReferenceGraphs }) => {
-      mountShaderReferenceGraphs([state.layout.graphRootEl]);
-      state.graphBootstrapped = true;
-    })
-    .finally(() => {
-      state.graphBootstrapPromise = null;
-    });
-  await state.graphBootstrapPromise;
-}
-
-function applyWorkbenchPageState(state: RuntimeState): void {
-  // Shader Viewer/Workspaces use Monaco page. Index/Graph/Documents are non-editor pages.
-  hideWorkspaceContextMenu(state);
-  const pageMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId);
-  const isIndexPage = pageMode.isIndexSurface;
-  const isGraphPage = pageMode.isGraphSurface;
-  const isDocsPage = pageMode.isDocsSurface;
-  const isCodePage = pageMode.isCodeSurface;
-  // Keep page-mode state in one place so CSS row ownership is deterministic across hidden tabs/pages.
-  state.layout.mainEl.dataset.svv2PageMode = pageMode.surfaceMode;
-  state.layout.shellEl.dataset.svv2PageMode = pageMode.surfaceMode;
-  if (isGraphPage && !state.graphSelectedFileId) {
-    ensureGraphRootDataset(state);
-    state.graphSelectedFileId = String(state.layout.graphRootEl.dataset.fileId || "").trim() || null;
-  }
-  state.layout.shellEl.classList.remove("is-graph-focus");
-  state.layout.shellEl.classList.toggle("is-graph-layout", isGraphPage);
-  state.layout.codePageEl.classList.toggle("is-active", isCodePage);
-  state.layout.codePageEl.hidden = !isCodePage;
-  state.layout.indexPageEl.classList.toggle("is-active", isIndexPage);
-  state.layout.indexPageEl.hidden = !isIndexPage;
-  state.layout.graphPageEl.classList.toggle("is-active", isGraphPage);
-  state.layout.graphPageEl.hidden = !isGraphPage;
-  state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
-  state.layout.docsPageEl.hidden = !isDocsPage;
-  if (!isDocsPage) {
-    hideDocsToc(state);
-  }
-  state.layout.tabStripEl.hidden = !isCodePage;
-  state.layout.symbolsPageEl.classList.remove("is-active");
-  state.layout.shortcutsPageEl.classList.remove("is-active");
-  state.layout.symbolsPageEl.hidden = true;
-  state.layout.shortcutsPageEl.hidden = true;
-  ensureWorkspaceDefaultEditMode(state);
-  applyFilesPanelModeState(state);
-  applyEditorModeState(state, false);
-  if (isDocsPage) {
-    renderActiveHelpDoc(state);
-  } else if (isIndexPage) {
-    renderIndexPage(state);
-  } else if (isGraphPage) {
-    void ensureGraphPageMounted(state).catch((error) => {
-      console.error("[shader-viewer-v2] graph bootstrap failed", error);
-      setStatus(state, String(error instanceof Error ? error.message : error));
-    });
-  } else {
-    ensureGraphRootDataset(state);
-    applyAllKnownDiagnostics(state);
-  }
-  renderFilesList(state, state.documentState.currentFileId);
-  renderEditorQuickStart(state);
-  // Page visibility changes impact Monaco viewport size.
-  window.requestAnimationFrame(() => {
-    if (isCodePage) {
-      state.editor.layout();
-    }
-  });
-}
-
-function renderFeatureNavigation(state: RuntimeState): void {
-  renderFeatureNav({
-    pages: getViewerV2WorkbenchPages(state.locale),
-    activePageId: state.workbenchState.activePageId,
-    pageRoutes: state.workbenchPageRoutes,
-    containerEl: state.layout.featureNavEl,
-  });
-}
-
-function buildLanguageSwitchUrl(state: RuntimeState, targetLocale: ViewerV2Locale): string {
-  const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
-  const currentUrl = new URL(window.location.href);
-  const nextParams = new URLSearchParams();
-  currentUrl.searchParams.forEach((value, key) => {
-    if (key === SHARE_PAGE_QUERY_PARAM) return;
-    nextParams.append(key, value);
-  });
-  const query = nextParams.toString();
-  const hash = currentUrl.hash || "";
-  return `${targetPath}${query ? `?${query}` : ""}${hash}`;
-}
-
-const NATIVE_LOCALE_LABEL: Record<ViewerV2Locale, string> = {
-  ko: "한국어",
-  en: "English",
-  zh: "简体中文",
-  ja: "日本語",
-};
-
-function syncLanguageSelector(state: RuntimeState): void {
-  const selectEl = state.layout.languageSelectEl;
-  selectEl.innerHTML = "";
-  const localeOrder: ViewerV2Locale[] = ["ko", "en", "zh", "ja"];
-  const availableLocales = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
-    .sort((a, b) => localeOrder.indexOf(a) - localeOrder.indexOf(b));
-  for (const locale of availableLocales) {
-    const optionEl = document.createElement("option");
-    optionEl.value = locale;
-    optionEl.textContent = NATIVE_LOCALE_LABEL[locale];
-    if (locale === state.locale) {
-      optionEl.selected = true;
-    }
-    selectEl.appendChild(optionEl);
-  }
-  selectEl.value = state.locale;
-  const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-viewer-v2-language-label-text");
-  if (labelTextEl) {
-    labelTextEl.textContent = getViewerV2Text(state.locale, "language.label");
-  }
-}
-
-function updateSymbolsPageState(state: RuntimeState): void {
-  updateSymbolLoadIndicator(state);
-  if (state.projectSymbolsReady) {
-    state.layout.symbolsSummaryEl.textContent = text(state, "layout.symbols.summary.ready", {
-      symbolCount: state.projectSymbolCount,
-      referenceCount: state.projectReferenceCount,
-    });
-    state.layout.symbolsDetailEl.textContent = text(state, "layout.symbols.detail.ready", {
-      chunkCount: state.projectChunkCount,
-    });
-    return;
-  }
-  if (state.projectSymbolsFailed) {
-    state.layout.symbolsSummaryEl.textContent =
-      getViewerV2Text(state.locale, "status.symbol.failed.text");
-    state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.title");
-    return;
-  }
-  state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "layout.symbols.summary.loading");
-  state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "layout.symbols.detail.loading");
-}
-
-function syncIndexKindFilterOptions(state: RuntimeState): void {
-  const select = state.layout.indexKindSelectEl;
-  const previous = String(state.indexKindFilter || "all").trim().toLowerCase() || "all";
-  const options = state.indexKindOptions.length > 0 ? state.indexKindOptions : ["all"];
-  const renderKey = `${state.locale}\u0000${options.join("\u0001")}`;
-  if (state.indexKindOptionsRenderKey !== renderKey || select.options.length !== options.length) {
-    select.innerHTML = "";
-    for (const optionValue of options) {
-      const option = document.createElement("option");
-      option.value = optionValue;
-      option.textContent = optionValue === "all"
-        ? text(state, "index.kind.all")
-        : optionValue;
-      select.appendChild(option);
-    }
-    state.indexKindOptionsRenderKey = renderKey;
-  }
-  state.indexKindFilter = options.includes(previous) ? previous : "all";
-  select.value = state.indexKindFilter;
-}
-
-async function openIndexEntryInViewer(state: RuntimeState, entry: ViewerV2IndexSymbolEntry): Promise<void> {
-  if (!state.documentState.filesById.has(entry.fileId)) return;
-  state.workbenchState.activePageId = "code";
-  applyWorkbenchPageState(state);
-  renderFeatureNavigation(state);
-  syncActivePageRoutePath(state);
-  await navigateToEntry(state, {
-    fileId: entry.fileId,
-    line: entry.line,
-    col: entry.col,
-  }, {
-    trackHistory: true,
-    clearForward: true,
-  });
-}
-
-function renderIndexPage(state: RuntimeState): void {
-  state.layout.indexTitleEl.textContent = text(state, "index.title");
-  state.layout.indexDescriptionEl.textContent = text(state, "index.description");
-  syncIndexKindFilterOptions(state);
-
-  const isLoading = !state.projectSymbolsReady && !state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
-  const isFailed = state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
-
-  if (isLoading) {
-    state.layout.indexListEl.innerHTML = "";
-    state.layout.indexSummaryEl.textContent = text(state, "index.summary.loading");
-    state.layout.indexEmptyEl.textContent = text(state, "index.empty.loading");
-    state.layout.indexEmptyEl.hidden = false;
-    return;
-  }
-
-  if (isFailed) {
-    state.layout.indexListEl.innerHTML = "";
-    state.layout.indexSummaryEl.textContent = text(state, "index.summary.failed");
-    state.layout.indexEmptyEl.textContent = text(state, "index.empty.failed");
-    state.layout.indexEmptyEl.hidden = false;
-    return;
-  }
-
-  const queryResult = querySymbolIndex(
-    state.indexQueryCache,
-    state.projectIndexEntries,
-    state.indexQuery,
-    state.indexKindFilter,
-  );
-  const result = renderSymbolIndexEntries({
-    entries: queryResult.entries,
-    maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
-    listEl: state.layout.indexListEl,
-    emptyEl: state.layout.indexEmptyEl,
-    onNavigate: (entry) => {
-      void openIndexEntryInViewer(state, entry);
-    },
-    getPositionLabel: (entry) => text(state, "index.item.position", {
-      fileId: entry.fileId,
-      line: entry.line,
-      col: entry.col,
-    }),
-    goToLabel: text(state, "index.item.goTo"),
-  });
-
-  if (result.visible === 0) {
-    state.layout.indexEmptyEl.textContent = text(state, "index.empty.filtered");
-    state.layout.indexEmptyEl.hidden = false;
-  }
-
-  const kindLabel = state.indexKindFilter === "all"
-    ? text(state, "index.kindLabel.all")
-    : state.indexKindFilter;
-  if (result.truncated) {
-    state.layout.indexSummaryEl.textContent = text(state, "index.summary.truncated", {
-      visible: result.visible,
-      matched: queryResult.matched,
-      total: queryResult.total,
-    });
-  } else {
-    state.layout.indexSummaryEl.textContent = text(state, "index.summary.ready", {
-      visible: result.visible,
-      total: queryResult.total,
-      kind: kindLabel,
-    });
-  }
-}
-
-function focusFilesSearch(state: RuntimeState): void {
-  if (state.uiState.filesCollapsed) {
-    state.uiState.filesCollapsed = false;
-    applyPanelCollapseState(state);
-  }
-  state.layout.filesSearchInputEl.focus();
-  state.layout.filesSearchInputEl.select();
-}
-
-function triggerFileDownload(fileName: string, content: string, mimeType = "text/plain;charset=utf-8"): void {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
-
-async function exportFileById(state: RuntimeState, fileId: string): Promise<void> {
-  const entry = state.documentState.filesById.get(fileId);
-  if (!entry) {
-    setStatus(state, text(state, "status.export.file.failedNotFound", { fileId }));
-    return;
-  }
-  const model = state.modelByFileId.get(fileId);
-  const content = model
-    ? String(model.getValue() || "")
-    : String((await loadFilePayload(state, fileId)).source || "");
-  const sourcePath = isVirtualFileId(fileId) ? (getVirtualFilePathFromId(fileId) || fileId) : fileId;
-  const fileName = sourcePath.split("/").at(-1) || "shader.hlsl";
-  triggerFileDownload(fileName, content);
-  setStatus(state, text(state, "status.export.file.done", { fileName }));
-}
-
-function exportCurrentFile(state: RuntimeState): void {
-  const model = state.editor.getModel();
-  if (!model) return;
-  const fileId = getModelFileId(state, model);
-  const content = String(model.getValue() || "");
-  triggerFileDownload(fileId.split("/").at(-1) || "shader.hlsl", content);
-}
-
-function exportActiveHelpDoc(state: RuntimeState): void {
-  const active = resolveHelpDocById(state, state.activeHelpDocId);
-  if (!active) {
-    setStatus(state, text(state, "status.export.doc.skipped"));
-    return;
-  }
-  const fileName = `${active.docId || "document"}.md`;
-  triggerFileDownload(fileName, String(active.markdown || ""));
-  setStatus(state, text(state, "status.export.doc.done", { fileName }));
-}
-
 function syncEditorZoomUi(state: RuntimeState): void {
   state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
   state.layout.zoomOutEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
@@ -2623,12 +527,14 @@ function setEditorZoomPercent(
 }
 
 function applyEditorModeState(state: RuntimeState, announce = false): void {
-  const canToggleMode = isEditWorkspacePageActive(state) && isCurrentFileLocalizableVirtual(state);
+  const workbenchController = requireWorkbenchController(state);
+  const isEditWorkspacePage = workbenchController.isEditWorkspacePageActive();
+  const canToggleMode = isEditWorkspacePage && workbenchController.isCurrentFileLocalizableVirtual();
   const wantsEditMode = canToggleMode && state.uiState.isEditable;
   const editable = wantsEditMode;
-  const diagnosticsEnabled = isEditWorkspacePageActive(state) && state.uiState.isEditable;
-  const isDocsMode = isDocsPageActive(state);
-  const tabSize = isEditWorkspacePageActive(state) ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
+  const diagnosticsEnabled = isEditWorkspacePage && state.uiState.isEditable;
+  const isDocsMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).isDocsSurface;
+  const tabSize = isEditWorkspacePage ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
   state.editor.updateOptions({
     readOnly: !editable,
     domReadOnly: !editable,
@@ -2650,7 +556,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
         : text(state, "editor.mode.switchToEdit")
     )
     : (
-      isEditWorkspacePageActive(state)
+      isEditWorkspacePage
         ? text(state, "editor.mode.viewerReadOnlyHint")
         : (isDocsMode ? text(state, "editor.mode.docsReadOnly") : text(state, "editor.mode.codeReadOnly"))
     );
@@ -2701,7 +607,7 @@ function applyPanelCollapseState(state: RuntimeState): void {
   state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
   state.layout.filesToggleButtonEl.textContent = state.uiState.filesCollapsed ? "▶" : "◀";
-  state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "▶" : "◀";
+  state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "◀" : "▶";
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   window.requestAnimationFrame(() => {
     state.editor.layout();
@@ -3071,7 +977,7 @@ function debounceUpdateDocument(state: RuntimeState, fileId: string): void {
 function applyDiagnosticsForFile(state: RuntimeState, fileId: string): void {
   const model = state.modelByFileId.get(fileId);
   if (!model) return;
-  const diagnosticsEnabled = isEditWorkspacePageActive(state) && state.uiState.isEditable;
+  const diagnosticsEnabled = requireWorkbenchController(state).isEditWorkspacePageActive() && state.uiState.isEditable;
   if (!diagnosticsEnabled) {
     state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
     return;
@@ -3203,44 +1109,6 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
   await navigateToEntry(state, target, { trackHistory: false, clearForward: false });
 }
 
-async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> {
-  const highlightController = requireHighlightController(state);
-  captureActiveEditorCursor(state);
-  if (state.highlightSettingsPopoverOpen) {
-    highlightController.setPopoverOpen(false);
-  }
-  const tabs = state.workbenchState.openTabFileIds;
-  const index = tabs.indexOf(fileId);
-  if (index < 0) return;
-
-  tabs.splice(index, 1);
-  if (tabs.length === 0) {
-    activateQuickStartTab(state, { ensureTab: true });
-    persistWorkbenchSessionSnapshot(state);
-    return;
-  }
-
-  const activeFileId = state.workbenchState.activeTabFileId;
-  if (activeFileId !== fileId) {
-    renderTabStrip(state);
-    return;
-  }
-
-  const fallbackIndex = Math.max(0, Math.min(index, tabs.length - 1));
-  const nextFileId = tabs[fallbackIndex] || tabs[0];
-  if (!nextFileId) {
-    activateQuickStartTab(state, { ensureTab: true });
-    return;
-  }
-  if (isQuickStartTabId(nextFileId)) {
-    activateQuickStartTab(state, { ensureTab: false, focusEditor: true });
-    persistWorkbenchSessionSnapshot(state);
-    return;
-  }
-  await openFile(state, nextFileId);
-  persistWorkbenchSessionSnapshot(state);
-}
-
 function clampEditorPositionForModel(
   model: MonacoLike["editor"]["ITextModel"],
   line: number,
@@ -3289,7 +1157,8 @@ function focusEditorPosition(
 
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
   const highlightController = requireHighlightController(state);
-  captureActiveEditorCursor(state);
+  const workbenchController = requireWorkbenchController(state);
+  workbenchController.captureActiveEditorCursor();
   if (state.highlightSettingsPopoverOpen) {
     highlightController.setPopoverOpen(false);
   }
@@ -3297,13 +1166,8 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   const model = await ensureModel(state, fileId);
   state.editor.setModel(model);
   state.documentState.currentFileId = fileId;
-  if (!isGraphPageActive(state)) {
-    state.graphSelectedFileId = fileId;
-  }
   // Re-apply mode after model switch so Workspaces first-open reflects editable state immediately.
   applyEditorModeState(state, false);
-  ensureFileTabOpen(state, fileId);
-  renderTabStrip(state);
   const explicitLine = Number(focusLine);
   const explicitCol = Number(focusCol);
   const hasExplicitLine = Number.isFinite(explicitLine) && explicitLine > 0;
@@ -3330,10 +1194,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
       state.editor.focus();
     },
   });
-
-  renderFilesList(state, fileId);
-  ensureGraphRootDataset(state);
-  syncActiveFileQueryParam(state, fileId);
+  workbenchController.handleFileOpened(fileId);
 
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
@@ -3342,7 +1203,6 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
     refreshContextIfOpen: true,
   });
   updateNavigationButtons(state);
-  persistWorkbenchSessionSnapshot(state);
 }
 
 function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {
@@ -3423,7 +1283,6 @@ function applyProjectIndexEntries(state: RuntimeState, entries: ViewerV2IndexSym
   state.indexKindOptions = collectIndexKindOptions(entries);
   state.indexKindOptionsRenderKey = "";
   resetSymbolIndexQueryCache(state.indexQueryCache, entries);
-  syncIndexKindFilterOptions(state);
 }
 
 function applyProjectSymbolHydrationSuccess(
@@ -3453,8 +1312,7 @@ function applyProjectSymbolHydrationFailure(state: RuntimeState): void {
 }
 
 function syncProjectSymbolUiState(state: RuntimeState): void {
-  updateSymbolsPageState(state);
-  renderIndexPage(state);
+  requireWorkbenchController(state).syncProjectSymbolUiState();
 }
 
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
@@ -3467,7 +1325,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
       detail: getViewerV2Text(state.locale, "layout.loading.detail"),
     },
   );
-  updateSymbolsPageState(state);
+  syncProjectSymbolUiState(state);
   const progressMessages = createProjectSymbolLoadMessages(state.locale);
   try {
     const loaded = await loadProjectSymbolsWithCache(state.manifest, (progress) => {
@@ -3521,7 +1379,7 @@ async function requestProjectSymbolHydration(state: RuntimeState): Promise<void>
     await hydrateProjectSymbolsInBackground(state, state.catalog);
   } finally {
     state.projectSymbolHydrationInFlight = false;
-    updateSymbolsPageState(state);
+    syncProjectSymbolUiState(state);
   }
 }
 
@@ -3914,6 +1772,7 @@ async function runGoToDefinitionFromEditor(state: RuntimeState, source: Definiti
 
 function registerEditorCommands(state: RuntimeState): void {
   const highlightController = requireHighlightController(state);
+  const workbenchController = requireWorkbenchController(state);
   const monaco = state.monaco;
   const runEditorAction = (actionId: string, payload: unknown = null) => {
     state.editor.trigger("keyboard", actionId, payload);
@@ -3942,17 +1801,13 @@ function registerEditorCommands(state: RuntimeState): void {
     scheduleActiveFileStatusRefresh(state, 1300);
   };
   const runExport = () => {
-    if (isEditWorkspacePageActive(state)) {
-      exportWorkspaceZip(state);
-      return;
-    }
-    exportCurrentFile(state);
+    state.layout.exportButtonEl.click();
   };
   const runFind = () => {
     runEditorAction("actions.find");
   };
   const runReplace = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.startFindReplaceAction");
   };
   const runGoToLine = () => {
@@ -3968,27 +1823,27 @@ function registerEditorCommands(state: RuntimeState): void {
     runEditorAction("editor.action.referenceSearch.trigger");
   };
   const runToggleComment = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.commentLine");
   };
   const runMoveLineUp = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.moveLinesUpAction");
   };
   const runMoveLineDown = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.moveLinesDownAction");
   };
   const runCopyLineUp = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.copyLinesUpAction");
   };
   const runCopyLineDown = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.copyLinesDownAction");
   };
   const runDeleteLine = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     runEditorAction("editor.action.deleteLines");
   };
   const runZoomIn = () => {
@@ -4001,21 +1856,21 @@ function registerEditorCommands(state: RuntimeState): void {
     setEditorZoomPercent(state, DEFAULT_EDITOR_ZOOM_PERCENT, { persist: true });
   };
   const runFocusFilesSearch = () => {
-    focusFilesSearch(state);
+    workbenchController.focusFilesSearch();
   };
   const runCloseCurrentTab = () => {
     const currentFileId = state.documentState.currentFileId;
     if (!currentFileId) return;
-    void closeFileTab(state, currentFileId);
+    void workbenchController.closeFileTab(currentFileId);
   };
 
   const runUndo = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     state.editor.trigger("keyboard", "undo", null);
   };
 
   const runRedo = () => {
-    if (!isEditorEditableContext(state)) return;
+    if (!workbenchController.isEditorEditableContext()) return;
     state.editor.trigger("keyboard", "redo", null);
   };
 
@@ -4263,220 +2118,6 @@ function registerEditorCommands(state: RuntimeState): void {
   updateNavigationButtons(state);
 }
 
-function registerUiBindings(state: RuntimeState): void {
-  const highlightController = requireHighlightController(state);
-  state.layout.languageSelectEl.addEventListener("change", () => {
-    highlightController.setPopoverOpen(false);
-    const nextLocale = parseViewerLocale(state.layout.languageSelectEl.value);
-    if (nextLocale === state.locale) return;
-    persistWorkbenchSessionSnapshot(state);
-    const url = buildLanguageSwitchUrl(state, nextLocale);
-    window.location.assign(url);
-  });
-
-  state.layout.featureNavEl.addEventListener("click", (event) => {
-    highlightController.setPopoverOpen(false);
-    const target = event.target as HTMLElement | null;
-    const link = target?.closest?.("a[data-svv2-feature]") as HTMLAnchorElement | null;
-    if (!link) return;
-    persistWorkbenchSessionSnapshot(state);
-  });
-
-  state.layout.filesSearchInputEl.addEventListener("input", () => {
-    hideWorkspaceContextMenu(state);
-    state.uiState.filesQuery = state.layout.filesSearchInputEl.value || "";
-    renderFilesList(state, state.documentState.currentFileId);
-  });
-
-  state.layout.indexSearchInputEl.addEventListener("input", () => {
-    highlightController.setPopoverOpen(false);
-    state.indexQuery = state.layout.indexSearchInputEl.value || "";
-    if (!isIndexPageActive(state)) return;
-    renderIndexPage(state);
-  });
-
-  state.layout.indexKindSelectEl.addEventListener("change", () => {
-    highlightController.setPopoverOpen(false);
-    state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
-    if (!isIndexPageActive(state)) return;
-    renderIndexPage(state);
-  });
-
-  state.layout.docsPageEl.addEventListener("scroll", () => {
-    if (!isDocsPageActive(state)) return;
-    syncDocsTocActiveFromScroll(state);
-  }, { passive: true });
-
-  state.layout.filesToggleButtonEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-    state.uiState.filesCollapsed = !state.uiState.filesCollapsed;
-    applyPanelCollapseState(state);
-  });
-
-  state.layout.filesCreateFolderEl.addEventListener("click", () => {
-    void createWorkspaceFolderAt(state, state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
-  });
-
-  state.layout.filesCreateFileEl.addEventListener("click", () => {
-    void createWorkspaceFileAt(state, state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
-  });
-
-  state.layout.filesLoadZipEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-    state.layout.filesZipInputEl.value = "";
-    state.layout.filesZipInputEl.click();
-  });
-
-  state.layout.filesZipInputEl.addEventListener("change", () => {
-    const file = state.layout.filesZipInputEl.files?.[0];
-    state.layout.filesZipInputEl.value = "";
-    if (!file) return;
-    void importWorkspaceZip(state, file).catch((error) => {
-      console.warn("[shader-viewer-v2] workspace zip import failed", error);
-      const message = error instanceof Error ? error.message : String(error);
-      setStatus(state, text(state, "status.workspace.import.failed", { message }));
-    });
-  });
-
-  state.layout.filesExportZipEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-    exportWorkspaceZip(state);
-  });
-
-  state.layout.outlineToggleButtonEl.addEventListener("click", () => {
-    state.uiState.outlineCollapsed = !state.uiState.outlineCollapsed;
-    applyPanelCollapseState(state);
-  });
-
-  state.layout.modeSelectEl.addEventListener("change", () => {
-    highlightController.setPopoverOpen(false);
-    if (!isEditWorkspacePageActive(state)) {
-      state.uiState.isEditable = false;
-      applyEditorModeState(state, false);
-      setStatus(state, isDocsPageActive(state)
-        ? text(state, "editor.mode.docsReadOnly")
-        : text(state, "editor.mode.codeReadOnly"));
-      applyAllKnownDiagnostics(state);
-      return;
-    }
-    state.uiState.isEditable = state.layout.modeSelectEl.value === "edit";
-    applyEditorModeState(state, true);
-    if (state.uiState.isEditable && !isEditorEditableContext(state)) {
-      applyAllKnownDiagnostics(state);
-      return;
-    }
-    applyAllKnownDiagnostics(state);
-  });
-
-  state.layout.exportButtonEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-    highlightController.setPopoverOpen(false);
-    if (isEditWorkspacePageActive(state)) {
-      exportWorkspaceZip(state);
-      return;
-    }
-    if (isDocsPageActive(state)) {
-      exportActiveHelpDoc(state);
-      return;
-    }
-    exportCurrentFile(state);
-  });
-
-  state.layout.shareButtonEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-    highlightController.setPopoverOpen(false);
-    void copyShareLink(state);
-  });
-  highlightController.registerUiBindings();
-
-  state.layout.symbolRetryButtonEl.addEventListener("click", () => {
-    void requestProjectSymbolHydration(state);
-  });
-
-  state.layout.filesListEl.addEventListener("click", () => {
-    hideWorkspaceContextMenu(state);
-  });
-
-  state.layout.filesPanelEl.addEventListener("keydown", (event) => {
-    if (!isEditWorkspacePageActive(state)) return;
-    if (!state.layout.filesListEl.classList.contains("shader-viewer-v2-list--workspace-tree")) return;
-    const targetEl = event.target as HTMLElement | null;
-    const isTextInput = !!targetEl
-      && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);
-    if (isTextInput) return;
-
-    const lower = event.key.toLowerCase();
-    const hasPrimaryModifier = event.ctrlKey || event.metaKey;
-    const isRename = !hasPrimaryModifier && !event.altKey && !event.shiftKey && event.key === "F2";
-    const isDelete = !hasPrimaryModifier && !event.altKey && !event.shiftKey
-      && (event.key === "Delete" || event.key === "Backspace");
-    const isCopy = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "c";
-    const isCut = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "x";
-    const isPaste = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "v";
-    const isDuplicate = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "d";
-    const isCopyRelativePath = hasPrimaryModifier && !event.altKey && event.shiftKey && lower === "c";
-    if (
-      !isRename
-      && !isDelete
-      && !isCopy
-      && !isCut
-      && !isPaste
-      && !isDuplicate
-      && !isCopyRelativePath
-    ) return;
-
-    const selectedTarget = resolvePrimaryWorkspaceSelectionTarget(state);
-    const fallbackEmptyTarget: VirtualWorkspaceContextTarget = {
-      kind: "empty",
-      folderPath: state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
-    };
-    const actionTarget = selectedTarget || fallbackEmptyTarget;
-    let actionId: WorkspaceContextActionId | null = null;
-    if (isRename) actionId = "rename";
-    if (isDelete) actionId = "delete";
-    if (isCopy) actionId = "copy";
-    if (isCut) actionId = "cut";
-    if (isPaste) actionId = "paste";
-    if (isDuplicate) actionId = "duplicate";
-    if (isCopyRelativePath) actionId = "copy-relative-path";
-    if (!actionId) return;
-    if (actionTarget.kind === "empty" && actionId !== "paste") return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    hideWorkspaceContextMenu(state);
-    void runWorkspaceContextAction(state, actionId, actionTarget);
-  });
-
-  document.addEventListener("click", (event) => {
-    const target = event.target as Node | null;
-    if (!state.layout.workspaceContextMenuEl.hidden) {
-      if (target && state.layout.workspaceContextMenuEl.contains(target)) return;
-      hideWorkspaceContextMenu(state);
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (!state.layout.workspaceContextMenuEl.hidden) {
-      hideWorkspaceContextMenu(state);
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    hideWorkspaceContextMenu(state);
-  });
-  window.addEventListener("scroll", (event) => {
-    hideWorkspaceContextMenu(state);
-  }, true);
-  window.addEventListener("pagehide", () => {
-    persistWorkbenchSessionSnapshot(state);
-  });
-  window.addEventListener("beforeunload", () => {
-    persistWorkbenchSessionSnapshot(state);
-  });
-}
-
 function registerModelSync(state: RuntimeState): void {
   const highlightController = requireHighlightController(state);
   state.editor.onDidChangeModel(() => {
@@ -4664,6 +2305,25 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     isLsRequestCancelledError,
   });
   highlightControllerByState.set(state, highlightController);
+  const workbenchController = createWorkbenchController(state, {
+    text,
+    setStatus,
+    openFile,
+    loadFilePayload,
+    navigateToEntry,
+    applyEditorModeState,
+    applyAllKnownDiagnostics,
+    syncIncludeGraphToWorker,
+    requestProjectSymbolHydration,
+    triggerFileDownload,
+    registerHighlightUiBindings: () => highlightController.registerUiBindings(),
+    setHighlightPopoverOpen: (open) => highlightController.setPopoverOpen(open),
+    syncHighlightUi: () => highlightController.syncUi(),
+    refreshHighlightInactiveRanges: () => highlightController.refreshInactiveRangesForActiveFile(),
+    updateNavigationButtons: () => updateNavigationButtons(state),
+    applyPanelCollapseState,
+  });
+  workbenchControllerByState.set(state, workbenchController);
   state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
   state.root.dataset.semanticInactiveDimming = isEffectiveInactiveSemanticDimmingEnabled(state) ? "true" : "false";
   state.root.dataset.inactiveBranchRangeDimming = isEffectiveInactiveBranchRangeDimmingEnabled(state) ? "true" : "false";
@@ -4677,7 +2337,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   let preferredDeepLinkFileId = routing.deepLink.fileId;
   if (routing.deepLink.workspacePayload) {
-    const restored = applyWorkspaceSharePayload(state, routing.deepLink.workspacePayload);
+    const restored = workbenchController.applyWorkspaceSharePayload(routing.deepLink.workspacePayload);
     if (restored.restored) {
       // Shared workspace links should land in Workspaces with editable context.
       state.workbenchState.activePageId = "edit";
@@ -4692,17 +2352,17 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   } else if (routing.deepLink.pageId) {
     state.workbenchState.activePageId = routing.deepLink.pageId;
   }
-  syncActivePageRoutePath(state);
+  workbenchController.syncActivePageRoutePath();
 
-  registerVirtualWorkspaceFiles(state);
+  workbenchController.registerVirtualWorkspaceFiles();
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
     || !!routing.deepLink.col
     || !!routing.deepLink.workspacePayload;
   if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
-    const savedSession = readWorkbenchSessionSnapshot(state, state.workbenchState.activePageId);
+    const savedSession = workbenchController.readSessionSnapshot(state.workbenchState.activePageId);
     if (savedSession) {
-      restoreWorkbenchSessionSnapshot(state, savedSession);
+      workbenchController.restoreSessionSnapshot(savedSession);
     }
   }
   rebuildAllVirtualIncludeEdges(state);
@@ -4724,22 +2384,17 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   await registerProviders(state);
   registerEditorCommands(state);
-  registerUiBindings(state);
+  workbenchController.registerUiBindings();
   registerDocsTocResizeObserver(state);
   registerModelSync(state);
   registerEditorMetricsSync(state);
   registerEditorZoomControls(state);
   applyEditorModeState(state, false);
   applyPanelCollapseState(state);
-  renderFeatureNavigation(state);
-  syncLanguageSelector(state);
-  applyWorkbenchPageState(state);
-  renderTabStrip(state);
-  renderFilesList(state, null);
-  updateSymbolsPageState(state);
+  workbenchController.syncUi();
 
   if (preferredDeepLinkFileId && !state.documentState.filesById.has(preferredDeepLinkFileId)) {
-    const workspaceResolved = resolveSharedWorkspaceFileId(state, preferredDeepLinkFileId);
+    const workspaceResolved = workbenchController.resolveSharedWorkspaceFileId(preferredDeepLinkFileId);
     if (workspaceResolved) {
       preferredDeepLinkFileId = workspaceResolved;
     }
@@ -4761,12 +2416,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     applyAllKnownDiagnostics(state);
   } else {
     if (state.workbenchState.activePageId === "code") {
-      activateQuickStartTab(state, { ensureTab: true });
+      workbenchController.activateQuickStartTab({ ensureTab: true });
       setStatus(state, text(state, "quickstart.tab.label"));
     } else {
-      renderTabStrip(state);
-      renderFilesList(state, null);
-      syncActiveFileQueryParam(state, null);
+      workbenchController.handleFileOpened(null);
     }
   }
 
@@ -4786,3 +2439,4 @@ export async function mountShaderCodeViewersV2(roots: HTMLElement[]): Promise<vo
     }
   }
 }
+

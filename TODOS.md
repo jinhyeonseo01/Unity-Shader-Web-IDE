@@ -13,6 +13,7 @@
     - tranche 2: highlight/preprocess orchestration
       - completed on 2026-03-10
     - tranche 3: workspace/files/docs/index page controllers
+      - completed on 2026-03-11
     - tranche 4: editor/provider/command registration
   - Leave `mountSingle()` as a thin composition root that mostly wires modules together and sequences startup.
 - Why deferred:
@@ -40,19 +41,22 @@
     - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - Tranche 3 workbench/page/workspace extraction is complete:
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
   - `mountSingle()` now delegates boot routing/settings/runtime-state/worker-init and highlight/preprocess orchestration through extracted helpers, but `bootstrap.ts` still owns:
-    - workspace/files/docs/index/graph page controllers
     - Monaco provider registration, editor commands, model sync, navigation history, and worker document sync
   - Several extractable support modules already exist (`state/virtual-workspace-state.ts`, `workspace/share-link.ts`, `highlight-macro-controls.ts`, `ui/layout.ts`), which means the next tranche should expand reuse rather than inventing a new architecture from scratch.
 - Open questions:
   - Should `RuntimeState` move wholesale into a dedicated module first, or should state slices be extracted together with each controller?
   - How much controller API surface should remain function-based versus becoming small module objects/factories?
-  - Should tranche 3 prioritize workbench/page/workspace flow, or should editor/document lifecycle move first if the next change is IntelliSense-heavy?
+  - Should tranche 4 stop after editor/document lifecycle extraction, or should Monaco provider/command registration stay in the same tranche if the seam remains clean?
 - Most natural next step:
-  - Start tranche 3 by extracting the workspace/files/docs/index controller layer first unless the next feature wave is editor-only:
-    - page switching and route-state reflection
-    - quick start, tab strip, files list, docs/index/graph orchestration
-    - workspace selection, share/import/export, and context-menu flows
+  - Start tranche 4 by extracting the editor/document lifecycle and Monaco registration layer:
+    - model/payload loading, document snapshot capture, worker update/flush paths
+    - diagnostics/semantic-token refresh orchestration
+    - provider registration, editor commands, and model listeners
   - Keep `mountSingle()` as the composition root and re-run `pnpm check:intellisense-v2` and `pnpm build` after that extraction.
 
 ### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
