@@ -353,6 +353,7 @@ const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
 const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
+const PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.preprocessSnapshotVerify.v1";
 const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.revealDefinition",
   "editor.action.revealDefinitionAside",
@@ -368,6 +369,7 @@ const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
 const LOADING_POPUP_OWNER_PROJECT_SYMBOLS: ViewerV2LoadingPopupOwner = "project-symbols";
 const LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS: ViewerV2LoadingPopupOwner = "highlight-analysis";
 let definitionNavigationDebugEnabledCache: boolean | null = null;
+let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 
 function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -5157,6 +5159,20 @@ function isDefinitionNavigationDebugEnabled(): boolean {
   }
 }
 
+function isPreprocessSnapshotVerifyDebugEnabled(): boolean {
+  if (preprocessSnapshotVerifyDebugEnabledCache !== null) {
+    return preprocessSnapshotVerifyDebugEnabledCache;
+  }
+  try {
+    const raw = window.localStorage.getItem(PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY);
+    preprocessSnapshotVerifyDebugEnabledCache = raw === "1" || raw === "true";
+    return preprocessSnapshotVerifyDebugEnabledCache;
+  } catch {
+    preprocessSnapshotVerifyDebugEnabledCache = false;
+    return false;
+  }
+}
+
 function traceDefinitionNavigation(
   source: DefinitionNavigationSource,
   event: string,
@@ -6143,6 +6159,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   state.root.dataset.inactiveBranchRangeDimming = isEffectiveInactiveBranchRangeDimmingEnabled(state) ? "true" : "false";
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
   syncHighlightSettingsUi(state);
+  await state.lsClient.request("setPreprocessSnapshotCacheDebugMode", {
+    verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
+  });
   await state.lsClient.request("setHighlightAnalysisMode", {
     preciseBranchTracking: state.preciseBranchTrackingEnabled,
   });

@@ -41,6 +41,8 @@ status: ready
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks
   - nested derived defines and selected conditional macro variants now ride the same truth model that semantic highlighting and diagnostics consume
+  - hot paths now reuse immutable-by-convention composite summary snapshots, memoized define-table fingerprints, and worker-side reachable-source fingerprints so macro/precision reparses do less redundant work without changing branch truth
+  - precise composite preprocess can now restore persisted snapshots from `IndexedDB` across reloads, but only for generated non-virtual files on exact fingerprint match; workspace/edit files and partial include-availability states bypass persisted restore/write and fall back to fresh compute
 - Preprocess truth now has a dedicated canonical companion spec:
   - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
   - use it for branch-analysis flow, precision-mode behavior, active-define descriptor semantics, and inactive-branch visual-layer integration
@@ -70,8 +72,13 @@ status: ready
   - `pnpm check:intellisense-v2`
 - Current validation gap:
   - `pnpm check` / `pnpm exec astro check` currently fail in this Windows environment during `astro sync` with `GenerateContentTypesError: spawn EPERM`, so reliable standalone Astro type/content verification is still pending.
+  - Repro is now narrowed to environment-level Node child-process spawning:
+    - direct shell `net use` works, but Node `child_process.exec/execFile` throws `spawn EPERM`
+    - a standard Windows-only `vite.resolve.preserveSymlinks` attempt did not restore `astro check`
+    - that same attempt also broke `astro build` with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`, so it was reverted
 
 ## Next Execution Point
 
 1. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
 2. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.
+3. After that, add explicit debug/runtime cache-disable switches for symbol caching and persisted precise preprocess snapshots so cold-path troubleshooting can be done safely without code edits, and so later UI controls have a stable internal contract to bind to.

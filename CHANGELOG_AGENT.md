@@ -5,6 +5,25 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Investigated the Windows `pnpm check` / `astro sync` `spawn EPERM` failure further:
+  - confirmed direct shell `net use` works while Node `child_process.exec/execFile` fails with `spawn EPERM` on this machine
+  - tested the standard Windows-only `vite.resolve.preserveSymlinks` workaround and found it insufficient: `astro check` still failed, while `astro build` regressed with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`
+  - reverted that config attempt and kept the backlog open with narrowed evidence pointing toward environment-level Node/esbuild process startup rather than a simple repo-level Vite resolve fix
+- Added a deferred follow-up for cache troubleshooting controls:
+  - backlog now tracks internal-first switches to disable symbol cache and persisted preprocess snapshot cache independently
+  - the future contract is expected to be UI-ready, but the first tranche should focus on safe cold-path bypass semantics and clear "first load may take several seconds" messaging
+- Added a persisted precise preprocess snapshot cache with strict safety boundaries:
+  - precise include-aware preprocess snapshots can now be restored from `IndexedDB` across reloads for generated/read-only viewer files only
+  - exact fingerprint invalidation includes current file source hash, reachable include/source fingerprint, external macro fingerprint, precision mode, and snapshot schema version
+  - partial include-availability states, workspace `virtual:` files, malformed entries, and debug-verified mismatches all bypass or evict persisted cache and fall back to fresh compute
+  - cache policy, snapshot serialization, and IndexedDB storage were split into dedicated worker modules so `hlsl-preprocessor.ts` stays pure and synchronous
+  - validated with `pnpm check:intellisense-v2` and `pnpm build`
+- Reduced preprocess highlight-analysis overhead without changing branch-truth behavior:
+  - composite preprocess summary cache entries are now reused as immutable-by-convention snapshots instead of being deep-cloned on cache store/hit
+  - active-define-table fingerprints are now memoized per table identity and invalidated only when `#define/#undef` mutates the table
+  - worker-side reachable-source fingerprints are now cached across macro-only and precision-only reparses using current-source-hash plus include/open-document-content revision keys
+  - directive-program evaluation now caches the merged guard expression between conditional stack mutations instead of rebuilding it for every line
+  - validated with `pnpm check:intellisense-v2` and `pnpm build`
 - Made the initial highlight-analysis popup show visible progress immediately:
   - the highlight-analysis loading card now renders its visible analysis-step counter from `0` as soon as the popup becomes visible instead of hiding the meta line until the first worker progress event arrives
   - this makes the first precise warm-up on slower files visibly look active even before later preload/composite progress steps start reporting back

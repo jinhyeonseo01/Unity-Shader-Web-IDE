@@ -166,3 +166,24 @@
   - Highlight-analysis can always surface a loading card even when no other popup is visible.
   - Project-symbol hydration and highlight-analysis no longer race to hide or overwrite a singleton popup.
   - Future loading flows should join the same stack model explicitly rather than reintroducing global popup ownership.
+
+## 2026-03-10 - Persist only exact-fingerprint precise preprocess snapshots, and keep them separate from HTTP symbol caching
+
+- Status: Accepted
+- Context: precise include-aware preprocess is now the expensive reload-time hot path, but its result shape is structured computation state rather than an HTTP resource. The existing symbol index cache already maps cleanly onto `Cache API` because it stores generated JSON fetch responses, while preprocess truth needs exact invalidation against source/include/macro inputs and safe corruption fallback.
+- Decision:
+  - Persist only precise composite preprocess snapshots, not diagnostics, semantic tokens, hover/completion payloads, or fast/local preprocess results.
+  - Limit persisted scope to generated/read-only viewer file ids; `virtual:` workspace/edit files are excluded.
+  - Store persisted preprocess snapshots in `IndexedDB`, not `Cache API`.
+  - Require exact fingerprint invalidation using:
+    - `fileId`
+    - current file `sourceHash`
+    - `reachableSourceFingerprint`
+    - external macro fingerprint
+    - precision mode
+    - preprocess snapshot schema version
+  - Keep persistence outside `hlsl-preprocessor.ts`; evaluator remains pure and synchronous while worker orchestration owns restore/write/evict behavior.
+- Consequences:
+  - Reloads can skip expensive precise preprocess recomputation for stable generated files without weakening correctness for workspace/edit flows.
+  - Symbol caching and preprocess caching intentionally use different storage mechanisms because their invalidation and data shapes differ.
+  - Corrupt, stale, or partial persisted preprocess snapshots are easy to discard because restore is exact-match only and falls back to fresh compute.

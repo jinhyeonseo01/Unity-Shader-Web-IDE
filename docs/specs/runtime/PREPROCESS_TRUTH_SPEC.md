@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-10
-spec_version: 1
+spec_version: 3
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -34,6 +34,7 @@ This spec covers:
 - External macro injection from the IDE highlight-settings macro controls.
 - Include-aware derived-define propagation across worker-available/preloaded reachable include files.
 - Main-thread inactive-branch visuals that consume worker preprocess truth.
+- Persisted precise preprocess snapshot caching for generated/read-only files.
 
 This spec does not cover:
 
@@ -46,6 +47,10 @@ This spec does not cover:
 
 - Main worker preprocessor:
   - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+- Persisted cache modules:
+  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-store.ts`
 - Worker orchestration:
   - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
   - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
@@ -221,6 +226,35 @@ Contract:
 - the evaluator must terminate even in cyclic include scenarios
 - the runtime may use bounded caching/fingerprint reuse instead of full compiler-grade SCC modeling
 
+### 7.4 Persisted Precise Snapshot Cache
+
+- Only precise composite preprocess results are eligible for persisted reuse.
+- Fast local preprocess remains memory-only.
+- Persisted scope is limited to generated/read-only viewer file ids.
+  - `virtual:` workspace/edit file ids are never persisted or restored.
+- Persisted storage is `IndexedDB`.
+- Restore is allowed only on exact fingerprint match:
+  - `fileId`
+  - current file `sourceHash`
+  - `reachableSourceFingerprint`
+  - external macro fingerprint
+  - precision mode (`precise`)
+  - preprocess snapshot schema version
+- Partial include availability must not be persisted.
+  - if reachable include source coverage is incomplete, the runtime may still compute coherent partial truth for the current request, but must bypass persisted restore/write
+- Persisted snapshots store complete successful preprocess truth only:
+  - `activeLines`
+  - `inactiveLines`
+  - `externalDefines`
+  - `defines`
+  - `activeDefineTable`
+  - `includeDirectives`
+  - `hasUnbalancedConditionals`
+  - `branchFrames`
+  - `lineStates`
+- Corrupt or shape-invalid entries must be deleted and recomputed fresh.
+- Debug-only sampled verification may recompute a subset of persisted hits and compare normalized snapshot hashes before deciding whether to keep or evict the entry.
+
 ## 8. Flow Details by Trigger
 
 ### 8.1 Document Open / Update
@@ -305,12 +339,29 @@ Preprocess hot paths should remain bounded and cache-aware.
 Expected structure:
 
 - local directive-program cache keyed by source identity
+- active-define fingerprint memoization keyed by define-table identity and invalidated only when `#define/#undef` mutates that table
 - composite preprocess summary cache keyed by:
   - source file
   - external macro fingerprint
   - reachable-source fingerprint
+- composite preprocess cache entries are treated as immutable snapshots after evaluation and may be reused directly instead of deep-cloned on cache hit
+- precise-mode reload reuse may additionally restore persisted composite snapshots from `IndexedDB`, but only for generated files and only on exact fingerprint match
+- persisted precise snapshots must stay outside the evaluator:
+  - the evaluator remains pure/synchronous
+  - worker orchestration owns eligibility, key construction, corruption fallback, and best-effort writeback
+- persisted writes happen only after a successful fresh precise compute and are not awaited on the latency-critical parse path
+- persisted cache pruning is bounded by:
+  - entry count cap
+  - age TTL
+  - opportunistic pruning on open/write rather than every request
+- worker-side reachable-source fingerprint caching should avoid rebuilding the same sorted reachable-source hash set for macro-only/precision-only reparses when open document content and include topology are unchanged
+  - safe coarse invalidation inputs are:
+    - current file source hash
+    - include-graph revision
+    - open-document-content revision
 - recursive include progress should count uncached composite evaluation visits, not every cache hit
 - progress notifications should be throttled before being posted to the main thread
+- guard-expression merging should avoid per-line full-stack recomputation when the conditional stack has not changed
 
 Practical goal:
 
@@ -320,6 +371,8 @@ Practical goal:
 ## 12. Failure / Degradation Policy
 
 - If precise mode cannot observe a source because it is not yet worker-available/preloaded, truth is limited to currently available inputs until the source becomes available.
+- If persisted preprocess cache storage is unavailable or throws, the runtime must silently fall back to the current in-memory-only precise path.
+- If a persisted snapshot fails validation or debug sampled verification, the runtime must evict it and continue with fresh truth.
 - The system must prefer coherent partial truth over inconsistent mixed truth.
 - The runtime must not hang on cyclic include graphs.
 - Full numeric macro expansion in `#if` remains out of scope; boolean membership / `defined(NAME)` semantics remain the supported contract.
@@ -348,6 +401,7 @@ Minimum scenario coverage:
 - include-derived define propagation into consumer-file branch checks
 - cycle-safe composite evaluation
 - downstream semantic/diagnostic integration
+- persisted precise snapshot roundtrip, exact-key invalidation, generated-only scope gating, and corruption rejection
 
 ## 14. Relationship to the Main Runtime Spec
 

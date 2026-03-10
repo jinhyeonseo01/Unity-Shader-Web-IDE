@@ -94,6 +94,10 @@ export type LSRequestMap = {
     payload: { preciseBranchTracking: boolean; progressToken?: string | null };
     result: { ok: true };
   };
+  setPreprocessSnapshotCacheDebugMode: {
+    payload: { verifyPersistedPreciseSnapshots: boolean };
+    result: { ok: true };
+  };
   openDocument: {
     payload: { fileId: string; language: "hlsl" | "shaderlab"; source: string; version: number };
     result: { ok: true };

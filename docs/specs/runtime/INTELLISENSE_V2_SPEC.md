@@ -215,6 +215,7 @@ Requests:
 
 - `configureProject`
 - `setHighlightAnalysisMode`
+- `setPreprocessSnapshotCacheDebugMode`
 - `setExternalMacros`
 - `openDocument`, `updateDocument`, `closeDocument`
 - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`
@@ -233,6 +234,9 @@ Additional internal request payload contracts:
 
 - `setHighlightAnalysisMode`
   - request: `{ preciseBranchTracking: boolean; progressToken?: string | null }`
+  - response: `{ ok: true }`
+- `setPreprocessSnapshotCacheDebugMode`
+  - request: `{ verifyPersistedPreciseSnapshots: boolean }`
   - response: `{ ok: true }`
 - `setExternalMacros`
   - request: `{ enabledMacros: string[]; progressToken?: string | null }`
@@ -351,6 +355,7 @@ Additional internal notification payload contracts:
 - Worker highlight-analysis mode must switch preprocess truth source explicitly:
   - fast mode: local/document-only preprocess with no include-derived define propagation and no progress reporting
   - precise mode: include-aware composite preprocess with progress reporting and include-derived define propagation
+  - precise mode may restore a persisted composite preprocess snapshot from `IndexedDB`, but only for generated non-virtual files, only on exact fingerprint match, and only after the worker confirms full reachable include source coverage for that request
 - Worker preprocess truth must keep conditional directive-line state, derived active define membership, and selected conditional macro variants aligned:
   - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
@@ -416,6 +421,11 @@ Additional internal notification payload contracts:
 - Preprocess hot paths should keep:
   - a file-scoped local directive-program cache keyed by source/include fingerprint
   - a composite preprocess summary cache keyed by source file, external macro fingerprint, and reachable-source fingerprint
+  - a persisted precise preprocess snapshot cache in `IndexedDB` for generated/read-only files only:
+    - exact fingerprint invalidation
+    - schema-versioned store separation
+    - corruption-safe eviction and fresh recompute fallback
+    - debug-only sampled recompute verification
   - bounded cache growth plus stack-guarded include recursion so include-aware branch analysis cannot recurse indefinitely
   - precise-mode progress accounting based on uncached composite include-visit/evaluation entries, throttled before notifying the main thread
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.

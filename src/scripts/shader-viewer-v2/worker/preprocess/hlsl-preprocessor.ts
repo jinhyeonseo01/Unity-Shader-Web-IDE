@@ -39,6 +39,7 @@ type EvaluateDirectiveProgramParams = {
 const MAX_PREPROCESS_CACHE_ENTRIES = 320;
 const localDirectiveProgramCache = new Map<string, LocalDirectiveProgram>();
 const compositeSummaryCache = new Map<string, PreprocessState>();
+const defineTableFingerprintCache = new WeakMap<DefineTable, string>();
 
 function hashString(input: string): string {
   let hash = 2166136261;
@@ -154,21 +155,11 @@ function cloneActiveDefineTable(table: DefineTable): DefineTable {
       parameters: descriptor.parameters ? [...descriptor.parameters] : null,
     });
   }
+  const cachedFingerprint = defineTableFingerprintCache.get(table);
+  if (cachedFingerprint) {
+    defineTableFingerprintCache.set(next, cachedFingerprint);
+  }
   return next;
-}
-
-function clonePreprocessState(state: PreprocessState): PreprocessState {
-  return {
-    activeLines: new Set(state.activeLines),
-    inactiveLines: new Set(state.inactiveLines),
-    externalDefines: new Set(state.externalDefines),
-    defines: new Set(state.defines),
-    activeDefineTable: cloneActiveDefineTable(state.activeDefineTable),
-    includeDirectives: state.includeDirectives.map((item) => ({ ...item })),
-    hasUnbalancedConditionals: state.hasUnbalancedConditionals,
-    branchFrames: state.branchFrames.map((item) => ({ ...item })),
-    lineStates: new Map([...state.lineStates.entries()].map(([line, value]) => [line, { ...value }])),
-  };
 }
 
 function fingerprintIncludeGraphForFile(includeGraph: IncludeGraphEdge[], fileId: string): string {
@@ -216,6 +207,7 @@ function applyActiveDefine(
 ): void {
   const name = String(descriptor.name || "").trim();
   if (!name) return;
+  defineTableFingerprintCache.delete(activeDefineTable);
   activeDefineTable.set(name, {
     ...descriptor,
     name,
@@ -231,6 +223,7 @@ function removeActiveDefine(
 ): void {
   const normalized = String(name || "").trim();
   if (!normalized) return;
+  defineTableFingerprintCache.delete(activeDefineTable);
   activeDefineTable.delete(normalized);
   defines.delete(normalized);
 }
@@ -264,7 +257,11 @@ function createInitialDefineState(externalDefines: Iterable<string> | null | und
 }
 
 function fingerprintActiveDefineTable(activeDefineTable: DefineTable): string {
-  return [...activeDefineTable.entries()]
+  const cached = defineTableFingerprintCache.get(activeDefineTable);
+  if (cached) {
+    return cached;
+  }
+  const fingerprint = [...activeDefineTable.entries()]
     .sort(([left], [right]) => left.localeCompare(right, "en", { sensitivity: "base" }))
     .map(([, descriptor]) => [
       descriptor.name,
@@ -277,6 +274,8 @@ function fingerprintActiveDefineTable(activeDefineTable: DefineTable): string {
       descriptor.parameters?.join(",") || "",
     ].join("|"))
     .join("\u001f");
+  defineTableFingerprintCache.set(activeDefineTable, fingerprint);
+  return fingerprint;
 }
 
 function evaluateIfExpression(rawExpr: string, defines: Set<string>): boolean {
@@ -436,20 +435,30 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
   const stack: ConditionalFrame[] = [];
   let currentActive = true;
   let hasUnbalancedConditionals = false;
+  let currentGuardExpr: string | null = null;
+
+  const refreshCurrentGuardExpr = (): string | null => {
+    currentGuardExpr = mergeGuardExpr(stack);
+    return currentGuardExpr;
+  };
+
+  const recordCurrentLineState = (lineNo: number, active = currentActive, guardExpr = currentGuardExpr): void => {
+    recordLineState({
+      lineNo,
+      active,
+      guardExpr,
+      activeLines,
+      inactiveLines,
+      lineStates,
+    });
+  };
 
   for (let lineNo = 1; lineNo <= program.lines.length; lineNo += 1) {
     const raw = program.lines[lineNo - 1] || "";
     const text = stripLineComment(raw).trim();
     const directive = /^#\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$/.exec(text);
     if (!directive) {
-      recordLineState({
-        lineNo,
-        active: currentActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo);
       continue;
     }
 
@@ -458,15 +467,8 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
     const lowered = keyword.toLowerCase();
 
     if (lowered === "define") {
-      const guardExpr = mergeGuardExpr(stack);
-      recordLineState({
-        lineNo,
-        active: currentActive,
-        guardExpr,
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      const guardExpr = currentGuardExpr;
+      recordCurrentLineState(lineNo, currentActive, guardExpr);
       if (!currentActive) continue;
       const parsed = parseDefineDirective(body);
       if (!parsed) continue;
@@ -484,15 +486,8 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
     }
 
     if (lowered === "undef") {
-      const guardExpr = mergeGuardExpr(stack);
-      recordLineState({
-        lineNo,
-        active: currentActive,
-        guardExpr,
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      const guardExpr = currentGuardExpr;
+      recordCurrentLineState(lineNo, currentActive, guardExpr);
       if (!currentActive) continue;
       const match = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body);
       if (match) removeActiveDefine(activeDefineTable, defines, match[1]);
@@ -500,7 +495,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
     }
 
     if (lowered === "include" || lowered === "include_with_pragmas") {
-      const guardExpr = mergeGuardExpr(stack);
+      const guardExpr = currentGuardExpr;
       const includeMatch = /(?:"([^"]+)"|<([^>]+)>)/.exec(body);
       const literal = (includeMatch?.[1] || includeMatch?.[2] || "").trim();
       const targetFileId = currentActive
@@ -513,14 +508,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
         active: currentActive,
         targetFileId,
       });
-      recordLineState({
-        lineNo,
-        active: currentActive,
-        guardExpr,
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, currentActive, guardExpr);
       if (
         currentActive
         && params.expandIncludes
@@ -548,14 +536,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
         takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
-      recordLineState({
-        lineNo,
-        active: branchActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -571,14 +552,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
         takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
-      recordLineState({
-        lineNo,
-        active: branchActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -593,14 +567,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
         takenExprs: [guardExpr],
       });
       currentActive = branchActive;
-      recordLineState({
-        lineNo,
-        active: branchActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -608,14 +575,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
       const frame = stack[stack.length - 1];
       if (!frame) {
         hasUnbalancedConditionals = true;
-        recordLineState({
-          lineNo,
-          active: currentActive,
-          guardExpr: mergeGuardExpr(stack),
-          activeLines,
-          inactiveLines,
-          lineStates,
-        });
+        recordCurrentLineState(lineNo);
         continue;
       }
       const guardExpr = normalizeGuardExpr(body) || "0";
@@ -629,14 +589,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
         frame.branchTaken = true;
       }
       currentActive = frame.currentActive;
-      recordLineState({
-        lineNo,
-        active: frame.currentActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, frame.currentActive, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -644,14 +597,7 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
       const frame = stack[stack.length - 1];
       if (!frame) {
         hasUnbalancedConditionals = true;
-        recordLineState({
-          lineNo,
-          active: currentActive,
-          guardExpr: mergeGuardExpr(stack),
-          activeLines,
-          inactiveLines,
-          lineStates,
-        });
+        recordCurrentLineState(lineNo);
         continue;
       }
       const fallbackGuard = frame.takenExprs.length > 0
@@ -661,43 +607,23 @@ function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams): Prepr
       frame.currentActive = frame.parentActive && !frame.branchTaken;
       frame.branchTaken = true;
       currentActive = frame.currentActive;
-      recordLineState({
-        lineNo,
-        active: frame.currentActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo, frame.currentActive, refreshCurrentGuardExpr());
       continue;
     }
 
     if (lowered === "endif") {
-      recordLineState({
-        lineNo,
-        active: currentActive,
-        guardExpr: mergeGuardExpr(stack),
-        activeLines,
-        inactiveLines,
-        lineStates,
-      });
+      recordCurrentLineState(lineNo);
       const frame = stack.pop();
       if (!frame) {
         hasUnbalancedConditionals = true;
         continue;
       }
       currentActive = frame.parentActive;
+      refreshCurrentGuardExpr();
       continue;
     }
 
-    recordLineState({
-      lineNo,
-      active: currentActive,
-      guardExpr: mergeGuardExpr(stack),
-      activeLines,
-      inactiveLines,
-      lineStates,
-    });
+    recordCurrentLineState(lineNo);
   }
 
   if (stack.length > 0) {
@@ -760,7 +686,7 @@ export function preprocessHlslSourceComposite(params: {
     ].join("\u0000");
     const cached = compositeSummaryCache.get(summaryKey);
     if (cached) {
-      return clonePreprocessState(cached);
+      return cached;
     }
 
     const stackKey = `${fileId}\u0000${envFingerprint}`;
@@ -795,7 +721,8 @@ export function preprocessHlslSourceComposite(params: {
           return childState.activeDefineTable;
         },
       });
-      setBoundedCacheEntry(compositeSummaryCache, summaryKey, clonePreprocessState(evaluated));
+      // Cached composite summaries are immutable by convention after evaluation.
+      setBoundedCacheEntry(compositeSummaryCache, summaryKey, evaluated);
       return evaluated;
     } finally {
       inFlight.delete(stackKey);

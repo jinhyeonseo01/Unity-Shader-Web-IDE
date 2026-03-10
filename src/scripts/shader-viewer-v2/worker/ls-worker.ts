@@ -12,6 +12,24 @@ import type { ViewerV2Diagnostic } from "../types";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
 import { preprocessHlslSourceComposite } from "./preprocess/hlsl-preprocessor";
+import {
+  buildExternalMacroFingerprint,
+  createPersistedPrecisePreprocessEntryMetadata,
+  isPersistedPrecisePreprocessEligible,
+  PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  shouldDebugVerifyPersistedPreciseSnapshot,
+} from "./preprocess/persisted-cache-policy";
+import {
+  deserializePrecisePreprocessSnapshot,
+  hashPersistedPrecisePreprocessSnapshot,
+  serializePrecisePreprocessSnapshot,
+} from "./preprocess/persisted-cache-serialization";
+import {
+  readPersistedPrecisePreprocessSnapshot,
+  removePersistedPrecisePreprocessSnapshot,
+  touchPersistedPrecisePreprocessSnapshot,
+  writePersistedPrecisePreprocessSnapshot,
+} from "./preprocess/persisted-cache-store";
 import { provideCompletions } from "./providers/completion";
 import { provideHover } from "./providers/hover";
 import { provideDefinitions } from "./providers/definition";
@@ -23,7 +41,7 @@ import { mapHostToEmbedded, mapEmbeddedToHost } from "./providers/mapping";
 import { provideSemanticTokens } from "./providers/semantic-tokens";
 import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
 import { buildMacroControlCatalog } from "./macro-control-catalog";
-import type { DocumentIndex } from "./types";
+import type { DocumentIndex, PreprocessState } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -40,6 +58,14 @@ const diagnosticsQueue: string[] = [];
 let diagnosticsProjectRevision = 0;
 let diagnosticsDrainScheduled = false;
 let preciseBranchTrackingEnabled = false;
+let verifyPersistedPreciseSnapshotsEnabled = false;
+const MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES = 256;
+const reachableSourceFingerprintCache = new Map<string, string>();
+
+type ReachableSourceFingerprintResult = {
+  fingerprint: string;
+  complete: boolean;
+};
 
 type HighlightAnalysisProgressReporter = {
   progressToken: string;
@@ -113,22 +139,163 @@ function hashString(input: string): string {
   return `h${(hash >>> 0).toString(16)}`;
 }
 
-function computeReachableSourceFingerprint(fileId: string, source: string): string {
+function trimBoundedCache<K, V>(cache: Map<K, V>, maxEntries: number): void {
+  while (cache.size > maxEntries) {
+    const firstKey = cache.keys().next().value;
+    if (firstKey === undefined) {
+      break;
+    }
+    cache.delete(firstKey);
+  }
+}
+
+function setBoundedCacheEntry<K, V>(cache: Map<K, V>, key: K, value: V, maxEntries: number): void {
+  cache.set(key, value);
+  trimBoundedCache(cache, maxEntries);
+}
+
+function buildReachableSourceFingerprintResult(fileId: string, source: string): ReachableSourceFingerprintResult {
   const reachable = new Set<string>([fileId, ...store.getIncludeTargetsTransitive(fileId)]);
   const parts: string[] = [];
+  let complete = true;
   for (const nextFileId of [...reachable].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }))) {
     if (nextFileId === fileId) {
       parts.push(`${nextFileId}:${hashString(source.replace(/\r\n/g, "\n"))}`);
       continue;
     }
     const doc = store.getDocument(nextFileId);
-    if (!doc) continue;
+    if (!doc) {
+      complete = false;
+      continue;
+    }
     parts.push(`${nextFileId}:${doc.ast.sourceHash}`);
   }
-  return parts.join("|");
+  return {
+    fingerprint: parts.join("|"),
+    complete,
+  };
 }
 
-function parseIncomingDocument(
+function computeReachableSourceFingerprint(fileId: string, source: string): ReachableSourceFingerprintResult {
+  const normalizedSource = source.replace(/\r\n/g, "\n");
+  const cacheKey = [
+    fileId,
+    hashString(normalizedSource),
+    store.getIncludeGraphRevision(),
+    store.getOpenDocumentContentRevision(),
+  ].join("\u0000");
+  const cached = reachableSourceFingerprintCache.get(cacheKey);
+  if (cached) {
+    const [fingerprint = "", completeness = "0"] = cached.split("\u0001");
+    return {
+      fingerprint,
+      complete: completeness === "1",
+    };
+  }
+  const result = buildReachableSourceFingerprintResult(fileId, normalizedSource);
+  setBoundedCacheEntry(
+    reachableSourceFingerprintCache,
+    cacheKey,
+    `${result.fingerprint}\u0001${result.complete ? "1" : "0"}`,
+    MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES,
+  );
+  return result;
+}
+
+function resolveFreshPrecisePreprocessState(params: {
+  fileId: string;
+  source: string;
+  includeGraph: ReturnType<typeof resolveIncludeGraph>;
+  reachableSourceFingerprint: string;
+  progressReporter?: HighlightAnalysisProgressReporter | null;
+}): PreprocessState {
+  if (params.progressReporter) {
+    params.progressReporter.lastCompositeVisitCount = 0;
+  }
+  return preprocessHlslSourceComposite({
+    fileId: params.fileId,
+    source: params.source,
+    includeGraph: params.includeGraph,
+    externalDefines: store.getExternalMacros(),
+    resolveIncludeSource: (nextFileId) => {
+      if (nextFileId === params.fileId) return params.source;
+      const doc = store.getDocument(nextFileId);
+      return doc ? doc.source : null;
+    },
+    reachableSourceFingerprint: params.reachableSourceFingerprint,
+    onCompositeVisit: (recursiveVisitCount) => {
+      trackHighlightAnalysisVisit(params.progressReporter || null, recursiveVisitCount);
+    },
+  });
+}
+
+async function resolvePrecisePreprocessState(params: {
+  fileId: string;
+  source: string;
+  includeGraph: ReturnType<typeof resolveIncludeGraph>;
+  progressReporter?: HighlightAnalysisProgressReporter | null;
+}): Promise<PreprocessState> {
+  const reachableSource = computeReachableSourceFingerprint(params.fileId, params.source);
+  const externalMacroFingerprint = buildExternalMacroFingerprint(store.getExternalMacros());
+  const cacheMetadata = createPersistedPrecisePreprocessEntryMetadata({
+    fileId: params.fileId,
+    sourceHash: hashString(params.source),
+    reachableSourceFingerprint: reachableSource.fingerprint,
+    externalMacroFingerprint,
+    precisionMode: "precise",
+    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  });
+  const eligible = reachableSource.complete && isPersistedPrecisePreprocessEligible(params.fileId);
+  if (eligible) {
+    const cachedEntry = await readPersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
+    if (cachedEntry) {
+      try {
+        const cachedState = deserializePrecisePreprocessSnapshot(cachedEntry.snapshot);
+        void touchPersistedPrecisePreprocessSnapshot(cachedEntry);
+        if (shouldDebugVerifyPersistedPreciseSnapshot(verifyPersistedPreciseSnapshotsEnabled, cacheMetadata.cacheKey)) {
+          const freshState = resolveFreshPrecisePreprocessState({
+            ...params,
+            reachableSourceFingerprint: reachableSource.fingerprint,
+          });
+          const cachedHash = hashPersistedPrecisePreprocessSnapshot(cachedEntry.snapshot);
+          const freshHash = hashPersistedPrecisePreprocessSnapshot(freshState);
+          if (cachedHash !== freshHash) {
+            console.warn("[shader-viewer-v2] persisted preprocess snapshot mismatch; evicting cache entry", {
+              fileId: params.fileId,
+            });
+            void removePersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
+            void writePersistedPrecisePreprocessSnapshot({
+              ...cacheMetadata,
+              snapshot: serializePrecisePreprocessSnapshot(freshState),
+            });
+          }
+          return freshState;
+        }
+        return cachedState;
+      } catch (error) {
+        console.warn("[shader-viewer-v2] persisted preprocess snapshot was invalid; recomputing", {
+          fileId: params.fileId,
+          error,
+        });
+        void removePersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
+      }
+    }
+  }
+
+  const freshState = resolveFreshPrecisePreprocessState({
+    ...params,
+    reachableSourceFingerprint: reachableSource.fingerprint,
+  });
+  if (eligible) {
+    void writePersistedPrecisePreprocessSnapshot({
+      ...cacheMetadata,
+      snapshot: serializePrecisePreprocessSnapshot(freshState),
+    });
+  }
+  return freshState;
+}
+
+async function parseIncomingDocument(
   input: {
     fileId: string;
     language: "hlsl" | "shaderlab";
@@ -139,27 +306,15 @@ function parseIncomingDocument(
   options?: {
     progressReporter?: HighlightAnalysisProgressReporter | null;
   },
-): DocumentIndex {
+): Promise<DocumentIndex> {
   const normalizedSource = input.source.replace(/\r\n/g, "\n");
   const includeGraph = resolveIncludeGraph();
-  if (options?.progressReporter) {
-    options.progressReporter.lastCompositeVisitCount = 0;
-  }
   const preprocessOverride = preciseBranchTrackingEnabled
-    ? preprocessHlslSourceComposite({
+    ? await resolvePrecisePreprocessState({
         fileId: input.fileId,
         source: normalizedSource,
         includeGraph,
-        externalDefines: store.getExternalMacros(),
-        resolveIncludeSource: (nextFileId) => {
-          if (nextFileId === input.fileId) return normalizedSource;
-          const doc = store.getDocument(nextFileId);
-          return doc ? doc.source : null;
-        },
-        reachableSourceFingerprint: computeReachableSourceFingerprint(input.fileId, normalizedSource),
-        onCompositeVisit: (recursiveVisitCount) => {
-          trackHighlightAnalysisVisit(options?.progressReporter || null, recursiveVisitCount);
-        },
+        progressReporter: options?.progressReporter || null,
       })
     : null;
   return parseDocument({
@@ -172,12 +327,12 @@ function parseIncomingDocument(
   });
 }
 
-function reparseOpenDocumentSet(
+async function reparseOpenDocumentSet(
   fileIds: Iterable<string>,
   options?: {
     progressReporter?: HighlightAnalysisProgressReporter | null;
   },
-): string[] {
+): Promise<string[]> {
   const reparsedFileIds: string[] = [];
   const seen = new Set<string>();
   for (const fileId of fileIds) {
@@ -188,15 +343,15 @@ function reparseOpenDocumentSet(
     seen.add(normalizedFileId);
     const doc = store.getDocument(normalizedFileId);
     if (!doc) continue;
-    store.setDocument(parseIncomingDocument(doc, doc, options));
+    store.setDocument(await parseIncomingDocument(doc, doc, options));
     reparsedFileIds.push(normalizedFileId);
   }
   return reparsedFileIds;
 }
 
-function reparseAllOpenDocuments(options?: {
+async function reparseAllOpenDocuments(options?: {
   progressReporter?: HighlightAnalysisProgressReporter | null;
-}): string[] {
+}): Promise<string[]> {
   return reparseOpenDocumentSet(store.getOpenDocuments().map((doc) => doc.fileId), options);
 }
 
@@ -419,7 +574,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
-        const reparsedFileIds = reparseAllOpenDocuments();
+        const reparsedFileIds = await reparseAllOpenDocuments();
         clearDiagnosticsComputationCache();
         for (const fileId of reparsedFileIds) {
           clearDiagnosticsState(fileId);
@@ -431,7 +586,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       }
       case "setIncludeGraph": {
         store.setIncludeGraph(message.payload.includeGraph);
-        const reparsedFileIds = reparseAllOpenDocuments();
+        const reparsedFileIds = await reparseAllOpenDocuments();
         clearDiagnosticsComputationCache();
         for (const fileId of reparsedFileIds) {
           clearDiagnosticsState(fileId);
@@ -441,13 +596,18 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         respondOk(message.id, { ok: true });
         return;
       }
+      case "setPreprocessSnapshotCacheDebugMode": {
+        verifyPersistedPreciseSnapshotsEnabled = !!message.payload.verifyPersistedPreciseSnapshots;
+        respondOk(message.id, { ok: true });
+        return;
+      }
       case "setExternalMacros": {
         const progressReporter = preciseBranchTrackingEnabled
           ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
           : null;
         const changed = store.setExternalMacros(message.payload.enabledMacros);
         if (changed) {
-          const openFileIds = reparseAllOpenDocuments({ progressReporter });
+          const openFileIds = await reparseAllOpenDocuments({ progressReporter });
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -467,7 +627,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
           : null;
         if (changed) {
-          const openFileIds = reparseAllOpenDocuments({ progressReporter });
+          const openFileIds = await reparseAllOpenDocuments({ progressReporter });
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -482,8 +642,8 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "openDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
-        store.setDocument(parseIncomingDocument(payload, previous));
-        const reparsedDependentFileIds = reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
+        store.setDocument(await parseIncomingDocument(payload, previous));
+        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);
@@ -497,8 +657,8 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "updateDocument": {
         const payload = message.payload;
         const previous = store.getDocument(payload.fileId);
-        store.setDocument(parseIncomingDocument(payload, previous));
-        const reparsedDependentFileIds = reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
+        store.setDocument(await parseIncomingDocument(payload, previous));
+        const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(payload.fileId));
         dirtyDiagnosticsFileIds.add(payload.fileId);
         recomputeDiagnosticsSnapshot(payload.fileId);
         publishDiagnostics(payload.fileId);

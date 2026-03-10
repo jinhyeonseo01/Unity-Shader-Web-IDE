@@ -26,12 +26,57 @@
   - `pnpm build` succeeds and content sync succeeds as part of build.
   - `pnpm check:seo-indexability` succeeds on the newly built output.
   - Standalone `pnpm check` and `pnpm exec astro check` both fail early with the same `spawn EPERM` before emitting useful type/content diagnostics.
+  - Repro is now narrowed further:
+    - direct shell `net use` works
+    - Node `child_process.exec/execFile` fails with `spawn EPERM` in this environment
+    - Vite's Windows realpath optimization path was one trigger, but a standard `vite.resolve.preserveSymlinks = true` attempt did not fix `astro check`
+    - that same `preserveSymlinks` attempt also broke `astro build` with `Cannot find module 'html-escaper' imported from astro/dist/content/runtime.js`, so it was reverted
 - Open questions:
   - Is this a stable repo-local repro or a host-specific transient issue tied to this Windows machine?
-  - Does clearing `.astro`/Vite cache or changing path-resolution behavior unblock `astro sync`?
+  - Is the remaining blocker primarily the environment's inability to let Node spawn helper processes (for example esbuild service startup), rather than Vite realpath alone?
+  - Does clearing `.astro`/Vite cache or changing path-resolution behavior unblock `astro sync`, or is the issue now clearly outside repo config?
   - Is the failure connected to specific content entries, or purely to Astro/Vite realpath probing on this filesystem?
 - Most natural next step:
-  - Reproduce with targeted environment logging around `pnpm exec astro sync` / `pnpm exec astro check`, then compare what build does successfully versus what standalone sync/check does before deciding whether the fix belongs in repo config or local environment handling.
+  - Inspect the exact Node/esbuild child-process startup path used by `astro sync` on this machine, then decide whether the durable fix belongs in local Node/environment handling or in a narrower repo-side compatibility setting than `preserveSymlinks`.
+
+### 2026-03-10 - Add safe cache-disable switches for symbol cache and persisted preprocess cache
+
+- Priority: `P2_LATER`
+- What remains:
+  - Add explicit runtime switches that can disable the IDE cache systems independently for:
+    - generated symbol/chunk cache
+    - persisted precise preprocess snapshot cache
+  - Keep the switches hidden/internal-first, but structure them so a later UI toggle can bind to the same state path without rewiring the cache subsystems again.
+  - When either cache is disabled, make the runtime surface a clear note that first load / first highlight analysis may take several seconds because cold recomputation or refetch is expected.
+- Why deferred:
+  - Persisted preprocess caching is now in place and symbol cache already exists, but there is no controlled way to force cold-path behavior when cache correctness is under suspicion.
+  - Cache debugging should be possible without ad-hoc code edits or manually clearing browser storage on every investigation.
+- Objective:
+  - Make cache-related troubleshooting safe and repeatable while preserving correctness by default.
+  - Ensure future UI exposure is a thin binding layer over an already-defined internal cache-control contract.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-store.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+- Current status:
+  - Symbol cache uses browser `Cache API` for generated JSON fetches.
+  - Precise preprocess cache uses `IndexedDB` and is already exact-fingerprint-gated, generated-file-only, and corruption-safe.
+  - There is no unified debug/runtime contract for saying "run cold, do not trust caches" across reloads or during a single debugging session.
+- Open questions:
+  - Should the initial hidden switches live in `localStorage`, `sessionStorage`, dataset flags, or a debug-only request path from main thread to worker?
+  - Should cache-disable mode hard-bypass reads only, or bypass both reads and writes so the session stays fully cold?
+  - Should the eventual UI present one master "disable caches" switch or separate symbol/preprocess toggles?
+- Most natural next step:
+  - Define an internal cache-control contract first:
+    - separate booleans for symbol cache and preprocess snapshot cache
+    - cold-path behavior specified for read/write bypass
+    - shared user-facing warning copy for slower initial load/highlight analysis
+  - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ### 2026-03-10 - Redesign the homepage IDE pitch section into a product-grade landing surface
 

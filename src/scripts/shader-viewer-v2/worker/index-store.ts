@@ -67,6 +67,10 @@ export class ProjectStore {
 
   private projectRevision = 0;
 
+  private openDocumentContentRevision = 0;
+
+  private includeGraphRevision = 0;
+
   private readonly documents = new Map<string, DocumentIndex>();
 
   private domainRuntime: Record<ViewerV2DomainKind, DomainRuntime> = createDomainRuntimeMap();
@@ -112,6 +116,7 @@ export class ProjectStore {
   configure(config: ProjectIndexConfig): void {
     this.config = config;
     this.projectRevision += 1;
+    this.includeGraphRevision += 1;
     this.domainRuntime = createDomainRuntimeMap();
     this.symbolsByName.clear();
     this.symbolsByFileId.clear();
@@ -226,6 +231,14 @@ export class ProjectStore {
     return this.projectRevision;
   }
 
+  getOpenDocumentContentRevision(): number {
+    return this.openDocumentContentRevision;
+  }
+
+  getIncludeGraphRevision(): number {
+    return this.includeGraphRevision;
+  }
+
   getExternalMacros(): string[] {
     return [...this.externalMacros];
   }
@@ -255,11 +268,20 @@ export class ProjectStore {
       includeGraph: [...(includeGraph || [])],
     };
     this.projectRevision += 1;
+    this.includeGraphRevision += 1;
     this.rebuildIncludeGraphMaps(this.config.includeGraph);
   }
 
   setDocument(index: DocumentIndex): void {
+    const previous = this.documents.get(index.fileId);
     this.documents.set(index.fileId, index);
+    if (
+      !previous
+      || previous.ast.sourceHash !== index.ast.sourceHash
+      || previous.language !== index.language
+    ) {
+      this.openDocumentContentRevision += 1;
+    }
   }
 
   getDocument(fileId: string): DocumentIndex | null {
@@ -267,7 +289,9 @@ export class ProjectStore {
   }
 
   deleteDocument(fileId: string): void {
-    this.documents.delete(fileId);
+    if (this.documents.delete(fileId)) {
+      this.openDocumentContentRevision += 1;
+    }
   }
 
   getOpenDocuments(): DocumentIndex[] {

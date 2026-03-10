@@ -4,6 +4,19 @@ import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
 import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
 import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
 import { preprocessHlslSource, preprocessHlslSourceComposite } from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
+import {
+  buildExternalMacroFingerprint,
+  buildPrecisePreprocessCacheKey,
+  createPersistedPrecisePreprocessEntryMetadata,
+  isPersistedPrecisePreprocessEligible,
+  PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  shouldDebugVerifyPersistedPreciseSnapshot,
+} from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy";
+import {
+  deserializePrecisePreprocessSnapshot,
+  hashPersistedPrecisePreprocessSnapshot,
+  serializePrecisePreprocessSnapshot,
+} from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
 import { resolveSemanticTokens } from "../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
 import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../src/scripts/shader-viewer-v2/worker/types";
 
@@ -608,6 +621,88 @@ function testCompositeCycleSafety(): void {
   expectDefine(docA.preprocess, "B_DONE");
 }
 
+function testPersistedPreciseSnapshotRoundtripAndInvalidationContract(): void {
+  const preprocess = preprocessHlslSourceComposite({
+    fileId: "Tests/PersistedSnapshot.hlsl",
+    source: CONDITIONAL_VARIANT_SOURCE,
+    includeGraph: [],
+    externalDefines: ["SHADOWS_SHADOWMASK", "LIGHTMAP_ON"],
+    resolveIncludeSource: () => null,
+    reachableSourceFingerprint: "Tests/PersistedSnapshot.hlsl:h123",
+  });
+  const snapshot = serializePrecisePreprocessSnapshot(preprocess);
+  const restored = deserializePrecisePreprocessSnapshot(snapshot);
+  assert(
+    hashPersistedPrecisePreprocessSnapshot(preprocess) === hashPersistedPrecisePreprocessSnapshot(restored),
+    "persisted precise preprocess snapshot must round-trip without changing truth",
+  );
+
+  const metadata = createPersistedPrecisePreprocessEntryMetadata({
+    fileId: "Tests/PersistedSnapshot.hlsl",
+    sourceHash: "h-source",
+    reachableSourceFingerprint: "Tests/PersistedSnapshot.hlsl:h-source|Tests/Shared.hlsl:h-child",
+    externalMacroFingerprint: buildExternalMacroFingerprint(["SHADOWS_SHADOWMASK", "LIGHTMAP_ON"]),
+    precisionMode: "precise",
+    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  }, 100);
+  assert(metadata.createdAt === 100 && metadata.lastAccessedAt === 100, "cache metadata timestamps must initialize deterministically");
+
+  const baselineKey = metadata.cacheKey;
+  const changedMacroKey = buildPrecisePreprocessCacheKey({
+    fileId: metadata.fileId,
+    sourceHash: metadata.sourceHash,
+    reachableSourceFingerprint: metadata.reachableSourceFingerprint,
+    externalMacroFingerprint: buildExternalMacroFingerprint(["SHADOWS_SHADOWMASK"]),
+    precisionMode: "precise",
+    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  });
+  const changedSourceKey = buildPrecisePreprocessCacheKey({
+    fileId: metadata.fileId,
+    sourceHash: "h-source-updated",
+    reachableSourceFingerprint: metadata.reachableSourceFingerprint,
+    externalMacroFingerprint: metadata.externalMacroFingerprint,
+    precisionMode: "precise",
+    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
+  });
+  const changedSchemaKey = buildPrecisePreprocessCacheKey({
+    fileId: metadata.fileId,
+    sourceHash: metadata.sourceHash,
+    reachableSourceFingerprint: metadata.reachableSourceFingerprint,
+    externalMacroFingerprint: metadata.externalMacroFingerprint,
+    precisionMode: "precise",
+    snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION + 1,
+  });
+
+  assert(baselineKey !== changedMacroKey, "cache key must invalidate on external macro changes");
+  assert(baselineKey !== changedSourceKey, "cache key must invalidate on source hash changes");
+  assert(baselineKey !== changedSchemaKey, "cache key must invalidate on schema changes");
+  assert(isPersistedPrecisePreprocessEligible("Generated/File.hlsl"), "generated file ids should be cache-eligible");
+  assert(!isPersistedPrecisePreprocessEligible("virtual:/Assets/Test.hlsl"), "virtual workspace file ids must be cache-ineligible");
+
+  const debugSampleDecision = shouldDebugVerifyPersistedPreciseSnapshot(true, baselineKey);
+  assert(typeof debugSampleDecision === "boolean", "debug verification sampler must return a boolean");
+}
+
+function testPersistedPreciseSnapshotCorruptionDetection(): void {
+  let failed = false;
+  try {
+    deserializePrecisePreprocessSnapshot({
+      activeLines: [1],
+      inactiveLines: [2],
+      externalDefines: ["FOO"],
+      defines: ["FOO"],
+      activeDefineTable: [],
+      includeDirectives: [],
+      hasUnbalancedConditionals: false,
+      branchFrames: [],
+      lineStates: [],
+    });
+  } catch {
+    failed = true;
+  }
+  assert(failed, "deserializer must reject malformed snapshots with inconsistent define table state");
+}
+
 async function testDownstreamIntegration(): Promise<void> {
   const conditionalDoc = createOpenDocument({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -679,8 +774,10 @@ async function main(): Promise<void> {
   await testIncludeAwareDerivedDefineTruth();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
+  testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
+  testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=9\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=11\n");
 }
 
 void main().catch((error) => {

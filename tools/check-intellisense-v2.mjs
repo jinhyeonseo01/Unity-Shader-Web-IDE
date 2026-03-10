@@ -62,6 +62,9 @@ async function verifyRuntimeSource(repoRoot) {
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
   const preprocessPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "hlsl-preprocessor.ts");
+  const preprocessPolicyPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-policy.ts");
+  const preprocessSerializationPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-serialization.ts");
+  const preprocessStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-store.ts");
   const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
@@ -72,6 +75,9 @@ async function verifyRuntimeSource(repoRoot) {
   const layoutSource = await fs.readFile(layoutPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
   const preprocessSource = await fs.readFile(preprocessPath, "utf8");
+  const preprocessPolicySource = await fs.readFile(preprocessPolicyPath, "utf8");
+  const preprocessSerializationSource = await fs.readFile(preprocessSerializationPath, "utf8");
+  const preprocessStoreSource = await fs.readFile(preprocessStorePath, "utf8");
   const workerSource = await fs.readFile(workerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
@@ -97,6 +103,7 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
   assert(protocolSource.includes("setHighlightAnalysisMode"), "LS protocol must expose setHighlightAnalysisMode");
+  assert(protocolSource.includes("setPreprocessSnapshotCacheDebugMode"), "LS protocol must expose preprocess snapshot cache debug configuration");
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
   assert(protocolSource.includes("getInactiveBranchRanges"), "LS protocol must expose getInactiveBranchRanges");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
@@ -106,9 +113,18 @@ async function verifyRuntimeSource(repoRoot) {
       && preprocessSource.includes("preprocessHlslSourceComposite"),
     "preprocessor must accept externalDefines, keep active define descriptors, and expose composite preprocess evaluation",
   );
+  assert(
+    preprocessPolicySource.includes("isPersistedPrecisePreprocessEligible")
+      && preprocessPolicySource.includes("buildPrecisePreprocessCacheKey")
+      && preprocessSerializationSource.includes("serializePrecisePreprocessSnapshot")
+      && preprocessSerializationSource.includes("deserializePrecisePreprocessSnapshot")
+      && preprocessStoreSource.includes("writePersistedPrecisePreprocessSnapshot"),
+    "preprocess persistence modules must split cache policy, snapshot serialization, and IndexedDB storage responsibilities",
+  );
   assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
   assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
   assert(workerSource.includes("setHighlightAnalysisMode"), "worker must handle setHighlightAnalysisMode");
+  assert(workerSource.includes("setPreprocessSnapshotCacheDebugMode"), "worker must handle preprocess snapshot cache debug configuration");
   assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
   assert(workerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
   assert(workerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
@@ -125,6 +141,8 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("getInactiveBranchRanges")
       && bootstrapSource.includes("resolvePreciseBranchTrackingEnabled")
       && bootstrapSource.includes("resolveInactiveBranchRangeDimmingEnabled")
+      && bootstrapSource.includes("setPreprocessSnapshotCacheDebugMode")
+      && bootstrapSource.includes("PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY")
       && bootstrapSource.includes("highlightAnalysisProgressToken")
       && bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
       && bootstrapSource.includes("applyInactiveBranchRangeDimmingSetting")
