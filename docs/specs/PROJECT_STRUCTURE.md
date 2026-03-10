@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-11
-spec_version: 11
+spec_version: 13
 ---
 
 # Project Structure Spec
@@ -85,6 +85,8 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
@@ -96,6 +98,7 @@ This document keeps only the information needed to understand project architectu
 - Shared runtime support:
   - `src/scripts/shared/http/fetch-json.ts`
   - `src/scripts/shared/monaco/monaco-cdn.ts`
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
 - Shared IDE shell styles:
   - `src/styles/shader-viewer-shared.css`
 - Documents/help source and catalog:

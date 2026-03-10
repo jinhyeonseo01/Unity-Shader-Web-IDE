@@ -4,9 +4,9 @@
 
 ### 2026-03-10 - Refactor `bootstrap.ts` in staged, behavior-neutral tranches
 
-- Priority: `P1_SOON`
+- Priority: `P2_LATER`
 - What remains:
-  - Break `src/scripts/shader-viewer-v2/bootstrap.ts` (currently ~6.4k lines) into smaller modules without changing runtime behavior.
+  - Treat the staged extraction wave for `src/scripts/shader-viewer-v2/bootstrap.ts` as complete and only keep the post-wave cleanup/documentation tasks.
   - Extract the refactor in dependency order instead of by arbitrary line ranges:
     - tranche 1: boot/runtime foundation
       - completed on 2026-03-10
@@ -15,6 +15,7 @@
     - tranche 3: workspace/files/docs/index page controllers
       - completed on 2026-03-11
     - tranche 4: editor/provider/command registration
+      - completed on 2026-03-11
   - Leave `mountSingle()` as a thin composition root that mostly wires modules together and sequences startup.
 - Why deferred:
   - The recent precise-navigation and background-analysis work increased `bootstrap.ts` further and made it the single highest-risk edit surface in the IDE runtime.
@@ -45,30 +46,35 @@
     - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
-  - `mountSingle()` now delegates boot routing/settings/runtime-state/worker-init and highlight/preprocess orchestration through extracted helpers, but `bootstrap.ts` still owns:
-    - Monaco provider registration, editor commands, model sync, navigation history, and worker document sync
+  - Tranche 4 editor/document + Monaco registration extraction is complete:
+    - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `mountSingle()` now delegates boot routing/settings/runtime-state/worker-init, highlight/preprocess orchestration, workbench/page/workspace orchestration, and editor/document + Monaco registration through extracted helpers.
+  - What still remains after the staged extraction wave is follow-up cleanup, not another large ownership tranche:
+    - startup-flow / worker-boot sequencing cleanup inside the now-thinner `bootstrap.ts`
+    - second-pass splits for `workbench-pages-controller.ts` and `workspace-runtime-controller.ts`
+    - canonical flow/spec refresh and steady-state trace policy follow-up for the extracted `bootstrap/**` modules
   - Several extractable support modules already exist (`state/virtual-workspace-state.ts`, `workspace/share-link.ts`, `highlight-macro-controls.ts`, `ui/layout.ts`), which means the next tranche should expand reuse rather than inventing a new architecture from scratch.
 - Open questions:
   - Should `RuntimeState` move wholesale into a dedicated module first, or should state slices be extracted together with each controller?
   - How much controller API surface should remain function-based versus becoming small module objects/factories?
-  - Should tranche 4 stop after editor/document lifecycle extraction, or should Monaco provider/command registration stay in the same tranche if the seam remains clean?
+  - Should the post-tranche cleanup stop at startup-flow sequencing, or is there still one more safe shrink pass for `bootstrap.ts` itself after the controller re-splits land?
 - Most natural next step:
-  - Start tranche 4 by extracting the editor/document lifecycle and Monaco registration layer:
-    - model/payload loading, document snapshot capture, worker update/flush paths
-    - diagnostics/semantic-token refresh orchestration
-    - provider registration, editor commands, and model listeners
-  - Keep `mountSingle()` as the composition root and re-run `pnpm check:intellisense-v2` and `pnpm build` after that extraction.
+  - Treat the staged extraction itself as complete and move to post-wave cleanup:
+    - startup-flow / worker-boot sequencing cleanup
+    - second-pass controller splits where tranche 3 left 1k+ line files
+    - modularized bootstrap flow/spec refresh and trace-policy cleanup
 
 ### 2026-03-11 - Split the tranche-3 workbench/workspace controllers a second time before they become new hotspots
 
 - Priority: `P2_LATER`
 - What remains:
-  - Break `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` (currently ~1110 lines) into smaller adjacent helpers instead of keeping page/session/tab/docs/index/graph orchestration in one file.
-  - Break `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts` (currently ~1243 lines) into smaller adjacent helpers instead of keeping workspace mutation, selection/context-menu, share/import/export, and runtime sync in one file.
+  - Break `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` (currently ~1202 lines) into smaller adjacent helpers instead of keeping page/session/tab/docs/index/graph orchestration in one file.
+  - Break `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts` (currently ~1331 lines) into smaller adjacent helpers instead of keeping workspace mutation, selection/context-menu, share/import/export, and runtime sync in one file.
   - Keep `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts` as the thin aggregation surface unless its API surface itself starts to sprawl.
 - Why deferred:
   - Tranche 3 optimized for safe extraction out of `bootstrap.ts`, not for final module size. That was the right tradeoff for this pass, but it left two second-order controller files well above the preferred steady-state size range.
-  - Starting a second split before tranche 4 lands would mix workbench/page/workspace re-splitting with the still-pending editor/document lifecycle extraction and make validation harder.
+  - Starting a second split before tranche 4 landed would have mixed workbench/page/workspace re-splitting with the still-pending editor/document lifecycle extraction and made validation harder.
 - Objective:
   - Prevent `workbench-pages-controller.ts` and `workspace-runtime-controller.ts` from becoming replacement monoliths after the original `bootstrap.ts` shrink.
   - Move the controller layer toward smaller, domain-shaped files that match actual ownership boundaries and are easier to review and trace.
@@ -140,40 +146,33 @@
 - Most natural next step:
   - After tranche 4, do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
 
-### 2026-03-10 - Add wrapped runtime flow tracing for bootstrap controllers and worker orchestration
+### 2026-03-11 - Revisit the steady-state policy for wrapped runtime tracing after the current bug-hunting pass
 
 - Priority: `P2_LATER`
 - What remains:
-  - Add a small debug logging wrapper instead of scattering raw `console.log(...)` calls across the runtime.
-  - Use that wrapper to instrument the main bug-prone bootstrap/runtime flow points:
-    - startup sequencing
-    - worker creation and initial sync
-    - active-file changes
-    - document snapshot/update sync
-    - precise warm-up queue/promotions
-    - navigation gating for `F12` / references
-    - worker listener events, popup state transitions, and background-task promotion/drop paths
-  - Make the tracing globally controllable so it can be turned on/off in one place later without hunting down individual logs.
+  - Decide whether the new wrapped runtime tracing should remain default-on, flip back to default-off, or move behind a more explicit debug switch after the current investigation window ends.
+  - If the default changes, keep the single-switch control surface intact instead of reintroducing scattered per-file debug logs.
+  - Consider whether a later UI-facing debug toggle is worth adding, or whether `svv2Trace` + `shader-viewer-v2.debug.runtimeTrace.v1` are sufficient.
 - Why deferred:
-  - The runtime is still being modularized, so adding tracing before the next controller extractions would either create avoidable churn or leave logs in files that are about to move again.
-  - Ad-hoc `console.log(...)` inserts would create cleanup debt and make the later debugging surface inconsistent.
+  - The wrapped tracing path has now landed, but the current debugging default is intentionally noisy so the live bug hunt can proceed without another enablement step.
+  - The right steady-state default depends on what the next browser debugging pass shows about log volume and usefulness.
 - Objective:
-  - Create a single opt-in tracing path that helps recognize live runtime bugs without permanently polluting production flow code.
-  - Keep future debugging cheap by standardizing categories, prefixes, and the global enable/disable contract from the start.
+  - Preserve the new single wrapped tracing path while avoiding a permanent accidental always-on production debugging posture if that stops being useful.
+  - Keep future debugging cheap by maintaining one predictable control contract instead of a mix of wrapper logs and ad-hoc leftovers.
 - Relevant context:
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
   - `src/scripts/shader-viewer-v2/bootstrap.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/**`
-  - `src/scripts/shader-viewer-v2/worker-client.ts`
-  - `src/scripts/shader-viewer-v2/ui/loading-popup.ts`
+  - `src/scripts/shader-viewer-v2/ls/client.ts`
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
 - Current status:
-  - There is no dedicated runtime trace helper for the modularized bootstrap/controllers, so debugging still depends on one-off inspection or temporary local logs.
-  - Recent work added more asynchronous flow edges between controllers and two workers, which increases the value of consistent event tracing.
+  - `runtime-trace.ts` now exists and the main bootstrap/controller/worker-client seams emit structured `[shader-viewer-v2][trace]` records through it.
+  - The control surface currently supports query-param override (`svv2Trace`) and persisted override (`shader-viewer-v2.debug.runtimeTrace.v1`), but the default is still `on` for immediate bug observation.
 - Open questions:
-  - Should the logging wrapper be driven by one debug flag in persisted settings, a query param, a build-time dev guard, or some combination?
-  - Is one shared `bootstrap/runtime-trace` helper enough, or should worker-client tracing be a sibling helper with the same switch surface?
+  - Is query-param + persisted override enough, or does the team want a future visible debug toggle after all?
+  - Should the eventual default be environment-sensitive (`dev` only) or simply default-off everywhere once the current investigation ends?
 - Most natural next step:
-  - After the next bootstrap controller extraction, introduce one thin tracing helper and wire the highest-churn flow edges through it first before broadening coverage.
+  - Use the current wrapped tracing path in a real browser session, then decide whether to keep the default-on posture or dial it back while preserving the same central wrapper.
 
 ### 2026-03-10 - Tighten post-tranche-1 bootstrap startup flow and worker boot sequencing
 
@@ -477,6 +476,19 @@
   - Produce a homepage renewal mini-spec that covers layout options, section ordering, copy hierarchy, visual direction, CTA priorities, and responsive behavior, then implement in one cohesive design tranche rather than piecemeal tweaks.
 
 ## Completed
+
+- 2026-03-11 - Added wrapped runtime tracing for the modularized IDE runtime and fixed the bootstrap download-helper regression
+  - Added `src/scripts/shader-viewer-v2/runtime-trace.ts` as the single wrapped console-trace surface for bootstrap/controller/worker-client flow logs.
+  - Instrumented the main bug-prone runtime seams:
+    - bootstrap mount/startup phases
+    - worker creation and init sync
+    - LS request/notification lifecycle
+    - document open/update/navigation flow
+    - highlight precise warm-up/navigation gating
+    - workbench/workspace action entrypoints
+    - Monaco interactive request entrypoints
+  - Restored a bootstrap-local `triggerFileDownload(...)` helper so the controller dependency wiring no longer crashes `/ide*` with `triggerFileDownload is not defined`.
+  - Updated runtime specs and source checks so the centralized tracing path and download-helper wiring are guarded by `pnpm check:intellisense-v2`.
 
 - 2026-03-10 - Analyzed the `shader-viewer-v2` monolith/refactor surfaces and recorded staged backlog items
   - Reviewed `bootstrap.ts` as the dominant orchestration hotspot (~6.4k lines) and wrote a staged, behavior-neutral modularization plan into the pending backlog.

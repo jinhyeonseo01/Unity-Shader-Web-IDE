@@ -17,6 +17,7 @@ import {
   syncHighlightMacroPresetId,
   type HighlightTextFn,
 } from "./highlight-preprocess-ui";
+import { markPreciseAnalysisState } from "./runtime-state";
 import type {
   FilePreciseAnalysisState,
   PreprocessBackgroundTask,
@@ -31,6 +32,7 @@ import {
   persistInactiveSemanticDimmingEnabled,
   persistPreciseBranchTrackingEnabled,
 } from "./settings";
+import { traceRuntime } from "../runtime-trace";
 
 export type MonacoCancellationTokenLike = {
   isCancellationRequested?: boolean;
@@ -153,22 +155,6 @@ function collectTransitiveIncludeTargets(
   return [...out];
 }
 
-function markPreciseAnalysisState(
-  state: RuntimeState,
-  fileId: string,
-  status: PreciseAnalysisStatus,
-  analysisKey: string | null,
-  version: number,
-  taskId: string | null = null,
-): void {
-  state.preciseAnalysisStateByFileId.set(fileId, {
-    status,
-    analysisKey,
-    version: Math.max(1, Math.floor(Number(version || 1))),
-    taskId,
-  });
-}
-
 function resolvePreciseAnalysisState(state: RuntimeState, fileId: string): FilePreciseAnalysisState | null {
   return state.preciseAnalysisStateByFileId.get(fileId) || null;
 }
@@ -287,6 +273,12 @@ export function createPreprocessAnalysisController(
         showHighlightAnalysisPopup();
       }, popupDelayMs);
     }
+    traceRuntime("highlight", "busy-ui-start", {
+      popupMode,
+      trackProgress: options?.trackProgress === true,
+      progressToken,
+      title: state.highlightAnalysisPopupTitle,
+    });
 
     try {
       return await task();
@@ -314,6 +306,9 @@ export function createPreprocessAnalysisController(
       state.highlightAnalysisPopupDetail = deps.text(state, "loading.popup.preprocessAnalysisDetail");
       state.highlightAnalysisBusy = false;
       deps.syncUi();
+      traceRuntime("highlight", "busy-ui-complete", {
+        progressToken,
+      });
     }
   }
 
@@ -710,6 +705,10 @@ export function createPreprocessAnalysisController(
       return Promise.resolve();
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    traceRuntime("highlight", "request-include-preload", {
+      fileId,
+      analysisKey,
+    });
     return enqueuePreprocessTask({
       kind: "interactive-include-preload",
       fileId,
@@ -739,6 +738,13 @@ export function createPreprocessAnalysisController(
       return Promise.resolve();
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    traceRuntime("highlight", "request-precise-warmup", {
+      fileId,
+      analysisKey,
+      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      force: options?.force === true,
+      popupPolicy: options?.popupPolicy || "none",
+    });
     if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
       return Promise.resolve();
     }
@@ -794,6 +800,10 @@ export function createPreprocessAnalysisController(
     fileId: string,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ): Promise<boolean> {
+    traceRuntime("highlight", "ensure-navigation-ready", {
+      fileId,
+      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+    });
     if (!state.preciseBranchTrackingEnabled) {
       return true;
     }
@@ -831,6 +841,10 @@ export function createPreprocessAnalysisController(
   async function syncHighlightAnalysisModeToWorker(
     options?: { progressToken?: string | null },
   ): Promise<void> {
+    traceRuntime("highlight", "sync-analysis-mode", {
+      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+      progressToken: options?.progressToken || null,
+    });
     await syncCurrentInteractiveDocumentState({ syncPreciseWorker: false });
     state.inactiveBranchRangesByFileId.clear();
     clearAllInactiveBranchRangeDecorations();
@@ -872,6 +886,10 @@ export function createPreprocessAnalysisController(
   async function syncExternalHighlightMacrosToWorker(
     options?: { progressToken?: string | null },
   ): Promise<void> {
+    traceRuntime("highlight", "sync-external-macros", {
+      enabledMacroCount: getEnabledHighlightMacroList(state).length,
+      progressToken: options?.progressToken || null,
+    });
     await syncCurrentInteractiveDocumentState();
     state.inactiveBranchRangesByFileId.clear();
     clearAllInactiveBranchRangeDecorations();
@@ -939,6 +957,10 @@ export function createPreprocessAnalysisController(
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
   ): Promise<void> {
+    traceRuntime("highlight", "toggle-background-precise-preparation", {
+      enabled,
+      persist: options?.persist !== false,
+    });
     const nextEnabled = !!enabled;
     const changed = state.backgroundPrecisePreparationEnabled !== nextEnabled;
     state.backgroundPrecisePreparationEnabled = nextEnabled;
@@ -1000,6 +1022,10 @@ export function createPreprocessAnalysisController(
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
   ): Promise<void> {
+    traceRuntime("highlight", "toggle-precise-branch-tracking", {
+      enabled,
+      persist: options?.persist !== false,
+    });
     const nextEnabled = !!enabled;
     const changed = state.preciseBranchTrackingEnabled !== nextEnabled;
     if (!changed) {
@@ -1065,6 +1091,9 @@ export function createPreprocessAnalysisController(
       statusText?: string | null;
     },
   ): Promise<void> {
+    traceRuntime("highlight", "commit-macro-selection", {
+      nextMacroCount: normalizeHighlightMacroSet(nextEnabledMacros).size,
+    });
     const previousEnabled = new Set(state.highlightEnabledMacros);
     const previousSavedCustom = new Set(state.highlightSavedCustomMacros);
     const previousPresetId = state.highlightMacroPresetId;
@@ -1138,6 +1167,7 @@ export function createPreprocessAnalysisController(
   }
 
   function registerWorkerListeners(): void {
+    traceRuntime("highlight", "register-worker-listeners");
     state.lsClient.onDiagnostics((fileId, diagnostics) => {
       state.inactiveBranchRangesByFileId.delete(fileId);
       state.diagnosticsByFileId.set(fileId, diagnostics);
@@ -1154,6 +1184,11 @@ export function createPreprocessAnalysisController(
     fileId: string,
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
   ): Promise<void> {
+    traceRuntime("highlight", "active-file-changed", {
+      fileId,
+      awaitDecorations: options?.awaitDecorations !== false,
+      refreshContextIfOpen: options?.refreshContextIfOpen !== false,
+    });
     if (!fileId) {
       clearAllInactiveBranchRangeDecorations();
       return;
@@ -1171,6 +1206,12 @@ export function createPreprocessAnalysisController(
   }
 
   function handleDocumentUpdated(fileId: string): void {
+    traceRuntime("highlight", "document-updated", {
+      fileId,
+      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+      backgroundPrecisePreparationEnabled: state.backgroundPrecisePreparationEnabled,
+      isCurrentFile: state.documentState.currentFileId === fileId,
+    });
     state.inactiveBranchRangesByFileId.delete(fileId);
     requestInteractiveIncludePreloadTask(fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, state.modelVersionByFileId.get(fileId) || 1);

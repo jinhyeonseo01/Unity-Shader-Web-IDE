@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Added wrapped runtime tracing for the modularized Shader Viewer v2 runtime and fixed the current bootstrap blocker:
+  - created `src/scripts/shader-viewer-v2/runtime-trace.ts` as the shared trace wrapper with central query/localStorage control
+  - instrumented bootstrap startup phases, worker init, LS request/notification flow, highlight preprocess orchestration, editor/document sync/open/navigation flow, workbench/workspace action entrypoints, and Monaco interactive request entrypoints
+  - restored a bootstrap-local `triggerFileDownload(...)` helper so tranche-4 controller wiring no longer fails at mount with `triggerFileDownload is not defined`
+  - updated `tools/check-intellisense-v2.mjs`, `INTELLISENSE_V2_SPEC.md`, `PROJECT_STRUCTURE.md`, `CURRENT_PLAN.md`, and `TODOS.md` for the new tracing/debugging path
+  - revalidated with `pnpm build` and `pnpm check:intellisense-v2`
+- Completed `bootstrap.ts` refactor tranche 4 without changing runtime behavior:
+  - extracted editor/document lifecycle orchestration into `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
+  - extracted Monaco provider/command/listener registration into `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - rewired `bootstrap.ts` so highlight/workbench controllers consume the new editor-document surface and mount-time registration flows through the new Monaco controller
+  - removed the old document-sync, navigation, provider, command, model-sync, and zoom/metrics implementation bodies from `bootstrap.ts`
+  - updated `tools/check-intellisense-v2.mjs` and canonical structure/runtime specs so tranche 4 is covered by source checks and docs
+  - aligned `CURRENT_PLAN.md` and `TODOS.md` so the staged extraction wave is treated as complete and the next work shifts to startup-flow cleanup plus second-pass controller splits
+  - revalidated with `pnpm build` and `pnpm check:intellisense-v2`
 - Reviewed the tranche-3 controller sizes after the extraction landed and added a deferred second-pass split backlog:
   - `workbench-pages-controller.ts` and `workspace-runtime-controller.ts` are acceptable as an intermediate extraction step, but not as a preferred steady-state size
   - added a handoff-ready `TODOS.md` item describing how to split those files again after tranche 4 without reopening the bootstrap monolith

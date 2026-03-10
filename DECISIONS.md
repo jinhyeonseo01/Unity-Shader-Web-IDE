@@ -1,5 +1,33 @@
 # DECISIONS
 
+## 2026-03-11 - Runtime flow tracing is centralized behind one wrapped helper
+
+- Status: Accepted
+- Context: after the bootstrap extraction wave, live runtime bugs now cross `bootstrap.ts`, multiple bootstrap controllers, and two LS clients/workers. Ad-hoc `console.log(...)` patches would quickly scatter across files and become cleanup debt, while the current bug-hunting pass needs immediate flow visibility without another enablement tranche.
+- Decision:
+  - add one shared `src/scripts/shader-viewer-v2/runtime-trace.ts` helper as the only supported console-trace surface for the modularized IDE runtime
+  - route bootstrap startup, worker init, LS request/notification lifecycles, highlight preprocess orchestration, editor/document flow, workbench/workspace actions, and Monaco interactive entrypoints through that wrapper instead of adding raw `console.log(...)` calls
+  - keep the helper centrally controllable through `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+  - keep the current bug-hunting default `on` for now, and revisit the steady-state default later without changing the logging call sites
+- Consequences:
+  - debugging can observe the major runtime flow in one consistent console format
+  - later cleanup can turn tracing down from one place instead of searching every touched controller
+  - the next follow-up is no longer “add tracing”, but “decide the steady-state trace policy after the current investigation”
+
+## 2026-03-11 - Bootstrap tranche 4 splits editor/document lifecycle from Monaco registration
+
+- Status: Accepted
+- Context: after tranche 3, `bootstrap.ts` still directly owned file payload/model loading, document snapshot/update fan-out, diagnostics and semantic-token refresh, navigation history, Monaco provider registration, editor command wiring, model listeners, and editor zoom/metrics listeners. That kept the main composition root coupled to the entire editor runtime even after workbench/workspace extraction.
+- Decision:
+  - keep `bootstrap.ts` as the composition root and extract the remaining editor-facing runtime into two adjacent helpers under `src/scripts/shader-viewer-v2/bootstrap/**`
+  - move model/payload loading, document snapshot/update fan-out, diagnostics/token refresh, file-open sequencing, navigation history, and model listeners into `editor-document-controller.ts`
+  - move Monaco provider registration, interactive-read bridging, definition-navigation command bridge, editor commands, and zoom/metrics listener registration into `monaco-registration-controller.ts`
+  - keep runtime contracts unchanged while highlight/workbench controllers consume the new editor-document surface through dependency injection
+- Consequences:
+  - `bootstrap.ts` now reads more like boot wiring plus startup sequencing instead of the implementation home for the editor runtime
+  - future startup-flow cleanup and controller re-splitting can proceed without reopening provider/document-lifecycle code inside the composition root
+  - the extracted editor/document surface becomes the main dependency seam for future tracing and `ls-worker` modularization work
+
 ## 2026-03-10 - `bootstrap.ts` should be reduced through staged extraction, not a big-bang rewrite
 
 - Status: Accepted

@@ -62,9 +62,9 @@ status: ready
   - precise include-aware preprocess now runs in a dedicated `precise-analysis-worker` and is applied back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`
   - precise-mode `F12` / `Shift+F12` now gate on per-file readiness (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and show an accuracy popup only when navigation must wait for the precise snapshot
   - highlight settings now include a persisted `백그라운드 정밀 준비` toggle (default on) for automatic active-file warm-up after open/edit
-- `src/scripts/shader-viewer-v2/bootstrap.ts` is now the dominant maintainability hotspot:
-  - it is roughly 6.4k lines and still mixes boot/runtime construction, editor/document lifecycle, Monaco registration, worker sync, and navigation history
-  - a staged refactor backlog now exists so future work can extract modules without attempting a risky big-bang rewrite
+- `src/scripts/shader-viewer-v2/bootstrap.ts` staged extraction wave is now complete:
+  - the composition root is down to roughly 1.1k lines and no longer owns the editor/document lifecycle, Monaco registration, workbench/workspace controllers, or highlight/preprocess controller bodies directly
+  - the next maintainability hotspots are the remaining startup-flow sequencing inside `bootstrap.ts` plus the still-large tranche-3 controller files
   - tranche 1 foundation extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `constants.ts`
     - `settings.ts`
@@ -80,7 +80,16 @@ status: ready
     - `workbench-controller.ts`
     - `workbench-pages-controller.ts`
     - `workspace-runtime-controller.ts`
-  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, or the workbench/files/docs/index/workspace controller bodies directly
+  - tranche 4 editor/document + Monaco registration extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
+    - `editor-document-controller.ts`
+    - `monaco-registration-controller.ts`
+  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, workbench/files/docs/index/workspace controller bodies, or the editor/document + Monaco provider/command/listener implementation bodies directly
+- Runtime flow tracing is now centrally wrapped for the modularized IDE runtime:
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts` is the single console-trace switch surface for bootstrap/controllers/worker-client flow logging
+  - key bootstrap mount phases, worker init, LS request lifecycles, highlight preprocess orchestration, document sync/open flows, workbench/workspace actions, and Monaco interactive request entrypoints now emit structured `[shader-viewer-v2][trace]` records
+  - the current debugging default is trace-on, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+- The `triggerFileDownload` bootstrap regression introduced during tranche 4 wiring is fixed:
+  - export/share/download controller deps now receive a restored bootstrap-local download helper again, so `/ide*` no longer fails during mount with `triggerFileDownload is not defined`
 - File-open sequencing is open-first again:
   - file switches mount the Monaco model through a fast local preprocess/indexing path first
   - precise include-aware branch analysis for a newly opened file now runs as a background warm-up after the file is already visible, so reading and scrolling are not blocked by precise startup
@@ -113,14 +122,19 @@ status: ready
 
 ## Next Execution Point
 
-1. Start `bootstrap.ts` refactor tranche 4:
-   - editor/document lifecycle first
-   - then provider/command registration if a clean split still fits the same safe tranche
-2. After tranche 4, revisit the remaining bootstrap-derived follow-ups:
-   - startup-flow / worker-boot sequencing cleanup
-   - extracted foundation helper splits (`runtime-state.ts`, `settings.ts`, `routing.ts`)
-3. Once `bootstrap.ts` is materially smaller, revisit the next modularization candidate:
+1. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
+   - split the remaining `mountSingle()` startup body into explicit restore/init/register/open phases
+   - reconsider whether worker boot/listener hookup deserves its own helper/controller surface
+2. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
+   - verify `/ide*` boot, initial file open, definition navigation, and workspace/share flows in a browser session now that tracing is available centrally
+   - decide whether the trace default should stay `on`, flip back to `off`, or move behind a more explicit debug-only switch after the current bug-hunting pass
+3. Run the second-pass split on the largest extracted controllers:
+   - `workbench-pages-controller.ts`
+   - `workspace-runtime-controller.ts`
+4. After the controller boundaries settle, do the deferred structure/flow follow-up:
+   - canonical spec refresh for the modularized `bootstrap/**` runtime
+5. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
-4. Keep the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` investigation open in parallel because baseline validation is still incomplete on this machine.
+6. Keep the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` investigation open in parallel because baseline validation is still incomplete on this machine.

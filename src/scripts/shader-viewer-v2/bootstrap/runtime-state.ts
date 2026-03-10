@@ -168,6 +168,22 @@ export type RuntimeState = {
   docsTocResizeObserver: ResizeObserver | null;
 };
 
+export function markPreciseAnalysisState(
+  state: RuntimeState,
+  fileId: string,
+  status: PreciseAnalysisStatus,
+  analysisKey: string | null,
+  version: number,
+  taskId: string | null = null,
+): void {
+  state.preciseAnalysisStateByFileId.set(fileId, {
+    status,
+    analysisKey,
+    version: Math.max(1, Math.floor(Number(version || 1))),
+    taskId,
+  });
+}
+
 export type MonacoCommandService = {
   executeCommand: (commandId: string, ...args: unknown[]) => Promise<unknown>;
   __svv2DefinitionBridgeInstalled?: boolean;

@@ -65,9 +65,13 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkbenchControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-controller.ts");
   const bootstrapWorkbenchPagesControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-controller.ts");
   const bootstrapWorkspaceRuntimeControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-controller.ts");
+  const bootstrapEditorDocumentControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "editor-document-controller.ts");
+  const bootstrapMonacoRegistrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-registration-controller.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
+  const runtimeTracePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "runtime-trace.ts");
+  const lsClientPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "client.ts");
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
@@ -89,9 +93,13 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkbenchControllerSource = await fs.readFile(bootstrapWorkbenchControllerPath, "utf8");
   const bootstrapWorkbenchPagesControllerSource = await fs.readFile(bootstrapWorkbenchPagesControllerPath, "utf8");
   const bootstrapWorkspaceRuntimeControllerSource = await fs.readFile(bootstrapWorkspaceRuntimeControllerPath, "utf8");
+  const bootstrapEditorDocumentControllerSource = await fs.readFile(bootstrapEditorDocumentControllerPath, "utf8");
+  const bootstrapMonacoRegistrationControllerSource = await fs.readFile(bootstrapMonacoRegistrationControllerPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
+  const runtimeTraceSource = await fs.readFile(runtimeTracePath, "utf8");
+  const lsClientSource = await fs.readFile(lsClientPath, "utf8");
   const protocolSource = await fs.readFile(protocolPath, "utf8");
   const layoutSource = await fs.readFile(layoutPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
@@ -167,6 +175,20 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
+  assert(
+    runtimeTraceSource.includes("traceRuntime")
+      && runtimeTraceSource.includes("RUNTIME_TRACE_STORAGE_KEY")
+      && runtimeTraceSource.includes("RUNTIME_TRACE_QUERY_PARAM")
+      && runtimeTraceSource.includes("DEFAULT_RUNTIME_TRACE_ENABLED")
+      && bootstrapSource.includes("function triggerFileDownload(")
+      && bootstrapSource.includes("traceRuntime(\"bootstrap\", \"mount-start\")")
+      && bootstrapWorkerClientsSource.includes("traceRuntime(\"bootstrap\", \"worker-init-start\"")
+      && lsClientSource.includes("traceRuntime(\"worker-client\", \"request-dispatch\"")
+      && bootstrapPreprocessControllerSource.includes("traceRuntime(\"highlight\", \"ensure-navigation-ready\"")
+      && bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"open-file-start\"")
+      && bootstrapMonacoRegistrationControllerSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\""),
+    "runtime tracing must be centrally wrapped and wired through bootstrap, worker init, LS request flow, highlight orchestration, and document/Monaco entrypoints",
+  );
   assert(
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
       && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
@@ -247,6 +269,37 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime(")
       && !bootstrapSource.includes("function buildShareUrl("),
     "bootstrap must route workbench/page/workspace orchestration through extracted controllers instead of keeping local workbench helpers",
+  );
+  assert(
+    bootstrapEditorDocumentControllerSource.includes("createEditorDocumentController")
+      && bootstrapEditorDocumentControllerSource.includes("loadFilePayload")
+      && bootstrapEditorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
+      && bootstrapEditorDocumentControllerSource.includes("openFile")
+      && bootstrapEditorDocumentControllerSource.includes("navigateToEntry")
+      && bootstrapEditorDocumentControllerSource.includes("registerModelSync")
+      && bootstrapMonacoRegistrationControllerSource.includes("createMonacoRegistrationController")
+      && bootstrapMonacoRegistrationControllerSource.includes("requestInteractiveLs")
+      && bootstrapMonacoRegistrationControllerSource.includes("registerProviders")
+      && bootstrapMonacoRegistrationControllerSource.includes("registerEditorCommands")
+      && bootstrapMonacoRegistrationControllerSource.includes("registerEditorZoomControls")
+      && bootstrapSource.includes("createEditorDocumentController")
+      && bootstrapSource.includes("createMonacoRegistrationController")
+      && bootstrapSource.includes("editorDocumentControllerByState")
+      && bootstrapSource.includes("requireEditorDocumentController")
+      && bootstrapSource.includes("editorDocumentController.registerModelSync()")
+      && bootstrapSource.includes("monacoRegistrationController.registerProviders()")
+      && bootstrapSource.includes("monacoRegistrationController.registerEditorCommands()")
+      && !bootstrapSource.includes("function loadFilePayload(")
+      && !bootstrapSource.includes("function ensureModel(")
+      && !bootstrapSource.includes("function captureDocumentSnapshot(")
+      && !bootstrapSource.includes("function syncDocumentToWorkerTarget(")
+      && !bootstrapSource.includes("function openFile(")
+      && !bootstrapSource.includes("function registerProviders(")
+      && !bootstrapSource.includes("function registerEditorCommands(")
+      && !bootstrapSource.includes("function registerModelSync(")
+      && !bootstrapSource.includes("function registerEditorMetricsSync(")
+      && !bootstrapSource.includes("function registerEditorZoomControls("),
+    "bootstrap must route editor/document lifecycle and Monaco registration through extracted controllers instead of keeping local editor helpers",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")

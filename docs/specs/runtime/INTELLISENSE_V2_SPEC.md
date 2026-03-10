@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-11
-spec_version: 23
+spec_version: 25
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -68,6 +68,8 @@ Monaco Main Thread
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now live in `bootstrap/preprocess-analysis-controller.ts`
   - workbench/page routing, quick-start/tab/files/docs/index/graph page UI orchestration now flows through `bootstrap/workbench-controller.ts` and `bootstrap/workbench-pages-controller.ts`
   - virtual workspace runtime mutation, share/import/export, selection/context-menu handling, and workspace-to-runtime sync now flow through `bootstrap/workspace-runtime-controller.ts`
+  - editor/document lifecycle orchestration now flows through `bootstrap/editor-document-controller.ts`
+  - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`
 - Persist toolbar highlight-settings state for:
   - precise preprocess tracking
   - inactive-branch dimming preference
@@ -86,6 +88,10 @@ Monaco Main Thread
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
 - Symbol index list rendering is isolated in `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`.
 - Quick Start file grouping and tab-id rules are isolated in `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`.
+- Runtime flow tracing is centralized in `src/scripts/shader-viewer-v2/runtime-trace.ts`:
+  - bootstrap/controllers/worker-client flow logs must use the shared wrapper instead of ad-hoc `console.log(...)`
+  - the current bootstrap-debug default is `on`, so live flow logs appear immediately until the central switch policy is revisited
+  - tracing is centrally controllable through the runtime helper, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
 - Workbench session snapshot/storage helpers are isolated in:
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`

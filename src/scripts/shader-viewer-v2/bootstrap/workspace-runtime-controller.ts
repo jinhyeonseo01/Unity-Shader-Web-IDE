@@ -88,6 +88,7 @@ import {
   WORKSPACE_FILE_EXTENSIONS,
   WORKSPACE_IMPORT_EXTENSIONS,
 } from "./constants";
+import { traceRuntime } from "../runtime-trace";
 
 type TextFn = (
   state: RuntimeState,
@@ -375,6 +376,11 @@ export function createWorkspaceRuntimeController(
   }
 
   function showViewerFileContextMenu(fileId: string, point: { x: number; y: number }): void {
+    traceRuntime("workspace", "show-viewer-file-context-menu", {
+      fileId,
+      x: point.x,
+      y: point.y,
+    });
     const entry = state.documentState.filesById.get(fileId);
     if (!entry) return;
     const canLocalize = !isVirtualFileId(fileId);
@@ -532,6 +538,11 @@ export function createWorkspaceRuntimeController(
   }
 
   async function syncVirtualWorkspaceRuntime(options?: WorkspaceRuntimeSyncOptions): Promise<void> {
+    traceRuntime("workspace", "sync-runtime-start", {
+      preferredOpenFileId: options?.preferredOpenFileId || null,
+      fileRemapCount: options?.fileRemaps?.length || 0,
+      removedFileCount: options?.removedFileIds?.length || 0,
+    });
     const remaps = options?.fileRemaps || [];
     applyFileRemapsToState(remaps);
 
@@ -609,6 +620,11 @@ export function createWorkspaceRuntimeController(
       return;
     }
     deps.persistSessionSnapshot();
+    traceRuntime("workspace", "sync-runtime-complete", {
+      currentFileId: state.documentState.currentFileId,
+      openTabCount: state.workbenchState.openTabFileIds.length,
+      virtualFileCount: virtualFiles.length,
+    });
   }
 
   function registerVirtualWorkspaceFiles(): void {
@@ -1095,6 +1111,9 @@ export function createWorkspaceRuntimeController(
   }
 
   function buildWorkspaceShareSnapshot(): WorkspaceShareSnapshot {
+    traceRuntime("workspace", "build-share-snapshot", {
+      virtualFileCount: listVirtualWorkspaceFiles(state.virtualWorkspace).length,
+    });
     const payload = buildWorkspaceSharePayloadCore({
       workspace: state.virtualWorkspace,
       openTabFileIds: state.workbenchState.openTabFileIds,
@@ -1128,6 +1147,10 @@ export function createWorkspaceRuntimeController(
     preferredFileId: string | null;
     fileCount: number;
   } {
+    traceRuntime("workspace", "apply-share-payload", {
+      fileCount: payload.f.length,
+      version: payload.v,
+    });
     const restored = applyWorkspaceSharePayloadCore(state.virtualWorkspace, payload);
     state.workbenchState.openTabFileIds = [...restored.openTabFileIds];
     state.workbenchState.activeTabFileId = restored.activeTabFileId;
@@ -1147,6 +1170,10 @@ export function createWorkspaceRuntimeController(
   }
 
   function renderWorkspaceFilesPanel(activeFileId: string | null): void {
+    traceRuntime("workspace", "render-files-panel", {
+      activeFileId,
+      selectedFolderPath: state.virtualWorkspace.selectedFolderPath,
+    });
     state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
     normalizeRuntimeWorkspaceSelection();
     renderVirtualWorkspacePanel({
@@ -1202,6 +1229,7 @@ export function createWorkspaceRuntimeController(
   }
 
   function registerUiBindings(): void {
+    traceRuntime("workspace", "register-ui-bindings");
     state.layout.filesCreateFolderEl.addEventListener("click", () => {
       void createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });

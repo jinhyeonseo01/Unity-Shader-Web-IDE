@@ -43,6 +43,7 @@ import {
 } from "./constants";
 import { normalizeRoutePath, resolveConfiguredSiteOrigin } from "./routing";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
+import { traceRuntime } from "../runtime-trace";
 
 type TextFn = (
   state: RuntimeState,
@@ -930,6 +931,10 @@ export function createWorkbenchPagesController(
   }
 
   function applyWorkbenchPageState(): void {
+    traceRuntime("workbench", "apply-page-state", {
+      activePageId: state.workbenchState.activePageId,
+      currentFileId: state.documentState.currentFileId,
+    });
     deps.workspace.hideContextMenu();
     const pageMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId);
     const isIndexPage = pageMode.isIndexSurface;
@@ -989,6 +994,9 @@ export function createWorkbenchPagesController(
   }
 
   function focusFilesSearch(): void {
+    traceRuntime("workbench", "focus-files-search", {
+      activePageId: state.workbenchState.activePageId,
+    });
     if (state.uiState.filesCollapsed) {
       state.uiState.filesCollapsed = false;
       state.layout.shellEl.classList.toggle("is-files-collapsed", false);
@@ -999,6 +1007,10 @@ export function createWorkbenchPagesController(
   }
 
   function handleFileOpened(fileId: string | null): void {
+    traceRuntime("workbench", "handle-file-opened", {
+      fileId,
+      activePageId: state.workbenchState.activePageId,
+    });
     if (fileId && !isGraphPageActive()) {
       state.graphSelectedFileId = fileId;
     }
@@ -1013,6 +1025,10 @@ export function createWorkbenchPagesController(
   }
 
   async function closeFileTab(fileId: string): Promise<void> {
+    traceRuntime("workbench", "close-file-tab", {
+      fileId,
+      openTabCount: state.workbenchState.openTabFileIds.length,
+    });
     captureActiveEditorCursor();
     if (state.highlightSettingsPopoverOpen) {
       deps.setHighlightPopoverOpen(false);
@@ -1050,6 +1066,9 @@ export function createWorkbenchPagesController(
   }
 
   function syncUi(): void {
+    traceRuntime("workbench", "sync-ui", {
+      activePageId: state.workbenchState.activePageId,
+    });
     renderFeatureNavigation();
     syncLanguageSelector();
     updateSymbolsPageState();
@@ -1058,6 +1077,7 @@ export function createWorkbenchPagesController(
   }
 
   function registerUiBindings(): void {
+    traceRuntime("workbench", "register-ui-bindings");
     state.layout.languageSelectEl.addEventListener("change", () => {
       deps.setHighlightPopoverOpen(false);
       const nextLocale = state.layout.languageSelectEl.value as ViewerV2Locale;

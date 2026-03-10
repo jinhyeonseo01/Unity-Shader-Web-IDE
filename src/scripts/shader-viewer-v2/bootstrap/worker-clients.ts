@@ -1,4 +1,5 @@
 import { ShaderViewerV2LsClient } from "../ls/client";
+import { traceRuntime } from "../runtime-trace";
 
 type WorkerInitState = {
   lsClient: ShaderViewerV2LsClient;
@@ -21,9 +22,10 @@ export function createPreciseAnalysisWorker(): Worker {
 }
 
 export function createWorkerClients(): BootstrapWorkerClients {
+  traceRuntime("bootstrap", "worker-clients-create");
   return {
-    lsClient: new ShaderViewerV2LsClient(createLanguageServiceWorker()),
-    preciseAnalysisClient: new ShaderViewerV2LsClient(createPreciseAnalysisWorker()),
+    lsClient: new ShaderViewerV2LsClient(createLanguageServiceWorker(), "interactive-ls"),
+    preciseAnalysisClient: new ShaderViewerV2LsClient(createPreciseAnalysisWorker(), "precise-analysis"),
   };
 }
 
@@ -34,6 +36,11 @@ export async function initializeWorkerClients(
     verifyPersistedPreciseSnapshots: boolean;
   },
 ): Promise<void> {
+  traceRuntime("bootstrap", "worker-init-start", {
+    preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+    enabledMacroCount: options.enabledMacros.length,
+    verifyPersistedPreciseSnapshots: options.verifyPersistedPreciseSnapshots,
+  });
   await Promise.all([
     state.lsClient.request("setPreprocessSnapshotCacheDebugMode", {
       verifyPersistedPreciseSnapshots: options.verifyPersistedPreciseSnapshots,
@@ -42,6 +49,9 @@ export async function initializeWorkerClients(
       verifyPersistedPreciseSnapshots: options.verifyPersistedPreciseSnapshots,
     }),
   ]);
+  traceRuntime("bootstrap", "worker-init-phase", {
+    phase: "setPreprocessSnapshotCacheDebugMode",
+  });
   await Promise.all([
     state.lsClient.request("setHighlightAnalysisMode", {
       preciseBranchTracking: state.preciseBranchTrackingEnabled,
@@ -50,6 +60,10 @@ export async function initializeWorkerClients(
       preciseBranchTracking: state.preciseBranchTrackingEnabled,
     }),
   ]);
+  traceRuntime("bootstrap", "worker-init-phase", {
+    phase: "setHighlightAnalysisMode",
+    preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+  });
   await Promise.all([
     state.lsClient.request("setExternalMacros", {
       enabledMacros: options.enabledMacros,
@@ -60,4 +74,7 @@ export async function initializeWorkerClients(
       progressToken: null,
     }),
   ]);
+  traceRuntime("bootstrap", "worker-init-complete", {
+    enabledMacroCount: options.enabledMacros.length,
+  });
 }

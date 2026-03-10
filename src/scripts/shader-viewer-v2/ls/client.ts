@@ -1,4 +1,5 @@
 import type { ViewerV2Diagnostic } from "../types";
+import { traceRuntime } from "../runtime-trace";
 import type {
   LSCancelRequest,
   LSHighlightAnalysisProgressPayload,
@@ -63,6 +64,8 @@ export type LsRequestOptions = {
 export class ShaderViewerV2LsClient {
   private readonly worker: Worker;
 
+  private readonly workerLabel: string;
+
   private nextRequestId = 1;
 
   private readonly pending = new Map<number, Pending>();
@@ -75,10 +78,14 @@ export class ShaderViewerV2LsClient {
 
   private highlightAnalysisProgressListener: LsHighlightAnalysisProgressListener | null = null;
 
-  constructor(worker: Worker) {
+  constructor(worker: Worker, workerLabel = "ls") {
     this.worker = worker;
+    this.workerLabel = workerLabel;
     this.worker.addEventListener("message", (event: MessageEvent<LSWorkerIncoming>) => {
       this.handleMessage(event.data);
+    });
+    traceRuntime("worker-client", "construct", {
+      workerLabel: this.workerLabel,
     });
   }
 
@@ -135,6 +142,15 @@ export class ShaderViewerV2LsClient {
 
     const id = this.nextRequestId++;
     const message: LSRequest<M> = { id, method, payload };
+    traceRuntime("worker-client", "request-dispatch", {
+      workerLabel: this.workerLabel,
+      id,
+      method,
+      requestKey,
+      generation,
+      dropStale,
+      payload: summarizeRequestPayload(payload),
+    });
     const promise = new Promise<LSRequestMap[M]["result"]>((resolve, reject) => {
       this.pending.set(id, {
         resolve: resolve as (value: unknown) => void,
@@ -176,6 +192,13 @@ export class ShaderViewerV2LsClient {
       ? (this.latestGenerationByKey.get(pending.requestKey) || 0)
       : (pending.generation ?? 0);
     if (pending.requestKey && pending.generation !== null && pending.generation < latestGeneration) {
+      traceRuntime("worker-client", "response-drop-stale", {
+        workerLabel: this.workerLabel,
+        id: message.id,
+        requestKey: pending.requestKey,
+        generation: pending.generation,
+        latestGeneration,
+      });
       this.clearPending(message.id, pending);
       pending.reject(new LsRequestCancelledError("stale response dropped", {
         requestId: message.id,
@@ -186,18 +209,39 @@ export class ShaderViewerV2LsClient {
     this.clearPending(message.id, pending);
 
     if (message.ok === false) {
+      traceRuntime("worker-client", "response-error", {
+        workerLabel: this.workerLabel,
+        id: message.id,
+        requestKey: pending.requestKey,
+        error: message.error || "worker request failed",
+      });
       pending.reject(new Error(message.error || "worker request failed"));
       return;
     }
+    traceRuntime("worker-client", "response-ok", {
+      workerLabel: this.workerLabel,
+      id: message.id,
+      requestKey: pending.requestKey,
+    });
     pending.resolve(message.result);
   }
 
   private handleNotification(notification: LSNotification): void {
     if (notification.type === "publishDiagnostics" && this.diagnosticsListener) {
+      traceRuntime("worker-client", "notification-diagnostics", {
+        workerLabel: this.workerLabel,
+        fileId: notification.payload.fileId,
+        count: notification.payload.diagnostics.length,
+      });
       this.diagnosticsListener(notification.payload.fileId, notification.payload.diagnostics);
       return;
     }
     if (notification.type === "highlightAnalysisProgress" && this.highlightAnalysisProgressListener) {
+      traceRuntime("worker-client", "notification-highlight-progress", {
+        workerLabel: this.workerLabel,
+        progressToken: notification.payload.progressToken,
+        recursiveVisitCount: notification.payload.recursiveVisitCount,
+      });
       this.highlightAnalysisProgressListener(notification.payload);
     }
   }
@@ -215,6 +259,12 @@ export class ShaderViewerV2LsClient {
     if (!pending) {
       return;
     }
+    traceRuntime("worker-client", "request-cancel", {
+      workerLabel: this.workerLabel,
+      id,
+      requestKey: pending.requestKey,
+      reason,
+    });
     this.clearPending(id, pending);
     pending.reject(new LsRequestCancelledError(reason, {
       requestId: id,
@@ -226,4 +276,24 @@ export class ShaderViewerV2LsClient {
     };
     this.worker.postMessage(message as LSWorkerOutgoing);
   }
+}
+
+function summarizeRequestPayload(payload: unknown): Record<string, unknown> {
+  const input = (payload && typeof payload === "object")
+    ? payload as Record<string, unknown>
+    : {};
+  return {
+    fileId: input.fileId ?? null,
+    analysisKey: input.analysisKey ?? null,
+    progressToken: input.progressToken ?? null,
+    preciseBranchTracking: input.preciseBranchTracking ?? null,
+    enabledMacroCount: Array.isArray(input.enabledMacros) ? input.enabledMacros.length : null,
+    position: input.position ?? null,
+    documentSnapshot: input.documentSnapshot && typeof input.documentSnapshot === "object"
+      ? {
+          version: (input.documentSnapshot as { version?: unknown }).version ?? null,
+          sourceLength: String((input.documentSnapshot as { source?: unknown }).source || "").length,
+        }
+      : null,
+  };
 }
