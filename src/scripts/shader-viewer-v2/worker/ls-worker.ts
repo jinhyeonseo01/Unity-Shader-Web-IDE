@@ -39,6 +39,55 @@ const queuedDiagnosticsFileIds = new Set<string>();
 const diagnosticsQueue: string[] = [];
 let diagnosticsProjectRevision = 0;
 let diagnosticsDrainScheduled = false;
+let preciseBranchTrackingEnabled = false;
+
+type HighlightAnalysisProgressReporter = {
+  progressToken: string;
+  recursiveVisitCount: number;
+  lastSentAt: number;
+};
+
+function createHighlightAnalysisProgressReporter(progressToken: string | null | undefined): HighlightAnalysisProgressReporter | null {
+  const normalized = String(progressToken || "").trim();
+  if (!normalized) {
+    return null;
+  }
+  return {
+    progressToken: normalized,
+    recursiveVisitCount: 0,
+    lastSentAt: 0,
+  };
+}
+
+function publishHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter): void {
+  self.postMessage({
+    type: "highlightAnalysisProgress",
+    payload: {
+      progressToken: reporter.progressToken,
+      recursiveVisitCount: reporter.recursiveVisitCount,
+    },
+  });
+}
+
+function trackHighlightAnalysisVisit(reporter: HighlightAnalysisProgressReporter | null, recursiveVisitCount: number): void {
+  if (!reporter) {
+    return;
+  }
+  reporter.recursiveVisitCount = recursiveVisitCount;
+  const now = Date.now();
+  if (now - reporter.lastSentAt < 333) {
+    return;
+  }
+  reporter.lastSentAt = now;
+  publishHighlightAnalysisProgress(reporter);
+}
+
+function flushHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter | null): void {
+  if (!reporter) {
+    return;
+  }
+  publishHighlightAnalysisProgress(reporter);
+}
 
 function resolveIncludeGraph() {
   if (!store.hasConfig()) return [];
@@ -77,21 +126,29 @@ function parseIncomingDocument(
     version: number;
   },
   previous?: DocumentIndex | null,
+  options?: {
+    progressReporter?: HighlightAnalysisProgressReporter | null;
+  },
 ): DocumentIndex {
   const normalizedSource = input.source.replace(/\r\n/g, "\n");
   const includeGraph = resolveIncludeGraph();
-  const preprocessOverride = preprocessHlslSourceComposite({
-    fileId: input.fileId,
-    source: normalizedSource,
-    includeGraph,
-    externalDefines: store.getExternalMacros(),
-    resolveIncludeSource: (nextFileId) => {
-      if (nextFileId === input.fileId) return normalizedSource;
-      const doc = store.getDocument(nextFileId);
-      return doc ? doc.source : null;
-    },
-    reachableSourceFingerprint: computeReachableSourceFingerprint(input.fileId, normalizedSource),
-  });
+  const preprocessOverride = preciseBranchTrackingEnabled
+    ? preprocessHlslSourceComposite({
+        fileId: input.fileId,
+        source: normalizedSource,
+        includeGraph,
+        externalDefines: store.getExternalMacros(),
+        resolveIncludeSource: (nextFileId) => {
+          if (nextFileId === input.fileId) return normalizedSource;
+          const doc = store.getDocument(nextFileId);
+          return doc ? doc.source : null;
+        },
+        reachableSourceFingerprint: computeReachableSourceFingerprint(input.fileId, normalizedSource),
+        onCompositeVisit: (recursiveVisitCount) => {
+          trackHighlightAnalysisVisit(options?.progressReporter || null, recursiveVisitCount);
+        },
+      })
+    : null;
   return parseDocument({
     ...input,
     source: normalizedSource,
@@ -102,7 +159,12 @@ function parseIncomingDocument(
   });
 }
 
-function reparseOpenDocumentSet(fileIds: Iterable<string>): string[] {
+function reparseOpenDocumentSet(
+  fileIds: Iterable<string>,
+  options?: {
+    progressReporter?: HighlightAnalysisProgressReporter | null;
+  },
+): string[] {
   const reparsedFileIds: string[] = [];
   const seen = new Set<string>();
   for (const fileId of fileIds) {
@@ -113,14 +175,16 @@ function reparseOpenDocumentSet(fileIds: Iterable<string>): string[] {
     seen.add(normalizedFileId);
     const doc = store.getDocument(normalizedFileId);
     if (!doc) continue;
-    store.setDocument(parseIncomingDocument(doc, doc));
+    store.setDocument(parseIncomingDocument(doc, doc, options));
     reparsedFileIds.push(normalizedFileId);
   }
   return reparsedFileIds;
 }
 
-function reparseAllOpenDocuments(): string[] {
-  return reparseOpenDocumentSet(store.getOpenDocuments().map((doc) => doc.fileId));
+function reparseAllOpenDocuments(options?: {
+  progressReporter?: HighlightAnalysisProgressReporter | null;
+}): string[] {
+  return reparseOpenDocumentSet(store.getOpenDocuments().map((doc) => doc.fileId), options);
 }
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
@@ -257,6 +321,51 @@ function getDiagnosticsSnapshot(fileId: string): ViewerV2Diagnostic[] {
   return recomputeDiagnosticsSnapshot(fileId);
 }
 
+function collectInactiveBranchRanges(fileId: string): {
+  fileId: string;
+  docVersion: number;
+  ranges: Array<{ startLine: number; endLine: number }>;
+} {
+  const doc = store.getDocument(fileId);
+  if (!doc) {
+    return {
+      fileId,
+      docVersion: 0,
+      ranges: [],
+    };
+  }
+  const inactiveLines = [...doc.preprocess.inactiveLines].sort((left, right) => left - right);
+  const ranges: Array<{ startLine: number; endLine: number }> = [];
+  let startLine = 0;
+  let previousLine = 0;
+  for (const line of inactiveLines) {
+    const nextLine = Math.max(1, Math.floor(Number(line || 0)));
+    if (!nextLine) {
+      continue;
+    }
+    if (startLine === 0) {
+      startLine = nextLine;
+      previousLine = nextLine;
+      continue;
+    }
+    if (nextLine === previousLine + 1) {
+      previousLine = nextLine;
+      continue;
+    }
+    ranges.push({ startLine, endLine: previousLine });
+    startLine = nextLine;
+    previousLine = nextLine;
+  }
+  if (startLine > 0) {
+    ranges.push({ startLine, endLine: previousLine });
+  }
+  return {
+    fileId,
+    docVersion: doc.version,
+    ranges,
+  };
+}
+
 function clearDiagnosticsState(fileId: string): void {
   if (!fileId) {
     return;
@@ -320,9 +429,12 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         return;
       }
       case "setExternalMacros": {
+        const progressReporter = preciseBranchTrackingEnabled
+          ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
+          : null;
         const changed = store.setExternalMacros(message.payload.enabledMacros);
         if (changed) {
-          const openFileIds = reparseAllOpenDocuments();
+          const openFileIds = reparseAllOpenDocuments({ progressReporter });
           clearDiagnosticsComputationCache();
           for (const fileId of openFileIds) {
             clearDiagnosticsState(fileId);
@@ -330,6 +442,27 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           bumpDiagnosticsProjectRevision();
           enqueueDiagnosticsRefresh(openFileIds);
         }
+        flushHighlightAnalysisProgress(progressReporter);
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "setHighlightAnalysisMode": {
+        const nextEnabled = !!message.payload.preciseBranchTracking;
+        const changed = preciseBranchTrackingEnabled !== nextEnabled;
+        preciseBranchTrackingEnabled = nextEnabled;
+        const progressReporter = preciseBranchTrackingEnabled
+          ? createHighlightAnalysisProgressReporter(message.payload.progressToken)
+          : null;
+        if (changed) {
+          const openFileIds = reparseAllOpenDocuments({ progressReporter });
+          clearDiagnosticsComputationCache();
+          for (const fileId of openFileIds) {
+            clearDiagnosticsState(fileId);
+          }
+          bumpDiagnosticsProjectRevision();
+          enqueueDiagnosticsRefresh(openFileIds);
+        }
+        flushHighlightAnalysisProgress(progressReporter);
         respondOk(message.id, { ok: true });
         return;
       }
@@ -403,6 +536,11 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       case "getDiagnostics": {
         const payload = message.payload;
         respondOk(message.id, getDiagnosticsSnapshot(payload.fileId));
+        return;
+      }
+      case "getInactiveBranchRanges": {
+        const payload = message.payload;
+        respondOk(message.id, collectInactiveBranchRanges(payload.fileId));
         return;
       }
       case "getSemanticTokens": {

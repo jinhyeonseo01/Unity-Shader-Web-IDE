@@ -109,8 +109,12 @@ export type ViewerV2Layout = {
   highlightSettingsButtonEl: HTMLButtonElement;
   highlightSettingsPopoverEl: HTMLElement;
   highlightSettingsCloseEl: HTMLButtonElement;
+  highlightSettingsPrecisionToggleEl: HTMLButtonElement;
+  highlightSettingsPrecisionToggleStateEl: HTMLElement;
   highlightSettingsToggleEl: HTMLButtonElement;
   highlightSettingsToggleStateEl: HTMLElement;
+  highlightSettingsRangeToggleEl: HTMLButtonElement;
+  highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsPresetSelectEl: HTMLSelectElement;
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
@@ -125,6 +129,7 @@ export type ViewerV2Layout = {
   loadingEl: HTMLElement;
   loadingTitleEl: HTMLElement;
   loadingDetailEl: HTMLElement;
+  loadingMetaEl: HTMLElement;
   workspaceContextMenuEl: HTMLElement;
 };
 
@@ -386,6 +391,24 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
       </div>
       <div class="shader-viewer-v2-highlight-settings-row">
         <div class="shader-viewer-v2-highlight-settings-copy">
+          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.preciseTracking.title")}</p>
+          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.preciseTracking.description")}</p>
+        </div>
+        <button
+          type="button"
+          class="shader-viewer-v2-switch"
+          data-svv2-highlight-settings-precision-toggle
+          aria-label="${text("layout.highlightSettings.preciseTracking.aria")}"
+          aria-pressed="false"
+        >
+          <span class="shader-viewer-v2-switch-track">
+            <span class="shader-viewer-v2-switch-thumb"></span>
+          </span>
+          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-precision-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+        </button>
+      </div>
+      <div class="shader-viewer-v2-highlight-settings-row">
+        <div class="shader-viewer-v2-highlight-settings-copy">
           <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
           <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
         </div>
@@ -400,6 +423,24 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
             <span class="shader-viewer-v2-switch-thumb"></span>
           </span>
           <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+        </button>
+      </div>
+      <div class="shader-viewer-v2-highlight-settings-row">
+        <div class="shader-viewer-v2-highlight-settings-copy">
+          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
+          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
+        </div>
+        <button
+          type="button"
+          class="shader-viewer-v2-switch"
+          data-svv2-highlight-settings-range-toggle
+          aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
+          aria-pressed="false"
+        >
+          <span class="shader-viewer-v2-switch-track">
+            <span class="shader-viewer-v2-switch-thumb"></span>
+          </span>
+          <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
         </button>
       </div>
       <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
@@ -442,8 +483,12 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     </section>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
       <div class="shader-viewer-v2-loading-card">
+        <div class="shader-viewer-v2-loading-indicator" aria-hidden="true">
+          <span class="shader-viewer-v2-loading-spinner"></span>
+        </div>
         <p class="shader-viewer-v2-loading-title" data-svv2-loading-title>${text("layout.loading.title")}</p>
         <p class="shader-viewer-v2-loading-detail" data-svv2-loading-detail>${text("layout.loading.detail")}</p>
+        <p class="shader-viewer-v2-loading-meta" data-svv2-loading-meta hidden></p>
       </div>
     </div>
     <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden aria-label="${text("layout.context.workspace.aria")}"></div>
@@ -508,8 +553,12 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-button]")!,
     highlightSettingsPopoverEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-popover]")!,
     highlightSettingsCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-close]")!,
+    highlightSettingsPrecisionToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-precision-toggle]")!,
+    highlightSettingsPrecisionToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-precision-toggle-state]")!,
     highlightSettingsToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-toggle]")!,
     highlightSettingsToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-toggle-state]")!,
+    highlightSettingsRangeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-range-toggle]")!,
+    highlightSettingsRangeToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-range-toggle-state]")!,
     highlightSettingsPresetSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-preset-select]")!,
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
@@ -524,6 +573,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     loadingEl: root.querySelector<HTMLElement>("[data-svv2-loading]")!,
     loadingTitleEl: root.querySelector<HTMLElement>("[data-svv2-loading-title]")!,
     loadingDetailEl: root.querySelector<HTMLElement>("[data-svv2-loading-detail]")!,
+    loadingMetaEl: root.querySelector<HTMLElement>("[data-svv2-loading-meta]")!,
     workspaceContextMenuEl: root.querySelector<HTMLElement>("[data-svv2-workspace-context]")!,
   };
 }

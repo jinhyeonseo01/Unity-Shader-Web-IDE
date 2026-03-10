@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 19
+spec_version: 21
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -63,11 +63,15 @@ Monaco Main Thread
 - Bridge Monaco providers to worker RPC.
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
-- Persist toolbar highlight-settings state for inactive-branch dimming and external macro presets/custom toggles.
-- Reuse the standard loading popup for slow highlight-analysis syncs:
-  - turning inactive-branch dimming on may warm up include-aware branch truth for the active file
-  - preset changes, per-macro toggles, and macro import may trigger the same sync path
+- Persist toolbar highlight-settings state for:
+  - precise preprocess tracking
+  - inactive-branch dimming preference
+  - inactive-branch range dimming preference
+  - external macro presets/custom toggles
+- Reuse the standard loading popup for user-triggered highlight-analysis syncs:
+  - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
+  - the shared popup should expose animated loading feedback plus a throttled recursive-visit counter while precise highlight analysis is recomputing
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
   - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
@@ -112,6 +116,7 @@ Monaco Main Thread
   - `StructRegistry`
   - `SemanticUse`
 - Preprocessor state (include/define/active-branch) is part of semantic context.
+- Detailed preprocess flow, precision-mode behavior, active-define descriptor semantics, and inactive-branch visual integration live in `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`.
 - Preprocessor truth is directive-aware, post-evaluation, and include-aware across worker-available/preloaded reachable include sources:
   - conditional directive lines (`#if/#ifdef/#ifndef/#elif/#else`) must record the branch truth that applies after that directive is evaluated, so a taken `#elif` line and its body cannot disagree on active/inactive state
   - preprocess state keeps compatibility `defines: Set<string>` plus an active-define descriptor table (`name`, `source`, `kind`, `originFileId`, `line`, `guardExpr`, `replacementText`, `parameters`)
@@ -207,10 +212,12 @@ Chunking target: ~1MB, stable ordering for low git churn.
 Requests:
 
 - `configureProject`
+- `setHighlightAnalysisMode`
 - `setExternalMacros`
 - `openDocument`, `updateDocument`, `closeDocument`
 - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`
 - `getSignatureHelp`, `getDocumentSymbols`, `getDiagnostics`
+- `getInactiveBranchRanges`
 - `getSemanticTokens`
 - `getMacroControlCatalog`
 - `mapHostToEmbedded`, `mapEmbeddedToHost`
@@ -218,15 +225,27 @@ Requests:
 Notifications:
 
 - `publishDiagnostics`
+- `highlightAnalysisProgress`
 
 Additional internal request payload contracts:
 
+- `setHighlightAnalysisMode`
+  - request: `{ preciseBranchTracking: boolean; progressToken?: string | null }`
+  - response: `{ ok: true }`
 - `setExternalMacros`
-  - request: `{ enabledMacros: string[] }`
+  - request: `{ enabledMacros: string[]; progressToken?: string | null }`
   - response: `{ ok: true }`
 - `getMacroControlCatalog`
   - request: `{ fileId: string }`
   - response: `{ contextMacros: string[]; sourceFileIds: string[] }`
+- `getInactiveBranchRanges`
+  - request: `{ fileId: string }`
+  - response: `{ fileId: string; docVersion: number; ranges: Array<{ startLine: number; endLine: number }> }`
+
+Additional internal notification payload contracts:
+
+- `highlightAnalysisProgress`
+  - payload: `{ progressToken: string; recursiveVisitCount: number }`
 
 ## 9. Viewer/Workspaces Contract
 
@@ -305,7 +324,14 @@ Additional internal request payload contracts:
 - Semantic tokens only for reliable identifier categories (decl/use/member/call).
 - `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
 - Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and to unresolved UPPER_SNAKE_CASE macro-like identifiers (highlight-only fallback).
-- Semantic `inactive` modifier remains emitted from preprocessor branch analysis. Visual dimming stays disabled by default, but the IDE now exposes a persisted toolbar popover toggle that maps to the runtime theme option (`dimInactiveSemanticTokens`).
+- Semantic `inactive` modifier remains emitted from preprocessor branch analysis.
+- Highlight settings split preprocess precision from visual dimming:
+  - `preciseBranchTracking` defaults to `false` and selects the fast local preprocess path
+  - when `preciseBranchTracking=false`, branch-sensitive highlight/diagnostics use document-local preprocess truth (`preprocessHlslSource`) and no highlight-analysis popup/progress path is used
+  - when `preciseBranchTracking=true`, branch-sensitive highlight/diagnostics use include-aware composite preprocess truth (`preprocessHlslSourceComposite`)
+  - visual dimming controls remain independent of precision mode and consume whichever branch-truth source is currently selected
+  - semantic dimming toggle (`비활성 전처리 및 동작 흐리게 표시`) controls semantic `inactive` token coloration only
+  - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
 - IDE highlight settings also expose session-scoped external macro controls:
   - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)
   - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
@@ -317,19 +343,25 @@ Additional internal request payload contracts:
     - DOTS instancing, render-pass, motion-vector, and debug/editor variant flags
   - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
 - Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations and include-driven mutations are applied.
+- Worker highlight-analysis mode must switch preprocess truth source explicitly:
+  - fast mode: local/document-only preprocess with no include-derived define propagation and no progress reporting
+  - precise mode: include-aware composite preprocess with progress reporting and include-derived define propagation
 - Worker preprocess truth must keep conditional directive-line state, derived active define membership, and selected conditional macro variants aligned:
   - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
-- Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources, so include-derived defines can affect downstream conditional lines in the consumer file.
+- Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources only when precise tracking is enabled, so include-derived defines can affect downstream conditional lines in the consumer file.
 - `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
   - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
   - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
   - known `#include_with_pragmas` helper keyword sources (for example `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers) should also contribute context macros
   - pure local `.hlsl` `#define` declarations are not listed as macro-control candidates
-- External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift.
-- Slow highlight-analysis syncs triggered by dimming warm-up, preset apply, per-macro toggle, or macro import should:
+- External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift inside the currently selected highlight-analysis mode.
+- Branch-range dimming must consume the same currently selected preprocess truth as semantic inactive dimming, but remain a separate main-thread range-decoration layer so lexical tokens and unresolved call-like identifiers inside inactive regions can also appear muted.
+- Use `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` as the companion canonical document for the deeper preprocessor truth model instead of duplicating a second independent flow explanation here.
+- User-triggered highlight-analysis syncs triggered by precision-mode enable/disable, preset apply, per-macro toggle, or macro import should:
   - keep the popover mounted but disable its interactive controls while busy
-  - reuse the standard loading popup only after a short delay so quick updates do not flicker
+  - reuse the standard loading popup immediately so settings actions always provide visible progress feedback
+  - show animated loading feedback, and add a throttled recursive include-visit count while precise-mode recompute is visible
   - restore the normal toolbar status once the sync completes
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.
@@ -355,6 +387,10 @@ Additional internal request payload contracts:
   - `configureProject` / `setIncludeGraph` must bump diagnostics project revision, mark open files dirty, and return without synchronous full-open-doc fan-out.
   - Background diagnostics refresh should drain one queued file per macrotask turn to preserve interactive responsiveness.
 - `getDiagnostics` should read the latest cached diagnostics snapshot and only fall back to synchronous recompute when the snapshot is absent or invalidated.
+- Active-file inactive-branch range visuals are a separate main-thread decoration layer:
+  - main thread requests worker-computed inactive line ranges for the active file
+  - Monaco range decorations dim lexical/unresolved text in inactive preprocessor regions without replacing semantic `inactive` token behavior
+  - range-visual caches must invalidate on document updates, diagnostics republish for that file, and project/macro/highlight-analysis-mode changes
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
 - For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
 - Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
@@ -372,6 +408,7 @@ Additional internal request payload contracts:
   - a file-scoped local directive-program cache keyed by source/include fingerprint
   - a composite preprocess summary cache keyed by source file, external macro fingerprint, and reachable-source fingerprint
   - bounded cache growth plus stack-guarded include recursion so include-aware branch analysis cannot recurse indefinitely
+  - precise-mode progress accounting based on uncached composite include-visit/evaluation entries, throttled before notifying the main thread
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
 - Index tab kind-select options should be cached and re-rendered only when the option set (or locale) changes, not on every search input event.
 

@@ -27,9 +27,25 @@ export type LSMapResponse = {
   blockId?: string | null;
 };
 
+export type LSInactiveBranchRange = {
+  startLine: number;
+  endLine: number;
+};
+
+export type LSInactiveBranchRangesResponse = {
+  fileId: string;
+  docVersion: number;
+  ranges: LSInactiveBranchRange[];
+};
+
 export type LSMacroControlCatalogResponse = {
   contextMacros: string[];
   sourceFileIds: string[];
+};
+
+export type LSHighlightAnalysisProgressPayload = {
+  progressToken: string;
+  recursiveVisitCount: number;
 };
 
 export type LSRequestMap = {
@@ -71,7 +87,11 @@ export type LSRequestMap = {
     result: { ok: true };
   };
   setExternalMacros: {
-    payload: { enabledMacros: string[] };
+    payload: { enabledMacros: string[]; progressToken?: string | null };
+    result: { ok: true };
+  };
+  setHighlightAnalysisMode: {
+    payload: { preciseBranchTracking: boolean; progressToken?: string | null };
     result: { ok: true };
   };
   openDocument: {
@@ -113,6 +133,10 @@ export type LSRequestMap = {
   getDiagnostics: {
     payload: { fileId: string };
     result: ViewerV2Diagnostic[];
+  };
+  getInactiveBranchRanges: {
+    payload: { fileId: string };
+    result: LSInactiveBranchRangesResponse;
   };
   getSemanticTokens: {
     payload: { fileId: string };
@@ -161,13 +185,18 @@ export type LSCancelRequest = {
   requestId: number;
 };
 
-export type LSNotification = {
-  type: "publishDiagnostics";
-  payload: {
-    fileId: string;
-    diagnostics: ViewerV2Diagnostic[];
-  };
-};
+export type LSNotification =
+  | {
+      type: "publishDiagnostics";
+      payload: {
+        fileId: string;
+        diagnostics: ViewerV2Diagnostic[];
+      };
+    }
+  | {
+      type: "highlightAnalysisProgress";
+      payload: LSHighlightAnalysisProgressPayload;
+    };
 
 export type LSWorkerIncoming = LSResponse | LSErrorResponse | LSNotification;
 export type LSWorkerOutgoing = LSAnyRequest | LSCancelRequest;

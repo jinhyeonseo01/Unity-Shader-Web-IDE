@@ -1,6 +1,7 @@
 import type { ViewerV2Diagnostic } from "../types";
 import type {
   LSCancelRequest,
+  LSHighlightAnalysisProgressPayload,
   LSMethod,
   LSRequest,
   LSRequestMap,
@@ -18,6 +19,7 @@ type Pending = {
 };
 
 export type LsDiagnosticsListener = (fileId: string, diagnostics: ViewerV2Diagnostic[]) => void;
+export type LsHighlightAnalysisProgressListener = (payload: LSHighlightAnalysisProgressPayload) => void;
 
 export const LS_REQUEST_CANCELLED_CODE = "LS_REQUEST_CANCELLED";
 
@@ -71,6 +73,8 @@ export class ShaderViewerV2LsClient {
 
   private diagnosticsListener: LsDiagnosticsListener | null = null;
 
+  private highlightAnalysisProgressListener: LsHighlightAnalysisProgressListener | null = null;
+
   constructor(worker: Worker) {
     this.worker = worker;
     this.worker.addEventListener("message", (event: MessageEvent<LSWorkerIncoming>) => {
@@ -91,6 +95,10 @@ export class ShaderViewerV2LsClient {
 
   onDiagnostics(listener: LsDiagnosticsListener | null): void {
     this.diagnosticsListener = listener;
+  }
+
+  onHighlightAnalysisProgress(listener: LsHighlightAnalysisProgressListener | null): void {
+    this.highlightAnalysisProgressListener = listener;
   }
 
   getLatestGeneration(requestKey: string): number {
@@ -187,6 +195,10 @@ export class ShaderViewerV2LsClient {
   private handleNotification(notification: LSNotification): void {
     if (notification.type === "publishDiagnostics" && this.diagnosticsListener) {
       this.diagnosticsListener(notification.payload.fileId, notification.payload.diagnostics);
+      return;
+    }
+    if (notification.type === "highlightAnalysisProgress" && this.highlightAnalysisProgressListener) {
+      this.highlightAnalysisProgressListener(notification.payload);
     }
   }
 

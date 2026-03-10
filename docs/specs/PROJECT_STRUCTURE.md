@@ -89,6 +89,7 @@ This document keeps only the information needed to understand project architectu
 - Canonical public IDE route family is `/ide*` only.
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Dedicated preprocess-flow companion spec: `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
 
 ### 3.3 Reference Graph Runtime
 
@@ -115,6 +116,7 @@ This document keeps only the information needed to understand project architectu
 - v2: `book/public/generated/<version>/viewer-v2/manifest.json` + file payloads + domain/type/binding chunk indexes
 - Schema authority:
   - v2 runtime/worker behavior: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - preprocess truth / inactive-branch flow: `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
   - reference graph behavior: `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 
 ## 6. Documentation Layout

@@ -696,11 +696,13 @@ export function preprocessHlslSourceComposite(params: {
   externalDefines?: Iterable<string>;
   resolveIncludeSource: (fileId: string) => string | null;
   reachableSourceFingerprint?: string;
+  onCompositeVisit?: (recursiveVisitCount: number) => void;
 }): PreprocessState {
   const includeGraph = params.includeGraph || [];
   const { externalDefineNames, activeDefineTable } = createInitialDefineState(params.externalDefines);
   const reachableSourceFingerprint = String(params.reachableSourceFingerprint || "").trim();
   const inFlight = new Set<string>();
+  let recursiveVisitCount = 0;
 
   const evaluateComposite = (fileId: string, source: string, initialTable: DefineTable): PreprocessState => {
     const program = getLocalDirectiveProgram({ fileId, source, includeGraph });
@@ -730,6 +732,8 @@ export function preprocessHlslSourceComposite(params: {
 
     inFlight.add(stackKey);
     try {
+      recursiveVisitCount += 1;
+      params.onCompositeVisit?.(recursiveVisitCount);
       const evaluated = evaluateDirectiveProgram({
         fileId,
         source,

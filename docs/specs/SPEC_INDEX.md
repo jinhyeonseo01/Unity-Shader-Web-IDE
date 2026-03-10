@@ -49,6 +49,8 @@ These are not maintained as contract documents.
   - `docs/specs/PROJECT_STRUCTURE.md`
 - Shader Viewer v2 runtime and schema contract:
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Shader Viewer v2 preprocess truth, branch analysis, and inactive-branch visual flow:
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
 - Reference graph runtime:
   - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - Generation pipeline and shared config:

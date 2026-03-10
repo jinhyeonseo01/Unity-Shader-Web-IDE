@@ -133,6 +133,22 @@
   - Preserve a pragmatic runtime model: stack-guarded composite evaluation plus bounded caches, not full compiler-grade SCC/fixed-point or numeric macro expansion.
   - Reuse the standard loading popup only for slower highlight-analysis syncs, while disabling highlight-settings controls during that in-flight work.
 - Consequences:
-  - Include-derived macro chains can now drive downstream `#if/#elif defined(...)` truth and inactive-branch highlighting more accurately.
-  - Precision still depends on the relevant include sources being loaded/preloaded into the worker.
-  - The shipped default remains conservative, while richer presets stay opt-in learning bundles.
+- Include-derived macro chains can now drive downstream `#if/#elif defined(...)` truth and inactive-branch highlighting more accurately.
+- Precision still depends on the relevant include sources being loaded/preloaded into the worker.
+- The shipped default remains conservative, while richer presets stay opt-in learning bundles.
+
+## 2026-03-10 - Precise preprocess tracking is separate from inactive-branch dimming
+
+- Status: Accepted
+- Context: once include-aware composite preprocess and busy popup support were added, the old single dimming toggle was doing two jobs at once: selecting the expensive branch-truth path and controlling the purely visual darkening of inactive tokens. That blurred the UX and made the default feel heavier than intended.
+- Decision:
+  - split highlight settings into two controls:
+    - `전처리 정밀 추적` selects fast local vs precise include-aware preprocess truth
+    - `비활성 브랜치 흐리게 표시` remains a visual-only dimming preference
+  - default precision mode is `off`, so the shipped baseline keeps the fast local preprocess path and immediate highlight refresh
+  - dimming is only interactive/effective when precision mode is on, but the user's dimming preference is persisted separately and restored when precision mode is re-enabled
+  - slow highlight-analysis popup/progress reporting only belongs to precision-mode operations, not to the fast local path
+- Consequences:
+  - responsiveness-first default behavior is restored without discarding the more precise include-aware branch-truth path
+  - users can opt into more accurate branch tracking explicitly instead of paying that cost implicitly when they only wanted a visual dim toggle
+  - highlight-analysis progress UI, recursive visit counting, and the shared loading spinner are now scoped to precise-mode recomputes

@@ -7,6 +7,10 @@ export type ViewerSymbolSnapshot = {
   projectSymbolsFailed: boolean;
 };
 
+export type ViewerV2LoadingPopupOptions = {
+  meta?: string | null;
+};
+
 export function formatCompactBytes(bytes: number): string {
   const safe = Math.max(0, Number(bytes || 0));
   if (safe < 1024) return `${safe} B`;
@@ -30,13 +34,23 @@ export function buildFileStatusMessage(
   return getViewerV2Text(locale, "status.file.symbolsLoading", { fileId, lineCount });
 }
 
-export function setLoadingPopup(layout: Pick<ViewerV2Layout, "loadingEl" | "loadingTitleEl" | "loadingDetailEl">, title: string, detail: string): void {
+export function setLoadingPopup(
+  layout: Pick<ViewerV2Layout, "loadingEl" | "loadingTitleEl" | "loadingDetailEl" | "loadingMetaEl">,
+  title: string,
+  detail: string,
+  options?: ViewerV2LoadingPopupOptions,
+): void {
   layout.loadingTitleEl.textContent = title;
   layout.loadingDetailEl.textContent = detail;
+  const meta = String(options?.meta || "").trim();
+  layout.loadingMetaEl.textContent = meta;
+  layout.loadingMetaEl.hidden = !meta;
   layout.loadingEl.hidden = false;
 }
 
-export function hideLoadingPopup(layout: Pick<ViewerV2Layout, "loadingEl">): void {
+export function hideLoadingPopup(layout: Pick<ViewerV2Layout, "loadingEl" | "loadingMetaEl">): void {
+  layout.loadingMetaEl.textContent = "";
+  layout.loadingMetaEl.hidden = true;
   layout.loadingEl.hidden = true;
 }
 

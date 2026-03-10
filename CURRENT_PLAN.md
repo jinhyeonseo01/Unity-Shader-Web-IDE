@@ -39,9 +39,19 @@ status: ready
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks
   - nested derived defines and selected conditional macro variants now ride the same truth model that semantic highlighting and diagnostics consume
+- Preprocess truth now has a dedicated canonical companion spec:
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+  - use it for branch-analysis flow, precision-mode behavior, active-define descriptor semantics, and inactive-branch visual-layer integration
 - Highlight-analysis sync now has an explicit busy path:
-  - turning inactive-branch dimming on, changing presets, toggling macros, or importing macro JSON can warm/recompute include-aware preprocess truth
-  - quick syncs stay silent, but slower syncs reuse the standard loading popup after a short delay and temporarily disable popover controls
+  - toggling precision mode, changing presets, toggling macros, or importing macro JSON now reuses the standard loading popup immediately so toolbar actions provide visible feedback
+  - precise-mode recompute continues to attach the recursive-visit progress counter, and popover controls stay disabled while sync is in flight
+- Highlight settings now separate preprocess precision from visual dimming:
+  - `전처리 정밀 추적` defaults to off and keeps fast local preprocess truth for immediate highlight refresh
+  - include-aware composite preprocess, recursive-visit progress counting, and busy popup are used only when precision tracking is on
+  - visual dimming is now split into two independent layers:
+    - `비활성 전처리 및 동작 흐리게 표시`: semantic inactive token dimming
+    - `비활성 브랜치 구간 흐리게 표시`: Monaco range decoration dimming for whole inactive regions, including lexical-only text
+  - project-symbol loading and highlight-analysis loading now share the same spinner-based loading surface
 - `pnpm check:intellisense-v2` now includes a runtime preprocess regression harness (`tools/check-intellisense-preprocess.mjs`) covering:
   - taken `#elif defined(...)` line truth
   - nested derived `#define` propagation
@@ -60,5 +70,6 @@ status: ready
 
 ## Next Execution Point
 
-1. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
-2. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.
+1. Fix highlight-analysis loading popup visibility and shared-popup ownership so precision/macro sync actions always show the intended loading feedback and cannot race against project-symbol hydration.
+2. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
+3. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.

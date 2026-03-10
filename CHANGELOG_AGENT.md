@@ -5,6 +5,28 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Added a dedicated canonical preprocess-flow spec:
+  - created `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` to document preprocess truth flow, precision modes, active-define descriptors, include-aware branch analysis, downstream consumers, and validation invariants
+  - linked the new companion spec from `INTELLISENSE_V2_SPEC.md`, `SPEC_INDEX.md`, `PROJECT_STRUCTURE.md`, and `AGENTS.md`
+- Reviewed the missing highlight-analysis popup behavior and deferred a dedicated follow-up:
+  - found a direct show-path bug where the highlight-analysis popup sync helper returns early if the shared loading popup is still hidden
+  - found a second structural risk where project-symbol hydration and highlight-analysis both mutate the same popup without explicit owner/token arbitration
+  - added a pending backlog item to refactor the shared loading popup into an owner-aware controller before further UX tweaks
+- Split inactive-branch visuals into two separate layers and added whole-region dimming:
+  - kept the existing semantic inactive modifier path, but renamed its user-facing toggle to `비활성 전처리 및 동작 흐리게 표시`
+  - added a second persisted toggle, `비활성 브랜치 구간 흐리게 표시`, backed by worker-provided inactive line ranges plus Monaco range decorations so lexical-only text and unresolved calls can dim too
+  - removed the artificial precision-mode gating from the visual toggles so both dimming layers now use whichever preprocess truth source is currently selected (`fast local` or `precise include-aware`)
+  - added internal LS request `getInactiveBranchRanges` and revalidated with `pnpm check:intellisense-v2` and `pnpm build`
+- Tightened highlight-analysis popup visibility after user feedback:
+  - settings-triggered precision-mode changes and macro updates now surface the shared loading popup immediately instead of waiting for the delayed "slow only" threshold
+  - raised the loading overlay above the highlight-settings popover so the popup cannot be visually hidden behind the toolbar dialog
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
+- Split precise preprocess tracking from inactive-branch dimming and unified loading progress visuals:
+  - added a new persisted `precise preprocess tracking` mode that defaults to off and keeps highlight refresh on the fast local preprocess path when disabled
+  - gated inactive-branch dimming behind that precision mode while preserving the user's dimming preference separately
+  - added `setHighlightAnalysisMode` and `highlightAnalysisProgress` so slower precise highlight-analysis syncs can show the shared loading popup with spinner + recursive include-visit count
+  - reused the same spinner treatment for project symbol loading and extended preprocess regressions to prove fast/local vs precise/composite branch-truth behavior
+  - verified the tranche with `pnpm check:intellisense-v2` and `pnpm build`
 - Implemented include-aware highlight branch truth, richer Lit preset behavior, and busy-state UI:
   - redefined `lit-default` as an opaque-rich URP Lit preset while keeping `default-engine` as the initial selection and `baseline-none` as explicit opt-out
   - added include-aware composite preprocess evaluation over worker-available/preloaded reachable include sources so include-derived defines can activate downstream consumer-file conditional lines

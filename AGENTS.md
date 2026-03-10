@@ -44,6 +44,7 @@ This file is the short project index. Detailed implementation and review rules l
 - `docs/specs/SPEC_INDEX.md`
 - `docs/specs/PROJECT_STRUCTURE.md`
 - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
 - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`
 - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`

@@ -672,6 +672,7 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-symbol-load-indicator {
     display: inline-flex;
     align-items: center;
+    gap: 0.38rem;
     border: 1px solid #705020;
     background: #3e2f17;
     color: #ffd58a;
@@ -687,6 +688,24 @@
     border-color: #7b3b3b;
     background: #4c2525;
     color: #ffc6c6;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-inline-spinner,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-spinner {
+    display: inline-block;
+    border-radius: 999px;
+    border: 2px solid rgba(184, 215, 255, 0.2);
+    border-right-color: #7abfff;
+    border-top-color: #7abfff;
+    animation: shader-viewer-v2-spinner-rotate 0.72s linear infinite;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-inline-spinner {
+    width: 0.74rem;
+    height: 0.74rem;
+    border-width: 1.8px;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-symbol-retry {
@@ -1417,6 +1436,12 @@
     height: 100%;
     min-height: 0;
     min-width: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-editor .shader-viewer-v2-inactive-branch-range,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-editor .monaco-editor .shader-viewer-v2-inactive-branch-range {
+    opacity: 0.43;
+    filter: saturate(0.72);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start {
@@ -2646,7 +2671,7 @@
     left: 50%;
     top: 0.78rem;
     transform: translateX(-50%);
-    z-index: 16;
+    z-index: 36;
     pointer-events: none;
   }
 
@@ -2660,12 +2685,32 @@
     padding: 0.66rem 0.84rem 0.62rem;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--svv2-loading-glow);
     display: grid;
-    gap: 0.26rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0.6rem;
+    row-gap: 0.24rem;
     font-family: var(--svv2-ui-font);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-indicator {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.16rem;
+    height: 1.16rem;
+    margin-top: 0.06rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-spinner {
+    width: 1.02rem;
+    height: 1.02rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-title {
     margin: 0;
+    grid-column: 2;
     font-size: 0.82rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -2674,11 +2719,30 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-detail {
     margin: 0;
+    grid-column: 2;
     font-size: 0.78rem;
     color: #e6ecfa;
     white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-meta {
+    margin: 0;
+    grid-column: 2;
+    font-size: 0.7rem;
+    color: #a9c8ef;
+    letter-spacing: 0.01em;
+  }
+
+  @keyframes shader-viewer-v2-spinner-rotate {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed {

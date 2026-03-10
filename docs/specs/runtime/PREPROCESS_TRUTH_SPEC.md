@@ -1,0 +1,345 @@
+---
+title: Preprocess Truth and Branch Analysis Spec
+description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
+updated: 2026-03-10
+spec_version: 1
+---
+
+# Preprocess Truth and Branch Analysis Spec
+
+## 1. Purpose
+
+- This document is the dedicated canonical spec for Shader Viewer v2 preprocessor truth.
+- It exists because preprocessor behavior now spans:
+  - fast local document preprocessing
+  - precise include-aware branch analysis
+  - external macro injection
+  - semantic inactive-token dimming
+  - inactive-branch range dimming
+  - diagnostics and branch-sensitive filtering
+- `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` remains the top-level runtime contract.
+- This spec is the detailed companion document for preprocess flow, invariants, data shape, and feature integration.
+
+## 2. Scope
+
+This spec covers:
+
+- HLSL/embedded-HLSL preprocessor truth as consumed by the worker and IDE.
+- Conditional branch truth for:
+  - `#if`
+  - `#ifdef`
+  - `#ifndef`
+  - `#elif`
+  - `#else`
+- External macro injection from the IDE highlight-settings macro controls.
+- Include-aware derived-define propagation across worker-available/preloaded reachable include files.
+- Main-thread inactive-branch visuals that consume worker preprocess truth.
+
+This spec does not cover:
+
+- full C-preprocessor compatibility
+- numeric replacement-text expansion in `#if` expressions
+- macro body semantic expansion for hover/definition/navigation
+- full compiler-grade SCC/fixed-point modeling beyond the bounded include-evaluation strategy currently used
+
+## 3. Canonical Implementation Surface
+
+- Main worker preprocessor:
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+- Worker orchestration:
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
+- Protocol surface:
+  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
+  - `src/scripts/shader-viewer-v2/ls/client.ts`
+- Main-thread consumers:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+- Visual presentation:
+  - `src/styles/shader-viewer-v2.css`
+- Regression harness:
+  - `tools/check-intellisense-preprocess.mjs`
+  - `tools/check-intellisense-preprocess.fixture.ts`
+
+## 4. Core Concepts
+
+### 4.1 Precision Modes
+
+The runtime supports two preprocess truth modes.
+
+- Fast local mode:
+  - source: `preprocessHlslSource(...)`
+  - scope: current document only
+  - no include-derived define propagation
+  - no recursive progress reporting
+  - selected when `preciseBranchTracking = false`
+- Precise composite mode:
+  - source: `preprocessHlslSourceComposite(...)`
+  - scope: current file plus worker-available/preloaded reachable include sources
+  - include-derived `#define/#undef` mutations can affect downstream lines in the consumer file
+  - recursive include-visit progress can be reported back to the main thread
+  - selected when `preciseBranchTracking = true`
+
+### 4.2 Preprocess State
+
+The preprocess result is the worker truth object consumed by parsing, diagnostics, highlighting, and inactive-range visuals.
+
+Minimum supported state includes:
+
+- `defines: Set<string>`
+- `lineStates`
+- `activeLines`
+- `inactiveLines`
+- `includeDirectives`
+- `hasUnbalancedConditionals`
+- active define descriptor table
+
+### 4.3 Active Define Descriptor
+
+The active define descriptor table is the canonical structured view of currently active defines.
+
+Each active define descriptor must retain:
+
+- `name`
+- `source`
+  - `external`
+  - `directive`
+- `kind`
+  - `external`
+  - `object`
+  - `function`
+- `originFileId`
+- `line`
+- `guardExpr`
+- `replacementText`
+- `parameters`
+
+Compatibility rule:
+
+- `defines: Set<string>` remains supported as a membership view derived from the active define descriptor table.
+
+### 4.4 Branch Truth
+
+Branch truth is line-oriented and post-evaluation.
+
+Meaning:
+
+- a conditional directive line records the truth that applies after the directive is evaluated
+- normal code lines record the truth of the currently active branch region
+
+Examples:
+
+- taken `#if` line: active
+- untaken `#elif` line: inactive
+- taken `#else` line: active
+- line inside inactive branch body: inactive
+
+This prevents stale cases where a taken `#elif` body is active but the `#elif defined(...)` line remains marked inactive.
+
+## 5. Execution Flow
+
+```mermaid
+flowchart TD
+  A["Main thread action\n(open/update/toggle macro/toggle precision)"] --> B["Worker parse request"]
+  B --> C{"preciseBranchTracking?"}
+  C -->|No| D["preprocessHlslSource\nfast local truth"]
+  C -->|Yes| E["preprocessHlslSourceComposite\ninclude-aware truth"]
+  E --> F["Reachable include evaluation\nexternal macros + current env"]
+  D --> G["PreprocessState"]
+  F --> G["PreprocessState"]
+  G --> H["parseDocument / semantic IR annotation"]
+  G --> I["diagnostics"]
+  G --> J["semantic inactive modifier"]
+  G --> K["inactive branch ranges"]
+  J --> L["Monaco semantic tokens"]
+  K --> M["Monaco range decorations"]
+```
+
+## 6. Fast Local Mode
+
+Fast local mode exists to preserve immediate responsiveness when precise tracking is not needed.
+
+Behavior:
+
+- evaluates only the current document source
+- applies external macros as initial define membership
+- respects file-local `#define/#undef`
+- does not walk include sources
+- does not expose recursive progress notifications
+
+Compatibility tradeoff:
+
+- include-derived defines are intentionally not visible in this mode
+- downstream branch-sensitive highlighting/diagnostics remain internally consistent, but their truth is limited to the current document
+
+## 7. Precise Composite Mode
+
+Precise composite mode exists to make include-derived branch truth visible to the consumer file.
+
+### 7.1 Input Model
+
+Composite evaluation runs from:
+
+- current file source
+- enabled external macros
+- worker-available/preloaded reachable include sources
+
+### 7.2 Include Semantics
+
+When the evaluator hits `#include` or `#include_with_pragmas`:
+
+- it evaluates the child file under the current incoming macro environment
+- active child `#define/#undef` mutations become visible to the parent after the include site
+- selected active define variants are kept in the active define descriptor table
+
+This is what allows chains such as:
+
+- `_MAIN_LIGHT_SHADOWS_CASCADE`
+- `Shadows.hlsl`
+- `#define MAIN_LIGHT_CALCULATE_SHADOWS`
+- downstream `#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)`
+
+to resolve as active in the consumer file.
+
+### 7.3 Cycle Safety
+
+The current implementation uses:
+
+- recursive include evaluation
+- stack-guarded recursion
+- bounded summary caching
+
+Contract:
+
+- the evaluator must terminate even in cyclic include scenarios
+- the runtime may use bounded caching/fingerprint reuse instead of full compiler-grade SCC modeling
+
+## 8. Flow Details by Trigger
+
+### 8.1 Document Open / Update
+
+- Main thread opens or updates a document.
+- Worker reparses the file immediately.
+- Selected preprocess mode is applied during parse.
+- Active-file diagnostics and semantic tokens use that same truth.
+
+### 8.2 Precision Toggle
+
+- `preciseBranchTracking` changes the preprocess truth source.
+- `off -> on`:
+  - may preload reachable includes
+  - switches the worker to composite truth
+  - can emit recursive include-visit progress
+- `on -> off`:
+  - returns to fast local truth
+  - no include-aware progress path is used
+
+### 8.3 External Macro Toggle / Preset Apply / Import
+
+- Main thread persists macro state and sends enabled macro names to the worker.
+- Worker injects those macros as initial active defines.
+- Open documents are reparsed under the new macro environment.
+- Diagnostics, semantic inactive tokens, and inactive-branch ranges must all observe the same updated truth source.
+
+## 9. Downstream Consumers
+
+### 9.1 Semantic Inactive Dimming
+
+- Semantic inactive dimming is a semantic-token overlay only.
+- It applies the `inactive` modifier to tokens that are semantically classified inside inactive branches.
+- It does not dim all lexical text by itself.
+
+### 9.2 Branch-Range Dimming
+
+- Branch-range dimming is a separate main-thread Monaco decoration layer.
+- The main thread requests inactive ranges from the worker for the active file.
+- Those decorations are allowed to dim:
+  - lexical-only text
+  - unresolved call-like identifiers
+  - plain tokens that do not receive semantic inactive modifiers
+
+### 9.3 Diagnostics
+
+- Diagnostics must consume the same selected preprocess truth as highlighting.
+- Inactive-line skipping and macro-related suppression must not drift from semantic/range inactive visuals.
+
+### 9.4 Query / Semantic Context
+
+Known macro sets must merge:
+
+- schema/project macro symbols
+- include-reachable/open-document macro symbols
+- active preprocessor define membership
+
+This keeps macro highlighting and diagnostics aligned with actual preprocess truth.
+
+## 10. Invariants
+
+The following invariants are canonical.
+
+- A taken conditional directive line and its body must not disagree on active/inactive truth.
+- `defines: Set<string>` must remain equivalent to the names in the active define descriptor table.
+- Only the currently selected active conditional variant for a macro name should remain active in the final define table.
+- External macro state must be shared across:
+  - branch evaluation
+  - conditional macro highlighting
+  - inactive semantic dimming
+  - inactive range dimming
+  - diagnostics suppression behavior
+- Precision mode selects the truth source only.
+- Visual dimming toggles consume the currently selected truth source; they must not silently fork their own branch analysis.
+
+## 11. Performance Contract
+
+Preprocess hot paths should remain bounded and cache-aware.
+
+Expected structure:
+
+- local directive-program cache keyed by source identity
+- composite preprocess summary cache keyed by:
+  - source file
+  - external macro fingerprint
+  - reachable-source fingerprint
+- recursive include progress should count uncached composite evaluation visits, not every cache hit
+- progress notifications should be throttled before being posted to the main thread
+
+Practical goal:
+
+- fast mode should remain responsive for normal editing
+- precise mode may be slower, but should stay bounded and observable
+
+## 12. Failure / Degradation Policy
+
+- If precise mode cannot observe a source because it is not yet worker-available/preloaded, truth is limited to currently available inputs until the source becomes available.
+- The system must prefer coherent partial truth over inconsistent mixed truth.
+- The runtime must not hang on cyclic include graphs.
+- Full numeric macro expansion in `#if` remains out of scope; boolean membership / `defined(NAME)` semantics remain the supported contract.
+
+## 13. Validation Contract
+
+The canonical regression path is:
+
+- `pnpm check:intellisense-v2`
+
+This must cover preprocess-specific runtime checks through:
+
+- `tools/check-intellisense-preprocess.mjs`
+
+Minimum scenario coverage:
+
+- taken `#elif defined(...)` line/body truth alignment
+- nested derived define propagation
+- selected conditional macro variant retention
+- include-derived define propagation into consumer-file branch checks
+- cycle-safe composite evaluation
+- downstream semantic/diagnostic integration
+
+## 14. Relationship to the Main Runtime Spec
+
+- Use `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` for the overall Shader Viewer v2 runtime contract.
+- Use this document when the task specifically touches:
+  - branch truth flow
+  - preprocess data shape
+  - precision-mode behavior
+  - external macro injection
+  - inactive-branch visual layers
+  - preprocess-specific performance or validation invariants

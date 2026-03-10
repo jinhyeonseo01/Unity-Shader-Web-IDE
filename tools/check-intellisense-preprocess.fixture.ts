@@ -384,6 +384,27 @@ function testLitPresetContract(): void {
   assert(!litPreset.has("_SPECULAR_SETUP"), "lit-default must not switch to the specular workflow by default");
 }
 
+function testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines(): void {
+  const childFileId = "Tests/Shadows.hlsl";
+  const parentFileId = "Tests/LitForwardPass.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Shadows.hlsl")];
+  const preprocess = preprocessHlslSource({
+    fileId: parentFileId,
+    source: INCLUDE_DERIVED_DEFINE_PARENT_SOURCE,
+    includeGraph,
+    externalDefines: ["_MAIN_LIGHT_SHADOWS_CASCADE"],
+  });
+  const activeElifLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
+  const elseLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#else");
+
+  assert(
+    !preprocess.activeDefineTable.has("MAIN_LIGHT_CALCULATE_SHADOWS"),
+    "fast local preprocess must not materialize include-derived MAIN_LIGHT_CALCULATE_SHADOWS",
+  );
+  expectLineState(preprocess, activeElifLine, "inactive", "fast-local-include-derived-elif");
+  expectLineState(preprocess, elseLine, "active", "fast-local-include-derived-else");
+}
+
 async function testIncludeAwareDerivedDefineTruth(): Promise<void> {
   const childFileId = "Tests/Shadows.hlsl";
   const parentFileId = "Tests/LitForwardPass.hlsl";
@@ -586,11 +607,12 @@ async function main(): Promise<void> {
   testConditionalDirectiveLineTruth();
   testNestedDerivedDefinePropagation();
   testConditionalVariantSelection();
+  testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines();
   await testIncludeAwareDerivedDefineTruth();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=7\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=8\n");
 }
 
 void main().catch((error) => {

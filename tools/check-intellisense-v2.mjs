@@ -96,7 +96,10 @@ async function verifyRuntimeSource(repoRoot) {
     "query engine must use include visibility helper for symbol filtering",
   );
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
+  assert(protocolSource.includes("setHighlightAnalysisMode"), "LS protocol must expose setHighlightAnalysisMode");
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
+  assert(protocolSource.includes("getInactiveBranchRanges"), "LS protocol must expose getInactiveBranchRanges");
+  assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
   assert(
     preprocessSource.includes("externalDefines")
       && preprocessSource.includes("activeDefineTable")
@@ -105,18 +108,34 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
   assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
+  assert(workerSource.includes("setHighlightAnalysisMode"), "worker must handle setHighlightAnalysisMode");
   assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
+  assert(workerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
+  assert(workerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(layoutSource.includes("data-svv2-highlight-settings-preset-select"), "layout must render preset-select host");
   assert(layoutSource.includes("data-svv2-highlight-settings-close"), "layout must render highlight-settings close button");
+  assert(layoutSource.includes("data-svv2-highlight-settings-precision-toggle"), "layout must render precision-toggle host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
+  assert(layoutSource.includes("data-svv2-loading-meta"), "layout must render loading-meta host");
   assert(
     bootstrapSource.includes("highlight-macro-catalog")
       && bootstrapSource.includes("setExternalMacros")
+      && bootstrapSource.includes("setHighlightAnalysisMode")
+      && bootstrapSource.includes("getInactiveBranchRanges")
+      && bootstrapSource.includes("resolvePreciseBranchTrackingEnabled")
+      && bootstrapSource.includes("resolveInactiveBranchRangeDimmingEnabled")
+      && bootstrapSource.includes("highlightAnalysisProgressToken")
       && bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
+      && bootstrapSource.includes("applyInactiveBranchRangeDimmingSetting")
+      && bootstrapSource.includes("refreshInactiveBranchRangeDecorationsForActiveFile")
       && bootstrapSource.includes("loading.popup.highlightAnalysisTitle")
+      && bootstrapSource.includes("loading.popup.highlightAnalysisProgress")
+      && bootstrapSource.includes("renderLoadingLabelContent")
       && bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
+      && bootstrapSource.includes("highlightSettingsRangeToggleEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
-    "bootstrap must sync external macros, refresh current context catalog, and expose highlight-analysis busy handling",
+    "bootstrap must split highlight precision mode, sync external macros, expose inactive-branch range decorations, refresh current context catalog, and expose highlight-analysis busy handling",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")
