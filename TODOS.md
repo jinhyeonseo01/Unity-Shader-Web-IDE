@@ -69,6 +69,11 @@
 
 ## Completed
 
+- 2026-03-10 - Refactored preprocess truth for external macro branch precision
+  - Conditional directive line state is now post-evaluation, so taken `#elif` lines and their body lines no longer disagree on active/inactive truth.
+  - Preprocess state now keeps an active-define descriptor table alongside the compatibility `defines` set, preserving define source/kind/line/guard/replacement metadata for the currently selected variant.
+  - Nested derived defines and selected conditional macro variants such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` now flow through the same preprocess truth consumed by semantic highlighting and diagnostics.
+  - Added `tools/check-intellisense-preprocess.mjs` runtime regressions and wired them into `pnpm check:intellisense-v2`.
 - 2026-03-10 - Filled the highlight-settings macro control section in the IDE popup
   - Replaced the placeholder macro area with a real highlight-settings panel:
     - built-in presets
@@ -85,4 +90,9 @@
   - Marked `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs as buildable but `noindex`/non-sitemap support surfaces.
   - Reframed home-route title/description/`h1` around `Unity Web Shader IDE`, added structured data to indexable home/docs pages, and strengthened `pnpm check:seo-indexability`.
   - Validation completed with `pnpm build` and `pnpm check:seo-indexability`; `pnpm check` remained blocked by a Windows `astro sync` `spawn EPERM` issue that is now tracked separately.
+- 2026-03-10 - Expanded the IDE highlight macro catalog and helper-source coverage
+  - Added missing Unity/URP external keywords such as `_FORWARD_PLUS`, decal/DBuffer variants, reflection/lightmap variants, DOTS instancing, motion-vector, and debug/editor flags to the built-in macro catalog.
+  - Added new preset bundles for deferred decals, reflection probes, DOTS instancing, and motion vectors while keeping `_FORWARD_PLUS` and `_CLUSTER_LIGHT_LOOP` visible together for compatibility-learning workflows.
+  - Taught current-context extraction to include macros supplied through known `#include_with_pragmas` helper files such as `ProbeVolumeVariants`, `RenderingLayers`, `DOTS`, `FoveatedRenderingKeywords`, and the forward-plus compatibility helper.
+  - Extended `tools/check-intellisense-v2.mjs` so the expanded built-in, preset, and helper contract is guarded by source-level assertions.
 - Historical completed backlog entries were cleared by user request.

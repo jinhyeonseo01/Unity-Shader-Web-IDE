@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-10
-spec_version: 15
+spec_version: 18
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -64,6 +64,9 @@ Monaco Main Thread
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
 - Persist toolbar highlight-settings state for inactive-branch dimming and external macro presets/custom toggles.
+- Highlight-settings popover stays interactive while the pointer is over it:
+  - wheel/click inside the popover must not dismiss it
+  - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
 - Topbar includes an English site-counter text (`total: ... today: ...`), locale switch, and an external GitHub profile link action.
 - Resolve v2 UI text via single key catalog: `src/scripts/shader-viewer-v2/i18n.ts`.
 - Symbol index data shaping is isolated in `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`.
@@ -105,6 +108,11 @@ Monaco Main Thread
   - `StructRegistry`
   - `SemanticUse`
 - Preprocessor state (include/define/active-branch) is part of semantic context.
+- Preprocessor truth is directive-aware and post-evaluation:
+  - conditional directive lines (`#if/#ifdef/#ifndef/#elif/#else`) must record the branch truth that applies after that directive is evaluated, so a taken `#elif` line and its body cannot disagree on active/inactive state
+  - preprocess state keeps compatibility `defines: Set<string>` plus an active-define descriptor table (`name`, `source`, `kind`, `line`, `guardExpr`, `replacementText`, `parameters`)
+  - nested conditional `#define` chains and selected conditional macro variants must materialize through that same preprocess truth model
+  - full replacement-text numeric expansion in `#if` expressions remains out of scope; the evaluator stays `defined(NAME)` / membership-first
 
 ### 4.3 Failure Policy
 
@@ -293,13 +301,22 @@ Additional internal request payload contracts:
 - Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and to unresolved UPPER_SNAKE_CASE macro-like identifiers (highlight-only fallback).
 - Semantic `inactive` modifier remains emitted from preprocessor branch analysis. Visual dimming stays disabled by default, but the IDE now exposes a persisted toolbar popover toggle that maps to the runtime theme option (`dimInactiveSemanticTokens`).
 - IDE highlight settings also expose session-scoped external macro controls:
-  - default preset is `baseline-none` (no injected external macros)
+  - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)
+  - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
   - built-in presets are exact flat macro sets with no implicit dependency resolution
+  - built-in macro groups should cover the main Unity/URP external keyword families used in learning workflows, including:
+    - forward/cluster lighting and decal/DBuffer variants
+    - GI, lightmap, probe-volume, and reflection-probe variants
+    - DOTS instancing, render-pass, motion-vector, and debug/editor variant flags
   - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
 - Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations are applied.
+- Worker preprocess truth must keep conditional directive-line state, derived active define membership, and selected conditional macro variants aligned:
+  - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
+  - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
 - `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
   - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
   - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
+  - known `#include_with_pragmas` helper keyword sources (for example `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers) should also contribute context macros
   - pure local `.hlsl` `#define` declarations are not listed as macro-control candidates
 - External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift.
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
@@ -372,6 +389,7 @@ Additional internal request payload contracts:
 - `tools/verify-shader-viewer-index-v2.mjs`
 - `tools/collect-unity-language-catalog.mjs`
 - `tools/check-ide-workbench-layout.mjs`
+- `tools/check-intellisense-preprocess.mjs`
 - `tools/check-no-v1-viewer-runtime.mjs`
 
 See `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md` for pipeline-level contracts.

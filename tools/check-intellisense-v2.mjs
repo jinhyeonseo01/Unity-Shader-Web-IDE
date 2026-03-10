@@ -97,19 +97,45 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
-  assert(preprocessSource.includes("externalDefines"), "preprocessor must accept externalDefines");
+  assert(
+    preprocessSource.includes("externalDefines") && preprocessSource.includes("activeDefineTable"),
+    "preprocessor must accept externalDefines and keep active define descriptors",
+  );
   assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
   assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
   assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
-  assert(layoutSource.includes("data-svv2-highlight-settings-preset-list"), "layout must render preset-list host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-preset-select"), "layout must render preset-select host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-close"), "layout must render highlight-settings close button");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(
     bootstrapSource.includes("highlight-macro-catalog")
       && bootstrapSource.includes("setExternalMacros")
+      && bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
     "bootstrap must sync external macros and refresh current context catalog",
   );
-  assert(macroControlsSource.includes("lit-forwardplus"), "macro-control catalog must define built-in presets");
+  assert(
+    macroControlsSource.includes("_FORWARD_PLUS")
+      && macroControlsSource.includes("_DBUFFER_MRT1")
+      && macroControlsSource.includes("_REFLECTION_PROBE_BLENDING")
+      && macroControlsSource.includes("DOTS_INSTANCING_ON")
+      && macroControlsSource.includes("default-engine")
+      && macroControlsSource.includes("lit-deferred-decals")
+      && macroControlsSource.includes("lit-reflection-probes")
+      && macroControlsSource.includes("lit-dots-instanced")
+      && macroControlsSource.includes("lit-motion-vectors"),
+    "macro-control catalog must expose the expanded built-in macro and preset contract",
+  );
+  assert(
+    macroControlsSource.includes("HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS")
+      && workerSource.includes("getMacroControlCatalog"),
+    "macro-control metadata must expose helper include mappings to the worker pipeline",
+  );
+  assert(
+    semanticSource.includes("isConditionalPreprocessorLine")
+      && macroControlsSource.includes("foveatedrenderingkeywords.hlsl"),
+    "runtime sources must keep conditional macro highlight and helper-keyword coverage together",
+  );
 }
 
 async function verifyVersion(generatedRoot, versionDir, repoRoot) {

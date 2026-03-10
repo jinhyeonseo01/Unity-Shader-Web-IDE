@@ -1,7 +1,7 @@
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.externalMacros.v1";
-export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 1;
+export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 2;
 export const HIGHLIGHT_MACRO_EXPORT_FILE_NAME = "shader-viewer-v2-highlight-macros.json";
-export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "baseline-none";
+export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "default-engine";
 
 export const HIGHLIGHT_MACRO_TOKEN_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -17,19 +17,28 @@ export type HighlightMacroSectionId =
   | "saved-custom";
 
 export type HighlightMacroPresetId =
+  | "default-engine"
   | "baseline-none"
   | "lit-default"
-  | "unlit-default"
   | "complexlit-default"
   | "terrain-lit-default"
   | "lit-lightmapped"
   | "lit-forwardplus"
+  | "lit-deferred-decals"
+  | "lit-reflection-probes"
+  | "lit-dots-instanced"
+  | "lit-motion-vectors"
   | "lit-probe-volumes-l1"
   | "lit-probe-volumes-l2"
   | "custom";
 
 export type HighlightMacroPresetDescriptor = {
   presetId: Exclude<HighlightMacroPresetId, "custom">;
+  macroNames: readonly string[];
+};
+
+export type HighlightMacroHelperDescriptor = {
+  matchers: readonly string[];
   macroNames: readonly string[];
 };
 
@@ -65,7 +74,15 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_SHADOWS_SOFT_HIGH",
       "_LIGHT_LAYERS",
       "_LIGHT_COOKIES",
+      "_FORWARD_PLUS",
       "_CLUSTER_LIGHT_LOOP",
+      "_DBUFFER_MRT1",
+      "_DBUFFER_MRT2",
+      "_DBUFFER_MRT3",
+      "_DECAL_NORMAL_BLEND_LOW",
+      "_DECAL_NORMAL_BLEND_MEDIUM",
+      "_DECAL_NORMAL_BLEND_HIGH",
+      "_DECAL_LAYERS",
     ],
   },
   {
@@ -78,8 +95,16 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "SHADOWS_SHADOWMASK",
       "PROBE_VOLUMES_L1",
       "PROBE_VOLUMES_L2",
+      "EVALUATE_SH_MIXED",
+      "EVALUATE_SH_VERTEX",
+      "LIGHTMAP_BICUBIC_SAMPLING",
+      "_MIXED_LIGHTING_SUBTRACTIVE",
       "_SCREEN_SPACE_OCCLUSION",
       "_SCREEN_SPACE_IRRADIANCE",
+      "_REFLECTION_PROBE_BLENDING",
+      "_REFLECTION_PROBE_BOX_PROJECTION",
+      "REFLECTION_PROBE_ROTATION",
+      "USE_LEGACY_LIGHTMAPS",
     ],
   },
   {
@@ -103,7 +128,10 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_DETAIL_SCALED",
       "_CLEARCOAT",
       "_CLEARCOATMAP",
+      "_GBUFFER_NORMALS_OCT",
       "_MASKMAP",
+      "_RENDER_PASS_ENABLED",
+      "_ADD_PRECOMPUTED_VELOCITY",
       "_TERRAIN_BLEND_HEIGHT",
       "_TERRAIN_INSTANCED_PERPIXEL_NORMAL",
     ],
@@ -119,6 +147,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "UNITY_COLORSPACE_GAMMA",
       "UNITY_UV_STARTS_AT_TOP",
       "UNITY_REVERSED_Z",
+      "DOTS_INSTANCING_ON",
       "SHADER_API_D3D11",
       "SHADER_API_GLES3",
       "SHADER_API_GLCORE",
@@ -127,6 +156,10 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "SHADER_API_WEBGPU",
       "SHADER_API_SWITCH",
       "SHADER_API_SWITCH2",
+      "_WRITE_RENDERING_LAYERS",
+      "DEBUG_DISPLAY",
+      "EDITOR_VISUALIZATION",
+      "LOD_FADE_CROSSFADE",
     ],
   },
 ] as const satisfies readonly Array<{
@@ -134,12 +167,64 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
   macroNames: readonly string[];
 }>;
 
+export const HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS = [
+  {
+    matchers: [
+      "probevolumevariants.hlsl",
+    ],
+    macroNames: [
+      "PROBE_VOLUMES_L1",
+      "PROBE_VOLUMES_L2",
+    ],
+  },
+  {
+    matchers: [
+      "renderinglayers.hlsl",
+    ],
+    macroNames: [
+      "_LIGHT_LAYERS",
+      "_WRITE_RENDERING_LAYERS",
+      "_DECAL_LAYERS",
+    ],
+  },
+  {
+    matchers: [
+      "dots.hlsl",
+    ],
+    macroNames: [
+      "DOTS_INSTANCING_ON",
+    ],
+  },
+  {
+    matchers: [
+      "foveatedrenderingkeywords.hlsl",
+    ],
+    macroNames: [
+      "SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER",
+      "_FOVEATED_RENDERING_NON_UNIFORM_RASTER",
+    ],
+  },
+  {
+    matchers: [
+      "forwardpluskeyword.deprecated.hlsl",
+    ],
+    macroNames: [
+      "_FORWARD_PLUS",
+      "_CLUSTER_LIGHT_LOOP",
+    ],
+  },
+] as const satisfies readonly HighlightMacroHelperDescriptor[];
+
 export const HIGHLIGHT_BUILTIN_MACRO_NAMES = HIGHLIGHT_BUILTIN_MACRO_GROUPS.flatMap((group) => [...group.macroNames]);
 
-const LIT_DEFAULT_MACROS = [
+const ENGINE_DEFAULT_MACROS = [
   "SHADER_API_D3D11",
   "UNITY_UV_STARTS_AT_TOP",
   "UNITY_REVERSED_Z",
+] as const;
+
+const LIT_DEFAULT_MACROS = [
+  ...ENGINE_DEFAULT_MACROS,
   "UNITY_INSTANCING_ENABLED",
   "_MAIN_LIGHT_SHADOWS",
   "_SHADOWS_SOFT",
@@ -149,20 +234,16 @@ const LIT_DEFAULT_MACROS = [
 
 export const HIGHLIGHT_MACRO_PRESETS = [
   {
+    presetId: "default-engine",
+    macroNames: [...ENGINE_DEFAULT_MACROS],
+  },
+  {
     presetId: "baseline-none",
     macroNames: [],
   },
   {
     presetId: "lit-default",
     macroNames: [...LIT_DEFAULT_MACROS],
-  },
-  {
-    presetId: "unlit-default",
-    macroNames: [
-      "SHADER_API_D3D11",
-      "UNITY_UV_STARTS_AT_TOP",
-      "UNITY_REVERSED_Z",
-    ],
   },
   {
     presetId: "complexlit-default",
@@ -203,11 +284,49 @@ export const HIGHLIGHT_MACRO_PRESETS = [
     presetId: "lit-forwardplus",
     macroNames: [
       ...LIT_DEFAULT_MACROS,
+      "_FORWARD_PLUS",
       "_CLUSTER_LIGHT_LOOP",
       "_LIGHT_LAYERS",
       "_LIGHT_COOKIES",
       "_SCREEN_SPACE_OCCLUSION",
       "_SCREEN_SPACE_IRRADIANCE",
+    ],
+  },
+  {
+    presetId: "lit-deferred-decals",
+    macroNames: [
+      ...LIT_DEFAULT_MACROS,
+      "_GBUFFER_NORMALS_OCT",
+      "_DBUFFER_MRT1",
+      "_DBUFFER_MRT2",
+      "_DBUFFER_MRT3",
+      "_DECAL_NORMAL_BLEND_HIGH",
+      "_DECAL_LAYERS",
+      "_WRITE_RENDERING_LAYERS",
+    ],
+  },
+  {
+    presetId: "lit-reflection-probes",
+    macroNames: [
+      ...LIT_DEFAULT_MACROS,
+      "_REFLECTION_PROBE_BLENDING",
+      "_REFLECTION_PROBE_BOX_PROJECTION",
+      "REFLECTION_PROBE_ROTATION",
+    ],
+  },
+  {
+    presetId: "lit-dots-instanced",
+    macroNames: [
+      ...LIT_DEFAULT_MACROS,
+      "DOTS_INSTANCING_ON",
+    ],
+  },
+  {
+    presetId: "lit-motion-vectors",
+    macroNames: [
+      ...LIT_DEFAULT_MACROS,
+      "LOD_FADE_CROSSFADE",
+      "_ADD_PRECOMPUTED_VELOCITY",
     ],
   },
   {

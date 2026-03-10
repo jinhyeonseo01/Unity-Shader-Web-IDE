@@ -1,4 +1,4 @@
-import type { PreprocessState } from "../types";
+import type { PreprocessActiveDefine, PreprocessState } from "../types";
 import { maskCommentsPreserveLayout } from "../semantic/text-mask";
 import { buildIncludeLookup, resolveIncludeTargetFromLookup, type IncludeGraphEdge } from "../include-graph-utils";
 
@@ -28,6 +28,102 @@ function mergeGuardExpr(stack: ConditionalFrame[]): string | null {
 
 function toBranchState(active: boolean): "active" | "inactive" {
   return active ? "active" : "inactive";
+}
+
+function recordLineState(params: {
+  lineNo: number;
+  active: boolean;
+  guardExpr: string | null;
+  activeLines: Set<number>;
+  inactiveLines: Set<number>;
+  lineStates: PreprocessState["lineStates"];
+}): void {
+  const {
+    lineNo,
+    active,
+    guardExpr,
+    activeLines,
+    inactiveLines,
+    lineStates,
+  } = params;
+  lineStates.set(lineNo, {
+    line: lineNo,
+    branchState: toBranchState(active),
+    guardExpr,
+  });
+  if (active) activeLines.add(lineNo);
+  else inactiveLines.add(lineNo);
+}
+
+type ParsedDefineDirective = {
+  name: string;
+  kind: "object" | "function";
+  replacementText: string | null;
+  parameters: string[] | null;
+};
+
+function parseDefineDirective(body: string): ParsedDefineDirective | null {
+  const match = /^([A-Za-z_][A-Za-z0-9_]*)(.*)$/.exec(String(body || "").trim());
+  if (!match) return null;
+  const name = match[1];
+  const tail = match[2] || "";
+  if (!tail.startsWith("(")) {
+    const replacementText = tail.trim();
+    return {
+      name,
+      kind: "object",
+      replacementText: replacementText || null,
+      parameters: null,
+    };
+  }
+
+  const closeIdx = tail.indexOf(")");
+  if (closeIdx < 0) {
+    const replacementText = tail.trim();
+    return {
+      name,
+      kind: "object",
+      replacementText: replacementText || null,
+      parameters: null,
+    };
+  }
+
+  const rawParams = tail.slice(1, closeIdx).trim();
+  const parameters = rawParams
+    ? rawParams.split(",").map((item) => item.trim()).filter(Boolean)
+    : [];
+  const replacementText = tail.slice(closeIdx + 1).trim();
+  return {
+    name,
+    kind: "function",
+    replacementText: replacementText || null,
+    parameters,
+  };
+}
+
+function applyActiveDefine(
+  activeDefineTable: PreprocessState["activeDefineTable"],
+  defines: Set<string>,
+  descriptor: PreprocessActiveDefine,
+): void {
+  const name = String(descriptor.name || "").trim();
+  if (!name) return;
+  activeDefineTable.set(name, {
+    ...descriptor,
+    name,
+  });
+  defines.add(name);
+}
+
+function removeActiveDefine(
+  activeDefineTable: PreprocessState["activeDefineTable"],
+  defines: Set<string>,
+  name: string,
+): void {
+  const normalized = String(name || "").trim();
+  if (!normalized) return;
+  activeDefineTable.delete(normalized);
+  defines.delete(normalized);
 }
 
 function evaluateIfExpression(rawExpr: string, defines: Set<string>): boolean {
@@ -98,8 +194,23 @@ export function preprocessHlslSource(params: {
   const inactiveLines = new Set<number>();
   const includeGraph = params.includeGraph || [];
   const includeLookup = buildIncludeLookup(includeGraph, params.fileId);
-  const externalDefines = new Set<string>(params.externalDefines || []);
-  const defines = new Set<string>(externalDefines);
+  const externalDefines = new Set<string>();
+  const defines = new Set<string>();
+  const activeDefineTable: PreprocessState["activeDefineTable"] = new Map();
+  for (const rawDefine of params.externalDefines || []) {
+    const name = String(rawDefine || "").trim();
+    if (!name) continue;
+    externalDefines.add(name);
+    applyActiveDefine(activeDefineTable, defines, {
+      name,
+      source: "external",
+      kind: "external",
+      line: null,
+      guardExpr: null,
+      replacementText: null,
+      parameters: null,
+    });
+  }
   const includeDirectives: PreprocessState["includeDirectives"] = [];
   const lineStates: PreprocessState["lineStates"] = new Map();
   const branchFrames: PreprocessState["branchFrames"] = [];
@@ -112,36 +223,71 @@ export function preprocessHlslSource(params: {
     const raw = lines[lineNo - 1] || "";
     const text = stripLineComment(raw).trim();
     const directive = /^#\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$/.exec(text);
-    lineStates.set(lineNo, {
-      line: lineNo,
-      branchState: toBranchState(currentActive),
-      guardExpr: mergeGuardExpr(stack),
-    });
     if (!directive) {
-      if (currentActive) activeLines.add(lineNo);
-      else inactiveLines.add(lineNo);
+      recordLineState({
+        lineNo,
+        active: currentActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
 
     const keyword = directive[1];
     const body = String(directive[2] || "").trim();
     const lowered = keyword.toLowerCase();
-    if (currentActive) activeLines.add(lineNo);
-    else inactiveLines.add(lineNo);
 
     if (lowered === "define") {
+      const guardExpr = mergeGuardExpr(stack);
+      recordLineState({
+        lineNo,
+        active: currentActive,
+        guardExpr,
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       if (!currentActive) continue;
-      const match = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body);
-      if (match) defines.add(match[1]);
+      const parsed = parseDefineDirective(body);
+      if (!parsed) continue;
+      applyActiveDefine(activeDefineTable, defines, {
+        name: parsed.name,
+        source: "directive",
+        kind: parsed.kind,
+        line: lineNo,
+        guardExpr,
+        replacementText: parsed.replacementText,
+        parameters: parsed.parameters,
+      });
       continue;
     }
     if (lowered === "undef") {
+      const guardExpr = mergeGuardExpr(stack);
+      recordLineState({
+        lineNo,
+        active: currentActive,
+        guardExpr,
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       if (!currentActive) continue;
       const match = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body);
-      if (match) defines.delete(match[1]);
+      if (match) removeActiveDefine(activeDefineTable, defines, match[1]);
       continue;
     }
     if (lowered === "include" || lowered === "include_with_pragmas") {
+      const guardExpr = mergeGuardExpr(stack);
+      recordLineState({
+        lineNo,
+        active: currentActive,
+        guardExpr,
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       const includeMatch = /(?:"([^"]+)"|<([^>]+)>)/.exec(body);
       const literal = (includeMatch?.[1] || includeMatch?.[2] || "").trim();
       includeDirectives.push({
@@ -167,6 +313,14 @@ export function preprocessHlslSource(params: {
         takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
+      recordLineState({
+        lineNo,
+        active: branchActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
     if (lowered === "ifndef") {
@@ -181,6 +335,14 @@ export function preprocessHlslSource(params: {
         takenExprs: guardExpr ? [guardExpr] : [],
       });
       currentActive = branchActive;
+      recordLineState({
+        lineNo,
+        active: branchActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
     if (lowered === "if") {
@@ -195,12 +357,28 @@ export function preprocessHlslSource(params: {
         takenExprs: [guardExpr],
       });
       currentActive = branchActive;
+      recordLineState({
+        lineNo,
+        active: branchActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
     if (lowered === "elif") {
       const frame = stack[stack.length - 1];
       if (!frame) {
         hasUnbalancedConditionals = true;
+        recordLineState({
+          lineNo,
+          active: currentActive,
+          guardExpr: mergeGuardExpr(stack),
+          activeLines,
+          inactiveLines,
+          lineStates,
+        });
         continue;
       }
       const guardExpr = normalizeGuardExpr(body) || "0";
@@ -217,12 +395,28 @@ export function preprocessHlslSource(params: {
       frame.currentActive = frame.parentActive && branchActive;
       if (frame.currentActive) frame.branchTaken = true;
       currentActive = frame.currentActive;
+      recordLineState({
+        lineNo,
+        active: frame.currentActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
     if (lowered === "else") {
       const frame = stack[stack.length - 1];
       if (!frame) {
         hasUnbalancedConditionals = true;
+        recordLineState({
+          lineNo,
+          active: currentActive,
+          guardExpr: mergeGuardExpr(stack),
+          activeLines,
+          inactiveLines,
+          lineStates,
+        });
         continue;
       }
       const fallbackGuard = frame.takenExprs.length > 0
@@ -232,9 +426,25 @@ export function preprocessHlslSource(params: {
       frame.currentActive = frame.parentActive && !frame.branchTaken;
       frame.branchTaken = true;
       currentActive = frame.currentActive;
+      recordLineState({
+        lineNo,
+        active: frame.currentActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       continue;
     }
     if (lowered === "endif") {
+      recordLineState({
+        lineNo,
+        active: currentActive,
+        guardExpr: mergeGuardExpr(stack),
+        activeLines,
+        inactiveLines,
+        lineStates,
+      });
       const frame = stack.pop();
       if (!frame) {
         hasUnbalancedConditionals = true;
@@ -243,6 +453,15 @@ export function preprocessHlslSource(params: {
       currentActive = frame.parentActive;
       continue;
     }
+
+    recordLineState({
+      lineNo,
+      active: currentActive,
+      guardExpr: mergeGuardExpr(stack),
+      activeLines,
+      inactiveLines,
+      lineStates,
+    });
   }
 
   if (stack.length > 0) {
@@ -286,6 +505,7 @@ export function preprocessHlslSource(params: {
     inactiveLines,
     externalDefines,
     defines,
+    activeDefineTable,
     includeDirectives,
     hasUnbalancedConditionals,
     branchFrames,

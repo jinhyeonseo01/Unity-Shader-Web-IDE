@@ -51,11 +51,22 @@ export type PreprocessLineState = {
   guardExpr: string | null;
 };
 
+export type PreprocessActiveDefine = {
+  name: string;
+  source: "external" | "directive";
+  kind: "object" | "function" | "external";
+  line: number | null;
+  guardExpr: string | null;
+  replacementText: string | null;
+  parameters: string[] | null;
+};
+
 export type PreprocessState = {
   activeLines: Set<number>;
   inactiveLines: Set<number>;
   externalDefines: Set<string>;
   defines: Set<string>;
+  activeDefineTable: Map<string, PreprocessActiveDefine>;
   includeDirectives: PreprocessIncludeDirective[];
   hasUnbalancedConditionals: boolean;
   branchFrames: PreprocessBranchFrame[];

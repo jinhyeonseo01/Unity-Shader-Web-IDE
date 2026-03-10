@@ -1,0 +1,302 @@
+import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
+import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
+import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
+import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
+import { preprocessHlslSource } from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
+import { resolveSemanticTokens } from "../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
+import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../src/scripts/shader-viewer-v2/worker/types";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+function createSource(lines: string[]): string {
+  return lines.join("\n");
+}
+
+function findLineContaining(source: string, snippet: string): number {
+  const lines = source.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    if (lines[index].includes(snippet)) {
+      return index + 1;
+    }
+  }
+  throw new Error(`missing snippet: ${snippet}`);
+}
+
+function expectLineState(
+  preprocess: PreprocessState,
+  lineNo: number,
+  expected: "active" | "inactive",
+  label: string,
+): void {
+  const state = preprocess.lineStates.get(lineNo);
+  assert(state, `${label}: missing line state for ${lineNo}`);
+  assert(state.branchState === expected, `${label}: expected line ${lineNo} to be ${expected}, got ${state.branchState}`);
+}
+
+function expectDefine(preprocess: PreprocessState, name: string): PreprocessActiveDefine {
+  assert(preprocess.defines.has(name), `expected preprocess.defines to contain ${name}`);
+  const descriptor = preprocess.activeDefineTable.get(name);
+  assert(descriptor, `expected activeDefineTable to contain ${name}`);
+  return descriptor;
+}
+
+function createEmptyConfig(fileId: string, lineCount: number): ProjectIndexConfig {
+  return {
+    schemaVersion: "4.0",
+    catalog: DEFAULT_UNITY_LANGUAGE_CATALOG,
+    files: [{ fileId, language: "hlsl", lineCount }],
+    domains: {
+      macro: { symbols: [], references: [] },
+      include: { symbols: [], references: [] },
+      type: { symbols: [], references: [] },
+      value: { symbols: [], references: [] },
+    },
+    types: [],
+    bindings: [],
+    includeGraph: [],
+  };
+}
+
+function createOpenDocument(params: {
+  fileId: string;
+  source: string;
+  externalMacros: string[];
+}): { store: IndexStore; doc: ReturnType<typeof parseDocument> } {
+  const { fileId, source, externalMacros } = params;
+  const store = new IndexStore();
+  store.configure(createEmptyConfig(fileId, source.split("\n").length));
+  store.setExternalMacros(externalMacros);
+  const doc = parseDocument({
+    fileId,
+    language: "hlsl",
+    source,
+    version: 1,
+    externalDefines: store.getExternalMacros(),
+  });
+  store.setDocument(doc);
+  return { store, doc };
+}
+
+function findSemanticToken(params: {
+  source: string;
+  tokens: Awaited<ReturnType<typeof resolveSemanticTokens>>["tokens"];
+  line: number;
+  name: string;
+}) {
+  const { source, tokens, line, name } = params;
+  const lineText = source.split("\n")[line - 1] || "";
+  return tokens.find((token) => (
+    token.line === line
+    && lineText.slice(token.startCol - 1, token.startCol - 1 + token.length) === name
+  )) || null;
+}
+
+const CONDITIONAL_DIRECTIVE_SOURCE = createSource([
+  "float4 ResolveGI() : SV_Target {",
+  "#if defined(_SCREEN_SPACE_IRRADIANCE)",
+  "  return 1;",
+  "#elif defined(DYNAMICLIGHTMAP_ON)",
+  "  return 2;",
+  "#elif !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))",
+  "  return 3;",
+  "#else",
+  "  return 4;",
+  "#endif",
+  "}",
+]);
+
+const NESTED_DEFINE_SOURCE = createSource([
+  "#if !defined(_RECEIVE_SHADOWS_OFF)",
+  "    #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)",
+  "        #define MAIN_LIGHT_CALCULATE_SHADOWS",
+  "",
+  "        #if defined(_MAIN_LIGHT_SHADOWS) || (defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT))",
+  "            #define REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR",
+  "        #endif",
+  "    #endif",
+  "",
+  "    #if defined(_ADDITIONAL_LIGHT_SHADOWS)",
+  "        #define ADDITIONAL_LIGHT_CALCULATE_SHADOWS",
+  "    #endif",
+  "#endif",
+  "",
+  "#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)",
+  "float applyShadow = 1;",
+  "#endif",
+]);
+
+const CONDITIONAL_VARIANT_SOURCE = createSource([
+  "#define SHADOWMASK_NAME unity_ShadowMask",
+  "#define SHADOWMASK_SAMPLER_NAME samplerunity_ShadowMask",
+  "#define SHADOWMASK_SAMPLE_EXTRA_ARGS",
+  "",
+  "#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)",
+  "    #if defined(LIGHTMAP_BICUBIC_SAMPLING)",
+  "    #define SAMPLE_SHADOWMASK(uv) SampleLightmapBicubic(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);",
+  "    #else",
+  "    #define SAMPLE_SHADOWMASK(uv) SAMPLE_TEXTURE2D_LIGHTMAP(SHADOWMASK_NAME, SHADOWMASK_SAMPLER_NAME, uv SHADOWMASK_SAMPLE_EXTRA_ARGS);",
+  "    #endif",
+  "#elif !defined(LIGHTMAP_ON)",
+  "    #define SAMPLE_SHADOWMASK(uv) unity_ProbesOcclusion;",
+  "#else",
+  "    #define SAMPLE_SHADOWMASK(uv) half4(1, 1, 1, 1);",
+  "#endif",
+  "",
+  "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR",
+  "",
+  "#if defined(LIGHTMAP_ON) || defined(LIGHTMAP_SHADOW_MIXING) || defined(SHADOWS_SHADOWMASK)",
+  "#define CALCULATE_BAKED_SHADOWS",
+  "#endif",
+  "",
+  "half4 UseShadowMask() : SV_Target {",
+  "    return SAMPLE_SHADOWMASK(0);",
+  "}",
+]);
+
+function testConditionalDirectiveLineTruth(): void {
+  const preprocess = preprocessHlslSource({
+    fileId: "Tests/ConditionalTruth.hlsl",
+    source: CONDITIONAL_DIRECTIVE_SOURCE,
+    externalDefines: ["PROBE_VOLUMES_L1"],
+  });
+  const takenElifLine = findLineContaining(CONDITIONAL_DIRECTIVE_SOURCE, "#elif !defined(LIGHTMAP_ON)");
+  const takenBodyLine = findLineContaining(CONDITIONAL_DIRECTIVE_SOURCE, "return 3;");
+  const skippedElifLine = findLineContaining(CONDITIONAL_DIRECTIVE_SOURCE, "#elif defined(DYNAMICLIGHTMAP_ON)");
+  const elseLine = findLineContaining(CONDITIONAL_DIRECTIVE_SOURCE, "#else");
+
+  expectLineState(preprocess, takenElifLine, "active", "conditional-elif");
+  expectLineState(preprocess, takenBodyLine, "active", "conditional-body");
+  expectLineState(preprocess, skippedElifLine, "inactive", "conditional-skipped-elif");
+  expectLineState(preprocess, elseLine, "inactive", "conditional-else");
+
+  const lineState = preprocess.lineStates.get(takenElifLine);
+  assert(lineState?.guardExpr?.includes("!defined(LIGHTMAP_ON)"), "conditional-elif guardExpr must preserve LIGHTMAP_ON test");
+  assert(lineState?.guardExpr?.includes("defined(PROBE_VOLUMES_L1)"), "conditional-elif guardExpr must preserve PROBE_VOLUMES_L1 test");
+}
+
+function testNestedDerivedDefinePropagation(): void {
+  const preprocess = preprocessHlslSource({
+    fileId: "Tests/NestedDerivedDefines.hlsl",
+    source: NESTED_DEFINE_SOURCE,
+    externalDefines: ["_MAIN_LIGHT_SHADOWS", "_ADDITIONAL_LIGHT_SHADOWS"],
+  });
+
+  const mainLight = expectDefine(preprocess, "MAIN_LIGHT_CALCULATE_SHADOWS");
+  const requiresVertex = expectDefine(preprocess, "REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR");
+  const additionalLight = expectDefine(preprocess, "ADDITIONAL_LIGHT_CALCULATE_SHADOWS");
+
+  assert(mainLight.source === "directive", "MAIN_LIGHT_CALCULATE_SHADOWS should be directive-derived");
+  assert(mainLight.line === findLineContaining(NESTED_DEFINE_SOURCE, "#define MAIN_LIGHT_CALCULATE_SHADOWS"), "MAIN_LIGHT_CALCULATE_SHADOWS line mismatch");
+  assert(mainLight.guardExpr?.includes("defined(_MAIN_LIGHT_SHADOWS)"), "MAIN_LIGHT_CALCULATE_SHADOWS guard must keep upstream shadow macro");
+  assert(requiresVertex.guardExpr?.includes("defined(_MAIN_LIGHT_SHADOWS)"), "REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR guard must keep nested shadow macro");
+  assert(additionalLight.guardExpr?.includes("defined(_ADDITIONAL_LIGHT_SHADOWS)"), "ADDITIONAL_LIGHT_CALCULATE_SHADOWS guard must keep additional-light macro");
+
+  const derivedUseLine = findLineContaining(NESTED_DEFINE_SOURCE, "#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
+  expectLineState(preprocess, derivedUseLine, "active", "derived-define-followup");
+}
+
+function testConditionalVariantSelection(): void {
+  const litLightmap = preprocessHlslSource({
+    fileId: "Tests/ConditionalVariantSelection.hlsl",
+    source: CONDITIONAL_VARIANT_SOURCE,
+    externalDefines: ["SHADOWS_SHADOWMASK", "LIGHTMAP_ON"],
+  });
+  const lightmapVariant = expectDefine(litLightmap, "SAMPLE_SHADOWMASK");
+  expectDefine(litLightmap, "CALCULATE_BAKED_SHADOWS");
+  assert(lightmapVariant.kind === "function", "SAMPLE_SHADOWMASK should retain function-like macro kind");
+  assert(lightmapVariant.parameters?.join(",") === "uv", "SAMPLE_SHADOWMASK parameters should preserve uv");
+  assert(
+    lightmapVariant.replacementText?.includes("SAMPLE_TEXTURE2D_LIGHTMAP"),
+    "SAMPLE_SHADOWMASK should select the lightmap variant when LIGHTMAP_ON is enabled",
+  );
+
+  const noLightmap = preprocessHlslSource({
+    fileId: "Tests/ConditionalVariantSelectionNoLightmap.hlsl",
+    source: CONDITIONAL_VARIANT_SOURCE,
+    externalDefines: ["SHADOWS_SHADOWMASK"],
+  });
+  const noLightmapVariant = expectDefine(noLightmap, "SAMPLE_SHADOWMASK");
+  expectDefine(noLightmap, "CALCULATE_BAKED_SHADOWS");
+  assert(
+    noLightmapVariant.replacementText?.includes("unity_ProbesOcclusion"),
+    "SAMPLE_SHADOWMASK should select the !LIGHTMAP_ON variant when LIGHTMAP_ON is absent",
+  );
+}
+
+async function testDownstreamIntegration(): Promise<void> {
+  const conditionalDoc = createOpenDocument({
+    fileId: "Tests/ConditionalTruth.hlsl",
+    source: CONDITIONAL_DIRECTIVE_SOURCE,
+    externalMacros: ["PROBE_VOLUMES_L1"],
+  });
+  const conditionalTokens = await resolveSemanticTokens(conditionalDoc.store, conditionalDoc.doc.fileId);
+  const takenElifLine = findLineContaining(CONDITIONAL_DIRECTIVE_SOURCE, "#elif !defined(LIGHTMAP_ON)");
+  const lightmapToken = findSemanticToken({
+    source: CONDITIONAL_DIRECTIVE_SOURCE,
+    tokens: conditionalTokens.tokens,
+    line: takenElifLine,
+    name: "LIGHTMAP_ON",
+  });
+  const probeToken = findSemanticToken({
+    source: CONDITIONAL_DIRECTIVE_SOURCE,
+    tokens: conditionalTokens.tokens,
+    line: takenElifLine,
+    name: "PROBE_VOLUMES_L1",
+  });
+  assert(lightmapToken?.tokenType === "macro", "taken #elif should semantic-highlight LIGHTMAP_ON as macro");
+  assert(!lightmapToken?.tokenModifiers?.includes("inactive"), "taken #elif LIGHTMAP_ON must not stay inactive");
+  assert(probeToken?.tokenType === "macro", "taken #elif should semantic-highlight PROBE_VOLUMES_L1 as macro");
+  assert(!probeToken?.tokenModifiers?.includes("inactive"), "taken #elif PROBE_VOLUMES_L1 must not stay inactive");
+
+  const nestedDoc = createOpenDocument({
+    fileId: "Tests/NestedDerivedDefines.hlsl",
+    source: NESTED_DEFINE_SOURCE,
+    externalMacros: ["_MAIN_LIGHT_SHADOWS", "_ADDITIONAL_LIGHT_SHADOWS"],
+  });
+  assert(
+    nestedDoc.doc.preprocess.activeDefineTable.has("MAIN_LIGHT_CALCULATE_SHADOWS"),
+    "nested preprocess state must retain derived MAIN_LIGHT_CALCULATE_SHADOWS",
+  );
+  assert(
+    nestedDoc.doc.preprocess.activeDefineTable.has("REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR"),
+    "nested preprocess state must retain derived REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR",
+  );
+  const nestedTokens = await resolveSemanticTokens(nestedDoc.store, nestedDoc.doc.fileId);
+  const derivedUseLine = findLineContaining(NESTED_DEFINE_SOURCE, "#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
+  const derivedToken = findSemanticToken({
+    source: NESTED_DEFINE_SOURCE,
+    tokens: nestedTokens.tokens,
+    line: derivedUseLine,
+    name: "MAIN_LIGHT_CALCULATE_SHADOWS",
+  });
+  assert(derivedToken?.tokenType === "macro", "derived macro usage should semantic-highlight as macro");
+  assert(!derivedToken?.tokenModifiers?.includes("inactive"), "derived macro usage line must stay active when branch is taken");
+
+  const variantDoc = createOpenDocument({
+    fileId: "Tests/ConditionalVariantSelection.hlsl",
+    source: CONDITIONAL_VARIANT_SOURCE,
+    externalMacros: ["SHADOWS_SHADOWMASK", "LIGHTMAP_ON"],
+  });
+  const diagnostics = provideDiagnostics(variantDoc.store, variantDoc.doc.fileId);
+  const sampleShadowmaskCallError = diagnostics.find((item) => (
+    item.code === "SEMANTIC_UNDEFINED_FUNCTION" && item.message.includes("SAMPLE_SHADOWMASK")
+  ));
+  assert(!sampleShadowmaskCallError, "derived SAMPLE_SHADOWMASK macro call must not report undefined function");
+}
+
+async function main(): Promise<void> {
+  testConditionalDirectiveLineTruth();
+  testNestedDerivedDefinePropagation();
+  testConditionalVariantSelection();
+  await testDownstreamIntegration();
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=4\n");
+}
+
+void main().catch((error) => {
+  process.stderr.write(`[check-intellisense-preprocess] error: ${String(error?.stack ?? error)}\n`);
+  process.exitCode = 1;
+});

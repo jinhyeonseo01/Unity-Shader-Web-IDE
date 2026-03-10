@@ -106,6 +106,19 @@
   - Reference graph becomes IDE-host-only and always navigates selected files back into the canonical IDE code route with `?file=...`.
   - Active runtime/tooling may read legacy `routePath` only as migration fallback while regenerating current manifests, but it is no longer part of the supported contract.
 - Consequences:
-  - Search/filter/display can still show stable file paths without implying a public generated markdown/code page.
-  - Reference graph behavior is simpler because there is one supported navigation target.
-  - Regenerated manifests and file payloads need to carry `displayPath` consistently.
+- Search/filter/display can still show stable file paths without implying a public generated markdown/code page.
+- Reference graph behavior is simpler because there is one supported navigation target.
+- Regenerated manifests and file payloads need to carry `displayPath` consistently.
+
+## 2026-03-10 - Highlight macro catalog keeps compatibility keywords and curated helper mappings
+
+- Status: Accepted
+- Context: the IDE highlight macro panel started with a narrow external-keyword subset, but the URP 17.3.0 corpus and Unity 6 documentation still expose both current and compatibility keyword paths such as `_FORWARD_PLUS` and `_CLUSTER_LIGHT_LOOP`, while several variant keywords arrive through `#include_with_pragmas` helper files instead of being spelled directly in the host `.shader`.
+- Decision:
+  - Keep both current and compatibility-facing external macro names visible when they materially affect branch learning workflows, rather than trying to collapse them into one canonical alias.
+  - Expand built-in groups/presets to cover missing URP forward/deferred, decal/DBuffer, reflection/lightmap, DOTS, motion-vector, and debug/editor keywords.
+  - Treat known helper files such as `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers as curated current-context keyword sources.
+- Consequences:
+  - Learners can directly toggle the keyword names they actually see in current URP shader sources, including compatibility names that still appear in generated code.
+  - Current-context macro extraction no longer depends only on direct host pragmas/defines.
+  - The helper mapping remains explicit and reviewable; widening it further should happen intentionally as new helper keyword sources are adopted.

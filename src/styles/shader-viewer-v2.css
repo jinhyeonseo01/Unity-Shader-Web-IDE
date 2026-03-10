@@ -407,6 +407,13 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-popover-head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.56rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-popover-head-copy {
+    display: grid;
     gap: 0.24rem;
   }
 
@@ -425,6 +432,13 @@
     color: #9d9d9d;
     font-size: 0.69rem;
     line-height: 1.45;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-close {
+    width: 1.56rem;
+    height: 1.56rem;
+    margin-top: -0.06rem;
+    flex: 0 0 auto;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row {
@@ -451,11 +465,8 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    flex-wrap: wrap;
+    display: grid;
+    gap: 0.38rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-label {
@@ -465,77 +476,16 @@
     text-transform: uppercase;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.48rem;
-    padding: 0.18rem 0.56rem;
-    border: 1px solid #0e639c;
-    border-radius: 999px;
-    background: rgba(14, 99, 156, 0.18);
-    color: #ffffff;
-    font-size: 0.69rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-badge.is-custom {
-    border-color: #705020;
-    background: rgba(112, 80, 32, 0.2);
-    color: #ffd58a;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11.2rem, 1fr));
-    gap: 0.4rem;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip {
-    display: grid;
-    gap: 0.14rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-select {
     width: 100%;
-    padding: 0.52rem 0.58rem;
-    text-align: left;
-    border: 1px solid #3c3c3c;
-    border-radius: 0.32rem;
-    background: #2d2d30;
-    color: #d4d4d4;
-    cursor: pointer;
-    transition:
-      border-color 120ms ease,
-      background-color 120ms ease,
-      color 120ms ease;
+    min-width: 0;
+    height: 1.78rem;
+    font-size: 0.75rem;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip:hover,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip:focus-visible {
-    border-color: #4b4b4b;
-    background: #37373d;
-    color: #ffffff;
-    outline: none;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip.is-active {
-    border-color: #007acc;
-    background: #094771;
-    color: #ffffff;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip-title {
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip-description {
-    color: #a2a2a2;
-    font-size: 0.64rem;
-    line-height: 1.4;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-chip.is-active .shader-viewer-v2-highlight-settings-preset-chip-description {
-    color: #d5ebff;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-preset-select option {
+    color: #cccccc;
+    background: #252526;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-action-row {

@@ -30,7 +30,18 @@ status: ready
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
   - inactive-branch semantic dimming remains default-off and persists through `localStorage`
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
-  - current-context macros are derived from the active `.shader` file or open dependent shader hosts and can be exported/imported as JSON
+  - the default highlight preset is now an engine baseline (`SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`), while `None` remains as an explicit opt-out
+  - built-in macro coverage now spans forward/deferred, decal/DBuffer, reflection/lightmap, DOTS, motion-vector, and debug/editor keyword families
+  - current-context macros are derived from the active `.shader` file, open dependent shader hosts, and known `#include_with_pragmas` helper keyword sources; they can be exported/imported as JSON
+- Worker preprocess truth is now post-evaluation and descriptor-backed:
+  - conditional directive lines (`#if/#elif/#else`) now share the same active/inactive truth as their selected branch body
+  - preprocess state now keeps an active define descriptor table alongside the compatibility `defines` set
+  - nested derived defines and selected conditional macro variants now ride the same truth model that semantic highlighting and diagnostics consume
+- `pnpm check:intellisense-v2` now includes a runtime preprocess regression harness (`tools/check-intellisense-preprocess.mjs`) covering:
+  - taken `#elif defined(...)` line truth
+  - nested derived `#define` propagation
+  - selected conditional macro variants such as `SAMPLE_SHADOWMASK`
+  - downstream semantic-token and diagnostics integration
 - Diagnostics hot-path caches now reuse masked-line/semantic-line inputs per document version and reuse undefined-identifier candidate lookups within a run.
 - Reachable-name cache keys now include source-hash/project-revision inputs so reconfigure/include-graph changes cannot serve stale visibility results.
 - Validation completed:

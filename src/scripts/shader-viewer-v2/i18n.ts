@@ -43,6 +43,8 @@ const EN_TEXT = {
   "layout.highlightSettings.button.title": "Open highlight settings",
   "layout.highlightSettings.button.aria": "Open highlight settings",
   "layout.highlightSettings.title": "Highlight Settings",
+  "layout.highlightSettings.close.title": "Close highlight settings",
+  "layout.highlightSettings.close.aria": "Close highlight settings",
   "layout.highlightSettings.description":
     "Control inactive branch dimming and inject external shader macros that drive branch evaluation, semantic macro highlight, and diagnostics together.",
   "layout.highlightSettings.inactiveDim.title": "Dim inactive branches",
@@ -64,22 +66,22 @@ const EN_TEXT = {
   "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
   "layout.highlightSettings.sections.currentContext.description":
-    "Derived from the active .shader file or currently open dependent shader hosts.",
+    "Derived from the active .shader file, open dependent shader hosts, and known #include_with_pragmas helper keyword sources.",
   "layout.highlightSettings.sections.currentContext.sources": "Source shader hosts ({count}): {files}",
   "layout.highlightSettings.sections.currentContext.empty":
     "No open shader host context macros are available for the current file.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
-    "Common URP lighting, shadow, and clustered-light keywords.",
+    "Common URP lighting, shadow, forward/deferred, decal, and clustered-light keywords.",
   "layout.highlightSettings.sections.giProbe.title": "GI / Probe / Screen",
   "layout.highlightSettings.sections.giProbe.description":
-    "Global illumination, probe volume, and screen-space lighting keywords.",
+    "Global illumination, probe volume, reflection-probe, lightmap, and screen-space lighting keywords.",
   "layout.highlightSettings.sections.materialSurface.title": "Material / Surface",
   "layout.highlightSettings.sections.materialSurface.description":
-    "Surface feature keywords used by Lit/ComplexLit/Terrain style shader variants.",
+    "Surface feature and pass-shaping keywords used by Lit/ComplexLit/Terrain style shader variants.",
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
-    "Unity engine and graphics-platform macros that often gate branch flow.",
+    "Unity engine, graphics-platform, and render-pipeline control macros that often gate branch flow.",
   "layout.highlightSettings.sections.savedCustom.title": "Saved Custom",
   "layout.highlightSettings.sections.savedCustom.description":
     "Imported or previously toggled custom macros that are not part of the built-in catalog.",
@@ -89,15 +91,17 @@ const EN_TEXT = {
   "layout.highlightSettings.macroDescription.urpLighting": "Built-in URP lighting/shadow keyword.",
   "layout.highlightSettings.macroDescription.giProbe": "Built-in GI, probe, or screen-lighting keyword.",
   "layout.highlightSettings.macroDescription.materialSurface": "Built-in material or surface feature keyword.",
-  "layout.highlightSettings.macroDescription.enginePlatform": "Built-in Unity engine or graphics-platform keyword.",
+  "layout.highlightSettings.macroDescription.enginePlatform": "Built-in Unity engine, platform, or pipeline-control keyword.",
   "layout.highlightSettings.macroDescription.savedCustom":
     "Custom external macro restored from imported or persisted state.",
-  "layout.highlightSettings.presets.baseline-none.label": "Baseline",
-  "layout.highlightSettings.presets.baseline-none.description": "No injected external macros. Closest to the current default runtime.",
+  "layout.highlightSettings.presets.default-engine.label": "Default",
+  "layout.highlightSettings.presets.default-engine.description":
+    "Engine baseline for this viewer: D3D11 platform state plus the default UV and reversed-Z platform macros.",
+  "layout.highlightSettings.presets.baseline-none.label": "None",
+  "layout.highlightSettings.presets.baseline-none.description":
+    "Inject no external macros at all, including the normal engine/platform baseline.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description": "Main-light shadows plus standard additional-light URP Lit flow.",
-  "layout.highlightSettings.presets.unlit-default.label": "Unlit",
-  "layout.highlightSettings.presets.unlit-default.description": "Minimal platform baseline without Lit lighting feature keywords.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
     "Lit baseline plus clear-coat, metallic, smoothness, and occlusion features.",
@@ -109,7 +113,19 @@ const EN_TEXT = {
     "Lit baseline with baked lighting, mixed-light, and shadowmask keywords.",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit baseline with clustered light loop, cookies, layers, and screen-space passes.",
+    "Lit baseline with forward-plus compatibility, clustered light loop, cookies, layers, and screen-space passes.",
+  "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
+  "layout.highlightSettings.presets.lit-deferred-decals.description":
+    "Lit baseline with GBuffer, DBuffer decal, and rendering-layer keywords.",
+  "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
+  "layout.highlightSettings.presets.lit-reflection-probes.description":
+    "Lit baseline with reflection-probe blending, box projection, and probe rotation keywords.",
+  "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
+  "layout.highlightSettings.presets.lit-dots-instanced.description":
+    "Lit baseline with DOTS instancing keyword injection for ECS-oriented variants.",
+  "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
+  "layout.highlightSettings.presets.lit-motion-vectors.description":
+    "Lit baseline with LOD cross-fade and precomputed-velocity motion-vector keywords.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
     "Lit baseline with probe-volume lighting at L1.",
@@ -373,6 +389,8 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.button.title": "하이라이트 설정 열기",
   "layout.highlightSettings.button.aria": "하이라이트 설정 열기",
   "layout.highlightSettings.title": "하이라이트 설정",
+  "layout.highlightSettings.close.title": "하이라이트 설정 닫기",
+  "layout.highlightSettings.close.aria": "하이라이트 설정 닫기",
   "layout.highlightSettings.description":
     "비활성 브랜치 흐리기와 외부 매크로 주입 상태를 함께 제어합니다. 이 상태는 branch 평가, semantic macro highlight, diagnostics에 같이 반영됩니다.",
   "layout.highlightSettings.inactiveDim.title": "비활성 브랜치 흐리게 표시",
@@ -394,22 +412,22 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.toggle.aria": "매크로 {macro} 토글",
   "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
   "layout.highlightSettings.sections.currentContext.description":
-    "활성 .shader 파일이나 현재 열려 있는 dependent shader host에서 파생된 매크로입니다.",
+    "활성 .shader 파일, 현재 열려 있는 dependent shader host, 그리고 알려진 #include_with_pragmas helper 키워드 소스에서 파생된 매크로입니다.",
   "layout.highlightSettings.sections.currentContext.sources": "소스 shader host ({count}개): {files}",
   "layout.highlightSettings.sections.currentContext.empty":
     "현재 파일에 대해 열려 있는 shader host 컨텍스트 매크로가 없습니다.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
-    "대표적인 URP 조명, 그림자, clustered-light 키워드입니다.",
+    "대표적인 URP 조명, 그림자, forward/deferred, decal, clustered-light 키워드입니다.",
   "layout.highlightSettings.sections.giProbe.title": "GI / Probe / Screen",
   "layout.highlightSettings.sections.giProbe.description":
-    "GI, probe volume, screen-space 조명 계열 키워드입니다.",
+    "GI, probe volume, reflection probe, lightmap, screen-space 조명 계열 키워드입니다.",
   "layout.highlightSettings.sections.materialSurface.title": "Material / Surface",
   "layout.highlightSettings.sections.materialSurface.description":
-    "Lit/ComplexLit/Terrain 계열 변형에서 자주 쓰는 surface feature 키워드입니다.",
+    "Lit/ComplexLit/Terrain 계열 변형에서 자주 쓰는 surface feature 및 pass-shaping 키워드입니다.",
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
-    "branch 흐름을 자주 바꾸는 Unity 엔진/플랫폼 매크로입니다.",
+    "branch 흐름을 자주 바꾸는 Unity 엔진, 플랫폼, 렌더 파이프라인 제어 매크로입니다.",
   "layout.highlightSettings.sections.savedCustom.title": "저장된 사용자 정의",
   "layout.highlightSettings.sections.savedCustom.description":
     "내장 catalog에는 없지만 import 또는 직접 토글한 사용자 정의 매크로입니다.",
@@ -419,18 +437,18 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macroDescription.urpLighting": "내장 URP lighting/shadow 키워드입니다.",
   "layout.highlightSettings.macroDescription.giProbe": "내장 GI, probe, screen-lighting 키워드입니다.",
   "layout.highlightSettings.macroDescription.materialSurface": "내장 material/surface feature 키워드입니다.",
-  "layout.highlightSettings.macroDescription.enginePlatform": "내장 Unity 엔진/플랫폼 키워드입니다.",
+  "layout.highlightSettings.macroDescription.enginePlatform": "내장 Unity 엔진/플랫폼/파이프라인 제어 키워드입니다.",
   "layout.highlightSettings.macroDescription.savedCustom":
     "가져오거나 저장된 상태에서 복원된 사용자 정의 외부 매크로입니다.",
-  "layout.highlightSettings.presets.baseline-none.label": "Baseline",
+  "layout.highlightSettings.presets.default-engine.label": "Default",
+  "layout.highlightSettings.presets.default-engine.description":
+    "이 뷰어의 엔진 baseline입니다. D3D11 플랫폼 상태와 기본 UV/reversed-Z 플랫폼 매크로를 켭니다.",
+  "layout.highlightSettings.presets.baseline-none.label": "None",
   "layout.highlightSettings.presets.baseline-none.description":
-    "외부 매크로를 주입하지 않습니다. 현재 기본 동작과 가장 가깝습니다.",
+    "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
     "주광 그림자와 추가광 중심의 기본 URP Lit 흐름입니다.",
-  "layout.highlightSettings.presets.unlit-default.label": "Unlit",
-  "layout.highlightSettings.presets.unlit-default.description":
-    "Lit 조명 키워드 없이 최소 플랫폼 baseline만 켭니다.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
     "Lit baseline에 clear-coat, metallic, smoothness, occlusion 기능을 더합니다.",
@@ -442,14 +460,26 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "Lit baseline에 baked lighting, mixed light, shadowmask 키워드를 더합니다.",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit baseline에 clustered light loop, cookies, layers, screen-space pass를 더합니다.",
+    "Lit baseline에 forward-plus 호환, clustered light loop, cookies, layers, screen-space pass를 더합니다.",
+  "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
+  "layout.highlightSettings.presets.lit-deferred-decals.description":
+    "Lit baseline에 GBuffer, DBuffer decal, rendering layer 키워드를 더합니다.",
+  "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
+  "layout.highlightSettings.presets.lit-reflection-probes.description":
+    "Lit baseline에 reflection probe blending, box projection, probe rotation 키워드를 더합니다.",
+  "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
+  "layout.highlightSettings.presets.lit-dots-instanced.description":
+    "Lit baseline에 ECS 계열 variant용 DOTS instancing 키워드를 더합니다.",
+  "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
+  "layout.highlightSettings.presets.lit-motion-vectors.description":
+    "Lit baseline에 LOD cross-fade와 precomputed velocity motion-vector 키워드를 더합니다.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
     "Lit baseline에 probe volume L1 조명을 더합니다.",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
     "Lit baseline에 probe volume L2 조명을 더합니다.",
-  "layout.highlightSettings.presets.custom.label": "사용자 정의",
+  "layout.highlightSettings.presets.custom.label": "Custom",
   "layout.highlightSettings.presets.custom.description":
     "현재 활성 매크로 조합이 내장 프리셋과 정확히 일치하지 않습니다.",
   "layout.status.ready": "준비됨.",

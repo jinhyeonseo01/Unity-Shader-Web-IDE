@@ -669,6 +669,19 @@ function persistHighlightMacroSettings(state: RuntimeState): void {
   }
 }
 
+function createDefaultHighlightMacroSettings(): {
+  presetId: HighlightMacroPresetId;
+  enabledMacros: Set<string>;
+  savedCustomMacros: Set<string>;
+} {
+  const defaultMacros = resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId);
+  return {
+    presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
+    enabledMacros: new Set<string>(defaultMacros),
+    savedCustomMacros: new Set<string>(),
+  };
+}
+
 function readStoredHighlightMacroSettings(): {
   presetId: HighlightMacroPresetId;
   enabledMacros: Set<string>;
@@ -677,11 +690,7 @@ function readStoredHighlightMacroSettings(): {
   try {
     const raw = window.localStorage.getItem(HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY);
     if (!raw) {
-      return {
-        presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
-        enabledMacros: new Set<string>(),
-        savedCustomMacros: new Set<string>(),
-      };
+      return createDefaultHighlightMacroSettings();
     }
     const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
     const enabledMacros = normalizeHighlightMacroSet(parsed?.enabledMacros || []);
@@ -689,6 +698,14 @@ function readStoredHighlightMacroSettings(): {
       ...(parsed?.savedCustomMacros || []),
       ...enabledMacros,
     ]);
+    const schemaVersion = Number(parsed?.schemaVersion || 0);
+    const shouldMigrateLegacyEmptyState = schemaVersion > 0
+      && schemaVersion < HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION
+      && enabledMacros.size === 0
+      && savedCustomMacros.length === 0;
+    if (shouldMigrateLegacyEmptyState) {
+      return createDefaultHighlightMacroSettings();
+    }
     const presetId = detectHighlightMacroPresetId(enabledMacros);
     return {
       presetId,
@@ -698,11 +715,7 @@ function readStoredHighlightMacroSettings(): {
       ),
     };
   } catch {
-    return {
-      presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
-      enabledMacros: new Set<string>(),
-      savedCustomMacros: new Set<string>(),
-    };
+    return createDefaultHighlightMacroSettings();
   }
 }
 
@@ -799,6 +812,9 @@ function activateQuickStartTab(
   options?: { ensureTab?: boolean; focusEditor?: boolean },
 ): void {
   captureActiveEditorCursor(state);
+  if (state.highlightSettingsPopoverOpen) {
+    setHighlightSettingsPopoverOpen(state, false);
+  }
   if (options?.ensureTab !== false) {
     ensureTabFileOpen(state.workbenchState.openTabFileIds, QUICK_START_TAB_ID);
   }
@@ -2804,29 +2820,20 @@ function persistInactiveSemanticDimmingEnabled(enabled: boolean): void {
 }
 
 const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
+  "default-engine": "layout.highlightSettings.presets.default-engine.label",
   "baseline-none": "layout.highlightSettings.presets.baseline-none.label",
   "lit-default": "layout.highlightSettings.presets.lit-default.label",
-  "unlit-default": "layout.highlightSettings.presets.unlit-default.label",
   "complexlit-default": "layout.highlightSettings.presets.complexlit-default.label",
   "terrain-lit-default": "layout.highlightSettings.presets.terrain-lit-default.label",
   "lit-lightmapped": "layout.highlightSettings.presets.lit-lightmapped.label",
   "lit-forwardplus": "layout.highlightSettings.presets.lit-forwardplus.label",
+  "lit-deferred-decals": "layout.highlightSettings.presets.lit-deferred-decals.label",
+  "lit-reflection-probes": "layout.highlightSettings.presets.lit-reflection-probes.label",
+  "lit-dots-instanced": "layout.highlightSettings.presets.lit-dots-instanced.label",
+  "lit-motion-vectors": "layout.highlightSettings.presets.lit-motion-vectors.label",
   "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.label",
   "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.label",
   custom: "layout.highlightSettings.presets.custom.label",
-};
-
-const HIGHLIGHT_PRESET_DESCRIPTION_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
-  "baseline-none": "layout.highlightSettings.presets.baseline-none.description",
-  "lit-default": "layout.highlightSettings.presets.lit-default.description",
-  "unlit-default": "layout.highlightSettings.presets.unlit-default.description",
-  "complexlit-default": "layout.highlightSettings.presets.complexlit-default.description",
-  "terrain-lit-default": "layout.highlightSettings.presets.terrain-lit-default.description",
-  "lit-lightmapped": "layout.highlightSettings.presets.lit-lightmapped.description",
-  "lit-forwardplus": "layout.highlightSettings.presets.lit-forwardplus.description",
-  "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.description",
-  "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.description",
-  custom: "layout.highlightSettings.presets.custom.description",
 };
 
 const HIGHLIGHT_SECTION_TITLE_KEY_BY_ID: Record<
@@ -2877,10 +2884,6 @@ function getHighlightPresetLabel(state: RuntimeState, presetId: HighlightMacroPr
   return text(state, HIGHLIGHT_PRESET_LABEL_KEY_BY_ID[presetId]);
 }
 
-function getHighlightPresetDescription(state: RuntimeState, presetId: HighlightMacroPresetId): string {
-  return text(state, HIGHLIGHT_PRESET_DESCRIPTION_KEY_BY_ID[presetId]);
-}
-
 function createHighlightSettingsSwitch(
   state: RuntimeState,
   enabled: boolean,
@@ -2916,34 +2919,27 @@ function createHighlightSettingsSwitch(
 function renderHighlightMacroControls(state: RuntimeState): void {
   syncHighlightMacroPresetId(state);
 
-  const presetBadgeEl = state.layout.highlightSettingsPresetBadgeEl;
-  presetBadgeEl.textContent = getHighlightPresetLabel(state, state.highlightMacroPresetId);
-  presetBadgeEl.classList.toggle("is-custom", state.highlightMacroPresetId === "custom");
-
-  const presetListEl = state.layout.highlightSettingsPresetListEl;
-  presetListEl.replaceChildren();
-  for (const preset of HIGHLIGHT_MACRO_PRESETS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "shader-viewer-v2-highlight-settings-preset-chip";
-    button.classList.toggle("is-active", state.highlightMacroPresetId === preset.presetId);
-
-    const title = document.createElement("span");
-    title.className = "shader-viewer-v2-highlight-settings-preset-chip-title";
-    title.textContent = getHighlightPresetLabel(state, preset.presetId);
-
-    const description = document.createElement("span");
-    description.className = "shader-viewer-v2-highlight-settings-preset-chip-description";
-    description.textContent = getHighlightPresetDescription(state, preset.presetId);
-
-    button.appendChild(title);
-    button.appendChild(description);
-    button.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void applyHighlightMacroPreset(state, preset.presetId);
-    });
-    presetListEl.appendChild(button);
+  const presetSelectEl = state.layout.highlightSettingsPresetSelectEl;
+  const nextPresetOptions = [
+    { presetId: "default-engine" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "default-engine") },
+    { presetId: "baseline-none" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "baseline-none") },
+    { presetId: "custom" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, "custom") },
+    ...HIGHLIGHT_MACRO_PRESETS
+      .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none")
+      .map((preset) => ({ presetId: preset.presetId as HighlightMacroPresetId, label: getHighlightPresetLabel(state, preset.presetId) })),
+  ];
+  const currentOptionsKey = nextPresetOptions.map((option) => `${option.presetId}:${option.label}`).join("|");
+  if ((presetSelectEl.dataset.renderKey || "") !== currentOptionsKey) {
+    presetSelectEl.replaceChildren();
+    for (const option of nextPresetOptions) {
+      const optionEl = document.createElement("option");
+      optionEl.value = option.presetId;
+      optionEl.textContent = option.label;
+      presetSelectEl.appendChild(optionEl);
+    }
+    presetSelectEl.dataset.renderKey = currentOptionsKey;
   }
+  presetSelectEl.value = state.highlightMacroPresetId;
 
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
   sectionsEl.replaceChildren();
@@ -3280,6 +3276,10 @@ function setHighlightSettingsPopoverOpen(state: RuntimeState, open: boolean): vo
   if (activeEl instanceof HTMLElement && state.layout.highlightSettingsPopoverEl.contains(activeEl)) {
     state.layout.highlightSettingsButtonEl.focus({ preventScroll: true });
   }
+}
+
+function isHighlightSettingsPopoverTarget(state: RuntimeState, target: EventTarget | null): boolean {
+  return target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
 }
 
 function loadStoredEditorZoomPercent(): number {
@@ -3890,6 +3890,9 @@ async function navigateHistory(state: RuntimeState, direction: "back" | "forward
 
 async function closeFileTab(state: RuntimeState, fileId: string): Promise<void> {
   captureActiveEditorCursor(state);
+  if (state.highlightSettingsPopoverOpen) {
+    setHighlightSettingsPopoverOpen(state, false);
+  }
   const tabs = state.workbenchState.openTabFileIds;
   const index = tabs.indexOf(fileId);
   if (index < 0) return;
@@ -3970,6 +3973,9 @@ function focusEditorPosition(
 
 async function openFile(state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number): Promise<void> {
   captureActiveEditorCursor(state);
+  if (state.highlightSettingsPopoverOpen) {
+    setHighlightSettingsPopoverOpen(state, false);
+  }
   const model = await ensureModel(state, fileId);
   void preloadIncludeDocumentsForFile(state, fileId);
   state.editor.setModel(model);
@@ -5074,9 +5080,24 @@ function registerUiBindings(state: RuntimeState): void {
     setHighlightSettingsPopoverOpen(state, !state.highlightSettingsPopoverOpen);
   });
 
+  state.layout.highlightSettingsCloseEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setHighlightSettingsPopoverOpen(state, false);
+  });
+
   state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
     event.stopPropagation();
     applyInactiveSemanticDimmingSetting(state, !state.inactiveSemanticDimmingEnabled);
+  });
+
+  state.layout.highlightSettingsPresetSelectEl.addEventListener("change", (event) => {
+    event.stopPropagation();
+    const nextPresetId = state.layout.highlightSettingsPresetSelectEl.value as HighlightMacroPresetId;
+    if (nextPresetId === "custom") {
+      syncHighlightSettingsUi(state);
+      return;
+    }
+    void applyHighlightMacroPreset(state, nextPresetId);
   });
 
   state.layout.highlightSettingsExportEl.addEventListener("click", (event) => {
@@ -5094,6 +5115,16 @@ function registerUiBindings(state: RuntimeState): void {
     state.layout.highlightSettingsImportInputEl.value = "";
     void importHighlightMacroSettings(state, file);
   });
+
+  state.layout.highlightSettingsPopoverEl.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+  });
+  state.layout.highlightSettingsPopoverEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  state.layout.highlightSettingsPopoverEl.addEventListener("wheel", (event) => {
+    event.stopPropagation();
+  }, { passive: true });
 
   state.layout.symbolRetryButtonEl.addEventListener("click", () => {
     void requestProjectSymbolHydration(state);
@@ -5160,13 +5191,6 @@ function registerUiBindings(state: RuntimeState): void {
       if (target && state.layout.workspaceContextMenuEl.contains(target)) return;
       hideWorkspaceContextMenu(state);
     }
-    if (!state.layout.highlightSettingsPopoverEl.hidden) {
-      const clickedInsidePopover = !!target && state.layout.highlightSettingsPopoverEl.contains(target);
-      const clickedAnchor = !!target && state.layout.highlightSettingsButtonEl.contains(target);
-      if (!clickedInsidePopover && !clickedAnchor) {
-        setHighlightSettingsPopoverOpen(state, false);
-      }
-    }
   });
 
   document.addEventListener("keydown", (event) => {
@@ -5185,10 +5209,12 @@ function registerUiBindings(state: RuntimeState): void {
       positionHighlightSettingsPopover(state);
     }
   });
-  window.addEventListener("scroll", () => {
+  window.addEventListener("scroll", (event) => {
     hideWorkspaceContextMenu(state);
     if (!state.layout.highlightSettingsPopoverEl.hidden) {
-      setHighlightSettingsPopoverOpen(state, false);
+      if (!isHighlightSettingsPopoverTarget(state, event.target)) {
+        positionHighlightSettingsPopover(state);
+      }
     }
   }, true);
   window.addEventListener("pagehide", () => {

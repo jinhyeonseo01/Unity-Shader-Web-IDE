@@ -87,6 +87,7 @@ function parseTokenOnlyDocument(params: {
       inactiveLines: new Set<number>(),
       externalDefines: new Set<string>(),
       defines: new Set<string>(),
+      activeDefineTable: new Map(),
       includeDirectives: [],
       hasUnbalancedConditionals: false,
       branchFrames: [],

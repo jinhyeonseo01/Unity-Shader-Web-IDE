@@ -1,5 +1,13 @@
-import { normalizeMacroTokenList } from "../highlight-macro-controls";
+import {
+  HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS,
+  normalizeMacroTokenList,
+} from "../highlight-macro-controls";
+import { normalizeIncludeLiteral } from "./include-graph-utils";
 import { IndexStore } from "./index-store";
+
+type SourceDoc = NonNullable<ReturnType<IndexStore["getDocument"]>>;
+
+const INCLUDE_GUARD_MACRO_REGEX = /(?:^|_)INCLUDED$/;
 
 function stripLineComment(line: string): string {
   const index = line.indexOf("//");
@@ -31,6 +39,61 @@ function extractShaderContextMacros(source: string): string[] {
   return normalizeMacroTokenList(names);
 }
 
+function normalizeHelperCandidate(value: string | undefined): string {
+  return normalizeIncludeLiteral(value).toLowerCase();
+}
+
+function isLikelyIncludeGuardMacro(name: string): boolean {
+  return INCLUDE_GUARD_MACRO_REGEX.test(String(name || "").trim());
+}
+
+function matchesHelperDescriptor(
+  matcherValues: readonly string[],
+  candidates: readonly string[],
+): boolean {
+  return matcherValues.some((matcher) => {
+    const normalizedMatcher = normalizeHelperCandidate(matcher);
+    if (!normalizedMatcher) return false;
+    return candidates.some((candidate) => candidate.endsWith(normalizedMatcher));
+  });
+}
+
+function extractHelperDefinedMacros(store: IndexStore, targetFileId: string | null | undefined): string[] {
+  const fileId = String(targetFileId || "").trim();
+  if (!fileId) return [];
+  const names = new Set<string>();
+  for (const symbol of store.getDomainSymbolsByFileId("macro", fileId)) {
+    const name = String(symbol.name || "").trim();
+    if (!name || isLikelyIncludeGuardMacro(name)) continue;
+    names.add(name);
+  }
+  return normalizeMacroTokenList(names);
+}
+
+function extractIncludeWithPragmasMacros(store: IndexStore, sourceDoc: SourceDoc): string[] {
+  const names = new Set<string>();
+  for (const directive of sourceDoc.preprocess.includeDirectives || []) {
+    if (directive.kind !== "include_with_pragmas" || directive.active === false) continue;
+    const candidates = [
+      normalizeHelperCandidate(directive.literal),
+      normalizeHelperCandidate(directive.targetFileId || undefined),
+    ].filter((value) => value.length > 0);
+    if (candidates.length === 0) continue;
+
+    for (const name of extractHelperDefinedMacros(store, directive.targetFileId)) {
+      names.add(name);
+    }
+
+    for (const helper of HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS) {
+      if (!matchesHelperDescriptor(helper.matchers, candidates)) continue;
+      for (const name of helper.macroNames) {
+        names.add(name);
+      }
+    }
+  }
+  return normalizeMacroTokenList(names);
+}
+
 export function buildMacroControlCatalog(store: IndexStore, fileId: string): {
   contextMacros: string[];
   sourceFileIds: string[];
@@ -54,6 +117,9 @@ export function buildMacroControlCatalog(store: IndexStore, fileId: string): {
   const contextMacros = new Set<string>();
   for (const sourceDoc of sourceDocs) {
     for (const name of extractShaderContextMacros(sourceDoc.source)) {
+      contextMacros.add(name);
+    }
+    for (const name of extractIncludeWithPragmasMacros(store, sourceDoc)) {
       contextMacros.add(name);
     }
   }

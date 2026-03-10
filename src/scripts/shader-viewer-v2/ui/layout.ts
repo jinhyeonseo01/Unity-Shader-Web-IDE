@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages, SlidersHorizontal } from "lucide";
+import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages, SlidersHorizontal, X } from "lucide";
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -44,6 +44,7 @@ function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
     ["[data-svv2-icon-export-zip]", Download as IconNode],
     ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
+    ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);
@@ -107,10 +108,10 @@ export type ViewerV2Layout = {
   shareButtonEl: HTMLButtonElement;
   highlightSettingsButtonEl: HTMLButtonElement;
   highlightSettingsPopoverEl: HTMLElement;
+  highlightSettingsCloseEl: HTMLButtonElement;
   highlightSettingsToggleEl: HTMLButtonElement;
   highlightSettingsToggleStateEl: HTMLElement;
-  highlightSettingsPresetBadgeEl: HTMLElement;
-  highlightSettingsPresetListEl: HTMLElement;
+  highlightSettingsPresetSelectEl: HTMLSelectElement;
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
   highlightSettingsImportInputEl: HTMLInputElement;
@@ -369,8 +370,19 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
       hidden
     >
       <div class="shader-viewer-v2-highlight-settings-popover-head">
-        <p class="shader-viewer-v2-highlight-settings-title">${text("layout.highlightSettings.title")}</p>
-        <p class="shader-viewer-v2-highlight-settings-description">${text("layout.highlightSettings.description")}</p>
+        <div class="shader-viewer-v2-highlight-settings-popover-head-copy">
+          <p class="shader-viewer-v2-highlight-settings-title">${text("layout.highlightSettings.title")}</p>
+          <p class="shader-viewer-v2-highlight-settings-description">${text("layout.highlightSettings.description")}</p>
+        </div>
+        <button
+          type="button"
+          class="shader-viewer-v2-icon-btn shader-viewer-v2-highlight-settings-close"
+          data-svv2-highlight-settings-close
+          title="${text("layout.highlightSettings.close.title")}"
+          aria-label="${text("layout.highlightSettings.close.aria")}"
+        >
+          <span class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--inline" data-svv2-icon-highlight-settings-close></span>
+        </button>
       </div>
       <div class="shader-viewer-v2-highlight-settings-row">
         <div class="shader-viewer-v2-highlight-settings-copy">
@@ -398,11 +410,14 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
         </div>
         <div class="shader-viewer-v2-highlight-settings-preset-toolbar">
           <span class="shader-viewer-v2-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
-          <span class="shader-viewer-v2-highlight-settings-preset-badge" data-svv2-highlight-settings-preset-badge>
-            ${text("layout.highlightSettings.presets.currentValue.loading")}
-          </span>
+          <select
+            class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
+            data-svv2-highlight-settings-preset-select
+            aria-label="${text("layout.highlightSettings.presets.currentLabel")}"
+          >
+            <option value="default-engine">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
+          </select>
         </div>
-        <div class="shader-viewer-v2-highlight-settings-preset-list" data-svv2-highlight-settings-preset-list></div>
         <div class="shader-viewer-v2-highlight-settings-action-row">
           <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-export>
             ${text("layout.highlightSettings.actions.export")}
@@ -492,10 +507,10 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-share]")!,
     highlightSettingsButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-button]")!,
     highlightSettingsPopoverEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-popover]")!,
+    highlightSettingsCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-close]")!,
     highlightSettingsToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-toggle]")!,
     highlightSettingsToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-toggle-state]")!,
-    highlightSettingsPresetBadgeEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-preset-badge]")!,
-    highlightSettingsPresetListEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-preset-list]")!,
+    highlightSettingsPresetSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-preset-select]")!,
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
     highlightSettingsImportInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-import-input]")!,
