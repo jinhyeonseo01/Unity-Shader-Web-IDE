@@ -127,9 +127,7 @@ export type ViewerV2Layout = {
   zoomResetEl: HTMLButtonElement;
   zoomValueEl: HTMLElement;
   loadingEl: HTMLElement;
-  loadingTitleEl: HTMLElement;
-  loadingDetailEl: HTMLElement;
-  loadingMetaEl: HTMLElement;
+  loadingStackEl: HTMLElement;
   workspaceContextMenuEl: HTMLElement;
 };
 
@@ -482,14 +480,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
       </div>
     </section>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
-      <div class="shader-viewer-v2-loading-card">
-        <div class="shader-viewer-v2-loading-indicator" aria-hidden="true">
-          <span class="shader-viewer-v2-loading-spinner"></span>
-        </div>
-        <p class="shader-viewer-v2-loading-title" data-svv2-loading-title>${text("layout.loading.title")}</p>
-        <p class="shader-viewer-v2-loading-detail" data-svv2-loading-detail>${text("layout.loading.detail")}</p>
-        <p class="shader-viewer-v2-loading-meta" data-svv2-loading-meta hidden></p>
-      </div>
+      <div class="shader-viewer-v2-loading-stack" data-svv2-loading-stack></div>
     </div>
     <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden aria-label="${text("layout.context.workspace.aria")}"></div>
   `;
@@ -571,9 +562,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     zoomResetEl: root.querySelector<HTMLButtonElement>("[data-svv2-zoom-reset]")!,
     zoomValueEl: root.querySelector<HTMLElement>("[data-svv2-zoom-value]")!,
     loadingEl: root.querySelector<HTMLElement>("[data-svv2-loading]")!,
-    loadingTitleEl: root.querySelector<HTMLElement>("[data-svv2-loading-title]")!,
-    loadingDetailEl: root.querySelector<HTMLElement>("[data-svv2-loading-detail]")!,
-    loadingMetaEl: root.querySelector<HTMLElement>("[data-svv2-loading-meta]")!,
+    loadingStackEl: root.querySelector<HTMLElement>("[data-svv2-loading-stack]")!,
     workspaceContextMenuEl: root.querySelector<HTMLElement>("[data-svv2-workspace-context]")!,
   };
 }

@@ -282,58 +282,103 @@ function fingerprintActiveDefineTable(activeDefineTable: DefineTable): string {
 function evaluateIfExpression(rawExpr: string, defines: Set<string>): boolean {
   const expr = String(rawExpr || "").trim();
   if (!expr) return false;
-  if (/^\d+$/.test(expr)) return Number(expr) !== 0;
 
   const normalized = expr
     .replace(/defined\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)/g, (_, name) => (defines.has(name) ? "1" : "0"))
     .replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (_, name) => (defines.has(name) ? "1" : "0"));
 
-  const tokens = normalized.match(/!|\|\||&&|\(|\)|\d+/g) || [];
-  let cursor = 0;
-
-  function parsePrimary(): boolean {
-    const token = tokens[cursor] || "";
-    if (token === "(") {
-      cursor += 1;
-      const value = parseOr();
-      if (tokens[cursor] === ")") cursor += 1;
-      return value;
+  function unwrapOuterParens(value: string): string {
+    let next = String(value || "").trim();
+    while (next.startsWith("(") && next.endsWith(")")) {
+      let depth = 0;
+      let fullyWrapped = true;
+      for (let index = 0; index < next.length; index += 1) {
+        const ch = next[index];
+        if (ch === "(") depth += 1;
+        else if (ch === ")") depth -= 1;
+        if (depth === 0 && index < next.length - 1) {
+          fullyWrapped = false;
+          break;
+        }
+        if (depth < 0) {
+          fullyWrapped = false;
+          break;
+        }
+      }
+      if (!fullyWrapped || depth !== 0) break;
+      next = next.slice(1, -1).trim();
     }
-    if (/^\d+$/.test(token)) {
-      cursor += 1;
-      return Number(token) !== 0;
-    }
-    cursor += 1;
-    return false;
+    return next;
   }
 
-  function parseNot(): boolean {
-    if (tokens[cursor] === "!") {
-      cursor += 1;
-      return !parseNot();
+  function splitTopLevel(value: string, operator: "||" | "&&"): string[] | null {
+    const parts: string[] = [];
+    let depth = 0;
+    let segmentStart = 0;
+    for (let index = 0; index < value.length; index += 1) {
+      const ch = value[index];
+      if (ch === "(") {
+        depth += 1;
+        continue;
+      }
+      if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+        continue;
+      }
+      if (depth === 0 && value.slice(index, index + operator.length) === operator) {
+        parts.push(value.slice(segmentStart, index).trim());
+        segmentStart = index + operator.length;
+        index += operator.length - 1;
+      }
     }
-    return parsePrimary();
+    if (parts.length === 0) return null;
+    parts.push(value.slice(segmentStart).trim());
+    return parts;
   }
 
-  function parseAnd(): boolean {
-    let value = parseNot();
-    while (tokens[cursor] === "&&") {
-      cursor += 1;
-      value = value && parseNot();
+  function evaluateNormalizedClause(rawClause: string): boolean {
+    const clause = unwrapOuterParens(rawClause);
+    if (!clause) return false;
+
+    const orParts = splitTopLevel(clause, "||");
+    if (orParts) {
+      return orParts.some((part) => evaluateNormalizedClause(part));
     }
-    return value;
+
+    const andParts = splitTopLevel(clause, "&&");
+    if (andParts) {
+      return andParts.every((part) => evaluateNormalizedClause(part));
+    }
+
+    let cursor = 0;
+    let negationCount = 0;
+    while (cursor < clause.length) {
+      const ch = clause[cursor];
+      if (/\s/.test(ch)) {
+        cursor += 1;
+        continue;
+      }
+      if (ch !== "!") break;
+      negationCount += 1;
+      cursor += 1;
+    }
+    if (negationCount > 0) {
+      const inner = clause.slice(cursor).trim();
+      const value = evaluateNormalizedClause(inner);
+      return negationCount % 2 === 1 ? !value : value;
+    }
+
+    if (/^\d+$/.test(clause)) {
+      return Number(clause) !== 0;
+    }
+
+    // Unsupported comparison/arithmetic fragments fail open to true,
+    // but only for the fragment itself. Surrounding logical operators
+    // continue to be evaluated by the supported boolean grammar.
+    return true;
   }
 
-  function parseOr(): boolean {
-    let value = parseAnd();
-    while (tokens[cursor] === "||") {
-      cursor += 1;
-      value = value || parseAnd();
-    }
-    return value;
-  }
-
-  return parseOr();
+  return evaluateNormalizedClause(normalized);
 }
 
 function finalizeBranchFrames(

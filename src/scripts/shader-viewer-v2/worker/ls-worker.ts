@@ -44,6 +44,7 @@ let preciseBranchTrackingEnabled = false;
 type HighlightAnalysisProgressReporter = {
   progressToken: string;
   recursiveVisitCount: number;
+  lastCompositeVisitCount: number;
   lastSentAt: number;
 };
 
@@ -55,6 +56,7 @@ function createHighlightAnalysisProgressReporter(progressToken: string | null | 
   return {
     progressToken: normalized,
     recursiveVisitCount: 0,
+    lastCompositeVisitCount: 0,
     lastSentAt: 0,
   };
 }
@@ -73,7 +75,15 @@ function trackHighlightAnalysisVisit(reporter: HighlightAnalysisProgressReporter
   if (!reporter) {
     return;
   }
-  reporter.recursiveVisitCount = recursiveVisitCount;
+  const normalizedCount = Math.max(0, Math.floor(Number(recursiveVisitCount) || 0));
+  if (normalizedCount <= 0) {
+    return;
+  }
+  const delta = normalizedCount <= reporter.lastCompositeVisitCount
+    ? normalizedCount
+    : normalizedCount - reporter.lastCompositeVisitCount;
+  reporter.lastCompositeVisitCount = normalizedCount;
+  reporter.recursiveVisitCount += Math.max(0, delta);
   const now = Date.now();
   if (now - reporter.lastSentAt < 333) {
     return;
@@ -132,6 +142,9 @@ function parseIncomingDocument(
 ): DocumentIndex {
   const normalizedSource = input.source.replace(/\r\n/g, "\n");
   const includeGraph = resolveIncludeGraph();
+  if (options?.progressReporter) {
+    options.progressReporter.lastCompositeVisitCount = 0;
+  }
   const preprocessOverride = preciseBranchTrackingEnabled
     ? preprocessHlslSourceComposite({
         fileId: input.fileId,

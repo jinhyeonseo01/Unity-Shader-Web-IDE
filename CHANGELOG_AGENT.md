@@ -5,6 +5,31 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-10
 
+- Made the initial highlight-analysis popup show visible progress immediately:
+  - the highlight-analysis loading card now renders its visible analysis-step counter from `0` as soon as the popup becomes visible instead of hiding the meta line until the first worker progress event arrives
+  - this makes the first precise warm-up on slower files visibly look active even before later preload/composite progress steps start reporting back
+- Made the highlight-analysis progress count cumulative and warm-up-visible:
+  - the popup now displays a cumulative analysis-step count instead of only the latest per-file recursive visit number
+  - main-thread include preload work and worker-side recursive composite visits both contribute to the same visible counter
+  - the initial warm-up path now bumps the count during include preload, document flush, and diagnostics refresh so it no longer sits at `0` for the whole first analysis
+- Refactored the shared IDE loading popup into an owner-scoped stack:
+  - replaced the singleton loading card DOM with a stack container that can host separate `project-symbols` and `highlight-analysis` cards at the same time
+  - rewired highlight-analysis popup sync so it can open its own card from a hidden state instead of only updating an already-visible singleton popup
+  - moved project-symbol hydration and highlight-analysis onto per-owner upsert/remove popup control so neither flow can dismiss the other's visible card
+  - validated with `pnpm check:intellisense-v2` and `pnpm build`
+- Added proactive precise-highlight warm-up on active-file open:
+  - when precise branch tracking is already enabled from persisted settings, the first opened file and later active-file switches now queue a precise include-aware warm-up instead of waiting for hover/completion to trigger the first expensive preprocess path
+  - this lets the highlight-analysis popup appear on initial load when the active file still needs precise include-aware preprocessing
+- Changed precise branch tracking persistence from `localStorage` to `sessionStorage`:
+  - the precision toggle now survives reloads inside the same tab/session but resets to default-off once the tab is closed
+  - macro presets/custom enabled macros remain on `localStorage`; only the precision-mode switch became session-scoped
+- Changed inactive dimming defaults and gating:
+  - inactive semantic dimming and inactive branch-range dimming now default to `on` while still persisting through `localStorage`
+  - when precise tracking is off, the two dimming toggles keep their stored on/off value but are rendered as suspended and behave as runtime-off until precise tracking is turned back on
+- Refined unsupported `#if` fallback semantics:
+  - unsupported comparison/arithmetic fragments no longer force the whole expression to `true`
+  - instead, each unsupported fragment collapses to a truthy clause while surrounding supported boolean operators (`!`, `&&`, `||`, parentheses, `defined(NAME)`) still evaluate normally
+  - added preprocess regressions proving mixed expressions such as `(FEATURE_LEVEL > 0) && defined(ADVANCED_BRANCH)` remain gated by the supported `defined(...)` branch
 - Added a dedicated canonical preprocess-flow spec:
   - created `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` to document preprocess truth flow, precision modes, active-define descriptors, include-aware branch analysis, downstream consumers, and validation invariants
   - linked the new companion spec from `INTELLISENSE_V2_SPEC.md`, `SPEC_INDEX.md`, `PROJECT_STRUCTURE.md`, and `AGENTS.md`

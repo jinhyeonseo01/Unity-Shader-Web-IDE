@@ -160,6 +160,9 @@ Fast local mode exists to preserve immediate responsiveness when precise trackin
 
 Behavior:
 
+- precise tracking mode selection is session-scoped; closing the tab resets it to default-off
+- inactive semantic dimming and inactive branch-range dimming default to on and persist independently through `localStorage`
+- if precise tracking is off, those dimming preferences remain stored but are treated as runtime-inactive until precise tracking is re-enabled
 - evaluates only the current document source
 - applies external macros as initial define membership
 - respects file-local `#define/#undef`
@@ -174,6 +177,11 @@ Compatibility tradeoff:
 ## 7. Precise Composite Mode
 
 Precise composite mode exists to make include-derived branch truth visible to the consumer file.
+
+Activation:
+
+- if precise tracking is already enabled when the viewer mounts, the first active file should be proactively warmed through precise composite evaluation after open instead of waiting for the first interactive hover/completion request
+- later active-file switches should follow the same proactive warm-up rule
 
 ### 7.1 Input Model
 
@@ -229,6 +237,7 @@ Contract:
   - may preload reachable includes
   - switches the worker to composite truth
   - can emit recursive include-visit progress
+  - if the loading popup becomes visible during this sync, the analysis progress line should still be rendered immediately from `0`
 - `on -> off`:
   - returns to fast local truth
   - no include-aware progress path is used
@@ -239,6 +248,7 @@ Contract:
 - Worker injects those macros as initial active defines.
 - Open documents are reparsed under the new macro environment.
 - Diagnostics, semantic inactive tokens, and inactive-branch ranges must all observe the same updated truth source.
+- If the busy popup becomes visible during this recompute, it should show the cumulative analysis-step counter immediately from `0` before later worker progress notifications update it.
 
 ## 9. Downstream Consumers
 
@@ -313,6 +323,12 @@ Practical goal:
 - The system must prefer coherent partial truth over inconsistent mixed truth.
 - The runtime must not hang on cyclic include graphs.
 - Full numeric macro expansion in `#if` remains out of scope; boolean membership / `defined(NAME)` semantics remain the supported contract.
+- For unsupported comparison/arithmetic/operator fragments that survive normalization with unknown residue (for example `FOO == 2`, `A + B`, `<`, `>`), the current IDE policy is clause-local fail-open to `true`.
+- Surrounding supported boolean operators (`!`, `&&`, `||`, parentheses, `defined(NAME)`) must continue to be evaluated normally around those truthy fallback fragments so mixed expressions such as `(FOO > 0) && defined(BAR)` can still be gated by `defined(BAR)`.
+- The visible popup progress count is cumulative for the current busy session:
+  - main-thread include preload steps contribute to the count
+  - worker-side recursive composite include visits contribute to the count
+  - the displayed number must keep increasing across multi-file reparses instead of resetting per file
 
 ## 13. Validation Contract
 

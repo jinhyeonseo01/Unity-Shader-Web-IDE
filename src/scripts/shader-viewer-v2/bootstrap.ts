@@ -29,8 +29,9 @@ import {
 import {
   buildFileStatusMessage,
   buildLoadingPopupContent,
-  hideLoadingPopup as hideLoadingPopupUi,
-  setLoadingPopup,
+  removeLoadingPopup as removeLoadingPopupUi,
+  upsertLoadingPopup,
+  type ViewerV2LoadingPopupOwner,
 } from "./viewer/loading-status";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "./i18n";
 import {
@@ -277,8 +278,13 @@ type RuntimeState = {
   highlightAnalysisBusy: boolean;
   highlightAnalysisPopupTimerId: number | null;
   highlightAnalysisPopupShownAt: number;
+  highlightAnalysisPopupVisible: boolean;
   highlightAnalysisProgressToken: string | null;
+  highlightAnalysisPreloadStepCount: number;
   highlightAnalysisRecursiveVisitCount: number;
+  highlightAnalysisWarmupRunner: Promise<void> | null;
+  highlightAnalysisWarmupPendingFileId: string | null;
+  highlightAnalysisWarmedKeyByFileId: Map<string, string>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
@@ -337,12 +343,12 @@ const CODE_VIEWER_TAB_SIZE = 2;
 const WORKSPACE_EDITOR_TAB_SIZE = 4;
 // Bump storage key to reset legacy persisted zoom and ensure default starts at 100%.
 const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
-const PRECISE_HIGHLIGHT_PREPROCESS_STORAGE_KEY = "shader-viewer-v2.highlight.precisePreprocess.v1";
+const PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY = "shader-viewer-v2.highlight.precisePreprocess.v1";
 const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
 const INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveBranchRanges.v1";
 const DEFAULT_PRECISE_BRANCH_TRACKING = false;
-const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
-const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = false;
+const DEFAULT_INACTIVE_SEMANTIC_DIMMING = true;
+const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = true;
 const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
@@ -359,6 +365,8 @@ const DEFINITION_NAV_COMMAND_IDS = [
 let highlightAnalysisProgressSequence = 0;
 const PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS = 3000;
 const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
+const LOADING_POPUP_OWNER_PROJECT_SYMBOLS: ViewerV2LoadingPopupOwner = "project-symbols";
+const LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS: ViewerV2LoadingPopupOwner = "highlight-analysis";
 let definitionNavigationDebugEnabledCache: boolean | null = null;
 
 function normalizeRoutePath(pathname: string): string {
@@ -647,12 +655,6 @@ function text(
   return getViewerV2Text(state.locale, key, params);
 }
 
-function setLoadingPopupMeta(state: RuntimeState, meta: string | null): void {
-  const normalized = String(meta || "").trim();
-  state.layout.loadingMetaEl.textContent = normalized;
-  state.layout.loadingMetaEl.hidden = !normalized;
-}
-
 function renderLoadingLabelContent(target: HTMLElement, label: string): void {
   const spinnerEl = document.createElement("span");
   spinnerEl.className = "shader-viewer-v2-inline-spinner";
@@ -671,11 +673,11 @@ function getEnabledHighlightMacroList(state: RuntimeState): string[] {
 }
 
 function isEffectiveInactiveSemanticDimmingEnabled(state: RuntimeState): boolean {
-  return state.inactiveSemanticDimmingEnabled;
+  return state.preciseBranchTrackingEnabled && state.inactiveSemanticDimmingEnabled;
 }
 
 function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState): boolean {
-  return state.inactiveBranchRangeDimmingEnabled;
+  return state.preciseBranchTrackingEnabled && state.inactiveBranchRangeDimmingEnabled;
 }
 
 function createHighlightAnalysisProgressToken(): string {
@@ -2851,7 +2853,7 @@ function resolvePreciseBranchTrackingEnabled(root: HTMLElement): boolean {
   }
   try {
     return parseCollapsedDataset(
-      window.localStorage.getItem(PRECISE_HIGHLIGHT_PREPROCESS_STORAGE_KEY),
+      window.sessionStorage.getItem(PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY),
       DEFAULT_PRECISE_BRANCH_TRACKING,
     );
   } catch {
@@ -2861,7 +2863,7 @@ function resolvePreciseBranchTrackingEnabled(root: HTMLElement): boolean {
 
 function persistPreciseBranchTrackingEnabled(enabled: boolean): void {
   try {
-    window.localStorage.setItem(PRECISE_HIGHLIGHT_PREPROCESS_STORAGE_KEY, enabled ? "true" : "false");
+    window.sessionStorage.setItem(PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY, enabled ? "true" : "false");
   } catch {
     // Ignore storage failures; runtime state still updates for the current session.
   }
@@ -2919,18 +2921,32 @@ function formatHighlightAnalysisProgressMeta(state: RuntimeState, recursiveVisit
   });
 }
 
-function syncHighlightAnalysisLoadingPopup(state: RuntimeState): void {
-  if (state.layout.loadingEl.hidden) {
+function getHighlightAnalysisProgressCount(state: RuntimeState): number {
+  return Math.max(0, state.highlightAnalysisPreloadStepCount + state.highlightAnalysisRecursiveVisitCount);
+}
+
+function bumpHighlightAnalysisProgressCount(state: RuntimeState, delta = 1): void {
+  if (!state.highlightAnalysisBusy) {
     return;
   }
-  setLoadingPopup(
+  const normalizedDelta = Math.max(0, Math.floor(Number(delta) || 0));
+  if (normalizedDelta <= 0) {
+    return;
+  }
+  state.highlightAnalysisPreloadStepCount += normalizedDelta;
+  if (state.highlightAnalysisPopupVisible) {
+    syncHighlightAnalysisLoadingPopup(state);
+  }
+}
+
+function syncHighlightAnalysisLoadingPopup(state: RuntimeState): void {
+  upsertLoadingPopup(
     state.layout,
-    text(state, "loading.popup.highlightAnalysisTitle"),
-    text(state, "loading.popup.highlightAnalysisDetail"),
+    LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS,
     {
-      meta: state.highlightAnalysisRecursiveVisitCount > 0
-        ? formatHighlightAnalysisProgressMeta(state, state.highlightAnalysisRecursiveVisitCount)
-        : null,
+      title: text(state, "loading.popup.highlightAnalysisTitle"),
+      detail: text(state, "loading.popup.highlightAnalysisDetail"),
+      meta: formatHighlightAnalysisProgressMeta(state, getHighlightAnalysisProgressCount(state)),
     },
   );
 }
@@ -2951,31 +2967,33 @@ async function runWithHighlightAnalysisBusyUi<T>(
   task: () => Promise<T>,
   options?: HighlightAnalysisBusyUiOptions,
 ): Promise<T> {
-  const loadingWasHidden = state.layout.loadingEl.hidden;
   const popupDelayMs = 120;
   const minVisibleMs = 180;
   const popupMode = options?.popupMode || "auto";
   const previousStatus = state.layout.toolbarStatusEl.textContent || "";
   const syncingStatus = text(state, "status.highlightSettings.analysisSyncing");
   const progressToken = options?.trackProgress ? createHighlightAnalysisProgressToken() : null;
+  const showHighlightAnalysisPopup = () => {
+    state.highlightAnalysisPopupTimerId = null;
+    state.highlightAnalysisPopupShownAt = performance.now();
+    state.highlightAnalysisPopupVisible = true;
+    syncHighlightAnalysisLoadingPopup(state);
+  };
 
   state.highlightAnalysisBusy = true;
   state.highlightAnalysisProgressToken = progressToken;
+  state.highlightAnalysisPreloadStepCount = 0;
   state.highlightAnalysisRecursiveVisitCount = 0;
+  state.highlightAnalysisPopupVisible = false;
   setStatus(state, syncingStatus);
   syncHighlightSettingsUi(state);
 
-  if (loadingWasHidden) {
-    if (popupMode === "immediate") {
-      state.highlightAnalysisPopupShownAt = performance.now();
-      syncHighlightAnalysisLoadingPopup(state);
-    } else {
-      state.highlightAnalysisPopupTimerId = window.setTimeout(() => {
-        state.highlightAnalysisPopupTimerId = null;
-        state.highlightAnalysisPopupShownAt = performance.now();
-        syncHighlightAnalysisLoadingPopup(state);
-      }, popupDelayMs);
-    }
+  if (popupMode === "immediate") {
+    showHighlightAnalysisPopup();
+  } else {
+    state.highlightAnalysisPopupTimerId = window.setTimeout(() => {
+      showHighlightAnalysisPopup();
+    }, popupDelayMs);
   }
 
   try {
@@ -2985,17 +3003,20 @@ async function runWithHighlightAnalysisBusyUi<T>(
       window.clearTimeout(state.highlightAnalysisPopupTimerId);
       state.highlightAnalysisPopupTimerId = null;
     }
-    if (loadingWasHidden && !state.layout.loadingEl.hidden) {
+    if (state.highlightAnalysisPopupVisible) {
       const visibleForMs = performance.now() - state.highlightAnalysisPopupShownAt;
       if (visibleForMs < minVisibleMs) {
         await delay(minVisibleMs - visibleForMs);
       }
-      hideLoadingPopupUi(state.layout);
+      removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_HIGHLIGHT_ANALYSIS);
+      state.highlightAnalysisPopupVisible = false;
+      state.highlightAnalysisPopupShownAt = 0;
     }
     if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
       setStatus(state, previousStatus);
     }
     state.highlightAnalysisProgressToken = null;
+    state.highlightAnalysisPreloadStepCount = 0;
     state.highlightAnalysisRecursiveVisitCount = 0;
     state.highlightAnalysisBusy = false;
     syncHighlightSettingsUi(state);
@@ -3264,24 +3285,98 @@ async function refreshHighlightMacroContextCatalog(state: RuntimeState): Promise
   }
 }
 
-async function warmHighlightAnalysisForCurrentFile(state: RuntimeState): Promise<void> {
-  const currentFileId = state.documentState.currentFileId;
-  if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
+function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: string): string {
+  const version = state.modelVersionByFileId.get(fileId) || 1;
+  const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
+  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}`;
+}
+
+async function warmHighlightAnalysisForFile(state: RuntimeState, fileId: string): Promise<void> {
+  if (!fileId || !state.documentState.filesById.has(fileId)) {
     return;
   }
   if (state.preciseBranchTrackingEnabled) {
-    await preloadIncludeDocumentsForFile(state, currentFileId);
+    await preloadIncludeDocumentsForFile(state, fileId);
   }
-  await flushPendingDocumentUpdate(state, currentFileId);
-  if (!state.modelByFileId.has(currentFileId)) {
+  await flushPendingDocumentUpdate(state, fileId);
+  bumpHighlightAnalysisProgressCount(state);
+  if (!state.modelByFileId.has(fileId)) {
     return;
   }
-  const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
-  state.diagnosticsByFileId.set(currentFileId, diagnostics);
-  applyDiagnosticsForFile(state, currentFileId);
+  const diagnostics = await state.lsClient.request("getDiagnostics", { fileId });
+  bumpHighlightAnalysisProgressCount(state);
+  state.diagnosticsByFileId.set(fileId, diagnostics);
+  applyDiagnosticsForFile(state, fileId);
+  state.highlightAnalysisWarmedKeyByFileId.set(fileId, buildHighlightAnalysisWarmupKey(state, fileId));
+  if (state.documentState.currentFileId !== fileId) {
+    return;
+  }
   await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
   state.semanticTokenCacheByFileId.clear();
   refreshSemanticTokensForActiveModel(state);
+}
+
+function requestHighlightAnalysisWarmupForFile(state: RuntimeState, fileId: string): void {
+  if (!state.preciseBranchTrackingEnabled) {
+    state.highlightAnalysisWarmupPendingFileId = null;
+    return;
+  }
+  if (!fileId || !state.documentState.filesById.has(fileId)) {
+    return;
+  }
+
+  const currentWarmKey = buildHighlightAnalysisWarmupKey(state, fileId);
+  if (state.highlightAnalysisWarmedKeyByFileId.get(fileId) === currentWarmKey) {
+    return;
+  }
+
+  state.highlightAnalysisWarmupPendingFileId = fileId;
+  if (state.highlightAnalysisWarmupRunner) {
+    return;
+  }
+
+  state.highlightAnalysisWarmupRunner = (async () => {
+    try {
+      while (state.highlightAnalysisWarmupPendingFileId) {
+        const nextFileId = state.highlightAnalysisWarmupPendingFileId;
+        state.highlightAnalysisWarmupPendingFileId = null;
+        if (!nextFileId || !state.preciseBranchTrackingEnabled) {
+          continue;
+        }
+        if (state.documentState.currentFileId !== nextFileId) {
+          continue;
+        }
+
+        const nextWarmKey = buildHighlightAnalysisWarmupKey(state, nextFileId);
+        if (state.highlightAnalysisWarmedKeyByFileId.get(nextFileId) === nextWarmKey) {
+          continue;
+        }
+
+        while (state.highlightAnalysisBusy) {
+          await delay(30);
+        }
+        if (!state.preciseBranchTrackingEnabled || state.documentState.currentFileId !== nextFileId) {
+          continue;
+        }
+
+        try {
+          await runWithHighlightAnalysisBusyUi(state, async () => {
+            await warmHighlightAnalysisForFile(state, nextFileId);
+          }, {
+            trackProgress: true,
+            popupMode: "auto",
+          });
+        } catch (error) {
+          console.warn("[shader-viewer-v2] highlight warm-up failed", { fileId: nextFileId, error });
+        }
+      }
+    } finally {
+      state.highlightAnalysisWarmupRunner = null;
+      if (state.highlightAnalysisWarmupPendingFileId) {
+        requestHighlightAnalysisWarmupForFile(state, state.highlightAnalysisWarmupPendingFileId);
+      }
+    }
+  })();
 }
 
 async function syncHighlightAnalysisModeToWorker(
@@ -3318,6 +3413,7 @@ async function syncHighlightAnalysisModeToWorker(
     state.diagnosticsByFileId.set(currentFileId, diagnostics);
     applyDiagnosticsForFile(state, currentFileId);
     await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
+    state.highlightAnalysisWarmedKeyByFileId.set(currentFileId, buildHighlightAnalysisWarmupKey(state, currentFileId));
   }
 
   state.semanticTokenCacheByFileId.clear();
@@ -3358,6 +3454,7 @@ async function syncExternalHighlightMacrosToWorker(
     state.diagnosticsByFileId.set(currentFileId, diagnostics);
     applyDiagnosticsForFile(state, currentFileId);
     await refreshInactiveBranchRangeDecorationsForActiveFile(state, { forceRequest: true });
+    state.highlightAnalysisWarmedKeyByFileId.set(currentFileId, buildHighlightAnalysisWarmupKey(state, currentFileId));
   }
 
   state.semanticTokenCacheByFileId.clear();
@@ -3481,6 +3578,8 @@ async function importHighlightMacroSettings(state: RuntimeState, file: File | nu
 function syncHighlightSettingsUi(state: RuntimeState): void {
   const isOpen = state.highlightSettingsPopoverOpen;
   const preciseEnabled = state.preciseBranchTrackingEnabled;
+  const storedDimEnabled = state.inactiveSemanticDimmingEnabled;
+  const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
   const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
   const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
   const button = state.layout.highlightSettingsButtonEl;
@@ -3501,19 +3600,21 @@ function syncHighlightSettingsUi(state: RuntimeState): void {
     state,
     preciseEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
   );
-  toggle.setAttribute("aria-pressed", effectiveDimEnabled ? "true" : "false");
-  toggle.classList.toggle("is-enabled", effectiveDimEnabled);
-  toggle.disabled = state.highlightAnalysisBusy;
+  toggle.setAttribute("aria-pressed", storedDimEnabled ? "true" : "false");
+  toggle.classList.toggle("is-enabled", storedDimEnabled);
+  toggle.classList.toggle("is-suspended", !preciseEnabled && storedDimEnabled);
+  toggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
   toggleState.textContent = text(
     state,
-    effectiveDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+    storedDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
   );
-  rangeToggle.setAttribute("aria-pressed", effectiveRangeDimEnabled ? "true" : "false");
-  rangeToggle.classList.toggle("is-enabled", effectiveRangeDimEnabled);
-  rangeToggle.disabled = state.highlightAnalysisBusy;
+  rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
+  rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
+  rangeToggle.classList.toggle("is-suspended", !preciseEnabled && storedRangeDimEnabled);
+  rangeToggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
   rangeToggleState.textContent = text(
     state,
-    effectiveRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+    storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
   );
   state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
   state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
@@ -3804,7 +3905,10 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
 
 function updateLoadingPopupFromProgress(state: RuntimeState, progress: ViewerV2SymbolLoadProgress): void {
   const content = buildLoadingPopupContent(progress, state.locale);
-  setLoadingPopup(state.layout, content.title, content.detail);
+  upsertLoadingPopup(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS, {
+    title: content.title,
+    detail: content.detail,
+  });
 }
 
 function applyPanelCollapseState(state: RuntimeState): void {
@@ -3966,6 +4070,8 @@ async function preloadIncludeDocumentsForFile(state: RuntimeState, fileId: strin
           await ensureWorkerDocumentIndexed(state, next);
         } catch (error) {
           console.warn("[shader-viewer-v2] include preload failed", { fileId: next, error });
+        } finally {
+          bumpHighlightAnalysisProgressCount(state);
         }
       }
     });
@@ -4553,6 +4659,7 @@ async function openFile(state: RuntimeState, fileId: string, focusLine?: number,
   setFileStatus(state, fileId, model.getLineCount());
   applyDiagnosticsForFile(state, fileId);
   await refreshInactiveBranchRangeDecorationsForFile(state, fileId);
+  requestHighlightAnalysisWarmupForFile(state, fileId);
   updateNavigationButtons(state);
   persistWorkbenchSessionSnapshot(state);
 }
@@ -4667,10 +4774,13 @@ function syncProjectSymbolUiState(state: RuntimeState): void {
 
 async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
   // Non-blocking initialization: editor is already usable while project-wide symbols stream in.
-  setLoadingPopup(
+  upsertLoadingPopup(
     state.layout,
-    getViewerV2Text(state.locale, "loading.popup.projectTitle"),
-    getViewerV2Text(state.locale, "layout.loading.detail"),
+    LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
+    {
+      title: getViewerV2Text(state.locale, "loading.popup.projectTitle"),
+      detail: getViewerV2Text(state.locale, "layout.loading.detail"),
+    },
   );
   updateSymbolsPageState(state);
   const progressMessages = createProjectSymbolLoadMessages(state.locale);
@@ -4686,7 +4796,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     });
 
     applyProjectSymbolHydrationSuccess(state, loaded);
-    hideLoadingPopupUi(state.layout);
+    removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
     syncProjectSymbolUiState(state);
 
     const sourceLabel = loaded.source === "schema-4.0"
@@ -4703,7 +4813,7 @@ async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: U
     scheduleActiveFileStatusRefresh(state, 1400);
   } catch (error) {
     applyProjectSymbolHydrationFailure(state);
-    hideLoadingPopupUi(state.layout);
+    removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
     syncProjectSymbolUiState(state);
     const message = error instanceof Error ? error.message : String(error);
     setStatus(state, text(state, "status.symbol.failed.withReason", { message }));
@@ -5998,8 +6108,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     highlightAnalysisBusy: false,
     highlightAnalysisPopupTimerId: null,
     highlightAnalysisPopupShownAt: 0,
+    highlightAnalysisPopupVisible: false,
     highlightAnalysisProgressToken: null,
+    highlightAnalysisPreloadStepCount: 0,
     highlightAnalysisRecursiveVisitCount: 0,
+    highlightAnalysisWarmupRunner: null,
+    highlightAnalysisWarmupPendingFileId: null,
+    highlightAnalysisWarmedKeyByFileId: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
     codeZoomPercent: initialZoomPercent,
@@ -6080,7 +6195,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       return;
     }
     state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
-    if (!state.layout.loadingEl.hidden) {
+    if (state.highlightAnalysisPopupVisible) {
       syncHighlightAnalysisLoadingPopup(state);
     }
   });

@@ -589,6 +589,27 @@
     opacity: 0.56;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended {
+    opacity: 0.82;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-track {
+    border-color: #5b5b5b;
+    background:
+      linear-gradient(135deg, rgba(125, 125, 125, 0.44), rgba(50, 50, 50, 0.16)),
+      #303033;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-thumb {
+    background: #d8d8d8;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-label {
+    border-color: #5a5a5a;
+    background: rgba(128, 128, 128, 0.16);
+    color: #d7d7d7;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-switch:focus-visible {
     outline: none;
     box-shadow: 0 0 0 1px #007acc;
@@ -2673,6 +2694,13 @@
     transform: translateX(-50%);
     z-index: 36;
     pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-stack {
+    display: grid;
+    grid-auto-flow: row;
+    gap: 0.5rem;
+    justify-items: stretch;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card {

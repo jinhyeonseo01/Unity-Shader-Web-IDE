@@ -152,3 +152,17 @@
   - responsiveness-first default behavior is restored without discarding the more precise include-aware branch-truth path
   - users can opt into more accurate branch tracking explicitly instead of paying that cost implicitly when they only wanted a visual dim toggle
   - highlight-analysis progress UI, recursive visit counting, and the shared loading spinner are now scoped to precise-mode recomputes
+
+## 2026-03-10 - Shared IDE loading popup uses an owner-scoped card stack, not singleton ownership
+
+- Status: Accepted
+- Context: project-symbol hydration and highlight-analysis both needed to use the same loading surface, but the singleton popup implementation created two problems: highlight-analysis could fail to open from a hidden state, and overlapping flows could overwrite or dismiss each other's popup content out of order.
+- Decision:
+  - Keep one shared visual loading surface, but implement it as a stack of owner-scoped cards instead of a singleton popup.
+  - Supported owners currently include `project-symbols` and `highlight-analysis`.
+  - Each owner may have at most one card; updates are `upsert`, dismissal removes only that owner's card, and cards are sorted by most-recent update.
+  - The surface remains shared in style and placement, but ownership is isolated so overlapping async flows can coexist.
+- Consequences:
+  - Highlight-analysis can always surface a loading card even when no other popup is visible.
+  - Project-symbol hydration and highlight-analysis no longer race to hide or overwrite a singleton popup.
+  - Future loading flows should join the same stack model explicitly rather than reintroducing global popup ownership.

@@ -189,6 +189,32 @@ const CONDITIONAL_DIRECTIVE_SOURCE = createSource([
   "}",
 ]);
 
+const UNSUPPORTED_IF_OPERATOR_SOURCE = createSource([
+  "#if FEATURE_LEVEL == 2",
+  "float unsupportedEq = 1;",
+  "#else",
+  "float unsupportedEq = 0;",
+  "#endif",
+  "",
+  "#if FEATURE_LEVEL + EXTRA_FEATURES",
+  "float unsupportedAdd = 1;",
+  "#else",
+  "float unsupportedAdd = 0;",
+  "#endif",
+  "",
+  "#if (FEATURE_LEVEL > 0) && defined(ADVANCED_BRANCH)",
+  "float unsupportedMixedAnd = 1;",
+  "#else",
+  "float unsupportedMixedAnd = 0;",
+  "#endif",
+  "",
+  "#if !(FEATURE_LEVEL > 0) || defined(ADVANCED_BRANCH)",
+  "float unsupportedMixedNegation = 1;",
+  "#else",
+  "float unsupportedMixedNegation = 0;",
+  "#endif",
+]);
+
 const NESTED_DEFINE_SOURCE = createSource([
   "#if !defined(_RECEIVE_SHADOWS_OFF)",
   "    #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)",
@@ -339,6 +365,47 @@ function testNestedDerivedDefinePropagation(): void {
 
   const derivedUseLine = findLineContaining(NESTED_DEFINE_SOURCE, "#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
   expectLineState(preprocess, derivedUseLine, "active", "derived-define-followup");
+}
+
+function testUnsupportedIfOperatorsFallbackActive(): void {
+  const preprocess = preprocessHlslSource({
+    fileId: "Tests/UnsupportedIfOperators.hlsl",
+    source: UNSUPPORTED_IF_OPERATOR_SOURCE,
+    externalDefines: ["FEATURE_LEVEL", "EXTRA_FEATURES"],
+  });
+  const eqLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "#if FEATURE_LEVEL == 2");
+  const eqBodyLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedEq = 1;");
+  const eqElseLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "#else");
+  const addLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "#if FEATURE_LEVEL + EXTRA_FEATURES");
+  const addBodyLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedAdd = 1;");
+  const mixedAndLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "#if (FEATURE_LEVEL > 0) && defined(ADVANCED_BRANCH)");
+  const mixedAndElseLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedMixedAnd = 0;");
+  const mixedNegationLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "#if !(FEATURE_LEVEL > 0) || defined(ADVANCED_BRANCH)");
+  const mixedNegationElseLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedMixedNegation = 0;");
+
+  expectLineState(preprocess, eqLine, "active", "unsupported-eq-directive");
+  expectLineState(preprocess, eqBodyLine, "active", "unsupported-eq-body");
+  expectLineState(preprocess, eqElseLine, "inactive", "unsupported-eq-else");
+  expectLineState(preprocess, addLine, "active", "unsupported-add-directive");
+  expectLineState(preprocess, addBodyLine, "active", "unsupported-add-body");
+  expectLineState(preprocess, mixedAndLine, "inactive", "unsupported-mixed-and-directive");
+  expectLineState(preprocess, mixedAndElseLine, "active", "unsupported-mixed-and-else");
+  expectLineState(preprocess, mixedNegationLine, "inactive", "unsupported-mixed-negation-directive");
+  expectLineState(preprocess, mixedNegationElseLine, "active", "unsupported-mixed-negation-else");
+
+  const preprocessWithAdvancedBranch = preprocessHlslSource({
+    fileId: "Tests/UnsupportedIfOperatorsAdvanced.hlsl",
+    source: UNSUPPORTED_IF_OPERATOR_SOURCE,
+    externalDefines: ["FEATURE_LEVEL", "EXTRA_FEATURES", "ADVANCED_BRANCH"],
+  });
+  const mixedAndBodyLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedMixedAnd = 1;");
+  const mixedNegationBodyLine = findLineContaining(UNSUPPORTED_IF_OPERATOR_SOURCE, "float unsupportedMixedNegation = 1;");
+
+  expectLineState(preprocessWithAdvancedBranch, mixedAndLine, "active", "unsupported-mixed-and-directive-advanced");
+  expectLineState(preprocessWithAdvancedBranch, mixedAndBodyLine, "active", "unsupported-mixed-and-body-advanced");
+  expectLineState(preprocessWithAdvancedBranch, mixedAndElseLine, "inactive", "unsupported-mixed-and-else-advanced");
+  expectLineState(preprocessWithAdvancedBranch, mixedNegationLine, "active", "unsupported-mixed-negation-directive-advanced");
+  expectLineState(preprocessWithAdvancedBranch, mixedNegationBodyLine, "active", "unsupported-mixed-negation-body-advanced");
 }
 
 function testConditionalVariantSelection(): void {
@@ -605,6 +672,7 @@ async function testDownstreamIntegration(): Promise<void> {
 async function main(): Promise<void> {
   testLitPresetContract();
   testConditionalDirectiveLineTruth();
+  testUnsupportedIfOperatorsFallbackActive();
   testNestedDerivedDefinePropagation();
   testConditionalVariantSelection();
   testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines();
@@ -612,7 +680,7 @@ async function main(): Promise<void> {
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=8\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=9\n");
 }
 
 void main().catch((error) => {

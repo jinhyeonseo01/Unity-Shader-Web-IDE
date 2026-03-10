@@ -117,7 +117,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-precision-toggle"), "layout must render precision-toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
-  assert(layoutSource.includes("data-svv2-loading-meta"), "layout must render loading-meta host");
+  assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
   assert(
     bootstrapSource.includes("highlight-macro-catalog")
       && bootstrapSource.includes("setExternalMacros")

@@ -28,7 +28,9 @@ status: ready
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
-  - inactive-branch semantic dimming remains default-off and persists through `localStorage`
+  - precise branch tracking remains default-off and now persists only through `sessionStorage`, so closing the tab resets it
+  - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
+  - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
   - the default highlight preset is now an engine baseline (`SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`), while `None` remains as an explicit opt-out
   - `lit-default` now represents a richer opaque URP Lit baseline with cascaded main-light shadows plus common material features such as `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
@@ -45,6 +47,7 @@ status: ready
 - Highlight-analysis sync now has an explicit busy path:
   - toggling precision mode, changing presets, toggling macros, or importing macro JSON now reuses the standard loading popup immediately so toolbar actions provide visible feedback
   - precise-mode recompute continues to attach the recursive-visit progress counter, and popover controls stay disabled while sync is in flight
+  - project-symbol hydration and highlight-analysis now render through an owner-scoped loading popup stack, so the two flows can coexist without racing to overwrite or hide a singleton popup
 - Highlight settings now separate preprocess precision from visual dimming:
   - `전처리 정밀 추적` defaults to off and keeps fast local preprocess truth for immediate highlight refresh
   - include-aware composite preprocess, recursive-visit progress counting, and busy popup are used only when precision tracking is on
@@ -70,6 +73,5 @@ status: ready
 
 ## Next Execution Point
 
-1. Fix highlight-analysis loading popup visibility and shared-popup ownership so precision/macro sync actions always show the intended loading feedback and cannot race against project-symbol hydration.
-2. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
-3. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.
+1. Investigate the Windows `pnpm check` / `pnpm exec astro check` `astro sync` `spawn EPERM` failure so baseline validation is reliable again.
+2. After validation is reliable, plan and implement the product-grade homepage renewal so `/` explains and sells `/ide` more convincingly than the current docs-shell gateway treatment.

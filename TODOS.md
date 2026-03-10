@@ -2,45 +2,6 @@
 
 ## Pending
 
-### 2026-03-10 - Fix highlight-analysis loading popup visibility and shared-popup ownership races
-
-- Priority: `P1_SOON`
-- What remains:
-  - Fix the highlight-analysis popup show path so precision-toggle / preset / macro-sync actions can actually open the shared loading popup when it starts hidden.
-  - Introduce explicit ownership/token arbitration for the shared loading popup so highlight-analysis sync and project-symbol hydration cannot overwrite or dismiss each other's popup state out of order.
-  - Separate popup operations into clear `show`, `update`, and `hide-if-owner` paths instead of relying on hidden-state checks plus unconditional global hide calls.
-- Why deferred:
-  - Current code review found a direct visibility bug first:
-    - `syncHighlightAnalysisLoadingPopup()` returns early when `loadingEl.hidden === true`
-    - `runWithHighlightAnalysisBusyUi()` still relies on that function to open the popup
-    - result: highlight-analysis actions can complete with no visible popup at all unless some other loading flow already opened it
-  - A second structural issue remains underneath:
-    - project-symbol hydration and highlight-analysis sync both drive the same loading popup
-    - both paths currently call `setLoadingPopup()` / `hideLoadingPopupUi()` directly without owner arbitration
-    - result: popup text or visibility can race when the two flows overlap
-- Objective:
-  - Make highlight-analysis loading feedback reliable and deterministic:
-    - popup always appears when intended
-    - popup content belongs to the active owner
-    - one async flow cannot accidentally hide another flow's popup
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
-  - `src/styles/shader-viewer-v2.css`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - highlight-analysis state/progress wiring exists and progress notifications do arrive
-  - the shared loading popup and spinner component already exist
-  - popup visibility for highlight-analysis is still unreliable because the current sync helper only updates an already-visible popup
-  - popup lifetime is still globally shared, not owner-scoped
-- Open questions:
-  - Should the shared loading popup keep a strict single-owner token, or a small stack/priority model for overlapping loaders?
-  - Should highlight-analysis and symbol hydration use one centralized popup controller module rather than direct per-feature calls?
-  - Should the toolbar loading badge also consume the same owner-scoped state to avoid future drift?
-- Most natural next step:
-  - Refactor the loading popup into an owner-aware controller, then rewire highlight-analysis and symbol-hydration flows onto that controller and verify overlap behavior with a focused UI regression pass.
-
 ### 2026-03-10 - Investigate `pnpm check` failing during `astro sync` on Windows (`spawn EPERM`)
 
 - Priority: `P1_SOON`
@@ -108,6 +69,12 @@
 
 ## Completed
 
+- 2026-03-10 - Fixed highlight-analysis loading popup visibility and replaced singleton ownership with an owner-scoped popup stack
+  - Replaced the single loading card DOM with a shared loading stack container that can render multiple owner cards at once.
+  - Introduced owner-scoped popup upsert/remove behavior so `project-symbols` and `highlight-analysis` each keep at most one card and cannot dismiss each other's loading state.
+  - Removed the hidden-state dependency from highlight-analysis popup sync so precision-toggle, preset, and macro-sync actions can always surface their card when required.
+  - Rewired project-symbol hydration and highlight-analysis busy paths onto the same owner-aware controller while preserving the existing loading-card visual design.
+  - Validation completed with `pnpm check:intellisense-v2` and `pnpm build`.
 - 2026-03-10 - Split precise preprocess tracking from inactive-branch dimming and added shared loading progress UX
   - Added a dedicated `전처리 정밀 추적` mode that defaults to off and keeps fast local preprocess truth for immediate highlight refresh when disabled.
   - `비활성 브랜치 흐리게 표시` is now gated behind precision mode and uses persisted dim preference only as a visual secondary toggle.

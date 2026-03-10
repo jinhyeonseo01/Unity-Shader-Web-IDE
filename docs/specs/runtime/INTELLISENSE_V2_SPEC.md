@@ -71,7 +71,8 @@ Monaco Main Thread
 - Reuse the standard loading popup for user-triggered highlight-analysis syncs:
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
-  - the shared popup should expose animated loading feedback plus a throttled recursive-visit counter while precise highlight analysis is recomputing
+  - the shared popup should expose animated loading feedback plus a throttled cumulative analysis-step counter while precise highlight analysis is recomputing
+  - the shared popup surface is owner-scoped and stack-based: project-symbol hydration and highlight-analysis each own at most one card, cards may coexist, and one owner cannot dismiss another owner's card
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
   - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
@@ -124,6 +125,7 @@ Monaco Main Thread
   - nested conditional `#define` chains and selected conditional macro variants must materialize through that same preprocess truth model
   - cycle safety is provided by stack-guarded recursive include evaluation plus bounded summary caching; full compiler-grade SCC/fixed-point modeling remains out of scope
   - full replacement-text numeric expansion in `#if` expressions remains out of scope; the evaluator stays `defined(NAME)` / membership-first
+  - unsupported comparison/arithmetic/operator fragments in `#if` expressions currently fail open to truthy fragments, while surrounding supported boolean operators still evaluate normally so the IDE does not incorrectly hide branches when it cannot model the exact compiler expression
 
 ### 4.3 Failure Policy
 
@@ -333,6 +335,9 @@ Additional internal notification payload contracts:
   - semantic dimming toggle (`비활성 전처리 및 동작 흐리게 표시`) controls semantic `inactive` token coloration only
   - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
 - IDE highlight settings also expose session-scoped external macro controls:
+  - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-off baseline
+  - inactive semantic dimming and inactive branch-range dimming persist through `localStorage`, default to `on`, and should keep their stored `on/off` state even when precise tracking is off
+  - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
   - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)
   - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
   - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `UNITY_INSTANCING_ENABLED`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
@@ -350,6 +355,7 @@ Additional internal notification payload contracts:
   - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
 - Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources only when precise tracking is enabled, so include-derived defines can affect downstream conditional lines in the consumer file.
+- When precise tracking is already enabled from persisted settings, the first active-file open after mount and later active-file switches should proactively warm the current file through the precise include-aware path instead of waiting for a hover/completion-triggered include preload.
 - `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
   - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
   - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
@@ -362,6 +368,9 @@ Additional internal notification payload contracts:
   - keep the popover mounted but disable its interactive controls while busy
   - reuse the standard loading popup immediately so settings actions always provide visible progress feedback
   - show animated loading feedback, and add a throttled recursive include-visit count while precise-mode recompute is visible
+  - when the highlight-analysis popup is visible, the cumulative analysis-step counter should render immediately from `0` instead of hiding the progress line until the first worker progress event arrives
+  - the displayed count is cumulative across main-thread include preload work and worker-side recursive include visits during the same busy session, so it should continue increasing instead of resetting per file
+  - use the owner-scoped shared popup stack so highlight-analysis cards can coexist with project-symbol hydration cards instead of racing for a singleton popup
   - restore the normal toolbar status once the sync completes
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
 - No semantic token override in comments.
