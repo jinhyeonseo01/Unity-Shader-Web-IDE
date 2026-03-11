@@ -1,179 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0017",
   "symbolCount": 353,
-  "referenceCount": 1160,
+  "referenceCount": 1162,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:lightSqRadius:350",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "kind": "parameter",
-      "name": "lightSqRadius",
-      "range": {
-        "start": {
-          "line": 350,
-          "col": 75
-        },
-        "end": {
-          "line": 350,
-          "col": 88
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:rayOrigin:351",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "kind": "parameter",
-      "name": "rayOrigin",
-      "range": {
-        "start": {
-          "line": 351,
-          "col": 42
-        },
-        "end": {
-          "line": 351,
-          "col": 51
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:rayDirection:351",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "kind": "parameter",
-      "name": "rayDirection",
-      "range": {
-        "start": {
-          "line": 351,
-          "col": 59
-        },
-        "end": {
-          "line": 351,
-          "col": 71
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:tMin:352",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "kind": "parameter",
-      "name": "tMin",
-      "range": {
-        "start": {
-          "line": 352,
-          "col": 41
-        },
-        "end": {
-          "line": 352,
-          "col": 45
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:tMax:352",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "kind": "parameter",
-      "name": "tMax",
-      "range": {
-        "start": {
-          "line": 352,
-          "col": 52
-        },
-        "end": {
-          "line": 352,
-          "col": 56
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:353:45:t",
       "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:t:353",
@@ -11657,262 +11492,174 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "symbolKey": "variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:_DebugValidationMode:27:5",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "variable",
+      "name": "_DebugValidationMode",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 5
+        },
+        "end": {
+          "line": 27,
+          "col": 25
+        }
+      },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "symbolKey": "variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:_DebugLightingMode:30:5",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "variable",
+      "name": "_DebugLightingMode",
+      "range": {
+        "start": {
+          "line": 30,
+          "col": 5
+        },
+        "end": {
+          "line": 30,
+          "col": 23
+        }
+      },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "symbolKey": "variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:_DebugLightingFeatureFlags:31:5",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "variable",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 5
+        },
+        "end": {
+          "line": 31,
+          "col": 31
+        }
+      },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "symbolKey": "variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:_DebugValidateAlbedoMinLuminance:33:6",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "variable",
+      "name": "_DebugValidateAlbedoMinLuminance",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 6
+        },
+        "end": {
+          "line": 33,
+          "col": 38
+        }
+      },
+      "detail": "half",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
+      "symbolKey": "variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:_DebugValidateAlbedoMaxLuminance:34:6",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "kind": "variable",
+      "name": "_DebugValidateAlbedoMaxLuminance",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 6
+        },
+        "end": {
+          "line": 34,
+          "col": 38
+        }
+      },
+      "detail": "half",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "lightSqRadius",
-      "range": {
-        "start": {
-          "line": 350,
-          "col": 75
-        },
-        "end": {
-          "line": 350,
-          "col": 88
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius:361:40:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "lightSqRadius",
-      "range": {
-        "start": {
-          "line": 361,
-          "col": 40
-        },
-        "end": {
-          "line": 361,
-          "col": 53
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius:394:27:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "lightSqRadius",
-      "range": {
-        "start": {
-          "line": 394,
-          "col": 27
-        },
-        "end": {
-          "line": 394,
-          "col": 40
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "rayOrigin",
-      "range": {
-        "start": {
-          "line": 351,
-          "col": 42
-        },
-        "end": {
-          "line": 351,
-          "col": 51
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin:355:51:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "rayOrigin",
-      "range": {
-        "start": {
-          "line": 355,
-          "col": 51
-        },
-        "end": {
-          "line": 355,
-          "col": 60
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "rayDirection",
-      "range": {
-        "start": {
-          "line": 351,
-          "col": 59
-        },
-        "end": {
-          "line": 351,
-          "col": 71
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection:356:54:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "rayDirection",
-      "range": {
-        "start": {
-          "line": 356,
-          "col": 54
-        },
-        "end": {
-          "line": 356,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "tMin",
-      "range": {
-        "start": {
-          "line": 352,
-          "col": 41
-        },
-        "end": {
-          "line": 352,
-          "col": 45
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin:364:17:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "tMin",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 17
-        },
-        "end": {
-          "line": 364,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "tMax",
-      "range": {
-        "start": {
-          "line": 352,
-          "col": 52
-        },
-        "end": {
-          "line": 352,
-          "col": 56
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax:365:17:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
-      "name": "tMax",
-      "range": {
-        "start": {
-          "line": 365,
-          "col": 17
-        },
-        "end": {
-          "line": 365,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:353:45:t",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:353:45:t",
@@ -38337,6 +38084,305 @@
       "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:26:5:_DebugMipMapTerrainTextureMode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidationMode",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 5
+        },
+        "end": {
+          "line": 27,
+          "col": 25
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode:276:13:write",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidationMode",
+      "range": {
+        "start": {
+          "line": 276,
+          "col": 13
+        },
+        "end": {
+          "line": 276,
+          "col": 33
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:IsFogEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:27:5:_DebugValidationMode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingMode",
+      "range": {
+        "start": {
+          "line": 30,
+          "col": 5
+        },
+        "end": {
+          "line": 30,
+          "col": 23
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode:274:13:write",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingMode",
+      "range": {
+        "start": {
+          "line": 274,
+          "col": 13
+        },
+        "end": {
+          "line": 274,
+          "col": 31
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:IsFogEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:30:5:_DebugLightingMode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 5
+        },
+        "end": {
+          "line": 31,
+          "col": 31
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags:275:13:write",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 275,
+          "col": 13
+        },
+        "end": {
+          "line": 275,
+          "col": 39
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:266:IsFogEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags:285:13:write",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 285,
+          "col": 13
+        },
+        "end": {
+          "line": 285,
+          "col": 39
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:IsLightingFeatureEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags:285:51:read",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 285,
+          "col": 51
+        },
+        "end": {
+          "line": 285,
+          "col": 77
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:282:IsLightingFeatureEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags:294:12:write",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugLightingFeatureFlags",
+      "range": {
+        "start": {
+          "line": 294,
+          "col": 12
+        },
+        "end": {
+          "line": 294,
+          "col": 38
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:291:IsOnlyAOLightingFeatureEnabled",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:31:5:_DebugLightingFeatureFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidateAlbedoMinLuminance",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 6
+        },
+        "end": {
+          "line": 33,
+          "col": 38
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance:89:21:read",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidateAlbedoMinLuminance",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 21
+        },
+        "end": {
+          "line": 89,
+          "col": 53
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:CalculateValidationAlbedo",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:33:6:_DebugValidateAlbedoMinLuminance",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidateAlbedoMaxLuminance",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 6
+        },
+        "end": {
+          "line": 34,
+          "col": 38
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance:93:26:read",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl",
+      "name": "_DebugValidateAlbedoMaxLuminance",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 26
+        },
+        "end": {
+          "line": 93,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:85:CalculateValidationAlbedo",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/Debug/DebuggingCommon.hlsl:34:6:_DebugValidateAlbedoMaxLuminance",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

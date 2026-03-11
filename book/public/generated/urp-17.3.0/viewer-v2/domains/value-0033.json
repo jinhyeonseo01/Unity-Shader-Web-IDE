@@ -1,245 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0033",
-  "symbolCount": 333,
-  "referenceCount": 1225,
+  "symbolCount": 339,
+  "referenceCount": 1221,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "symbolKey": "variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:Attributes:309:26",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "variable",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 309,
-          "col": 26
-        },
-        "end": {
-          "line": 309,
-          "col": 36
-        }
-      },
-      "detail": "VertexPositionInputs",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:10:SplatmapVert",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VertexPositionInputs",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "symbolKey": "variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:viewDirWS:326:15",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "variable",
-      "name": "viewDirWS",
-      "range": {
-        "start": {
-          "line": 326,
-          "col": 15
-        },
-        "end": {
-          "line": 326,
-          "col": 24
-        }
-      },
-      "detail": "half3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:10:SplatmapVert",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "symbolKey": "variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:vertexTangent:327:16",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "variable",
-      "name": "vertexTangent",
-      "range": {
-        "start": {
-          "line": 327,
-          "col": 16
-        },
-        "end": {
-          "line": 327,
-          "col": 29
-        }
-      },
-      "detail": "float4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:10:SplatmapVert",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "symbolKey": "variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:normalInput:328:28",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "variable",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 328,
-          "col": 28
-        },
-        "end": {
-          "line": 328,
-          "col": 39
-        }
-      },
-      "detail": "VertexNormalInputs",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:10:SplatmapVert",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VertexNormalInputs",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "symbolKey": "variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:fogFactor:338:10",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "variable",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 338,
-          "col": 10
-        },
-        "end": {
-          "line": 338,
-          "col": 19
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:10:SplatmapVert",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "symbolKey": "function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:ComputeMasks:void ComputeMasks(out half4 masks[4], half4 hasMask, Varyings IN)",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "function",
-      "name": "ComputeMasks",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 6
-        },
-        "end": {
-          "line": 360,
-          "col": 18
-        }
-      },
-      "detail": "void",
-      "signature": "void ComputeMasks(out half4 masks[4], half4 hasMask, Varyings IN)",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:ComputeMasks",
-      "signatureHash": "h58117b33",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:void",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "symbolKey": "parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:ComputeMasks:masks:360",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "kind": "parameter",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 29
-        },
-        "end": {
-          "line": 360,
-          "col": 34
-        }
-      },
-      "detail": "out half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:45:hasMask",
       "symbolKey": "parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:ComputeMasks:hasMask:360",
@@ -10997,1412 +10766,438 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 309,
-          "col": 26
-        },
-        "end": {
-          "line": 309,
-          "col": 36
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:326:57:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:output:33:14",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "output",
       "range": {
         "start": {
-          "line": 326,
-          "col": 57
+          "line": 33,
+          "col": 14
         },
         "end": {
-          "line": 326,
-          "col": 67
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:335:20:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 335,
+          "line": 33,
           "col": 20
+        }
+      },
+      "detail": "Varyings",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:10:Vertex",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:positionOS:39:12",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 12
         },
         "end": {
-          "line": 335,
+          "line": 39,
+          "col": 22
+        }
+      },
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:10:Vertex",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:vertexInput:66:30",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 66,
           "col": 30
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:335:87:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 335,
-          "col": 87
         },
         "end": {
-          "line": 335,
-          "col": 97
+          "line": 66,
+          "col": 41
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "VertexPositionInputs",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:10:Vertex",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:VertexPositionInputs",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:340:38:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_ScreenToWorld:82:10",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_ScreenToWorld",
       "range": {
         "start": {
-          "line": 340,
-          "col": 38
+          "line": 82,
+          "col": 10
         },
         "end": {
-          "line": 340,
-          "col": 48
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:345:56:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 345,
-          "col": 56
-        },
-        "end": {
-          "line": 345,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:350:20:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 350,
-          "col": 20
-        },
-        "end": {
-          "line": 350,
-          "col": 30
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:351:17:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 351,
-          "col": 17
-        },
-        "end": {
-          "line": 351,
-          "col": 27
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes:354:40:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "Attributes",
-      "range": {
-        "start": {
-          "line": 354,
-          "col": 40
-        },
-        "end": {
-          "line": 354,
-          "col": 50
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:309:26:Attributes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "viewDirWS",
-      "range": {
-        "start": {
-          "line": 326,
-          "col": 15
-        },
-        "end": {
-          "line": 326,
+          "line": 82,
           "col": 24
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS:330:48:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "viewDirWS",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightPosWS:84:8",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightPosWS",
       "range": {
         "start": {
-          "line": 330,
-          "col": 48
+          "line": 84,
+          "col": 8
         },
         "end": {
-          "line": 330,
-          "col": 57
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS:331:50:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "viewDirWS",
-      "range": {
-        "start": {
-          "line": 331,
-          "col": 50
-        },
-        "end": {
-          "line": 331,
-          "col": 59
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS:332:54:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "viewDirWS",
-      "range": {
-        "start": {
-          "line": 332,
-          "col": 54
-        },
-        "end": {
-          "line": 332,
-          "col": 63
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:326:15:viewDirWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "vertexTangent",
-      "range": {
-        "start": {
-          "line": 327,
-          "col": 16
-        },
-        "end": {
-          "line": 327,
-          "col": 29
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent:328:76:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "vertexTangent",
-      "range": {
-        "start": {
-          "line": 328,
-          "col": 76
-        },
-        "end": {
-          "line": 328,
-          "col": 89
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:16:vertexTangent",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 328,
-          "col": 28
-        },
-        "end": {
-          "line": 328,
-          "col": 39
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput:330:26:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 330,
-          "col": 26
-        },
-        "end": {
-          "line": 330,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput:331:27:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 331,
-          "col": 27
-        },
-        "end": {
-          "line": 331,
-          "col": 38
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput:332:29:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 332,
-          "col": 29
-        },
-        "end": {
-          "line": 332,
-          "col": 40
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:328:28:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 338,
-          "col": 10
-        },
-        "end": {
-          "line": 338,
+          "line": 84,
           "col": 19
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor:340:9:write",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "fogFactor",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightColor:85:7",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightColor",
       "range": {
         "start": {
-          "line": 340,
-          "col": 9
+          "line": 85,
+          "col": 7
         },
         "end": {
-          "line": 340,
+          "line": 85,
           "col": 18
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor:344:39:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "fogFactor",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightAttenuation:86:7",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightAttenuation",
       "range": {
         "start": {
-          "line": 344,
-          "col": 39
+          "line": 86,
+          "col": 7
         },
         "end": {
-          "line": 344,
-          "col": 48
+          "line": 86,
+          "col": 24
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor:347:23:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "fogFactor",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightDirection:87:7",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightDirection",
       "range": {
         "start": {
-          "line": 347,
-          "col": 23
+          "line": 87,
+          "col": 7
         },
         "end": {
-          "line": 347,
-          "col": 32
+          "line": 87,
+          "col": 22
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:338:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "symbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "ComputeMasks",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightOcclusionProbInfo:88:7",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightOcclusionProbInfo",
       "range": {
         "start": {
-          "line": 360,
-          "col": 6
+          "line": 88,
+          "col": 7
         },
         "end": {
-          "line": 360,
-          "col": 18
+          "line": 88,
+          "col": 30
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "resolvedOverloadKey": "h58117b33",
-      "branchState": "unknown"
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks:413:5:call",
-      "symbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "ComputeMasks",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightFlags:89:5",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightFlags",
       "range": {
         "start": {
-          "line": 413,
+          "line": 89,
           "col": 5
         },
         "end": {
-          "line": 413,
-          "col": 17
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:413:5:ComputeMasks",
-      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:6:ComputeMasks",
-      "resolvedOverloadKey": "h58117b33",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 29
-        },
-        "end": {
-          "line": 360,
-          "col": 34
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:362:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 362,
-          "col": 5
-        },
-        "end": {
-          "line": 362,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:363:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 363,
-          "col": 5
-        },
-        "end": {
-          "line": 363,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:364:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 5
-        },
-        "end": {
-          "line": 364,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:365:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 365,
-          "col": 5
-        },
-        "end": {
-          "line": 365,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:368:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 368,
-          "col": 5
-        },
-        "end": {
-          "line": 368,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:368:21:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 368,
-          "col": 21
-        },
-        "end": {
-          "line": 368,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:369:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 369,
-          "col": 5
-        },
-        "end": {
-          "line": 369,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:369:21:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 369,
-          "col": 21
-        },
-        "end": {
-          "line": 369,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:370:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 370,
-          "col": 5
-        },
-        "end": {
-          "line": 370,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:370:21:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 370,
-          "col": 21
-        },
-        "end": {
-          "line": 370,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:371:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 371,
-          "col": 5
-        },
-        "end": {
-          "line": 371,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:371:21:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 371,
-          "col": 21
-        },
-        "end": {
-          "line": 371,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:374:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 374,
-          "col": 5
-        },
-        "end": {
-          "line": 374,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:375:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 375,
-          "col": 5
-        },
-        "end": {
-          "line": 375,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:376:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 376,
-          "col": 5
-        },
-        "end": {
-          "line": 376,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:377:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 377,
-          "col": 5
-        },
-        "end": {
-          "line": 377,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:378:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 378,
-          "col": 5
-        },
-        "end": {
-          "line": 378,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:379:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 379,
-          "col": 5
-        },
-        "end": {
-          "line": 379,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:380:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 380,
-          "col": 5
-        },
-        "end": {
-          "line": 380,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:381:5:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 381,
-          "col": 5
-        },
-        "end": {
-          "line": 381,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:ComputeMasks",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:412:11:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 412,
-          "col": 11
-        },
-        "end": {
-          "line": 412,
+          "line": 89,
           "col": 16
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:413:18:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_ShadowLightIndex:90:5",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_ShadowLightIndex",
       "range": {
         "start": {
-          "line": 413,
-          "col": 18
+          "line": 90,
+          "col": 5
         },
         "end": {
-          "line": 413,
-          "col": 23
+          "line": 90,
+          "col": 22
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:422:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_LightLayerMask:91:6",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_LightLayerMask",
       "range": {
         "start": {
-          "line": 422,
-          "col": 46
+          "line": 91,
+          "col": 6
         },
         "end": {
-          "line": 422,
-          "col": 51
+          "line": 91,
+          "col": 21
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:435:34:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "symbolKey": "variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:_CookieLightIndex:92:5",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "kind": "variable",
+      "name": "_CookieLightIndex",
       "range": {
         "start": {
-          "line": 435,
-          "col": 34
+          "line": 92,
+          "col": 5
         },
         "end": {
-          "line": 435,
-          "col": 39
+          "line": 92,
+          "col": 22
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:435:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 435,
-          "col": 46
-        },
-        "end": {
-          "line": 435,
-          "col": 51
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:435:58:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 435,
-          "col": 58
-        },
-        "end": {
-          "line": 435,
-          "col": 63
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:435:70:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 435,
-          "col": 70
-        },
-        "end": {
-          "line": 435,
-          "col": 75
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:439:32:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 439,
-          "col": 32
-        },
-        "end": {
-          "line": 439,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:439:44:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 439,
-          "col": 44
-        },
-        "end": {
-          "line": 439,
-          "col": 49
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:439:56:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 439,
-          "col": 56
-        },
-        "end": {
-          "line": 439,
-          "col": 61
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:439:68:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 439,
-          "col": 68
-        },
-        "end": {
-          "line": 439,
-          "col": 73
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:443:33:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 443,
-          "col": 33
-        },
-        "end": {
-          "line": 443,
-          "col": 38
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:443:45:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 443,
-          "col": 45
-        },
-        "end": {
-          "line": 443,
-          "col": 50
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:443:57:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 443,
-          "col": 57
-        },
-        "end": {
-          "line": 443,
-          "col": 62
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks:443:69:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "name": "masks",
-      "range": {
-        "start": {
-          "line": 443,
-          "col": 69
-        },
-        "end": {
-          "line": 443,
-          "col": 74
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:29:masks",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:45:hasMask",
       "symbolId": "symv2gen:parameter:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:360:45:hasMask",
@@ -39172,6 +37967,1317 @@
       "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:28:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 14
+        },
+        "end": {
+          "line": 33,
+          "col": 20
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:36:39:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 39
+        },
+        "end": {
+          "line": 36,
+          "col": 45
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:37:43:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 37,
+          "col": 43
+        },
+        "end": {
+          "line": 37,
+          "col": 49
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:58:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 9
+        },
+        "end": {
+          "line": 58,
+          "col": 15
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:63:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 9
+        },
+        "end": {
+          "line": 63,
+          "col": 15
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:67:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 67,
+          "col": 9
+        },
+        "end": {
+          "line": 67,
+          "col": 15
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:70:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 5
+        },
+        "end": {
+          "line": 70,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:70:23:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 23
+        },
+        "end": {
+          "line": 70,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:72:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 5
+        },
+        "end": {
+          "line": 72,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:72:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 26
+        },
+        "end": {
+          "line": 72,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:72:73:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 73
+        },
+        "end": {
+          "line": 72,
+          "col": 79
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:74:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 5
+        },
+        "end": {
+          "line": 74,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:74:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 26
+        },
+        "end": {
+          "line": 74,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:74:59:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 59
+        },
+        "end": {
+          "line": 74,
+          "col": 65
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:77:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 77,
+          "col": 5
+        },
+        "end": {
+          "line": 77,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:77:55:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 77,
+          "col": 55
+        },
+        "end": {
+          "line": 77,
+          "col": 61
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output:79:12:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 12
+        },
+        "end": {
+          "line": 79,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:33:14:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 12
+        },
+        "end": {
+          "line": 39,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:45:23:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 23
+        },
+        "end": {
+          "line": 45,
+          "col": 33
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:48:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 9
+        },
+        "end": {
+          "line": 48,
+          "col": 19
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:48:69:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 69
+        },
+        "end": {
+          "line": 48,
+          "col": 79
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:49:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 9
+        },
+        "end": {
+          "line": 49,
+          "col": 19
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:49:36:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 36
+        },
+        "end": {
+          "line": 49,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:52:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 9
+        },
+        "end": {
+          "line": 52,
+          "col": 19
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:52:27:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 27
+        },
+        "end": {
+          "line": 52,
+          "col": 37
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:58:36:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 36
+        },
+        "end": {
+          "line": 58,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:63:36:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 36
+        },
+        "end": {
+          "line": 63,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS:66:68:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "positionOS",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 68
+        },
+        "end": {
+          "line": 66,
+          "col": 78
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:39:12:positionOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 30
+        },
+        "end": {
+          "line": 66,
+          "col": 41
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput:67:29:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 67,
+          "col": 29
+        },
+        "end": {
+          "line": 67,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:66:30:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_ScreenToWorld",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 10
+        },
+        "end": {
+          "line": 82,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld:284:24:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_ScreenToWorld",
+      "range": {
+        "start": {
+          "line": 284,
+          "col": 24
+        },
+        "end": {
+          "line": 284,
+          "col": 38
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:246:DeferredShading",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:82:10:_ScreenToWorld",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightPosWS",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 8
+        },
+        "end": {
+          "line": 84,
+          "col": 19
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS:224:23:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightPosWS",
+      "range": {
+        "start": {
+          "line": 224,
+          "col": 23
+        },
+        "end": {
+          "line": 224,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:84:8:_LightPosWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightColor",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 7
+        },
+        "end": {
+          "line": 85,
+          "col": 18
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor:203:32:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightColor",
+      "range": {
+        "start": {
+          "line": 203,
+          "col": 32
+        },
+        "end": {
+          "line": 203,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor:226:30:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightColor",
+      "range": {
+        "start": {
+          "line": 226,
+          "col": 30
+        },
+        "end": {
+          "line": 226,
+          "col": 41
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:85:7:_LightColor",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightAttenuation",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 7
+        },
+        "end": {
+          "line": 86,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation:227:29:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightAttenuation",
+      "range": {
+        "start": {
+          "line": 227,
+          "col": 29
+        },
+        "end": {
+          "line": 227,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:86:7:_LightAttenuation",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightDirection",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 7
+        },
+        "end": {
+          "line": 87,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection:200:36:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightDirection",
+      "range": {
+        "start": {
+          "line": 200,
+          "col": 36
+        },
+        "end": {
+          "line": 200,
+          "col": 51
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection:209:104:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightDirection",
+      "range": {
+        "start": {
+          "line": 209,
+          "col": 104
+        },
+        "end": {
+          "line": 209,
+          "col": 119
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection:228:31:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightDirection",
+      "range": {
+        "start": {
+          "line": 228,
+          "col": 31
+        },
+        "end": {
+          "line": 228,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:87:7:_LightDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightOcclusionProbInfo",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 7
+        },
+        "end": {
+          "line": 88,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo:209:133:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightOcclusionProbInfo",
+      "range": {
+        "start": {
+          "line": 209,
+          "col": 133
+        },
+        "end": {
+          "line": 209,
+          "col": 156
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo:229:36:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightOcclusionProbInfo",
+      "range": {
+        "start": {
+          "line": 229,
+          "col": 36
+        },
+        "end": {
+          "line": 229,
+          "col": 59
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:88:7:_LightOcclusionProbInfo",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightFlags",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 5
+        },
+        "end": {
+          "line": 89,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags:230:23:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightFlags",
+      "range": {
+        "start": {
+          "line": 230,
+          "col": 23
+        },
+        "end": {
+          "line": 230,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags:268:19:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightFlags",
+      "range": {
+        "start": {
+          "line": 268,
+          "col": 19
+        },
+        "end": {
+          "line": 268,
+          "col": 30
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:246:DeferredShading",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:89:5:_LightFlags",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_ShadowLightIndex",
+      "range": {
+        "start": {
+          "line": 90,
+          "col": 5
+        },
+        "end": {
+          "line": 90,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex:209:74:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_ShadowLightIndex",
+      "range": {
+        "start": {
+          "line": 209,
+          "col": 74
+        },
+        "end": {
+          "line": 209,
+          "col": 91
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex:232:105:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_ShadowLightIndex",
+      "range": {
+        "start": {
+          "line": 232,
+          "col": 105
+        },
+        "end": {
+          "line": 232,
+          "col": 122
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:90:5:_ShadowLightIndex",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightLayerMask",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 6
+        },
+        "end": {
+          "line": 91,
+          "col": 21
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask:175:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_LightLayerMask",
+      "range": {
+        "start": {
+          "line": 175,
+          "col": 26
+        },
+        "end": {
+          "line": 175,
+          "col": 41
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:91:6:_LightLayerMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_CookieLightIndex",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 5
+        },
+        "end": {
+          "line": 92,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex:217:77:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_CookieLightIndex",
+      "range": {
+        "start": {
+          "line": 217,
+          "col": 77
+        },
+        "end": {
+          "line": 217,
+          "col": 94
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex:238:73:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "_CookieLightIndex",
+      "range": {
+        "start": {
+          "line": 238,
+          "col": 73
+        },
+        "end": {
+          "line": 238,
+          "col": 90
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:169:GetStencilLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Utils/StencilDeferred.hlsl:92:5:_CookieLightIndex",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

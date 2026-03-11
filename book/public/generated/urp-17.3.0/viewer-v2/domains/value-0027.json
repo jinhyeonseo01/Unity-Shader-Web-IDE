@@ -1,146 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0027",
-  "symbolCount": 344,
-  "referenceCount": 1163,
+  "symbolCount": 350,
+  "referenceCount": 1156,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:output:90:22",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "kind": "variable",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 90,
-          "col": 22
-        },
-        "end": {
-          "line": 90,
-          "col": 28
-        }
-      },
-      "detail": "VaryingsParticle",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VaryingsParticle",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:vertexInput:96:26",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "kind": "variable",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 96,
-          "col": 26
-        },
-        "end": {
-          "line": 96,
-          "col": 37
-        }
-      },
-      "detail": "VertexPositionInputs",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VertexPositionInputs",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:normalInput:97:24",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "kind": "variable",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 97,
-          "col": 24
-        },
-        "end": {
-          "line": 97,
-          "col": 35
-        }
-      },
-      "detail": "VertexNormalInputs",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VertexNormalInputs",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:fogFactor:99:10",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "kind": "variable",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 99,
-          "col": 10
-        },
-        "end": {
-          "line": 99,
-          "col": 19
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:110:11:viewDirWS",
       "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:viewDirWS:110:11",
@@ -11360,768 +11228,339 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kUnusedFloat4:218:16",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kUnusedFloat4",
+      "range": {
+        "start": {
+          "line": 218,
+          "col": 16
+        },
+        "end": {
+          "line": 218,
+          "col": 29
+        }
+      },
+      "detail": "FxaaFloat4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:fxaaConsolePos:220:16",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "fxaaConsolePos",
+      "range": {
+        "start": {
+          "line": 220,
+          "col": 16
+        },
+        "end": {
+          "line": 220,
+          "col": 30
+        }
+      },
+      "detail": "FxaaFloat4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kFxaaConsoleRcpFrameOpt:221:16",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kFxaaConsoleRcpFrameOpt",
+      "range": {
+        "start": {
+          "line": 221,
+          "col": 16
+        },
+        "end": {
+          "line": 221,
+          "col": 39
+        }
+      },
+      "detail": "FxaaFloat4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kFxaaConsoleRcpFrameOpt2:222:16",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kFxaaConsoleRcpFrameOpt2",
+      "range": {
+        "start": {
+          "line": 222,
+          "col": 16
+        },
+        "end": {
+          "line": 222,
+          "col": 40
+        }
+      },
+      "detail": "FxaaFloat4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kFxaaConsoleEdgeSharpness:223:15",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kFxaaConsoleEdgeSharpness",
+      "range": {
+        "start": {
+          "line": 223,
+          "col": 15
+        },
+        "end": {
+          "line": 223,
+          "col": 40
+        }
+      },
+      "detail": "FxaaFloat",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kFxaaConsoleEdgeThreshold:224:15",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kFxaaConsoleEdgeThreshold",
+      "range": {
+        "start": {
+          "line": 224,
+          "col": 15
+        },
+        "end": {
+          "line": 224,
+          "col": 40
+        }
+      },
+      "detail": "FxaaFloat",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:kFxaaConsoleEdgeThresholdMin:225:15",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "kFxaaConsoleEdgeThresholdMin",
+      "range": {
+        "start": {
+          "line": 225,
+          "col": 15
+        },
+        "end": {
+          "line": 225,
+          "col": 43
+        }
+      },
+      "detail": "FxaaFloat",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/Common.hlsl:fxaaHDROutputPaperWhiteNits:226:16",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "kind": "variable",
+      "name": "fxaaHDROutputPaperWhiteNits",
+      "range": {
+        "start": {
+          "line": 226,
+          "col": 16
+        },
+        "end": {
+          "line": 226,
+          "col": 43
+        }
+      },
+      "detail": "FxaaFloat2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:7:ApplyFXAA",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:FxaaFloat2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:9:16:_SourceSize",
+      "symbolKey": "variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:_SourceSize:9:16",
+      "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "kind": "variable",
+      "name": "_SourceSize",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 16
+        },
+        "end": {
+          "line": 9,
+          "col": 27
+        }
+      },
+      "detail": "float4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15:FragEASU",
+      "symbolKey": "function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:FragEASU:half4 FragEASU(Varyings input) : SV_Target",
+      "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "kind": "function",
+      "name": "FragEASU",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 15
+        },
+        "end": {
+          "line": 16,
+          "col": 23
+        }
+      },
+      "detail": "half4",
+      "signature": "half4 FragEASU(Varyings input) : SV_Target",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:FragEASU",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:FragEASU",
+      "signatureHash": "h6581d8c7",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 90,
-          "col": 22
-        },
-        "end": {
-          "line": 90,
-          "col": 28
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:93:39:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 93,
-          "col": 39
-        },
-        "end": {
-          "line": 93,
-          "col": 45
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:94:43:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 94,
-          "col": 43
-        },
-        "end": {
-          "line": 94,
-          "col": 49
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:105:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 105,
-          "col": 5
-        },
-        "end": {
-          "line": 105,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:106:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 106,
-          "col": 5
-        },
-        "end": {
-          "line": 106,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:107:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 107,
-          "col": 5
-        },
-        "end": {
-          "line": 107,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:108:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 108,
-          "col": 5
-        },
-        "end": {
-          "line": 108,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:113:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 113,
-          "col": 5
-        },
-        "end": {
-          "line": 113,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:114:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 114,
-          "col": 5
-        },
-        "end": {
-          "line": 114,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:115:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 115,
-          "col": 5
-        },
-        "end": {
-          "line": 115,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:117:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 5
-        },
-        "end": {
-          "line": 117,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:118:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 118,
-          "col": 5
-        },
-        "end": {
-          "line": 118,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:123:26:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 123,
-          "col": 26
-        },
-        "end": {
-          "line": 123,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:123:43:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 123,
-          "col": 43
-        },
-        "end": {
-          "line": 123,
-          "col": 49
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:125:26:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 125,
-          "col": 26
-        },
-        "end": {
-          "line": 125,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:125:43:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 125,
-          "col": 43
-        },
-        "end": {
-          "line": 125,
-          "col": 49
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:128:26:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 128,
-          "col": 26
-        },
-        "end": {
-          "line": 128,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:132:5:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 132,
-          "col": 5
-        },
-        "end": {
-          "line": 132,
-          "col": 11
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:135:12:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "output",
-      "range": {
-        "start": {
-          "line": 135,
-          "col": 12
-        },
-        "end": {
-          "line": 135,
-          "col": 18
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 96,
-          "col": 26
-        },
-        "end": {
-          "line": 96,
-          "col": 37
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:101:34:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 101,
-          "col": 34
-        },
-        "end": {
-          "line": 101,
-          "col": 45
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:105:29:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 105,
-          "col": 29
-        },
-        "end": {
-          "line": 105,
-          "col": 40
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:107:22:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 107,
-          "col": 22
-        },
-        "end": {
-          "line": 107,
-          "col": 33
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:110:53:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 110,
-          "col": 53
-        },
-        "end": {
-          "line": 110,
-          "col": 64
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:132:32:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "vertexInput",
-      "range": {
-        "start": {
-          "line": 132,
-          "col": 32
-        },
-        "end": {
-          "line": 132,
-          "col": 43
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 97,
-          "col": 24
-        },
-        "end": {
-          "line": 97,
-          "col": 35
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:113:29:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 113,
-          "col": 29
-        },
-        "end": {
-          "line": 113,
-          "col": 40
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:114:30:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 114,
-          "col": 30
-        },
-        "end": {
-          "line": 114,
-          "col": 41
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:115:32:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 115,
-          "col": 32
-        },
-        "end": {
-          "line": 115,
-          "col": 43
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:117:29:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "normalInput",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 29
-        },
-        "end": {
-          "line": 117,
-          "col": 40
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 99,
-          "col": 10
-        },
-        "end": {
-          "line": 99,
-          "col": 19
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor:101:5:write",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 101,
-          "col": 5
-        },
-        "end": {
-          "line": 101,
-          "col": 14
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor:106:27:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
-      "name": "fogFactor",
-      "range": {
-        "start": {
-          "line": 106,
-          "col": 27
-        },
-        "end": {
-          "line": 106,
-          "col": 36
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:110:11:viewDirWS",
       "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:110:11:viewDirWS",
@@ -38110,6 +37549,604 @@
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:217:13:tex",
       "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kUnusedFloat4",
+      "range": {
+        "start": {
+          "line": 218,
+          "col": 16
+        },
+        "end": {
+          "line": 218,
+          "col": 29
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4:248:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kUnusedFloat4",
+      "range": {
+        "start": {
+          "line": 248,
+          "col": 9
+        },
+        "end": {
+          "line": 248,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4:255:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kUnusedFloat4",
+      "range": {
+        "start": {
+          "line": 255,
+          "col": 9
+        },
+        "end": {
+          "line": 255,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:218:16:kUnusedFloat4",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaConsolePos",
+      "range": {
+        "start": {
+          "line": 220,
+          "col": 16
+        },
+        "end": {
+          "line": 220,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos:229:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaConsolePos",
+      "range": {
+        "start": {
+          "line": 229,
+          "col": 5
+        },
+        "end": {
+          "line": 229,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos:241:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaConsolePos",
+      "range": {
+        "start": {
+          "line": 241,
+          "col": 9
+        },
+        "end": {
+          "line": 241,
+          "col": 23
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:220:16:fxaaConsolePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt",
+      "range": {
+        "start": {
+          "line": 221,
+          "col": 16
+        },
+        "end": {
+          "line": 221,
+          "col": 39
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt:230:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt",
+      "range": {
+        "start": {
+          "line": 230,
+          "col": 5
+        },
+        "end": {
+          "line": 230,
+          "col": 28
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt:246:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt",
+      "range": {
+        "start": {
+          "line": 246,
+          "col": 9
+        },
+        "end": {
+          "line": 246,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:221:16:kFxaaConsoleRcpFrameOpt",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt2",
+      "range": {
+        "start": {
+          "line": 222,
+          "col": 16
+        },
+        "end": {
+          "line": 222,
+          "col": 40
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2:231:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt2",
+      "range": {
+        "start": {
+          "line": 231,
+          "col": 5
+        },
+        "end": {
+          "line": 231,
+          "col": 29
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2:247:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleRcpFrameOpt2",
+      "range": {
+        "start": {
+          "line": 247,
+          "col": 9
+        },
+        "end": {
+          "line": 247,
+          "col": 33
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:222:16:kFxaaConsoleRcpFrameOpt2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeSharpness",
+      "range": {
+        "start": {
+          "line": 223,
+          "col": 15
+        },
+        "end": {
+          "line": 223,
+          "col": 40
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness:232:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeSharpness",
+      "range": {
+        "start": {
+          "line": 232,
+          "col": 5
+        },
+        "end": {
+          "line": 232,
+          "col": 30
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness:252:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeSharpness",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 9
+        },
+        "end": {
+          "line": 252,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:223:15:kFxaaConsoleEdgeSharpness",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThreshold",
+      "range": {
+        "start": {
+          "line": 224,
+          "col": 15
+        },
+        "end": {
+          "line": 224,
+          "col": 40
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold:233:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThreshold",
+      "range": {
+        "start": {
+          "line": 233,
+          "col": 5
+        },
+        "end": {
+          "line": 233,
+          "col": 30
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold:253:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThreshold",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 9
+        },
+        "end": {
+          "line": 253,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:224:15:kFxaaConsoleEdgeThreshold",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThresholdMin",
+      "range": {
+        "start": {
+          "line": 225,
+          "col": 15
+        },
+        "end": {
+          "line": 225,
+          "col": 43
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin:234:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThresholdMin",
+      "range": {
+        "start": {
+          "line": 234,
+          "col": 5
+        },
+        "end": {
+          "line": 234,
+          "col": 33
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin:254:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "kFxaaConsoleEdgeThresholdMin",
+      "range": {
+        "start": {
+          "line": 254,
+          "col": 9
+        },
+        "end": {
+          "line": 254,
+          "col": 37
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:225:15:kFxaaConsoleEdgeThresholdMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaHDROutputPaperWhiteNits",
+      "range": {
+        "start": {
+          "line": 226,
+          "col": 16
+        },
+        "end": {
+          "line": 226,
+          "col": 43
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits:236:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaHDROutputPaperWhiteNits",
+      "range": {
+        "start": {
+          "line": 236,
+          "col": 5
+        },
+        "end": {
+          "line": 236,
+          "col": 32
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits:256:9:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "fxaaHDROutputPaperWhiteNits",
+      "range": {
+        "start": {
+          "line": 256,
+          "col": 9
+        },
+        "end": {
+          "line": 256,
+          "col": 36
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/Common.hlsl:226:16:fxaaHDROutputPaperWhiteNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:9:16:_SourceSize",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:9:16:_SourceSize",
+      "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "name": "_SourceSize",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 16
+        },
+        "end": {
+          "line": 9,
+          "col": 27
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:9:16:_SourceSize",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15:FragEASU",
+      "symbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15:FragEASU",
+      "fileId": "<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader",
+      "name": "FragEASU",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 15
+        },
+        "end": {
+          "line": 16,
+          "col": 23
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:FragEASU",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/PostProcessing/EdgeAdaptiveSpatialUpsampling.shader:16:15:FragEASU",
+      "resolvedOverloadKey": "h6581d8c7",
       "branchState": "unknown"
     }
   ]

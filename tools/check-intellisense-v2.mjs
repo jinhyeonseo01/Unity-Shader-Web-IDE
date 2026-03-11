@@ -56,6 +56,14 @@ function countMissing(items, fieldName) {
   return missing;
 }
 
+function isCallableSymbolKind(kind) {
+  return kind === "function" || kind === "intrinsic" || kind === "macro";
+}
+
+function formatReferenceExample(reference) {
+  return `${reference.name}@${reference.fileId}:${reference.range?.start?.line || 0}:${reference.range?.start?.col || 0}`;
+}
+
 async function verifyRuntimeSource(repoRoot) {
   const semanticPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "semantic-token-resolver.ts");
   const semanticScannerPath = path.join(
@@ -95,6 +103,7 @@ async function verifyRuntimeSource(repoRoot) {
   const runtimeTracePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "runtime-trace.ts");
   const lsClientPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "client.ts");
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
+  const generatorPath = path.join(repoRoot, "tools", "generate-shader-viewer-index-v2.mjs");
   const symbolIndexLoaderPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader.ts");
   const symbolIndexLoaderSharedPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-shared.ts");
   const symbolIndexLoaderCheckpointPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-checkpoint.ts");
@@ -155,6 +164,7 @@ async function verifyRuntimeSource(repoRoot) {
   const runtimeTraceSource = await fs.readFile(runtimeTracePath, "utf8");
   const lsClientSource = await fs.readFile(lsClientPath, "utf8");
   const protocolSource = await fs.readFile(protocolPath, "utf8");
+  const generatorSource = await fs.readFile(generatorPath, "utf8");
   const symbolIndexLoaderSource = await fs.readFile(symbolIndexLoaderPath, "utf8");
   const symbolIndexLoaderSharedSource = await fs.readFile(symbolIndexLoaderSharedPath, "utf8");
   const symbolIndexLoaderCheckpointSource = await fs.readFile(symbolIndexLoaderCheckpointPath, "utf8");
@@ -258,8 +268,25 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     parserUsageSource.includes("function resolveUsageSymbol(")
       && parserUsageSource.includes("function inferAccessMode(")
-      && parserUsageSource.includes("const IDENTIFIER_SKIP_SET"),
+      && parserUsageSource.includes("const IDENTIFIER_SKIP_SET")
+      && parserUsageSource.includes("function isCallableSymbolKind("),
     "hlsl-parser-usage.ts must own identifier scan, scope lookup, and usage resolution helpers",
+  );
+  assert(
+    parserSource.includes("signatureHash: hashString(line.trim())")
+      && parserSource.includes("accessMode === \"call\" && !isCallableSymbolKind(resolved.kind)")
+      && parserUsageSource.includes("kind === \"macro\""),
+    "runtime parser must hash macro symbols at creation time and skip non-callable call references",
+  );
+  assert(
+    parseDocumentSource.includes("resolvedOverloadKey: reference.resolvedOverloadKey || target?.signatureHash || null"),
+    "parse-document.ts must keep callable overload-key normalization from target signature hashes",
+  );
+  assert(
+    generatorSource.includes("signatureHash: hashString(trimmed)")
+      && generatorSource.includes("return kind === \"function\" || kind === \"intrinsic\" || kind === \"macro\";")
+      && generatorSource.includes("accessMode === \"call\" && !isCallableSymbolKind(resolved.kind)"),
+    "generator fallback scan must hash macro symbols and skip non-callable call references",
   );
   assert(
     preprocessSource.includes("externalDefines")
@@ -743,8 +770,14 @@ async function verifyVersion(generatedRoot, versionDir, repoRoot) {
   }
   const publicRoot = path.resolve(generatedRoot, "..");
 
-  const valueDomain = await loadDomainPayload(publicRoot, manifest.domainIndexPaths.value);
-  const macroDomain = await loadDomainPayload(publicRoot, manifest.domainIndexPaths.macro);
+  const domainPayloads = Object.fromEntries(await Promise.all(
+    DOMAIN_KINDS.map(async (domain) => [domain, await loadDomainPayload(publicRoot, manifest.domainIndexPaths[domain])]),
+  ));
+  const valueDomain = domainPayloads.value;
+  const macroDomain = domainPayloads.macro;
+  const allSymbols = Object.values(domainPayloads).flatMap((domain) => domain.symbols);
+  const allReferences = Object.values(domainPayloads).flatMap((domain) => domain.references);
+  const symbolById = new Map(allSymbols.map((symbol) => [symbol.symbolId, symbol]));
 
   const valueRefKinds = collectRefKindCounts(valueDomain.references);
   const macroRefKinds = collectRefKindCounts(macroDomain.references);
@@ -768,20 +801,61 @@ async function verifyVersion(generatedRoot, versionDir, repoRoot) {
   const overloadNames = [...overloadedByName.entries()].filter(([, signatures]) => signatures.size > 1);
   assert(overloadNames.length > 0, `at least one overloaded function set is required (${versionDir})`);
 
-  const symbolKeyMissing = countMissing(valueDomain.symbols, "symbolKey");
-  assert(symbolKeyMissing === 0, `all value-domain symbols must define symbolKey (${versionDir})`);
+  for (const domain of DOMAIN_KINDS) {
+    const symbolKeyMissing = countMissing(domainPayloads[domain].symbols, "symbolKey");
+    assert(symbolKeyMissing === 0, `all ${domain}-domain symbols must define symbolKey (${versionDir})`);
+  }
 
-  const callRefs = valueDomain.references.filter((ref) => ref.refKind === "call");
-  const unresolvedCallRefs = callRefs.filter((ref) => !ref.resolvedSymbolId || !ref.resolvedOverloadKey);
-  assert(unresolvedCallRefs.length < callRefs.length, `call references must include resolved metadata (${versionDir})`);
+  const callRefs = allReferences.filter((ref) => ref.refKind === "call");
+  const missingTargetCallRefs = callRefs.filter((ref) => {
+    const targetId = String(ref.resolvedSymbolId || ref.symbolId || "").trim();
+    return !targetId || !symbolById.has(targetId);
+  });
+  assert(
+    missingTargetCallRefs.length === 0,
+    `call references must resolve to known symbols (${versionDir}) examples=${missingTargetCallRefs.slice(0, 5).map(formatReferenceExample).join(", ")}`,
+  );
+
+  const nonCallableCallRefs = [];
+  const callableInvariantFailures = [];
+  for (const ref of callRefs) {
+    const targetId = String(ref.resolvedSymbolId || ref.symbolId || "").trim();
+    const target = symbolById.get(targetId);
+    if (!target) continue;
+    if (!isCallableSymbolKind(target.kind)) {
+      nonCallableCallRefs.push(ref);
+      continue;
+    }
+    if (!ref.resolvedSymbolId) {
+      callableInvariantFailures.push(`${formatReferenceExample(ref)} missing resolvedSymbolId`);
+      continue;
+    }
+    if (!target.signatureHash) {
+      callableInvariantFailures.push(`${formatReferenceExample(ref)} target missing signatureHash`);
+      continue;
+    }
+    if (ref.resolvedOverloadKey !== target.signatureHash) {
+      callableInvariantFailures.push(
+        `${formatReferenceExample(ref)} overload=${String(ref.resolvedOverloadKey || "")} target=${target.signatureHash}`,
+      );
+    }
+  }
+  assert(
+    nonCallableCallRefs.length === 0,
+    `call references must not resolve to non-callable symbols (${versionDir}) examples=${nonCallableCallRefs.slice(0, 5).map(formatReferenceExample).join(", ")}`,
+  );
+  assert(
+    callableInvariantFailures.length === 0,
+    `callable call references must mirror target signatureHash (${versionDir}) examples=${callableInvariantFailures.slice(0, 5).join(", ")}`,
+  );
 
   await verifyRuntimeSource(repoRoot);
 
   return {
     versionDir,
-    symbols: valueDomain.symbols.length,
-    references: valueDomain.references.length,
-    calls: Number(valueRefKinds.get("call") || 0),
+    symbols: allSymbols.length,
+    references: allReferences.length,
+    calls: callRefs.length,
     reads: Number(valueRefKinds.get("read") || 0),
     writes: Number(valueRefKinds.get("write") || 0),
     overloadedNames: overloadNames.length,

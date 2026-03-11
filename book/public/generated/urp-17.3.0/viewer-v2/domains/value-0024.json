@@ -1,146 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0024",
   "symbolCount": 340,
   "referenceCount": 1274,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "symbolKey": "variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:main:133:23",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
-      "kind": "variable",
-      "name": "main",
-      "range": {
-        "start": {
-          "line": 133,
-          "col": 23
-        },
-        "end": {
-          "line": 133,
-          "col": 27
-        }
-      },
-      "detail": "half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19:frag",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "symbolKey": "variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:_Color:59:23",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "kind": "variable",
-      "name": "_Color",
-      "range": {
-        "start": {
-          "line": 59,
-          "col": 23
-        },
-        "end": {
-          "line": 59,
-          "col": 29
-        }
-      },
-      "detail": "half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
-      "symbolKey": "function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex:Varyings LitVertex(Attributes input)",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "kind": "function",
-      "name": "LitVertex",
-      "range": {
-        "start": {
-          "line": 62,
-          "col": 22
-        },
-        "end": {
-          "line": 62,
-          "col": 31
-        }
-      },
-      "detail": "Varyings",
-      "signature": "Varyings LitVertex(Attributes input)",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex",
-      "signatureHash": "h5a94484f",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:Varyings",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "symbolKey": "parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex:input:62",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "kind": "parameter",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 62,
-          "col": 43
-        },
-        "end": {
-          "line": 62,
-          "col": 48
-        }
-      },
-      "detail": "Attributes",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:Attributes",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:68:26:o",
       "symbolKey": "variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:o:68:26",
@@ -11228,262 +11096,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
-      "name": "main",
-      "range": {
-        "start": {
-          "line": 133,
-          "col": 23
-        },
-        "end": {
-          "line": 133,
-          "col": 27
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main:135:21:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
-      "name": "main",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "symbolKey": "function:<URP>/Shaders/LitInput.hlsl:ApplyPerPixelDisplacement:void ApplyPerPixelDisplacement(half3 viewDirTS, inout float2 uv)",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "kind": "function",
+      "name": "ApplyPerPixelDisplacement",
       "range": {
         "start": {
-          "line": 135,
-          "col": 21
+          "line": 194,
+          "col": 6
         },
         "end": {
-          "line": 135,
-          "col": 25
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "_Color",
-      "range": {
-        "start": {
-          "line": 59,
-          "col": 23
-        },
-        "end": {
-          "line": 59,
-          "col": 29
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color:69:41:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "_Color",
-      "range": {
-        "start": {
-          "line": 69,
-          "col": 41
-        },
-        "end": {
-          "line": 69,
-          "col": 47
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
-      "symbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "LitVertex",
-      "range": {
-        "start": {
-          "line": 62,
-          "col": 22
-        },
-        "end": {
-          "line": 62,
+          "line": 194,
           "col": 31
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
-      "resolvedOverloadKey": "h5a94484f",
-      "branchState": "unknown"
+      "detail": "void",
+      "signature": "void ApplyPerPixelDisplacement(half3 viewDirTS, inout float2 uv)",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/Shaders/LitInput.hlsl:ApplyPerPixelDisplacement",
+      "signatureHash": "heb9b89f7",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:void",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "symbolKey": "parameter:<URP>/Shaders/LitInput.hlsl:ApplyPerPixelDisplacement:viewDirTS:194",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "kind": "parameter",
+      "name": "viewDirTS",
       "range": {
         "start": {
-          "line": 62,
-          "col": 43
+          "line": 194,
+          "col": 38
         },
         "end": {
-          "line": 62,
-          "col": 48
+          "line": 194,
+          "col": 47
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:64:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "symbolKey": "parameter:<URP>/Shaders/LitInput.hlsl:ApplyPerPixelDisplacement:uv:194",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "kind": "parameter",
+      "name": "uv",
       "range": {
         "start": {
-          "line": 64,
-          "col": 46
+          "line": 194,
+          "col": 62
         },
         "end": {
-          "line": 64,
-          "col": 51
+          "line": 194,
+          "col": 64
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "inout float2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:66:17:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "symbolKey": "function:<URP>/Shaders/LitInput.hlsl:ScaleDetailAlbedo:half3 ScaleDetailAlbedo(half3 detailAlbedo, half scale)",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "kind": "function",
+      "name": "ScaleDetailAlbedo",
       "range": {
         "start": {
-          "line": 66,
-          "col": 17
+          "line": 204,
+          "col": 7
         },
         "end": {
-          "line": 66,
-          "col": 22
+          "line": 204,
+          "col": 24
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:66:52:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 66,
-          "col": 52
-        },
-        "end": {
-          "line": 66,
-          "col": 57
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:68:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 68,
-          "col": 46
-        },
-        "end": {
-          "line": 68,
-          "col": 51
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:69:27:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 69,
-          "col": 27
-        },
-        "end": {
-          "line": 69,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "half3",
+      "signature": "half3 ScaleDetailAlbedo(half3 detailAlbedo, half scale)",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:204:ScaleDetailAlbedo",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/Shaders/LitInput.hlsl:ScaleDetailAlbedo",
+      "signatureHash": "hb173533b",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:68:26:o",
       "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:68:26:o",
@@ -40531,6 +40278,259 @@
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/LitInput.hlsl:182:11:clearCoatMaskSmoothness",
       "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement:123:13:call",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "name": "ApplyPerPixelDisplacement",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 13
+        },
+        "end": {
+          "line": 123,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitDepthNormalsPass.hlsl:91:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/LitDepthNormalsPass.hlsl:123:13:ApplyPerPixelDisplacement",
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "resolvedOverloadKey": "heb9b89f7",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement:241:5:call",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "fileId": "<URP>/Shaders/LitForwardPass.hlsl",
+      "name": "ApplyPerPixelDisplacement",
+      "range": {
+        "start": {
+          "line": 241,
+          "col": 5
+        },
+        "end": {
+          "line": 241,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitForwardPass.hlsl:223:LitPassFragment",
+      "callsiteId": "callsite:<URP>/Shaders/LitForwardPass.hlsl:241:5:ApplyPerPixelDisplacement",
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "resolvedOverloadKey": "heb9b89f7",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement:211:5:call",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "fileId": "<URP>/Shaders/LitGBufferPass.hlsl",
+      "name": "ApplyPerPixelDisplacement",
+      "range": {
+        "start": {
+          "line": 211,
+          "col": 5
+        },
+        "end": {
+          "line": 211,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitGBufferPass.hlsl:199:LitGBufferPassFragment",
+      "callsiteId": "callsite:<URP>/Shaders/LitGBufferPass.hlsl:211:5:ApplyPerPixelDisplacement",
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "resolvedOverloadKey": "heb9b89f7",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "ApplyPerPixelDisplacement",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 6
+        },
+        "end": {
+          "line": 194,
+          "col": 31
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:194:6:ApplyPerPixelDisplacement",
+      "resolvedOverloadKey": "heb9b89f7",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "viewDirTS",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 38
+        },
+        "end": {
+          "line": 194,
+          "col": 47
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS:197:78:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "viewDirTS",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 78
+        },
+        "end": {
+          "line": 197,
+          "col": 87
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:38:viewDirTS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "uv",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 62
+        },
+        "end": {
+          "line": 194,
+          "col": 64
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv:197:5:write",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "uv",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 5
+        },
+        "end": {
+          "line": 197,
+          "col": 7
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv:197:100:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "uv",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 100
+        },
+        "end": {
+          "line": 197,
+          "col": 102
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:194:ApplyPerPixelDisplacement",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/LitInput.hlsl:194:62:uv",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "ScaleDetailAlbedo",
+      "range": {
+        "start": {
+          "line": 204,
+          "col": 7
+        },
+        "end": {
+          "line": 204,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:204:ScaleDetailAlbedo",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "resolvedOverloadKey": "hb173533b",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo:222:20:call",
+      "symbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "ScaleDetailAlbedo",
+      "range": {
+        "start": {
+          "line": 222,
+          "col": 20
+        },
+        "end": {
+          "line": 222,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:215:ApplyDetailAlbedo",
+      "callsiteId": "callsite:<URP>/Shaders/LitInput.hlsl:222:20:ScaleDetailAlbedo",
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/LitInput.hlsl:204:7:ScaleDetailAlbedo",
+      "resolvedOverloadKey": "hb173533b",
       "branchState": "unknown"
     }
   ]

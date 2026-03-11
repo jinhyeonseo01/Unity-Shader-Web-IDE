@@ -1,80 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0010",
   "symbolCount": 365,
-  "referenceCount": 1182,
+  "referenceCount": 1183,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:dither:558:10",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "kind": "variable",
-      "name": "dither",
-      "range": {
-        "start": {
-          "line": 558,
-          "col": 10
-        },
-        "end": {
-          "line": 558,
-          "col": 16
-        }
-      },
-      "detail": "bool",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:6:Granite_DitherResolveOutput",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:bool",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:writePos:559:11",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "kind": "variable",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 559,
-          "col": 11
-        },
-        "end": {
-          "line": 559,
-          "col": 19
-        }
-      },
-      "detail": "uint2",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:6:Granite_DitherResolveOutput",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint2",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:568:20:pixelLocationAlpha",
       "symbolKey": "variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:pixelLocationAlpha:568:20",
@@ -12053,216 +11987,75 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:HueShiftingRangeReduction:maxNits:669",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "kind": "parameter",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 669,
+          "col": 69
+        },
+        "end": {
+          "line": 669,
+          "col": 76
+        }
+      },
+      "detail": "float",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:8:HueShiftingRangeReduction",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:HueShiftingRangeReduction:mode:669",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "kind": "parameter",
+      "name": "mode",
+      "range": {
+        "start": {
+          "line": 669,
+          "col": 82
+        },
+        "end": {
+          "line": 669,
+          "col": 86
+        }
+      },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:8:HueShiftingRangeReduction",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "dither",
-      "range": {
-        "start": {
-          "line": 558,
-          "col": 10
-        },
-        "end": {
-          "line": 558,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:563:9:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "dither",
-      "range": {
-        "start": {
-          "line": 563,
-          "col": 9
-        },
-        "end": {
-          "line": 563,
-          "col": 15
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:586:13:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "dither",
-      "range": {
-        "start": {
-          "line": 586,
-          "col": 13
-        },
-        "end": {
-          "line": 586,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:590:20:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "dither",
-      "range": {
-        "start": {
-          "line": 590,
-          "col": 20
-        },
-        "end": {
-          "line": 590,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 559,
-          "col": 11
-        },
-        "end": {
-          "line": 559,
-          "col": 19
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:593:24",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 593,
-          "col": 24
-        },
-        "end": {
-          "line": 593,
-          "col": 32
-        }
-      },
-      "refKind": "attribute",
-      "accessMode": "attribute",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:593:24:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 593,
-          "col": 24
-        },
-        "end": {
-          "line": 593,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:595:24",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 595,
-          "col": 24
-        },
-        "end": {
-          "line": 595,
-          "col": 32
-        }
-      },
-      "refKind": "attribute",
-      "accessMode": "attribute",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:595:24:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
-      "name": "writePos",
-      "range": {
-        "start": {
-          "line": 595,
-          "col": 24
-        },
-        "end": {
-          "line": 595,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:568:20:pixelLocationAlpha",
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:568:20:pixelLocationAlpha",
@@ -39239,6 +39032,236 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:54:minNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 669,
+          "col": 69
+        },
+        "end": {
+          "line": 669,
+          "col": 76
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:674:55:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 674,
+          "col": 55
+        },
+        "end": {
+          "line": 674,
+          "col": 62
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:675:55:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 675,
+          "col": 55
+        },
+        "end": {
+          "line": 675,
+          "col": 62
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:676:55:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 676,
+          "col": 55
+        },
+        "end": {
+          "line": 676,
+          "col": 62
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:680:59:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 680,
+          "col": 59
+        },
+        "end": {
+          "line": 680,
+          "col": 66
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:681:59:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 681,
+          "col": 59
+        },
+        "end": {
+          "line": 681,
+          "col": 66
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:682:59:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "maxNits",
+      "range": {
+        "start": {
+          "line": 682,
+          "col": 59
+        },
+        "end": {
+          "line": 682,
+          "col": 66
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "mode",
+      "range": {
+        "start": {
+          "line": 669,
+          "col": 82
+        },
+        "end": {
+          "line": 669,
+          "col": 86
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode:672:9:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "mode",
+      "range": {
+        "start": {
+          "line": 672,
+          "col": 9
+        },
+        "end": {
+          "line": 672,
+          "col": 13
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode:678:13:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "mode",
+      "range": {
+        "start": {
+          "line": 678,
+          "col": 13
+        },
+        "end": {
+          "line": 678,
+          "col": 17
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

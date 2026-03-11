@@ -1,179 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0022",
-  "symbolCount": 413,
-  "referenceCount": 1220,
+  "symbolCount": 417,
+  "referenceCount": 1219,
   "symbols": [
-    {
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "symbolKey": "function:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:half BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "kind": "function",
-      "name": "BakedShadow",
-      "range": {
-        "start": {
-          "line": 620,
-          "col": 6
-        },
-        "end": {
-          "line": 620,
-          "col": 17
-        }
-      },
-      "detail": "half",
-      "signature": "half BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow",
-      "signatureHash": "hc47c6d07",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "symbolKey": "parameter:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:shadowMask:620",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "kind": "parameter",
-      "name": "shadowMask",
-      "range": {
-        "start": {
-          "line": 620,
-          "col": 24
-        },
-        "end": {
-          "line": 620,
-          "col": 34
-        }
-      },
-      "detail": "half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "symbolKey": "parameter:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:occlusionProbeChannels:620",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "kind": "parameter",
-      "name": "occlusionProbeChannels",
-      "range": {
-        "start": {
-          "line": 620,
-          "col": 42
-        },
-        "end": {
-          "line": 620,
-          "col": 64
-        }
-      },
-      "detail": "half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "symbolKey": "function:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData:LightingData CreateLightingData(SixWaySurfaceData surfaceData)",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "kind": "function",
-      "name": "CreateLightingData",
-      "range": {
-        "start": {
-          "line": 26,
-          "col": 14
-        },
-        "end": {
-          "line": 26,
-          "col": 32
-        }
-      },
-      "detail": "LightingData",
-      "signature": "LightingData CreateLightingData(SixWaySurfaceData surfaceData)",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData",
-      "signatureHash": "h5f853ae9",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:LightingData",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "symbolKey": "parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData:surfaceData:26",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "kind": "parameter",
-      "name": "surfaceData",
-      "range": {
-        "start": {
-          "line": 26,
-          "col": 51
-        },
-        "end": {
-          "line": 26,
-          "col": 62
-        }
-      },
-      "detail": "SixWaySurfaceData",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:SixWaySurfaceData",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/SixWayLighting.hlsl:28:18:lightingData",
       "symbolKey": "variable:<URP>/ShaderLibrary/SixWayLighting.hlsl:lightingData:28:18",
@@ -13637,239 +13472,306 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "BakedShadow",
-      "range": {
-        "start": {
-          "line": 620,
-          "col": 6
-        },
-        "end": {
-          "line": 620,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "resolvedOverloadKey": "hc47c6d07",
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow:626:12:call",
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "BakedShadow",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ViewProjMatrix:290:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_ViewProjMatrix",
       "range": {
         "start": {
-          "line": 626,
-          "col": 12
+          "line": 290,
+          "col": 10
         },
         "end": {
-          "line": 626,
+          "line": 290,
+          "col": 25
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ViewMatrix:292:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_ViewMatrix",
+      "range": {
+        "start": {
+          "line": 292,
+          "col": 10
+        },
+        "end": {
+          "line": 292,
+          "col": 21
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ProjMatrix:293:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_ProjMatrix",
+      "range": {
+        "start": {
+          "line": 293,
+          "col": 10
+        },
+        "end": {
+          "line": 293,
+          "col": 21
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvViewProjMatrix:294:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_InvViewProjMatrix",
+      "range": {
+        "start": {
+          "line": 294,
+          "col": 10
+        },
+        "end": {
+          "line": 294,
+          "col": 28
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvViewMatrix:295:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_InvViewMatrix",
+      "range": {
+        "start": {
+          "line": 295,
+          "col": 10
+        },
+        "end": {
+          "line": 295,
+          "col": 24
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvProjMatrix:296:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_InvProjMatrix",
+      "range": {
+        "start": {
+          "line": 296,
+          "col": 10
+        },
+        "end": {
+          "line": 296,
+          "col": 24
+        }
+      },
+      "detail": "float4x4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4x4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvProjParam:297:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_InvProjParam",
+      "range": {
+        "start": {
+          "line": 297,
+          "col": 10
+        },
+        "end": {
+          "line": 297,
           "col": 23
         }
       },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:626:12:BakedShadow",
-      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
-      "resolvedOverloadKey": "hc47c6d07",
-      "branchState": "unknown"
+      "detail": "float4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "shadowMask",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ScreenSize:298:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_ScreenSize",
       "range": {
         "start": {
-          "line": 620,
+          "line": 298,
+          "col": 10
+        },
+        "end": {
+          "line": 298,
+          "col": 21
+        }
+      },
+      "detail": "float4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
+      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_FrustumPlanes:299:10",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "kind": "variable",
+      "name": "_FrustumPlanes",
+      "range": {
+        "start": {
+          "line": 299,
+          "col": 10
+        },
+        "end": {
+          "line": 299,
           "col": 24
-        },
-        "end": {
-          "line": 620,
-          "col": 34
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask:626:24:read",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "shadowMask",
-      "range": {
-        "start": {
-          "line": 626,
-          "col": 24
-        },
-        "end": {
-          "line": 626,
-          "col": 34
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "occlusionProbeChannels",
-      "range": {
-        "start": {
-          "line": 620,
-          "col": 42
-        },
-        "end": {
-          "line": 620,
-          "col": 64
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels:626:36:read",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
-      "name": "occlusionProbeChannels",
-      "range": {
-        "start": {
-          "line": 626,
-          "col": 36
-        },
-        "end": {
-          "line": 626,
-          "col": 58
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "name": "CreateLightingData",
-      "range": {
-        "start": {
-          "line": 26,
-          "col": 14
-        },
-        "end": {
-          "line": 26,
-          "col": 32
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "resolvedOverloadKey": "h5f853ae9",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData:133:33:call",
-      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "name": "CreateLightingData",
-      "range": {
-        "start": {
-          "line": 133,
-          "col": 33
-        },
-        "end": {
-          "line": 133,
-          "col": 51
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:124:UniversalFragmentSixWay",
-      "callsiteId": "callsite:<URP>/ShaderLibrary/SixWayLighting.hlsl:133:33:CreateLightingData",
-      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
-      "resolvedOverloadKey": "h5f853ae9",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "name": "surfaceData",
-      "range": {
-        "start": {
-          "line": 26,
-          "col": 51
-        },
-        "end": {
-          "line": 26,
-          "col": 62
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData:30:34:read",
-      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
-      "name": "surfaceData",
-      "range": {
-        "start": {
-          "line": 30,
-          "col": 34
-        },
-        "end": {
-          "line": 30,
-          "col": 45
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "float4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/SixWayLighting.hlsl:28:18:lightingData",
       "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/SixWayLighting.hlsl:28:18:lightingData",
@@ -41697,6 +41599,213 @@
       "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:289:10:_NonJitteredViewProjMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_ViewProjMatrix",
+      "range": {
+        "start": {
+          "line": 290,
+          "col": 10
+        },
+        "end": {
+          "line": 290,
+          "col": 25
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_ViewMatrix",
+      "range": {
+        "start": {
+          "line": 292,
+          "col": 10
+        },
+        "end": {
+          "line": 292,
+          "col": 21
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_ProjMatrix",
+      "range": {
+        "start": {
+          "line": 293,
+          "col": 10
+        },
+        "end": {
+          "line": 293,
+          "col": 21
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_InvViewProjMatrix",
+      "range": {
+        "start": {
+          "line": 294,
+          "col": 10
+        },
+        "end": {
+          "line": 294,
+          "col": 28
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_InvViewMatrix",
+      "range": {
+        "start": {
+          "line": 295,
+          "col": 10
+        },
+        "end": {
+          "line": 295,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_InvProjMatrix",
+      "range": {
+        "start": {
+          "line": 296,
+          "col": 10
+        },
+        "end": {
+          "line": 296,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_InvProjParam",
+      "range": {
+        "start": {
+          "line": 297,
+          "col": 10
+        },
+        "end": {
+          "line": 297,
+          "col": 23
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_ScreenSize",
+      "range": {
+        "start": {
+          "line": 298,
+          "col": 10
+        },
+        "end": {
+          "line": 298,
+          "col": 21
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
+      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
+      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
+      "name": "_FrustumPlanes",
+      "range": {
+        "start": {
+          "line": 299,
+          "col": 10
+        },
+        "end": {
+          "line": 299,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

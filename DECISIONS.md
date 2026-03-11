@@ -1,5 +1,19 @@
 # DECISIONS
 
+## 2026-03-12 - Schema 4.0 hardening keeps constructor-like tokens out of persisted call identity
+
+- Status: Accepted
+- Context: once the identifier protocol was documented, the next hardening choice was whether to widen the persisted schema with a dedicated constructor/type-call model or to stop serializing misleading `call` refs that resolved to non-callable symbols such as local variables caught by constructor/cast-like syntax.
+- Decision:
+  - keep the schema-4.0 wire shape unchanged during the hardening tranche
+  - include macro calls in the same callable invariant family as functions and intrinsics by requiring macro symbols/call refs to carry `signatureHash` / `resolvedOverloadKey`
+  - do not introduce a new persisted constructor/type-call contract in this tranche
+  - when a would-be `call` resolves to a non-callable target, drop the persisted call ref instead of serializing a misleading variable-call link
+- Consequences:
+  - checked-in `viewer-v2/**` outputs stay schema-compatible while removing the known false variable-call anomalies
+  - future constructor/type-call modeling, if ever needed, must return as an explicit schema/runtime design choice rather than as an accidental side effect of current call-ref heuristics
+  - macro calls now participate in the documented callable identity contract without reopening public type optionality or field naming
+
 ## 2026-03-12 - Schema 4.0 keeps current overload naming, but identifier tiers become explicit
 
 - Status: Accepted

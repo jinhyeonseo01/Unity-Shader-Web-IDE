@@ -1,179 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0026",
-  "symbolCount": 246,
-  "referenceCount": 1175,
+  "symbolCount": 245,
+  "referenceCount": 1189,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "symbolKey": "parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:SpeedTree8FragDepthNormal:input:562",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "kind": "parameter",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 562,
-          "col": 67
-        },
-        "end": {
-          "line": 562,
-          "col": 72
-        }
-      },
-      "detail": "SpeedTreeDepthNormalFragmentInput",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:7:SpeedTree8FragDepthNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:SpeedTreeDepthNormalFragmentInput",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "symbolKey": "variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:uv:567:11",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "kind": "variable",
-      "name": "uv",
-      "range": {
-        "start": {
-          "line": 567,
-          "col": 11
-        },
-        "end": {
-          "line": 567,
-          "col": 13
-        }
-      },
-      "detail": "half2",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:7:SpeedTree8FragDepthNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half2",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "symbolKey": "variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:diffuse:568:11",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "kind": "variable",
-      "name": "diffuse",
-      "range": {
-        "start": {
-          "line": 568,
-          "col": 11
-        },
-        "end": {
-          "line": 568,
-          "col": 18
-        }
-      },
-      "detail": "half4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:7:SpeedTree8FragDepthNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "symbolKey": "variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:alpha:570:10",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "kind": "variable",
-      "name": "alpha",
-      "range": {
-        "start": {
-          "line": 570,
-          "col": 10
-        },
-        "end": {
-          "line": 570,
-          "col": 15
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:7:SpeedTree8FragDepthNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:579:15:normalTs",
-      "symbolKey": "variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:normalTs:579:15",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "kind": "variable",
-      "name": "normalTs",
-      "range": {
-        "start": {
-          "line": 579,
-          "col": 15
-        },
-        "end": {
-          "line": 579,
-          "col": 23
-        }
-      },
-      "detail": "half3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:7:SpeedTree8FragDepthNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:581:15:normalTs",
       "symbolKey": "variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:normalTs:581:15",
@@ -8126,446 +7961,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 562,
-          "col": 67
-        },
-        "end": {
-          "line": 562,
-          "col": 72
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:564:29:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:output:90:22",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "kind": "variable",
+      "name": "output",
       "range": {
         "start": {
-          "line": 564,
-          "col": 29
+          "line": 90,
+          "col": 22
         },
         "end": {
-          "line": 564,
-          "col": 34
+          "line": 90,
+          "col": 28
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "VaryingsParticle",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:VaryingsParticle",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:565:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:vertexInput:96:26",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "kind": "variable",
+      "name": "vertexInput",
       "range": {
         "start": {
-          "line": 565,
-          "col": 46
-        },
-        "end": {
-          "line": 565,
-          "col": 51
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:567:16:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 567,
-          "col": 16
-        },
-        "end": {
-          "line": 567,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:570:30:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 570,
-          "col": 30
-        },
-        "end": {
-          "line": 570,
-          "col": 35
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:574:26:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 574,
+          "line": 96,
           "col": 26
         },
         "end": {
-          "line": 574,
-          "col": 31
+          "line": 96,
+          "col": 37
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "VertexPositionInputs",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:VertexPositionInputs",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:586:13:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:normalInput:97:24",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "kind": "variable",
+      "name": "normalInput",
       "range": {
         "start": {
-          "line": 586,
-          "col": 13
+          "line": 97,
+          "col": 24
         },
         "end": {
-          "line": 586,
-          "col": 18
+          "line": 97,
+          "col": 35
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "VertexNormalInputs",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:VertexNormalInputs",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:599:69:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "symbolKey": "variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:fogFactor:99:10",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "kind": "variable",
+      "name": "fogFactor",
       "range": {
         "start": {
-          "line": 599,
-          "col": 69
-        },
-        "end": {
-          "line": 599,
-          "col": 74
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:599:103:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 599,
-          "col": 103
-        },
-        "end": {
-          "line": 599,
-          "col": 108
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:599:139:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 599,
-          "col": 139
-        },
-        "end": {
-          "line": 599,
-          "col": 144
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input:602:46:read",
-      "symbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 602,
-          "col": 46
-        },
-        "end": {
-          "line": 602,
-          "col": 51
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:67:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "uv",
-      "range": {
-        "start": {
-          "line": 567,
-          "col": 11
-        },
-        "end": {
-          "line": 567,
-          "col": 13
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv:568:39:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "uv",
-      "range": {
-        "start": {
-          "line": 568,
-          "col": 39
-        },
-        "end": {
-          "line": 568,
-          "col": 41
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv:579:39:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "uv",
-      "range": {
-        "start": {
-          "line": 579,
-          "col": 39
-        },
-        "end": {
-          "line": 579,
-          "col": 41
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:567:11:uv",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "diffuse",
-      "range": {
-        "start": {
-          "line": 568,
-          "col": 11
-        },
-        "end": {
-          "line": 568,
-          "col": 18
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse:570:18:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "diffuse",
-      "range": {
-        "start": {
-          "line": 570,
-          "col": 18
-        },
-        "end": {
-          "line": 570,
-          "col": 25
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:568:11:diffuse",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "alpha",
-      "range": {
-        "start": {
-          "line": 570,
+          "line": 99,
           "col": 10
         },
         "end": {
-          "line": 570,
-          "col": 15
+          "line": 99,
+          "col": 19
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha:571:18:read",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "alpha",
-      "range": {
-        "start": {
-          "line": 571,
-          "col": 18
-        },
-        "end": {
-          "line": 571,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:570:10:alpha",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:579:15:normalTs",
-      "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:579:15:normalTs",
-      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "name": "normalTs",
-      "range": {
-        "start": {
-          "line": 579,
-          "col": 15
-        },
-        "end": {
-          "line": 579,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:579:15:normalTs",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "half",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:18:vertParticleUnlit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:581:15:normalTs",
       "symbolId": "symv2gen:variable:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:581:15:normalTs",
@@ -35151,6 +34681,765 @@
       "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:55:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 90,
+          "col": 22
+        },
+        "end": {
+          "line": 90,
+          "col": 28
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:93:39:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 39
+        },
+        "end": {
+          "line": 93,
+          "col": 45
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:94:43:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 43
+        },
+        "end": {
+          "line": 94,
+          "col": 49
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:105:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 5
+        },
+        "end": {
+          "line": 105,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:106:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 5
+        },
+        "end": {
+          "line": 106,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:107:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 5
+        },
+        "end": {
+          "line": 107,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:108:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 5
+        },
+        "end": {
+          "line": 108,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:113:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 113,
+          "col": 5
+        },
+        "end": {
+          "line": 113,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:114:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 5
+        },
+        "end": {
+          "line": 114,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:115:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 5
+        },
+        "end": {
+          "line": 115,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:117:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 5
+        },
+        "end": {
+          "line": 117,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:118:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 5
+        },
+        "end": {
+          "line": 118,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:123:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 26
+        },
+        "end": {
+          "line": 123,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:123:43:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 123,
+          "col": 43
+        },
+        "end": {
+          "line": 123,
+          "col": 49
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:125:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 26
+        },
+        "end": {
+          "line": 125,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:125:43:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 125,
+          "col": 43
+        },
+        "end": {
+          "line": 125,
+          "col": 49
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:128:26:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 128,
+          "col": 26
+        },
+        "end": {
+          "line": 128,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:132:5:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 5
+        },
+        "end": {
+          "line": 132,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output:135:12:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "output",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 12
+        },
+        "end": {
+          "line": 135,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:90:22:output",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 96,
+          "col": 26
+        },
+        "end": {
+          "line": 96,
+          "col": 37
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:101:34:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 34
+        },
+        "end": {
+          "line": 101,
+          "col": 45
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:105:29:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 29
+        },
+        "end": {
+          "line": 105,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:107:22:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 22
+        },
+        "end": {
+          "line": 107,
+          "col": 33
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:110:53:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 53
+        },
+        "end": {
+          "line": 110,
+          "col": 64
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput:132:32:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "vertexInput",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 32
+        },
+        "end": {
+          "line": 132,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:96:26:vertexInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "normalInput",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 24
+        },
+        "end": {
+          "line": 97,
+          "col": 35
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:113:29:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "normalInput",
+      "range": {
+        "start": {
+          "line": 113,
+          "col": 29
+        },
+        "end": {
+          "line": 113,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:114:30:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "normalInput",
+      "range": {
+        "start": {
+          "line": 114,
+          "col": 30
+        },
+        "end": {
+          "line": 114,
+          "col": 41
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:115:32:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "normalInput",
+      "range": {
+        "start": {
+          "line": 115,
+          "col": 32
+        },
+        "end": {
+          "line": 115,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput:117:29:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "normalInput",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 29
+        },
+        "end": {
+          "line": 117,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:97:24:normalInput",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "fogFactor",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 10
+        },
+        "end": {
+          "line": 99,
+          "col": 19
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor:101:5:write",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "fogFactor",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 5
+        },
+        "end": {
+          "line": 101,
+          "col": 14
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor:106:27:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
+      "fileId": "<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl",
+      "name": "fogFactor",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 27
+        },
+        "end": {
+          "line": 106,
+          "col": 36
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:88:vertParticleUnlit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/Particles/ParticlesUnlitForwardPass.hlsl:99:10:fogFactor",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

@@ -1,179 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0006",
-  "symbolCount": 395,
-  "referenceCount": 1128,
+  "symbolCount": 391,
+  "referenceCount": 1136,
   "symbols": [
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "symbolKey": "function:<CORE>/ShaderLibrary/CommonLighting.hlsl:SmoothAngleAttenuation:real SmoothAngleAttenuation(real cosFwd, real lightAngleScale, real lightAngleOffset)",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "kind": "function",
-      "name": "SmoothAngleAttenuation",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 6
-        },
-        "end": {
-          "line": 117,
-          "col": 28
-        }
-      },
-      "detail": "real",
-      "signature": "real SmoothAngleAttenuation(real cosFwd, real lightAngleScale, real lightAngleOffset)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/CommonLighting.hlsl:SmoothAngleAttenuation",
-      "signatureHash": "h7fd98a00",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:SmoothAngleAttenuation:cosFwd:117",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "kind": "parameter",
-      "name": "cosFwd",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 34
-        },
-        "end": {
-          "line": 117,
-          "col": 40
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:SmoothAngleAttenuation:lightAngleScale:117",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "kind": "parameter",
-      "name": "lightAngleScale",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 47
-        },
-        "end": {
-          "line": 117,
-          "col": 62
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:SmoothAngleAttenuation:lightAngleOffset:117",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "kind": "parameter",
-      "name": "lightAngleOffset",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 69
-        },
-        "end": {
-          "line": 117,
-          "col": 85
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:attenuation:119:10",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "kind": "variable",
-      "name": "attenuation",
-      "range": {
-        "start": {
-          "line": 119,
-          "col": 10
-        },
-        "end": {
-          "line": 119,
-          "col": 21
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:125:6:PunctualLightAttenuation",
       "symbolKey": "function:<CORE>/ShaderLibrary/CommonLighting.hlsl:PunctualLightAttenuation:real PunctualLightAttenuation(real4 distances, real rangeAttenuationScale, real rangeAttenuationBias, real lightAngleScale, real lightAngleOffset)",
@@ -13043,216 +12878,42 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Debug.hlsl:GetIndexColor:index:39",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "kind": "parameter",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 25
+        },
+        "end": {
+          "line": 39,
+          "col": 30
+        }
+      },
+      "detail": "int",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Debug.hlsl:39:7:GetIndexColor",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:int",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "SmoothAngleAttenuation",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 6
-        },
-        "end": {
-          "line": 117,
-          "col": 28
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:6:SmoothAngleAttenuation",
-      "resolvedOverloadKey": "h7fd98a00",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "cosFwd",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 34
-        },
-        "end": {
-          "line": 117,
-          "col": 40
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd:119:41:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "cosFwd",
-      "range": {
-        "start": {
-          "line": 119,
-          "col": 41
-        },
-        "end": {
-          "line": 119,
-          "col": 47
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:34:cosFwd",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "lightAngleScale",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 47
-        },
-        "end": {
-          "line": 117,
-          "col": 62
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale:119:49:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "lightAngleScale",
-      "range": {
-        "start": {
-          "line": 119,
-          "col": 49
-        },
-        "end": {
-          "line": 119,
-          "col": 64
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:47:lightAngleScale",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "lightAngleOffset",
-      "range": {
-        "start": {
-          "line": 117,
-          "col": 69
-        },
-        "end": {
-          "line": 117,
-          "col": 85
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset:119:66:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "lightAngleOffset",
-      "range": {
-        "start": {
-          "line": 119,
-          "col": 66
-        },
-        "end": {
-          "line": 119,
-          "col": 82
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:69:lightAngleOffset",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "attenuation",
-      "range": {
-        "start": {
-          "line": 119,
-          "col": 10
-        },
-        "end": {
-          "line": 119,
-          "col": 21
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation:120:15:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
-      "name": "attenuation",
-      "range": {
-        "start": {
-          "line": 120,
-          "col": 15
-        },
-        "end": {
-          "line": 120,
-          "col": 26
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:117:SmoothAngleAttenuation",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/CommonLighting.hlsl:119:10:attenuation",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:125:6:PunctualLightAttenuation",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:125:6:PunctualLightAttenuation",
@@ -38988,6 +38649,397 @@
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Debug.hlsl:39:7:GetIndexColor",
       "resolvedOverloadKey": "hb3799173",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 25
+        },
+        "end": {
+          "line": 39,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:43:9:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 9
+        },
+        "end": {
+          "line": 43,
+          "col": 14
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:45:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 14
+        },
+        "end": {
+          "line": 45,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:47:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 14
+        },
+        "end": {
+          "line": 47,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:49:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 14
+        },
+        "end": {
+          "line": 49,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:51:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 14
+        },
+        "end": {
+          "line": 51,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:53:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 53,
+          "col": 14
+        },
+        "end": {
+          "line": 53,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:55:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 14
+        },
+        "end": {
+          "line": 55,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:57:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 57,
+          "col": 14
+        },
+        "end": {
+          "line": 57,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:59:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 14
+        },
+        "end": {
+          "line": 59,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:61:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 61,
+          "col": 14
+        },
+        "end": {
+          "line": 61,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:63:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 14
+        },
+        "end": {
+          "line": 63,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:65:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 14
+        },
+        "end": {
+          "line": 65,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:67:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 67,
+          "col": 14
+        },
+        "end": {
+          "line": 67,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:69:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 14
+        },
+        "end": {
+          "line": 69,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:71:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 14
+        },
+        "end": {
+          "line": 71,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:73:14:write",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "index",
+      "range": {
+        "start": {
+          "line": 73,
+          "col": 14
+        },
+        "end": {
+          "line": 73,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
+      "resolvedOverloadKey": null,
       "branchState": "unknown"
     }
   ]

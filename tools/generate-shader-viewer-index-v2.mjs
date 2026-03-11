@@ -627,6 +627,7 @@ function parseHlslRegionSymbols(params) {
         range: makeRange(i, col, i, col + name.length),
         detail: "#define macro",
         signature: trimmed,
+        signatureHash: hashString(trimmed),
         hover: trimmed,
         scopeId: rootScopeId,
         sourceKind: "generated",
@@ -835,7 +836,7 @@ function collectScopeChain(localScopes, scopeId) {
 }
 
 function isCallableSymbolKind(kind) {
-  return kind === "function" || kind === "intrinsic";
+  return kind === "function" || kind === "intrinsic" || kind === "macro";
 }
 
 function isBuiltinSymbol(symbol) {
@@ -1065,6 +1066,7 @@ function extractFallbackSemanticFromSource({
           resolved = ensureBuiltinIntrinsic(identifier.name);
         }
         if (!resolved) continue;
+        if (accessMode === "call" && !isCallableSymbolKind(resolved.kind)) continue;
         const refKind = accessMode === "call" ? "call" : accessMode === "write" ? "write" : "read";
         const refId = `refv2gen:use:${resolved.symbolId}:${lineNo}:${identifier.startCol}:${refKind}`;
         if (usageRefSeen.has(refId)) continue;
@@ -1190,14 +1192,29 @@ function sanitizeIndexedSymbols(symbols) {
   });
 }
 
-function sanitizeIndexedReferences(references, symbolIds) {
-  return (references || []).filter((reference) => {
+function sanitizeIndexedReferences(references, symbolById) {
+  const sanitized = [];
+  for (const rawReference of references || []) {
+    const reference = normalizeIndexedReference(rawReference);
     const symbolId = String(reference?.symbolId || "");
-    if (!symbolId) return true;
-    if (symbolIds.has(symbolId)) return true;
-    // Drop dangling builtin-intrinsic refs if the corresponding symbol was pruned.
-    return !symbolId.startsWith("builtin:intrinsic:");
-  });
+    if (!symbolId) {
+      sanitized.push(reference);
+      continue;
+    }
+    const target = symbolById.get(symbolId) || null;
+    if (!target) {
+      // Drop dangling builtin-intrinsic refs if the corresponding symbol was pruned.
+      if (!symbolId.startsWith("builtin:intrinsic:")) sanitized.push(reference);
+      continue;
+    }
+    if (reference.refKind === "call") {
+      if (!isCallableSymbolKind(target.kind)) continue;
+      reference.resolvedSymbolId = reference.resolvedSymbolId || target.symbolId;
+      reference.resolvedOverloadKey = reference.resolvedOverloadKey || target.signatureHash || null;
+    }
+    sanitized.push(reference);
+  }
+  return sanitized;
 }
 
 function resolveDomainKind(symbol) {
@@ -1512,10 +1529,10 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   const indexedSymbols = sanitizeIndexedSymbols(
     dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
   );
-  const indexedSymbolIds = new Set(indexedSymbols.map((symbol) => symbol.symbolId));
+  const indexedSymbolById = new Map(indexedSymbols.map((symbol) => [symbol.symbolId, symbol]));
   const indexedReferences = sanitizeIndexedReferences(
-    dedupeBy(loaded.references.map(normalizeIndexedReference), (item) => item.refId),
-    indexedSymbolIds,
+    dedupeBy(loaded.references, (item) => item.refId),
+    indexedSymbolById,
   );
   const projectCallableByName = buildProjectCallableIndex(indexedSymbols);
   const generatedSymbols = [];

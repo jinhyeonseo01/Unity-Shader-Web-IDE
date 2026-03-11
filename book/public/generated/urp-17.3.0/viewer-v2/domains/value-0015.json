@@ -1,113 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0015",
-  "symbolCount": 349,
+  "symbolCount": 350,
   "referenceCount": 1176,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:TransformWorldToObjectNormal:normalWS:214",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "kind": "parameter",
-      "name": "normalWS",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 44
-        },
-        "end": {
-          "line": 214,
-          "col": 52
-        }
-      },
-      "detail": "float3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:TransformWorldToObjectNormal:doNormalize:214",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "kind": "parameter",
-      "name": "doNormalize",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 59
-        },
-        "end": {
-          "line": 214,
-          "col": 70
-        }
-      },
-      "detail": "bool",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:bool",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:normalOS:220:12",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "kind": "variable",
-      "name": "normalOS",
-      "range": {
-        "start": {
-          "line": 220,
-          "col": 12
-        },
-        "end": {
-          "line": 220,
-          "col": 20
-        }
-      },
-      "detail": "float3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9:CreateTangentToWorld",
       "symbolKey": "function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:CreateTangentToWorld:real3x3 CreateTangentToWorld(real3 normal, real3 tangent, real flipSign)",
@@ -11525,216 +11426,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:isOverridden:357:10",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "kind": "variable",
+      "name": "isOverridden",
+      "range": {
+        "start": {
+          "line": 357,
+          "col": 10
+        },
+        "end": {
+          "line": 357,
+          "col": 22
+        }
+      },
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:offsetMask:359:10",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "kind": "variable",
+      "name": "offsetMask",
+      "range": {
+        "start": {
+          "line": 359,
+          "col": 10
+        },
+        "end": {
+          "line": 359,
+          "col": 20
+        }
+      },
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:baseAddress:360:10",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "kind": "variable",
+      "name": "baseAddress",
+      "range": {
+        "start": {
+          "line": 360,
+          "col": 10
+        },
+        "end": {
+          "line": 360,
+          "col": 21
+        }
+      },
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:offset:361:10",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "kind": "variable",
+      "name": "offset",
+      "range": {
+        "start": {
+          "line": 361,
+          "col": 10
+        },
+        "end": {
+          "line": 361,
+          "col": 16
+        }
+      },
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalWS",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 44
-        },
-        "end": {
-          "line": 214,
-          "col": 52
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS:217:38:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalWS",
-      "range": {
-        "start": {
-          "line": 217,
-          "col": 38
-        },
-        "end": {
-          "line": 217,
-          "col": 46
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS:220:27:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalWS",
-      "range": {
-        "start": {
-          "line": 220,
-          "col": 27
-        },
-        "end": {
-          "line": 220,
-          "col": 35
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "doNormalize",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 59
-        },
-        "end": {
-          "line": 214,
-          "col": 70
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize:217:48:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "doNormalize",
-      "range": {
-        "start": {
-          "line": 217,
-          "col": 48
-        },
-        "end": {
-          "line": 217,
-          "col": 59
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize:221:9:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "doNormalize",
-      "range": {
-        "start": {
-          "line": 221,
-          "col": 9
-        },
-        "end": {
-          "line": 221,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalOS",
-      "range": {
-        "start": {
-          "line": 220,
-          "col": 12
-        },
-        "end": {
-          "line": 220,
-          "col": 20
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS:222:30:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalOS",
-      "range": {
-        "start": {
-          "line": 222,
-          "col": 30
-        },
-        "end": {
-          "line": 222,
-          "col": 38
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS:224:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
-      "name": "normalOS",
-      "range": {
-        "start": {
-          "line": 224,
-          "col": 12
-        },
-        "end": {
-          "line": 224,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9:CreateTangentToWorld",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:228:9:CreateTangentToWorld",
@@ -38573,6 +38399,213 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:57:stride",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "isOverridden",
+      "range": {
+        "start": {
+          "line": 357,
+          "col": 10
+        },
+        "end": {
+          "line": 357,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden:359:36:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "isOverridden",
+      "range": {
+        "start": {
+          "line": 359,
+          "col": 36
+        },
+        "end": {
+          "line": 359,
+          "col": 48
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "offsetMask",
+      "range": {
+        "start": {
+          "line": 359,
+          "col": 10
+        },
+        "end": {
+          "line": 359,
+          "col": 20
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask:362:24:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "offsetMask",
+      "range": {
+        "start": {
+          "line": 362,
+          "col": 24
+        },
+        "end": {
+          "line": 362,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "baseAddress",
+      "range": {
+        "start": {
+          "line": 360,
+          "col": 10
+        },
+        "end": {
+          "line": 360,
+          "col": 21
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress:363:12:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "baseAddress",
+      "range": {
+        "start": {
+          "line": 363,
+          "col": 12
+        },
+        "end": {
+          "line": 363,
+          "col": 23
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "offset",
+      "range": {
+        "start": {
+          "line": 361,
+          "col": 10
+        },
+        "end": {
+          "line": 361,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset:362:5:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "offset",
+      "range": {
+        "start": {
+          "line": 362,
+          "col": 5
+        },
+        "end": {
+          "line": 362,
+          "col": 11
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset:363:26:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "offset",
+      "range": {
+        "start": {
+          "line": 363,
+          "col": 26
+        },
+        "end": {
+          "line": 363,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

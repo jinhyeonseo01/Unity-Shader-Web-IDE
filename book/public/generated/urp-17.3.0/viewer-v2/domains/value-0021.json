@@ -1,80 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0021",
-  "symbolCount": 299,
-  "referenceCount": 1156,
+  "symbolCount": 302,
+  "referenceCount": 1151,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "symbolKey": "variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:input:10:26",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "kind": "variable",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 10,
-          "col": 26
-        },
-        "end": {
-          "line": 10,
-          "col": 31
-        }
-      },
-      "detail": "VertexPositionInputs",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:22:GetVertexPositionInputs",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:VertexPositionInputs",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "symbolKey": "variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:ndc:15:12",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "kind": "variable",
-      "name": "ndc",
-      "range": {
-        "start": {
-          "line": 15,
-          "col": 12
-        },
-        "end": {
-          "line": 15,
-          "col": 15
-        }
-      },
-      "detail": "float4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:22:GetVertexPositionInputs",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:22:20:GetVertexNormalInputs",
       "symbolKey": "function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:GetVertexNormalInputs:VertexNormalInputs GetVertexNormalInputs(float3 normalOS)",
@@ -9875,354 +9809,174 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 10,
-          "col": 26
-        },
-        "end": {
-          "line": 10,
-          "col": 31
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:11:5:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "symbolKey": "function:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:half BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "kind": "function",
+      "name": "BakedShadow",
       "range": {
         "start": {
-          "line": 11,
-          "col": 5
+          "line": 620,
+          "col": 6
         },
         "end": {
-          "line": 11,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:12:5:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 12,
-          "col": 5
-        },
-        "end": {
-          "line": 12,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:12:45:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 12,
-          "col": 45
-        },
-        "end": {
-          "line": 12,
-          "col": 50
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:13:5:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 13,
-          "col": 5
-        },
-        "end": {
-          "line": 13,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:13:46:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 13,
-          "col": 46
-        },
-        "end": {
-          "line": 13,
-          "col": 51
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:15:18:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 15,
-          "col": 18
-        },
-        "end": {
-          "line": 15,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:16:5:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 16,
-          "col": 5
-        },
-        "end": {
-          "line": 16,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:17:5:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 17,
-          "col": 5
-        },
-        "end": {
-          "line": 17,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:17:28:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 17,
-          "col": 28
-        },
-        "end": {
-          "line": 17,
-          "col": 33
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input:19:12:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "input",
-      "range": {
-        "start": {
-          "line": 19,
-          "col": 12
-        },
-        "end": {
-          "line": 19,
+          "line": 620,
           "col": 17
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:10:26:input",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half",
+      "signature": "half BakedShadow(half4 shadowMask, half4 occlusionProbeChannels)",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow",
+      "signatureHash": "hc47c6d07",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "ndc",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:shadowMask:620",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "kind": "parameter",
+      "name": "shadowMask",
       "range": {
         "start": {
-          "line": 15,
-          "col": 12
+          "line": 620,
+          "col": 24
         },
         "end": {
-          "line": 15,
-          "col": 15
+          "line": 620,
+          "col": 34
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc:16:35:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "ndc",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Shadows.hlsl:BakedShadow:occlusionProbeChannels:620",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "kind": "parameter",
+      "name": "occlusionProbeChannels",
       "range": {
         "start": {
-          "line": 16,
-          "col": 35
-        },
-        "end": {
-          "line": 16,
-          "col": 38
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc:16:42:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "ndc",
-      "range": {
-        "start": {
-          "line": 16,
+          "line": 620,
           "col": 42
         },
         "end": {
-          "line": 16,
-          "col": 45
+          "line": 620,
+          "col": 64
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc:16:73:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
-      "name": "ndc",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "symbolKey": "function:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData:LightingData CreateLightingData(SixWaySurfaceData surfaceData)",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "kind": "function",
+      "name": "CreateLightingData",
       "range": {
         "start": {
-          "line": 16,
-          "col": 73
+          "line": 26,
+          "col": 14
         },
         "end": {
-          "line": 16,
-          "col": 76
+          "line": 26,
+          "col": 32
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:8:GetVertexPositionInputs",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:15:12:ndc",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "LightingData",
+      "signature": "LightingData CreateLightingData(SixWaySurfaceData surfaceData)",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData",
+      "signatureHash": "h5f853ae9",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:LightingData",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
+    {
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:CreateLightingData:surfaceData:26",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "kind": "parameter",
+      "name": "surfaceData",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 51
+        },
+        "end": {
+          "line": 26,
+          "col": 62
+        }
+      },
+      "detail": "SixWaySurfaceData",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:SixWaySurfaceData",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:22:20:GetVertexNormalInputs",
       "symbolId": "symv2gen:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:22:20:GetVertexNormalInputs",
@@ -36463,6 +36217,236 @@
       "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:614:AdditionalLightRealtimeShadow",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:614:59:positionWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "BakedShadow",
+      "range": {
+        "start": {
+          "line": 620,
+          "col": 6
+        },
+        "end": {
+          "line": 620,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "resolvedOverloadKey": "hc47c6d07",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow:626:12:call",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "BakedShadow",
+      "range": {
+        "start": {
+          "line": 626,
+          "col": 12
+        },
+        "end": {
+          "line": 626,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:626:12:BakedShadow",
+      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Shadows.hlsl:620:6:BakedShadow",
+      "resolvedOverloadKey": "hc47c6d07",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "shadowMask",
+      "range": {
+        "start": {
+          "line": 620,
+          "col": 24
+        },
+        "end": {
+          "line": 620,
+          "col": 34
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask:626:24:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "shadowMask",
+      "range": {
+        "start": {
+          "line": 626,
+          "col": 24
+        },
+        "end": {
+          "line": 626,
+          "col": 34
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:24:shadowMask",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "occlusionProbeChannels",
+      "range": {
+        "start": {
+          "line": 620,
+          "col": 42
+        },
+        "end": {
+          "line": 620,
+          "col": 64
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels:626:36:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "occlusionProbeChannels",
+      "range": {
+        "start": {
+          "line": 626,
+          "col": 36
+        },
+        "end": {
+          "line": 626,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:620:BakedShadow",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Shadows.hlsl:620:42:occlusionProbeChannels",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "name": "CreateLightingData",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 14
+        },
+        "end": {
+          "line": 26,
+          "col": 32
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "resolvedOverloadKey": "h5f853ae9",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData:133:33:call",
+      "symbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "name": "CreateLightingData",
+      "range": {
+        "start": {
+          "line": 133,
+          "col": 33
+        },
+        "end": {
+          "line": 133,
+          "col": 51
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:124:UniversalFragmentSixWay",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SixWayLighting.hlsl:133:33:CreateLightingData",
+      "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:14:CreateLightingData",
+      "resolvedOverloadKey": "h5f853ae9",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "name": "surfaceData",
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 51
+        },
+        "end": {
+          "line": 26,
+          "col": 62
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData:30:34:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
+      "fileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "name": "surfaceData",
+      "range": {
+        "start": {
+          "line": 30,
+          "col": 34
+        },
+        "end": {
+          "line": 30,
+          "col": 45
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:CreateLightingData",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/SixWayLighting.hlsl:26:51:surfaceData",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

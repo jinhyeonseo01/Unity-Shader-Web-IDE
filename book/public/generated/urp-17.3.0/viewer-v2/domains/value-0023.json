@@ -1,311 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0023",
-  "symbolCount": 424,
-  "referenceCount": 1095,
+  "symbolCount": 419,
+  "referenceCount": 1097,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ViewProjMatrix:290:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_ViewProjMatrix",
-      "range": {
-        "start": {
-          "line": 290,
-          "col": 10
-        },
-        "end": {
-          "line": 290,
-          "col": 25
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ViewMatrix:292:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_ViewMatrix",
-      "range": {
-        "start": {
-          "line": 292,
-          "col": 10
-        },
-        "end": {
-          "line": 292,
-          "col": 21
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ProjMatrix:293:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_ProjMatrix",
-      "range": {
-        "start": {
-          "line": 293,
-          "col": 10
-        },
-        "end": {
-          "line": 293,
-          "col": 21
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvViewProjMatrix:294:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_InvViewProjMatrix",
-      "range": {
-        "start": {
-          "line": 294,
-          "col": 10
-        },
-        "end": {
-          "line": 294,
-          "col": 28
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvViewMatrix:295:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_InvViewMatrix",
-      "range": {
-        "start": {
-          "line": 295,
-          "col": 10
-        },
-        "end": {
-          "line": 295,
-          "col": 24
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvProjMatrix:296:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_InvProjMatrix",
-      "range": {
-        "start": {
-          "line": 296,
-          "col": 10
-        },
-        "end": {
-          "line": 296,
-          "col": 24
-        }
-      },
-      "detail": "float4x4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4x4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_InvProjParam:297:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_InvProjParam",
-      "range": {
-        "start": {
-          "line": 297,
-          "col": 10
-        },
-        "end": {
-          "line": 297,
-          "col": 23
-        }
-      },
-      "detail": "float4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_ScreenSize:298:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_ScreenSize",
-      "range": {
-        "start": {
-          "line": 298,
-          "col": 10
-        },
-        "end": {
-          "line": 298,
-          "col": 21
-        }
-      },
-      "detail": "float4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
-      "symbolKey": "variable:<URP>/ShaderLibrary/UnityInput.hlsl:_FrustumPlanes:299:10",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "kind": "variable",
-      "name": "_FrustumPlanes",
-      "range": {
-        "start": {
-          "line": 299,
-          "col": 10
-        },
-        "end": {
-          "line": 299,
-          "col": 24
-        }
-      },
-      "detail": "float4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:function:<URP>/ShaderLibrary/UnityInput.hlsl:301:10:OptimizeProjectionMatrix",
       "symbolKey": "function:<URP>/ShaderLibrary/UnityInput.hlsl:OptimizeProjectionMatrix:float4x4 OptimizeProjectionMatrix(float4x4 M)",
@@ -14000,216 +13703,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "symbolKey": "variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:main:133:23",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "kind": "variable",
+      "name": "main",
+      "range": {
+        "start": {
+          "line": 133,
+          "col": 23
+        },
+        "end": {
+          "line": 133,
+          "col": 27
+        }
+      },
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:19:frag",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "symbolKey": "variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:_Color:59:23",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "kind": "variable",
+      "name": "_Color",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 23
+        },
+        "end": {
+          "line": 59,
+          "col": 29
+        }
+      },
+      "detail": "half4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
+      "symbolKey": "function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex:Varyings LitVertex(Attributes input)",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "kind": "function",
+      "name": "LitVertex",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 22
+        },
+        "end": {
+          "line": 62,
+          "col": 31
+        }
+      },
+      "detail": "Varyings",
+      "signature": "Varyings LitVertex(Attributes input)",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex",
+      "signatureHash": "h5a94484f",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:Varyings",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "symbolKey": "parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:LitVertex:input:62",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "kind": "parameter",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 43
+        },
+        "end": {
+          "line": 62,
+          "col": 48
+        }
+      },
+      "detail": "Attributes",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "containerSymbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:Attributes",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_ViewProjMatrix",
-      "range": {
-        "start": {
-          "line": 290,
-          "col": 10
-        },
-        "end": {
-          "line": 290,
-          "col": 25
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:290:10:_ViewProjMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_ViewMatrix",
-      "range": {
-        "start": {
-          "line": 292,
-          "col": 10
-        },
-        "end": {
-          "line": 292,
-          "col": 21
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:292:10:_ViewMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_ProjMatrix",
-      "range": {
-        "start": {
-          "line": 293,
-          "col": 10
-        },
-        "end": {
-          "line": 293,
-          "col": 21
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:293:10:_ProjMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_InvViewProjMatrix",
-      "range": {
-        "start": {
-          "line": 294,
-          "col": 10
-        },
-        "end": {
-          "line": 294,
-          "col": 28
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:294:10:_InvViewProjMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_InvViewMatrix",
-      "range": {
-        "start": {
-          "line": 295,
-          "col": 10
-        },
-        "end": {
-          "line": 295,
-          "col": 24
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:295:10:_InvViewMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_InvProjMatrix",
-      "range": {
-        "start": {
-          "line": 296,
-          "col": 10
-        },
-        "end": {
-          "line": 296,
-          "col": 24
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:296:10:_InvProjMatrix",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_InvProjParam",
-      "range": {
-        "start": {
-          "line": 297,
-          "col": 10
-        },
-        "end": {
-          "line": 297,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:297:10:_InvProjParam",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_ScreenSize",
-      "range": {
-        "start": {
-          "line": 298,
-          "col": 10
-        },
-        "end": {
-          "line": 298,
-          "col": 21
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:298:10:_ScreenSize",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
-      "fileId": "<URP>/ShaderLibrary/UnityInput.hlsl",
-      "name": "_FrustumPlanes",
-      "range": {
-        "start": {
-          "line": 299,
-          "col": 10
-        },
-        "end": {
-          "line": 299,
-          "col": 24
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<URP>/ShaderLibrary/UnityInput.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/UnityInput.hlsl:299:10:_FrustumPlanes",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:function:<URP>/ShaderLibrary/UnityInput.hlsl:301:10:OptimizeProjectionMatrix",
       "symbolId": "symv2gen:function:<URP>/ShaderLibrary/UnityInput.hlsl:301:10:OptimizeProjectionMatrix",
@@ -39185,6 +38813,259 @@
       "contextScopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:33:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "main",
+      "range": {
+        "start": {
+          "line": 133,
+          "col": 23
+        },
+        "end": {
+          "line": 133,
+          "col": 27
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main:135:21:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "fileId": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
+      "name": "main",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 21
+        },
+        "end": {
+          "line": 135,
+          "col": 25
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:131:frag",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:133:23:main",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "_Color",
+      "range": {
+        "start": {
+          "line": 59,
+          "col": 23
+        },
+        "end": {
+          "line": 59,
+          "col": 29
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color:69:41:read",
+      "symbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "_Color",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 41
+        },
+        "end": {
+          "line": 69,
+          "col": 47
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<URP>/Shaders/2D/Sprite-Lit-Default.shader:59:23:_Color",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
+      "symbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "LitVertex",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 22
+        },
+        "end": {
+          "line": 62,
+          "col": 31
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:22:LitVertex",
+      "resolvedOverloadKey": "h5a94484f",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 43
+        },
+        "end": {
+          "line": 62,
+          "col": 48
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:64:46:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 64,
+          "col": 46
+        },
+        "end": {
+          "line": 64,
+          "col": 51
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:66:17:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 17
+        },
+        "end": {
+          "line": 66,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:66:52:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 66,
+          "col": 52
+        },
+        "end": {
+          "line": 66,
+          "col": 57
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:68:46:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 68,
+          "col": 46
+        },
+        "end": {
+          "line": 68,
+          "col": 51
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input:69:27:read",
+      "symbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
+      "fileId": "<URP>/Shaders/2D/Sprite-Lit-Default.shader",
+      "name": "input",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 27
+        },
+        "end": {
+          "line": 69,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:LitVertex",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/Shaders/2D/Sprite-Lit-Default.shader:62:43:input",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

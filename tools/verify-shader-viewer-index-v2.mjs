@@ -15,6 +15,23 @@ function assertAbsolutePath(pathValue, label) {
   }
 }
 
+function assertNoSyntheticRuntimeId(fieldLabel, value, versionDir) {
+  const text = String(value || "").trim();
+  if (!text) return;
+  if (text.startsWith("sym:include-target:")) {
+    throw new Error(`runtime-only synthetic symbol leaked via ${fieldLabel}: ${text} (${versionDir})`);
+  }
+  if (text.startsWith("include-target:")) {
+    throw new Error(`runtime-only include-target key leaked via ${fieldLabel}: ${text} (${versionDir})`);
+  }
+  if (text.startsWith("use:")) {
+    throw new Error(`runtime-only semantic use leaked via ${fieldLabel}: ${text} (${versionDir})`);
+  }
+  if (/^field:(?:symv2:|builtin:|sym:)/.test(text)) {
+    throw new Error(`runtime-only semantic field leaked via ${fieldLabel}: ${text} (${versionDir})`);
+  }
+}
+
 async function verifyChunkIndex({
   publicRoot,
   indexPathRel,
@@ -88,6 +105,8 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
 
   let symbolCount = 0;
   let referenceCount = 0;
+  const symbols = [];
+  const references = [];
   const seenChunkPaths = new Set();
   for (const chunkEntry of index.chunks) {
     const chunkPathRel = String(chunkEntry.path || "");
@@ -112,6 +131,8 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
     }
     symbolCount += chunk.symbols.length;
     referenceCount += chunk.references.length;
+    symbols.push(...chunk.symbols);
+    references.push(...chunk.references);
   }
 
   if (Number(index.symbolCount || 0) !== symbolCount) {
@@ -125,6 +146,8 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
     chunkCount: index.chunks.length,
     symbolCount,
     referenceCount,
+    symbols,
+    references,
   };
 }
 
@@ -158,6 +181,7 @@ async function verifyVersion(generatedRoot, versionDir) {
   let totalDomainChunks = 0;
   let totalDomainSymbols = 0;
   let totalDomainReferences = 0;
+  const domainPayloads = new Map();
   for (const domain of DOMAIN_KINDS) {
     const pathRel = manifest.domainIndexPaths[domain];
     // eslint-disable-next-line no-await-in-loop
@@ -167,10 +191,14 @@ async function verifyVersion(generatedRoot, versionDir) {
       domain,
       pathRel,
     });
+    domainPayloads.set(domain, stats);
     totalDomainChunks += stats.chunkCount;
     totalDomainSymbols += stats.symbolCount;
     totalDomainReferences += stats.referenceCount;
   }
+  const knownSymbolIds = new Set(
+    [...domainPayloads.values()].flatMap((payload) => payload.symbols || []).map((symbol) => String(symbol?.symbolId || "")).filter(Boolean),
+  );
 
   let totalTypeChunks = 0;
   let totalTypes = 0;
@@ -203,6 +231,7 @@ async function verifyVersion(generatedRoot, versionDir) {
   }
 
   const knownTypeRefIds = new Set();
+  const typeEntries = [];
   for (const typeIndexPath of manifest.typeTablePaths) {
     const indexPath = path.join(publicRoot, String(typeIndexPath || "").replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
@@ -215,11 +244,14 @@ async function verifyVersion(generatedRoot, versionDir) {
         if (typeof typeRef?.typeRefId === "string" && typeRef.typeRefId.length > 0) {
           knownTypeRefIds.add(typeRef.typeRefId);
         }
+        typeEntries.push(typeRef);
       }
     }
   }
 
   const bindingDeclKindCounts = new Map();
+  const bindingEntries = [];
+  const knownBindingIds = new Set();
   for (const bindingIndexPath of manifest.bindingTablePaths) {
     const indexPath = path.join(publicRoot, String(bindingIndexPath || "").replace(/^\/+/, ""));
     // eslint-disable-next-line no-await-in-loop
@@ -229,6 +261,10 @@ async function verifyVersion(generatedRoot, versionDir) {
       // eslint-disable-next-line no-await-in-loop
       const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
       for (const binding of chunk.bindings || []) {
+        bindingEntries.push(binding);
+        if (typeof binding?.bindingId === "string" && binding.bindingId.length > 0) {
+          knownBindingIds.add(binding.bindingId);
+        }
         const declKind = String(binding?.declKind || "");
         if (declKind) {
           bindingDeclKindCounts.set(declKind, Number(bindingDeclKindCounts.get(declKind) || 0) + 1);
@@ -255,6 +291,54 @@ async function verifyVersion(generatedRoot, versionDir) {
     }
   }
 
+  for (const [domain, payload] of domainPayloads.entries()) {
+    for (const symbol of payload.symbols || []) {
+      assertNoSyntheticRuntimeId(`domain ${domain} symbolId`, symbol?.symbolId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} symbolKey`, symbol?.symbolKey, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} scopeId`, symbol?.scopeId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} containerSymbolId`, symbol?.containerSymbolId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} typeRefId`, symbol?.typeRefId, versionDir);
+    }
+    for (const reference of payload.references || []) {
+      assertNoSyntheticRuntimeId(`domain ${domain} refId`, reference?.refId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} symbolId`, reference?.symbolId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} contextScopeId`, reference?.contextScopeId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} resolvedSymbolId`, reference?.resolvedSymbolId, versionDir);
+      assertNoSyntheticRuntimeId(`domain ${domain} callsiteId`, reference?.callsiteId, versionDir);
+      const symbolId = String(reference?.symbolId || "");
+      if (symbolId && !knownSymbolIds.has(symbolId)) {
+        throw new Error(`reference symbolId not found in domain symbols: ${symbolId} (${versionDir})`);
+      }
+      const resolvedSymbolId = String(reference?.resolvedSymbolId || "");
+      if (resolvedSymbolId && !knownSymbolIds.has(resolvedSymbolId)) {
+        throw new Error(`reference resolvedSymbolId not found in domain symbols: ${resolvedSymbolId} (${versionDir})`);
+      }
+    }
+  }
+
+  for (const typeRef of typeEntries) {
+    assertNoSyntheticRuntimeId("type typeRefId", typeRef?.typeRefId, versionDir);
+    assertNoSyntheticRuntimeId("type elementTypeId", typeRef?.elementTypeId, versionDir);
+    assertNoSyntheticRuntimeId("type targetTypeId", typeRef?.targetTypeId, versionDir);
+    assertNoSyntheticRuntimeId("type sourceScopeId", typeRef?.sourceScopeId, versionDir);
+  }
+
+  for (const binding of bindingEntries) {
+    assertNoSyntheticRuntimeId("binding bindingId", binding?.bindingId, versionDir);
+    assertNoSyntheticRuntimeId("binding symbolId", binding?.symbolId, versionDir);
+    assertNoSyntheticRuntimeId("binding scopeId", binding?.scopeId, versionDir);
+    assertNoSyntheticRuntimeId("binding typeRefId", binding?.typeRefId, versionDir);
+    assertNoSyntheticRuntimeId("binding containerBindingId", binding?.containerBindingId, versionDir);
+    const symbolId = String(binding?.symbolId || "");
+    if (symbolId && !knownSymbolIds.has(symbolId)) {
+      throw new Error(`binding symbolId not found in domain symbols: ${symbolId} (${versionDir})`);
+    }
+    const containerBindingId = String(binding?.containerBindingId || "");
+    if (containerBindingId && !knownBindingIds.has(containerBindingId)) {
+      throw new Error(`binding containerBindingId not found in binding tables: ${containerBindingId} (${versionDir})`);
+    }
+  }
+
   let totalFileSymbols = 0;
   for (const file of manifest.files) {
     assertAbsolutePath(file.filePath, `filePath for ${file.fileId} (${versionDir})`);
@@ -265,6 +349,17 @@ async function verifyVersion(generatedRoot, versionDir) {
     const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
     if (!Array.isArray(payload.symbolIds)) {
       throw new Error(`invalid symbolIds in ${file.fileId} (${versionDir})`);
+    }
+    assertNoSyntheticRuntimeId(`file payload fileId ${file.fileId}`, payload.fileId, versionDir);
+    for (const [index, symbolId] of payload.symbolIds.entries()) {
+      assertNoSyntheticRuntimeId(`file payload ${file.fileId} symbolIds[${index}]`, symbolId, versionDir);
+      if (!knownSymbolIds.has(String(symbolId || ""))) {
+        throw new Error(`file payload symbolId not found in domain symbols: ${symbolId} (${versionDir})`);
+      }
+    }
+    for (const scope of payload.localScopes || []) {
+      assertNoSyntheticRuntimeId(`file payload ${file.fileId} localScope.scopeId`, scope?.scopeId, versionDir);
+      assertNoSyntheticRuntimeId(`file payload ${file.fileId} localScope.parentScopeId`, scope?.parentScopeId, versionDir);
     }
     totalFileSymbols += payload.symbolIds.length;
   }

@@ -1,80 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0011",
-  "symbolCount": 435,
-  "referenceCount": 1075,
+  "symbolCount": 439,
+  "referenceCount": 1071,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:HueShiftingRangeReduction:maxNits:669",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "kind": "parameter",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 669,
-          "col": 69
-        },
-        "end": {
-          "line": 669,
-          "col": 76
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:8:HueShiftingRangeReduction",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:HueShiftingRangeReduction:mode:669",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "kind": "parameter",
-      "name": "mode",
-      "range": {
-        "start": {
-          "line": 669,
-          "col": 82
-        },
-        "end": {
-          "line": 669,
-          "col": 86
-        }
-      },
-      "detail": "int",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:8:HueShiftingRangeReduction",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:int",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/HDROutput.hlsl:671:12:hueShiftedResult",
       "symbolKey": "variable:<CORE>/ShaderLibrary/HDROutput.hlsl:hueShiftedResult:671:12",
@@ -14363,239 +14297,207 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "symbolKey": "function:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:uint4 FunctionName(uint4 Parameter1, uint4 Parameter2) { FunctionBody; }",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "function",
+      "name": "FunctionName",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 12
+        },
+        "end": {
+          "line": 121,
+          "col": 24
+        }
+      },
+      "detail": "uint4",
+      "signature": "uint4 FunctionName(uint4 Parameter1, uint4 Parameter2) { FunctionBody; }",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName",
+      "signatureHash": "haaebb2cd",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter1:121",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "parameter",
+      "name": "Parameter1",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 32
+        },
+        "end": {
+          "line": 121,
+          "col": 42
+        }
+      },
+      "detail": "uint4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter2:121",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "parameter",
+      "name": "Parameter2",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 51
+        },
+        "end": {
+          "line": 121,
+          "col": 61
+        }
+      },
+      "detail": "uint4",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint4",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "symbolKey": "function:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:float FunctionName(float Parameter1, float Parameter2, float Parameter3) { FunctionBody; } \\",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "function",
+      "name": "FunctionName",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 12
+        },
+        "end": {
+          "line": 124,
+          "col": 24
+        }
+      },
+      "detail": "float",
+      "signature": "float FunctionName(float Parameter1, float Parameter2, float Parameter3) { FunctionBody; } \\",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName",
+      "signatureHash": "h6996e1b1",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter1:124",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "parameter",
+      "name": "Parameter1",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 32
+        },
+        "end": {
+          "line": 124,
+          "col": 42
+        }
+      },
+      "detail": "float",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter2:124",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "parameter",
+      "name": "Parameter2",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 51
+        },
+        "end": {
+          "line": 124,
+          "col": 61
+        }
+      },
+      "detail": "float",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 669,
-          "col": 69
-        },
-        "end": {
-          "line": 669,
-          "col": 76
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:674:55:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 674,
-          "col": 55
-        },
-        "end": {
-          "line": 674,
-          "col": 62
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:675:55:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 675,
-          "col": 55
-        },
-        "end": {
-          "line": 675,
-          "col": 62
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:676:55:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 676,
-          "col": 55
-        },
-        "end": {
-          "line": 676,
-          "col": 62
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:680:59:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 680,
-          "col": 59
-        },
-        "end": {
-          "line": 680,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:681:59:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 681,
-          "col": 59
-        },
-        "end": {
-          "line": 681,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits:682:59:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "maxNits",
-      "range": {
-        "start": {
-          "line": 682,
-          "col": 59
-        },
-        "end": {
-          "line": 682,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:69:maxNits",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "mode",
-      "range": {
-        "start": {
-          "line": 669,
-          "col": 82
-        },
-        "end": {
-          "line": 669,
-          "col": 86
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode:672:9:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "mode",
-      "range": {
-        "start": {
-          "line": 672,
-          "col": 9
-        },
-        "end": {
-          "line": 672,
-          "col": 13
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode:678:13:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
-      "name": "mode",
-      "range": {
-        "start": {
-          "line": 678,
-          "col": 13
-        },
-        "end": {
-          "line": 678,
-          "col": 17
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:669:HueShiftingRangeReduction",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/HDROutput.hlsl:669:82:mode",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/HDROutput.hlsl:671:12:hueShiftedResult",
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/HDROutput.hlsl:671:12:hueShiftedResult",
@@ -39088,6 +38990,144 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:120:FunctionName",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:120:51:Parameter2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FunctionName",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 12
+        },
+        "end": {
+          "line": 121,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
+      "resolvedOverloadKey": "haaebb2cd",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "Parameter1",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 32
+        },
+        "end": {
+          "line": 121,
+          "col": 42
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "Parameter2",
+      "range": {
+        "start": {
+          "line": 121,
+          "col": 51
+        },
+        "end": {
+          "line": 121,
+          "col": 61
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FunctionName",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 12
+        },
+        "end": {
+          "line": 124,
+          "col": 24
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
+      "resolvedOverloadKey": "h6996e1b1",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "Parameter1",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 32
+        },
+        "end": {
+          "line": 124,
+          "col": 42
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "Parameter2",
+      "range": {
+        "start": {
+          "line": 124,
+          "col": 51
+        },
+        "end": {
+          "line": 124,
+          "col": 61
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

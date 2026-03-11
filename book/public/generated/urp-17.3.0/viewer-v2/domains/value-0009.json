@@ -1,113 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0009",
-  "symbolCount": 382,
-  "referenceCount": 1088,
+  "symbolCount": 381,
+  "referenceCount": 1084,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Filtering.hlsl:SampleTexture2DBicubic:slice:158",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "kind": "parameter",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 158,
-          "col": 116
-        },
-        "end": {
-          "line": 158,
-          "col": 121
-        }
-      },
-      "detail": "uint",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:8:SampleTexture2DBicubic",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Filtering.hlsl:xy:160:12",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "kind": "variable",
-      "name": "xy",
-      "range": {
-        "start": {
-          "line": 160,
-          "col": 12
-        },
-        "end": {
-          "line": 160,
-          "col": 14
-        }
-      },
-      "detail": "float2",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:8:SampleTexture2DBicubic",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float2",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Filtering.hlsl:ic:161:12",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "kind": "variable",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 161,
-          "col": 12
-        },
-        "end": {
-          "line": 161,
-          "col": 14
-        }
-      },
-      "detail": "float2",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:8:SampleTexture2DBicubic",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float2",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:162:12:fc",
       "symbolKey": "variable:<CORE>/ShaderLibrary/Filtering.hlsl:fc:162:12",
@@ -12614,308 +12515,75 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:dither:558:10",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "kind": "variable",
+      "name": "dither",
+      "range": {
+        "start": {
+          "line": 558,
+          "col": 10
+        },
+        "end": {
+          "line": 558,
+          "col": 16
+        }
+      },
+      "detail": "bool",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:6:Granite_DitherResolveOutput",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:bool",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:writePos:559:11",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "kind": "variable",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 559,
+          "col": 11
+        },
+        "end": {
+          "line": 559,
+          "col": 19
+        }
+      },
+      "detail": "uint2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:6:Granite_DitherResolveOutput",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 158,
-          "col": 116
-        },
-        "end": {
-          "line": 158,
-          "col": 121
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice:167:157:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 167,
-          "col": 157
-        },
-        "end": {
-          "line": 167,
-          "col": 162
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice:168:157:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 168,
-          "col": 157
-        },
-        "end": {
-          "line": 168,
-          "col": 162
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice:169:157:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 169,
-          "col": 157
-        },
-        "end": {
-          "line": 169,
-          "col": 162
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice:170:157:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "slice",
-      "range": {
-        "start": {
-          "line": 170,
-          "col": 157
-        },
-        "end": {
-          "line": 170,
-          "col": 162
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Filtering.hlsl:158:116:slice",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "xy",
-      "range": {
-        "start": {
-          "line": 160,
-          "col": 12
-        },
-        "end": {
-          "line": 160,
-          "col": 14
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy:161:23:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "xy",
-      "range": {
-        "start": {
-          "line": 161,
-          "col": 23
-        },
-        "end": {
-          "line": 161,
-          "col": 25
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy:162:22:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "xy",
-      "range": {
-        "start": {
-          "line": 162,
-          "col": 22
-        },
-        "end": {
-          "line": 162,
-          "col": 24
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:160:12:xy",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 161,
-          "col": 12
-        },
-        "end": {
-          "line": 161,
-          "col": 14
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic:167:85:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 167,
-          "col": 85
-        },
-        "end": {
-          "line": 167,
-          "col": 87
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic:168:85:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 168,
-          "col": 85
-        },
-        "end": {
-          "line": 168,
-          "col": 87
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic:169:85:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 169,
-          "col": 85
-        },
-        "end": {
-          "line": 169,
-          "col": 87
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic:170:85:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "fileId": "<CORE>/ShaderLibrary/Filtering.hlsl",
-      "name": "ic",
-      "range": {
-        "start": {
-          "line": 170,
-          "col": 85
-        },
-        "end": {
-          "line": 170,
-          "col": 87
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Filtering.hlsl:158:SampleTexture2DBicubic",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:161:12:ic",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:162:12:fc",
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Filtering.hlsl:162:12:fc",
@@ -37638,6 +37306,213 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:557:17:pixelLocation",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "dither",
+      "range": {
+        "start": {
+          "line": 558,
+          "col": 10
+        },
+        "end": {
+          "line": 558,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:563:9:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "dither",
+      "range": {
+        "start": {
+          "line": 563,
+          "col": 9
+        },
+        "end": {
+          "line": 563,
+          "col": 15
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:586:13:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "dither",
+      "range": {
+        "start": {
+          "line": 586,
+          "col": 13
+        },
+        "end": {
+          "line": 586,
+          "col": 19
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither:590:20:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "dither",
+      "range": {
+        "start": {
+          "line": 590,
+          "col": 20
+        },
+        "end": {
+          "line": 590,
+          "col": 26
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:558:10:dither",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 559,
+          "col": 11
+        },
+        "end": {
+          "line": 559,
+          "col": 19
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:593:24",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 593,
+          "col": 24
+        },
+        "end": {
+          "line": 593,
+          "col": 32
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:593:24:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 593,
+          "col": 24
+        },
+        "end": {
+          "line": 593,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:595:24",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 595,
+          "col": 24
+        },
+        "end": {
+          "line": 595,
+          "col": 32
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos:595:24:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
+      "fileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "name": "writePos",
+      "range": {
+        "start": {
+          "line": 595,
+          "col": 24
+        },
+        "end": {
+          "line": 595,
+          "col": 32
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:559:11:writePos",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

@@ -1,212 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0012",
-  "symbolCount": 453,
-  "referenceCount": 1105,
+  "symbolCount": 451,
+  "referenceCount": 1107,
   "symbols": [
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:uint4 FunctionName(uint4 Parameter1, uint4 Parameter2) { FunctionBody; }",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "function",
-      "name": "FunctionName",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 12
-        },
-        "end": {
-          "line": 121,
-          "col": 24
-        }
-      },
-      "detail": "uint4",
-      "signature": "uint4 FunctionName(uint4 Parameter1, uint4 Parameter2) { FunctionBody; }",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName",
-      "signatureHash": "haaebb2cd",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter1:121",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "parameter",
-      "name": "Parameter1",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 32
-        },
-        "end": {
-          "line": 121,
-          "col": 42
-        }
-      },
-      "detail": "uint4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter2:121",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "parameter",
-      "name": "Parameter2",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 51
-        },
-        "end": {
-          "line": 121,
-          "col": 61
-        }
-      },
-      "detail": "uint4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:float FunctionName(float Parameter1, float Parameter2, float Parameter3) { FunctionBody; } \\",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "function",
-      "name": "FunctionName",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 12
-        },
-        "end": {
-          "line": 124,
-          "col": 24
-        }
-      },
-      "detail": "float",
-      "signature": "float FunctionName(float Parameter1, float Parameter2, float Parameter3) { FunctionBody; } \\",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName",
-      "signatureHash": "h6996e1b1",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter1:124",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "parameter",
-      "name": "Parameter1",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 32
-        },
-        "end": {
-          "line": 124,
-          "col": 42
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter2:124",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "parameter",
-      "name": "Parameter2",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 51
-        },
-        "end": {
-          "line": 124,
-          "col": 61
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:70:Parameter3",
       "symbolKey": "parameter:<CORE>/ShaderLibrary/Macros.hlsl:FunctionName:Parameter3:124",
@@ -14957,147 +14759,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "symbolKey": "function:<CORE>/ShaderLibrary/Packing.hlsl:Unpack2Byte:real2 Unpack2Byte(real inputs)",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "kind": "function",
+      "name": "Unpack2Byte",
+      "range": {
+        "start": {
+          "line": 404,
+          "col": 7
+        },
+        "end": {
+          "line": 404,
+          "col": 18
+        }
+      },
+      "detail": "real2",
+      "signature": "real2 Unpack2Byte(real inputs)",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Packing.hlsl:Unpack2Byte",
+      "signatureHash": "h165e6b9d",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/Packing.hlsl:Unpack2Byte:inputs:404",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "kind": "parameter",
+      "name": "inputs",
+      "range": {
+        "start": {
+          "line": 404,
+          "col": 24
+        },
+        "end": {
+          "line": 404,
+          "col": 30
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/Packing.hlsl:temp:406:10",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "kind": "variable",
+      "name": "temp",
+      "range": {
+        "start": {
+          "line": 406,
+          "col": 10
+        },
+        "end": {
+          "line": 406,
+          "col": 14
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/Packing.hlsl:ipart:407:10",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "kind": "variable",
+      "name": "ipart",
+      "range": {
+        "start": {
+          "line": 407,
+          "col": 10
+        },
+        "end": {
+          "line": 407,
+          "col": 15
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FunctionName",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 12
-        },
-        "end": {
-          "line": 121,
-          "col": 24
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:121:12:FunctionName",
-      "resolvedOverloadKey": "haaebb2cd",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "Parameter1",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 32
-        },
-        "end": {
-          "line": 121,
-          "col": 42
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:32:Parameter1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "Parameter2",
-      "range": {
-        "start": {
-          "line": 121,
-          "col": 51
-        },
-        "end": {
-          "line": 121,
-          "col": 61
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:121:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:121:51:Parameter2",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FunctionName",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 12
-        },
-        "end": {
-          "line": 124,
-          "col": 24
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Macros.hlsl:124:12:FunctionName",
-      "resolvedOverloadKey": "h6996e1b1",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "Parameter1",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 32
-        },
-        "end": {
-          "line": 124,
-          "col": 42
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:32:Parameter1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "Parameter2",
-      "range": {
-        "start": {
-          "line": 124,
-          "col": 51
-        },
-        "end": {
-          "line": 124,
-          "col": 61
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:124:FunctionName",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:51:Parameter2",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:70:Parameter3",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Macros.hlsl:124:70:Parameter3",
@@ -40372,6 +40168,190 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:395:Pack2Byte",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:400:10:combined",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "Unpack2Byte",
+      "range": {
+        "start": {
+          "line": 404,
+          "col": 7
+        },
+        "end": {
+          "line": 404,
+          "col": 18
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Packing.hlsl:404:7:Unpack2Byte",
+      "resolvedOverloadKey": "h165e6b9d",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "inputs",
+      "range": {
+        "start": {
+          "line": 404,
+          "col": 24
+        },
+        "end": {
+          "line": 404,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs:406:23:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "inputs",
+      "range": {
+        "start": {
+          "line": 406,
+          "col": 23
+        },
+        "end": {
+          "line": 406,
+          "col": 29
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Packing.hlsl:404:24:inputs",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "temp",
+      "range": {
+        "start": {
+          "line": 406,
+          "col": 10
+        },
+        "end": {
+          "line": 406,
+          "col": 14
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp:408:23:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "temp",
+      "range": {
+        "start": {
+          "line": 408,
+          "col": 23
+        },
+        "end": {
+          "line": 408,
+          "col": 27
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:406:10:temp",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "ipart",
+      "range": {
+        "start": {
+          "line": 407,
+          "col": 10
+        },
+        "end": {
+          "line": 407,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart:408:37:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "ipart",
+      "range": {
+        "start": {
+          "line": 408,
+          "col": 37
+        },
+        "end": {
+          "line": 408,
+          "col": 42
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart:409:26:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "ipart",
+      "range": {
+        "start": {
+          "line": 409,
+          "col": 26
+        },
+        "end": {
+          "line": 409,
+          "col": 31
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:404:Unpack2Byte",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Packing.hlsl:407:10:ipart",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

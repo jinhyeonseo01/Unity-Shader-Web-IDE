@@ -58,6 +58,12 @@ status: ready
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
   - `symbolKey` is documented as a derived stable lookup key instead of canonical relational identity
   - runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` are now fenced off from persisted `viewer-v2/**` outputs, while `bind:${symbolId}` remains the canonical binding identifier pattern
+- Schema 4.0 identity hardening is now landed without changing public field names, public optionality, or schema version:
+  - runtime parser and fallback generator now assign macro `signatureHash` at symbol creation time, so macro call refs persist the same `resolvedOverloadKey === signatureHash` contract as other callable symbols
+  - runtime parser and fallback generator now drop `call` refs when the resolved target is non-callable instead of serializing misleading variable-call links for constructor/cast-like syntax
+  - `tools/check-intellisense-v2.mjs` now validates `symbolKey` coverage across all persisted symbol domains and enforces callable-call invariants against the aggregated `symbolId` space
+  - `tools/verify-shader-viewer-index-v2.mjs` now validates binding/file cross-links plus denylisted runtime-only synthetic namespaces in persisted `viewer-v2/**`
+  - regenerated checked-in `book/public/generated/**/viewer-v2/**` outputs now populate macro-call overload mirrors and remove non-callable call anomalies without changing wire shape
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
   - precise branch tracking now defaults to on and persists only through `sessionStorage`, so closing the tab resets it
   - preprocess-related toggles are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with the two dimming controls rendered as subordinate options
@@ -199,10 +205,10 @@ status: ready
 
 ## Next Execution Point
 
-1. Resume the next compatibility-preserving identity hardening tranche:
-   - tighten source-check/validator/type assumptions around the documented schema-4.0 identity protocol without renaming fields or bumping schema
-   - focus first on `symbolKey` required-in-practice coverage, callable `resolvedOverloadKey === signatureHash` invariants, and synthetic runtime ID leak detection
-2. Keep the remaining lower-priority UI/data cleanup candidates deferred:
+1. Keep post-hardening schema-4.0 identity cleanup deferred unless new evidence justifies wider churn:
+   - do not reopen field renames, public optionality tightening, or constructor/type-call modeling without a new compatibility-aware tranche
+   - continue treating the landed validator/source-check/generator hardening as the current schema-4.0 contract baseline
+2. Resume the remaining lower-priority UI/data cleanup candidates when the next non-schema tranche starts:
    - `src/scripts/shader-viewer-v2/i18n.ts`
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
 3. Keep wrapped runtime tracing as an opt-in debug surface:

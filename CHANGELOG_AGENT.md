@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Landed the schema-4.0 identity hardening tranche without changing public field names, public optionality, or schema version:
+  - updated `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` and `hlsl-parser-usage.ts` so macro symbols receive `signatureHash` at creation time and `call` refs are skipped when the resolved target is non-callable
+  - updated `tools/generate-shader-viewer-index-v2.mjs` so fallback semantic scan macro symbols receive `signatureHash`, callable lookup includes macros, old persisted bad call refs are sanitized, and constructor/cast-like variable-call anomalies are dropped instead of reserialized
+  - expanded `tools/check-intellisense-v2.mjs` to verify `symbolKey` coverage across all persisted domains, aggregate `symbolById` across domain chunks, enforce `resolvedOverloadKey === target.signatureHash` for callable refs, and source-check the new parser/generator guards
+  - expanded `tools/verify-shader-viewer-index-v2.mjs` to verify binding/file cross-links plus denylisted runtime-only synthetic namespaces in persisted `viewer-v2/**` ID-bearing fields
+  - expanded `tools/check-hlsl-parser.fixture.ts` with macro-call overload mirroring and constructor-like non-callable call suppression coverage
+  - regenerated checked-in `book/public/generated/urp-17.3.0/viewer-v2/**`, which now persists macro-call overload mirrors and no longer contains non-callable call refs
+  - revalidated with `pnpm gen:shader-viewer-index-v2`, `pnpm check:shader-viewer-index-v2`, and `pnpm check:intellisense-v2`
 - Landed the schema-4.0 symbol-identity spec-first pass without changing runtime/generator code or persisted wire shape:
   - added an explicit identifier-protocol section to `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` covering canonical domain IDs (`symbolId`, `refId`, `bindingId`, `typeRefId`, `scopeId`), the schema-4.0 callable-overload rule (`signatureHash` / `resolvedOverloadKey` / `overloadGroupId`), derived `symbolKey`, and runtime-only synthetic namespaces
   - extended `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md` with generation-side identity invariants so emitted symbols, callable refs, binding IDs, and synthetic namespace exclusions match the documented runtime contract

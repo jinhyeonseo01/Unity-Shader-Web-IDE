@@ -1,146 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0016",
-  "symbolCount": 377,
-  "referenceCount": 1068,
+  "symbolCount": 378,
+  "referenceCount": 1070,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:isOverridden:357:10",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "kind": "variable",
-      "name": "isOverridden",
-      "range": {
-        "start": {
-          "line": 357,
-          "col": 10
-        },
-        "end": {
-          "line": 357,
-          "col": 22
-        }
-      },
-      "detail": "uint",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:offsetMask:359:10",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "kind": "variable",
-      "name": "offsetMask",
-      "range": {
-        "start": {
-          "line": 359,
-          "col": 10
-        },
-        "end": {
-          "line": 359,
-          "col": 20
-        }
-      },
-      "detail": "uint",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:baseAddress:360:10",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "kind": "variable",
-      "name": "baseAddress",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 10
-        },
-        "end": {
-          "line": 360,
-          "col": 21
-        }
-      },
-      "detail": "uint",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:offset:361:10",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "kind": "variable",
-      "name": "offset",
-      "range": {
-        "start": {
-          "line": 361,
-          "col": 10
-        },
-        "end": {
-          "line": 361,
-          "col": 16
-        }
-      },
-      "detail": "uint",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:6:ComputeDOTSInstanceDataAddress",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:uint",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:368:6:ComputeDOTSInstanceDataAddressOverridden",
       "symbolKey": "function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:ComputeDOTSInstanceDataAddressOverridden:uint ComputeDOTSInstanceDataAddressOverridden(uint metadata, uint stride)",
@@ -12449,216 +12317,174 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:lightSqRadius:350",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "kind": "parameter",
+      "name": "lightSqRadius",
+      "range": {
+        "start": {
+          "line": 350,
+          "col": 75
+        },
+        "end": {
+          "line": 350,
+          "col": 88
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:rayOrigin:351",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "kind": "parameter",
+      "name": "rayOrigin",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 42
+        },
+        "end": {
+          "line": 351,
+          "col": 51
+        }
+      },
+      "detail": "real3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:rayDirection:351",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "kind": "parameter",
+      "name": "rayDirection",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 59
+        },
+        "end": {
+          "line": 351,
+          "col": 71
+        }
+      },
+      "detail": "real3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:tMin:352",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "kind": "parameter",
+      "name": "tMin",
+      "range": {
+        "start": {
+          "line": 352,
+          "col": 41
+        },
+        "end": {
+          "line": 352,
+          "col": 45
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:ImportanceSamplePunctualLight:tMax:352",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "kind": "parameter",
+      "name": "tMax",
+      "range": {
+        "start": {
+          "line": 352,
+          "col": 52
+        },
+        "end": {
+          "line": 352,
+          "col": 56
+        }
+      },
+      "detail": "real",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:6:ImportanceSamplePunctualLight",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:real",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     }
   ],
   "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "isOverridden",
-      "range": {
-        "start": {
-          "line": 357,
-          "col": 10
-        },
-        "end": {
-          "line": 357,
-          "col": 22
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden:359:36:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "isOverridden",
-      "range": {
-        "start": {
-          "line": 359,
-          "col": 36
-        },
-        "end": {
-          "line": 359,
-          "col": 48
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:357:10:isOverridden",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "offsetMask",
-      "range": {
-        "start": {
-          "line": 359,
-          "col": 10
-        },
-        "end": {
-          "line": 359,
-          "col": 20
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask:362:24:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "offsetMask",
-      "range": {
-        "start": {
-          "line": 362,
-          "col": 24
-        },
-        "end": {
-          "line": 362,
-          "col": 34
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:359:10:offsetMask",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "baseAddress",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 10
-        },
-        "end": {
-          "line": 360,
-          "col": 21
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress:363:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "baseAddress",
-      "range": {
-        "start": {
-          "line": 363,
-          "col": 12
-        },
-        "end": {
-          "line": 363,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:360:10:baseAddress",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "offset",
-      "range": {
-        "start": {
-          "line": 361,
-          "col": 10
-        },
-        "end": {
-          "line": 361,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset:362:5:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "offset",
-      "range": {
-        "start": {
-          "line": 362,
-          "col": 5
-        },
-        "end": {
-          "line": 362,
-          "col": 11
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset:363:26:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
-      "name": "offset",
-      "range": {
-        "start": {
-          "line": 363,
-          "col": 26
-        },
-        "end": {
-          "line": 363,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:355:ComputeDOTSInstanceDataAddress",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:361:10:offset",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
     {
       "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:368:6:ComputeDOTSInstanceDataAddressOverridden",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:368:6:ComputeDOTSInstanceDataAddressOverridden",
@@ -37013,6 +36839,259 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:55:lightPosition",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "lightSqRadius",
+      "range": {
+        "start": {
+          "line": 350,
+          "col": 75
+        },
+        "end": {
+          "line": 350,
+          "col": 88
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius:361:40:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "lightSqRadius",
+      "range": {
+        "start": {
+          "line": 361,
+          "col": 40
+        },
+        "end": {
+          "line": 361,
+          "col": 53
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius:394:27:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "lightSqRadius",
+      "range": {
+        "start": {
+          "line": 394,
+          "col": 27
+        },
+        "end": {
+          "line": 394,
+          "col": 40
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:75:lightSqRadius",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "rayOrigin",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 42
+        },
+        "end": {
+          "line": 351,
+          "col": 51
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin:355:51:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "rayOrigin",
+      "range": {
+        "start": {
+          "line": 355,
+          "col": 51
+        },
+        "end": {
+          "line": 355,
+          "col": 60
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:42:rayOrigin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "rayDirection",
+      "range": {
+        "start": {
+          "line": 351,
+          "col": 59
+        },
+        "end": {
+          "line": 351,
+          "col": 71
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection:356:54:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "rayDirection",
+      "range": {
+        "start": {
+          "line": 356,
+          "col": 54
+        },
+        "end": {
+          "line": 356,
+          "col": 66
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:351:59:rayDirection",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "tMin",
+      "range": {
+        "start": {
+          "line": 352,
+          "col": 41
+        },
+        "end": {
+          "line": 352,
+          "col": 45
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin:364:17:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "tMin",
+      "range": {
+        "start": {
+          "line": 364,
+          "col": 17
+        },
+        "end": {
+          "line": 364,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:41:tMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "tMax",
+      "range": {
+        "start": {
+          "line": 352,
+          "col": 52
+        },
+        "end": {
+          "line": 352,
+          "col": 56
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax:365:17:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "tMax",
+      "range": {
+        "start": {
+          "line": 365,
+          "col": 17
+        },
+        "end": {
+          "line": 365,
+          "col": 21
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:350:ImportanceSamplePunctualLight",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/VolumeRendering.hlsl:352:52:tMax",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

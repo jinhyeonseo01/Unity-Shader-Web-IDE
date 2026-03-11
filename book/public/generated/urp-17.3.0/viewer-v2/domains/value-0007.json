@@ -1,47 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0007",
-  "symbolCount": 327,
-  "referenceCount": 1221,
+  "symbolCount": 330,
+  "referenceCount": 1213,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Debug.hlsl:GetIndexColor:index:39",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "kind": "parameter",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 39,
-          "col": 25
-        },
-        "end": {
-          "line": 39,
-          "col": 30
-        }
-      },
-      "detail": "int",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Debug.hlsl:39:7:GetIndexColor",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:int",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Debug.hlsl:41:11:outColor",
       "symbolKey": "variable:<CORE>/ShaderLibrary/Debug.hlsl:outColor:41:11",
@@ -10799,400 +10766,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
+    },
     {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:legendSizeUV:510:18",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "kind": "variable",
+      "name": "legendSizeUV",
       "range": {
         "start": {
-          "line": 39,
-          "col": 25
+          "line": 510,
+          "col": 18
         },
         "end": {
-          "line": 39,
+          "line": 510,
           "col": 30
         }
       },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "const float2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:6:DrawLegendBackground",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:43:9:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:legendWithBorderPositionUV:511:18",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "kind": "variable",
+      "name": "legendWithBorderPositionUV",
       "range": {
         "start": {
-          "line": 43,
-          "col": 9
+          "line": 511,
+          "col": 18
         },
         "end": {
-          "line": 43,
-          "col": 14
+          "line": 511,
+          "col": 44
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "const float2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:6:DrawLegendBackground",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:45:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:legendWithBorderSizeUV:512:18",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "kind": "variable",
+      "name": "legendWithBorderSizeUV",
       "range": {
         "start": {
-          "line": 45,
-          "col": 14
+          "line": 512,
+          "col": 18
         },
         "end": {
-          "line": 45,
-          "col": 19
+          "line": 512,
+          "col": 40
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "const float2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:6:DrawLegendBackground",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:47:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:legendBorderCoord:515:18",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "kind": "variable",
+      "name": "legendBorderCoord",
       "range": {
         "start": {
-          "line": 47,
-          "col": 14
+          "line": 515,
+          "col": 18
         },
         "end": {
-          "line": 47,
-          "col": 19
+          "line": 515,
+          "col": 35
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:49:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 49,
-          "col": 14
-        },
-        "end": {
-          "line": 49,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:51:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 51,
-          "col": 14
-        },
-        "end": {
-          "line": 51,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:53:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 53,
-          "col": 14
-        },
-        "end": {
-          "line": 53,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:55:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 55,
-          "col": 14
-        },
-        "end": {
-          "line": 55,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:57:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 57,
-          "col": 14
-        },
-        "end": {
-          "line": 57,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:59:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 59,
-          "col": 14
-        },
-        "end": {
-          "line": 59,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:61:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 61,
-          "col": 14
-        },
-        "end": {
-          "line": 61,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:63:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 63,
-          "col": 14
-        },
-        "end": {
-          "line": 63,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:65:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 65,
-          "col": 14
-        },
-        "end": {
-          "line": 65,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:67:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 67,
-          "col": 14
-        },
-        "end": {
-          "line": 67,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:69:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 69,
-          "col": 14
-        },
-        "end": {
-          "line": 69,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:71:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 71,
-          "col": 14
-        },
-        "end": {
-          "line": 71,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index:73:14:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
-      "name": "index",
-      "range": {
-        "start": {
-          "line": 73,
-          "col": 14
-        },
-        "end": {
-          "line": 73,
-          "col": 19
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:39:GetIndexColor",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Debug.hlsl:39:25:index",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "const float2",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:6:DrawLegendBackground",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float2",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Debug.hlsl:41:11:outColor",
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Debug.hlsl:41:11:outColor",
@@ -38882,6 +38590,213 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:509:18:legendPositionUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendSizeUV",
+      "range": {
+        "start": {
+          "line": 510,
+          "col": 18
+        },
+        "end": {
+          "line": 510,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV:516:65:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendSizeUV",
+      "range": {
+        "start": {
+          "line": 516,
+          "col": 65
+        },
+        "end": {
+          "line": 516,
+          "col": 77
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:510:18:legendSizeUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendWithBorderPositionUV",
+      "range": {
+        "start": {
+          "line": 511,
+          "col": 18
+        },
+        "end": {
+          "line": 511,
+          "col": 44
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV:515:50:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendWithBorderPositionUV",
+      "range": {
+        "start": {
+          "line": 515,
+          "col": 50
+        },
+        "end": {
+          "line": 515,
+          "col": 76
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:511:18:legendWithBorderPositionUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendWithBorderSizeUV",
+      "range": {
+        "start": {
+          "line": 512,
+          "col": 18
+        },
+        "end": {
+          "line": 512,
+          "col": 40
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV:515:80:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendWithBorderSizeUV",
+      "range": {
+        "start": {
+          "line": 515,
+          "col": 80
+        },
+        "end": {
+          "line": 515,
+          "col": 102
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:512:18:legendWithBorderSizeUV",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendBorderCoord",
+      "range": {
+        "start": {
+          "line": 515,
+          "col": 18
+        },
+        "end": {
+          "line": 515,
+          "col": 35
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord:519:13:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendBorderCoord",
+      "range": {
+        "start": {
+          "line": 519,
+          "col": 13
+        },
+        "end": {
+          "line": 519,
+          "col": 30
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord:519:44:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "legendBorderCoord",
+      "range": {
+        "start": {
+          "line": 519,
+          "col": 44
+        },
+        "end": {
+          "line": 519,
+          "col": 61
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:494:DrawLegendBackground",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:515:18:legendBorderCoord",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

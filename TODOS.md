@@ -2,48 +2,23 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Start compatibility-preserving symbol-identity invariant hardening
+### 2026-03-12 - Reassess the next low-risk cleanup tranche after identity hardening
 
-- Spec-first identifier protocol pass is now landed, so the next executable task is to align checks and type assumptions with the documented schema-4.0 contract without changing field names or wire shape.
+- The schema-4.0 identity hardening tranche is now landed, so the next executable work should move away from symbol-identity contract edits unless new evidence appears.
 - Current objective:
-  - tighten invariant checks around canonical identity domains:
-    - `symbolId`
-    - `refId`
-    - `bindingId`
-    - `typeRefId`
-    - `scopeId`
-  - preserve the documented callable contract:
-    - `signatureHash` is the schema-4.0 overload identity
-    - `resolvedOverloadKey` mirrors the resolved callable `signatureHash`
-  - detect synthetic runtime ID leakage from `viewer-v2/**` persisted outputs
-- First pass acceptance:
-  - `pnpm check:intellisense-v2` source-checks or validators verify callable overload invariants more explicitly instead of only checking rough field presence
-  - persisted generator outputs are guarded against runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}`
-  - follow-up edits remain compatibility-preserving: no schema bump, no field rename, no generated output migration
-- Improvement approach:
-  - `symbolKey` mismatch:
-    - short term: treat it as required-derived on persisted/runtime-normalized symbol surfaces and add explicit checks for missing coverage where current code already assumes it
-    - do not upgrade it back to canonical identity; keep all linkage and dedupe anchored on canonical IDs
-  - callable overload coupling:
-    - add one explicit invariant pass that checks callable symbols with signatures emit stable `signatureHash`
-    - require callable references to carry `resolvedSymbolId` plus `resolvedOverloadKey === target.signatureHash` when the target is overload-resolved
-    - prefer tightening validator/source-check wording before any helper rename
-  - synthetic runtime namespace leakage:
-    - add denylist-style validation on persisted `viewer-v2/**` outputs so runtime-only IDs never serialize accidentally
-    - keep `bind:${symbolId}` excluded from that denylist because it is the documented persisted binding identity pattern
-  - canonical ID tiers:
-    - strengthen checks around cross-domain links (`symbolId`, `bindingId`, `typeRefId`, `scopeId`) instead of introducing new identifiers
-    - keep the first hardening pass compatibility-preserving and evidence-driven
+  - keep post-hardening schema-4.0 identity follow-ups deferred unless they justify a wider compatibility-aware tranche
+  - choose the next low-risk cleanup target from the existing UI/data-heavy candidates
+- Immediate candidate files:
+  - `src/scripts/shader-viewer-v2/i18n.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+- Selection rule:
+  - prefer the next work unit that reduces a real hotspot or review burden without reopening public schema/runtime contracts that were just stabilized
 - Relevant context:
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-  - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
-  - `src/scripts/shader-viewer-v2/types.ts`
-  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic-ir/builder.ts`
-  - `tools/generate-shader-viewer-index-v2.mjs`
-  - `tools/verify-shader-viewer-index-v2.mjs`
-  - `tools/check-intellisense-v2.mjs`
+  - `CURRENT_PLAN.md`
+  - `CHANGELOG_AGENT.md`
+  - `DECISIONS.md`
+  - `src/scripts/shader-viewer-v2/i18n.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
 
 ## Deferred Backlog
 
@@ -325,6 +300,26 @@
 ## Completed
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
+
+### 2026-03-12 - Completed compatibility-preserving symbol-identity invariant hardening
+
+- Landed the schema-4.0 identity hardening tranche without changing public field names, public optionality, or schema version.
+- Completed work:
+  - runtime parser macro symbols now emit `signatureHash` at creation time
+  - fallback generator macro symbols now emit `signatureHash` before call refs are serialized
+  - runtime parser and fallback generator now skip `call` refs when the resolved target is non-callable, removing the previous constructor/cast-like variable-call anomaly instead of inventing a new persisted constructor model
+  - `tools/check-intellisense-v2.mjs` now verifies `symbolKey` coverage across `macro/include/type/value`, aggregates `symbolById` across all domains, and enforces callable-call invariants against `signatureHash`
+  - `tools/verify-shader-viewer-index-v2.mjs` now checks binding/file cross-links and denies runtime-only synthetic namespaces in persisted `viewer-v2/**` ID-bearing fields
+  - `tools/check-hlsl-parser.fixture.ts` now covers macro-call overload mirroring and constructor-like non-callable call suppression
+  - regenerated checked-in `book/public/generated/urp-17.3.0/viewer-v2/**`
+- Validation:
+  - `pnpm gen:shader-viewer-index-v2`
+  - `pnpm check:shader-viewer-index-v2`
+  - `pnpm check:intellisense-v2`
+- Outcome notes:
+  - macro call refs now persist `resolvedOverloadKey === signatureHash`
+  - persisted call refs no longer resolve to non-callable symbols
+  - synthetic runtime namespace denylist now passes cleanly on checked-in generated outputs
 
 ### 2026-03-12 - Completed the schema-4.0 symbol-identity spec-first pass
 

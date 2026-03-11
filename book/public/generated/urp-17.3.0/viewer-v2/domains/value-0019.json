@@ -1,113 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0019",
-  "symbolCount": 387,
-  "referenceCount": 1101,
+  "symbolCount": 388,
+  "referenceCount": 1095,
   "symbols": [
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "symbolKey": "variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:desiredWeightProbe1:360:11",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "kind": "variable",
-      "name": "desiredWeightProbe1",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 11
-        },
-        "end": {
-          "line": 360,
-          "col": 30
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:7:CalculateIrradianceFromReflectionProbes",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "symbolKey": "variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:weightProbe0:363:11",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "kind": "variable",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 363,
-          "col": 11
-        },
-        "end": {
-          "line": 363,
-          "col": 23
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:7:CalculateIrradianceFromReflectionProbes",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "symbolKey": "variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:weightProbe1:364:11",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "kind": "variable",
-      "name": "weightProbe1",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 11
-        },
-        "end": {
-          "line": 364,
-          "col": 23
-        }
-      },
-      "detail": "float",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:7:CalculateIrradianceFromReflectionProbes",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:float",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:366:11:totalWeight",
       "symbolKey": "variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:totalWeight:366:11",
@@ -12779,331 +12680,141 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "desiredWeightProbe1",
-      "range": {
-        "start": {
-          "line": 360,
-          "col": 11
-        },
-        "end": {
-          "line": 360,
-          "col": 30
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1:363:75:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "desiredWeightProbe1",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Lighting.hlsl:UniversalFragmentBakedLit:inputData:507",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "parameter",
+      "name": "inputData",
       "range": {
         "start": {
-          "line": 363,
-          "col": 75
+          "line": 507,
+          "col": 43
         },
         "end": {
-          "line": 363,
-          "col": 94
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1:364:47:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "desiredWeightProbe1",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 47
-        },
-        "end": {
-          "line": 364,
-          "col": 66
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1:364:98:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "desiredWeightProbe1",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 98
-        },
-        "end": {
-          "line": 364,
-          "col": 117
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:360:11:desiredWeightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 363,
-          "col": 11
-        },
-        "end": {
-          "line": 363,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0:366:25:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 366,
-          "col": 25
-        },
-        "end": {
-          "line": 366,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0:370:5:write",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 370,
-          "col": 5
-        },
-        "end": {
-          "line": 370,
-          "col": 17
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0:374:9:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 374,
-          "col": 9
-        },
-        "end": {
-          "line": 374,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0:388:23:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe0",
-      "range": {
-        "start": {
-          "line": 388,
-          "col": 23
-        },
-        "end": {
-          "line": 388,
-          "col": 35
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:363:11:weightProbe0",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe1",
-      "range": {
-        "start": {
-          "line": 364,
-          "col": 11
-        },
-        "end": {
-          "line": 364,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1:366:40:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe1",
-      "range": {
-        "start": {
-          "line": 366,
-          "col": 40
-        },
-        "end": {
-          "line": 366,
+          "line": 507,
           "col": 52
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "InputData",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Lighting.hlsl:507:7:UniversalFragmentBakedLit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:InputData",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1:371:5:write",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe1",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Lighting.hlsl:UniversalFragmentBakedLit:color:507",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "parameter",
+      "name": "color",
       "range": {
         "start": {
-          "line": 371,
-          "col": 5
+          "line": 507,
+          "col": 60
         },
         "end": {
-          "line": 371,
-          "col": 17
+          "line": 507,
+          "col": 65
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Lighting.hlsl:507:7:UniversalFragmentBakedLit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1:392:9:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe1",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Lighting.hlsl:UniversalFragmentBakedLit:alpha:507",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "parameter",
+      "name": "alpha",
       "range": {
         "start": {
-          "line": 392,
-          "col": 9
+          "line": 507,
+          "col": 72
         },
         "end": {
-          "line": 392,
-          "col": 21
+          "line": 507,
+          "col": 77
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "half",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Lighting.hlsl:507:7:UniversalFragmentBakedLit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1:405:23:read",
-      "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
-      "name": "weightProbe1",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "symbolKey": "parameter:<URP>/ShaderLibrary/Lighting.hlsl:UniversalFragmentBakedLit:normalTS:507",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "kind": "parameter",
+      "name": "normalTS",
       "range": {
         "start": {
-          "line": 405,
-          "col": 23
+          "line": 507,
+          "col": 85
         },
         "end": {
-          "line": 405,
-          "col": 35
+          "line": 507,
+          "col": 93
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GlobalIllumination.hlsl:287:CalculateIrradianceFromReflectionProbes",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:364:11:weightProbe1",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
+      "detail": "half3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "containerSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Lighting.hlsl:507:7:UniversalFragmentBakedLit",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:half3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:366:11:totalWeight",
       "symbolId": "symv2gen:variable:<URP>/ShaderLibrary/GlobalIllumination.hlsl:366:11:totalWeight",
@@ -38103,6 +37814,190 @@
       "callsiteId": "callsite:<URP>/ShaderLibrary/Lighting.hlsl:522:12:UniversalFragmentBakedLit",
       "resolvedSymbolId": "symv2gen:function:<URP>/ShaderLibrary/Lighting.hlsl:507:7:UniversalFragmentBakedLit",
       "resolvedOverloadKey": "h13341c4a",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "inputData",
+      "range": {
+        "start": {
+          "line": 507,
+          "col": 43
+        },
+        "end": {
+          "line": 507,
+          "col": 52
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData:522:38:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "inputData",
+      "range": {
+        "start": {
+          "line": 522,
+          "col": 38
+        },
+        "end": {
+          "line": 522,
+          "col": 47
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:43:inputData",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "color",
+      "range": {
+        "start": {
+          "line": 507,
+          "col": 60
+        },
+        "end": {
+          "line": 507,
+          "col": 65
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color:511:26:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "color",
+      "range": {
+        "start": {
+          "line": 511,
+          "col": 26
+        },
+        "end": {
+          "line": 511,
+          "col": 31
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:60:color",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "alpha",
+      "range": {
+        "start": {
+          "line": 507,
+          "col": 72
+        },
+        "end": {
+          "line": 507,
+          "col": 77
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha:512:25:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "alpha",
+      "range": {
+        "start": {
+          "line": 512,
+          "col": 25
+        },
+        "end": {
+          "line": 512,
+          "col": 30
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:72:alpha",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "normalTS",
+      "range": {
+        "start": {
+          "line": 507,
+          "col": 85
+        },
+        "end": {
+          "line": 507,
+          "col": 93
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS:520:28:read",
+      "symbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "normalTS",
+      "range": {
+        "start": {
+          "line": 520,
+          "col": 28
+        },
+        "end": {
+          "line": 520,
+          "col": 36
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:507:UniversalFragmentBakedLit",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<URP>/ShaderLibrary/Lighting.hlsl:507:85:normalTS",
+      "resolvedOverloadKey": null,
       "branchState": "unknown"
     }
   ]

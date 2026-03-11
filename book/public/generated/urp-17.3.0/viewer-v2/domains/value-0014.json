@@ -1,113 +1,14 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T13:31:45.160Z",
+  "generatedAt": "2026-03-11T16:29:19.801Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T22:31",
+  "buildVersion": "2026-03-12T01:29",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0014",
   "symbolCount": 263,
   "referenceCount": 1195,
   "symbols": [
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:SampleRectangle:P:265",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "kind": "parameter",
-      "name": "P",
-      "range": {
-        "start": {
-          "line": 265,
-          "col": 30
-        },
-        "end": {
-          "line": 265,
-          "col": 31
-        }
-      },
-      "detail": "out real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:6:SampleRectangle",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:SampleRectangle:Ns:266",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "kind": "parameter",
-      "name": "Ns",
-      "range": {
-        "start": {
-          "line": 266,
-          "col": 30
-        },
-        "end": {
-          "line": 266,
-          "col": 32
-        }
-      },
-      "detail": "out real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:6:SampleRectangle",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:6:SampleDisk",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:SampleDisk:void SampleDisk(real2 u, real4x4 localToWorld, real radius, out real lightPdf, out real3 P, out real3 Ns)",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "kind": "function",
-      "name": "SampleDisk",
-      "range": {
-        "start": {
-          "line": 280,
-          "col": 6
-        },
-        "end": {
-          "line": 280,
-          "col": 16
-        }
-      },
-      "detail": "void",
-      "signature": "void SampleDisk(real2 u, real4x4 localToWorld, real radius, out real lightPdf, out real3 P, out real3 Ns)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:SampleDisk",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:SampleDisk",
-      "signatureHash": "h16d44f49",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:void",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
     {
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:25:u",
       "symbolKey": "parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:SampleDisk:u:280",
@@ -8687,216 +8588,108 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    }
-  ],
-  "references": [
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "P",
-      "range": {
-        "start": {
-          "line": 265,
-          "col": 30
-        },
-        "end": {
-          "line": 265,
-          "col": 31
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P:269:5:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "P",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:TransformWorldToObjectNormal:normalWS:214",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "kind": "parameter",
+      "name": "normalWS",
       "range": {
         "start": {
-          "line": 269,
-          "col": 5
+          "line": 214,
+          "col": 44
         },
         "end": {
-          "line": 269,
-          "col": 6
+          "line": 214,
+          "col": 52
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P:273:5:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "P",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "symbolKey": "parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:TransformWorldToObjectNormal:doNormalize:214",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "kind": "parameter",
+      "name": "doNormalize",
       "range": {
         "start": {
-          "line": 273,
-          "col": 5
+          "line": 214,
+          "col": 59
         },
         "end": {
-          "line": 273,
-          "col": 6
+          "line": 214,
+          "col": 70
         }
       },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
+      "detail": "bool",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:bool",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
     },
     {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P:273:19:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "P",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:normalOS:220:12",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "kind": "variable",
+      "name": "normalOS",
       "range": {
         "start": {
-          "line": 273,
-          "col": 19
+          "line": 220,
+          "col": 12
         },
         "end": {
-          "line": 273,
+          "line": 220,
           "col": 20
         }
       },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:265:30:P",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "Ns",
-      "range": {
-        "start": {
-          "line": 266,
-          "col": 30
-        },
-        "end": {
-          "line": 266,
-          "col": 32
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns:270:5:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "Ns",
-      "range": {
-        "start": {
-          "line": 270,
-          "col": 5
-        },
-        "end": {
-          "line": 270,
-          "col": 7
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns:274:5:write",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "Ns",
-      "range": {
-        "start": {
-          "line": 274,
-          "col": 5
-        },
-        "end": {
-          "line": 274,
-          "col": 7
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns:274:14:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "Ns",
-      "range": {
-        "start": {
-          "line": 274,
-          "col": 14
-        },
-        "end": {
-          "line": 274,
-          "col": 16
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:260:SampleRectangle",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:266:30:Ns",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:6:SampleDisk",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:6:SampleDisk",
-      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
-      "name": "SampleDisk",
-      "range": {
-        "start": {
-          "line": 280,
-          "col": 6
-        },
-        "end": {
-          "line": 280,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:SampleDisk",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:6:SampleDisk",
-      "resolvedOverloadKey": "h16d44f49",
-      "branchState": "unknown"
-    },
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    }
+  ],
+  "references": [
     {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:25:u",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:280:25:u",
@@ -36173,6 +35966,213 @@
       "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:122:22:TransformWorldToObjectNormal",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:8:TransformWorldToObjectNormal",
       "resolvedOverloadKey": "had4b2df3",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalWS",
+      "range": {
+        "start": {
+          "line": 214,
+          "col": 44
+        },
+        "end": {
+          "line": 214,
+          "col": 52
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS:217:38:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalWS",
+      "range": {
+        "start": {
+          "line": 217,
+          "col": 38
+        },
+        "end": {
+          "line": 217,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS:220:27:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalWS",
+      "range": {
+        "start": {
+          "line": 220,
+          "col": 27
+        },
+        "end": {
+          "line": 220,
+          "col": 35
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:44:normalWS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "doNormalize",
+      "range": {
+        "start": {
+          "line": 214,
+          "col": 59
+        },
+        "end": {
+          "line": 214,
+          "col": 70
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize:217:48:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "doNormalize",
+      "range": {
+        "start": {
+          "line": 217,
+          "col": 48
+        },
+        "end": {
+          "line": 217,
+          "col": 59
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize:221:9:read",
+      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "doNormalize",
+      "range": {
+        "start": {
+          "line": 221,
+          "col": 9
+        },
+        "end": {
+          "line": 221,
+          "col": 20
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:59:doNormalize",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalOS",
+      "range": {
+        "start": {
+          "line": 220,
+          "col": 12
+        },
+        "end": {
+          "line": 220,
+          "col": 20
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS:222:30:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalOS",
+      "range": {
+        "start": {
+          "line": 222,
+          "col": 30
+        },
+        "end": {
+          "line": 222,
+          "col": 38
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS:224:12:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalOS",
+      "range": {
+        "start": {
+          "line": 224,
+          "col": 12
+        },
+        "end": {
+          "line": 224,
+          "col": 20
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:214:TransformWorldToObjectNormal",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:220:12:normalOS",
+      "resolvedOverloadKey": null,
       "branchState": "unknown"
     }
   ]

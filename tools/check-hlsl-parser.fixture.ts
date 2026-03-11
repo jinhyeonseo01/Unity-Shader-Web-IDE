@@ -168,6 +168,46 @@ function testStructTypedefCbufferAndMacroFieldExpansion(): void {
   assert(cbufferRoughness?.detail === "float", "cbuffer field should preserve float detail");
 }
 
+function testMacroCallsMirrorMacroSignatureHash(): void {
+  const source = createSource([
+    "#define APPLY_LIGHTING(value) (value)",
+    "float4 UseMacro() : SV_Target {",
+    "    return APPLY_LIGHTING(float4(1, 1, 1, 1));",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/MacroCalls.hlsl",
+    source,
+  });
+
+  const macroSymbol = findSymbol({ result, kind: "macro", name: "APPLY_LIGHTING", line: 1 });
+  const macroCall = findReference({ result, name: "APPLY_LIGHTING", refKind: "call", line: 3 });
+  assert(macroSymbol?.signatureHash, "macro symbol should carry a signature hash");
+  assert(macroCall?.resolvedSymbolId === macroSymbol?.symbolId, "macro call should resolve to the macro symbol");
+  assert(macroCall?.resolvedOverloadKey === macroSymbol?.signatureHash, "macro call should mirror the macro signature hash");
+}
+
+function testConstructorLikeCallsDoNotResolveToVariables(): void {
+  const source = createSource([
+    "float ExampleCtor() {",
+    "    float h0 = 1;",
+    "    float widened = half(h0);",
+    "    return h0(1);",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/ConstructorLikeCalls.hlsl",
+    source,
+  });
+
+  const h0Symbol = findSymbol({ result, kind: "variable", name: "h0", line: 2 });
+  const readH0 = findReference({ result, name: "h0", refKind: "read", line: 3 });
+  const badCall = findReference({ result, name: "h0", refKind: "call", line: 4 });
+  assert(h0Symbol, "local variable should still be parsed");
+  assert(readH0?.resolvedSymbolId === h0Symbol.symbolId, "constructor arguments should still keep ordinary variable reads");
+  assert(!badCall, "constructor-like call syntax must not emit a call reference to a variable symbol");
+}
+
 function testBraceImbalanceDiagnostic(): void {
   const result = parseHlslWithFallback({
     fileId: "Tests/BraceImbalance.hlsl",
@@ -184,8 +224,10 @@ function main(): void {
   testMultilineFunctionSignatureAndParameters();
   testQualifierHeavyDeclarationsAndUsages();
   testStructTypedefCbufferAndMacroFieldExpansion();
+  testMacroCallsMirrorMacroSignatureHash();
+  testConstructorLikeCallsDoNotResolveToVariables();
   testBraceImbalanceDiagnostic();
-  process.stdout.write("[check-hlsl-parser] ok scenarios=4\n");
+  process.stdout.write("[check-hlsl-parser] ok scenarios=6\n");
 }
 
 main();
