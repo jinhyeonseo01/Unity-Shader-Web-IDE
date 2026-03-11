@@ -1,5 +1,5 @@
-import type { PreprocessState } from "../types";
 import type { IncludeGraphEdge } from "../include-graph-utils";
+import type { PreprocessState } from "../types";
 import {
   clearDefineTableFingerprintCache,
   createInitialDefineState,
@@ -16,6 +16,127 @@ import {
 
 const compositeSummaryCache = new Map<string, PreprocessState>();
 
+type SingleDocumentPreprocessParams = {
+  fileId: string;
+  source: string;
+  includeGraph: IncludeGraphEdge[];
+  initialActiveDefineTable: DefineTable;
+  externalDefineNames: Set<string>;
+};
+
+type CompositeEvaluationSession = {
+  includeGraph: IncludeGraphEdge[];
+  externalDefineNames: Set<string>;
+  resolveIncludeSource: (fileId: string) => string | null;
+  reachableSourceFingerprint: string;
+  onCompositeVisit?: (recursiveVisitCount: number) => void;
+  inFlight: Set<string>;
+  recursiveVisitCount: number;
+};
+
+function evaluateSingleDocumentPreprocess(params: SingleDocumentPreprocessParams): PreprocessState {
+  return evaluateDirectiveProgram({
+    fileId: params.fileId,
+    source: params.source,
+    includeGraph: params.includeGraph,
+    initialActiveDefineTable: params.initialActiveDefineTable,
+    externalDefineNames: params.externalDefineNames,
+    expandIncludes: false,
+  });
+}
+
+function buildCompositeSummaryKey(
+  fileId: string,
+  sourceHash: string,
+  reachableSourceFingerprint: string,
+  initialTable: DefineTable,
+): { summaryKey: string; envFingerprint: string } {
+  const envFingerprint = fingerprintActiveDefineTable(initialTable);
+  return {
+    envFingerprint,
+    summaryKey: [
+      fileId,
+      sourceHash,
+      reachableSourceFingerprint,
+      envFingerprint,
+    ].join("\u0000"),
+  };
+}
+
+function recordCompositeVisit(session: CompositeEvaluationSession): void {
+  session.recursiveVisitCount += 1;
+  session.onCompositeVisit?.(session.recursiveVisitCount);
+}
+
+function evaluateCompositeDocument(
+  session: CompositeEvaluationSession,
+  fileId: string,
+  source: string,
+  initialTable: DefineTable,
+): PreprocessState {
+  const program = getLocalDirectiveProgram({
+    fileId,
+    source,
+    includeGraph: session.includeGraph,
+  });
+  const { envFingerprint, summaryKey } = buildCompositeSummaryKey(
+    fileId,
+    program.sourceHash,
+    session.reachableSourceFingerprint,
+    initialTable,
+  );
+  const cached = compositeSummaryCache.get(summaryKey);
+  if (cached) {
+    return cached;
+  }
+
+  const stackKey = `${fileId}\u0000${envFingerprint}`;
+  if (session.inFlight.has(stackKey)) {
+    return evaluateSingleDocumentPreprocess({
+      fileId,
+      source,
+      includeGraph: session.includeGraph,
+      initialActiveDefineTable: initialTable,
+      externalDefineNames: session.externalDefineNames,
+    });
+  }
+
+  session.inFlight.add(stackKey);
+  try {
+    recordCompositeVisit(session);
+    const evaluated = evaluateDirectiveProgram({
+      fileId,
+      source,
+      includeGraph: session.includeGraph,
+      initialActiveDefineTable: initialTable,
+      externalDefineNames: session.externalDefineNames,
+      expandIncludes: true,
+      evaluateInclude: (targetFileId, currentDefineTable) => {
+        const childSource = session.resolveIncludeSource(targetFileId);
+        if (!childSource) {
+          return null;
+        }
+        const childState = evaluateCompositeDocument(
+          session,
+          targetFileId,
+          childSource,
+          currentDefineTable,
+        );
+        return childState.activeDefineTable;
+      },
+    });
+    setBoundedCacheEntry(
+      compositeSummaryCache,
+      summaryKey,
+      evaluated,
+      MAX_PREPROCESS_CACHE_ENTRIES,
+    );
+    return evaluated;
+  } finally {
+    session.inFlight.delete(stackKey);
+  }
+}
+
 export function preprocessHlslSource(params: {
   fileId: string;
   source: string;
@@ -23,13 +144,12 @@ export function preprocessHlslSource(params: {
   externalDefines?: Iterable<string>;
 }): PreprocessState {
   const { externalDefineNames, activeDefineTable } = createInitialDefineState(params.externalDefines);
-  return evaluateDirectiveProgram({
+  return evaluateSingleDocumentPreprocess({
     fileId: params.fileId,
     source: params.source,
     includeGraph: params.includeGraph || [],
     initialActiveDefineTable: activeDefineTable,
     externalDefineNames,
-    expandIncludes: false,
   });
 }
 
@@ -50,67 +170,20 @@ export function preprocessHlslSourceComposite(params: {
 }): PreprocessState {
   const includeGraph = params.includeGraph || [];
   const { externalDefineNames, activeDefineTable } = createInitialDefineState(params.externalDefines);
-  const reachableSourceFingerprint = String(params.reachableSourceFingerprint || "").trim();
-  const inFlight = new Set<string>();
-  let recursiveVisitCount = 0;
-
-  const evaluateComposite = (fileId: string, source: string, initialTable: DefineTable): PreprocessState => {
-    const program = getLocalDirectiveProgram({ fileId, source, includeGraph });
-    const envFingerprint = fingerprintActiveDefineTable(initialTable);
-    const summaryKey = [
-      fileId,
-      program.sourceHash,
-      reachableSourceFingerprint,
-      envFingerprint,
-    ].join("\u0000");
-    const cached = compositeSummaryCache.get(summaryKey);
-    if (cached) {
-      return cached;
-    }
-
-    const stackKey = `${fileId}\u0000${envFingerprint}`;
-    if (inFlight.has(stackKey)) {
-      return evaluateDirectiveProgram({
-        fileId,
-        source,
-        includeGraph,
-        initialActiveDefineTable: initialTable,
-        externalDefineNames,
-        expandIncludes: false,
-      });
-    }
-
-    inFlight.add(stackKey);
-    try {
-      recursiveVisitCount += 1;
-      params.onCompositeVisit?.(recursiveVisitCount);
-      const evaluated = evaluateDirectiveProgram({
-        fileId,
-        source,
-        includeGraph,
-        initialActiveDefineTable: initialTable,
-        externalDefineNames,
-        expandIncludes: true,
-        evaluateInclude: (targetFileId, currentDefineTable) => {
-          const childSource = params.resolveIncludeSource(targetFileId);
-          if (!childSource) {
-            return null;
-          }
-          const childState = evaluateComposite(targetFileId, childSource, currentDefineTable);
-          return childState.activeDefineTable;
-        },
-      });
-      setBoundedCacheEntry(
-        compositeSummaryCache,
-        summaryKey,
-        evaluated,
-        MAX_PREPROCESS_CACHE_ENTRIES,
-      );
-      return evaluated;
-    } finally {
-      inFlight.delete(stackKey);
-    }
+  const session: CompositeEvaluationSession = {
+    includeGraph,
+    externalDefineNames,
+    resolveIncludeSource: params.resolveIncludeSource,
+    reachableSourceFingerprint: String(params.reachableSourceFingerprint || "").trim(),
+    onCompositeVisit: params.onCompositeVisit,
+    inFlight: new Set<string>(),
+    recursiveVisitCount: 0,
   };
 
-  return evaluateComposite(params.fileId, params.source, activeDefineTable);
+  return evaluateCompositeDocument(
+    session,
+    params.fileId,
+    params.source,
+    activeDefineTable,
+  );
 }

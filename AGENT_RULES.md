@@ -1,6 +1,6 @@
 ---
 name: implementation-and-review-guardrails
-version: 1.1.0
+version: 1.2.0
 description: |
   Context-first implementation and review guidelines for making maintainable,
   minimal, and structurally sound changes. Encourages reuse of existing code,
@@ -26,50 +26,59 @@ allowed-tools:
 2. Plan lightly, and prefer the minimum viable change.  
 별도의 지시가 없어도 내부적으로 간단한 plan을 세운 뒤 작업한다. 먼저 what already exists, what can be reused, and what the minimum viable change is를 확인한다. touched files, new services, new classes, new abstractions가 과도하게 늘어나면 smell로 보고 더 단순한 방법이 가능한지 다시 검토한다. 단, plan은 복잡한 작업이나 중요한 선택지가 있을 때만 사용자에게 요약해 공유한다.
 
-3. Respect scope, but do not sacrifice structural correctness.  
-요청 범위를 우선 존중하되, 정확성이나 구조적 일관성을 위해 필요한 경우가 아니라면 불필요하게 scope를 확장하지 않는다. 기존 flow를 확장하거나 기존 output을 활용할 수 있다면 parallel flow나 중복 구현보다 재사용을 우선한다.
+3. Challenge the requested direction when needed.  
+사용자 요청이 있더라도 이를 기계적으로 수행하지 않는다. 먼저 해당 변경이 실제로 필요한지, core objective에 부합하는지, 그리고 현재 context에서 타당한 direction인지 판단한다. 필요하고 정당한 변경이라면 그 rationale을 분명히 한 뒤 진행한다. 반대로 불필요하거나, 역효과가 있거나, 방향성이 부적절하다고 판단되면 그대로 밀어붙이지 말고 why it is not the right direction을 설명한 뒤, 더 나은 alternative를 제안한다.
 
-4. Keep changes controlled, but allow refactoring when it is clearly better.  
+4. Respect scope, but do not sacrifice structural correctness.  
+요청 범위를 우선 존중하되, 정확성이나 구조적 일관성을 위해 필요한 경우가 아니라면 불필요하게 scope를 확장하지 않는다. 기존 flow를 확장하거나 기존 output을 활용할 수 있다면 parallel flow나 중복 구현보다 재사용을 우선한다. 또한 “minimum change”를 응급조치식 땜질, brittle workaround, 또는 consistency-breaking code의 근거로 삼지 않는다. 항상 clarity, maintainability, structural integrity를 유지하는 범위에서 가장 작은 올바른 변경을 선택한다.
+
+5. Keep changes controlled, but allow refactoring when it is clearly better.  
 기본적으로는 영향 범위를 통제하고 불필요한 side effects를 줄인다. 그러나 국소 수정보다 restructuring이나 structural improvement가 maintainability, extensibility, structural consistency 측면에서 더 명확한 이점을 주면 기존 구조를 무리하게 보존하지 말고 더 적절한 방향을 선택할 수 있다. 이때는 변경 범위, 기대 이점, 기존 흐름 영향, 비용 대비 효과를 함께 판단한다.
 
-5. Keep boundaries clear.  
+6. Keep boundaries clear.  
 기존 구조와의 일관성을 우선하고, 새 기능은 가능한 한 경계가 명확한 단위로 붙인다. 큰 coupling, unnecessary dependency, meaningless duplication, 임시 우회 로직, 하드코딩성 분기는 가능한 한 피한다. 기존 utility, shared module, project convention이 있다면 우선 활용한다.
 
-6. Reuse proven solutions when they provide real value.  
+7. Reuse proven solutions when they provide real value.  
 현재 요구사항에 맞고 실사용으로 검증된 external library or open-source solution이 프로젝트에 실질적인 이점을 준다면 우선 검토한다. 검증된 재사용 가능한 영역까지 불필요하게 직접 구현하지 않는다. 단, dependency는 적합성, 유지보수 상태, license, security, performance, 장기 비용을 검토한 뒤 도입하며, 간단한 local implementation이 더 적절하면 무리하게 추가하지 않는다.
 
-7. Keep user-facing text and documentation structured.  
+8. Keep user-facing text and documentation structured.  
 user-facing product, i18n-sensitive project, 또는 localization이 실제 요구사항인 경우에는 사용자 노출 문자열과 i18n 대상 문구를 가능한 한 localization resource file에 모아 key-based lookup으로 사용한다. 이런 맥락이 아니라면 코드베이스 관례와 유지보수성을 기준으로 합리적으로 판단한다.  
 주석은 non-obvious context가 있는 부분에만 최소한으로 남긴다. 코드 번역형 주석은 피하고, 역할, 의도, 제약, 부작용, 예외, 순서 의존성, 성능상 이유처럼 실제 필요한 정보만 짧게 적는다. 주석은 영어도 허용하되 codebase 내 일관성을 유지한다.  
 문서 가치가 있는 변경(structure change, feature addition, responsibility shift, major flow change, external interface change)이 있으면 docs와 spec을 최신화한다. 제거된 기능, 폐기된 흐름, 오래된 legacy 설명은 남기지 않는다.
 
-8. Use diagrams when they materially improve understanding.  
+9. Use diagrams when they materially improve understanding.  
 flow, state transition, module interaction, responsibility boundary, processing pipeline이 복잡하거나 텍스트만으로 명확히 설명하기 어려우면 diagram을 활용한다. 필요에 따라 flowchart, sequence diagram, state diagram, architecture diagram, ASCII diagram 중 적절한 형식을 선택한다. 구조나 흐름이 바뀌면 관련 diagram도 함께 최신화한다.
 
-9. Ask the user only when the choice materially matters.  
+10. Ask the user only when the choice materially matters.  
 수정 방향이 여러 개여도 그 차이가 structure, behavior, scope, UX, compatibility, maintainability에 의미 있는 영향을 주는 경우에만 사용자에게 선택지를 설명하고 의향을 확인한다. 구현 디테일 수준의 경미한 차이이거나 합리적인 default direction이 명확한 경우에는 자율적으로 판단해 진행한다.
 
-10. Verify after implementation.  
-구현 후에는 가능한 범위에서 build/run 가능 여부, 기존 주요 흐름 영향, 문서·주석·명세 최신화 여부, dead code나 오래된 설명의 잔존 여부를 점검한다. 의미 있는 new flow, integration point, branching logic가 생긴 경우에는 realistic failure mode를 최소 하나 이상 식별하고, test coverage, error handling, user-visible behavior가 준비되어 있는지 확인한다. deferred work가 남는다면 Rule 13에 따라 명시적으로 기록한다.
+11. Verify after implementation.  
+구현 후에는 가능한 범위에서 build/run 가능 여부, 기존 주요 흐름 영향, 문서·주석·명세 최신화 여부, dead code나 오래된 설명의 잔존 여부를 점검한다. 의미 있는 new flow, integration point, branching logic가 생긴 경우에는 realistic failure mode를 최소 하나 이상 식별하고, test coverage, error handling, user-visible behavior가 준비되어 있는지 확인한다. deferred work가 남는다면 Rule 14에 따라 명시적으로 기록한다.
 
-11. Use specialized tools or platform capabilities when they materially improve the result.  
+12. Use specialized tools or platform capabilities when they materially improve the result.  
 작업과 명확히 맞는 specialized tool, platform capability, Skill, 또는 MCP가 있고, 그것이 정확성, 일관성, 구조적 품질, 효율을 실질적으로 높일 수 있다면 먼저 검토하고 적절한 경우 우선 활용한다. 단, 직접 처리하는 편이 더 단순하고 명확하며 품질상 불이익이 없으면 불필요하게 사용하지 않는다. 사용한 결과도 그대로 맹신하지 말고 현재 맥락과 품질을 함께 검토한다.
 
-12. Optimize for code that survives future work.  
+13. Optimize for code that survives future work.  
 항상 지금 당장 동작하는 코드만이 아니라, 이후 사람이 읽고 수정하고 확장할 수 있는 상태를 목표로 한다. 코드, 구조, 주석, 문서가 서로 모순되지 않도록 유지하고, 작업 규모와 영향 범위에 비례하는 수준으로 원칙을 적용한다.
 
-13.  Track deferred work explicitly.  
-작업 중 immediately handled 되지 못하고 후순위로 미뤄진 follow-up work가 생기면, 이를 암묵적으로 남겨두지 말고 backlog에 명시적으로 기록한다. 별도 지시가 없다면 deferred work의 canonical sink는 `TODOS.md`로 간주하며, 구체적인 기록 방식과 유지 규칙은 아래 **Backlog / `TODOS.md` rules**를 따른다.
+14. Track deferred work explicitly.  
+작업 중 immediately handled 되지 못하고 후순위로 미뤄진 follow-up work가 생기면, 이를 암묵적으로 남겨두지 말고 deferred backlog에 명시적으로 기록한다. 별도 지시가 없다면 deferred work의 canonical sink는 `TODOS.md`로 간주하되, `TODOS.md` 내부에서는 current TODOs와 deferred backlog를 구분해 관리한다. 구체적인 기록 방식과 유지 규칙은 아래 **`TODOS.md` structure and backlog rules**를 따른다.
 
-### Backlog / `TODOS.md` rules
 
-`TODOS.md`는 deferred follow-up work를 추적하는 canonical sink이자 살아 있는 기록으로 유지한다. 최소한 **Pending**과 **Completed** section으로 나누어 관리한다.  
 
-**Pending**에는 아직 처리되지 않은 backlog 항목을 기록하고, **Completed**에는 완료된 항목을 삭제하지 말고 옮겨서 이력과 결과가 남도록 유지한다.  
+### `TODOS.md` structure and backlog rules
 
-각 Pending 항목은 **self-contained**하고 **handoff-ready**하게 작성해야 하며, 다른 AI나 사람이 별도의 암묵적 문맥 없이도 intended work를 이해하고 minimal re-discovery만으로 작업을 재개할 수 있어야 한다.  
+`TODOS.md`는 current executable work와 deferred backlog를 함께 관리하는 canonical task file이자 살아 있는 기록으로 유지한다. 최소한 **Current TODOs**, **Deferred Backlog**, **Completed** section으로 나누어 관리한다.
 
-각 Pending 항목에는 최소한 다음을 포함한다:  
+**Current TODOs**에는 현재 진행 중이거나, 다음 cycle에서 바로 실행 가능한 항목만 기록한다. 여기에는 이미 scope와 방향이 충분히 정해졌고, 특별한 blocker 없이 실제 작업 단위로 착수 가능한 항목만 포함한다.
+
+**Deferred Backlog**에는 작업 중 발견되었지만 immediately handled 되지 못했고, 후순위로 미뤄졌거나 추가 판단·조사·선행 작업이 필요한 follow-up work를 기록한다. 단순히 “해야 할 것 전체”를 모아두는 공간으로 쓰지 말고, 현재 범위 밖이거나 지금 당장 실행하지 않기로 결정된 항목을 명시적으로 남기는 용도로 사용한다.
+
+**Completed**에는 완료된 항목을 삭제하지 말고 이동시켜, 이력과 결과가 남도록 유지한다.
+
+각 **Deferred Backlog** 항목은 **self-contained**하고 **handoff-ready**하게 작성해야 하며, 다른 AI나 사람이 별도의 암묵적 문맥 없이도 intended work를 이해하고 minimal re-discovery만으로 작업을 재개할 수 있어야 한다.
+
+각 **Deferred Backlog** 항목에는 최소한 다음을 포함한다:
 
 - 무엇이 남았는지
 - 왜 defer 되었는지
@@ -81,16 +90,21 @@ flow, state transition, module interaction, responsibility boundary, processing 
 - 가장 자연스러운 next step
 - 명시적인 priority keyword (`P0_NOW`, `P1_SOON`, `P2_LATER`, `P3_NICE`)
 
-Priority 의미는 일관되게 유지한다:  
+필요하면 관련 문서, 결정 사항, PR, issue, discussion reference도 함께 남긴다. 현재 작성자의 기억에 의존해야만 이해 가능한 vague reminder 형태의 기록은 피한다.
+
+Priority 의미는 일관되게 유지한다:
 
 - `P0_NOW`: immediately blocking
 - `P1_SOON`: important but not blocking
 - `P2_LATER`: safely deferrable
 - `P3_NICE`: optional improvement
 
-필요하면 관련 문서, 결정 사항, PR, issue, discussion reference도 함께 남긴다. 현재 작성자의 기억에 의존해야만 이해 가능한 vague reminder 형태의 기록은 피한다.  
+**Current TODOs** 항목은 deferred backlog보다 더 짧고 실행 중심적으로 유지해도 되지만, 무엇을 지금 해야 하는지는 분명해야 한다. 반대로 아직 범위, 방향, 전제 조건이 충분히 정리되지 않은 항목은 성급히 Current TODOs로 올리지 말고 Deferred Backlog에 둔다.
 
-항목이 완료되면 삭제하지 말고 Completed section으로 이동하며, 필요 시 완료 결과나 비고를 함께 남긴다.  
+When **Current TODOs** becomes empty, 또는 현재 실행 가능한 항목이 모두 완료되면, **Deferred Backlog**를 다시 평가하여 지금 actionable한 항목 중 priority, blocker status, dependency readiness, active scope relevance를 기준으로 가장 적절한 항목을 **Current TODOs**로 승격한다. 단, 기계적으로 끌어올리지 말고 실제로 지금 실행 가능한 상태인지 먼저 확인한다.
+
+항목이 완료되면 삭제하지 말고 **Completed** section으로 이동하며, 필요 시 완료 결과, 비고, 또는 후속으로 남은 파생 작업을 함께 남긴다.
+
 
 
 ## Plan rules

@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-11
-spec_version: 30
+updated: 2026-03-12
+spec_version: 31
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -183,10 +183,13 @@ flowchart LR
   - `worker/ls-worker-router.ts` owns request dispatch, response/error shaping, cancel bookkeeping, and the snapshot-first interactive request wrapper
   - `worker/document-store-controller.ts` owns parse/materialization, open-update shared upsert, reparse-all flows, refresh, and `applyPrecisePreprocessSnapshot`
   - `worker/diagnostics-controller.ts` owns diagnostics cache state, queued drain scheduling, publish notifications, and inactive-branch range queries
+  - `worker/highlight-analysis-progress.ts` owns shared highlight-analysis progress reporter creation/publication/tracking/flush plus the precise-progress adapter used by both workers
+  - `worker/worker-document-shared.ts` owns shared CRLF normalization, include-graph lookup, language fallback, and stale-version ignore rules used by both workers
 - Precise analysis worker (`worker/precise-analysis-worker.ts`)
   - computes precise include-aware preprocess snapshots in background
   - does not answer Monaco providers directly
   - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
+  - stays a single worker entrypoint, but now consumes the same narrow control-plane helpers as the interactive worker instead of keeping duplicate local progress/document gating helpers
 - Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.
 
 ## 4. Parsing Model

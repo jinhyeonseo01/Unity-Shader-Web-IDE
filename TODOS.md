@@ -1,44 +1,19 @@
 # TODOS
 
-## Pending
+## Current TODOs
 
-### 2026-03-11 - Reconcile duplicated worker-local document/progress scaffolding between interactive and precise workers
+### 2026-03-12 - Pick the first data-heavy UI resource split candidate
 
-- Priority: `P2_LATER`
-- What remains:
-  - Revisit the duplicated worker-local helpers that now exist on both sides of the two-worker split:
-    - highlight-analysis progress reporter creation/publication/tracking
-    - include-graph resolution + source normalization
-    - version-gated document upsert/materialization helpers
-  - Decide whether the right follow-up is:
-    - one narrow shared helper module for the duplicated control-plane pieces only
-    - or keeping two separate implementations but explicitly shrinking/normalizing them so later edits cannot drift silently
-  - Keep diagnostics scheduling, Monaco-facing routing, and precise-only snapshot compute out of any shared abstraction unless a later tranche proves that sharing them is clearly better.
-- Why deferred:
-  - The `ls-worker.ts` modularization tranche was intentionally behavior-neutral and explicitly kept `precise-analysis-worker.ts` on its smaller duplicated path instead of widening scope into a cross-worker abstraction.
-  - Validation passed, so this is not a correctness blocker now.
-  - But the split left a real drift surface: the same helper family now exists in both `document-store-controller.ts` and `precise-analysis-worker.ts`, which will raise review cost the next time document lifecycle or progress semantics change.
-- Objective:
-  - Prevent the interactive worker and precise worker from slowly diverging on source normalization, version-ignore rules, and highlight-analysis progress semantics.
-  - Keep the two-worker contract understandable without re-merging the workers or introducing a heavy shared controller prematurely.
+- `CURRENT_PLAN.md` 기준 next execution point는 `i18n.ts`, `ui/layout.ts`, `symbol-index-loader.ts` 중 하나를 다음 구조 개선 단위로 고르는 일이다.
+- 이번 current todo에서는 세 파일의 현재 크기, 혼합 책임, 최근 수정 맥락을 다시 비교해 가장 review-cost가 높은 1개를 다음 tranche 대상으로 확정한다.
+- 목표는 세 파일을 한 번에 건드리는 것이 아니라, 실제로 바로 착수 가능한 하나의 narrow refactor unit으로 내리는 것이다.
 - Relevant context:
-  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
-  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
-  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - `document-store-controller.ts` and `precise-analysis-worker.ts` both own near-identical `createHighlightAnalysisProgressReporter`, `publishHighlightAnalysisProgress`, `trackHighlightAnalysisVisit`, `flushHighlightAnalysisProgress`, `toPreciseProgressReporter`, `resolveIncludeGraph`, and version-gated document upsert helpers.
-  - The current duplication is small enough to tolerate for one tranche, but it is now explicit debt rather than an incidental overlap inside one file.
-  - `DECISIONS.md` already records that this duplication was accepted temporarily during the `ls-worker` split.
-- Open questions:
-  - Should the next pass extract one shared worker helper, or is “same rules, separate small files” still the better maintenance tradeoff?
-  - If shared, what is the narrowest safe boundary that avoids dragging diagnostics/router concerns into the abstraction?
-  - Now that the parser/preprocess internals pass is complete, should this become the immediate next tranche or wait until a future change touches both worker control planes again?
-- Most natural next step:
-  - Re-evaluate it as the next structural tranche.
-  - If another change touches both `document-store-controller.ts` and `precise-analysis-worker.ts` first, normalize the shared helper rules in the same cycle instead of letting the two paths drift further.
+  - `src/scripts/shader-viewer-v2/i18n.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
+  - `CURRENT_PLAN.md`
+
+## Deferred Backlog
 
 ### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
 
@@ -272,37 +247,6 @@
 - Most natural next step:
   - As each later bootstrap tranche lands, peel the matching settings/routing/state slice into a smaller adjacent helper instead of doing another one-shot split.
 
-### 2026-03-10 - Split data-heavy UI resource files (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`) before they become second-order bottlenecks
-
-- Priority: `P3_NICE`
-- What remains:
-  - Review and potentially refactor these files into narrower ownership units:
-    - `src/scripts/shader-viewer-v2/i18n.ts`
-    - `src/scripts/shader-viewer-v2/ui/layout.ts`
-    - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
-  - Candidate directions:
-    - locale dictionaries per language plus typed shared keys
-    - layout template fragments / element-query helpers separated from one long HTML template
-    - symbol loader split into cache layer, chunk transport layer, and aggregation/progress layer
-- Why deferred:
-  - None of these are the highest current change-risk surface compared with `bootstrap.ts`, but each is large and structurally mixed enough to become slower to review over time.
-- Objective:
-  - Keep data-heavy or template-heavy files from turning into new monoliths after `bootstrap.ts` is reduced.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/i18n.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
-  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
-  - `src/scripts/shader-viewer-v2/docs/**`
-- Current status:
-  - `i18n.ts` is approaching 1k lines of flat locale data plus key lookups.
-  - `layout.ts` combines icon mounting, the full shell HTML template, and the queried element contract in one file.
-  - `symbol-index-loader.ts` combines retry policy, cache policy, concurrency control, progress messaging, and chunk aggregation.
-- Open questions:
-  - Which of these should move first once the bootstrap tranche is underway?
-  - Is typed-key generation worth the complexity for `i18n.ts`, or is per-locale file split enough?
-- Most natural next step:
-  - Reassess these after the bootstrap controller wave is further along, using actual edit-frequency/pain from the next feature cycle.
-
 ### 2026-03-10 - Add true cooperative interruption to the precise-analysis worker if latency still matters
 
 - Priority: `P2_LATER`
@@ -373,136 +317,4 @@
 
 ## Completed
 
-### 2026-03-11 - Refactor parser/preprocess cores into smaller internal modules before the next feature wave
-
-- Outcome:
-  - split `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` into stable facade + adjacent helpers:
-    - `hlsl-parser-shared.ts`
-    - `hlsl-parser-signatures.ts`
-    - `hlsl-parser-declarations.ts`
-    - `hlsl-parser-usage.ts`
-  - split `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` into stable facade + adjacent helpers:
-    - `directive-program-cache.ts`
-    - `define-table.ts`
-    - `directive-evaluator.ts`
-  - extracted reachable-source hash building/cache logic from `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` into `reachable-source-fingerprint.ts` while keeping the persisted precise-snapshot contract unchanged
-  - added `tools/check-hlsl-parser.mjs` plus `tools/check-hlsl-parser.fixture.ts`, and expanded `package.json` / `tools/check-intellisense-v2.mjs` so the helper split is source-checked and synthetically exercised
-  - aligned `CURRENT_PLAN.md`, `CHANGELOG_AGENT.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the canonical helper ownership map and next execution point match the landed split
-- Validation:
-  - `pnpm check:intellisense-v2`
-  - `pnpm build`
-
-### 2026-03-11 - Split `ls-worker.ts` into request routing, document lifecycle, and diagnostics scheduling
-
-- Outcome:
-  - thinned `src/scripts/shader-viewer-v2/worker/ls-worker.ts` down to worker composition and message wiring only
-  - added `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` for protocol dispatch, cancel bookkeeping, response/error helpers, and snapshot-first interactive request wrapping
-  - added `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` for parse/materialization, shared open/update upsert, project/document reparses, refresh, and precise snapshot apply
-  - added `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` for diagnostics cache state, queued drain behavior, publish notifications, and inactive-range queries
-  - updated `tools/check-intellisense-v2.mjs` so interactive worker ownership checks span the new router/controller files instead of assuming one monolith
-  - added `tools/check-ls-worker.mjs` plus `tools/check-ls-worker.fixture.ts`, and expanded `package.json` `check:intellisense-v2` so the extracted worker behavior is exercised synthetically
-  - aligned `CURRENT_PLAN.md`, `CHANGELOG_AGENT.md`, `DECISIONS.md`, and canonical runtime docs so the next structural tranche now points at parser/preprocess internals
-- Validation:
-  - `pnpm check:intellisense-v2`
-  - `pnpm build`
-
-### 2026-03-11 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
-
-- Outcome:
-  - updated `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` so the post-split `bootstrap/**` runtime now has one canonical structure-and-flow record for:
-    - startup sequencing
-    - open-first file open
-    - live document update fan-out
-    - precise navigation readiness
-  - added one compact Mermaid flow diagram to that runtime spec instead of creating another standalone bootstrap doc
-  - updated `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` so its main-thread consumer contract points at the highlight/preprocess and editor-document controllers rather than implying one monolithic `bootstrap.ts` consumer
-  - updated `docs/specs/PROJECT_STRUCTURE.md` and `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md` so the settled `bootstrap/**` module map and localhost runtime checkpoints can be followed without re-deriving the flow from source
-  - aligned `CURRENT_PLAN.md` and `CHANGELOG_AGENT.md` so the next safe backlog unit is now `src/scripts/shader-viewer-v2/worker/ls-worker.ts` modularization
-- Validation:
-  - `pnpm check:intellisense-v2`
-  - `pnpm build`
-
-### 2026-03-11 - Close post-split runtime validation and return wrapped trace default to off
-
-- Outcome:
-  - validated the post-split `/ide*` runtime on `http://localhost:4321`, covering:
-    - `/ide/?svv2Trace=1` boot with Quick Start
-    - open-first `<URP>/Shaders/Lit.shader`
-    - precise `F12` into `<URP>/Shaders/LitForwardPass.hlsl`
-    - Workspaces localize, Copy Link restore, code export, and workspace ZIP export
-    - `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
-  - changed `src/scripts/shader-viewer-v2/runtime-trace.ts` back to default-off while preserving the existing `svv2Trace` query override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override contract
-  - fixed `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` so semantic-token refresh retokenizes the active Monaco model in place instead of bouncing through `setModel(null)`, which had been canceling precise definition navigation
-  - fixed `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts` and `workbench-pages-actions.ts` so workbench/share/localize URLs stay on the current host via `window.location.origin` during local runtime validation
-  - fixed `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts` so workspace export uses `buildWorkspaceZipBytes(...)` and restores ZIP downloads
-  - recorded the remaining `pnpm preview` `404 /api/site-counter` behavior as preview-only noise instead of widening this tranche
-- Validation:
-  - `pnpm check:intellisense-v2`
-  - `pnpm build`
-
-### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
-
-- Outcome:
-  - promoted model lifecycle/identity into explicit internal controllers:
-    - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts`
-  - narrowed `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` to low-level canonical-model lookup, URI/fileId reconciliation, tracked-model repair, version helpers, and disposal
-  - replaced top-level raw `RuntimeState` model maps with `state.modelState = { byFileId, fileIdByUri, versionByFileId }`, and concentrated direct access in `runtime-state.ts`, `model-registry.ts`, and `model-lifecycle-controller.ts`
-  - removed payload loading, ambiguous `captureDocumentSnapshot(...)`, and editor model-listener ownership from `editor-document-controller.ts`; it now keeps open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
-  - switched Monaco interactive requests to live Monaco snapshots only and left static payload fallback to unopened/dependent-file sync paths
-  - added `tools/check-model-lifecycle.mjs` plus `tools/check-model-lifecycle.fixture.ts` to exercise canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live snapshot capture
-  - expanded `tools/check-intellisense-v2.mjs` and `package.json` `check:intellisense-v2` so the new ownership split and lifecycle regression harness are enforced together
-- Validation:
-  - `pnpm build`
-  - `pnpm check:intellisense-v2`
-
-### 2026-03-11 - Finish the bootstrap startup cleanup + second-pass workbench/workspace controller split wave
-
-- Outcome:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts` now hands post-controller startup execution to `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
-  - `workbench-pages-controller.ts` is now a thin orchestrator over:
-    - `workbench-pages-session.ts`
-    - `workbench-pages-surface.ts`
-    - `workbench-pages-actions.ts`
-  - `workspace-runtime-controller.ts` is now a thin orchestrator over:
-    - `workspace-runtime-selection-context.ts`
-    - `workspace-runtime-sync.ts`
-    - `workspace-runtime-transfer.ts`
-    - `workspace-runtime-mutations.ts`
-  - `tools/check-intellisense-v2.mjs` now source-checks the startup helper, the thin orchestrator boundaries, and the relocated model-registry/runtime responsibilities
-- Validation:
-  - `pnpm check:intellisense-v2`
-
-### 2026-03-11 - Restore Node 24.12.0 support for Astro-facing local commands after direct repo revalidation
-
-- Outcome:
-  - direct repo validation confirmed Node `24.12.0` can run `generate-shader-viewer-index-v2`, Astro dev boot, and `pnpm build` on this Windows environment
-  - `package.json` `engines.node` and `tools/ensure-supported-astro-runtime.mjs` now accept Node `>=22.12.0 <23` or `>=24.12.0 <25`
-  - `.nvmrc` and `.node-version` stay pinned to Node `22.12.0` as the default local target, so the repo still guides normal local work toward Node 22 without blocking current Node 24.12.0 users
-  - canonical specs, runbook text, decision records, and continuity files now describe Node 22 as the pinned default and Node 24.12.0+ as an additionally supported Astro runtime
-- Validation:
-  - `node tools/generate-shader-viewer-index-v2.mjs --unity-project-root .`
-  - `pnpm build`
-  - `pnpm dev -- --host localhost --port 4330`
-
-### 2026-03-11 - Add a multi-shot home gallery and second-pass professional spacing/type polish
-
-- Outcome:
-  - the home landing now uses a horizontally scrollable `/ide*` screenshot gallery instead of a single hero preview, with localized slides for Code, Documents, Index, Graph, and Workspaces
-  - gallery captions and supporting notes now change with the active slide, and the screenshot crop/aspect was tightened so page content remains readable inside the landing composition
-  - type scale, text alignment rhythm, panel padding/gaps, and numbered step badges were retuned so the overall home surface reads more like a finished product page than a rough docs gateway
-  - the top-left home control, header nav grouping, and home-only font stack continue to support the cleaner landing hierarchy without reopening the docs-shell layout
-- Validation:
-  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
-  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
-
-### 2026-03-11 - Refine the localized home landing readability and screenshot presentation
-
-- Outcome:
-  - localized home hero and nav copy now read cleanly across `ko/en/zh/ja`, with English and Chinese home routes keeping their own hero text instead of falling back to the Korean-first phrasing
-  - the home landing now uses a cleaner brand/home button, softer radii, chip-style tags, and a simplified `/ide` screenshot figure with captioned notes instead of faux browser chrome
-  - home-only locale-aware typography now improves first-fold readability without reopening the docs-shell or IDE runtime font contracts
-  - `tools/check-seo-indexability.mjs` now validates `HomeLayout.astro` as a dedicated home shell instead of expecting docs-sidebar markers on `/`, `/en/`, `/zh/`, and `/ja/`
-- Validation:
-  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
-  - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
+Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.

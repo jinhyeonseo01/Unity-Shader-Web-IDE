@@ -1,8 +1,8 @@
 ---
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
-updated: 2026-03-11
-spec_version: 16
+updated: 2026-03-12
+spec_version: 17
 ---
 
 # Project Structure Spec
@@ -127,6 +127,8 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts`
+  - `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts`
   - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
   - parser support:
     - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`

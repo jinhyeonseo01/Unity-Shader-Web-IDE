@@ -1,5 +1,22 @@
 # DECISIONS
 
+## 2026-03-12 - Two-worker runtime keeps separate responsibilities but shares narrow control-plane helper rules
+
+- Status: Accepted
+- Context: after `ls-worker.ts` modularization and the parser/preprocess helper pass, the remaining structural duplication was no longer the full worker shape but a narrow set of control-plane helpers repeated in both `document-store-controller.ts` and `precise-analysis-worker.ts`. The overlap was limited to highlight-analysis progress publication/tracking plus document normalization/language/include/version-gate rules, and leaving that duplicated would make the next worker-facing change easier to drift silently.
+- Decision:
+  - keep the current two-worker architecture intact:
+    - `ls-worker.ts` remains the Monaco-facing interactive worker entrypoint
+    - `precise-analysis-worker.ts` remains the dedicated precise snapshot compute worker
+  - add one shared `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts` helper for reporter creation, throttled publish/tracking, final flush, and `PrecisePreprocessProgressReporter` adaptation
+  - add one shared `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts` helper for CRLF normalization, include-graph lookup, language fallback, and stale-version ignore rules
+  - keep diagnostics scheduling, interactive routing, persisted precise snapshot orchestration, and precise compute logic out of those shared helpers
+  - require both source checks and a dedicated precise-worker synthetic harness to validate the narrowed shared-helper ownership
+- Consequences:
+  - progress/document-sync rules now have one implementation path across both workers without re-merging their broader responsibilities
+  - future worker changes can still target the interactive and precise entrypoints separately, but small control-plane rule edits no longer need duplicate patches
+  - the next safer structural target shifts away from worker internals and back to the larger data-heavy UI resource files
+
 ## 2026-03-11 - Interactive LS worker keeps one entrypoint but splits internal ownership by router/document/diagnostics
 
 - Status: Accepted

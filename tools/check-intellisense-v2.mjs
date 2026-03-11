@@ -116,6 +116,8 @@ async function verifyRuntimeSource(repoRoot) {
   const workerRouterPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker-router.ts");
   const workerDocumentStoreControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "document-store-controller.ts");
   const workerDiagnosticsControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "diagnostics-controller.ts");
+  const workerHighlightProgressPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "highlight-analysis-progress.ts");
+  const workerDocumentSharedPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "worker-document-shared.ts");
   const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
@@ -169,6 +171,8 @@ async function verifyRuntimeSource(repoRoot) {
   const workerRouterSource = await fs.readFile(workerRouterPath, "utf8");
   const workerDocumentStoreControllerSource = await fs.readFile(workerDocumentStoreControllerPath, "utf8");
   const workerDiagnosticsControllerSource = await fs.readFile(workerDiagnosticsControllerPath, "utf8");
+  const workerHighlightProgressSource = await fs.readFile(workerHighlightProgressPath, "utf8");
+  const workerDocumentSharedSource = await fs.readFile(workerDocumentSharedPath, "utf8");
   const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
@@ -177,6 +181,8 @@ async function verifyRuntimeSource(repoRoot) {
     workerRouterSource,
     workerDocumentStoreControllerSource,
     workerDiagnosticsControllerSource,
+    workerHighlightProgressSource,
+    workerDocumentSharedSource,
   ].join("\n");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
   assert(
@@ -317,6 +323,21 @@ async function verifyRuntimeSource(repoRoot) {
     "ls-worker-router.ts must own request routing, cancel bookkeeping, and interactive snapshot wrapper",
   );
   assert(
+    workerHighlightProgressSource.includes("function createHighlightAnalysisProgressReporter(")
+      && workerHighlightProgressSource.includes("function publishHighlightAnalysisProgress(")
+      && workerHighlightProgressSource.includes("function trackHighlightAnalysisVisit(")
+      && workerHighlightProgressSource.includes("function flushHighlightAnalysisProgress(")
+      && workerHighlightProgressSource.includes("function toPreciseProgressReporter("),
+    "highlight-analysis-progress.ts must own shared progress reporter creation, publish, track, flush, and precise adapter helpers",
+  );
+  assert(
+    workerDocumentSharedSource.includes("function normalizeWorkerDocumentSource(")
+      && workerDocumentSharedSource.includes("function resolveWorkerIncludeGraph(")
+      && workerDocumentSharedSource.includes("function resolveWorkerDocumentLanguage(")
+      && workerDocumentSharedSource.includes("function shouldIgnoreIncomingDocument("),
+    "worker-document-shared.ts must own source normalization, include-graph lookup, language fallback, and version-gating helpers",
+  );
+  assert(
     workerDocumentStoreControllerSource.includes("async function parseIncomingDocument")
       && workerDocumentStoreControllerSource.includes("async function materializeDocumentSnapshot")
       && workerDocumentStoreControllerSource.includes("async function reparseOpenDocumentSet")
@@ -326,6 +347,15 @@ async function verifyRuntimeSource(repoRoot) {
       && workerDocumentStoreControllerSource.includes("hashPrecisePreprocessSource(previous.source)")
       && workerDocumentStoreControllerSource.includes("reachableSourceFingerprintCache"),
     "document-store-controller.ts must own document parse/materialization, refresh, and precise snapshot apply",
+  );
+  assert(
+    !workerDocumentStoreControllerSource.includes("function createHighlightAnalysisProgressReporter(")
+      && !workerDocumentStoreControllerSource.includes("function publishHighlightAnalysisProgress(")
+      && !workerDocumentStoreControllerSource.includes("function trackHighlightAnalysisVisit(")
+      && !workerDocumentStoreControllerSource.includes("function flushHighlightAnalysisProgress(")
+      && !workerDocumentStoreControllerSource.includes("function resolveIncludeGraph(")
+      && !workerDocumentStoreControllerSource.includes("function shouldIgnoreIncomingDocument("),
+    "document-store-controller.ts must consume shared control-plane helper ownership instead of redefining progress/include/version helpers",
   );
   assert(
     workerDiagnosticsControllerSource.includes("const diagnosticsQueue: string[] = []")
@@ -351,6 +381,18 @@ async function verifyRuntimeSource(repoRoot) {
   assert(interactiveWorkerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
   assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
+  assert(
+    !preciseWorkerSource.includes("function createHighlightAnalysisProgressReporter(")
+      && !preciseWorkerSource.includes("function publishHighlightAnalysisProgress(")
+      && !preciseWorkerSource.includes("function trackHighlightAnalysisVisit(")
+      && !preciseWorkerSource.includes("function flushHighlightAnalysisProgress(")
+      && !preciseWorkerSource.includes("function resolveIncludeGraph(")
+      && !preciseWorkerSource.includes("function shouldIgnoreIncomingDocument(")
+      && preciseWorkerSource.includes("resolveWorkerIncludeGraph")
+      && preciseWorkerSource.includes("normalizeWorkerDocumentSource")
+      && preciseWorkerSource.includes("createHighlightAnalysisProgressReporter"),
+    "precise-analysis-worker.ts must consume shared progress/document helpers while staying a single worker entrypoint",
+  );
   assert(layoutSource.includes("data-svv2-highlight-settings-preset-select"), "layout must render preset-select host");
   assert(layoutSource.includes("data-svv2-highlight-settings-close"), "layout must render highlight-settings close button");
   assert(layoutSource.includes("data-svv2-highlight-settings-group-toggle"), "layout must render precision-toggle host");

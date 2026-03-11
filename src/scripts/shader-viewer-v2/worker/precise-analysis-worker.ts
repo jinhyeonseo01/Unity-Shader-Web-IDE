@@ -8,16 +8,26 @@ import type {
   LSNotification,
   LSResponse,
 } from "../ls/protocol";
+import {
+  createHighlightAnalysisProgressReporter,
+  flushHighlightAnalysisProgress,
+  toPreciseProgressReporter,
+} from "./highlight-analysis-progress";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
 import { clearPreprocessEvaluationCaches } from "./preprocess/hlsl-preprocessor";
 import {
   hashPrecisePreprocessSource,
   resolvePrecisePreprocessState,
-  type PrecisePreprocessProgressReporter,
 } from "./preprocess/precise-preprocess-runtime";
 import { serializePrecisePreprocessSnapshot } from "./preprocess/persisted-cache-serialization";
 import { clearPersistedPrecisePreprocessSnapshots } from "./preprocess/persisted-cache-store";
+import {
+  normalizeWorkerDocumentSource,
+  resolveWorkerDocumentLanguage,
+  resolveWorkerIncludeGraph,
+  shouldIgnoreIncomingDocument,
+} from "./worker-document-shared";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -26,84 +36,8 @@ const activeRequests = new Map<number, { canceled: boolean }>();
 const reachableSourceFingerprintCache = new Map<string, string>();
 let verifyPersistedPreciseSnapshotsEnabled = false;
 
-type HighlightAnalysisProgressReporter = {
-  progressToken: string;
-  recursiveVisitCount: number;
-  lastCompositeVisitCount: number;
-  lastSentAt: number;
-};
-
-function createHighlightAnalysisProgressReporter(progressToken: string | null | undefined): HighlightAnalysisProgressReporter | null {
-  const normalized = String(progressToken || "").trim();
-  if (!normalized) {
-    return null;
-  }
-  return {
-    progressToken: normalized,
-    recursiveVisitCount: 0,
-    lastCompositeVisitCount: 0,
-    lastSentAt: 0,
-  };
-}
-
-function publishHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter): void {
-  const notification: LSNotification = {
-    type: "highlightAnalysisProgress",
-    payload: {
-      progressToken: reporter.progressToken,
-      recursiveVisitCount: reporter.recursiveVisitCount,
-    },
-  };
+function postWorkerNotification(notification: LSNotification): void {
   self.postMessage(notification);
-}
-
-function trackHighlightAnalysisVisit(reporter: HighlightAnalysisProgressReporter | null, recursiveVisitCount: number): void {
-  if (!reporter) {
-    return;
-  }
-  const normalizedCount = Math.max(0, Math.floor(Number(recursiveVisitCount) || 0));
-  if (normalizedCount <= 0) {
-    return;
-  }
-  const delta = normalizedCount <= reporter.lastCompositeVisitCount
-    ? normalizedCount
-    : normalizedCount - reporter.lastCompositeVisitCount;
-  reporter.lastCompositeVisitCount = normalizedCount;
-  reporter.recursiveVisitCount += Math.max(0, delta);
-  const now = Date.now();
-  if (now - reporter.lastSentAt < 333) {
-    return;
-  }
-  reporter.lastSentAt = now;
-  publishHighlightAnalysisProgress(reporter);
-}
-
-function flushHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter | null): void {
-  if (!reporter) {
-    return;
-  }
-  publishHighlightAnalysisProgress(reporter);
-}
-
-function toPreciseProgressReporter(
-  reporter: HighlightAnalysisProgressReporter | null | undefined,
-): PrecisePreprocessProgressReporter | null {
-  if (!reporter) {
-    return null;
-  }
-  return {
-    resetCompositeVisitTracking() {
-      reporter.lastCompositeVisitCount = 0;
-    },
-    trackCompositeVisit(recursiveVisitCount: number) {
-      trackHighlightAnalysisVisit(reporter, recursiveVisitCount);
-    },
-  };
-}
-
-function resolveIncludeGraph() {
-  if (!store.hasConfig()) return [];
-  return store.getConfig().includeGraph;
 }
 
 function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
@@ -130,10 +64,6 @@ function respondError(id: number, error: unknown): void {
   self.postMessage(message);
 }
 
-function shouldIgnoreIncomingDocument(previousVersion: number | null | undefined, nextVersion: number): boolean {
-  return typeof previousVersion === "number" && nextVersion < previousVersion;
-}
-
 async function parseIncomingDocument(input: {
   fileId: string;
   language: "hlsl" | "shaderlab";
@@ -141,10 +71,10 @@ async function parseIncomingDocument(input: {
   version: number;
   analysisMode?: "current" | "fast";
 }) {
-  const includeGraph = resolveIncludeGraph();
+  const includeGraph = resolveWorkerIncludeGraph(store);
   return parseDocument({
     ...input,
-    source: input.source.replace(/\r\n/g, "\n"),
+    source: normalizeWorkerDocumentSource(input.source),
     includeGraph,
     previousAst: store.getDocument(input.fileId)?.ast || null,
     externalDefines: store.getExternalMacros(),
@@ -228,9 +158,11 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         const payload = message.payload;
         const doc = store.getDocument(payload.fileId);
         if (payload.documentSnapshot) {
-          const language = doc?.language
-            || store.getConfig().files.find((entry) => entry.fileId === payload.fileId)?.language
-            || "hlsl";
+          const language = resolveWorkerDocumentLanguage({
+            store,
+            fileId: payload.fileId,
+            currentLanguage: doc?.language,
+          });
           await upsertDocument({
             fileId: payload.fileId,
             language,
@@ -248,12 +180,12 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           store,
           fileId: current.fileId,
           source: current.source,
-          includeGraph: resolveIncludeGraph(),
-          progressReporter: toPreciseProgressReporter(progressReporter),
+          includeGraph: resolveWorkerIncludeGraph(store),
+          progressReporter: toPreciseProgressReporter(postWorkerNotification, progressReporter),
           verifyPersistedPreciseSnapshotsEnabled,
           reachableSourceFingerprintCache,
         });
-        flushHighlightAnalysisProgress(progressReporter);
+        flushHighlightAnalysisProgress(postWorkerNotification, progressReporter);
         respondOk(message.id, {
           fileId: current.fileId,
           version: current.version,

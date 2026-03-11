@@ -4,6 +4,12 @@ import type {
   LSPrecisePreprocessSnapshotPayload,
   LSRequestMap,
 } from "../ls/protocol";
+import {
+  createHighlightAnalysisProgressReporter,
+  flushHighlightAnalysisProgress,
+  toPreciseProgressReporter,
+  type HighlightAnalysisProgressReporter,
+} from "./highlight-analysis-progress";
 import { IndexStore } from "./index-store";
 import { parseDocument } from "./parse-document";
 import { clearPreprocessEvaluationCaches } from "./preprocess/hlsl-preprocessor";
@@ -12,16 +18,14 @@ import { clearPersistedPrecisePreprocessSnapshots } from "./preprocess/persisted
 import {
   hashPrecisePreprocessSource,
   resolvePrecisePreprocessState,
-  type PrecisePreprocessProgressReporter,
 } from "./preprocess/precise-preprocess-runtime";
 import type { DocumentIndex } from "./types";
-
-type HighlightAnalysisProgressReporter = {
-  progressToken: string;
-  recursiveVisitCount: number;
-  lastCompositeVisitCount: number;
-  lastSentAt: number;
-};
+import {
+  normalizeWorkerDocumentSource,
+  resolveWorkerDocumentLanguage,
+  resolveWorkerIncludeGraph,
+  shouldIgnoreIncomingDocument,
+} from "./worker-document-shared";
 
 type WorkerDocumentInput = LSRequestMap["openDocument"]["payload"];
 
@@ -68,80 +72,6 @@ export function createDocumentStoreController(
   let verifyPersistedPreciseSnapshotsEnabled = false;
   const reachableSourceFingerprintCache = new Map<string, string>();
 
-  function createHighlightAnalysisProgressReporter(progressToken: string | null | undefined): HighlightAnalysisProgressReporter | null {
-    const normalized = String(progressToken || "").trim();
-    if (!normalized) {
-      return null;
-    }
-    return {
-      progressToken: normalized,
-      recursiveVisitCount: 0,
-      lastCompositeVisitCount: 0,
-      lastSentAt: 0,
-    };
-  }
-
-  function publishHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter): void {
-    deps.postMessage({
-      type: "highlightAnalysisProgress",
-      payload: {
-        progressToken: reporter.progressToken,
-        recursiveVisitCount: reporter.recursiveVisitCount,
-      },
-    });
-  }
-
-  function trackHighlightAnalysisVisit(reporter: HighlightAnalysisProgressReporter | null, recursiveVisitCount: number): void {
-    if (!reporter) {
-      return;
-    }
-    const normalizedCount = Math.max(0, Math.floor(Number(recursiveVisitCount) || 0));
-    if (normalizedCount <= 0) {
-      return;
-    }
-    const delta = normalizedCount <= reporter.lastCompositeVisitCount
-      ? normalizedCount
-      : normalizedCount - reporter.lastCompositeVisitCount;
-    reporter.lastCompositeVisitCount = normalizedCount;
-    reporter.recursiveVisitCount += Math.max(0, delta);
-    const now = Date.now();
-    if (now - reporter.lastSentAt < 333) {
-      return;
-    }
-    reporter.lastSentAt = now;
-    publishHighlightAnalysisProgress(reporter);
-  }
-
-  function flushHighlightAnalysisProgress(reporter: HighlightAnalysisProgressReporter | null): void {
-    if (!reporter) {
-      return;
-    }
-    publishHighlightAnalysisProgress(reporter);
-  }
-
-  function resolveIncludeGraph() {
-    if (!store.hasConfig()) {
-      return [];
-    }
-    return store.getConfig().includeGraph;
-  }
-
-  function toPreciseProgressReporter(
-    reporter: HighlightAnalysisProgressReporter | null | undefined,
-  ): PrecisePreprocessProgressReporter | null {
-    if (!reporter) {
-      return null;
-    }
-    return {
-      resetCompositeVisitTracking() {
-        reporter.lastCompositeVisitCount = 0;
-      },
-      trackCompositeVisit(recursiveVisitCount: number) {
-        trackHighlightAnalysisVisit(reporter, recursiveVisitCount);
-      },
-    };
-  }
-
   async function parseIncomingDocument(
     input: {
       fileId: string;
@@ -155,8 +85,8 @@ export function createDocumentStoreController(
       progressReporter?: HighlightAnalysisProgressReporter | null;
     },
   ): Promise<DocumentIndex> {
-    const normalizedSource = input.source.replace(/\r\n/g, "\n");
-    const includeGraph = resolveIncludeGraph();
+    const normalizedSource = normalizeWorkerDocumentSource(input.source);
+    const includeGraph = resolveWorkerIncludeGraph(store);
     const usePrecisePreprocess = preciseBranchTrackingEnabled && input.analysisMode !== "fast";
     const preprocessOverride = usePrecisePreprocess
       ? await resolvePrecisePreprocessState({
@@ -164,7 +94,7 @@ export function createDocumentStoreController(
           fileId: input.fileId,
           source: normalizedSource,
           includeGraph,
-          progressReporter: toPreciseProgressReporter(options?.progressReporter || null),
+          progressReporter: toPreciseProgressReporter(deps.postMessage, options?.progressReporter || null),
           verifyPersistedPreciseSnapshotsEnabled,
           reachableSourceFingerprintCache,
         })
@@ -179,13 +109,6 @@ export function createDocumentStoreController(
     });
   }
 
-  function shouldIgnoreIncomingDocument(previous: DocumentIndex | null | undefined, version: number): boolean {
-    if (!previous) {
-      return false;
-    }
-    return version < previous.version;
-  }
-
   async function materializeDocumentSnapshot(
     fileId: string,
     snapshot: LSDocumentSnapshot | null | undefined,
@@ -194,12 +117,14 @@ export function createDocumentStoreController(
       return;
     }
     const previous = store.getDocument(fileId);
-    if (shouldIgnoreIncomingDocument(previous, snapshot.version)) {
+    if (shouldIgnoreIncomingDocument(previous?.version, snapshot.version)) {
       return;
     }
-    const language = previous?.language
-      || store.getConfig().files.find((entry) => entry.fileId === fileId)?.language
-      || "hlsl";
+    const language = resolveWorkerDocumentLanguage({
+      store,
+      fileId,
+      currentLanguage: previous?.language,
+    });
     const parsed = await parseIncomingDocument({
       fileId,
       language,
@@ -268,7 +193,7 @@ export function createDocumentStoreController(
 
   async function upsertDocument(input: WorkerDocumentInput): Promise<UpsertDocumentResult> {
     const previous = store.getDocument(input.fileId);
-    if (shouldIgnoreIncomingDocument(previous, input.version)) {
+    if (shouldIgnoreIncomingDocument(previous?.version, input.version)) {
       return {
         fileId: input.fileId,
         ignored: true,
@@ -294,7 +219,7 @@ export function createDocumentStoreController(
     payload: LSPrecisePreprocessSnapshotPayload,
   ): Promise<ApplyPreciseSnapshotResult> {
     const previous = store.getDocument(payload.fileId);
-    if (!previous || shouldIgnoreIncomingDocument(previous, payload.version)) {
+    if (!previous || shouldIgnoreIncomingDocument(previous.version, payload.version)) {
       return {
         fileId: payload.fileId,
         applied: false,
@@ -312,7 +237,7 @@ export function createDocumentStoreController(
       language: previous.language,
       source: previous.source,
       version: previous.version,
-      includeGraph: resolveIncludeGraph(),
+      includeGraph: resolveWorkerIncludeGraph(store),
       previousAst: previous.ast,
       externalDefines: store.getExternalMacros(),
       preprocessOverride,
@@ -345,7 +270,7 @@ export function createDocumentStoreController(
       version: doc.version,
       analysisMode: "current",
     }, doc, { progressReporter }));
-    flushHighlightAnalysisProgress(progressReporter);
+    flushHighlightAnalysisProgress(deps.postMessage, progressReporter);
     return {
       fileId,
       missing: false,

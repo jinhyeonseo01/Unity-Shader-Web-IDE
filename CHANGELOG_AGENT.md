@@ -3,8 +3,21 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-12
+
+- Reconciled duplicated interactive/precise worker control-plane helpers without changing runtime contracts:
+  - added `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts` as the shared source of truth for highlight-analysis progress reporter creation, throttled publish/tracking, final flush, and `PrecisePreprocessProgressReporter` adaptation
+  - added `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts` as the shared source of truth for CRLF normalization, include-graph lookup, language fallback, and stale-version ignore rules
+  - updated `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` and `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts` to consume those helpers while keeping their existing parse/compute responsibilities separate
+  - added `tools/check-precise-worker.mjs` plus `tools/check-precise-worker.fixture.ts`, and expanded `package.json` / `tools/check-intellisense-v2.mjs` so the precise worker control plane and helper ownership are synthetically exercised and source-checked
+  - aligned `CURRENT_PLAN.md`, `TODOS.md`, `DECISIONS.md`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the shared-helper decision and next execution point match the landed tranche
+
 ## 2026-03-11
 
+- Tightened the internal parser/preprocess orchestration flow without changing contracts:
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` now stages its facade as `top-level scan -> brace diagnostic -> usage refs -> definition refs` instead of one long mixed body, while keeping the extracted helper ownership unchanged
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` now drives composite evaluation through an explicit session object and small local helpers instead of a closure-local recursive flow
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
 - Completed the parser/preprocess helper-extraction tranche without changing worker/runtime contracts:
   - split `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` into the stable facade plus `hlsl-parser-shared.ts`, `hlsl-parser-signatures.ts`, `hlsl-parser-declarations.ts`, and `hlsl-parser-usage.ts`
   - split `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` into the stable facade plus `directive-program-cache.ts`, `define-table.ts`, and `directive-evaluator.ts`

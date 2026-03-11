@@ -49,66 +49,189 @@ type ParseOptions = {
   lineLimit?: { start: number; end: number } | null;
 };
 
-export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
-  const fileId = options.fileId;
-  const source = options.source.replace(/\r\n/g, "\n");
-  const maskedSource = maskCommentsPreserveLayout(source);
-  const lines = maskedSource.split("\n");
-  const symbols: ViewerV2Symbol[] = [];
-  const references: ViewerV2Reference[] = [];
-  const diagnostics: ViewerV2Diagnostic[] = [];
-  const outline: ViewerV2OutlineItem[] = [];
-  const tokens: ParsedToken[] = [];
-  const localScopes: ViewerV2LocalScope[] = [];
-  const lineStart = options.lineLimit?.start || 1;
-  const lineEnd = options.lineLimit?.end || lines.length;
-  const lineOffset = options.lineOffset || 0;
-  const rootScopeId = `scope:file:${fileId}:${lineStart}-${lineEnd}`;
-  localScopes.push({
+type ParserOutput = ParseHlslResult;
+
+type ParserSession = {
+  fileId: string;
+  lines: string[];
+  lineStart: number;
+  lineEnd: number;
+  lineOffset: number;
+  rootScopeId: string;
+  output: ParserOutput;
+  macroDefinitions: Map<string, string>;
+};
+
+function createParserOutput(
+  fileId: string,
+  lineStart: number,
+  lineEnd: number,
+  lineOffset: number,
+  rootScopeId: string,
+): ParserOutput {
+  const localScopes: ViewerV2LocalScope[] = [{
     scopeId: rootScopeId,
     fileId,
     startLine: lineStart + lineOffset,
     endLine: lineEnd + lineOffset,
     kind: "file",
     parentScopeId: null,
-  });
+  }];
+  return {
+    symbols: [],
+    references: [],
+    diagnostics: [],
+    outline: [],
+    tokens: [],
+    localScopes,
+  };
+}
 
-  let i = lineStart;
+function resolveBraceBlockEnd(lines: string[], startLine: number, lineEnd: number): number {
+  let blockEnd = startLine;
+  let depth = 0;
+  for (let lineNo = startLine; lineNo <= lineEnd; lineNo += 1) {
+    const segment = stripLineComment(lines[lineNo - 1] || "");
+    depth += (segment.match(/\{/g) || []).length;
+    depth -= (segment.match(/\}/g) || []).length;
+    if (depth <= 0 && lineNo > startLine) {
+      blockEnd = lineNo;
+      break;
+    }
+  }
+  return blockEnd;
+}
+
+function resolveFunctionBodyEnd(lines: string[], signatureEndLine: number, lineEnd: number): number {
+  let blockDepth = 0;
+  let blockStarted = false;
+  let fnEndLine = signatureEndLine;
+  for (let lineNo = signatureEndLine; lineNo <= lineEnd; lineNo += 1) {
+    const segment = stripLineComment(lines[lineNo - 1] || "");
+    const braces = countBraces(segment);
+    if (braces.open > 0) {
+      blockStarted = true;
+    }
+    blockDepth += braces.open;
+    blockDepth -= braces.close;
+
+    if (blockStarted && blockDepth <= 0) {
+      fnEndLine = lineNo;
+      break;
+    }
+  }
+  return fnEndLine;
+}
+
+function appendIdentifierTokensForLine(
+  tokens: ParsedToken[],
+  sourceLine: string,
+  lineNo: number,
+  lineOffset: number,
+): void {
+  for (const id of extractIdentifiers(sourceLine)) {
+    const hint = /[A-Z_]/.test(id.name[0]) ? "type" : "value";
+    tokens.push({
+      name: id.name,
+      line: lineNo + lineOffset,
+      startCol: id.startCol,
+      endCol: id.endCol,
+      hint,
+    });
+  }
+}
+
+function appendIdentifierTokensForRange(
+  tokens: ParsedToken[],
+  lines: string[],
+  startLine: number,
+  endLine: number,
+  lineOffset: number,
+): void {
+  for (let tokenLine = startLine; tokenLine <= endLine; tokenLine += 1) {
+    appendIdentifierTokensForLine(tokens, lines[tokenLine - 1] || "", tokenLine, lineOffset);
+  }
+}
+
+function appendStructLikeFieldSymbols(params: {
+  session: ParserSession;
+  containerSymbolId: string;
+  scopeId: string;
+  startLine: number;
+  endLine: number;
+}): void {
+  const { session, containerSymbolId, scopeId, startLine, endLine } = params;
+  for (let fieldLine = startLine; fieldLine <= endLine; fieldLine += 1) {
+    const fieldText = stripLineComment(session.lines[fieldLine - 1] || "");
+    const parsedFields = collectStructLikeFieldsFromLine(fieldText, session.macroDefinitions);
+    if (parsedFields.length === 0) continue;
+    const fallbackCol = Math.max(1, (/[A-Za-z_][A-Za-z0-9_]*/.exec(fieldText)?.index ?? 0) + 1);
+    for (const parsedField of parsedFields) {
+      const foundCol = fieldText.indexOf(parsedField.name);
+      const col = foundCol >= 0 ? foundCol + 1 : fallbackCol;
+      session.output.symbols.push({
+        symbolId: symbolId("field", parsedField.name, session.fileId, fieldLine + session.lineOffset, col),
+        fileId: session.fileId,
+        kind: "field",
+        name: parsedField.name,
+        range: makeRange(
+          fieldLine + session.lineOffset,
+          col,
+          fieldLine + session.lineOffset,
+          col + parsedField.name.length,
+        ),
+        detail: parsedField.typeName,
+        typeRefId: toTypeRefId(parsedField.typeName),
+        scopeId,
+        containerSymbolId,
+        sourceKind: "user",
+      });
+    }
+  }
+}
+
+function scanTopLevelConstructs(session: ParserSession): { braceBalance: number } {
+  let lineCursor = session.lineStart;
   let braceBalance = 0;
   let activeFunctionBodyEnd = 0;
-  const macroDefinitions = new Map<string, string>();
-  while (i <= lineEnd) {
-    const lineRaw = lines[i - 1] || "";
+
+  while (lineCursor <= session.lineEnd) {
+    const lineRaw = session.lines[lineCursor - 1] || "";
     const line = stripLineComment(lineRaw);
-    const effectiveLine = i + lineOffset;
+    const effectiveLine = lineCursor + session.lineOffset;
 
     const includeMatch = /^\s*#\s*include(?:_with_pragmas)?\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
     if (includeMatch) {
       const literal = (includeMatch[1] || includeMatch[2] || "").trim();
       if (literal) {
         const col = line.indexOf(literal) + 1;
-        const sym: ViewerV2Symbol = {
-          symbolId: symbolId("include", literal, fileId, effectiveLine, col),
-          fileId,
+        const includeSymbol: ViewerV2Symbol = {
+          symbolId: symbolId("include", literal, session.fileId, effectiveLine, col),
+          fileId: session.fileId,
           kind: "include",
           name: literal,
           range: makeRange(effectiveLine, col, effectiveLine, col + literal.length),
           detail: "include",
-          scopeId: rootScopeId,
+          scopeId: session.rootScopeId,
           sourceKind: "user",
         };
-        symbols.push(sym);
-        references.push({
-          refId: `refv2:include:${sym.symbolId}`,
-          symbolId: sym.symbolId,
-          fileId,
+        session.output.symbols.push(includeSymbol);
+        session.output.references.push({
+          refId: `refv2:include:${includeSymbol.symbolId}`,
+          symbolId: includeSymbol.symbolId,
+          fileId: session.fileId,
           name: literal,
-          range: sym.range,
+          range: includeSymbol.range,
           refKind: "include",
           accessMode: "include",
-          contextScopeId: rootScopeId,
+          contextScopeId: session.rootScopeId,
         });
-        outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
+        session.output.outline.push({
+          symbolId: includeSymbol.symbolId,
+          kind: includeSymbol.kind,
+          name: includeSymbol.name,
+          range: includeSymbol.range,
+        });
       }
     }
 
@@ -116,41 +239,51 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
     if (pragmaMatch) {
       const pragma = pragmaMatch[1];
       const col = line.indexOf(pragma) + 1;
-      const sym: ViewerV2Symbol = {
-        symbolId: symbolId("pragma", pragma, fileId, effectiveLine, col),
-        fileId,
+      const pragmaSymbol: ViewerV2Symbol = {
+        symbolId: symbolId("pragma", pragma, session.fileId, effectiveLine, col),
+        fileId: session.fileId,
         kind: "pragma",
         name: pragma,
         range: makeRange(effectiveLine, col, effectiveLine, col + pragma.length),
         detail: "#pragma",
-        scopeId: rootScopeId,
+        scopeId: session.rootScopeId,
         sourceKind: "user",
       };
-      symbols.push(sym);
-      outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
+      session.output.symbols.push(pragmaSymbol);
+      session.output.outline.push({
+        symbolId: pragmaSymbol.symbolId,
+        kind: pragmaSymbol.kind,
+        name: pragmaSymbol.name,
+        range: pragmaSymbol.range,
+      });
     }
 
-    const define = parseDefineDirectiveAtLine(lines, i, lineEnd);
+    const define = parseDefineDirectiveAtLine(session.lines, lineCursor, session.lineEnd);
     if (define) {
       const macro = define.name;
       const col = line.indexOf(macro) + 1;
-      const sym: ViewerV2Symbol = {
-        symbolId: symbolId("macro", macro, fileId, effectiveLine, col),
-        fileId,
+      const macroSymbol: ViewerV2Symbol = {
+        symbolId: symbolId("macro", macro, session.fileId, effectiveLine, col),
+        fileId: session.fileId,
         kind: "macro",
         name: macro,
         range: makeRange(effectiveLine, col, effectiveLine, col + macro.length),
         signature: line.trim(),
         detail: "#define macro",
-        scopeId: rootScopeId,
+        scopeId: session.rootScopeId,
         sourceKind: "user",
       };
-      symbols.push(sym);
-      outline.push({ symbolId: sym.symbolId, kind: sym.kind, name: sym.name, range: sym.range });
+      session.output.symbols.push(macroSymbol);
+      session.output.outline.push({
+        symbolId: macroSymbol.symbolId,
+        kind: macroSymbol.kind,
+        name: macroSymbol.name,
+        range: macroSymbol.range,
+      });
       if (!define.hasParameters) {
-        macroDefinitions.set(define.name, define.body);
+        session.macroDefinitions.set(define.name, define.body);
       }
-      i = define.endLine + 1;
+      lineCursor = define.endLine + 1;
       continue;
     }
 
@@ -158,20 +291,10 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
     if (structHeader) {
       let name = String(structHeader.tagName || "").trim();
       const nameCol = line.indexOf(name) + 1;
-      let blockEnd = i;
-      let depth = 0;
-      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
-        const segment = stripLineComment(lines[lineNo - 1] || "");
-        depth += (segment.match(/\{/g) || []).length;
-        depth -= (segment.match(/\}/g) || []).length;
-        if (depth <= 0 && lineNo > i) {
-          blockEnd = lineNo;
-          break;
-        }
-      }
+      const blockEnd = resolveBraceBlockEnd(session.lines, lineCursor, session.lineEnd);
 
       if (structHeader.isTypedef) {
-        const aliasName = parseTypedefStructAliasFromRange(lines, i, blockEnd);
+        const aliasName = parseTypedefStructAliasFromRange(session.lines, lineCursor, blockEnd);
         if (aliasName) {
           name = aliasName;
         }
@@ -179,63 +302,50 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       if (!name) {
         name = `anonymous_struct_${effectiveLine}`;
       }
-      const namePos = findNamePosition(lines, i, blockEnd, name);
-      const symbolLine = namePos.line + lineOffset;
+      const namePos = findNamePosition(session.lines, lineCursor, blockEnd, name);
+      const symbolLine = namePos.line + session.lineOffset;
       const computedNameCol = Math.max(1, namePos.col || nameCol || 1);
-
-      const structId = symbolId("struct", name, fileId, symbolLine, computedNameCol);
-      const structScopeId = `scope:struct:${fileId}:${effectiveLine}`;
+      const structId = symbolId("struct", name, session.fileId, symbolLine, computedNameCol);
+      const structScopeId = `scope:struct:${session.fileId}:${effectiveLine}`;
       const structSymbol: ViewerV2Symbol = {
         symbolId: structId,
-        fileId,
+        fileId: session.fileId,
         kind: "struct",
         name,
         range: makeRange(
           symbolLine,
           computedNameCol,
-          blockEnd + lineOffset,
-          (lines[blockEnd - 1] || "").length + 1,
+          blockEnd + session.lineOffset,
+          (session.lines[blockEnd - 1] || "").length + 1,
         ),
         detail: "Struct",
         typeRefId: toTypeRefId(name),
         scopeId: structScopeId,
         sourceKind: "user",
       };
-      symbols.push(structSymbol);
-      outline.push({ symbolId: structId, kind: "struct", name, range: structSymbol.range });
-      localScopes.push({
+      session.output.symbols.push(structSymbol);
+      session.output.outline.push({
+        symbolId: structId,
+        kind: "struct",
+        name,
+        range: structSymbol.range,
+      });
+      session.output.localScopes.push({
         scopeId: structScopeId,
-        fileId,
-        parentScopeId: rootScopeId,
+        fileId: session.fileId,
+        parentScopeId: session.rootScopeId,
         startLine: effectiveLine,
-        endLine: blockEnd + lineOffset,
+        endLine: blockEnd + session.lineOffset,
         kind: "struct",
       });
-
-      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
-        const fieldText = stripLineComment(lines[fieldLine - 1] || "");
-        const parsedFields = collectStructLikeFieldsFromLine(fieldText, macroDefinitions);
-        if (parsedFields.length === 0) continue;
-        const fallbackCol = Math.max(1, (/[A-Za-z_][A-Za-z0-9_]*/.exec(fieldText)?.index ?? 0) + 1);
-        for (const parsedField of parsedFields) {
-          const foundCol = fieldText.indexOf(parsedField.name);
-          const col = foundCol >= 0 ? foundCol + 1 : fallbackCol;
-          const sym: ViewerV2Symbol = {
-            symbolId: symbolId("field", parsedField.name, fileId, fieldLine + lineOffset, col),
-            fileId,
-            kind: "field",
-            name: parsedField.name,
-            range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
-            detail: parsedField.typeName,
-            typeRefId: toTypeRefId(parsedField.typeName),
-            scopeId: structScopeId,
-            containerSymbolId: structId,
-            sourceKind: "user",
-          };
-          symbols.push(sym);
-        }
-      }
-      i = blockEnd + 1;
+      appendStructLikeFieldSymbols({
+        session,
+        containerSymbolId: structId,
+        scopeId: structScopeId,
+        startLine: lineCursor + 1,
+        endLine: blockEnd,
+      });
+      lineCursor = blockEnd + 1;
       continue;
     }
 
@@ -243,78 +353,58 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
     if (cbufferMatch) {
       const name = cbufferMatch[1];
       const nameCol = line.indexOf(name) + 1;
-      let blockEnd = i;
-      let depth = 0;
-      for (let lineNo = i; lineNo <= lineEnd; lineNo += 1) {
-        const segment = stripLineComment(lines[lineNo - 1] || "");
-        depth += (segment.match(/\{/g) || []).length;
-        depth -= (segment.match(/\}/g) || []).length;
-        if (depth <= 0 && lineNo > i) {
-          blockEnd = lineNo;
-          break;
-        }
-      }
-      const scopeId = `scope:cbuffer:${fileId}:${effectiveLine}`;
-      const sym: ViewerV2Symbol = {
-        symbolId: symbolId("cbuffer", name, fileId, effectiveLine, nameCol),
-        fileId,
+      const blockEnd = resolveBraceBlockEnd(session.lines, lineCursor, session.lineEnd);
+      const scopeId = `scope:cbuffer:${session.fileId}:${effectiveLine}`;
+      const cbufferSymbol: ViewerV2Symbol = {
+        symbolId: symbolId("cbuffer", name, session.fileId, effectiveLine, nameCol),
+        fileId: session.fileId,
         kind: "cbuffer",
         name,
         range: makeRange(
           effectiveLine,
           nameCol,
-          blockEnd + lineOffset,
-          (lines[blockEnd - 1] || "").length + 1,
+          blockEnd + session.lineOffset,
+          (session.lines[blockEnd - 1] || "").length + 1,
         ),
         detail: "Constant buffer",
         typeRefId: toTypeRefId(name),
         scopeId,
         sourceKind: "user",
       };
-      symbols.push(sym);
-      outline.push({ symbolId: sym.symbolId, kind: sym.kind, name, range: sym.range });
-      localScopes.push({
+      session.output.symbols.push(cbufferSymbol);
+      session.output.outline.push({
+        symbolId: cbufferSymbol.symbolId,
+        kind: cbufferSymbol.kind,
+        name,
+        range: cbufferSymbol.range,
+      });
+      session.output.localScopes.push({
         scopeId,
-        fileId,
-        parentScopeId: rootScopeId,
+        fileId: session.fileId,
+        parentScopeId: session.rootScopeId,
         startLine: effectiveLine,
-        endLine: blockEnd + lineOffset,
+        endLine: blockEnd + session.lineOffset,
         kind: "cbuffer",
       });
-      for (let fieldLine = i + 1; fieldLine <= blockEnd; fieldLine += 1) {
-        const fieldText = stripLineComment(lines[fieldLine - 1] || "");
-        const parsedFields = collectStructLikeFieldsFromLine(fieldText, macroDefinitions);
-        if (parsedFields.length === 0) continue;
-        const fallbackCol = Math.max(1, (/[A-Za-z_][A-Za-z0-9_]*/.exec(fieldText)?.index ?? 0) + 1);
-        for (const parsedField of parsedFields) {
-          const foundCol = fieldText.indexOf(parsedField.name);
-          const col = foundCol >= 0 ? foundCol + 1 : fallbackCol;
-          symbols.push({
-            symbolId: symbolId("field", parsedField.name, fileId, fieldLine + lineOffset, col),
-            fileId,
-            kind: "field",
-            name: parsedField.name,
-            range: makeRange(fieldLine + lineOffset, col, fieldLine + lineOffset, col + parsedField.name.length),
-            detail: parsedField.typeName,
-            typeRefId: toTypeRefId(parsedField.typeName),
-            scopeId,
-            containerSymbolId: sym.symbolId,
-            sourceKind: "user",
-          });
-        }
-      }
-      i = blockEnd + 1;
+      appendStructLikeFieldSymbols({
+        session,
+        containerSymbolId: cbufferSymbol.symbolId,
+        scopeId,
+        startLine: lineCursor + 1,
+        endLine: blockEnd,
+      });
+      lineCursor = blockEnd + 1;
       continue;
     }
 
-    const fn = parseFunction(lines, i, lineEnd);
+    const fn = parseFunction(session.lines, lineCursor, session.lineEnd);
     if (fn) {
-      const fnLine = fn.nameLine + lineOffset;
-      const fnId = symbolId("function", fn.name, fileId, fnLine, fn.nameCol);
-      const fnScopeId = `scope:function:${fileId}:${fnLine}:${fn.name}`;
+      const fnLine = fn.nameLine + session.lineOffset;
+      const fnId = symbolId("function", fn.name, session.fileId, fnLine, fn.nameCol);
+      const fnScopeId = `scope:function:${session.fileId}:${fnLine}:${fn.name}`;
       const fnSymbol: ViewerV2Symbol = {
         symbolId: fnId,
-        fileId,
+        fileId: session.fileId,
         kind: "function",
         name: fn.name,
         range: makeRange(fnLine, fn.nameCol, fnLine, fn.nameCol + fn.name.length),
@@ -322,31 +412,34 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         detail: fn.returnType || "Function",
         typeRefId: toTypeRefId(fn.returnType || "unknown"),
         scopeId: fnScopeId,
-        overloadGroupId: `ovl:${fileId}:${fn.name}`,
+        overloadGroupId: `ovl:${session.fileId}:${fn.name}`,
         signatureHash: hashString(fn.signature),
         sourceKind: "user",
       };
-      symbols.push(fnSymbol);
-      outline.push({ symbolId: fnId, kind: "function", name: fn.name, range: fnSymbol.range });
-
-      localScopes.push({
+      session.output.symbols.push(fnSymbol);
+      session.output.outline.push({
+        symbolId: fnId,
+        kind: "function",
+        name: fn.name,
+        range: fnSymbol.range,
+      });
+      session.output.localScopes.push({
         scopeId: fnScopeId,
-        fileId,
-        parentScopeId: rootScopeId,
+        fileId: session.fileId,
+        parentScopeId: session.rootScopeId,
         startLine: fnLine,
-        endLine: fn.signatureEndLine + lineOffset,
+        endLine: fn.signatureEndLine + session.lineOffset,
         kind: "function",
       });
 
-      for (const param of parseFunctionParams(lines, fn)) {
-        const paramLine = param.line + lineOffset;
-        const paramCol = param.col;
-        symbols.push({
-          symbolId: symbolId("parameter", param.name, fileId, paramLine, paramCol),
-          fileId,
+      for (const param of parseFunctionParams(session.lines, fn)) {
+        const paramLine = param.line + session.lineOffset;
+        session.output.symbols.push({
+          symbolId: symbolId("parameter", param.name, session.fileId, paramLine, param.col),
+          fileId: session.fileId,
           kind: "parameter",
           name: param.name,
-          range: makeRange(paramLine, paramCol, paramLine, paramCol + param.name.length),
+          range: makeRange(paramLine, param.col, paramLine, param.col + param.name.length),
           detail: param.typeName,
           typeRefId: toTypeRefId(param.typeName),
           scopeId: fnScopeId,
@@ -355,54 +448,30 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         });
       }
 
-      let blockDepth = 0;
-      let blockStarted = false;
-      let fnEndLine = fn.signatureEndLine;
-      for (let lineNo = fn.signatureEndLine; lineNo <= lineEnd; lineNo += 1) {
-        const segment = stripLineComment(lines[lineNo - 1] || "");
-        const braces = countBraces(segment);
-        if (braces.open > 0) {
-          blockStarted = true;
-        }
-        blockDepth += braces.open;
-        blockDepth -= braces.close;
-
-        if (blockStarted && blockDepth <= 0) {
-          fnEndLine = lineNo;
-          break;
-        }
-      }
-
-      for (let tokenLine = fn.nameLine; tokenLine <= fnEndLine; tokenLine += 1) {
-        const tokenSource = lines[tokenLine - 1] || "";
-        for (const id of extractIdentifiers(tokenSource)) {
-          const hint = /[A-Z_]/.test(id.name[0]) ? "type" : "value";
-          tokens.push({
-            name: id.name,
-            line: tokenLine + lineOffset,
-            startCol: id.startCol,
-            endCol: id.endCol,
-            hint,
-          });
-        }
-      }
+      const fnEndLine = resolveFunctionBodyEnd(session.lines, fn.signatureEndLine, session.lineEnd);
+      appendIdentifierTokensForRange(
+        session.output.tokens,
+        session.lines,
+        fn.nameLine,
+        fnEndLine,
+        session.lineOffset,
+      );
 
       let localScanLine = fn.signatureEndLine + 1;
       while (localScanLine <= fnEndLine) {
-        const localDecl = parseVariableDeclarationAtLine(lines, localScanLine, fnEndLine);
+        const localDecl = parseVariableDeclarationAtLine(session.lines, localScanLine, fnEndLine);
         if (!localDecl) {
           localScanLine += 1;
           continue;
         }
         for (const item of localDecl.names) {
-          const symbolLine = item.line + lineOffset;
-          const symbolCol = item.col;
-          symbols.push({
-            symbolId: symbolId("variable", item.name, fileId, symbolLine, symbolCol),
-            fileId,
+          const symbolLine = item.line + session.lineOffset;
+          session.output.symbols.push({
+            symbolId: symbolId("variable", item.name, session.fileId, symbolLine, item.col),
+            fileId: session.fileId,
             kind: "variable",
             name: item.name,
-            range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
+            range: makeRange(symbolLine, item.col, symbolLine, item.col + item.name.length),
             detail: localDecl.typeName,
             typeRefId: toTypeRefId(localDecl.typeName),
             scopeId: fnScopeId,
@@ -413,84 +482,82 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
         localScanLine = Math.max(localScanLine + 1, localDecl.endLine + 1);
       }
 
-      const fnScope = localScopes.find((scope) => scope.scopeId === fnScopeId);
+      const fnScope = session.output.localScopes.find((scope) => scope.scopeId === fnScopeId);
       if (fnScope) {
-        fnScope.endLine = fnEndLine + lineOffset;
+        fnScope.endLine = fnEndLine + session.lineOffset;
       }
       activeFunctionBodyEnd = Math.max(activeFunctionBodyEnd, fnEndLine);
-
-      i = Math.max(i + 1, fn.signatureEndLine + 1);
+      lineCursor = Math.max(lineCursor + 1, fn.signatureEndLine + 1);
       continue;
     }
 
-    if (i > activeFunctionBodyEnd) {
-      const globalDecl = parseVariableDeclarationAtLine(lines, i, lineEnd);
+    if (lineCursor > activeFunctionBodyEnd) {
+      const globalDecl = parseVariableDeclarationAtLine(session.lines, lineCursor, session.lineEnd);
       if (globalDecl) {
         for (const item of globalDecl.names) {
-          const symbolLine = item.line + lineOffset;
-          const symbolCol = item.col;
-          symbols.push({
-            symbolId: symbolId("variable", item.name, fileId, symbolLine, symbolCol),
-            fileId,
+          const symbolLine = item.line + session.lineOffset;
+          session.output.symbols.push({
+            symbolId: symbolId("variable", item.name, session.fileId, symbolLine, item.col),
+            fileId: session.fileId,
             kind: "variable",
             name: item.name,
-            range: makeRange(symbolLine, symbolCol, symbolLine, symbolCol + item.name.length),
+            range: makeRange(symbolLine, item.col, symbolLine, item.col + item.name.length),
             detail: globalDecl.typeName,
             typeRefId: toTypeRefId(globalDecl.typeName),
-            scopeId: rootScopeId,
+            scopeId: session.rootScopeId,
             sourceKind: "user",
           });
         }
-        i = globalDecl.endLine + 1;
+        lineCursor = globalDecl.endLine + 1;
         continue;
       }
     }
 
-    for (const id of extractIdentifiers(lineRaw)) {
-      const hint = /[A-Z_]/.test(id.name[0]) ? "type" : "value";
-      tokens.push({
-        name: id.name,
-        line: effectiveLine,
-        startCol: id.startCol,
-        endCol: id.endCol,
-        hint,
-      });
-    }
-
+    appendIdentifierTokensForLine(session.output.tokens, lineRaw, lineCursor, session.lineOffset);
     const braces = countBraces(line);
     braceBalance += braces.open;
     braceBalance -= braces.close;
-    i += 1;
+    lineCursor += 1;
   }
 
-  if (braceBalance !== 0) {
-    diagnostics.push({
-      code: "BRACE_UNBALANCED",
-      message: "Brace pairs are not balanced.",
-      severity: "warning",
-      range: makeRange(lineStart + lineOffset, 1, lineEnd + lineOffset, (lines[lineEnd - 1] || "").length + 1),
-    });
-  }
+  return { braceBalance };
+}
 
+function appendBraceBalanceDiagnostic(session: ParserSession, braceBalance: number): void {
+  if (braceBalance === 0) return;
+  session.output.diagnostics.push({
+    code: "BRACE_UNBALANCED",
+    message: "Brace pairs are not balanced.",
+    severity: "warning",
+    range: makeRange(
+      session.lineStart + session.lineOffset,
+      1,
+      session.lineEnd + session.lineOffset,
+      (session.lines[session.lineEnd - 1] || "").length + 1,
+    ),
+  });
+}
+
+function appendUsageReferences(session: ParserSession): void {
   const declarationPosition = new Set(
-    symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`),
+    session.output.symbols.map((symbol) => `${symbol.range.start.line}:${symbol.range.start.col}:${symbol.name}`),
   );
   const usageRefKey = new Set<string>();
-  for (const token of tokens) {
+  for (const token of session.output.tokens) {
     const lowered = token.name.toLowerCase();
     if (IDENTIFIER_SKIP_SET.has(lowered)) continue;
     if (declarationPosition.has(`${token.line}:${token.startCol}:${token.name}`)) continue;
-    const rawLineNo = token.line - lineOffset;
-    if (rawLineNo < 1 || rawLineNo > lines.length) continue;
-    const lineText = lines[rawLineNo - 1] || "";
+    const rawLineNo = token.line - session.lineOffset;
+    if (rawLineNo < 1 || rawLineNo > session.lines.length) continue;
+    const lineText = session.lines[rawLineNo - 1] || "";
     if (/^\s*#/.test(lineText)) continue;
     const prevChar = lineText[token.startCol - 2] || "";
     if (prevChar === "." || prevChar === ":" || prevChar === "#") continue;
 
-    const scope = findInnermostScope(localScopes, token.line);
-    const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
+    const scope = findInnermostScope(session.output.localScopes, token.line);
+    const scopeChain = collectScopeChain(session.output.localScopes, scope?.scopeId || null);
     const resolved = resolveUsageSymbol({
-      symbols,
+      symbols: session.output.symbols,
       name: token.name,
       line: token.line,
       scopeChain,
@@ -502,45 +569,64 @@ export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
       : accessMode === "write"
         ? "write"
         : "read";
-    const refId = `refv2:use:${resolved.symbolId}:${fileId}:${token.line}:${token.startCol}:${refKind}`;
+    const refId = `refv2:use:${resolved.symbolId}:${session.fileId}:${token.line}:${token.startCol}:${refKind}`;
     if (usageRefKey.has(refId)) continue;
     usageRefKey.add(refId);
-    references.push({
+    session.output.references.push({
       refId,
       symbolId: resolved.symbolId,
-      fileId,
+      fileId: session.fileId,
       name: token.name,
       range: makeRange(token.line, token.startCol, token.line, token.endCol),
       refKind,
       accessMode,
-      contextScopeId: scope?.scopeId || rootScopeId,
-      callsiteId: refKind === "call" ? `callsite:${fileId}:${token.line}:${token.startCol}:${token.name}` : null,
+      contextScopeId: scope?.scopeId || session.rootScopeId,
+      callsiteId: refKind === "call" ? `callsite:${session.fileId}:${token.line}:${token.startCol}:${token.name}` : null,
       resolvedSymbolId: resolved.symbolId,
       resolvedOverloadKey: resolved.signatureHash || null,
     });
   }
+}
 
-  for (const sym of symbols) {
-    references.push({
-      refId: `refv2:def:${sym.symbolId}`,
-      symbolId: sym.symbolId,
-      fileId: sym.fileId,
-      name: sym.name,
-      range: sym.range,
+function appendDefinitionReferences(session: ParserSession): void {
+  for (const symbol of session.output.symbols) {
+    session.output.references.push({
+      refId: `refv2:def:${symbol.symbolId}`,
+      symbolId: symbol.symbolId,
+      fileId: symbol.fileId,
+      name: symbol.name,
+      range: symbol.range,
       refKind: "definition",
       accessMode: "definition",
-      contextScopeId: sym.scopeId || rootScopeId,
-      resolvedSymbolId: sym.symbolId,
-      resolvedOverloadKey: sym.signatureHash || null,
+      contextScopeId: symbol.scopeId || session.rootScopeId,
+      resolvedSymbolId: symbol.symbolId,
+      resolvedOverloadKey: symbol.signatureHash || null,
     });
   }
+}
 
-  return {
-    symbols,
-    references,
-    diagnostics,
-    outline,
-    tokens,
-    localScopes,
+export function parseHlslWithFallback(options: ParseOptions): ParseHlslResult {
+  const fileId = options.fileId;
+  const source = options.source.replace(/\r\n/g, "\n");
+  const lines = maskCommentsPreserveLayout(source).split("\n");
+  const lineStart = options.lineLimit?.start || 1;
+  const lineEnd = options.lineLimit?.end || lines.length;
+  const lineOffset = options.lineOffset || 0;
+  const rootScopeId = `scope:file:${fileId}:${lineStart}-${lineEnd}`;
+  const session: ParserSession = {
+    fileId,
+    lines,
+    lineStart,
+    lineEnd,
+    lineOffset,
+    rootScopeId,
+    output: createParserOutput(fileId, lineStart, lineEnd, lineOffset, rootScopeId),
+    macroDefinitions: new Map<string, string>(),
   };
+
+  const { braceBalance } = scanTopLevelConstructs(session);
+  appendBraceBalanceDiagnostic(session, braceBalance);
+  appendUsageReferences(session);
+  appendDefinitionReferences(session);
+  return session.output;
 }
