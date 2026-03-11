@@ -128,7 +128,19 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
   - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - parser support:
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-shared.ts`
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-signatures.ts`
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-declarations.ts`
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
+  - preprocess support:
+    - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/directive-program-cache.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/define-table.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts`
   - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts`
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 - Canonical public IDE route family is `/ide*` only.
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.

@@ -97,8 +97,19 @@ async function verifyRuntimeSource(repoRoot) {
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
+  const parserBackendsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ast", "parser-backends.ts");
+  const parserPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser.ts");
+  const parserSharedPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser-shared.ts");
+  const parserSignaturesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser-signatures.ts");
+  const parserDeclarationsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser-declarations.ts");
+  const parserUsagePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser-usage.ts");
   const preprocessPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "hlsl-preprocessor.ts");
+  const preprocessDirectiveProgramCachePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "directive-program-cache.ts");
+  const preprocessDefineTablePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "define-table.ts");
+  const preprocessDirectiveEvaluatorPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "directive-evaluator.ts");
   const preprocessPolicyPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-policy.ts");
+  const precisePreprocessRuntimePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "precise-preprocess-runtime.ts");
+  const preprocessReachableFingerprintPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "reachable-source-fingerprint.ts");
   const preprocessSerializationPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-serialization.ts");
   const preprocessStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-store.ts");
   const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
@@ -139,8 +150,19 @@ async function verifyRuntimeSource(repoRoot) {
   const protocolSource = await fs.readFile(protocolPath, "utf8");
   const layoutSource = await fs.readFile(layoutPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
+  const parserBackendsSource = await fs.readFile(parserBackendsPath, "utf8");
+  const parserSource = await fs.readFile(parserPath, "utf8");
+  const parserSharedSource = await fs.readFile(parserSharedPath, "utf8");
+  const parserSignaturesSource = await fs.readFile(parserSignaturesPath, "utf8");
+  const parserDeclarationsSource = await fs.readFile(parserDeclarationsPath, "utf8");
+  const parserUsageSource = await fs.readFile(parserUsagePath, "utf8");
   const preprocessSource = await fs.readFile(preprocessPath, "utf8");
+  const preprocessDirectiveProgramCacheSource = await fs.readFile(preprocessDirectiveProgramCachePath, "utf8");
+  const preprocessDefineTableSource = await fs.readFile(preprocessDefineTablePath, "utf8");
+  const preprocessDirectiveEvaluatorSource = await fs.readFile(preprocessDirectiveEvaluatorPath, "utf8");
   const preprocessPolicySource = await fs.readFile(preprocessPolicyPath, "utf8");
+  const precisePreprocessRuntimeSource = await fs.readFile(precisePreprocessRuntimePath, "utf8");
+  const preprocessReachableFingerprintSource = await fs.readFile(preprocessReachableFingerprintPath, "utf8");
   const preprocessSerializationSource = await fs.readFile(preprocessSerializationPath, "utf8");
   const preprocessStoreSource = await fs.readFile(preprocessStorePath, "utf8");
   const workerSource = await fs.readFile(workerPath, "utf8");
@@ -188,11 +210,80 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("applyPrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot apply requests");
   assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
+  assert(parserBackendsSource.includes("parseHlslWithFallback"), "parser-backends must keep the parser entrypoint contract");
+  assert(
+    parserSource.includes("export function parseHlslWithFallback")
+      && parserSource.includes("maskCommentsPreserveLayout")
+      && !parserSource.includes("function parseFunction(")
+      && !parserSource.includes("function parseVariableDeclarationAtLine(")
+      && !parserSource.includes("function collectStructLikeFieldsFromLine(")
+      && !parserSource.includes("function resolveUsageSymbol("),
+    "hlsl-parser.ts must stay a thin parser facade over extracted helper ownership",
+  );
+  assert(
+    parserSharedSource.includes("function makeRange(")
+      && parserSharedSource.includes("function normalizeSymbolTypeName(")
+      && parserSharedSource.includes("function hashString("),
+    "hlsl-parser-shared.ts must own parser range/hash/type normalization helpers",
+  );
+  assert(
+    parserSignaturesSource.includes("function parseFunction(")
+      && parserSignaturesSource.includes("function parseFunctionParams(")
+      && parserSignaturesSource.includes("findIdentifierInSignature"),
+    "hlsl-parser-signatures.ts must own function signature and parameter parsing",
+  );
+  assert(
+    parserDeclarationsSource.includes("function parseVariableDeclarationAtLine(")
+      && parserDeclarationsSource.includes("function parseDefineDirectiveAtLine(")
+      && parserDeclarationsSource.includes("function collectStructLikeFieldsFromLine(")
+      && parserDeclarationsSource.includes("function parseTypedefStructAliasFromRange("),
+    "hlsl-parser-declarations.ts must own declaration, define, and struct-like field parsing",
+  );
+  assert(
+    parserUsageSource.includes("function resolveUsageSymbol(")
+      && parserUsageSource.includes("function inferAccessMode(")
+      && parserUsageSource.includes("const IDENTIFIER_SKIP_SET"),
+    "hlsl-parser-usage.ts must own identifier scan, scope lookup, and usage resolution helpers",
+  );
   assert(
     preprocessSource.includes("externalDefines")
       && preprocessSource.includes("activeDefineTable")
-      && preprocessSource.includes("preprocessHlslSourceComposite"),
-    "preprocessor must accept externalDefines, keep active define descriptors, and expose composite preprocess evaluation",
+      && preprocessSource.includes("preprocessHlslSourceComposite")
+      && !preprocessSource.includes("function evaluateIfExpression(")
+      && !preprocessSource.includes("function fingerprintActiveDefineTable(")
+      && !preprocessSource.includes("function evaluateDirectiveProgram("),
+    "hlsl-preprocessor.ts must keep the public preprocess entrypoints while delegating evaluator internals to helpers",
+  );
+  assert(
+    preprocessDirectiveProgramCacheSource.includes("function getLocalDirectiveProgram(")
+      && preprocessDirectiveProgramCacheSource.includes("buildIncludeLookup")
+      && preprocessDirectiveProgramCacheSource.includes("MAX_PREPROCESS_CACHE_ENTRIES"),
+    "directive-program-cache.ts must own masked-source preparation and bounded directive program caching",
+  );
+  assert(
+    preprocessDefineTableSource.includes("function createInitialDefineState(")
+      && preprocessDefineTableSource.includes("function fingerprintActiveDefineTable(")
+      && preprocessDefineTableSource.includes("function applyActiveDefine("),
+    "define-table.ts must own preprocess define state cloning, mutation, and fingerprinting",
+  );
+  assert(
+    preprocessDirectiveEvaluatorSource.includes("function evaluateIfExpression(")
+      && preprocessDirectiveEvaluatorSource.includes("function evaluateDirectiveProgram(")
+      && preprocessDirectiveEvaluatorSource.includes("resolveIncludeTargetFromLookup"),
+    "directive-evaluator.ts must own conditional evaluation and directive-program execution",
+  );
+  assert(
+    precisePreprocessRuntimeSource.includes("export async function resolvePrecisePreprocessState")
+      && precisePreprocessRuntimeSource.includes("computeReachableSourceFingerprint")
+      && !precisePreprocessRuntimeSource.includes("function buildReachableSourceFingerprintResult(")
+      && !precisePreprocessRuntimeSource.includes("function trimBoundedCache("),
+    "precise-preprocess-runtime.ts must stay the persisted snapshot orchestration facade over extracted reachable fingerprint helpers",
+  );
+  assert(
+    preprocessReachableFingerprintSource.includes("function buildReachableSourceFingerprintResult(")
+      && preprocessReachableFingerprintSource.includes("MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES")
+      && preprocessReachableFingerprintSource.includes("function computeReachableSourceFingerprint("),
+    "reachable-source-fingerprint.ts must own reachable-source hash building and bounded cache logic",
   );
   assert(
     preprocessPolicySource.includes("isPersistedPrecisePreprocessEligible")

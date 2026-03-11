@@ -35,10 +35,10 @@
 - Open questions:
   - Should the next pass extract one shared worker helper, or is “same rules, separate small files” still the better maintenance tradeoff?
   - If shared, what is the narrowest safe boundary that avoids dragging diagnostics/router concerns into the abstraction?
-  - Should this follow the parser/preprocess internals pass, or wait until a future change actually touches both worker control planes again?
+  - Now that the parser/preprocess internals pass is complete, should this become the immediate next tranche or wait until a future change touches both worker control planes again?
 - Most natural next step:
-  - Do not make this the immediate next tranche.
-  - Re-evaluate it right after the parser/preprocess internals pass, or sooner only if another change needs to touch both `document-store-controller.ts` and `precise-analysis-worker.ts` in the same cycle.
+  - Re-evaluate it as the next structural tranche.
+  - If another change touches both `document-store-controller.ts` and `precise-analysis-worker.ts` first, normalize the shared helper rules in the same cycle instead of letting the two paths drift further.
 
 ### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
 
@@ -272,39 +272,6 @@
 - Most natural next step:
   - As each later bootstrap tranche lands, peel the matching settings/routing/state slice into a smaller adjacent helper instead of doing another one-shot split.
 
-### 2026-03-10 - Refactor parser/preprocess cores into smaller internal modules before the next feature wave
-
-- Priority: `P2_LATER`
-- What remains:
-  - Split the large analysis-core files into narrower internal units:
-    - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
-    - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
-  - Candidate submodules:
-    - function/signature parsing helpers
-    - symbol/outline extraction helpers
-    - directive parsing / conditional evaluation
-    - define-table fingerprint/cache helpers
-    - include-expansion orchestration
-- Why deferred:
-  - These files are still behaving correctly and already sit behind stable worker APIs, so they are not the safest first refactor target.
-  - But they are large enough that future feature requests will otherwise keep pushing more logic into already-dense files.
-- Objective:
-  - Preserve current behavior while lowering the cost of future parser/preprocess improvements and regressions.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
-  - `tools/check-intellisense-preprocess.mjs`
-- Current status:
-  - `precise-preprocess-runtime.ts` already proved that extracting stable preprocess subflows is feasible.
-  - `hlsl-preprocessor.ts` still owns both evaluator logic and several cache/fingerprint helpers.
-  - `hlsl-parser.ts` still mixes utility scanning, function signature parsing, and symbol/outline collection in one file.
-- Open questions:
-  - Is the next boundary best drawn by syntax concern, or by exported use-case (`outline`, `locals`, `diagnostics support`)?
-  - Should parser/preprocess extraction happen before or after worker-router refactors?
-- Most natural next step:
-  - Start with helper-only extraction that has no API impact, then add focused regression tests around the moved helpers.
-
 ### 2026-03-10 - Split data-heavy UI resource files (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`) before they become second-order bottlenecks
 
 - Priority: `P3_NICE`
@@ -405,6 +372,25 @@
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ## Completed
+
+### 2026-03-11 - Refactor parser/preprocess cores into smaller internal modules before the next feature wave
+
+- Outcome:
+  - split `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` into stable facade + adjacent helpers:
+    - `hlsl-parser-shared.ts`
+    - `hlsl-parser-signatures.ts`
+    - `hlsl-parser-declarations.ts`
+    - `hlsl-parser-usage.ts`
+  - split `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` into stable facade + adjacent helpers:
+    - `directive-program-cache.ts`
+    - `define-table.ts`
+    - `directive-evaluator.ts`
+  - extracted reachable-source hash building/cache logic from `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` into `reachable-source-fingerprint.ts` while keeping the persisted precise-snapshot contract unchanged
+  - added `tools/check-hlsl-parser.mjs` plus `tools/check-hlsl-parser.fixture.ts`, and expanded `package.json` / `tools/check-intellisense-v2.mjs` so the helper split is source-checked and synthetically exercised
+  - aligned `CURRENT_PLAN.md`, `CHANGELOG_AGENT.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the canonical helper ownership map and next execution point match the landed split
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
 
 ### 2026-03-11 - Split `ls-worker.ts` into request routing, document lifecycle, and diagnostics scheduling
 

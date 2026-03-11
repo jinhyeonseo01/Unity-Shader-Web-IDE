@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-11
-spec_version: 5
+spec_version: 6
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -46,14 +46,22 @@ This spec does not cover:
 
 ## 3. Canonical Implementation Surface
 
-- Main worker preprocessor:
+- Main worker preprocess facades:
   - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+- Main worker preprocess helpers:
+  - `src/scripts/shader-viewer-v2/worker/preprocess/directive-program-cache.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/define-table.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts`
 - Persisted cache modules:
   - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy.ts`
   - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization.ts`
   - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-store.ts`
 - Worker orchestration:
   - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
   - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
 - Protocol surface:
   - `src/scripts/shader-viewer-v2/ls/protocol.ts`
@@ -68,6 +76,8 @@ This spec does not cover:
 - Regression harness:
   - `tools/check-intellisense-preprocess.mjs`
   - `tools/check-intellisense-preprocess.fixture.ts`
+  - `tools/check-hlsl-parser.mjs`
+  - `tools/check-hlsl-parser.fixture.ts`
 
 ## 4. Core Concepts
 
@@ -367,6 +377,12 @@ Preprocess hot paths should remain bounded and cache-aware.
 
 Expected structure:
 
+- `hlsl-preprocessor.ts` remains the stable synchronous entry surface and owns composite-summary orchestration/cache clearing only.
+- `directive-program-cache.ts` owns masked-source preparation, include-lookup preparation, and bounded local directive-program caching.
+- `define-table.ts` owns active-define clone/apply/remove/fingerprint helpers.
+- `directive-evaluator.ts` owns conditional frame state, `evaluateIfExpression(...)`, per-line state recording, and `evaluateDirectiveProgram(...)`.
+- `precise-preprocess-runtime.ts` remains the persisted precise-snapshot orchestration layer.
+- `reachable-source-fingerprint.ts` owns reachable-source hash building and bounded reachable-fingerprint caching.
 - local directive-program cache keyed by source identity
 - active-define fingerprint memoization keyed by define-table identity and invalidated only when `#define/#undef` mutates that table
 - composite preprocess summary cache keyed by:

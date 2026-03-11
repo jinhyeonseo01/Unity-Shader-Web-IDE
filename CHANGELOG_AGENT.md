@@ -5,6 +5,12 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Completed the parser/preprocess helper-extraction tranche without changing worker/runtime contracts:
+  - split `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` into the stable facade plus `hlsl-parser-shared.ts`, `hlsl-parser-signatures.ts`, `hlsl-parser-declarations.ts`, and `hlsl-parser-usage.ts`
+  - split `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` into the stable facade plus `directive-program-cache.ts`, `define-table.ts`, and `directive-evaluator.ts`
+  - extracted reachable-source hash building/cache ownership from `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` into `reachable-source-fingerprint.ts` while keeping persisted precise-snapshot orchestration unchanged
+  - added `tools/check-hlsl-parser.mjs` plus `tools/check-hlsl-parser.fixture.ts`, and expanded `tools/check-intellisense-v2.mjs` / `package.json` so the helper split is source-checked and synthetically exercised
+  - aligned `CURRENT_PLAN.md`, `TODOS.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the next safe backlog unit now moves to the duplicated interactive/precise worker control-plane helpers
 - Completed the `ls-worker.ts` modularization tranche without changing the Monaco-facing worker contract:
   - thinned `src/scripts/shader-viewer-v2/worker/ls-worker.ts` down to `IndexStore` creation, extracted controller/router composition, and worker message wiring
   - added `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` for protocol dispatch, cancel bookkeeping, response/error helpers, and snapshot-first interactive provider wrapping

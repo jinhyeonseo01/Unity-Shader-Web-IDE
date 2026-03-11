@@ -120,6 +120,11 @@ status: ready
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` owns document parse/materialization, shared open/update upsert, refresh, and precise snapshot apply
   - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` owns diagnostics cache/queue/publish behavior and inactive-range queries
   - `pnpm check:intellisense-v2` now includes `tools/check-ls-worker.mjs`, which synthetically exercises the extracted router/controller behavior
+- Parser/preprocess helper extraction is now landed without changing worker/runtime contracts:
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` is now the stable parser facade over `hlsl-parser-shared.ts`, `hlsl-parser-signatures.ts`, `hlsl-parser-declarations.ts`, and `hlsl-parser-usage.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` is now the stable preprocess facade over `directive-program-cache.ts`, `define-table.ts`, and `directive-evaluator.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` now delegates reachable-source hash building/cache ownership to `reachable-source-fingerprint.ts` while keeping persisted-snapshot orchestration unchanged
+  - `pnpm check:intellisense-v2` now includes `tools/check-hlsl-parser.mjs`, which synthetically exercises multiline signature parsing, qualifier-heavy declarations, struct/cbuffer field extraction, usage resolution, and brace-imbalance diagnostics
 - Precise-mode definition navigation now re-syncs the active document snapshot into the interactive worker before applying a computed precise preprocess snapshot:
   - this prevents `applyPrecisePreprocessSnapshot` from being skipped on version/source-hash mismatch during `F12` / context-menu definition navigation after the user-visible precise wait path
   - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
@@ -177,9 +182,9 @@ status: ready
 ## Next Execution Point
 
 1. Revisit the next modularization candidate:
-   - parser/preprocess internals
-   - keep the next tranche focused on helper-only extraction inside `worker/hlsl-parser.ts`, `worker/preprocess/hlsl-preprocessor.ts`, and `worker/preprocess/precise-preprocess-runtime.ts`
-2. After the parser/preprocess tranche, resume the later structural candidates:
+   - duplicated worker-local document/progress scaffolding between the interactive worker and `precise-analysis-worker.ts`
+   - keep the next tranche narrow to shared or explicitly normalized helper ownership for progress reporting, include/source normalization, and version-gated document upsert rules only
+2. After that tranche, resume the later structural candidates:
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
 3. Keep wrapped runtime tracing as an opt-in debug surface:
    - preserve the single wrapped control path and high-signal event policy
