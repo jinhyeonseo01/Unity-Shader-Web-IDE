@@ -53,6 +53,11 @@ status: ready
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
+- Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
+  - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
+  - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
+  - `symbolKey` is documented as a derived stable lookup key instead of canonical relational identity
+  - runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` are now fenced off from persisted `viewer-v2/**` outputs, while `bind:${symbolId}` remains the canonical binding identifier pattern
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
   - precise branch tracking now defaults to on and persists only through `sessionStorage`, so closing the tab resets it
   - preprocess-related toggles are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with the two dimming controls rendered as subordinate options
@@ -194,9 +199,9 @@ status: ready
 
 ## Next Execution Point
 
-1. Resume the next later structural candidate:
-   - symbol-identity protocol tier standardization across schema/parser/runtime/generator layers
-   - keep the first pass spec-first so schema/runtime/parser/generator identifier classes are aligned before renames or validator tightening
+1. Resume the next compatibility-preserving identity hardening tranche:
+   - tighten source-check/validator/type assumptions around the documented schema-4.0 identity protocol without renaming fields or bumping schema
+   - focus first on `symbolKey` required-in-practice coverage, callable `resolvedOverloadKey === signatureHash` invariants, and synthetic runtime ID leak detection
 2. Keep the remaining lower-priority UI/data cleanup candidates deferred:
    - `src/scripts/shader-viewer-v2/i18n.ts`
    - `src/scripts/shader-viewer-v2/ui/layout.ts`

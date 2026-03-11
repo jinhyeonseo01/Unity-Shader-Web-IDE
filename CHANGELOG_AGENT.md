@@ -5,6 +5,12 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Landed the schema-4.0 symbol-identity spec-first pass without changing runtime/generator code or persisted wire shape:
+  - added an explicit identifier-protocol section to `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` covering canonical domain IDs (`symbolId`, `refId`, `bindingId`, `typeRefId`, `scopeId`), the schema-4.0 callable-overload rule (`signatureHash` / `resolvedOverloadKey` / `overloadGroupId`), derived `symbolKey`, and runtime-only synthetic namespaces
+  - extended `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md` with generation-side identity invariants so emitted symbols, callable refs, binding IDs, and synthetic namespace exclusions match the documented runtime contract
+  - recorded the contract freeze in `DECISIONS.md`, refreshed `CURRENT_PLAN.md`, and rewrote the symbol-identity entries in `TODOS.md` so the next tranche is compatibility-preserving invariant hardening rather than more spec discovery
+  - manually reconciled the spec wording against `parse-document.ts`, `hlsl-parser.ts`, `query-engine.ts`, `semantic-ir/builder.ts`, `generate-shader-viewer-index-v2.mjs`, and `verify-shader-viewer-index-v2.mjs`
+  - revalidated with `pnpm check:intellisense-v2`
 - Split the project symbol hydration loader into a stable facade plus focused helpers without changing the bootstrap-facing contract:
   - kept `src/scripts/shader-viewer-v2/symbol-index-loader.ts` as the public `loadProjectSymbolsWithCache(...)` orchestration surface
   - added `src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts` for loader-local types, cache-key builders, build-version resolution, and chunk/index identity validation

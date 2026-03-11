@@ -2,69 +2,77 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Start the symbol-identity protocol standardization pass
+### 2026-03-12 - Start compatibility-preserving symbol-identity invariant hardening
 
-- `symbol-index-loader.ts` 후보 비교는 끝났고, data-heavy modularization tranche에서는 `src/scripts/shader-viewer-v2/symbol-index-loader.ts` split이 먼저 landed 되었다.
-- 현재 next execution point는 다시 identifier contract 정렬로 복귀하는 일이다.
-- 이번 current todo의 목표는 schema/parser/runtime/generator layers 사이에 흩어진 identity-like fields를 spec-first로 정리해서 다음 코드 tranche가 decision-ready 하게 만드는 것이다.
+- Spec-first identifier protocol pass is now landed, so the next executable task is to align checks and type assumptions with the documented schema-4.0 contract without changing field names or wire shape.
+- Current objective:
+  - tighten invariant checks around canonical identity domains:
+    - `symbolId`
+    - `refId`
+    - `bindingId`
+    - `typeRefId`
+    - `scopeId`
+  - preserve the documented callable contract:
+    - `signatureHash` is the schema-4.0 overload identity
+    - `resolvedOverloadKey` mirrors the resolved callable `signatureHash`
+  - detect synthetic runtime ID leakage from `viewer-v2/**` persisted outputs
 - First pass acceptance:
-  - canonical identity classes를 분리한다:
-    - persisted schema identity
-    - runtime-normalized identity
-    - synthetic/ephemeral runtime identity
-  - callable overload identity (`signatureHash`, `resolvedOverloadKey`)의 canonical rule을 정한다.
-  - `symbolKey`를 canonical identifier인지 secondary derived lookup key인지 명확히 결정한다.
+  - `pnpm check:intellisense-v2` source-checks or validators verify callable overload invariants more explicitly instead of only checking rough field presence
+  - persisted generator outputs are guarded against runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}`
+  - follow-up edits remain compatibility-preserving: no schema bump, no field rename, no generated output migration
+- Improvement approach:
+  - `symbolKey` mismatch:
+    - short term: treat it as required-derived on persisted/runtime-normalized symbol surfaces and add explicit checks for missing coverage where current code already assumes it
+    - do not upgrade it back to canonical identity; keep all linkage and dedupe anchored on canonical IDs
+  - callable overload coupling:
+    - add one explicit invariant pass that checks callable symbols with signatures emit stable `signatureHash`
+    - require callable references to carry `resolvedSymbolId` plus `resolvedOverloadKey === target.signatureHash` when the target is overload-resolved
+    - prefer tightening validator/source-check wording before any helper rename
+  - synthetic runtime namespace leakage:
+    - add denylist-style validation on persisted `viewer-v2/**` outputs so runtime-only IDs never serialize accidentally
+    - keep `bind:${symbolId}` excluded from that denylist because it is the documented persisted binding identity pattern
+  - canonical ID tiers:
+    - strengthen checks around cross-domain links (`symbolId`, `bindingId`, `typeRefId`, `scopeId`) instead of introducing new identifiers
+    - keep the first hardening pass compatibility-preserving and evidence-driven
 - Relevant context:
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
   - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
   - `src/scripts/shader-viewer-v2/types.ts`
   - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
   - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic-ir/builder.ts`
   - `tools/generate-shader-viewer-index-v2.mjs`
   - `tools/verify-shader-viewer-index-v2.mjs`
+  - `tools/check-intellisense-v2.mjs`
 
 ## Deferred Backlog
 
-### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
+### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
 - Priority: `P2_LATER`
 - What remains:
-  - Define one explicit identifier/lookup contract for Shader Viewer v2 instead of leaving symbol identity split across partially-overlapping fields and conventions.
-  - Keep separate canonical identity domains where they are justified, but document and align them:
-    - symbol identity: `symbolId`
-    - reference identity: `refId`
-    - binding identity: `bindingId`
-    - type identity: `typeRefId`
-    - scope identity: `scopeId`
-    - callable overload identity: decide whether `signatureHash` is the canonical overload key or whether a clearer dedicated `overloadKey` field should replace the current informal coupling
-  - Explicitly classify protocol tiers:
-    - persisted schema IDs/keys
-    - runtime-normalized IDs/keys for opened documents
-    - synthetic/ephemeral runtime IDs such as include-target pseudo symbols
-  - Resolve the current “soft optional in types, effectively required in practice” ambiguity around `symbolKey`.
-    - either make it a documented required derived key everywhere it matters
-    - or demote it from runtime/source-check assumptions and stop treating it like a hidden canonical identifier
-  - Align parser/generator/runtime naming around callable resolution:
-    - `signatureHash`
-    - `resolvedOverloadKey`
-    - `overloadGroupId`
-  - Tighten validators/source-checks so they verify identifier invariants rather than only field presence:
-    - symbol/reference/binding/type linkage
-    - callable-overload resolution invariants
-    - synthetic runtime IDs never leaking into persisted schema unexpectedly
-  - Update canonical specs so the protocol is documented in one place before further host-context bridge or deeper request-context work lands.
+  - Reassess whether a later schema/runtime migration is worth renaming the callable-overload fields after the compatibility-preserving hardening tranche lands.
+  - Reassess whether `symbolKey` should stay universally emitted and typed, or become explicitly optional once downstream assumptions stop treating it like hidden canonical identity.
+  - Reassess whether UI-only fallback identity generation in `symbol-index-model.ts` is still justified once the stricter hardening tranche closes.
+  - Decide whether any currently synthetic runtime namespaces deserve promotion into a future persisted schema rather than staying intentionally ephemeral.
 - Why deferred:
-  - The runtime works today, but the investigation showed enough protocol drift that new flow features are harder to reason about than they should be.
-  - The same conceptual identity currently shows up through different fields depending on layer:
-    - `symbolId` for most runtime matching
-    - `symbolKey` as a sometimes-derived lookup/stability key
-    - `signatureHash` reused as callable-overload identity
-    - `resolvedOverloadKey` on references
-    - synthetic IDs such as `sym:include-target:*`
-  - Leaving that implicit makes future features like host-shader context bridging, stricter validation, and cross-worker consistency more expensive.
+  - The schema-4.0 spec-first pass already fixed the current contract, so the remaining work is optional churn rather than an immediate correctness blocker.
+  - Rename or migration work would be wider-impact than the next hardening tranche and should be justified with fresh evidence after compatibility-preserving checks land.
 - Objective:
-  - Make symbol/reference/binding/type/scope identity rules explicit, uniform, and extensible enough that fast/precise paths, generated data, opened-document parsing, and query/runtime helpers all speak the same protocol family.
-  - Reduce future mismatch risk between indexing, highlighting, definition/reference resolution, symbol-index UI, and validation tooling.
+  - Keep future rename/migration work evidence-driven instead of reopening schema/runtime naming now that the current schema-4.0 protocol is explicitly documented.
+- Candidate improvement paths:
+  - `symbolKey` long-term cleanup:
+    - if downstream hardening proves every meaningful consumer can rely on canonical IDs, consider making `symbolKey` explicitly secondary in public types or narrowing its use to index/search shaping only
+    - if downstream UI/search still needs universal stable lookup keys, keep `symbolKey` emitted everywhere but document that it is compatibility/search metadata, not relational identity
+  - callable overload rename/migration:
+    - only consider replacing `signatureHash` / `resolvedOverloadKey` with clearer naming if the compatibility-preserving hardening tranche still leaves the contract hard to reason about
+    - any rename should be coordinated across parser, generator, runtime types, validators, and generated payload compatibility in one schema-aware tranche
+  - synthetic namespace policy:
+    - keep current runtime-only namespaces ephemeral unless a later feature needs them persisted across workers or reload boundaries
+    - if one namespace must be promoted, define a dedicated persisted contract instead of letting runtime helper IDs leak by accident
+  - fallback identity cleanup:
+    - revisit whether `symbol-index-model.ts` still needs local fallback IDs after validator hardening
+    - remove fallback generation only if generated/project symbols are proven complete enough that UI shaping no longer needs defensive identity repair
 - Relevant context:
   - `src/scripts/shader-viewer-v2/types.ts`
   - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
@@ -80,27 +88,16 @@
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
   - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - Current status:
-  - Public schema/runtime types expose multiple identity-like fields without one explicit canonical identifier section in the spec.
-  - `parse-document.ts` normalizes `symbolKey` and fills `resolvedOverloadKey` from `signatureHash`, which is a real runtime coupling but not a clearly documented protocol rule.
-  - `reference-resolver.ts` currently matches callable references through a mixed contract:
-    - `reference.symbolId`
-    - `reference.resolvedSymbolId`
-    - `reference.resolvedOverloadKey === symbol.signatureHash`
-  - semantic IR is mostly `symbolId`-anchored, but also derives local IDs such as `bind:${symbol.symbolId}` and `field:${symbol.symbolId}` without a documented tiering rule.
-  - `query-engine.ts` creates synthetic include-target pseudo symbols with their own namespace (`sym:include-target:*` / `include-target:*`).
-  - generator/source-check logic currently assumes `symbolKey` is universally available and call refs carry both `resolvedSymbolId` and `resolvedOverloadKey`, but the spec does not state those invariants clearly enough.
-  - `symbol-index-model.ts` still carries a fallback stable-id generator, which is another sign that the identifier contract is not yet strong enough end-to-end.
+  - `INTELLISENSE_V2_SPEC.md` now defines canonical, derived, and synthetic identifier tiers for schema 4.0.
+  - `GENERATION_SCRIPTS_SPEC.md` now states the generation-side invariants for `symbolId`, `symbolKey`, `signatureHash`, `resolvedOverloadKey`, and synthetic namespace exclusion.
+  - Runtime/generator code still uses the existing field names and wire shape, so any future rename would be a deliberate follow-up rather than unfinished current work.
 - Open questions:
-  - Should `symbolKey` remain part of the long-term contract, or should it become an explicitly secondary derived lookup key only?
-  - Is `signatureHash` the right canonical callable-overload identity, or should the runtime introduce a clearer named field and migrate `resolvedOverloadKey` to it?
-  - Which synthetic runtime symbols deserve formal namespace rules, and which should stay intentionally ephemeral and excluded from persisted schema?
-  - Should the first unification pass stay schema/runtime-compatible and mostly spec/validator-driven, or is one coordinated rename/migration worth the churn?
+  - After the hardening tranche, is a wider rename/migration still worth the churn, or does the documented schema-4.0 contract prove sufficient?
+  - Should `symbolKey` eventually become truly optional in public types once compatibility-safe downstream assumptions are removed?
+  - Which synthetic namespaces, if any, deserve promotion into a later persisted schema version?
 - Most natural next step:
-  - Do a spec-first protocol pass before code churn:
-    - add one explicit identifier-protocol section to `INTELLISENSE_V2_SPEC.md`
-    - extend `GENERATION_SCRIPTS_SPEC.md` with generation-side identifier invariants
-    - decide canonical vs derived vs synthetic ID classes
-  - Then align generator/parser/runtime/checks in one coordinated tranche instead of making more ad-hoc field-level fixes.
+  - Finish the compatibility-preserving invariant hardening tranche first.
+  - Reassess rename/migration cost only after those stronger invariants are in place.
 
 ### 2026-03-11 - Add a lowest-priority UI toggle for wrapped runtime tracing without weakening trace discipline
 
@@ -328,3 +325,10 @@
 ## Completed
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
+
+### 2026-03-12 - Completed the schema-4.0 symbol-identity spec-first pass
+
+- Added the canonical identifier protocol to `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`.
+- Added generation-side identifier invariants to `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`.
+- Recorded the schema-4.0 identity decision in `DECISIONS.md` and moved the next execution point to compatibility-preserving invariant hardening.
+- Revalidated with `pnpm check:intellisense-v2`.

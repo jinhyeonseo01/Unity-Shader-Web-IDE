@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 32
+spec_version: 33
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -278,6 +278,32 @@ Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible re
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 Call-context detection must tolerate whitespace/comment/newline gaps between callee identifier and `(` so multiline call formatting does not drop function-class resolution.
 Function binding resolution must allow forward references (callee declared later in file) while keeping value-like bindings line-gated by declaration order.
+
+### 6.1 Identifier Protocol
+
+Shader Viewer v2 uses separate identifier domains. Identity fields are not interchangeable across domains, and canonical linkage should stay anchored to the domain-specific IDs below instead of inferred fallback keys.
+
+- Canonical identity domains:
+  - symbol identity: `symbolId`
+  - reference identity: `refId`
+  - binding identity: `bindingId`
+  - type identity: `typeRefId`
+  - scope identity: `scopeId`
+- Persisted schema payloads under `viewer-v2/**` should emit canonical IDs for their own domain and keep cross-domain links explicit:
+  - symbols/references link through `symbolId`
+  - bindings may mirror symbol linkage through `symbolId`, but `bindingId` remains the canonical binding identifier
+  - type/binding/scope relationships should use `typeRefId` / `scopeId` directly rather than re-deriving them from symbol names or lookup keys
+- Runtime-normalized opened-document data may fill compatibility metadata such as `symbolKey`, `resolvedOverloadKey`, `callsiteId`, `branchState`, and `declContext`, but those fields do not replace the canonical domain IDs above.
+- `symbolKey` is a derived stable lookup key, not a canonical relational identifier:
+  - persisted and runtime-normalized symbol surfaces should keep it populated for stable lookup/search/index shaping
+  - linkage, resolution, dedupe, and invariant checks should prefer `symbolId` and the other canonical domain IDs whenever those IDs exist
+- Callable overload identity remains schema-4.0-compatible:
+  - `signatureHash` is the canonical overload identity for callable symbols in schema 4.0
+  - `resolvedOverloadKey` is the reference-side mirror of the resolved callable symbol's `signatureHash`
+  - `overloadGroupId` groups related overload families only and must not be treated as the canonical overload identity
+- Runtime-only synthetic namespaces must stay out of persisted `viewer-v2/**` payloads:
+  - synthetic runtime-only IDs/keys include `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}`
+  - `bind:${symbolId}` remains the canonical binding identity pattern across both persisted binding tables and runtime semantic IR
 
 ## 7. Runtime Data Contract (Schema 4.0)
 

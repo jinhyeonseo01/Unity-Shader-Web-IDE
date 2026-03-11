@@ -1,8 +1,8 @@
 ---
 title: Generation Scripts Spec
 description: Canonical generation pipeline, shared config, and validation contracts for tools/*.mjs.
-updated: 2026-03-10
-spec_version: 6
+updated: 2026-03-12
+spec_version: 7
 ---
 
 # Generation Scripts Spec
@@ -103,6 +103,10 @@ Chunking target: about 1MB per chunk with stable ordering.
 3. Validation must run after generation before deploy.
 4. Shared config changes must keep generator and validator expectations aligned.
 5. Supported runtime contracts must not imply navigable public generated-code/doc pages.
+6. Generated schema-4.0 symbols must emit canonical `symbolId` plus derived `symbolKey`; `symbolKey` is a stable lookup key, not a replacement for canonical relational identity.
+7. Generated callable symbols keep `signatureHash` as the schema-4.0 overload identity, and generated callable references should mirror that identity through `resolvedOverloadKey` alongside `resolvedSymbolId`.
+8. Generated binding tables keep `bindingId` as the canonical binding identifier and should continue to serialize the current `bind:${symbolId}` pattern unless a later schema version changes that contract explicitly.
+9. Runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` must not be serialized into persisted `viewer-v2/**` outputs.
 
 ## 8. Maintenance Notes
 

@@ -1,5 +1,27 @@
 # DECISIONS
 
+## 2026-03-12 - Schema 4.0 keeps current overload naming, but identifier tiers become explicit
+
+- Status: Accepted
+- Context: schema/parser/runtime/generator layers were already using a mostly stable identity protocol in practice, but the contract was implicit and spread across types, parser normalization, query/runtime helpers, semantic IR builders, and generator/source-check logic. That made it too easy to treat `symbolKey`, `signatureHash`, `resolvedOverloadKey`, and synthetic runtime IDs as ad-hoc conventions instead of one documented protocol family.
+- Decision:
+  - document separate canonical identity domains for schema 4.0:
+    - `symbolId`
+    - `refId`
+    - `bindingId`
+    - `typeRefId`
+    - `scopeId`
+  - keep `signatureHash` as the canonical callable-overload identity in schema 4.0 instead of renaming it during this tranche
+  - keep `resolvedOverloadKey` as the reference-side mirror of the resolved callable symbol's `signatureHash`
+  - keep `overloadGroupId` as grouping metadata only, not the canonical overload identifier
+  - demote `symbolKey` to a secondary derived stable lookup key rather than treating it as hidden canonical relational identity
+  - classify `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` as runtime-only synthetic namespaces, while keeping `bind:${symbolId}` as the persisted + runtime binding identifier pattern
+  - keep this pass spec-first only: no schema bump, no field rename, no generated wire-shape migration
+- Consequences:
+  - follow-up hardening work can tighten types, validators, and source checks against one explicit protocol instead of re-deriving intent from scattered runtime code
+  - current schema-4.0 generator/runtime compatibility stays intact
+  - any later rename or schema-migration proposal now has to justify churn beyond the documented current contract
+
 ## 2026-03-12 - Two-worker runtime keeps separate responsibilities but shares narrow control-plane helper rules
 
 - Status: Accepted
