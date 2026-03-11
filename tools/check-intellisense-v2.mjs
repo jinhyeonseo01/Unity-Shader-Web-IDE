@@ -85,6 +85,8 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeMutationsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-mutations.ts");
   const bootstrapEditorDocumentControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "editor-document-controller.ts");
   const bootstrapMonacoRegistrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-registration-controller.ts");
+  const bootstrapDocumentSourceControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "document-source-controller.ts");
+  const bootstrapModelLifecycleControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-lifecycle-controller.ts");
   const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
@@ -122,6 +124,8 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeMutationsSource = await fs.readFile(bootstrapWorkspaceRuntimeMutationsPath, "utf8");
   const bootstrapEditorDocumentControllerSource = await fs.readFile(bootstrapEditorDocumentControllerPath, "utf8");
   const bootstrapMonacoRegistrationControllerSource = await fs.readFile(bootstrapMonacoRegistrationControllerPath, "utf8");
+  const bootstrapDocumentSourceControllerSource = await fs.readFile(bootstrapDocumentSourceControllerPath, "utf8");
+  const bootstrapModelLifecycleControllerSource = await fs.readFile(bootstrapModelLifecycleControllerPath, "utf8");
   const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
@@ -224,24 +228,37 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     bootstrapModelRegistrySource.includes("getLiveModelForFile")
+      && bootstrapModelRegistrySource.includes("getTrackedModelVersion")
+      && bootstrapModelRegistrySource.includes("getTrackedModelVersionEntries")
+      && bootstrapDocumentSourceControllerSource.includes("captureStaticDocumentSnapshot")
+      && bootstrapDocumentSourceControllerSource.includes("snapshot-payload-fallback")
+      && bootstrapDocumentSourceControllerSource.includes("current-file-no-live-model")
+      && bootstrapDocumentSourceControllerSource.includes("tracked-file-no-live-model")
+      && bootstrapModelLifecycleControllerSource.includes("captureLiveModelSnapshot")
+      && bootstrapModelLifecycleControllerSource.includes("registerEditorModelListeners")
+      && bootstrapModelLifecycleControllerSource.includes("ensureModel")
       && bootstrapModelRegistrySource.includes("tryGetModelFileId")
       && bootstrapModelRegistrySource.includes("model-registry-repair")
-      && bootstrapEditorDocumentControllerSource.includes("snapshot-payload-fallback")
-      && bootstrapEditorDocumentControllerSource.includes("current-file-no-live-model")
-      && bootstrapEditorDocumentControllerSource.includes("tracked-file-no-live-model")
+      && bootstrapRuntimeStateSource.includes("modelState:")
+      && bootstrapRuntimeStateSource.includes("versionByFileId")
       && bootstrapEditorDocumentControllerSource.includes("getTrackedModelFileIds")
+      && bootstrapEditorDocumentControllerSource.includes("handleLiveModelContentChanged")
+      && bootstrapEditorDocumentControllerSource.includes("captureStaticDocumentSnapshot")
+      && bootstrapEditorDocumentControllerSource.includes("captureLiveModelSnapshot")
       && bootstrapPreprocessControllerSource.includes("getLiveModelForFile")
+      && bootstrapPreprocessControllerSource.includes("captureLiveModelSnapshot")
       && bootstrapMonacoRegistrationControllerSource.includes("resolveModelFileIdFromUri")
+      && bootstrapMonacoRegistrationControllerSource.includes("captureLiveModelSnapshot")
       && bootstrapWorkspaceRuntimeSyncSource.includes("disposeModelForFile")
       && bootstrapWorkbenchPagesActionsSource.includes("tryGetModelFileId")
       && !bootstrapEditorDocumentControllerSource.includes("function getLiveModelForFile(")
-      && !bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"load-file-payload\"")
-      && !bootstrapEditorDocumentControllerSource.includes("capture-snapshot-from-model")
-      && !bootstrapEditorDocumentControllerSource.includes("resolve-live-model")
-      && !bootstrapEditorDocumentControllerSource.includes("replace-model-from-uri")
-      && !bootstrapEditorDocumentControllerSource.includes("recover-model-from-uri")
+      && !bootstrapEditorDocumentControllerSource.includes("registerModelSync")
+      && !bootstrapEditorDocumentControllerSource.includes("captureDocumentSnapshot")
+      && !bootstrapEditorDocumentControllerSource.includes("async function loadFilePayload(")
+      && !bootstrapEditorDocumentControllerSource.includes("async function ensureModel(")
+      && !bootstrapMonacoRegistrationControllerSource.includes("editorDocument.captureDocumentSnapshot")
       && !bootstrapMonacoRegistrationControllerSource.includes("function getModelFileId("),
-    "bootstrap-derived controllers must share one model-registry helper and keep only high-signal model/snapshot tracing",
+    "bootstrap-derived controllers must route model identity through model-registry, keep payload fallback in document-source, and keep live lifecycle in model-lifecycle",
   );
   assert(
     bootstrapSource.includes("runBootstrapStartupFlow(state")
@@ -256,6 +273,22 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("highlightController.registerWorkerListeners()")
       && !bootstrapSource.includes("scheduleProjectSymbolHydration();"),
     "bootstrap must hand off post-controller startup sequencing to startup-flow.ts instead of keeping inline restore/init/open logic",
+  );
+  assert(
+    bootstrapSource.includes("createDocumentSourceController(state)")
+      && bootstrapSource.includes("createModelLifecycleController(state")
+      && bootstrapSource.includes("captureLiveModelSnapshot: (_state, fileId) => requireMountedModelLifecycleController().captureLiveModelSnapshot(fileId)")
+      && bootstrapSource.includes("captureStaticDocumentSnapshot: (_state, fileId) => documentSourceController.captureStaticDocumentSnapshot(fileId)")
+      && bootstrapSource.includes("loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId)")
+      && bootstrapSource.includes("modelLifecycleController.registerEditorModelListeners();"),
+    "bootstrap.ts must wire document-source and model-lifecycle controllers and register lifecycle listeners through the startup flow",
+  );
+  assert(
+    !bootstrapMonacoRegistrationControllerSource.includes("state.modelState.")
+      && !bootstrapPreprocessControllerSource.includes("state.modelState.")
+      && !bootstrapEditorDocumentControllerSource.includes("state.modelState.")
+      && !bootstrapWorkspaceRuntimeSyncSource.includes("state.modelState."),
+    "only runtime-state, model-registry, and model-lifecycle should touch state.modelState directly",
   );
   assertSourceOrder(
     bootstrapStartupFlowSource,
@@ -388,22 +421,30 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     bootstrapEditorDocumentControllerSource.includes("createEditorDocumentController")
-      && bootstrapEditorDocumentControllerSource.includes("loadFilePayload")
       && bootstrapEditorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
+      && bootstrapEditorDocumentControllerSource.includes("handleLiveModelContentChanged")
       && bootstrapEditorDocumentControllerSource.includes("openFile")
       && bootstrapEditorDocumentControllerSource.includes("navigateToEntry")
-      && bootstrapEditorDocumentControllerSource.includes("registerModelSync")
+      && bootstrapDocumentSourceControllerSource.includes("createDocumentSourceController")
+      && bootstrapDocumentSourceControllerSource.includes("loadFilePayload")
+      && bootstrapDocumentSourceControllerSource.includes("captureStaticDocumentSnapshot")
+      && bootstrapModelLifecycleControllerSource.includes("createModelLifecycleController")
+      && bootstrapModelLifecycleControllerSource.includes("captureLiveModelSnapshot")
+      && bootstrapModelLifecycleControllerSource.includes("registerEditorModelListeners")
       && bootstrapMonacoRegistrationControllerSource.includes("createMonacoRegistrationController")
       && bootstrapMonacoRegistrationControllerSource.includes("requestInteractiveLs")
       && bootstrapMonacoRegistrationControllerSource.includes("registerProviders")
       && bootstrapMonacoRegistrationControllerSource.includes("registerEditorCommands")
       && bootstrapMonacoRegistrationControllerSource.includes("registerEditorZoomControls")
+      && bootstrapSource.includes("createDocumentSourceController")
+      && bootstrapSource.includes("createModelLifecycleController")
       && bootstrapSource.includes("createEditorDocumentController")
       && bootstrapSource.includes("createMonacoRegistrationController")
       && bootstrapSource.includes("editorDocumentControllerByState")
       && bootstrapSource.includes("requireEditorDocumentController")
+      && bootstrapSource.includes("requireMountedModelLifecycleController")
       && bootstrapSource.includes("getLiveModelForFile")
-      && bootstrapSource.includes("editorDocumentController.registerModelSync()")
+      && bootstrapSource.includes("modelLifecycleController.registerEditorModelListeners()")
       && bootstrapSource.includes("monacoRegistrationController.registerProviders()")
       && bootstrapSource.includes("monacoRegistrationController.registerEditorCommands()")
       && !bootstrapSource.includes("function loadFilePayload(")
@@ -416,7 +457,7 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("function registerModelSync(")
       && !bootstrapSource.includes("function registerEditorMetricsSync(")
       && !bootstrapSource.includes("function registerEditorZoomControls("),
-    "bootstrap must route editor/document lifecycle and Monaco registration through extracted controllers instead of keeping local editor helpers",
+    "bootstrap must route document-source, model-lifecycle, editor/document flow, and Monaco registration through extracted controllers instead of keeping local editor helpers",
   );
   assert(
     macroControlsSource.includes("_FORWARD_PLUS")

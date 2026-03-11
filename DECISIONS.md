@@ -1,5 +1,20 @@
 # DECISIONS
 
+## 2026-03-11 - Model lifecycle becomes its own runtime slice and static payload fallback becomes explicit
+
+- Status: Accepted
+- Context: the earlier model-registry hardening removed the worst `.shader` navigation regression, but live Monaco snapshot capture, static payload fallback, editor model listeners, and low-level URI/fileId repair were still blurred together across `editor-document-controller.ts`, `model-registry.ts`, and several downstream controllers. That made it too easy for later work to reintroduce raw map access or to treat live Monaco reads and unopened-file payload fallback as one ambiguous contract.
+- Decision:
+  - keep `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` as the low-level repair helper only
+  - add `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts` for payload loading and static snapshot fallback
+  - add `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts` for model creation, live snapshot capture, editor model listeners, and live-version bookkeeping
+  - move runtime model maps under `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` and treat that slice as internal to runtime-state/model-registry/model-lifecycle
+  - require Monaco-interactive LS requests to use live Monaco snapshots only; static payload fallback remains only for unopened/dependent-file sync paths
+- Consequences:
+  - editor/document orchestration is now thinner and easier to reason about because it no longer hides both live and static document-source behavior behind one snapshot method
+  - model repair cases now have an explicit synthetic regression harness instead of only source-level assertions
+  - future runtime work should extend the dedicated lifecycle/source controllers rather than putting payload/model listener logic back into `editor-document-controller.ts`
+
 ## 2026-03-11 - Bootstrap startup sequencing and tranche-3 controller follow-up stay behind thin orchestrators
 
 - Status: Accepted

@@ -115,9 +115,12 @@ status: ready
   - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
   - definition tracing now also emits `definition-navigation-not-ready`, `definition-resolved`, `definition-no-target`, and `definition-navigate` runtime trace events
 - Monaco model identity is now hardened behind a shared model registry helper:
-  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` is now the only supported place for live-model lookup, URI-to-file reconciliation, and model disposal across extracted bootstrap controllers
-  - `state.modelByFileId` / `state.modelFileIdByUri` are now treated as repairable caches, not an authoritative source of truth
-  - the precise `.shader` navigation investigation showed that relying on raw map membership was too fragile once the runtime was split across multiple controllers
+  - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts` now owns payload loading plus static snapshot fallback for unopened/dependent files
+  - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts` now owns model creation, live Monaco snapshot capture, editor model listeners, and live-version bookkeeping
+  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` stays the low-level repair layer for canonical live-model lookup, URI-to-file reconciliation, tracked-model repair, and disposal
+  - `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` is now the dedicated internal model slice, and other controllers consume helper/controller APIs instead of raw map access
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` is now limited to open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
+  - `pnpm check:intellisense-v2` now includes `tools/check-model-lifecycle.mjs`, which exercises canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live-snapshot capture with a synthetic runtime fixture
 - Worker-client runtime traces now preserve nested `documentSnapshot.sourceLength` summaries correctly:
   - request-dispatch traces for snapshot-carrying interactive and precise-worker requests no longer falsely show `sourceLength: 0` when the payload was already normalized into `{ version, sourceLength }`
 - The `triggerFileDownload` bootstrap regression introduced during tranche 4 wiring is fixed:

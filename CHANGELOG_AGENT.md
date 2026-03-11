@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Landed the model lifecycle hardening + dedicated runtime-slice wave without changing public IDE contracts:
+  - added `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts` for payload loading plus explicit static snapshot fallback on unopened/dependent files
+  - added `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts` for live Monaco model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping
+  - narrowed `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` to canonical-model lookup, URI/fileId reconciliation, tracked-model repair, version helpers, and disposal
+  - moved runtime model maps under `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` and concentrated direct access in `runtime-state.ts`, `model-registry.ts`, and `model-lifecycle-controller.ts`
+  - thinned `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` down to open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
+  - switched Monaco interactive requests to live Monaco snapshots only while leaving static payload fallback to explicit unopened/dependent-file paths
+  - added `tools/check-model-lifecycle.mjs` plus `tools/check-model-lifecycle.fixture.ts`, and expanded `tools/check-intellisense-v2.mjs` / `package.json` so lifecycle repair cases are source-checked and synthetically exercised
 - Landed the startup cleanup + second-pass controller split wave without changing runtime contracts:
   - moved post-controller startup sequencing out of `src/scripts/shader-viewer-v2/bootstrap.ts` into `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`, keeping worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration in one ordered helper
   - re-split `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` into:

@@ -18,9 +18,10 @@ import type {
   RuntimeState,
 } from "./runtime-state";
 import type { EditorDocumentController } from "./editor-document-controller";
+import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import type { MonacoCancellationTokenLike } from "./highlight-preprocess-controller";
 import { traceRuntime } from "../runtime-trace";
-import { getModelFileId, resolveModelFileIdFromUri } from "./model-registry";
+import { getModelFileId, getTrackedModelVersion, resolveModelFileIdFromUri } from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -48,7 +49,11 @@ type InteractiveLsMethod =
 export type MonacoRegistrationControllerDeps = {
   text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
-  editorDocument: EditorDocumentController;
+  editorDocument: Pick<
+    EditorDocumentController,
+    "flushPendingDocumentUpdate" | "navigateHistory" | "navigateToEntry" | "updateNavigationButtons"
+  >;
+  modelLifecycle: Pick<ModelLifecycleController, "captureLiveModelSnapshot" | "ensureModel">;
   highlight: {
     ensureNavigationReady: (
       fileId: string,
@@ -103,7 +108,7 @@ function captureInteractiveRequestSnapshot(
     requestKey,
     requestGeneration,
     requestEpoch: state.projectConfigEpoch,
-    requestVersion: state.modelVersionByFileId.get(fileId) || 1,
+    requestVersion: getTrackedModelVersion(state, fileId),
     requestUri: String(model?.uri || ""),
   };
 }
@@ -112,7 +117,7 @@ function isInteractiveRequestStale(
   state: RuntimeState,
   snapshot: InteractiveRequestSnapshot,
 ): boolean {
-  const currentVersion = state.modelVersionByFileId.get(snapshot.fileId) || 1;
+  const currentVersion = getTrackedModelVersion(state, snapshot.fileId);
   const currentFileIdByUri = resolveModelFileIdFromUri(state, snapshot.requestUri) || snapshot.fileId;
   return state.projectConfigInFlight
     || snapshot.requestEpoch !== state.projectConfigEpoch
@@ -168,7 +173,7 @@ export function createMonacoRegistrationController(
     try {
       const payloadWithSnapshot = {
         ...payload,
-        documentSnapshot: await deps.editorDocument.captureDocumentSnapshot(payload.fileId),
+        documentSnapshot: await deps.modelLifecycle.captureLiveModelSnapshot(payload.fileId),
       } as LSRequestMap[M]["payload"];
       const promise = state.lsClient.request(method, payloadWithSnapshot, {
         cancelToken: token,
@@ -338,7 +343,7 @@ export function createMonacoRegistrationController(
       for (const item of locations) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          const targetModel = await deps.editorDocument.ensureModel(item.fileId);
+          const targetModel = await deps.modelLifecycle.ensureModel(item.fileId);
           resolved.push({
             uri: targetModel.uri,
             range: toMonacoRange(monaco, item.range),

@@ -31,6 +31,9 @@ Thumbs.db
 _tmp_*
 zzz_*/
 tmp-delete-test.txt
+/.pnpm-home/
+/.npm-cache/
+/.tmp/
 *.tmp
 *.log
 *.out

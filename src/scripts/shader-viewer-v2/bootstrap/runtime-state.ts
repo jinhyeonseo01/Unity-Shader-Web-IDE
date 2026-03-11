@@ -31,6 +31,12 @@ import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = any;
 
+export type RuntimeModelState = {
+  byFileId: Map<string, any>;
+  fileIdByUri: Map<string, string>;
+  versionByFileId: Map<string, number>;
+};
+
 export type ViewerV2NavigationEntry = {
   fileId: string;
   line: number;
@@ -94,9 +100,7 @@ export type RuntimeState = {
   documentState: ReturnType<typeof createDocumentState>;
   uiState: ReturnType<typeof createInitialUiState>;
   workbenchState: ReturnType<typeof createInitialWorkbenchState>;
-  modelByFileId: Map<string, any>;
-  modelFileIdByUri: Map<string, string>;
-  modelVersionByFileId: Map<string, number>;
+  modelState: RuntimeModelState;
   filePayloadPromises: Map<string, Promise<ViewerV2FilePayload>>;
   diagnosticsByFileId: Map<string, ViewerV2Diagnostic[]>;
   updateTimers: Map<string, number>;
@@ -266,9 +270,11 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     documentState,
     uiState,
     workbenchState,
-    modelByFileId: new Map(),
-    modelFileIdByUri: new Map(),
-    modelVersionByFileId: new Map(),
+    modelState: {
+      byFileId: new Map(),
+      fileIdByUri: new Map(),
+      versionByFileId: new Map(),
+    },
     filePayloadPromises: new Map(),
     diagnosticsByFileId: new Map(),
     updateTimers: new Map(),

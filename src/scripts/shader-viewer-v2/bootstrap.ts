@@ -107,8 +107,15 @@ import {
   createMonacoRegistrationController,
   type MonacoRegistrationController,
 } from "./bootstrap/monaco-registration-controller";
+import {
+  createDocumentSourceController,
+} from "./bootstrap/document-source-controller";
+import {
+  createModelLifecycleController,
+  type ModelLifecycleController,
+} from "./bootstrap/model-lifecycle-controller";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
-import { getLiveModelForFile } from "./bootstrap/model-registry";
+import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
@@ -487,7 +494,7 @@ async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
     state.lsClient.request("setIncludeGraph", { includeGraph }),
     state.preciseAnalysisClient.request("setIncludeGraph", { includeGraph }),
   ]);
-  for (const [fileId, version] of state.modelVersionByFileId.entries()) {
+  for (const [fileId, version] of getTrackedModelVersionEntries(state)) {
     markPreciseAnalysisState(
       state,
       fileId,
@@ -920,17 +927,26 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
   let editorDocumentController: EditorDocumentController | null = null;
+  let modelLifecycleController: ModelLifecycleController | null = null;
   const requireMountedEditorDocumentController = (): EditorDocumentController => {
     if (!editorDocumentController) {
       throw new Error("Editor document controller has not been initialized.");
     }
     return editorDocumentController;
   };
+  const requireMountedModelLifecycleController = (): ModelLifecycleController => {
+    if (!modelLifecycleController) {
+      throw new Error("Model lifecycle controller has not been initialized.");
+    }
+    return modelLifecycleController;
+  };
+  const documentSourceController = createDocumentSourceController(state);
   const highlightController = createHighlightPreprocessController(state, {
     text,
     setStatus,
     flushPendingDocumentUpdate: (_state, fileId) => requireMountedEditorDocumentController().flushPendingDocumentUpdate(fileId),
-    captureDocumentSnapshot: (_state, fileId) => requireMountedEditorDocumentController().captureDocumentSnapshot(fileId),
+    captureLiveModelSnapshot: (_state, fileId) => requireMountedModelLifecycleController().captureLiveModelSnapshot(fileId),
+    captureStaticDocumentSnapshot: (_state, fileId) => documentSourceController.captureStaticDocumentSnapshot(fileId),
     syncDocumentToWorkerTarget: (_state, target, fileId, options) =>
       requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
     applyDiagnosticsForFile: (_state, fileId) => requireMountedEditorDocumentController().applyDiagnosticsForFile(fileId),
@@ -948,7 +964,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     setStatus,
     openFile: (_state, fileId, focusLine, focusCol) =>
       requireMountedEditorDocumentController().openFile(fileId, focusLine, focusCol),
-    loadFilePayload: (_state, fileId) => requireMountedEditorDocumentController().loadFilePayload(fileId),
+    loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId),
     navigateToEntry: (_state, entry, options) => requireMountedEditorDocumentController().navigateToEntry(entry, options),
     applyEditorModeState,
     applyAllKnownDiagnostics: () => requireMountedEditorDocumentController().applyAllKnownDiagnostics(),
@@ -966,9 +982,30 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "workbench",
   });
+  modelLifecycleController = createModelLifecycleController(state, {
+    text,
+    setStatus,
+    documentSource: documentSourceController,
+    syncDocumentToWorkerTarget: (target, fileId, options) =>
+      requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
+    syncIncludeGraphToWorker,
+    rebuildVirtualIncludeEdgesForFile,
+    highlight: {
+      refreshInactiveRangesForActiveFile: (options) => highlightController.refreshInactiveRangesForActiveFile(options),
+      handleActiveFileChanged: (fileId, options) => highlightController.handleActiveFileChanged(fileId, options),
+      handleDocumentUpdated: (fileId) => highlightController.handleDocumentUpdated(fileId),
+    },
+    onLiveModelContentChanged: (fileId, version) =>
+      requireMountedEditorDocumentController().handleLiveModelContentChanged(fileId, version),
+  });
+  traceRuntime("bootstrap", "controller-created", {
+    controller: "model-lifecycle",
+  });
   editorDocumentController = createEditorDocumentController(state, {
     text,
     setStatus,
+    documentSource: documentSourceController,
+    modelLifecycle: modelLifecycleController,
     syncIncludeGraphToWorker,
     rebuildVirtualIncludeEdgesForFile,
     applyEditorModeState,
@@ -992,6 +1029,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     text,
     setStatus,
     editorDocument: editorDocumentController,
+    modelLifecycle: modelLifecycleController,
     highlight: {
       ensureNavigationReady: (fileId, cancelToken) => highlightController.ensureNavigationReady(fileId, cancelToken),
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
@@ -1047,7 +1085,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       monacoRegistrationController.registerEditorCommands();
       workbenchController.registerUiBindings();
       registerDocsTocResizeObserver(state);
-      editorDocumentController.registerModelSync();
+      modelLifecycleController.registerEditorModelListeners();
       monacoRegistrationController.registerEditorMetricsSync();
       monacoRegistrationController.registerEditorZoomControls();
       applyEditorModeState(state, false);

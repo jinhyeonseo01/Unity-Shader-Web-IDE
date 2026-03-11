@@ -2,45 +2,6 @@
 
 ## Pending
 
-### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
-
-- Priority: `P2_LATER`
-- What remains:
-  - Decide whether `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` should stay as a shared helper or become its own explicit runtime-state slice/controller.
-  - Reduce the exposure of raw `RuntimeState.modelByFileId` / `modelFileIdByUri` so future controller code does not bypass the canonical live-model path by accident.
-  - Re-split the current document-source path so “live Monaco snapshot capture” and “static payload fallback for unopened files” are different helpers/contracts instead of being hidden behind the same `captureDocumentSnapshot(...)` name.
-  - Add a focused regression harness around model-registry repair cases:
-    - canonical Monaco model exists but `modelByFileId` is missing or stale
-    - URI map points at the wrong file id
-    - disposed tracked model remains in the state map
-    - precise warm-up / definition navigation still resolve the right active file after the registry self-repairs
-- Why deferred:
-  - The immediate runtime bug is already fixed by centralizing live-model lookup through `bootstrap/model-registry.ts`, and the current cycle is better spent stabilizing behavior plus specs than widening into another runtime-state redesign.
-  - The extracted bootstrap controllers now share the helper, so the remaining work is about tightening ownership and tests rather than urgent correctness.
-- Objective:
-  - Make model lifecycle/identity a first-class runtime contract instead of an incidental pair of mutable maps on `RuntimeState`.
-  - Reduce future re-discovery cost when precise warm-up, workspace sync, or Monaco provider flows interact with model creation/disposal.
-  - Make flow tracing easier to interpret by separating routine include-preload payload reads from true “open file lost its live model” anomalies.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - bootstrap-derived controllers no longer do direct raw model-map reads; they now reconcile through `bootstrap/model-registry.ts`
-  - `tools/check-intellisense-v2.mjs` asserts the shared-helper path and rejects the old controller-local lookup helpers
-  - the remaining raw map access is intentionally concentrated in `runtime-state.ts` and `model-registry.ts`
-- Open questions:
-  - Should the raw maps remain public on `RuntimeState`, or should later refactors hide them behind a narrower API surface?
-  - Is a source-level assertion enough, or should there be a small runtime/unit harness around URI-repair and disposed-model cleanup?
-  - Does startup/model listener ownership ultimately belong with `editor-document-controller.ts` or a future dedicated model-lifecycle module?
-  - Should payload-loader ownership remain inside `editor-document-controller.ts`, or should a later `document-source-loader` helper own non-Monaco source retrieval for include preload / background warm-up?
-- Most natural next step:
-  - Now that the startup/second-pass controller split work is landed, add one small regression-focused test or harness around model-registry repair and then decide whether a dedicated model-lifecycle slice is justified.
-
 ### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
 
 - Priority: `P2_LATER`
@@ -502,6 +463,22 @@
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ## Completed
+
+### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
+
+- Outcome:
+  - promoted model lifecycle/identity into explicit internal controllers:
+    - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts`
+  - narrowed `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` to low-level canonical-model lookup, URI/fileId reconciliation, tracked-model repair, version helpers, and disposal
+  - replaced top-level raw `RuntimeState` model maps with `state.modelState = { byFileId, fileIdByUri, versionByFileId }`, and concentrated direct access in `runtime-state.ts`, `model-registry.ts`, and `model-lifecycle-controller.ts`
+  - removed payload loading, ambiguous `captureDocumentSnapshot(...)`, and editor model-listener ownership from `editor-document-controller.ts`; it now keeps open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
+  - switched Monaco interactive requests to live Monaco snapshots only and left static payload fallback to unopened/dependent-file sync paths
+  - added `tools/check-model-lifecycle.mjs` plus `tools/check-model-lifecycle.fixture.ts` to exercise canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live snapshot capture
+  - expanded `tools/check-intellisense-v2.mjs` and `package.json` `check:intellisense-v2` so the new ownership split and lifecycle regression harness are enforced together
+- Validation:
+  - `pnpm build`
+  - `pnpm check:intellisense-v2`
 
 ### 2026-03-11 - Finish the bootstrap startup cleanup + second-pass workbench/workspace controller split wave
 

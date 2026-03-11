@@ -82,10 +82,15 @@ Monaco Main Thread
     - `bootstrap/workspace-runtime-sync.ts`
     - `bootstrap/workspace-runtime-transfer.ts`
     - `bootstrap/workspace-runtime-mutations.ts`
-  - editor/document lifecycle orchestration now flows through `bootstrap/editor-document-controller.ts`
+  - static file payload loading and unopened-file snapshot fallback now flow through `bootstrap/document-source-controller.ts`
+  - live Monaco model lifecycle now flows through `bootstrap/model-lifecycle-controller.ts`
+  - `bootstrap/model-lifecycle-controller.ts` owns model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping
+  - `bootstrap/editor-document-controller.ts` now owns open/navigation, worker document-sync fan-out, diagnostics/token refresh, and outline/status orchestration only
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`
-  - Monaco model identity, URI-to-file reconciliation, and live-model repair now flow through `bootstrap/model-registry.ts`
-  - `state.modelByFileId` / `state.modelFileIdByUri` are cache/index structures only; the authoritative live document identity is the Monaco model registered at `inmemory://shader-v2/<encoded fileId>`
+  - Monaco model identity, URI-to-file reconciliation, tracked-model repair, and model disposal now flow through `bootstrap/model-registry.ts`
+  - `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` is the internal model-identity slice
+  - only `runtime-state.ts`, `model-registry.ts`, and `model-lifecycle-controller.ts` may touch `state.modelState.*` directly; other controllers must go through helper/controller APIs
+  - the authoritative live document identity is the Monaco model registered at `inmemory://shader-v2/<encoded fileId>`; `modelState` entries are repairable caches around that canonical URI-backed model
 - Persist toolbar highlight-settings state for:
   - precise preprocess tracking
   - inactive-branch dimming preference
@@ -109,6 +114,7 @@ Monaco Main Thread
   - the current bootstrap-debug default is `on`, so live flow logs appear immediately until the central switch policy is revisited
   - tracing is centrally controllable through the runtime helper, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
   - trace points should stay high-signal and flow-oriented; repetitive model/snapshot internals should be summarized only through anomaly events such as `model-registry-repair` or `snapshot-payload-fallback`
+  - interactive Monaco-originated LS requests must use live Monaco snapshots only; static payload fallback is reserved for unopened/dependent-file sync paths
   - routine include-preload/static-payload reads should not emit per-file flow logs by default; `snapshot-payload-fallback` is reserved for active/tracked-file anomalies where the runtime expected a live Monaco model but had to fall back to payload source
 - Workbench session snapshot/storage helpers are isolated in:
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`

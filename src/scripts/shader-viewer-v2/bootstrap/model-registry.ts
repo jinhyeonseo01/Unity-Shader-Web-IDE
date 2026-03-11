@@ -20,8 +20,16 @@ function parseModelFileIdFromUri(uriLike: unknown): string | null {
 
 function isKnownRuntimeFileId(state: RuntimeState, fileId: string): boolean {
   return state.documentState.filesById.has(fileId)
-    || state.modelByFileId.has(fileId)
+    || state.modelState.byFileId.has(fileId)
     || isVirtualFileId(fileId);
+}
+
+function getTrackedVersionFromState(state: RuntimeState, fileId: string): number | null {
+  const version = state.modelState.versionByFileId.get(fileId);
+  if (!Number.isFinite(version) || Number(version) <= 0) {
+    return null;
+  }
+  return Math.max(1, Math.floor(Number(version)));
 }
 
 export function toModelUri(monaco: MonacoLike, fileId: string): any {
@@ -33,21 +41,50 @@ export function getModelDocumentVersion(model: any): number {
   return Number.isFinite(version) && version > 0 ? Math.floor(version) : 1;
 }
 
+export function hasTrackedModelEntry(state: RuntimeState, fileId: string): boolean {
+  return state.modelState.byFileId.has(fileId) || state.modelState.versionByFileId.has(fileId);
+}
+
+export function getTrackedModelVersion(state: RuntimeState, fileId: string): number {
+  const model = getLiveModelForFile(state, fileId);
+  if (model) {
+    return getTrackedVersionFromState(state, fileId) || getModelDocumentVersion(model);
+  }
+  return getTrackedVersionFromState(state, fileId) || 1;
+}
+
+export function getTrackedModelVersionEntries(state: RuntimeState): Array<[string, number]> {
+  const fileIds = new Set<string>([
+    ...state.modelState.byFileId.keys(),
+    ...state.modelState.versionByFileId.keys(),
+  ]);
+  const entries: Array<[string, number]> = [];
+  for (const fileId of fileIds) {
+    const model = getLiveModelForFile(state, fileId);
+    const version = getTrackedVersionFromState(state, fileId);
+    if (!model && version === null) {
+      continue;
+    }
+    entries.push([fileId, version || getModelDocumentVersion(model)]);
+  }
+  return entries;
+}
+
 export function trackModelForFile(
   state: RuntimeState,
   fileId: string,
   model: any,
   options?: TrackModelOptions,
 ): any {
-  const previousModel = state.modelByFileId.get(fileId) || null;
+  const previousModel = state.modelState.byFileId.get(fileId) || null;
   const previousUri = previousModel ? String(previousModel.uri || "") : "";
   const nextUri = String(model?.uri || "");
-  const nextUriMappedBefore = nextUri ? state.modelFileIdByUri.get(nextUri) : null;
+  const nextUriMappedBefore = nextUri ? state.modelState.fileIdByUri.get(nextUri) : null;
   const changed = !previousModel || previousModel !== model || previousUri !== nextUri || nextUriMappedBefore !== fileId;
-  state.modelByFileId.set(fileId, model);
-  state.modelVersionByFileId.set(fileId, getModelDocumentVersion(model));
+  state.modelState.byFileId.set(fileId, model);
+  state.modelState.versionByFileId.set(fileId, getModelDocumentVersion(model));
   if (nextUri) {
-    state.modelFileIdByUri.set(nextUri, fileId);
+    state.modelState.fileIdByUri.set(nextUri, fileId);
   }
   if (options?.reason && changed) {
     traceRuntime("document", "model-registry-repair", {
@@ -55,7 +92,7 @@ export function trackModelForFile(
       reason: options.reason,
       previousUri: previousUri || null,
       nextUri: nextUri || null,
-      version: state.modelVersionByFileId.get(fileId) || 1,
+      version: getTrackedVersionFromState(state, fileId) || 1,
     });
   }
   return model;
@@ -71,9 +108,9 @@ export function resolveModelFileIdFromUri(
   const uri = String(uriLike || "").trim();
   if (!uri) return null;
   const parsed = parseModelFileIdFromUri(uri);
-  const mapped = state.modelFileIdByUri.get(uri);
+  const mapped = state.modelState.fileIdByUri.get(uri);
   if (mapped && parsed && parsed !== mapped && isKnownRuntimeFileId(state, parsed)) {
-    state.modelFileIdByUri.set(uri, parsed);
+    state.modelState.fileIdByUri.set(uri, parsed);
     if (options?.model) {
       trackModelForFile(state, parsed, options.model, { reason: "uri-map-corrected" });
     } else {
@@ -95,7 +132,7 @@ export function resolveModelFileIdFromUri(
   if (!parsed || !isKnownRuntimeFileId(state, parsed)) {
     return null;
   }
-  state.modelFileIdByUri.set(uri, parsed);
+  state.modelState.fileIdByUri.set(uri, parsed);
   if (options?.model) {
     trackModelForFile(state, parsed, options.model, { reason: "uri-lookup-recover" });
   } else {
@@ -121,7 +158,7 @@ export function getModelFileId(state: RuntimeState, model: any): string {
 }
 
 export function getLiveModelForFile(state: RuntimeState, fileId: string): any | null {
-  const tracked = state.modelByFileId.get(fileId) || null;
+  const tracked = state.modelState.byFileId.get(fileId) || null;
   const canonical = state.monaco.editor.getModel(toModelUri(state.monaco, fileId));
   if (canonical) {
     const mapped = resolveModelFileIdFromUri(state, canonical.uri, { model: canonical });
@@ -130,17 +167,17 @@ export function getLiveModelForFile(state: RuntimeState, fileId: string): any | 
         reason: tracked ? "canonical-replace" : "canonical-recover",
       });
     }
-    state.modelVersionByFileId.set(fileId, getModelDocumentVersion(canonical));
+    state.modelState.versionByFileId.set(fileId, getModelDocumentVersion(canonical));
     return canonical;
   }
   if (!tracked) {
     return null;
   }
   if (tracked.isDisposed?.() === true) {
-    state.modelByFileId.delete(fileId);
-    state.modelVersionByFileId.delete(fileId);
+    state.modelState.byFileId.delete(fileId);
+    state.modelState.versionByFileId.delete(fileId);
     if (previousUriMatchesFile(state, tracked, fileId)) {
-      state.modelFileIdByUri.delete(String(tracked.uri || ""));
+      state.modelState.fileIdByUri.delete(String(tracked.uri || ""));
     }
     traceRuntime("document", "model-registry-repair", {
       fileId,
@@ -153,18 +190,18 @@ export function getLiveModelForFile(state: RuntimeState, fileId: string): any | 
       reason: "tracked-uri-recover",
     });
   }
-  state.modelVersionByFileId.set(fileId, getModelDocumentVersion(tracked));
+  state.modelState.versionByFileId.set(fileId, getModelDocumentVersion(tracked));
   return tracked;
 }
 
 function previousUriMatchesFile(state: RuntimeState, model: any, fileId: string): boolean {
   const uri = String(model?.uri || "");
-  return !!uri && state.modelFileIdByUri.get(uri) === fileId;
+  return !!uri && state.modelState.fileIdByUri.get(uri) === fileId;
 }
 
 export function getTrackedModelFileIds(state: RuntimeState): string[] {
   const out = new Set<string>();
-  for (const fileId of state.modelByFileId.keys()) {
+  for (const fileId of state.modelState.byFileId.keys()) {
     if (getLiveModelForFile(state, fileId)) {
       out.add(fileId);
     }
@@ -180,11 +217,11 @@ export function getTrackedModelFileIds(state: RuntimeState): string[] {
 }
 
 export function disposeModelForFile(state: RuntimeState, fileId: string): any | null {
-  const model = getLiveModelForFile(state, fileId) || state.modelByFileId.get(fileId) || null;
-  state.modelByFileId.delete(fileId);
-  state.modelVersionByFileId.delete(fileId);
+  const model = getLiveModelForFile(state, fileId) || state.modelState.byFileId.get(fileId) || null;
+  state.modelState.byFileId.delete(fileId);
+  state.modelState.versionByFileId.delete(fileId);
   if (model && previousUriMatchesFile(state, model, fileId)) {
-    state.modelFileIdByUri.delete(String(model.uri || ""));
+    state.modelState.fileIdByUri.delete(String(model.uri || ""));
   }
   if (model) {
     model.dispose?.();

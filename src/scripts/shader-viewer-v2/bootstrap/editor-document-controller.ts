@@ -1,20 +1,15 @@
-import type { ViewerV2FilePayload } from "../types";
 import type { LSDocumentSnapshot } from "../ls/protocol";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
   normalizeTabCursor,
-  safeSessionStorageGet,
   safeSessionStorageSet,
 } from "../state/session-storage";
 import {
-  getVirtualFileById,
   isVirtualFileId,
   persistVirtualWorkspaceState,
   updateVirtualFileSource,
-  type VirtualWorkspaceFile,
 } from "../state/virtual-workspace-state";
-import { fetchJsonNoStore } from "../../shared/http/fetch-json";
 import { traceRuntime } from "../runtime-trace";
 import {
   markPreciseAnalysisState,
@@ -22,13 +17,13 @@ import {
   type RuntimeState,
   type ViewerV2NavigationEntry,
 } from "./runtime-state";
+import type { DocumentSourceController } from "./document-source-controller";
+import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import {
   getLiveModelForFile,
-  getModelDocumentVersion,
   getModelFileId,
   getTrackedModelFileIds,
-  toModelUri,
-  trackModelForFile,
+  getTrackedModelVersion,
 } from "./model-registry";
 
 type TextFn = (
@@ -46,6 +41,8 @@ export type WorkerDocumentSyncTarget = {
 export type EditorDocumentControllerDeps = {
   text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
+  documentSource: Pick<DocumentSourceController, "captureStaticDocumentSnapshot">;
+  modelLifecycle: Pick<ModelLifecycleController, "ensureModel" | "captureLiveModelSnapshot">;
   syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
@@ -66,9 +63,6 @@ export type EditorDocumentControllerDeps = {
 };
 
 export type EditorDocumentController = {
-  loadFilePayload: (fileId: string) => Promise<ViewerV2FilePayload>;
-  ensureModel: (fileId: string) => Promise<any>;
-  captureDocumentSnapshot: (fileId: string) => Promise<LSDocumentSnapshot>;
   syncDocumentToWorkerTarget: (
     target: WorkerDocumentSyncTarget,
     fileId: string,
@@ -79,6 +73,7 @@ export type EditorDocumentController = {
     },
   ) => Promise<void>;
   flushPendingDocumentUpdate: (fileId: string) => Promise<void>;
+  handleLiveModelContentChanged: (fileId: string, version: number) => void;
   applyDiagnosticsForFile: (fileId: string) => void;
   applyAllKnownDiagnostics: () => void;
   refreshSemanticTokensForActiveModel: () => void;
@@ -89,45 +84,7 @@ export type EditorDocumentController = {
   ) => Promise<void>;
   navigateHistory: (direction: "back" | "forward") => Promise<void>;
   updateNavigationButtons: () => void;
-  registerModelSync: () => void;
 };
-
-function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
-  const source = String(file.source || "");
-  const lineCount = Math.max(1, source.split(/\r?\n/).length);
-  return {
-    schemaVersion: state.manifest.schemaVersion,
-    generatedAt: new Date().toISOString(),
-    versionDir: state.manifest.versionDir,
-    fileId: file.fileId,
-    fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    displayPath: file.path,
-    language: file.language,
-    lineCount,
-    source,
-    blockMap: [],
-    sourceMap: [],
-    localScopes: [
-      {
-        scopeId: `scope:file:${file.fileId}`,
-        fileId: file.fileId,
-        parentScopeId: null,
-        startLine: 1,
-        endLine: lineCount,
-        kind: "file",
-      },
-    ],
-    tokenContexts: [
-      {
-        startLine: 1,
-        endLine: lineCount,
-        languageContext: "hlsl",
-        blockId: null,
-      },
-    ],
-    symbolIds: [],
-  };
-}
 
 function setFileStatus(
   state: RuntimeState,
@@ -142,21 +99,6 @@ function setFileStatus(
       projectSymbolsFailed: state.projectSymbolsFailed,
     }, state.locale),
   );
-}
-
-function captureDocumentSnapshotFromModel(
-  state: RuntimeState,
-  fileId: string,
-  model: any,
-): LSDocumentSnapshot {
-  trackModelForFile(state, fileId, model);
-  const version = getModelDocumentVersion(model);
-  const source = String(model?.getValue?.() || "");
-  state.modelVersionByFileId.set(fileId, version);
-  return {
-    source,
-    version,
-  };
 }
 
 function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
@@ -195,36 +137,6 @@ export function createEditorDocumentController(
   state: RuntimeState,
   deps: EditorDocumentControllerDeps,
 ): EditorDocumentController {
-  async function loadFilePayload(fileId: string): Promise<ViewerV2FilePayload> {
-    if (isVirtualFileId(fileId)) {
-      const virtual = getVirtualFileById(state.virtualWorkspace, fileId);
-      if (!virtual) {
-        throw new Error(`Unknown virtual fileId: ${fileId}`);
-      }
-      const payload = createVirtualFilePayload(state, virtual);
-      state.documentState.filePayloadCache.set(fileId, payload);
-      return payload;
-    }
-
-    const cached = state.documentState.filePayloadCache.get(fileId);
-    if (cached) return cached;
-    const pending = state.filePayloadPromises.get(fileId);
-    if (pending) return pending;
-
-    const entry = state.documentState.filesById.get(fileId);
-    if (!entry) {
-      throw new Error(`Unknown fileId: ${fileId}`);
-    }
-
-    const promise = fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath).then((payload) => {
-      state.documentState.filePayloadCache.set(fileId, payload);
-      state.filePayloadPromises.delete(fileId);
-      return payload;
-    });
-    state.filePayloadPromises.set(fileId, promise);
-    return promise;
-  }
-
   async function syncDocumentToWorkerTarget(
     target: WorkerDocumentSyncTarget,
     fileId: string,
@@ -239,7 +151,9 @@ export function createEditorDocumentController(
       return;
     }
     const hasModel = !!getLiveModelForFile(state, fileId);
-    const snapshot = options?.snapshot || await captureDocumentSnapshot(fileId);
+    const snapshot = options?.snapshot ?? (hasModel
+      ? await deps.modelLifecycle.captureLiveModelSnapshot(fileId)
+      : await deps.documentSource.captureStaticDocumentSnapshot(fileId));
     const syncedVersion = target.syncedVersionByFileId?.get(fileId) || 0;
     const isIndexed = target.indexedFileIds.has(fileId);
     if (!options?.force) {
@@ -261,77 +175,6 @@ export function createEditorDocumentController(
     target.syncedVersionByFileId?.set(fileId, snapshot.version);
   }
 
-  async function ensureModel(fileId: string): Promise<any> {
-    traceRuntime("document", "ensure-model", {
-      fileId,
-      hasExistingModel: !!getLiveModelForFile(state, fileId),
-    });
-    const existing = getLiveModelForFile(state, fileId);
-    if (existing) return existing;
-
-    const entry = state.documentState.filesById.get(fileId);
-    if (!entry) {
-      throw new Error(`Unknown file entry: ${fileId}`);
-    }
-    const payload = await loadFilePayload(fileId);
-    const sessionKey = state.documentState.sessionStoragePrefix + fileId;
-    const sessionValue = safeSessionStorageGet(sessionKey);
-    const source = typeof sessionValue === "string" ? sessionValue : payload.source;
-    const uri = toModelUri(state.monaco, fileId);
-    const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
-    trackModelForFile(state, fileId, model);
-    await syncDocumentToWorkerTarget(
-      {
-        client: state.lsClient,
-        indexedFileIds: state.indexedWorkerDocsByFileId,
-      },
-      fileId,
-      {
-        snapshot: captureDocumentSnapshotFromModel(state, fileId, model),
-        analysisMode: "fast",
-        force: true,
-      },
-    );
-    markPreciseAnalysisState(state, fileId, "fast-ready", null, state.modelVersionByFileId.get(fileId) || 1);
-    traceRuntime("document", "ensure-model-ready", {
-      fileId,
-      version: state.modelVersionByFileId.get(fileId) || 1,
-    });
-    return model;
-  }
-
-  function resolveSnapshotPayloadFallbackReason(fileId: string): string | null {
-    if (state.documentState.currentFileId === fileId) {
-      return "current-file-no-live-model";
-    }
-    if (state.modelByFileId.has(fileId) || state.modelVersionByFileId.has(fileId)) {
-      return "tracked-file-no-live-model";
-    }
-    return null;
-  }
-
-  async function captureDocumentSnapshot(fileId: string): Promise<LSDocumentSnapshot> {
-    const model = getLiveModelForFile(state, fileId);
-    if (model) {
-      return captureDocumentSnapshotFromModel(state, fileId, model);
-    }
-    const payload = await loadFilePayload(fileId);
-    const snapshot = {
-      source: String(payload.source || ""),
-      version: 1,
-    };
-    const fallbackReason = resolveSnapshotPayloadFallbackReason(fileId);
-    if (fallbackReason) {
-      traceRuntime("document", "snapshot-payload-fallback", {
-        fileId,
-        reason: fallbackReason,
-        version: snapshot.version,
-        sourceLength: snapshot.source.length,
-      });
-    }
-    return snapshot;
-  }
-
   async function sendDocumentUpdate(fileId: string): Promise<void> {
     traceRuntime("document", "update-send-start", {
       fileId,
@@ -347,7 +190,7 @@ export function createEditorDocumentController(
       const entry = state.documentState.filesById.get(fileId);
       if (!model || !entry) return;
       state.inactiveBranchRangesByFileId.delete(fileId);
-      const snapshot = captureDocumentSnapshotFromModel(state, fileId, model);
+      const snapshot = await deps.modelLifecycle.captureLiveModelSnapshot(fileId);
       const source = snapshot.source;
       safeSessionStorageSet(state.documentState.sessionStoragePrefix + fileId, source);
       if (isVirtualFileId(fileId)) {
@@ -419,6 +262,13 @@ export function createEditorDocumentController(
       });
     }, 160);
     state.updateTimers.set(fileId, timer);
+  }
+
+  function handleLiveModelContentChanged(fileId: string, version: number): void {
+    markPreciseAnalysisState(state, fileId, "stale", null, version);
+    state.inactiveBranchRangesByFileId.delete(fileId);
+    state.semanticTokenCacheByFileId.delete(fileId);
+    debounceUpdateDocument(fileId);
   }
 
   function applyDiagnosticsForFile(fileId: string): void {
@@ -598,7 +448,7 @@ export function createEditorDocumentController(
       deps.highlight.setPopoverOpen(false);
     }
     await deps.highlight.refreshInactiveRangesForActiveFile();
-    const model = await ensureModel(fileId);
+    const model = await deps.modelLifecycle.ensureModel(fileId);
     state.editor.setModel(model);
     state.documentState.currentFileId = fileId;
     deps.applyEditorModeState(state, false);
@@ -645,71 +495,10 @@ export function createEditorDocumentController(
     });
   }
 
-  function registerModelSync(): void {
-    traceRuntime("document", "register-model-sync");
-    state.editor.onDidChangeModel(() => {
-      const model = state.editor.getModel();
-      if (!model) {
-        traceRuntime("document", "editor-model-changed", {
-          fileId: null,
-        });
-        void deps.highlight.refreshInactiveRangesForActiveFile();
-        return;
-      }
-      const fileId = getModelFileId(state, model);
-      traceRuntime("document", "editor-model-changed", {
-        fileId,
-        version: getModelDocumentVersion(model),
-      });
-      state.modelVersionByFileId.set(fileId, getModelDocumentVersion(model));
-      state.documentState.currentFileId = fileId;
-      setFileStatus(state, deps, fileId, model.getLineCount());
-      void deps.highlight.handleActiveFileChanged(fileId, {
-        awaitDecorations: false,
-        refreshContextIfOpen: false,
-      });
-    });
-
-    state.editor.onDidChangeCursorPosition((event: any) => {
-      const model = state.editor.getModel();
-      if (!model) return;
-      let fileId = "";
-      try {
-        fileId = getModelFileId(state, model);
-      } catch {
-        return;
-      }
-      const line = Number(event?.position?.lineNumber);
-      const col = Number(event?.position?.column);
-      if (!Number.isFinite(line) || !Number.isFinite(col)) return;
-      const cursor = normalizeTabCursor(line, col);
-      state.tabCursorByFileId.set(fileId, cursor);
-      state.currentNav = normalizeNavEntry(fileId, cursor.line, cursor.col);
-    });
-
-    state.editor.onDidChangeModelContent(() => {
-      const model = state.editor.getModel();
-      if (!model) return;
-      const fileId = getModelFileId(state, model);
-      const version = getModelDocumentVersion(model);
-      traceRuntime("document", "editor-model-content-changed", {
-        fileId,
-        version,
-      });
-      state.modelVersionByFileId.set(fileId, version);
-      markPreciseAnalysisState(state, fileId, "stale", null, version);
-      state.inactiveBranchRangesByFileId.delete(fileId);
-      state.semanticTokenCacheByFileId.delete(fileId);
-      debounceUpdateDocument(fileId);
-    });
-  }
-
   return {
-    loadFilePayload,
-    ensureModel,
-    captureDocumentSnapshot,
     syncDocumentToWorkerTarget,
     flushPendingDocumentUpdate,
+    handleLiveModelContentChanged,
     applyDiagnosticsForFile,
     applyAllKnownDiagnostics,
     refreshSemanticTokensForActiveModel,
@@ -717,6 +506,5 @@ export function createEditorDocumentController(
     navigateToEntry,
     navigateHistory,
     updateNavigationButtons,
-    registerModelSync,
   };
 }
