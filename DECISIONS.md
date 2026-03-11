@@ -1,5 +1,94 @@
 # DECISIONS
 
+## 2026-03-12 - Interactive overload ranking uses document-aware call recovery and strong-mismatch-first same-arity scoring
+
+- Status: Accepted
+- Context: the earlier typed overload-ranking tranche handled numeric promotions, but the real `LightingPhysicallyBased(...)` regression still chose a nearby same-arity overload when completed-call extraction lost too much argument evidence and locality/line distance took over too early.
+- Decision:
+  - recover interactive call arguments from the enclosing document call span, not only the current line prefix
+  - for completed call identifiers, rank from the full argument list whenever the matching `)` is available
+  - for cursor-inside calls, keep `activeParameter` from the left-of-cursor comma count while still ranking from the full argument list when the enclosing `)` is available
+  - compare same-arity overloads with the tuple:
+    - `argCountPenalty`
+    - `strongMismatchCount`
+    - `unknownEvidenceCount`
+    - `numericConversionCost`
+    - `scopeDistance`
+    - `locality`
+    - `lineDistance`
+    - `symbolId`
+  - treat known user-defined/object mismatches, bool mismatches, and unsupported numeric-shape mismatches as stronger evidence than locality
+- Consequences:
+  - hover, definition, references, and signature help now share one stronger overload decision on completed-call and multiline callsites without widening LS protocol or generated schema
+  - nested function-call return inference now needs to follow the same evidence ordering to avoid reintroducing ranking drift through expression typing
+  - the next safer follow-up is algorithm sharing with parser/runtime + generator, followed by hybrid live/persisted reference collection
+
+## 2026-03-12 - Interactive overload accuracy is prioritized ahead of resolver sharing and references hybridization
+
+- Status: Accepted
+- Context: the typed overload-ranking tranche is landed, but a real `LightingPhysicallyBased(...)` callsite still resolves to the wrong same-arity overload when interactive arg-type evidence degrades and locality/line distance win. There are also known follow-up improvements for parser/generator overload sharing and `Find References` live/open-doc hybrid collection, but reusing the current algorithm too early would spread the same ranking mistake further.
+- Decision:
+  - make the next active tranche an interactive query-engine overload-accuracy pass first
+  - defer parser/runtime + generator resolver sharing until the corrected ranking contract is stable
+  - defer `Find References` live/open-doc hybrid collection until that same corrected callable identity is available as the seed decision
+  - keep the accuracy fix worker-local and schema-neutral unless new evidence proves protocol/schema changes are necessary
+- Consequences:
+  - the immediate work target becomes callsite arg extraction, expression-type evidence, and same-arity overload scoring in the interactive semantic layer
+  - parser/generator and reference-collection alignment remain important, but they now explicitly depend on the finalized interactive algorithm instead of today’s heuristic
+  - unrelated UI/data cleanup stays lower priority until the overload regression is understood and guarded by fixtures
+
+## 2026-03-12 - Hover/completion/signature help now use fast-first progressive replay with an attached status overlay
+
+- Status: Accepted
+- Context: the earlier interactive accuracy refresh unified route metadata and silent precise-first fallback, but the UX was still one-shot. The next requirement was to show fast results immediately without giving up later precise upgrades, while avoiding brittle Monaco popup DOM patching and without widening LS/worker protocol again.
+- Decision:
+  - keep worker envelopes, route metadata, and overlay inputs unchanged
+  - move hover/completion/signature help onto a main-thread progressive contract:
+    - immediate fast result if precise is not already ready
+    - background precise warm-up plus overlay priming
+    - late precise LS query plus stale-session validation
+    - prepared-result replay through Monaco retrigger instead of a second worker push channel
+  - represent route/progress UI with a repo-owned attached overlay anchored to the interaction position, not by mutating Monaco's built-in popup chrome
+  - retire inline fallback note/badge/documentation injection for hover/completion/signature help in favor of the attached status overlay
+  - keep completion upgrade behavior as `precise-first + keep fast-only extras` so edit-mode discovery still surfaces not-yet-included symbols after precise results take priority
+- Consequences:
+  - the worker remains formatting-neutral and protocol-stable, while the main thread owns session invalidation, prepared replay, and visible route/progress state
+  - Monaco interactive UX can now upgrade from fast to precise without inventing a new LS push contract
+  - if a future tranche insists on literal popup-corner chrome inside stock Monaco widgets, that work should build on the now-stabilized progressive session contract instead of bypassing it
+
+## 2026-03-12 - Interactive accuracy routing uses precise-first fallback metadata and a reusable overlay hook
+
+- Status: Accepted
+- Context: hover/completion/signature help and definition/references had drifted into different readiness rules, while precise include-aware accuracy for reachable include files needed a request-local path that could improve live accuracy without widening generated schema or hard-coding UI strings in worker payloads.
+- Decision:
+  - unify hover, completion, and signature help under a silent precise-first route that falls back to fast results with explicit metadata when precise readiness cannot be used
+  - keep definition and references blocking precise-only while enhanced accuracy mode is on, but allow intentional fast routing with non-fallback metadata when that mode is off
+  - carry route state through shared LS envelopes using:
+    - `analysisRoute`
+    - `isFallback`
+    - optional `fallbackReason`
+  - inject fallback copy only on the main thread, and only for hover/completion/signature help
+  - land one reusable `AnalysisContextOverlay` hook with `extraReachableFileIds`, `extraMacros`, and future `hostContext` space instead of adding another feature-specific routing path
+- Consequences:
+  - runtime/UI can distinguish “fallback fast” from “intentional fast because enhanced accuracy mode is off” without changing generated `viewer-v2/**` schema
+  - worker payloads stay formatting-neutral while Monaco owns the visible fallback annotation policy
+  - future host/pass context work should extend the landed overlay contract rather than widening LS wire shape again
+
+## 2026-03-12 - Typed overload ranking stays worker-local and heuristic instead of widening schema/protocol
+
+- Status: Accepted
+- Context: interactive overload selection needed to distinguish cases such as `half` vs `float` and promoted expressions like `half3 + float3`, but the immediate question was whether that required new LS protocol fields, generated index data, or a compiler-grade conversion model.
+- Decision:
+  - keep typed overload ranking inside the worker semantic layer only
+  - add one shared `implicit-cast-heuristics.ts` module for numeric-family conversion cost and expression-result promotion heuristics
+  - reuse existing request-context data, live document snapshots, preprocess truth, and signature parsing; do not widen LS request payloads or generated schema in this tranche
+  - treat the result as best-effort interactive ranking, not as a compiler-complete conversion lattice
+  - keep the separate unopened-symbol/live-define accuracy gap deferred rather than mixing it into this heuristic-ranking tranche
+- Consequences:
+  - hover/definition/references/diagnostics can share one type-aware ranking model without protocol churn
+  - common numeric promotions now stabilize overload choice, but precision is still bounded by the currently materialized worker document set
+  - any future improvement for unopened reachable files should come back as a request-context/rematerialization design, not as ad-hoc overload-score inflation
+
 ## 2026-03-12 - Schema 4.0 hardening keeps constructor-like tokens out of persisted call identity
 
 - Status: Accepted

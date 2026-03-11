@@ -2,25 +2,93 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Reassess the next low-risk cleanup tranche after identity hardening
+### 2026-03-12 - Share the stabilized overload-selection algorithm with parser/runtime and generator call resolution
 
-- The schema-4.0 identity hardening tranche is now landed, so the next executable work should move away from symbol-identity contract edits unless new evidence appears.
+- The interactive `LightingPhysicallyBased(...)` overload-ranking hardening is now landed and guarded by single-line plus multiline regressions across hover, definition, references, and signature help ordering.
 - Current objective:
-  - keep post-hardening schema-4.0 identity follow-ups deferred unless they justify a wider compatibility-aware tranche
-  - choose the next low-risk cleanup target from the existing UI/data-heavy candidates
-- Immediate candidate files:
-  - `src/scripts/shader-viewer-v2/i18n.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
-- Selection rule:
-  - prefer the next work unit that reduces a real hotspot or review burden without reopening public schema/runtime contracts that were just stabilized
+  - reuse the stabilized worker-local overload contract in:
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
+    - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+    - `tools/generate-shader-viewer-index-v2.mjs`
+  - keep persisted `resolvedOverloadKey` generation aligned with the same callable winner used by interactive resolution
+  - avoid dragging Monaco/live-request-only concerns into parser/generator code while extracting the shared ranking helper
 - Relevant context:
   - `CURRENT_PLAN.md`
   - `CHANGELOG_AGENT.md`
   - `DECISIONS.md`
-  - `src/scripts/shader-viewer-v2/i18n.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts`
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
+  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
+  - `tools/generate-shader-viewer-index-v2.mjs`
+  - `tools/check-ls-worker.fixture.ts`
 
 ## Deferred Backlog
+
+### 2026-03-12 - Make `Find References` prefer live refs for open docs and persisted refs only for unopened project files
+
+- Priority: `P1_SOON`
+- What remains:
+  - Keep query-engine symbol selection as the seed step, but make reference collection more explicitly hybrid:
+    - current file: live `doc.references`
+    - other open/overlay documents: live document refs
+    - unopened project files: persisted/generated refs from the index store
+  - Avoid treating persisted refs as the only project-wide truth when fresher open-document parse state exists.
+- Why deferred:
+  - The overload seed decision is now stable enough to unblock this, but parser/generator resolver sharing is the next higher-leverage follow-up because it also affects persisted callable identity.
+  - The existing reference path is functionally usable today, but it still leans too hard on persisted refs outside the active document.
+- Objective:
+  - Keep `Find References` fast at project scale while reducing drift between live interactive state and stored project references.
+  - Ensure open edited files do not lose accuracy because stale persisted refs outrank current in-memory parse results.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts`
+  - `src/scripts/shader-viewer-v2/worker/index-store.ts`
+  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+  - `tools/check-ls-worker.fixture.ts`
+- Current status:
+  - reference resolution already seeds the target symbol through the interactive query engine
+  - current-file refs are live, but project-wide collection still relies on persisted/indexed refs keyed by `symbolId` and `resolvedOverloadKey`
+  - open non-active documents are not yet promoted to first-class live reference sources in the collector
+- Open questions:
+  - Should open-document refs be merged through request-context reachable/open-doc sets, or should the resolver explicitly iterate `store.getOpenDocuments()` outside the query-engine context?
+  - How should dedupe and scoring behave when the same location appears in both live and persisted ref sets?
+- Most natural next step:
+  - After parser/runtime + generator sharing is aligned, widen the reference collector to merge open-document live refs before falling back to index-store project refs for unopened files.
+
+### 2026-03-12 - Extend analysis overlay beyond reachable include + live define priming
+
+- Priority: `P1_SOON`
+- What remains:
+  - Extend the landed `AnalysisContextOverlay` hook beyond `extraReachableFileIds` / `extraMacros` so standalone `.hlsl` and host/pass bridge scenarios can reuse the same path.
+  - Keep the next scope narrow:
+    - reuse the current worker-side overlay/request-context contract
+    - add future-facing `hostContext` semantics only when a real host/pass source is ready
+    - avoid another parallel routing/fallback system
+- Why deferred:
+  - Reachable include overlay priming is now landed for the current live define set, so the old “unopened reachable include” gap is narrowed.
+  - The remaining work is broader context modeling, not the original missing reachable-include materialization path.
+- Objective:
+  - Keep future accuracy gains inside the existing overlay/request-context layer instead of widening LS protocol payloads or adding another persisted schema contract too early.
+  - Reuse the same overlay abstraction for future host shader/pass context rather than rebuilding interactive routing again.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/types.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - interactive requests now carry route metadata and optional overlay inputs
+  - reachable include files can already be precisely primed into the worker under the current live define set
+  - future overlay slots (`hostContext`) are intentionally present but still unused
+- Open questions:
+  - What concrete `hostContext` payload is strong enough to represent a `.shader` host + pass/program scope without leaking Monaco/UI concerns into the worker?
+  - Can the current overlay reuse the same precise snapshot + request-context memoization path for host/pass bridging, or does that require a second cache tier?
+  - How should host-context overlay rules interact with the new fallback metadata policy?
+- Most natural next step:
+  - Prototype one host-context extension on top of the existing overlay contract and verify that request-context assembly can consume it without changing the current LS envelope shape.
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
@@ -194,6 +262,50 @@
     - keep the first cut limited to fast interactive reads
     - only after that, widen the same bridge object into precise diagnostics/semantic-token/inactive-branch flows and finalize the popover UX/persistence model
 
+### 2026-03-12 - Reconcile the future-facing overlay hook with the real `.shader` host bridge once the first bridge tranche lands
+
+- Priority: `P1_SOON`
+- What remains:
+  - After the first `.shader` host/pass bridge tranche lands, audit whether the currently seeded future-facing overlay hook is actually the right attachment point for the real bridge payload.
+  - Verify that one canonical bridge object can flow through:
+    - main-thread interactive routing
+    - `interactiveAccuracy.analysisOverlay`
+    - worker request-context assembly
+    - precise preprocess snapshot computation/apply
+    - later precise-mode diagnostics / semantic tokens / inactive-branch consumers
+  - If the current hook shape is not strong enough, refactor it before the bridge semantics spread into multiple codepaths.
+  - Collapse any temporary split between “overlay hook for today” and “bridge structure for later” into one contract.
+- Why deferred:
+  - The current `AnalysisContextOverlay` future slot was intentionally added ahead of the real host/pass bridge payload.
+  - Until the first bridge tranche exists, any deeper refactor would be speculative and risk baking in the wrong abstraction boundary.
+- Objective:
+  - Make sure the eventual `.shader` bridge reuses the existing overlay/request-context path when that is structurally sound.
+  - If real bridge requirements expose a mismatch, tighten the contract early so the runtime does not end up with separate partial bridge paths for fast interactive reads versus precise-mode truth.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/types.ts`
+  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+- Current status:
+  - interactive route metadata plus overlay propagation are already landed for reachable-include precision work
+  - `AnalysisContextOverlay` already keeps future-facing slots such as `hostContext?`, but that slot is still intentionally unused
+  - the standalone `.hlsl` host-shader bridge itself is still a deferred feature
+- Open questions:
+  - Does the eventual host/pass bridge fit cleanly into the current `analysisOverlay` payload, or should bridge context become a stronger first-class object above the current overlay helper?
+  - Can both workers consume one bridge contract without introducing a second cache or snapshot invalidation model?
+  - Which parts of the bridge belong in request-local overlay input versus persisted or session-scoped runtime state?
+  - Should the bridge refactor happen immediately after the first fast interactive prototype, or only once the precise-mode widening begins?
+- Most natural next step:
+  - After the first host-shader bridge prototype works for one standalone `.hlsl` interactive scenario, trace that flow through both the fast interactive path and the precise snapshot path.
+  - If the current hook remains coherent, document that explicitly and keep it.
+  - If not, do a focused refactor before widening the bridge into diagnostics, semantic tokens, or inactive-branch dimming.
+
 ### 2026-03-10 - Split extracted bootstrap foundation helpers before they become mini-monoliths
 
 - Priority: `P2_LATER`
@@ -301,6 +413,60 @@
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
 
+### 2026-03-12 - Completed interactive accuracy routing + fallback metadata refresh
+
+- Landed the precise-first interactive routing tranche without changing generated `viewer-v2/**` schema.
+- Completed work:
+  - added shared interactive route/result metadata plus LS envelopes for hover/completions/signature help/definitions/references
+  - added `ensureInteractiveAccuracyReady(...)` and kept `ensureNavigationReady(...)` as the definition/reference wrapper
+  - implemented precise overlay priming for reachable include files with `AnalysisContextOverlay { extraReachableFileIds, extraMacros }`
+  - updated Monaco fallback UI injection and locale strings for hover/completion/signature help
+  - updated worker request-context/query-engine plumbing so overlay symbols can participate in interactive resolution ahead of project index symbols
+  - expanded worker/source-check coverage and updated canonical/runtime help docs for the new policy
+- Validation:
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-intellisense-v2.mjs`
+  - `pnpm check:intellisense-v2`
+- Outcome notes:
+  - fast route because enhanced accuracy mode is off is now intentional metadata, not fallback
+  - fallback copy is injected only on the main thread
+  - future host/pass bridge work should extend the landed overlay contract instead of adding another route family
+
+### 2026-03-12 - Completed progressive fast+precise interactive UI replay tranche
+
+- Landed fast-first progressive hover/completion/signature help on the main thread without changing worker protocol or generated schema.
+- Completed work:
+  - added `beginProgressiveInteractiveAccuracy(...)` so hover/completion/signature help can return immediate fast-or-precise decisions plus optional background precise upgrade promises
+  - added main-thread progressive session tracking and attached status overlay helpers
+  - rewired Monaco hover/completion/signature providers to replay late precise results through retriggered interactions and stale-session validation
+  - kept completion upgrades as `precise-first + fast-only extras`
+  - retired inline fallback note/badge/documentation injection for those three features in favor of the attached status overlay
+  - refreshed canonical specs, source checks, and `/ide/docs` IntelliSense help docs for the new progressive contract
+- Validation:
+  - `node tools/check-intellisense-v2.mjs`
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
+- Outcome notes:
+  - worker envelopes and `analysisRoute/isFallback/fallbackReason` metadata stayed unchanged
+  - definition/references remain on their existing one-shot contract
+  - exact stock-Monaco popup chrome patching remains unnecessary unless a later UX tranche explicitly demands it
+
+### 2026-03-12 - Completed interactive overload-ranking accuracy hardening
+
+- Landed the worker-local, schema-neutral overload hardening tranche for completed-call and cursor-inside interactive resolution.
+- Completed work:
+  - replaced line-local callsite extraction with document-aware enclosing-call recovery for interactive overload resolution
+  - changed same-arity overload ranking to compare `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`
+  - updated nested function-call return inference to use the same strong-mismatch/unknown-evidence policy instead of flat numeric distance only
+  - expanded `tools/check-ls-worker.fixture.ts` with reduced `LightingPhysicallyBased(...)` single-line and multiline regressions covering hover, definition, references, and signature help ordering
+- Validation:
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-intellisense-v2.mjs`
+  - `node tools/check-hlsl-parser.mjs`
+- Outcome notes:
+  - same-arity user-defined/object evidence now beats locality for the guarded regression
+  - signature help keeps `activeParameter` from the left-of-cursor comma count while still ranking from the full enclosing argument list when a matching `)` exists
+
 ### 2026-03-12 - Completed compatibility-preserving symbol-identity invariant hardening
 
 - Landed the schema-4.0 identity hardening tranche without changing public field names, public optionality, or schema version.
@@ -320,6 +486,36 @@ Completed entries were intentionally cleared from `TODOS.md` by user request on 
   - macro call refs now persist `resolvedOverloadKey === signatureHash`
   - persisted call refs no longer resolve to non-callable symbols
   - synthetic runtime namespace denylist now passes cleanly on checked-in generated outputs
+
+### 2026-03-12 - Completed interactive call-site overload resolution unification
+
+- Fixed the completed-call overload regression by moving callee-token call probing into the shared query-engine path instead of keeping hover-only special handling.
+- Completed work:
+  - updated `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts` so identifier resolution can recover the callee-adjacent `(` from the exclusive identifier end column and reuse the full call-close probe for overload-aware candidate ranking
+  - updated `src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts` to consume the same query-engine helper instead of a private probe path
+  - expanded `tools/check-ls-worker.fixture.ts` so the synthetic `GetMainLight(inputData, shadowMask, aoFactor)` case now asserts matching-overload behavior across hover, definition, and references instead of hover only
+- Validation:
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-intellisense-v2.mjs`
+- Outcome notes:
+  - completed call-site hover, definition, and references now select the same overload-aware identifier candidate path instead of diverging at the callee token
+
+### 2026-03-12 - Completed heuristic typed overload ranking for interactive resolution
+
+- Added worker-local type matching and implicit numeric-cast heuristics without changing LS protocol or generated schema.
+- Completed work:
+  - added `src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics.ts` for numeric-family conversion cost, binary-promotion, and ternary-promotion heuristics
+  - extended `src/scripts/shader-viewer-v2/worker/semantic/expression-type.ts` so expression typing can resolve lightweight constructor calls, binary arithmetic/comparison, ternary expressions, swizzles/member fields, and include-reachable function return types for overload ranking
+  - updated `query-engine.ts`, `overload-resolver.ts`, and diagnostics call checking to use the shared `typeDistance(...)` path
+  - tightened query-engine signature parsing so qualifier-bearing parameter declarations such as `in half value` and `const float3 value` rank through the shared signature parser instead of ad-hoc token splitting
+  - expanded `tools/check-ls-worker.fixture.ts` with implicit-promotion assertions and typed-overload definition coverage
+- Validation:
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-intellisense-v2.mjs`
+  - `node tools/check-hlsl-parser.mjs`
+- Outcome notes:
+  - completed call-site navigation is now arg-count-aware and best-effort type-aware
+  - current type matching remains intentionally heuristic and does not yet rematerialize unopened reachable project symbols under the live define set
 
 ### 2026-03-12 - Completed the schema-4.0 symbol-identity spec-first pass
 

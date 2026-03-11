@@ -308,6 +308,19 @@ function summarizeRequestPayload(payload: unknown): Record<string, unknown> {
     preciseBranchTracking: input.preciseBranchTracking ?? null,
     enabledMacroCount: Array.isArray(input.enabledMacros) ? input.enabledMacros.length : null,
     position: input.position ?? null,
+    interactiveAccuracy: input.interactiveAccuracy && typeof input.interactiveAccuracy === "object"
+      ? {
+          analysisRoute: (input.interactiveAccuracy as { analysisRoute?: unknown }).analysisRoute ?? null,
+          isFallback: (input.interactiveAccuracy as { isFallback?: unknown }).isFallback ?? null,
+          fallbackReason: (input.interactiveAccuracy as { fallbackReason?: unknown }).fallbackReason ?? null,
+          overlayReachableCount: Array.isArray((input.interactiveAccuracy as { analysisOverlay?: { extraReachableFileIds?: unknown[] } }).analysisOverlay?.extraReachableFileIds)
+            ? ((input.interactiveAccuracy as { analysisOverlay?: { extraReachableFileIds?: unknown[] } }).analysisOverlay?.extraReachableFileIds?.length || 0)
+            : null,
+          overlayMacroCount: Array.isArray((input.interactiveAccuracy as { analysisOverlay?: { extraMacros?: unknown[] } }).analysisOverlay?.extraMacros)
+            ? ((input.interactiveAccuracy as { analysisOverlay?: { extraMacros?: unknown[] } }).analysisOverlay?.extraMacros?.length || 0)
+            : null,
+        }
+      : null,
     documentSnapshot: input.documentSnapshot && typeof input.documentSnapshot === "object"
       ? {
           version: (input.documentSnapshot as { version?: unknown }).version ?? null,

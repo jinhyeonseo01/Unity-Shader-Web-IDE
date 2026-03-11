@@ -1,8 +1,8 @@
 ---
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
-updated: 2026-03-11
-spec_version: 6
+updated: 2026-03-12
+spec_version: 7
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -222,7 +222,9 @@ Activation:
   - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
 - readiness contract:
   - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
-  - in precise mode, `preprocess-analysis-controller.ensureNavigationReady(...)` should wait for `precise-ready` instead of knowingly navigating with stale fast-local truth
+  - `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` should route hover/completion/signature toward immediate fast-or-precise results plus optional background precise upgrade
+  - `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` should continue to route definition/references through the blocking precise-only contract when enhanced accuracy mode is on
+  - `preprocess-analysis-controller.ensureNavigationReady(...)` remains a thin definition/reference wrapper over that routing contract
 
 ### 7.1 Input Model
 
@@ -231,6 +233,10 @@ Composite evaluation runs from:
 - current file source
 - enabled external macros
 - worker-available/preloaded reachable include sources
+- optional interactive overlay inputs:
+  - `extraMacros`
+  - `extraReachableFileIds`
+  - `hostContext?` is reserved for future host/pass bridge work and is not populated in the current tranche
 
 ### 7.2 Include Semantics
 
@@ -274,6 +280,7 @@ Contract:
   - current file `sourceHash`
   - `reachableSourceFingerprint`
   - external macro fingerprint
+  - request-local overlay macros merged into that external macro fingerprint
   - precision mode (`precise`)
   - preprocess snapshot schema version
 - Partial include availability must not be persisted.
@@ -293,6 +300,22 @@ Contract:
 - Persisted or freshly computed precise snapshots are not consumed directly by Monaco providers.
   - they are first applied back into the interactive worker
   - interactive navigation/hover/completion then run against the updated interactive-worker document state
+
+### 7.5 Interactive Overlay Priming Contract
+
+- Overlay priming is request-keyed by the same active-file `analysisKey` used for precise readiness.
+- The main thread first computes a precise snapshot for the active file, then extracts active define names from that precise snapshot into `extraMacros`.
+- If reachable unopened include files are present, the main thread synchronizes those files into both workers through the normal document-upsert path (`analysisMode: "fast"` for the sync step), computes precise snapshots for them with the same `extraMacros`, and applies the resulting snapshots back into the interactive worker.
+- Overlay readiness is separate from root-file precise readiness:
+  - root file may be `precise-ready` while overlay priming is still incomplete
+  - this separate overlay-ready gate exists only when `extraReachableFileIds` is non-empty
+  - `extraMacros` alone do not create a second readiness state; when there are no extra reachable files, the runtime marks overlay-ready immediately for the current `analysisKey`
+  - definition/references must treat both root precise readiness and overlay readiness as part of the blocking precise contract when enhanced accuracy mode is on
+  - hover/completion/signature help may fall back to the fast route if overlay priming cannot complete in time
+- The overlay is request-local runtime context only:
+  - it must not widen generated `viewer-v2/**` schema
+  - it must not be serialized into persisted project symbol data
+  - it may be reused later by future host/pass bridge work through the same `AnalysisContextOverlay` abstraction
 
 ## 8. Flow Details by Trigger
 
@@ -322,6 +345,51 @@ Contract:
 - Open documents are reparsed under the new macro environment.
 - Diagnostics, semantic inactive tokens, and inactive-branch ranges must all observe the same updated truth source.
 - If the busy popup becomes visible during this recompute, it should show the cumulative analysis-step counter immediately from `0` before later worker progress notifications update it.
+
+### 8.4 Interactive Accuracy Routing by Trigger
+
+- With enhanced accuracy mode off:
+  - hover/completion/signature help/definition/references all run on the fast path immediately
+  - route metadata must report `analysisRoute: "fast"` and `isFallback: false`
+- With enhanced accuracy mode on:
+  - hover/completion/signature help return immediate fast results when precise is not already ready, and continue precise readiness plus overlay priming in background
+  - if the background precise route becomes usable, Monaco may retrigger the corresponding interaction and replace the visible hover/completion/signature payload with the prepared precise result
+  - if that precise attempt cannot be used, Monaco keeps the fast payload and marks the attached status overlay as `빠른 모드`
+  - definition/references promote the same precise path to a blocking contract and must return no result instead of a fast fallback when the request is cancelled or precise readiness cannot be reached
+- Progressive session contract for hover/completion/signature help:
+  - Monaco keeps a short-lived per-kind session keyed by file id, model URI, tracked version, project epoch, and interaction position
+  - late precise results are ignored if that session is stale because of model switch, content change, cursor drift, blur, or superseding interaction
+  - prepared precise payloads stay main-thread-local and are replayed through a retriggered Monaco provider invocation; the worker/protocol contract does not gain a second push channel
+
+### 8.5 Interactive End-to-End Sequence
+
+```mermaid
+sequenceDiagram
+  participant Monaco as Monaco Provider
+  participant Highlight as preprocess-analysis-controller
+  participant Precise as precise-analysis-worker
+  participant LS as interactive LS worker
+
+  Monaco->>Highlight: beginProgressiveInteractiveAccuracy(fileId, interactionKind)
+  alt enhanced accuracy off
+    Highlight-->>Monaco: { immediateDecision: fast + non-fallback, preciseUpgradePromise: null }
+  else enhanced accuracy on
+    alt precise already ready
+      Highlight-->>Monaco: { immediateDecision: precise, preciseUpgradePromise: null }
+    else fast-first progressive route
+      Highlight-->>Monaco: { immediateDecision: fast + fallback, preciseUpgradePromise }
+      Highlight->>Precise: compute precise root snapshot
+      Precise-->>Highlight: root precise snapshot
+      Highlight->>LS: apply precise root snapshot
+      opt reachable include overlay needed
+        Highlight->>Precise: compute precise overlay snapshots with extraMacros
+        Precise-->>Highlight: overlay snapshots
+        Highlight->>LS: apply precise overlay snapshots
+      end
+      Highlight-->>Monaco: preciseUpgradePromise resolves with precise or fast-settled decision
+    end
+  end
+```
 
 ## 9. Downstream Consumers
 

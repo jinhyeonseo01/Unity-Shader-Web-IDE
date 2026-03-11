@@ -30,8 +30,12 @@ order: 10
 
 - 파일 열기는 항상 먼저 반응합니다. 정밀 include-aware 분석이 끝나기 전에도 에디터를 바로 사용할 수 있습니다.
 - 정밀 모드에서는 활성 파일의 정밀 전처리 스냅샷을 백그라운드에서 미리 준비할 수 있습니다.
-- hover, completion, signature help 는 이 준비를 기다리지 않습니다.
-- `F12` / `Shift+F12` 는 fast-local truth 로 잘못 이동할 수 있는 경우에만 잠깐 팝업을 띄우고 정밀 스냅샷을 기다립니다.
+- hover, completion, signature help 는 fast 결과와 precise 준비를 함께 진행합니다.
+  - fast 결과가 먼저 보이면 팝업 옆에 현재 정밀 추적 상태가 표시됩니다.
+  - 나중에 precise 결과가 준비되면 같은 상호작용을 다시 트리거해서 더 정확한 결과로 교체합니다.
+  - precise 결과를 끝내 사용할 수 없으면 상태 표시는 `빠른 모드`로 남습니다.
+- `F12` / `Shift+F12` 는 enhanced accuracy mode 가 켜져 있을 때만 precise 이동을 우선하며, 필요하면 잠깐 팝업을 띄우고 정밀 스냅샷을 기다립니다.
+- enhanced accuracy mode 가 꺼져 있으면 hover/completion/signature help/definition/references 모두 fast 경로를 의도적으로 사용하며, 이 경우는 fallback 으로 표시하지 않습니다.
 - Highlight 패널의 `백그라운드 정밀 준비` 토글로 open/edit 이후 자동 준비 여부를 제어할 수 있습니다.
 
 ## 정의/참조 이동이 잘 되게 만드는 3가지 조건

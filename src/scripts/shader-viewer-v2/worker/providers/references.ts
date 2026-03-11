@@ -1,4 +1,4 @@
-import type { ViewerV2Location } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Location } from "../../types";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { resolveReferences } from "../resolver/reference-resolver";
@@ -8,6 +8,7 @@ export async function provideReferences(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2Location[]> {
-  return resolveReferences(store, fileId, position, control);
+  return resolveReferences(store, fileId, position, control, options);
 }

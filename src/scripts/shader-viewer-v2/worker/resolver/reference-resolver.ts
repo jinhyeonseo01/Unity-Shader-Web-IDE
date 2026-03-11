@@ -1,4 +1,4 @@
-import type { ViewerV2Location, ViewerV2Reference } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Reference } from "../../types";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
@@ -33,9 +33,13 @@ export async function resolveReferences(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2Location[]> {
   control?.throwIfCanceled("references:start");
-  const engine = await createQueryEngine(store, fileId, control);
+  const engine = await createQueryEngine(store, fileId, {
+    control,
+    analysisOverlay: options?.analysisOverlay || null,
+  });
   if (!engine) return [];
   await control?.yieldCheckpoint("references:engine-ready");
   const context = engine.getContext(position);

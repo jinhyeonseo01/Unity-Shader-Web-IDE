@@ -1,5 +1,18 @@
 import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
-import type { LSAnyRequest, LSNotification, LSPrecisePreprocessSnapshotPayload, LSRequestMap } from "../src/scripts/shader-viewer-v2/ls/protocol";
+import type {
+  LSAnyRequest,
+  LSErrorResponse,
+  LSNotification,
+  LSPrecisePreprocessSnapshotPayload,
+  LSRequestMap,
+  LSResponse,
+} from "../src/scripts/shader-viewer-v2/ls/protocol";
+import type { ViewerV2Symbol } from "../src/scripts/shader-viewer-v2/types";
+import {
+  inferBinaryExpressionResultType,
+  inferConditionalExpressionResultType,
+  typeDistance,
+} from "../src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics";
 import { createDiagnosticsController } from "../src/scripts/shader-viewer-v2/worker/diagnostics-controller";
 import { createDocumentStoreController } from "../src/scripts/shader-viewer-v2/worker/document-store-controller";
 import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
@@ -8,6 +21,10 @@ import {
   hashPrecisePreprocessSource,
   resolvePrecisePreprocessState,
 } from "../src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime";
+import { provideDefinitions } from "../src/scripts/shader-viewer-v2/worker/providers/definition";
+import { provideHover } from "../src/scripts/shader-viewer-v2/worker/providers/hover";
+import { provideReferences } from "../src/scripts/shader-viewer-v2/worker/providers/references";
+import { provideSignatureHelp } from "../src/scripts/shader-viewer-v2/worker/providers/signature";
 import { serializePrecisePreprocessSnapshot } from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
 import type { ProjectIndexConfig } from "../src/scripts/shader-viewer-v2/worker/types";
 
@@ -54,13 +71,41 @@ function createIncludeEdge(
   };
 }
 
+function createFunctionSymbol(params: {
+  fileId: string;
+  line: number;
+  name: string;
+  signature: string;
+  signatureHash?: string;
+  detail?: string;
+}): ViewerV2Symbol {
+  return {
+    symbolId: `sym:${params.fileId}:${params.line}:${params.name}`,
+    symbolKey: `function:${params.fileId}:${params.name}:${params.signature}`,
+    fileId: params.fileId,
+    kind: "function",
+    name: params.name,
+    signature: params.signature,
+    detail: params.detail || "Light",
+    range: {
+      start: { line: params.line, col: 1 },
+      end: { line: params.line, col: Math.max(2, params.name.length + 1) },
+    },
+    scopeId: `scope:function:${params.fileId}:${params.line}:${params.name}`,
+    signatureHash: params.signatureHash || null,
+    sourceKind: "generated",
+  };
+}
+
 type TestHarness = {
   store: IndexStore;
   notifications: LSNotification[];
+  responses: Array<LSResponse<any> | LSErrorResponse>;
   scheduledTasks: Array<() => void>;
   router: ReturnType<typeof createLsWorkerRouter>;
   flushScheduled: () => void;
   clearNotifications: () => void;
+  clearResponses: () => void;
 };
 
 function createHarness(params?: {
@@ -68,6 +113,7 @@ function createHarness(params?: {
 }): TestHarness {
   const store = new IndexStore();
   const notifications: LSNotification[] = [];
+  const responses: Array<LSResponse<any> | LSErrorResponse> = [];
   const scheduledTasks: Array<() => void> = [];
   const diagnostics = createDiagnosticsController(store, {
     postMessage(notification) {
@@ -89,7 +135,9 @@ function createHarness(params?: {
     postMessage(message) {
       if ("type" in message) {
         notifications.push(message);
+        return;
       }
+      responses.push(message);
     },
     providers: params?.providers,
   });
@@ -97,6 +145,7 @@ function createHarness(params?: {
   return {
     store,
     notifications,
+    responses,
     scheduledTasks,
     router,
     flushScheduled() {
@@ -107,6 +156,9 @@ function createHarness(params?: {
     },
     clearNotifications() {
       notifications.length = 0;
+    },
+    clearResponses() {
+      responses.length = 0;
     },
   };
 }
@@ -122,6 +174,16 @@ async function send<M extends keyof LSRequestMap>(
     method,
     payload,
   } as Extract<LSAnyRequest, { method: M }>);
+}
+
+function getOkResponse<M extends keyof LSRequestMap>(
+  harness: TestHarness,
+  id: number,
+): LSRequestMap[M]["result"] {
+  const response = [...harness.responses].reverse().find((item) => item.id === id) || null;
+  assert(response, `missing response for request ${id}`);
+  assert(response.ok, `request ${id} failed: ${(response as LSErrorResponse).error}`);
+  return (response as LSResponse<M>).result;
 }
 
 async function testOpenUpdateImmediateAndDependentQueued(): Promise<void> {
@@ -277,6 +339,143 @@ async function testInteractiveSnapshotMaterializesBeforeProvider(): Promise<void
   assert(providerObservedSource.includes("= 2;"), "interactive providers must see the materialized documentSnapshot source");
 }
 
+async function testInteractiveRouterEnvelopesAndMeta(): Promise<void> {
+  const fileId = "Tests/InteractiveMeta.hlsl";
+  const observedOptions: Record<string, unknown[]> = {
+    hover: [],
+    completions: [],
+    definitions: [],
+    references: [],
+    signature: [],
+  };
+  const harness = createHarness({
+    providers: {
+      async provideHover(_store, _providerFileId, _position, _control, options) {
+        observedOptions.hover.push(options || null);
+        return {
+          range: {
+            start: { line: 1, col: 1 },
+            end: { line: 1, col: 6 },
+          },
+          markdown: ["hover-body"],
+        };
+      },
+      async provideCompletions(_store, _providerFileId, _position, _control, options) {
+        observedOptions.completions.push(options || null);
+        return [{ label: "SelectFeature", kind: "function", detail: "detail" }];
+      },
+      async provideDefinitions(_store, _providerFileId, _position, _control, options) {
+        observedOptions.definitions.push(options || null);
+        return [];
+      },
+      async provideReferences(_store, _providerFileId, _position, _control, options) {
+        observedOptions.references.push(options || null);
+        return [{
+          fileId,
+          range: {
+            start: { line: 1, col: 1 },
+            end: { line: 1, col: 6 },
+          },
+        }];
+      },
+      async provideSignatureHelp(_store, _providerFileId, _position, _control, options) {
+        observedOptions.signature.push(options || null);
+        return {
+          signatures: [{
+            label: "SelectFeature(float value)",
+            documentation: "sig-doc",
+            parameters: [{ label: "value" }],
+          }],
+          activeSignature: 0,
+          activeParameter: 0,
+        };
+      },
+    },
+  });
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: 1 }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source: "float value = 1;",
+    version: 1,
+  });
+
+  harness.clearResponses();
+
+  await send(harness.router, 3, "getHover", {
+    fileId,
+    position: { line: 1, col: 3 },
+    interactiveAccuracy: {
+      analysisRoute: "fast",
+      isFallback: true,
+      fallbackReason: "error",
+      analysisOverlay: {
+        extraReachableFileIds: ["Tests/Overlay.hlsl"],
+        extraMacros: ["FEATURE_ON"],
+      },
+    },
+  });
+  const hoverResponse = getOkResponse<"getHover">(harness, 3);
+  assert(hoverResponse.hover?.markdown[0] === "hover-body", "hover envelope should preserve provider data");
+  assert(hoverResponse.meta.analysisRoute === "fast" && hoverResponse.meta.isFallback && hoverResponse.meta.fallbackReason === "error", "hover envelope should carry fallback meta");
+  assert(
+    ((observedOptions.hover[0] as { analysisOverlay?: { extraMacros?: string[] } | null } | null)?.analysisOverlay?.extraMacros || [])[0] === "FEATURE_ON",
+    "hover provider should receive analysis overlay options",
+  );
+
+  await send(harness.router, 4, "getCompletions", {
+    fileId,
+    position: { line: 1, col: 3 },
+    interactiveAccuracy: {
+      analysisRoute: "fast",
+      isFallback: true,
+      fallbackReason: "not-ready",
+    },
+  });
+  const completionResponse = getOkResponse<"getCompletions">(harness, 4);
+  assert(completionResponse.items.length === 1, "completion envelope should wrap provider items");
+  assert(completionResponse.meta.fallbackReason === "not-ready", "completion envelope should carry fallback reason");
+
+  await send(harness.router, 5, "getDefinitions", {
+    fileId,
+    position: { line: 1, col: 3 },
+    interactiveAccuracy: {
+      analysisRoute: "fast",
+      isFallback: false,
+    },
+  });
+  const definitionResponse = getOkResponse<"getDefinitions">(harness, 5);
+  assert(Array.isArray(definitionResponse.locations), "definition envelope should wrap locations");
+  assert(definitionResponse.meta.analysisRoute === "fast" && !definitionResponse.meta.isFallback, "definition envelope should carry intentional fast-route meta");
+
+  await send(harness.router, 6, "getReferences", {
+    fileId,
+    position: { line: 1, col: 3 },
+    interactiveAccuracy: {
+      analysisRoute: "fast",
+      isFallback: false,
+    },
+  });
+  const referencesResponse = getOkResponse<"getReferences">(harness, 6);
+  assert(referencesResponse.locations.length === 1, "references envelope should wrap provider locations");
+  assert(referencesResponse.meta.analysisRoute === "fast" && !referencesResponse.meta.isFallback, "references envelope should carry intentional fast-route meta");
+
+  await send(harness.router, 7, "getSignatureHelp", {
+    fileId,
+    position: { line: 1, col: 3 },
+    interactiveAccuracy: {
+      analysisRoute: "precise",
+      isFallback: false,
+    },
+  });
+  const signatureResponse = getOkResponse<"getSignatureHelp">(harness, 7);
+  assert(signatureResponse.help?.signatures.length === 1, "signature envelope should wrap provider help");
+  assert(signatureResponse.meta.analysisRoute === "precise" && !signatureResponse.meta.isFallback, "signature envelope should preserve precise-route meta");
+}
+
 async function buildPrecisePayload(store: IndexStore, fileId: string, analysisKey: string): Promise<LSPrecisePreprocessSnapshotPayload> {
   const doc = store.getDocument(fileId);
   assert(doc, `missing document for precise snapshot payload: ${fileId}`);
@@ -340,6 +539,533 @@ async function testApplyPreciseSnapshotGateAndRepublish(): Promise<void> {
   );
 }
 
+async function testInteractiveOverlayDefinitionResolution(): Promise<void> {
+  const rootFileId = "Tests/OverlayRoot.hlsl";
+  const includeFileId = "Tests/OverlayFeature.hlsl";
+  const rootSource = [
+    "#include \"OverlayFeature.hlsl\"",
+    "float Test() {",
+    "  return SelectFeature(1.0);",
+    "}",
+  ].join("\n");
+  const includeSource = [
+    "#if defined(FEATURE_ON)",
+    "float SelectFeature(float value) { return value; }",
+    "#endif",
+  ].join("\n");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [
+      { fileId: rootFileId, language: "hlsl", lineCount: rootSource.split("\n").length },
+      { fileId: includeFileId, language: "hlsl", lineCount: includeSource.split("\n").length },
+    ],
+    includeGraph: [createIncludeEdge(rootFileId, includeFileId)],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId: rootFileId,
+    language: "hlsl",
+    source: rootSource,
+    version: 1,
+  });
+  await send(harness.router, 3, "openDocument", {
+    fileId: includeFileId,
+    language: "hlsl",
+    source: includeSource,
+    version: 1,
+  });
+
+  const includeDoc = harness.store.getDocument(includeFileId);
+  assert(includeDoc, "overlay include document should be open");
+  const overlayPreprocess = await resolvePrecisePreprocessState({
+    store: harness.store,
+    fileId: includeFileId,
+    source: includeSource,
+    includeGraph: harness.store.getConfig().includeGraph,
+    reachableSourceFingerprintCache: new Map<string, string>(),
+    extraMacros: ["FEATURE_ON"],
+  });
+  await send(harness.router, 4, "applyPrecisePreprocessSnapshot", {
+    fileId: includeFileId,
+    version: includeDoc.version,
+    analysisKey: "overlay:feature",
+    sourceHash: hashPrecisePreprocessSource(includeSource),
+    snapshot: serializePrecisePreprocessSnapshot(overlayPreprocess),
+  });
+
+  const callLine = 3;
+  const callCol = (rootSource.split("\n")[callLine - 1] || "").indexOf("SelectFeature") + 2;
+
+  harness.clearResponses();
+  await send(harness.router, 5, "getDefinitions", {
+    fileId: rootFileId,
+    position: { line: callLine, col: callCol },
+    interactiveAccuracy: {
+      analysisRoute: "precise",
+      isFallback: false,
+    },
+  });
+  const noOverlayResponse = getOkResponse<"getDefinitions">(harness, 5);
+  assert(noOverlayResponse.locations.length === 0, "definition lookup without overlay should not see unopened reachable include symbols");
+
+  await send(harness.router, 6, "getDefinitions", {
+    fileId: rootFileId,
+    position: { line: callLine, col: callCol },
+    interactiveAccuracy: {
+      analysisRoute: "precise",
+      isFallback: false,
+      analysisOverlay: {
+        extraReachableFileIds: [includeFileId],
+        extraMacros: ["FEATURE_ON"],
+      },
+    },
+  });
+  const overlayResponse = getOkResponse<"getDefinitions">(harness, 6);
+  assert(overlayResponse.meta.analysisRoute === "precise" && !overlayResponse.meta.isFallback, "overlay-backed definition lookup should keep precise-route meta");
+  assert(overlayResponse.locations.length > 0, "definition lookup with overlay should resolve reachable include symbols");
+  assert(
+    overlayResponse.locations[0]?.fileId === includeFileId && overlayResponse.locations[0]?.range.start.line === 2,
+    "definition lookup with overlay should target the precise macro-active include symbol",
+  );
+}
+
+async function testHoverResolvesCallOverloadInsteadOfZeroArgFallback(): Promise<void> {
+  const lightingFileId = "Tests/Lighting.hlsl";
+  const realtimeLightsFileId = "Tests/RealtimeLights.hlsl";
+  const source = [
+    "#include \"RealtimeLights.hlsl\"",
+    "void Test() {",
+    "  Light mainLight = GetMainLight(inputData, shadowMask, aoFactor);",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const zeroArgSymbol = createFunctionSymbol({
+    fileId: realtimeLightsFileId,
+    line: 81,
+    name: "GetMainLight",
+    signature: "Light GetMainLight()",
+    signatureHash: "sig:GetMainLight:0",
+  });
+  const threeArgSymbol = createFunctionSymbol({
+    fileId: realtimeLightsFileId,
+    line: 122,
+    name: "GetMainLight",
+    signature: "Light GetMainLight(InputData inputData, half4 shadowMask, AmbientOcclusionFactor aoFactor)",
+    signatureHash: "sig:GetMainLight:3",
+  });
+  const config = createConfig({
+    files: [
+      { fileId: lightingFileId, language: "hlsl", lineCount: source.split("\n").length },
+      { fileId: realtimeLightsFileId, language: "hlsl", lineCount: 130 },
+    ],
+    includeGraph: [createIncludeEdge(lightingFileId, realtimeLightsFileId)],
+  });
+  config.domains.value.symbols = [
+    zeroArgSymbol,
+    threeArgSymbol,
+  ];
+  config.domains.value.references = [
+    {
+      refId: "ref:GetMainLight:0",
+      symbolId: zeroArgSymbol.symbolId,
+      fileId: "Tests/RealtimeLightsRefs.hlsl",
+      name: "GetMainLight",
+      range: {
+        start: { line: 20, col: 3 },
+        end: { line: 20, col: 15 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: zeroArgSymbol.symbolId,
+      resolvedOverloadKey: zeroArgSymbol.signatureHash,
+    },
+    {
+      refId: "ref:GetMainLight:3",
+      symbolId: threeArgSymbol.symbolId,
+      fileId: "Tests/RealtimeLightsRefs.hlsl",
+      name: "GetMainLight",
+      range: {
+        start: { line: 30, col: 3 },
+        end: { line: 30, col: 15 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: threeArgSymbol.symbolId,
+      resolvedOverloadKey: threeArgSymbol.signatureHash,
+    },
+  ];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId: lightingFileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const callLine = 3;
+  const hoverCol = (source.split("\n")[callLine - 1] || "").indexOf("GetMainLight") + 2;
+  const hover = await provideHover(harness.store, lightingFileId, { line: callLine, col: hoverCol });
+  const markdown = hover?.markdown.join("\n") || "";
+
+  assert(
+    markdown.includes("Light GetMainLight(InputData inputData, half4 shadowMask, AmbientOcclusionFactor aoFactor)"),
+    "hover on a completed call should prefer the matching overload instead of the zero-argument fallback",
+  );
+
+  const definitions = await provideDefinitions(harness.store, lightingFileId, { line: callLine, col: hoverCol });
+  assert(definitions.length > 0, "definition provider should resolve a location for the matching overload");
+  assert(
+    definitions[0].fileId === realtimeLightsFileId && definitions[0].range.start.line === 122,
+    "definition on a completed call should prefer the matching overload location",
+  );
+
+  const references = await provideReferences(harness.store, lightingFileId, { line: callLine, col: hoverCol });
+  assert(references.length > 0, "references provider should resolve overload-matched references");
+  assert(
+    references.some((item) => item.fileId === "Tests/RealtimeLightsRefs.hlsl" && item.range.start.line === 30),
+    "references on a completed call should include references for the matching overload",
+  );
+  assert(
+    !references.some((item) => item.fileId === "Tests/RealtimeLightsRefs.hlsl" && item.range.start.line === 20),
+    "references on a completed call should not fall back to the zero-argument overload references",
+  );
+}
+
+function testImplicitCastHeuristicsModule(): void {
+  assert(
+    typeDistance("float3", "half3") < typeDistance("half3", "float3"),
+    "widening numeric vector conversion should be cheaper than narrowing",
+  );
+  assert(
+    inferBinaryExpressionResultType("half3", "float3", "+") === "float3",
+    "binary numeric promotion should widen half3 + float3 to float3",
+  );
+  assert(
+    inferBinaryExpressionResultType("float", "half3", "*") === "float3",
+    "scalar-vector arithmetic should splat the scalar shape and keep the wider numeric base",
+  );
+  assert(
+    typeDistance("float3", "float") < typeDistance("float3", "float2"),
+    "scalar-to-vector broadcast should be cheaper than unsupported vector-width mismatch",
+  );
+  assert(
+    inferConditionalExpressionResultType("half4", "float4") === "float4",
+    "conditional numeric promotion should keep the wider branch type",
+  );
+}
+
+async function testDefinitionPrefersTypedOverloadWithImplicitPromotion(): Promise<void> {
+  const callFileId = "Tests/TypedOverloads.hlsl";
+  const overloadFileId = "Tests/TypedOverloadsLib.hlsl";
+  const source = [
+    "#include \"TypedOverloadsLib.hlsl\"",
+    "half3 halfColor = half3(1, 1, 1);",
+    "float3 floatColor = float3(1, 1, 1);",
+    "void Test() {",
+    "  float exactMatch = SelectScalar(half(1));",
+    "  float promotedMatch = SelectVector(halfColor + floatColor);",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const config = createConfig({
+    files: [
+      { fileId: callFileId, language: "hlsl", lineCount: source.split("\n").length },
+      { fileId: overloadFileId, language: "hlsl", lineCount: 80 },
+    ],
+    includeGraph: [createIncludeEdge(callFileId, overloadFileId)],
+  });
+  config.domains.value.symbols = [
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 10,
+      name: "SelectScalar",
+      signature: "float SelectScalar(in half value)",
+      signatureHash: "sig:SelectScalar:half",
+    }),
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 20,
+      name: "SelectScalar",
+      signature: "float SelectScalar(in float value)",
+      signatureHash: "sig:SelectScalar:float",
+    }),
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 30,
+      name: "SelectVector",
+      signature: "float SelectVector(const half3 value)",
+      signatureHash: "sig:SelectVector:half3",
+    }),
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 40,
+      name: "SelectVector",
+      signature: "float SelectVector(const float3 value)",
+      signatureHash: "sig:SelectVector:float3",
+    }),
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 50,
+      name: "SelectBroadcast",
+      signature: "float SelectBroadcast(const float3 value)",
+      signatureHash: "sig:SelectBroadcast:float3",
+    }),
+    createFunctionSymbol({
+      fileId: overloadFileId,
+      line: 60,
+      name: "SelectBroadcast",
+      signature: "float SelectBroadcast(const int3 value)",
+      signatureHash: "sig:SelectBroadcast:int3",
+    }),
+  ];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId: callFileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const exactLine = 5;
+  const exactCol = (source.split("\n")[exactLine - 1] || "").indexOf("SelectScalar") + 2;
+  const exactDefinitions = await provideDefinitions(harness.store, callFileId, { line: exactLine, col: exactCol });
+  assert(
+    exactDefinitions[0]?.fileId === overloadFileId && exactDefinitions[0]?.range.start.line === 10,
+    "typed overload matching should prefer the exact half constructor overload",
+  );
+
+  const promotedLine = 6;
+  const promotedCol = (source.split("\n")[promotedLine - 1] || "").indexOf("SelectVector") + 2;
+  const promotedDefinitions = await provideDefinitions(harness.store, callFileId, { line: promotedLine, col: promotedCol });
+  assert(
+    promotedDefinitions[0]?.fileId === overloadFileId && promotedDefinitions[0]?.range.start.line === 40,
+    "typed overload matching should promote half3 + float3 to the float3 overload",
+  );
+
+  const broadcastSource = [
+    "#include \"TypedOverloadsLib.hlsl\"",
+    "void TestBroadcast() {",
+    "  float broadcastMatch = SelectBroadcast(half(1));",
+    "}",
+  ].join("\n");
+  await send(harness.router, 3, "updateDocument", {
+    fileId: callFileId,
+    language: "hlsl",
+    source: broadcastSource,
+    version: 2,
+  });
+  const broadcastLine = 3;
+  const broadcastCol = (broadcastSource.split("\n")[broadcastLine - 1] || "").indexOf("SelectBroadcast") + 2;
+  const broadcastDefinitions = await provideDefinitions(harness.store, callFileId, { line: broadcastLine, col: broadcastCol });
+  assert(
+    broadcastDefinitions[0]?.fileId === overloadFileId && broadcastDefinitions[0]?.range.start.line === 50,
+    "typed overload matching should allow scalar-to-vector broadcast before locality fallback",
+  );
+}
+
+async function assertLightingPhysicallyBasedOverloadMatch(params: {
+  harness: TestHarness;
+  callFileId: string;
+  overloadFileId: string;
+  signature: string;
+  callLine: number;
+  callNameCol: number;
+  signatureLine: number;
+  wrongReferenceLine: number;
+  correctReferenceLine: number;
+  signatureHelpLine: number;
+  signatureHelpCol: number;
+}): Promise<void> {
+  const hover = await provideHover(params.harness.store, params.callFileId, {
+    line: params.callLine,
+    col: params.callNameCol,
+  });
+  const markdown = hover?.markdown.join("\n") || "";
+  assert(
+    markdown.includes(params.signature),
+    `hover should prefer the BRDFData overload at line ${params.signatureLine}`,
+  );
+
+  const definitions = await provideDefinitions(params.harness.store, params.callFileId, {
+    line: params.callLine,
+    col: params.callNameCol,
+  });
+  assert(definitions.length > 0, "definition provider should resolve the LightingPhysicallyBased overload");
+  assert(
+    definitions[0]?.fileId === params.overloadFileId && definitions[0]?.range.start.line === params.signatureLine,
+    `definition should resolve the BRDFData overload at line ${params.signatureLine}`,
+  );
+
+  const references = await provideReferences(params.harness.store, params.callFileId, {
+    line: params.callLine,
+    col: params.callNameCol,
+  });
+  assert(references.length > 0, "references provider should resolve overload-specific references");
+  assert(
+    references.some((item) => item.fileId === "Tests/LightingPhysicallyBasedRefs.hlsl" && item.range.start.line === params.correctReferenceLine),
+    `references should include the matched overload ref at line ${params.correctReferenceLine}`,
+  );
+  assert(
+    !references.some((item) => item.fileId === "Tests/LightingPhysicallyBasedRefs.hlsl" && item.range.start.line === params.wrongReferenceLine),
+    `references should exclude the wrong overload ref at line ${params.wrongReferenceLine}`,
+  );
+
+  const signatureHelp = await provideSignatureHelp(params.harness.store, params.callFileId, {
+    line: params.signatureHelpLine,
+    col: params.signatureHelpCol,
+  });
+  assert(signatureHelp, "signature help should resolve inside the LightingPhysicallyBased call");
+  assert(signatureHelp.activeSignature === 0, "signature help should keep the matched overload first");
+  assert(signatureHelp.activeParameter === 6, "signature help should keep the bool argument as active parameter");
+  assert(signatureHelp.signatures[0]?.label === params.signature, "signature help should rank the BRDFData overload first");
+}
+
+async function testLightingPhysicallyBasedOverloadRegression(): Promise<void> {
+  const callFileId = "Tests/LightingForwarder.hlsl";
+  const overloadFileId = "Tests/LightingPhysicallyBasedLib.hlsl";
+  const signature = "half3 LightingPhysicallyBased(BRDFData brdfData, BRDFData brdfDataClearCoat, Light light, half3 normalWS, half3 viewDirectionWS, half clearCoatMask, bool specularHighlightsOff)";
+  const wrongSignature = "half3 LightingPhysicallyBased(BRDFData brdfData, half3 normalWS, half3 viewDirectionWS, float roughness, half3 specular, half3 lightColor, bool specularHighlightsOff)";
+  const source = [
+    "#include \"LightingPhysicallyBasedLib.hlsl\"",
+    "struct BRDFData { half value; };",
+    "struct Light { half3 color; };",
+    "half3 ForwardLighting(",
+    "  BRDFData brdfData,",
+    "  BRDFData brdfDataClearCoat,",
+    "  Light mainLight,",
+    "  half3 normalWS,",
+    "  half3 viewDirectionWS,",
+    "  half clearCoatMask,",
+    "  bool specularHighlightsOff",
+    ") {",
+    "  return LightingPhysicallyBased(brdfData, brdfDataClearCoat, mainLight, normalWS, viewDirectionWS, clearCoatMask, specularHighlightsOff);",
+    "}",
+    "",
+    "half3 ForwardLightingMultiline(",
+    "  BRDFData brdfData,",
+    "  BRDFData brdfDataClearCoat,",
+    "  Light mainLight,",
+    "  half3 normalWS,",
+    "  half3 viewDirectionWS,",
+    "  half clearCoatMask,",
+    "  bool specularHighlightsOff",
+    ") {",
+    "  return LightingPhysicallyBased(",
+    "    brdfData,",
+    "    brdfDataClearCoat,",
+    "    mainLight,",
+    "    normalWS,",
+    "    viewDirectionWS,",
+    "    clearCoatMask,",
+    "    specularHighlightsOff",
+    "  );",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const config = createConfig({
+    files: [
+      { fileId: callFileId, language: "hlsl", lineCount: source.split("\n").length },
+      { fileId: overloadFileId, language: "hlsl", lineCount: 180 },
+    ],
+    includeGraph: [createIncludeEdge(callFileId, overloadFileId)],
+  });
+  const wrongOverload = createFunctionSymbol({
+    fileId: overloadFileId,
+    line: 18,
+    name: "LightingPhysicallyBased",
+    signature: wrongSignature,
+    signatureHash: "sig:LightingPhysicallyBased:wrong",
+    detail: "half3",
+  });
+  const correctOverload = createFunctionSymbol({
+    fileId: overloadFileId,
+    line: 140,
+    name: "LightingPhysicallyBased",
+    signature,
+    signatureHash: "sig:LightingPhysicallyBased:correct",
+    detail: "half3",
+  });
+  config.domains.value.symbols = [
+    wrongOverload,
+    correctOverload,
+  ];
+  config.domains.value.references = [
+    {
+      refId: "ref:LightingPhysicallyBased:wrong",
+      symbolId: wrongOverload.symbolId,
+      fileId: "Tests/LightingPhysicallyBasedRefs.hlsl",
+      name: "LightingPhysicallyBased",
+      range: {
+        start: { line: 12, col: 3 },
+        end: { line: 12, col: 28 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: wrongOverload.symbolId,
+      resolvedOverloadKey: wrongOverload.signatureHash,
+    },
+    {
+      refId: "ref:LightingPhysicallyBased:correct",
+      symbolId: correctOverload.symbolId,
+      fileId: "Tests/LightingPhysicallyBasedRefs.hlsl",
+      name: "LightingPhysicallyBased",
+      range: {
+        start: { line: 34, col: 3 },
+        end: { line: 34, col: 28 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: correctOverload.symbolId,
+      resolvedOverloadKey: correctOverload.signatureHash,
+    },
+  ];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId: callFileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const singleLine = 13;
+  const singleCallCol = (source.split("\n")[singleLine - 1] || "").indexOf("LightingPhysicallyBased") + 2;
+  const singleSignatureHelpCol = (source.split("\n")[singleLine - 1] || "").indexOf("specularHighlightsOff") + 4;
+  await assertLightingPhysicallyBasedOverloadMatch({
+    harness,
+    callFileId,
+    overloadFileId,
+    signature,
+    callLine: singleLine,
+    callNameCol: singleCallCol,
+    signatureLine: 140,
+    wrongReferenceLine: 12,
+    correctReferenceLine: 34,
+    signatureHelpLine: singleLine,
+    signatureHelpCol: singleSignatureHelpCol,
+  });
+
+  const multilineCallLine = 25;
+  const multilineCallCol = (source.split("\n")[multilineCallLine - 1] || "").indexOf("LightingPhysicallyBased") + 2;
+  const multilineSignatureHelpLine = 32;
+  const multilineSignatureHelpCol = (source.split("\n")[multilineSignatureHelpLine - 1] || "").indexOf("specularHighlightsOff") + 4;
+  await assertLightingPhysicallyBasedOverloadMatch({
+    harness,
+    callFileId,
+    overloadFileId,
+    signature,
+    callLine: multilineCallLine,
+    callNameCol: multilineCallCol,
+    signatureLine: 140,
+    wrongReferenceLine: 12,
+    correctReferenceLine: 34,
+    signatureHelpLine: multilineSignatureHelpLine,
+    signatureHelpCol: multilineSignatureHelpCol,
+  });
+}
+
 async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
   const childFileId = "Tests/QueuedShared.hlsl";
   const parentFileId = "Tests/QueuedParent.hlsl";
@@ -395,12 +1121,18 @@ async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  testImplicitCastHeuristicsModule();
   await testOpenUpdateImmediateAndDependentQueued();
   await testProjectInvalidationRequestsQueueReparse();
   await testInteractiveSnapshotMaterializesBeforeProvider();
+  await testInteractiveRouterEnvelopesAndMeta();
   await testApplyPreciseSnapshotGateAndRepublish();
+  await testInteractiveOverlayDefinitionResolution();
+  await testHoverResolvesCallOverloadInsteadOfZeroArgFallback();
+  await testDefinitionPrefersTypedOverloadWithImplicitPromotion();
+  await testLightingPhysicallyBasedOverloadRegression();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=5\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=11\n");
 }
 
 void main().catch((error) => {

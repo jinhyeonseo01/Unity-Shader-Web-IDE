@@ -1,7 +1,7 @@
 ---
 title: Spec Index
 description: Canonical map of specs, runbooks, compatibility pointers, and non-canonical docs.
-updated: 2026-03-10
+updated: 2026-03-12
 spec_version: 3
 ---
 

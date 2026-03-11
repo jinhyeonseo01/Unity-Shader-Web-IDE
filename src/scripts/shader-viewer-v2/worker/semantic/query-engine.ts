@@ -1,11 +1,9 @@
-import type { ViewerV2Location, ViewerV2Symbol } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { routeQueryContext } from "../router/context-router";
-import { inferCallArgTypes } from "./overload-resolver";
-import { parseParamCountFromSignature, splitTopLevelCommaSegments } from "./signature-utils";
+import { inferCallArgumentsAtPosition, sortOverloads } from "./overload-resolver";
 import { IndexStore } from "../index-store";
 import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
-import { typeDistance } from "./type-system";
 import type { DocumentIndex } from "../types";
 import { normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
 import { isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
@@ -40,6 +38,10 @@ export type QueryEngine = {
   getWord(position: { line: number; col: number }): { word: string; startCol: number; endCol: number } | null;
   getContext(position: { line: number; col: number }): ReturnType<typeof routeQueryContext>;
   resolveIncludeTarget(position: { line: number; col: number }, literal?: string): string | null;
+  resolveCallAtIdentifier(
+    position: { line: number; col: number },
+    explicitName?: string,
+  ): QueryEngineCallResolution | null;
   resolveIdentifierCandidates(position: { line: number; col: number }, explicitName?: string): ViewerV2Symbol[];
   resolveCall(position: { line: number; col: number }): QueryEngineCallResolution | null;
   resolveMemberCandidates(position: { line: number; col: number }, memberExpression: string, memberName: string): ViewerV2Symbol[];
@@ -150,31 +152,42 @@ function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
   return out;
 }
 
-function findCallContextFromLeft(left: string): { name: string; argIndex: number; argCount: number } | null {
-  type CallFrame = {
-    name: string | null;
-    commaCount: number;
-    hasAnyArgToken: boolean;
-  };
-  const frames: CallFrame[] = [];
+function findCallOpenParenCol(lineText: string, fromCol: number): number | null {
+  let index = Math.max(0, fromCol - 1);
+  while (index < lineText.length) {
+    const ch = lineText[index];
+    const next = lineText[index + 1] || "";
+    if (/\s/.test(ch)) {
+      index += 1;
+      continue;
+    }
+    if (ch === "/" && next === "/") return null;
+    if (ch === "/" && next === "*") {
+      const end = lineText.indexOf("*/", index + 2);
+      if (end < 0) return null;
+      index = end + 2;
+      continue;
+    }
+    return ch === "(" ? index + 1 : null;
+  }
+  return null;
+}
+
+function findMatchingCloseParenCol(lineText: string, openCol: number): number | null {
+  let depth = 0;
   let inString = false;
-  let stringQuote = "";
+  let quote = "";
   let escaped = false;
   let inLineComment = false;
   let inBlockComment = false;
-
-  for (let i = 0; i < left.length; i += 1) {
-    const ch = left[i];
-    const next = left[i + 1] || "";
-
-    if (inLineComment) {
-      if (ch === "\n") inLineComment = false;
-      continue;
-    }
+  for (let index = Math.max(0, openCol - 1); index < lineText.length; index += 1) {
+    const ch = lineText[index];
+    const next = lineText[index + 1] || "";
+    if (inLineComment) break;
     if (inBlockComment) {
       if (ch === "*" && next === "/") {
         inBlockComment = false;
-        i += 1;
+        index += 1;
       }
       continue;
     }
@@ -187,169 +200,76 @@ function findCallContextFromLeft(left: string): { name: string; argIndex: number
         escaped = true;
         continue;
       }
-      if (ch === stringQuote) {
+      if (ch === quote) {
         inString = false;
-        stringQuote = "";
+        quote = "";
       }
       continue;
     }
     if (ch === "/" && next === "/") {
       inLineComment = true;
-      i += 1;
       continue;
     }
     if (ch === "/" && next === "*") {
       inBlockComment = true;
-      i += 1;
+      index += 1;
       continue;
     }
     if (ch === "\"" || ch === "'") {
       inString = true;
-      stringQuote = ch;
+      quote = ch;
       escaped = false;
       continue;
     }
     if (ch === "(") {
-      if (frames.length > 0) {
-        frames[frames.length - 1].hasAnyArgToken = true;
-      }
-      const before = left.slice(0, i).trimEnd();
-      const nameMatch = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(before);
-      frames.push({
-        name: nameMatch ? nameMatch[1] : null,
-        commaCount: 0,
-        hasAnyArgToken: false,
-      });
+      depth += 1;
       continue;
     }
     if (ch === ")") {
-      if (frames.length > 0) frames.pop();
-      continue;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) return index + 1;
     }
-    if (frames.length === 0) continue;
-    const active = frames[frames.length - 1];
-    if (ch === ",") {
-      active.commaCount += 1;
-      continue;
-    }
-    if (!/\s/.test(ch)) {
-      active.hasAnyArgToken = true;
-    }
-  }
-
-  for (let i = frames.length - 1; i >= 0; i -= 1) {
-    const frame = frames[i];
-    if (!frame.name) continue;
-    const argIndex = frame.commaCount;
-    const argCount = frame.hasAnyArgToken ? frame.commaCount + 1 : 0;
-    if (!frame.hasAnyArgToken && frame.commaCount === 0) {
-      return { name: frame.name, argIndex: 0, argCount: 0 };
-    }
-    return { name: frame.name, argIndex: Math.max(0, argIndex), argCount: Math.max(0, argCount) };
   }
   return null;
 }
 
-function findCallContext(line: string, col: number): { name: string; argIndex: number; argCount: number } | null {
-  return findCallContextFromLeft(line.slice(0, Math.max(0, col - 1)));
+function collectIdentifierCallProbeCols(
+  lineText: string,
+  currentCol: number,
+  wordEndCol: number,
+): number[] {
+  const out: number[] = [];
+  const push = (value: number | null | undefined) => {
+    if (!value || value < 1) return;
+    if (!out.includes(value)) out.push(value);
+  };
+
+  // `wordEndCol` is exclusive. Starting from there keeps the immediate `(` visible.
+  const openCol = findCallOpenParenCol(lineText, wordEndCol);
+  const closeCol = openCol ? findMatchingCloseParenCol(lineText, openCol) : null;
+
+  push(closeCol);
+  push(openCol ? openCol + 1 : null);
+  push(wordEndCol + 1);
+  push(currentCol);
+  return out;
 }
 
-function collectCallLeftWindow(
-  lines: string[],
-  line: number,
-  col: number,
-  lookbackLines = 2,
-): string {
-  if (line < 1 || line > lines.length) return "";
-  const startLine = Math.max(1, line - Math.max(0, lookbackLines));
-  const parts: string[] = [];
-  for (let lineNo = startLine; lineNo < line; lineNo += 1) {
-    parts.push(lines[lineNo - 1] || "");
-  }
-  parts.push((lines[line - 1] || "").slice(0, Math.max(0, col - 1)));
-  return parts.join("\n");
-}
-
-function findSameLineCallOpenCol(lineText: string, fromCol: number): number | null {
-  let i = Math.max(0, fromCol - 1);
-  while (i < lineText.length) {
-    const ch = lineText[i];
-    const next = lineText[i + 1] || "";
-    if (/\s/.test(ch)) {
-      i += 1;
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      return null;
-    }
-    if (ch === "/" && next === "*") {
-      const end = lineText.indexOf("*/", i + 2);
-      if (end < 0) return null;
-      i = end + 2;
-      continue;
-    }
-    return ch === "(" ? i + 1 : null;
-  }
-  return null;
-}
-
-function scoreOverloadCandidate(
-  symbol: ViewerV2Symbol,
-  currentFileId: string,
+function resolveWordInfoAtPosition(
+  doc: DocumentIndex,
   position: { line: number; col: number },
-  argCount: number | null,
-  argTypes: Array<string | null> | null | undefined,
-  scopeChain: string[],
-  includeTargets: Set<string>,
-): [number, number, number, number, number, string] {
-  const paramCount = parseParamCountFromSignature(symbol.signature);
-  const countPenalty = argCount === null || paramCount === null
-    ? 0
-    : (paramCount === argCount ? 0 : 100 + Math.abs(paramCount - argCount) * 10);
-
-  let typePenalty = 0;
-  if (argCount !== null && argTypes && argTypes.length > 0) {
-    const signature = String(symbol.signature || "");
-    const open = signature.indexOf("(");
-    const close = signature.lastIndexOf(")");
-    const params = open >= 0 && close > open ? signature.slice(open + 1, close) : "";
-    const paramTypes = splitTopLevelCommaSegments(params)
-      .map((segment) => segment.text.trim())
-      .filter(Boolean)
-      .map((segment) => segment.split(/\s+/).filter(Boolean)[0] || null);
-    if (paramTypes.length !== argTypes.length) {
-      typePenalty = 36;
-    } else {
-      for (let i = 0; i < argTypes.length; i += 1) {
-        typePenalty += typeDistance(paramTypes[i], argTypes[i]);
-      }
-    }
+  explicitName?: string,
+): { word: string; startCol: number; endCol: number } | null {
+  const actualWord = getWordAtPosition(doc, position.line, position.col);
+  if (actualWord && (!explicitName || actualWord.word === explicitName)) {
+    return actualWord;
   }
-
-  const scopeDistance = scopeChain.includes(String(symbol.scopeId || ""))
-    ? scopeChain.indexOf(String(symbol.scopeId || ""))
-    : Number.MAX_SAFE_INTEGER;
-  const locality = symbol.fileId === "__builtin__"
-    ? 3
-    : symbol.fileId === currentFileId
-      ? 0
-      : includeTargets.has(symbol.fileId)
-        ? 1
-        : 2;
-  const lineDistance = Math.abs(symbol.range.start.line - position.line);
-  return [countPenalty, typePenalty, scopeDistance, locality, lineDistance, symbol.symbolId];
-}
-
-function compareTuple(
-  a: [number, number, number, number, number, string],
-  b: [number, number, number, number, number, string],
-): number {
-  if (a[0] !== b[0]) return a[0] - b[0];
-  if (a[1] !== b[1]) return a[1] - b[1];
-  if (a[2] !== b[2]) return a[2] - b[2];
-  if (a[3] !== b[3]) return a[3] - b[3];
-  if (a[4] !== b[4]) return a[4] - b[4];
-  return a[5].localeCompare(b[5]);
+  if (!explicitName) return actualWord;
+  return {
+    word: explicitName,
+    startCol: position.col,
+    endCol: position.col + explicitName.length,
+  };
 }
 
 function buildQueryEngine(
@@ -360,11 +280,14 @@ function buildQueryEngine(
   const {
     doc,
     includeTargets,
+    analysisOverlay,
     includeLookup,
     identifierResolverContext,
     knownFileIds,
     knownFiles,
   } = requestContext;
+  const overlaySymbolsById = analysisOverlay.overlaySymbolsById;
+  const overlaySymbolsByName = analysisOverlay.overlaySymbolsByName;
 
   const resolveIncludeTarget = (
     position: { line: number; col: number },
@@ -407,42 +330,35 @@ function buildQueryEngine(
   };
 
   const rankOverloads: QueryEngine["rankOverloads"] = (candidates, position, argCount, argTypes) => {
-    const scopeChain = getRequestScopeChain(requestContext, position.line);
-    return [...candidates].sort((a, b) => compareTuple(
-      scoreOverloadCandidate(a, fileId, position, argCount, argTypes, scopeChain, includeTargets),
-      scoreOverloadCandidate(b, fileId, position, argCount, argTypes, scopeChain, includeTargets),
-    ));
+    return sortOverloads(candidates, {
+      currentFileId: fileId,
+      currentLine: position.line,
+      scopeChain: getRequestScopeChain(requestContext, position.line),
+      includeTargets,
+    }, argCount, argTypes);
   };
 
   const resolveCall: QueryEngine["resolveCall"] = (position) => {
     const context = routeQueryContext(doc, position);
     if (context.kind === "Comment") return null;
-    let resolvedCall = findCallContext(context.lineText, position.col)
-      || findCallContext(context.lineText, position.col + 1);
-    if (!resolvedCall) {
-      const openCol = findSameLineCallOpenCol(context.lineText, position.col);
-      if (openCol) {
-        resolvedCall = findCallContext(context.lineText, openCol + 1);
-      }
-    }
-    if (!resolvedCall) {
-      const right = context.lineText.slice(Math.max(0, position.col - 1));
-      const nextLine = doc.lines[position.line] || "";
-      const nextLineOpen = /^(\s*)\(/.exec(nextLine);
-      if (/^\s*$/.test(right) && nextLineOpen && position.line < doc.lines.length) {
-        const nextCol = nextLineOpen[1].length + 2;
-        resolvedCall = findCallContextFromLeft(
-          collectCallLeftWindow(doc.lines, position.line + 1, nextCol, 3),
-        );
-      }
-    }
-    if (!resolvedCall) {
-      resolvedCall = findCallContextFromLeft(
-        collectCallLeftWindow(doc.lines, position.line, position.col + 1, 3),
-      );
-    }
+    const scopeChain = getRequestScopeChain(requestContext, position.line);
+    const resolvedCall = inferCallArgumentsAtPosition({
+      doc,
+      line: position.line,
+      col: position.col,
+      symbols: doc.symbols,
+      scopeChain,
+      context: {
+        store,
+        doc,
+        typeSet: requestContext.knownTypeSet,
+      },
+    });
     if (!resolvedCall) return null;
     const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === resolvedCall.name);
+    const overlay = (overlaySymbolsByName.get(resolvedCall.name) || [])
+      .filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic")
+      .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol));
     const project = store.getProjectSymbolsByName(resolvedCall.name)
       .filter((symbol) => (
         (symbol.kind === "function" || symbol.kind === "intrinsic")
@@ -450,24 +366,32 @@ function buildQueryEngine(
         && isSymbolVisibleInIncludeTargets(symbol, includeTargets)
         && isSymbolActive(symbol)
       ));
-    const candidates = dedupeBySignature([...local.filter(isSymbolActive), ...project]);
-    const scopeChain = getRequestScopeChain(requestContext, position.line);
-    const argTypes = inferCallArgTypes(context.lineText, position.col, doc.symbols, position.line, scopeChain, {
-      store,
-      doc,
-      typeSet: requestContext.knownTypeSet,
-    });
-    const ranked = rankOverloads(candidates, position, resolvedCall.argCount, argTypes);
+    const candidates = dedupeBySignature([...local.filter(isSymbolActive), ...overlay, ...project]);
+    const ranked = rankOverloads(candidates, position, resolvedCall.argCount, resolvedCall.argTypes);
     return {
       call: {
         ...resolvedCall,
         lineText: context.lineText,
       },
-      argTypes,
+      argTypes: resolvedCall.argTypes,
       candidates,
       ranked,
       best: ranked[0] || null,
     };
+  };
+
+  const resolveCallAtIdentifier: QueryEngine["resolveCallAtIdentifier"] = (position, explicitName) => {
+    const context = routeQueryContext(doc, position);
+    if (context.kind === "Comment") return null;
+    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
+    if (!wordInfo) return null;
+    const probeCols = collectIdentifierCallProbeCols(context.lineText, position.col, wordInfo.endCol);
+    for (const probeCol of probeCols) {
+      const candidate = resolveCall({ line: position.line, col: probeCol });
+      if (!candidate || candidate.call.name !== wordInfo.word) continue;
+      return candidate;
+    }
+    return null;
   };
 
   const resolveIdentifierCandidates: QueryEngine["resolveIdentifierCandidates"] = (position, explicitName) => {
@@ -491,9 +415,7 @@ function buildQueryEngine(
       }];
     }
 
-    const wordInfo = explicitName
-      ? { word: explicitName, startCol: position.col, endCol: position.col + explicitName.length }
-      : getWordAtPosition(doc, position.line, position.col);
+    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
     if (!wordInfo) return [];
     const word = wordInfo.word;
 
@@ -509,17 +431,22 @@ function buildQueryEngine(
     const binding = resolveIdentifierBinding(requestContext, word, position.line, identifierResolverContext).binding;
     const merged = [
       ...doc.symbols.filter((symbol) => symbol.name === word && isSymbolActive(symbol)),
+      ...(overlaySymbolsByName.get(word) || [])
+        .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol)),
       ...store.getProjectSymbolsByName(word)
         .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol)),
     ];
     if (binding?.symbolId) {
-      const preferred = store.getProjectSymbolById(binding.symbolId) || doc.symbols.find((item) => item.symbolId === binding.symbolId) || null;
+      const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
+        || overlaySymbolsById.get(binding.symbolId)
+        || store.getProjectSymbolById(binding.symbolId)
+        || null;
       if (preferred) {
         merged.unshift(preferred);
       }
     }
 
-    const callResolution = resolveCall(position);
+    const callResolution = resolveCallAtIdentifier(position, word);
     if (callResolution && callResolution.call.name === word) {
       const callable = merged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
       if (callable.length > 0) {
@@ -570,6 +497,7 @@ function buildQueryEngine(
       return routeQueryContext(doc, position);
     },
     resolveIncludeTarget,
+    resolveCallAtIdentifier,
     resolveIdentifierCandidates,
     resolveCall,
     resolveMemberCandidates,
@@ -585,8 +513,12 @@ function buildQueryEngine(
   };
 }
 
-export function createQueryEngineSync(store: IndexStore, fileId: string): QueryEngine | null {
-  const requestContext = createIntelliSenseRequestContext(store, fileId);
+export function createQueryEngineSync(
+  store: IndexStore,
+  fileId: string,
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null,
+): QueryEngine | null {
+  const requestContext = createIntelliSenseRequestContext(store, fileId, analysisOverlay);
   if (!requestContext) return null;
   return buildQueryEngine(store, fileId, requestContext);
 }
@@ -594,10 +526,15 @@ export function createQueryEngineSync(store: IndexStore, fileId: string): QueryE
 export async function createQueryEngine(
   store: IndexStore,
   fileId: string,
-  control?: RequestControl,
+  options?: RequestControl | {
+    control?: RequestControl;
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+  },
 ): Promise<QueryEngine | null> {
+  const control = options && "throwIfCanceled" in options ? options : options?.control;
+  const analysisOverlay = options && "throwIfCanceled" in options ? null : (options?.analysisOverlay || null);
   control?.throwIfCanceled("query-engine:start");
-  const requestContext = createIntelliSenseRequestContext(store, fileId);
+  const requestContext = createIntelliSenseRequestContext(store, fileId, analysisOverlay);
   if (!requestContext) return null;
   await control?.yieldCheckpoint("query-engine:prepared");
   control?.throwIfCanceled("query-engine:build");

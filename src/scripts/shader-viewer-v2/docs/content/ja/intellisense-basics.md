@@ -30,8 +30,12 @@ order: 10
 
 - ファイルオープンは常に先に完了します。高精度な include-aware 解析が終わる前でもエディタはすぐ使えます。
 - 高精度モードでは、アクティブファイルの高精度プリプロセススナップショットをバックグラウンドで先に準備できます。
-- Hover / completion / signature help はこの準備を待ちません。
-- `F12` / `Shift+F12` は fast-local truth だと誤った場所へ飛ぶ可能性がある場合だけ、短いポップアップを出して高精度スナップショットを待ちます。
+- Hover / completion / signature help は fast 結果を先に返しつつ、裏で precise 追跡を続ける progressive フローになりました。
+  - fast 結果が先に出た場合は、ポップアップの近くに現在の追跡状態が表示されます。
+  - 後から precise 結果が準備できたら、同じインタラクションを再トリガーしてより正確な結果に置き換えます。
+  - precise ルートを使えなかった場合は、現在の結果を保ったまま状態表示が `Fast モード` で確定します。
+- `F12` / `Shift+F12` は enhanced accuracy mode が有効なときだけ precise ナビゲーションを優先し、必要な場合は短いポップアップを出して高精度スナップショットを待ちます。
+- enhanced accuracy mode が無効なときは Hover / completion / signature help / definition / references のすべてが意図的に fast ルートを使い、この場合は fallback 扱いになりません。
 - Highlight パネルの `バックグラウンド精密準備` で open/edit 後の自動準備を切り替えられます。
 
 ## 定義/参照ナビゲーションが安定する3条件

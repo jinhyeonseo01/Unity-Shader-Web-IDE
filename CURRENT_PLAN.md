@@ -166,6 +166,18 @@ status: ready
   - `workbench-pages-session.ts` and `workbench-pages-actions.ts` now build route/share URLs from the current window origin, so localize/copy-link/page navigation stay on `localhost` instead of jumping to the canonical site origin
 - Workspace ZIP export is restored:
   - `workspace-runtime-transfer.ts` now builds export archives through `buildWorkspaceZipBytes(...)`, so Workspaces export downloads the current virtual workspace instead of crashing on an invalid candidate-collection call
+- Interactive call-site symbol resolution is now shared across hover, definition, and references:
+  - the callee-adjacent call probe now lives in `query-engine.ts`, so completed call tokens such as `GetMainLight(inputData, shadowMask, aoFactor)` resolve overload-aware identifier candidates through one shared helper instead of hover-only special casing
+  - `hover-resolver.ts` now consumes the same query-engine helper instead of keeping a private probe path
+  - `tools/check-ls-worker.fixture.ts` now covers hover, definition, and references against the same synthetic included `GetMainLight` overload set
+- Interactive overload ranking is now type-aware as well as arg-count-aware:
+  - `implicit-cast-heuristics.ts` is the shared worker-local numeric conversion heuristic for overload scoring and expression-result promotion
+  - `inferExpressionTypeAtLine(...)` now resolves lightweight constructor calls, binary arithmetic/comparison, ternary expressions, and include-reachable function returns well enough to drive overload choice in hover/definition/reference/diagnostics
+  - query-engine overload scoring now parses qualifier-bearing signatures through the shared signature parser instead of ad-hoc first-token extraction, so signatures like `in half value` and `const float3 value` rank correctly
+  - current precise-navigation accuracy still stops at the active live document plus already-open reachable documents; unopened generated project symbols remain index-backed under the live define set and are tracked as deferred follow-up work
+  - interactive call extraction now recovers the enclosing call from document source spans instead of line-local cursor slices, so completed call identifiers and multiline calls can rank from the full argument list when a matching `)` exists
+  - same-arity overload ranking now compares `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`, so known user-defined/object mismatches beat locality and line-distance tie-breaks
+  - `tools/check-ls-worker.fixture.ts` now covers the reduced `LightingPhysicallyBased(...)` single-line and multiline regressions across hover, definition, references, and signature help ordering
 - Browser runtime validation for the post-split `/ide*` surfaces is closed on `http://localhost:4321`:
   - verified `/ide/?svv2Trace=1` boot, open-first `Lit.shader`, precise `F12` into `LitForwardPass.hlsl`, Workspaces localize/copy-link/export, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
   - the remaining local preview noise is the known `404 /api/site-counter` on static `pnpm preview`, which is not treated as an `/ide*` runtime blocker
@@ -192,6 +204,18 @@ status: ready
   - downstream semantic-token and diagnostics integration
 - Diagnostics hot-path caches now reuse masked-line/semantic-line inputs per document version and reuse undefined-identifier candidate lookups within a run.
 - Reachable-name cache keys now include source-hash/project-revision inputs so reconfigure/include-graph changes cannot serve stale visibility results.
+- Interactive accuracy routing and fallback metadata are now unified across Monaco, LS protocol, and worker runtime:
+  - `hover`, `completion`, and `signature help` now silently try the precise route first, then return fast results with `analysisRoute`, `isFallback`, and optional `fallbackReason` metadata when precise readiness cannot be used
+  - `definition` and `references` stay blocking precise-only while enhanced accuracy mode is on, but intentionally use fast results with non-fallback metadata when that mode is off
+- Progressive fast+precise interactive UI is now landed on the main thread without changing worker/protocol shape:
+  - hover/completion/signature help use immediate fast-or-precise results plus optional background precise replay
+  - repo-owned attached status overlay now shows pending precise tracking, `빠른 모드`, or `정밀 모드`
+  - completion upgrade keeps precise results first while preserving fast-only discovery extras
+  - definition/references still consume route metadata without user-visible route/status UI
+- Precise interactive overlay priming is now landed for reachable include context without changing generated schema:
+  - `AnalysisContextOverlay` now carries `extraReachableFileIds` / `extraMacros` through the interactive request path
+  - the main thread can prime precise snapshots for reachable include files under the current live define set
+  - worker request-context/query-engine resolution now prefers overlay symbols ahead of project-index symbols when that overlay is present
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -205,12 +229,15 @@ status: ready
 
 ## Next Execution Point
 
-1. Keep post-hardening schema-4.0 identity cleanup deferred unless new evidence justifies wider churn:
-   - do not reopen field renames, public optionality tightening, or constructor/type-call modeling without a new compatibility-aware tranche
-   - continue treating the landed validator/source-check/generator hardening as the current schema-4.0 contract baseline
-2. Resume the remaining lower-priority UI/data cleanup candidates when the next non-schema tranche starts:
-   - `src/scripts/shader-viewer-v2/i18n.ts`
+1. Reuse the now-stable overload contract instead of reopening the worker-only ranking tranche:
+   - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
+   - keep that sharing scoped to existing worker/runtime/generator helpers without widening LS protocol or generated schema
+2. Make `Find References` more explicitly hybrid now that the seed overload decision is stable:
+   - keep current-file refs live and merge open-document refs before falling back to persisted project refs
+   - then make references collection prefer live refs for open docs and persisted refs only for unopened project files
+3. Keep the new interactive accuracy routing contract stable while resolver sharing and hybrid references land:
+   - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
+   - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
+4. Resume lower-priority UI/data cleanup only after the resolver-sharing and references follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
-3. Keep wrapped runtime tracing as an opt-in debug surface:
-   - preserve the single wrapped control path and high-signal event policy
-   - only add a visible UI toggle later if real debugging frequency justifies the extra surface
+   - `src/scripts/shader-viewer-v2/i18n.ts`

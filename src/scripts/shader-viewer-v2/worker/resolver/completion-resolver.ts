@@ -1,4 +1,4 @@
-import type { ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2CompletionItem, ViewerV2Symbol } from "../../types";
 import { HLSL_INTRINSIC_NAMES } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
@@ -241,9 +241,13 @@ export async function resolveCompletions(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2CompletionItem[]> {
   control?.throwIfCanceled("completion:start");
-  const engine = await createQueryEngine(store, fileId, control);
+  const engine = await createQueryEngine(store, fileId, {
+    control,
+    analysisOverlay: options?.analysisOverlay || null,
+  });
   if (!engine) return [];
   await control?.yieldCheckpoint("completion:engine-ready");
   const doc = engine.doc;

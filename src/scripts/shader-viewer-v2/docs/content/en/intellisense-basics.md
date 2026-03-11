@@ -30,8 +30,12 @@ At first you may only see lexical highlighting; after symbols hydrate, cross-fil
 
 - Opening a file stays open-first. The editor becomes usable before precise include-aware analysis finishes.
 - In precise mode, the IDE can warm a precise preprocess snapshot in background for the active file.
-- Hover, completion, and signature help do not wait for that warm-up.
-- `F12` / `Shift+F12` may briefly show an accuracy popup and wait for the precise snapshot when fast-local truth could jump to the wrong place.
+- Hover, completion, and signature help now run as fast-first progressive interactions.
+  - If the fast result appears first, the IDE shows a small attached status overlay while precise tracking continues.
+  - If a precise result becomes available later, Monaco retriggers the interaction and replaces the visible result with the more accurate payload.
+  - If the precise route cannot be used, the current result stays visible and the status overlay settles on `Fast mode`.
+- `F12` / `Shift+F12` still prefer precise navigation when enhanced accuracy mode is on, and may briefly show an accuracy popup while waiting.
+- If enhanced accuracy mode is off, hover/completion/signature help/definition/references all use the fast route intentionally without treating it as fallback.
 - The Highlight panel exposes `Background Precise Preparation` if you want the warm-up to happen automatically after open/edit.
 
 ## Three conditions for reliable definition/reference navigation

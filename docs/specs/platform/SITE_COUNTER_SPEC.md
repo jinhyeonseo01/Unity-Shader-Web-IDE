@@ -1,8 +1,8 @@
 ---
 title: Site Counter Spec
 description: Cloudflare Pages + D1 site-wide counter contract.
-updated: 2026-03-09
-spec_version: 4
+updated: 2026-03-12
+spec_version: 5
 ---
 
 # Site Counter Spec
@@ -15,7 +15,9 @@ spec_version: 4
 - UI/runtime surfaces:
   - `src/layouts/DocsLayout.astro` (sidebar counter UI + fetch)
   - `src/scripts/shader-viewer-v2/ui/layout.ts` (IDE topbar counter text mount point)
-  - `src/scripts/shader-viewer-v2/bootstrap.ts` (IDE route counter fetch + topbar text update)
+  - `src/scripts/shader-viewer-v2/ui/topbar-counter.ts` (IDE topbar counter fetch + formatting + failure fallback)
+  - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts` (IDE boot-time refresh trigger)
+  - `src/scripts/shader-viewer-v2/bootstrap.ts` (composition-root wiring of the refresh helper into startup flow)
   - `src/styles/shader-viewer-v2.css` (IDE topbar counter style)
 
 ## 2. Behavior Contract
@@ -69,6 +71,9 @@ HTTP behavior:
 - Labels are localized via `src/lib/i18n-text.ts`.
 - IDE routes (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) call the same API in background to count visits.
 - IDE topbar right group shows plain text in English format: `total: <n> today: <n>`.
+- IDE helper behavior is intentionally soft-fail:
+  - it first renders placeholder text `total: - today: -`
+  - on fetch failure it keeps that placeholder and does not surface an error popup because the counter is non-critical UX
 
 ## 7. Operational Guardrails
 
@@ -78,7 +83,8 @@ When policy changes, update these together:
 2. `tools/sql/cloudflare-d1-site-counter.sql`
 3. `src/layouts/DocsLayout.astro`
 4. `src/scripts/shader-viewer-v2/ui/layout.ts`
-5. `src/scripts/shader-viewer-v2/bootstrap.ts`
-6. `src/styles/shader-viewer-v2.css`
-7. `src/lib/i18n-text.ts`
-8. `README.md`
+5. `src/scripts/shader-viewer-v2/ui/topbar-counter.ts`
+6. `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+7. `src/styles/shader-viewer-v2.css`
+8. `src/lib/i18n-text.ts`
+9. `README.md`

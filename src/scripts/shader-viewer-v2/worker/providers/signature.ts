@@ -1,4 +1,4 @@
-import type { ViewerV2SignatureHelp } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2SignatureHelp } from "../../types";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { resolveSignatureHelp } from "../resolver/signature-resolver";
@@ -8,6 +8,7 @@ export async function provideSignatureHelp(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2SignatureHelp | null> {
-  return resolveSignatureHelp(store, fileId, position, control);
+  return resolveSignatureHelp(store, fileId, position, control, options);
 }

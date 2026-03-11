@@ -5,6 +5,61 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Completed the interactive overload-ranking accuracy hardening tranche without changing LS protocol or generated schema:
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts` now resolves interactive calls from document-aware enclosing-call spans via `inferCallArgumentsAtPosition(...)`, so completed call identifiers and multiline calls rank from the full argument list whenever a matching `)` is recoverable
+  - `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts` now defines the settled same-arity ranking tuple as `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`
+  - `src/scripts/shader-viewer-v2/worker/semantic/expression-type.ts` now uses the same strong-mismatch/unknown-evidence policy for nested function-call return inference instead of flat numeric distance only
+  - `src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics.ts` now keeps safe numeric scalar-to-vector broadcast in the numeric-cost bucket instead of treating every scalar/vector shape difference as an automatic strong mismatch
+  - `tools/check-ls-worker.fixture.ts` now carries a reduced `LightingPhysicallyBased(...)` single-line + multiline regression that asserts hover/definition/references/signature-help choose and order the BRDFData overload ahead of the nearby same-arity wrong overload
+  - the same fixture file now also guards scalar-to-vector broadcast ranking so `SelectBroadcast(half(1))` prefers the `float3` overload over a nearby `int3` overload
+  - revalidated with `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and `node tools/check-hlsl-parser.mjs`
+- Reprioritized the next IntelliSense tranche around overload accuracy instead of low-risk UI cleanup:
+  - updated `TODOS.md` so the active work item is now the interactive `LightingPhysicallyBased(...)` overload-ranking regression, with validation expected in `tools/check-ls-worker.fixture.ts`
+  - added deferred backlog entries for:
+    - sharing the finalized overload-selection algorithm with parser/runtime + generator call resolution
+    - making `Find References` prefer live refs for open docs and persisted refs only for unopened project files
+  - updated `CURRENT_PLAN.md` and `DECISIONS.md` so overload-accuracy-first sequencing is the current recorded execution point
+- Implemented progressive fast+precise interactive UI for hover/completion/signature help without widening worker protocol or generated schema:
+  - added `beginProgressiveInteractiveAccuracy(...)` in `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts` so hover/completion/signature help can return immediate fast-or-precise decisions plus an optional background precise-upgrade promise, while definition/references keep the blocking one-shot path
+  - added `src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts` for per-kind session identity, stale-session validation, prepared precise replay payloads, and last-payload tracking
+  - added `src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts` plus new CSS/i18n keys for the repo-owned attached status overlay (`pending precise`, `빠른 모드`, `정밀 모드`)
+  - rewired `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts` so:
+    - hover is progressive in all contexts and later precise results replace the visible hover
+    - completion is progressive in editable context only and later precise results merge as `precise-first + fast-only extras`
+    - signature help is progressive in all contexts and later precise results replace the visible help
+    - inline fallback note/badge/documentation injection is retired in favor of the attached status overlay
+  - refreshed the canonical/runtime/help docs to record the new progressive contract and updated `tools/check-intellisense-v2.mjs` source checks for the new helper files and overlay keys
+  - revalidated with `node tools/check-intellisense-v2.mjs`, `pnpm check:intellisense-v2`, and `pnpm build`
+- Audited the canonical runtime/platform specs against the current implementation and tightened stale ownership/contract wording without changing behavior:
+  - updated `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` to clarify the current one-shot interactive provider contract, consolidate the shared `InteractiveAccuracyHint` / `AnalysisContextOverlay` payload shapes, and make the “metadata-only for definition/references” display rule explicit
+  - updated `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` to reflect actual overlay priming behavior more precisely, including the fact that overlay-readiness is only a separate gate when `extraReachableFileIds` exist and that `extraMacros` alone do not create a second readiness state
+  - updated `docs/specs/PROJECT_STRUCTURE.md` to include the now-real runtime helpers `ui/topbar-counter.ts` and `viewer/loading-status.ts`
+  - updated `docs/specs/platform/SITE_COUNTER_SPEC.md` so the IDE counter ownership matches the current `ui/topbar-counter.ts` + `startup-flow.ts` structure instead of attributing fetch behavior directly to `bootstrap.ts`
+  - revalidated with `node tools/check-intellisense-v2.mjs`
+- Formalized the post-refresh interactive accuracy flow in the canonical specs:
+  - expanded `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` with the main-thread interactive request/response sequence, result-envelope contract, and explicit `interactiveAccuracy` / `AnalysisContextOverlay` request shapes
+  - expanded `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` with overlay-priming semantics, request-local overlay cache/fingerprint rules, and trigger-based precise/fallback routing flow
+  - updated `docs/specs/SPEC_INDEX.md` timestamp so the canonical map reflects the latest runtime spec refresh
+  - revalidated with `node tools/check-intellisense-v2.mjs`
+- Refreshed interactive accuracy routing and fallback metadata across Monaco, LS protocol, and worker runtime:
+  - added shared interactive metadata/envelope types in `src/scripts/shader-viewer-v2/types.ts` and `src/scripts/shader-viewer-v2/ls/protocol.ts` so hover/completion/signature help/definitions/references now return `{ data, meta }` with `analysisRoute`, `isFallback`, and optional `fallbackReason`
+  - added `ensureInteractiveAccuracyReady(...)` in `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`, kept `ensureNavigationReady(...)` as the definition/reference wrapper, and changed enhanced-accuracy-off behavior to intentional fast routing instead of fallback
+  - added precise interactive overlay priming plus `AnalysisContextOverlay` plumbing for `extraReachableFileIds` / `extraMacros`, wired through request-context/query-engine/provider paths and precise preprocess snapshot computation
+  - updated `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts` so hover/completion/signature help inject localized fallback copy on the main thread only and emit route/fallback runtime traces per interactive request
+  - updated `src/scripts/shader-viewer-v2/i18n.ts`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, and `/ide/docs` IntelliSense help docs to record the new precise-first silent fallback policy
+  - expanded `tools/check-ls-worker.fixture.ts` and `tools/check-intellisense-v2.mjs`, then revalidated with `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and `pnpm check:intellisense-v2`
+- Added heuristic typed overload ranking to the shared interactive resolution path without changing LS protocol or generated schema:
+  - added `src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics.ts` as the shared numeric conversion and expression-promotion module for overload scoring
+  - extended `src/scripts/shader-viewer-v2/worker/semantic/expression-type.ts` so expression typing can resolve lightweight constructor calls, binary arithmetic/comparison, ternary expressions, swizzles/member fields, and include-reachable function returns for overload ranking
+  - updated `query-engine.ts`, `overload-resolver.ts`, and diagnostics call checking to consume the shared `typeDistance(...)` heuristic
+  - tightened query-engine scoring to parse qualifier-bearing signatures through `parseParamTypesFromSignature(...)` instead of ad-hoc first-token extraction
+  - expanded `tools/check-ls-worker.fixture.ts` with implicit-promotion assertions plus typed-overload definition coverage using qualifier-bearing signatures
+  - revalidated with `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and `node tools/check-hlsl-parser.mjs`
+- Unified interactive call-site overload resolution across hover, definition, and references:
+  - moved the callee-token call probe into `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`, so completed call identifiers recover the adjacent `(` from the exclusive identifier end column and reuse one overload-aware candidate path
+  - updated `src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts` to consume that shared query-engine helper instead of keeping a private probe implementation
+  - expanded `tools/check-ls-worker.fixture.ts` with a synthetic `GetMainLight(inputData, shadowMask, aoFactor)` regression that asserts matching-overload behavior across hover, definition, and references rather than hover alone
+  - revalidated with `node tools/check-ls-worker.mjs` and `node tools/check-intellisense-v2.mjs`
 - Landed the schema-4.0 identity hardening tranche without changing public field names, public optionality, or schema version:
   - updated `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` and `hlsl-parser-usage.ts` so macro symbols receive `signatureHash` at creation time and `call` refs are skipped when the resolved target is non-callable
   - updated `tools/generate-shader-viewer-index-v2.mjs` so fallback semantic scan macro symbols receive `signatureHash`, callable lookup includes macros, old persisted bad call refs are sanitized, and constructor/cast-like variable-call anomalies are dropped instead of reserialized
@@ -397,3 +452,7 @@ Record future cycle results here from this point onward.
   - strengthened `pnpm check:seo-indexability`, which now passes on the new `dist/**` output (`80 sitemap URLs checked`)
 - Discovered and deferred a separate validation issue:
   - `pnpm check` / `pnpm exec astro check` currently fail during `astro sync` on this Windows environment with `GenerateContentTypesError: spawn EPERM`
+- Refreshed the canonical IntelliSense runtime spec for the hardened query-engine flow:
+  - documented `IntelliSenseRequestContext` composition, request-local overlay reachability, and the async/sync `createQueryEngine*` construction contract
+  - documented `resolveCall`, `resolveCallAtIdentifier`, and `resolveIdentifierCandidates` branch order, including completed-call probe recovery and synthetic include-target resolution
+  - clarified the overload-ranking flow so same-arity evidence, strong mismatches, unknown evidence, and numeric scalar-to-vector broadcast are described in the spec the same way the worker now behaves

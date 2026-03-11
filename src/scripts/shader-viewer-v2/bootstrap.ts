@@ -1031,6 +1031,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     editorDocument: editorDocumentController,
     modelLifecycle: modelLifecycleController,
     highlight: {
+      beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
+        highlightController.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
+      ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
+        highlightController.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
       ensureNavigationReady: (fileId, cancelToken) => highlightController.ensureNavigationReady(fileId, cancelToken),
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
     },

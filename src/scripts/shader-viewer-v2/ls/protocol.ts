@@ -1,13 +1,19 @@
 import type {
   Range,
+  ViewerV2AnalysisContextOverlay,
   ViewerV2Binding,
   ViewerV2CompletionItem,
+  ViewerV2CompletionsResult,
   ViewerV2Diagnostic,
   ViewerV2DomainKind,
   ViewerV2Hover,
+  ViewerV2HoverResult,
+  ViewerV2InteractiveMeta,
   ViewerV2Location,
+  ViewerV2LocationsResult,
   ViewerV2OutlineItem,
   ViewerV2SignatureHelp,
+  ViewerV2SignatureHelpResult,
   ViewerV2Symbol,
   ViewerV2Reference,
   ViewerV2TypeRef,
@@ -54,12 +60,24 @@ export type LSDocumentSnapshot = {
   version: number;
 };
 
+export type LSInteractiveAccuracyHint = ViewerV2InteractiveMeta & {
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+};
+
 export type LSPrecisePreprocessSnapshotPayload = {
   fileId: string;
   version: number;
   analysisKey: string;
   sourceHash: string;
   snapshot: PersistedPrecisePreprocessSnapshot;
+};
+
+export type LSComputePrecisePreprocessSnapshotPayload = {
+  fileId: string;
+  analysisKey: string;
+  documentSnapshot?: LSDocumentSnapshot;
+  progressToken?: string | null;
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
 };
 
 export type LSRequestMap = {
@@ -149,28 +167,28 @@ export type LSRequestMap = {
     result: { ok: true };
   };
   computePrecisePreprocessSnapshot: {
-    payload: { fileId: string; analysisKey: string; documentSnapshot?: LSDocumentSnapshot; progressToken?: string | null };
+    payload: LSComputePrecisePreprocessSnapshotPayload;
     result: LSPrecisePreprocessSnapshotPayload;
   };
   getCompletions: {
-    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
-    result: ViewerV2CompletionItem[];
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot; interactiveAccuracy?: LSInteractiveAccuracyHint };
+    result: ViewerV2CompletionsResult;
   };
   getHover: {
-    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
-    result: ViewerV2Hover | null;
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot; interactiveAccuracy?: LSInteractiveAccuracyHint };
+    result: ViewerV2HoverResult;
   };
   getDefinitions: {
-    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
-    result: ViewerV2Location[];
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot; interactiveAccuracy?: LSInteractiveAccuracyHint };
+    result: ViewerV2LocationsResult;
   };
   getReferences: {
-    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
-    result: ViewerV2Location[];
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot; interactiveAccuracy?: LSInteractiveAccuracyHint };
+    result: ViewerV2LocationsResult;
   };
   getSignatureHelp: {
-    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot };
-    result: ViewerV2SignatureHelp | null;
+    payload: { fileId: string; position: LSPosition; documentSnapshot?: LSDocumentSnapshot; interactiveAccuracy?: LSInteractiveAccuracyHint };
+    result: ViewerV2SignatureHelpResult;
   };
   getDocumentSymbols: {
     payload: { fileId: string };

@@ -1,4 +1,9 @@
-import type { ViewerV2Binding, ViewerV2Symbol, ViewerV2TypeRef } from "../../types";
+import type {
+  ViewerV2AnalysisContextOverlay,
+  ViewerV2Binding,
+  ViewerV2Symbol,
+  ViewerV2TypeRef,
+} from "../../types";
 import { buildIncludeLookup } from "../include-graph-utils";
 import { IndexStore } from "../index-store";
 import type { DocumentIndex } from "../types";
@@ -33,6 +38,12 @@ export type IntelliSenseRequestContext = {
   doc: DocumentIndex;
   includeTargets: Set<string>;
   openIncludeDocuments: DocumentIndex[];
+  analysisOverlay: {
+    input: ViewerV2AnalysisContextOverlay | null;
+    overlayDocuments: DocumentIndex[];
+    overlaySymbolsById: Map<string, ViewerV2Symbol>;
+    overlaySymbolsByName: Map<string, ViewerV2Symbol[]>;
+  };
   includeLookup: ReturnType<typeof buildIncludeLookup>;
   knownFileIds: Set<string>;
   knownFiles: string[];
@@ -46,13 +57,36 @@ export type IntelliSenseRequestContext = {
 export function createIntelliSenseRequestContext(
   store: IndexStore,
   fileId: string,
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null,
 ): IntelliSenseRequestContext | null {
   const doc = store.getDocument(fileId);
   if (!doc) return null;
 
   const includeTargets = collectReachableFileIds(store, fileId);
+  for (const extraFileId of analysisOverlay?.extraReachableFileIds || []) {
+    const normalized = String(extraFileId || "").trim();
+    if (!normalized || normalized === fileId) continue;
+    includeTargets.add(normalized);
+  }
   const openIncludeDocuments = store.getOpenDocuments()
     .filter((openDoc) => openDoc.fileId !== doc.fileId && includeTargets.has(openDoc.fileId));
+  const overlayDocuments = [...new Set(
+    (analysisOverlay?.extraReachableFileIds || [])
+      .map((extraFileId) => String(extraFileId || "").trim())
+      .filter((extraFileId) => !!extraFileId && extraFileId !== doc.fileId),
+  )]
+    .map((extraFileId) => store.getDocument(extraFileId))
+    .filter((overlayDoc): overlayDoc is DocumentIndex => !!overlayDoc);
+  const overlaySymbolsById = new Map<string, ViewerV2Symbol>();
+  const overlaySymbolsByName = new Map<string, ViewerV2Symbol[]>();
+  for (const overlayDoc of overlayDocuments) {
+    for (const symbol of overlayDoc.symbols) {
+      overlaySymbolsById.set(symbol.symbolId, symbol);
+      const byName = overlaySymbolsByName.get(symbol.name) || [];
+      byName.push(symbol);
+      overlaySymbolsByName.set(symbol.name, byName);
+    }
+  }
   const knownFileIds = new Set<string>(store.getConfig().files.map((file) => file.fileId));
   for (const openDoc of store.getOpenDocuments()) {
     knownFileIds.add(openDoc.fileId);
@@ -64,6 +98,12 @@ export function createIntelliSenseRequestContext(
     doc,
     includeTargets,
     openIncludeDocuments,
+    analysisOverlay: {
+      input: analysisOverlay || null,
+      overlayDocuments,
+      overlaySymbolsById,
+      overlaySymbolsByName,
+    },
     includeLookup: buildIncludeLookup(store.getConfig().includeGraph || [], fileId),
     knownFileIds,
     knownFiles: [...knownFileIds],

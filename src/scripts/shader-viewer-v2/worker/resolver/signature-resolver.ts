@@ -1,4 +1,4 @@
-import type { ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2SignatureHelp, ViewerV2Symbol } from "../../types";
 import { IndexStore } from "../index-store";
 import { splitTopLevelCommaSegments } from "../semantic/signature-utils";
 import type { RequestControl } from "../request-control";
@@ -25,9 +25,13 @@ export async function resolveSignatureHelp(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2SignatureHelp | null> {
   control?.throwIfCanceled("signature:start");
-  const engine = await createQueryEngine(store, fileId, control);
+  const engine = await createQueryEngine(store, fileId, {
+    control,
+    analysisOverlay: options?.analysisOverlay || null,
+  });
   if (!engine) return null;
   await control?.yieldCheckpoint("signature:engine-ready");
   const context = engine.getContext(position);

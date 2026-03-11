@@ -10,8 +10,10 @@ import type {
   LSResponse,
 } from "../ls/protocol";
 import type {
+  ViewerV2AnalysisContextOverlay,
   ViewerV2CompletionItem,
   ViewerV2Hover,
+  ViewerV2InteractiveMeta,
   ViewerV2Location,
   ViewerV2OutlineItem,
   ViewerV2SemanticTokens,
@@ -31,36 +33,45 @@ import { provideSemanticTokens } from "./providers/semantic-tokens";
 import { provideSignatureHelp } from "./providers/signature";
 import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
 
+type InteractiveProviderOptions = {
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+};
+
 type InteractiveProviderDeps = {
   provideCompletions: (
     store: IndexStore,
     fileId: string,
     position: LSPosition,
     control?: RequestControl,
+    options?: InteractiveProviderOptions,
   ) => Promise<ViewerV2CompletionItem[]>;
   provideHover: (
     store: IndexStore,
     fileId: string,
     position: LSPosition,
     control?: RequestControl,
+    options?: InteractiveProviderOptions,
   ) => Promise<ViewerV2Hover | null>;
   provideDefinitions: (
     store: IndexStore,
     fileId: string,
     position: LSPosition,
     control?: RequestControl,
+    options?: InteractiveProviderOptions,
   ) => Promise<ViewerV2Location[]>;
   provideReferences: (
     store: IndexStore,
     fileId: string,
     position: LSPosition,
     control?: RequestControl,
+    options?: InteractiveProviderOptions,
   ) => Promise<ViewerV2Location[]>;
   provideSignatureHelp: (
     store: IndexStore,
     fileId: string,
     position: LSPosition,
     control?: RequestControl,
+    options?: InteractiveProviderOptions,
   ) => Promise<ViewerV2SignatureHelp | null>;
   provideDocumentSymbols: (
     store: IndexStore,
@@ -118,6 +129,38 @@ export function createLsWorkerRouter(
     mapEmbeddedToHost,
     ...deps.providers,
   };
+
+  function resolveInteractiveMeta(
+    payload: { interactiveAccuracy?: { analysisRoute?: unknown; isFallback?: unknown; fallbackReason?: unknown } | null },
+  ): ViewerV2InteractiveMeta {
+    const meta = payload.interactiveAccuracy || null;
+    if (!meta) {
+      return {
+        analysisRoute: "fast",
+        isFallback: false,
+      };
+    }
+    return meta.isFallback
+      ? {
+          analysisRoute: meta.analysisRoute === "precise" ? "precise" : "fast",
+          isFallback: true,
+          fallbackReason: meta.fallbackReason === "cancelled" || meta.fallbackReason === "not-ready" || meta.fallbackReason === "error"
+            ? meta.fallbackReason
+            : undefined,
+        }
+      : {
+          analysisRoute: meta.analysisRoute === "precise" ? "precise" : "fast",
+          isFallback: false,
+        };
+  }
+
+  function resolveInteractiveProviderOptions(
+    payload: { interactiveAccuracy?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null } | null },
+  ): InteractiveProviderOptions {
+    return {
+      analysisOverlay: payload.interactiveAccuracy?.analysisOverlay || null,
+    };
+  }
 
   function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
     if (activeRequests.get(id)?.canceled) {
@@ -261,27 +304,72 @@ export function createLsWorkerRouter(
         }
         case "getCompletions": {
           const payload = message.payload;
-          await handleInteractiveRequest(message, (control) => providers.provideCompletions(deps.store, payload.fileId, payload.position, control));
+          await handleInteractiveRequest(message, async (control) => ({
+            items: await providers.provideCompletions(
+              deps.store,
+              payload.fileId,
+              payload.position,
+              control,
+              resolveInteractiveProviderOptions(payload),
+            ),
+            meta: resolveInteractiveMeta(payload),
+          }));
           return;
         }
         case "getHover": {
           const payload = message.payload;
-          await handleInteractiveRequest(message, (control) => providers.provideHover(deps.store, payload.fileId, payload.position, control));
+          await handleInteractiveRequest(message, async (control) => ({
+            hover: await providers.provideHover(
+              deps.store,
+              payload.fileId,
+              payload.position,
+              control,
+              resolveInteractiveProviderOptions(payload),
+            ),
+            meta: resolveInteractiveMeta(payload),
+          }));
           return;
         }
         case "getDefinitions": {
           const payload = message.payload;
-          await handleInteractiveRequest(message, (control) => providers.provideDefinitions(deps.store, payload.fileId, payload.position, control));
+          await handleInteractiveRequest(message, async (control) => ({
+            locations: await providers.provideDefinitions(
+              deps.store,
+              payload.fileId,
+              payload.position,
+              control,
+              resolveInteractiveProviderOptions(payload),
+            ),
+            meta: resolveInteractiveMeta(payload),
+          }));
           return;
         }
         case "getReferences": {
           const payload = message.payload;
-          await handleInteractiveRequest(message, (control) => providers.provideReferences(deps.store, payload.fileId, payload.position, control));
+          await handleInteractiveRequest(message, async (control) => ({
+            locations: await providers.provideReferences(
+              deps.store,
+              payload.fileId,
+              payload.position,
+              control,
+              resolveInteractiveProviderOptions(payload),
+            ),
+            meta: resolveInteractiveMeta(payload),
+          }));
           return;
         }
         case "getSignatureHelp": {
           const payload = message.payload;
-          await handleInteractiveRequest(message, (control) => providers.provideSignatureHelp(deps.store, payload.fileId, payload.position, control));
+          await handleInteractiveRequest(message, async (control) => ({
+            help: await providers.provideSignatureHelp(
+              deps.store,
+              payload.fileId,
+              payload.position,
+              control,
+              resolveInteractiveProviderOptions(payload),
+            ),
+            meta: resolveInteractiveMeta(payload),
+          }));
           return;
         }
         case "getDocumentSymbols": {

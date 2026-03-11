@@ -1,7 +1,12 @@
 import type {
+  ViewerV2CompletionItem,
+  ViewerV2CompletionsResult,
+  ViewerV2HoverResult,
+  ViewerV2InteractiveMeta,
   ViewerV2Location,
   ViewerV2OutlineItem,
   ViewerV2SemanticTokens,
+  ViewerV2SignatureHelpResult,
 } from "../types";
 import type { LSRequestMap } from "../ls/protocol";
 import {
@@ -15,13 +20,22 @@ import type {
   DefinitionNavigationSource,
   MonacoCommandService,
   MonacoLike,
+  ProgressiveInteractiveKind,
   RuntimeState,
 } from "./runtime-state";
 import type { EditorDocumentController } from "./editor-document-controller";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
-import type { MonacoCancellationTokenLike } from "./highlight-preprocess-controller";
+import type {
+  InteractiveAccuracyDecision,
+  InteractiveAccuracyKind,
+  MonacoCancellationTokenLike,
+  ProgressiveInteractiveAccuracyKind,
+  ProgressiveInteractiveAccuracyResult,
+} from "./highlight-preprocess-controller";
 import { traceRuntime } from "../runtime-trace";
 import { getModelFileId, getTrackedModelVersion, resolveModelFileIdFromUri } from "./model-registry";
+import { createInteractiveProgressiveSessionController } from "./interactive-progressive-session";
+import { createInteractiveStatusOverlayController } from "./interactive-status-overlay";
 
 type TextFn = (
   state: RuntimeState,
@@ -55,6 +69,16 @@ export type MonacoRegistrationControllerDeps = {
   >;
   modelLifecycle: Pick<ModelLifecycleController, "captureLiveModelSnapshot" | "ensureModel">;
   highlight: {
+    beginProgressiveInteractiveAccuracy: (
+      fileId: string,
+      interactionKind: ProgressiveInteractiveAccuracyKind,
+      cancelToken: MonacoCancellationTokenLike | null | undefined,
+    ) => Promise<ProgressiveInteractiveAccuracyResult>;
+    ensureInteractiveAccuracyReady: (
+      fileId: string,
+      interactionKind: InteractiveAccuracyKind,
+      cancelToken: MonacoCancellationTokenLike | null | undefined,
+    ) => Promise<InteractiveAccuracyDecision>;
     ensureNavigationReady: (
       fileId: string,
       cancelToken: MonacoCancellationTokenLike | null | undefined,
@@ -153,10 +177,133 @@ function traceDefinitionNavigation(
   });
 }
 
+function traceInteractiveAccuracy(
+  method: "getCompletions" | "getHover" | "getDefinitions" | "getReferences" | "getSignatureHelp",
+  stage: "decision" | "response" | "blocked",
+  fileId: string,
+  meta: ViewerV2InteractiveMeta,
+  detail?: Record<string, unknown>,
+): void {
+  traceRuntime("monaco", `interactive-${stage}`, {
+    method,
+    fileId,
+    analysisRoute: meta.analysisRoute,
+    isFallback: meta.isFallback,
+    fallbackReason: meta.fallbackReason || null,
+    ...(detail || {}),
+  });
+}
+
+type ProgressiveInteractiveResponseByKind = {
+  hover: ViewerV2HoverResult;
+  completion: ViewerV2CompletionsResult;
+  signature: ViewerV2SignatureHelpResult;
+};
+
+function buildInteractiveLaneRequestKey(
+  kind: ProgressiveInteractiveKind,
+  lane: "fast" | "precise",
+  fileId: string,
+): string {
+  return `${kind}:${lane}:${fileId}`;
+}
+
+function computeProgressivePayloadKey(value: unknown): string {
+  return JSON.stringify(value ?? null);
+}
+
+function mapCompletionKind(monaco: MonacoLike, kind: ViewerV2CompletionItem["kind"]): number {
+  return kind === "function"
+    ? monaco.languages.CompletionItemKind.Function
+    : kind === "type"
+      ? monaco.languages.CompletionItemKind.Struct
+      : kind === "field"
+        ? monaco.languages.CompletionItemKind.Field
+        : kind === "property"
+          ? monaco.languages.CompletionItemKind.Property
+          : kind === "module"
+            ? monaco.languages.CompletionItemKind.Module
+            : kind === "snippet"
+              ? monaco.languages.CompletionItemKind.Snippet
+              : kind === "variable"
+                ? monaco.languages.CompletionItemKind.Variable
+                : monaco.languages.CompletionItemKind.Keyword;
+}
+
+function toCompletionSuggestions(monaco: MonacoLike, items: ViewerV2CompletionItem[]) {
+  return items.map((item) => ({
+    label: item.label,
+    kind: mapCompletionKind(monaco, item.kind),
+    insertText: item.insertText || item.label,
+    detail: item.detail,
+    documentation: item.documentation,
+    sortText: item.sortText,
+  }));
+}
+
+function buildCompletionMergeKey(item: ViewerV2CompletionItem): string {
+  const label = String(item.label || "");
+  const insertText = String(item.insertText || label);
+  return item.kind === "function"
+    ? `${item.kind}:${insertText}:${label}`
+    : `${item.kind}:${insertText}`;
+}
+
+function mergeCompletionItems(
+  preciseItems: ViewerV2CompletionItem[],
+  fastItems: ViewerV2CompletionItem[],
+): ViewerV2CompletionItem[] {
+  const preciseKeys = new Set<string>();
+  const merged: ViewerV2CompletionItem[] = [];
+  for (const item of preciseItems) {
+    const key = buildCompletionMergeKey(item);
+    preciseKeys.add(key);
+    merged.push(item);
+  }
+  for (const item of fastItems) {
+    const key = buildCompletionMergeKey(item);
+    if (preciseKeys.has(key)) continue;
+    merged.push(item);
+  }
+  return merged;
+}
+
 export function createMonacoRegistrationController(
   state: RuntimeState,
   deps: MonacoRegistrationControllerDeps,
 ): MonacoRegistrationController {
+  const progressiveSessions = createInteractiveProgressiveSessionController(state);
+  const statusOverlay = createInteractiveStatusOverlayController(state, {
+    text: deps.text,
+  });
+
+  function clearProgressiveKind(kind: ProgressiveInteractiveKind): void {
+    progressiveSessions.clearKind(kind);
+    statusOverlay.hide(kind);
+  }
+
+  function clearAllProgressive(): void {
+    progressiveSessions.clearAll();
+    statusOverlay.hideAll();
+  }
+
+  function triggerProgressiveRefresh(kind: ProgressiveInteractiveKind): void {
+    if (kind === "completion") {
+      state.editor.trigger("keyboard", "editor.action.triggerSuggest", {});
+      return;
+    }
+    if (kind === "signature") {
+      state.editor.trigger("keyboard", "editor.action.triggerParameterHints", {});
+      return;
+    }
+    const hoverAction = state.editor.getAction?.("editor.action.showHover");
+    if (typeof hoverAction?.run === "function") {
+      void hoverAction.run();
+      return;
+    }
+    state.editor.trigger("keyboard", "editor.action.showHover", {});
+  }
+
   async function requestInteractiveLs<M extends InteractiveLsMethod>(
     model: any,
     requestKey: string,
@@ -215,6 +362,250 @@ export function createMonacoRegistrationController(
     }
   }
 
+  async function requestProgressiveInteractiveResponse<K extends ProgressiveInteractiveKind>(
+    kind: K,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    accuracy: InteractiveAccuracyDecision,
+    token: MonacoCancellationTokenLike | null | undefined,
+  ): Promise<ProgressiveInteractiveResponseByKind[K] | null> {
+    const method = kind === "hover"
+      ? "getHover"
+      : kind === "completion"
+        ? "getCompletions"
+        : "getSignatureHelp";
+    const lane = accuracy.meta.analysisRoute === "precise" ? "precise" : "fast";
+    const requestKey = buildInteractiveLaneRequestKey(kind, lane, fileId);
+    return requestInteractiveLs(
+      model,
+      requestKey,
+      method,
+      {
+        fileId,
+        position: toWorkerPosition(position),
+        interactiveAccuracy: {
+          ...accuracy.meta,
+          analysisOverlay: accuracy.analysisOverlay || null,
+        },
+      } as LSRequestMap[typeof method]["payload"],
+      token,
+    ) as Promise<ProgressiveInteractiveResponseByKind[K] | null>;
+  }
+
+  async function requestPreparedOrProgressiveResponse<K extends ProgressiveInteractiveKind>(
+    kind: K,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    accuracy: InteractiveAccuracyDecision,
+    token: MonacoCancellationTokenLike | null | undefined,
+  ): Promise<{
+    session: ReturnType<typeof progressiveSessions.beginSession> | null;
+    response: ProgressiveInteractiveResponseByKind[K];
+    payloadKey: string;
+    reusedPreparedResult: boolean;
+  } | null> {
+    const prepared = progressiveSessions.getPreparedResult<ProgressiveInteractiveResponseByKind[K]>(
+      kind,
+      model,
+      fileId,
+      position,
+    );
+    if (prepared && accuracy.meta.analysisRoute === "precise") {
+      progressiveSessions.setPhase(prepared.session, "precise-active", {
+        lastPayloadKey: prepared.payloadKey,
+      });
+      statusOverlay.show(kind, position, "precise-active");
+      return {
+        session: prepared.session,
+        response: prepared.response,
+        payloadKey: prepared.payloadKey,
+        reusedPreparedResult: true,
+      };
+    }
+
+    const response = await requestProgressiveInteractiveResponse(kind, model, fileId, position, accuracy, token);
+    if (!response) {
+      return null;
+    }
+    return {
+      session: null,
+      response,
+      payloadKey: computeProgressivePayloadKey(response),
+      reusedPreparedResult: false,
+    };
+  }
+
+  function settleProgressiveFastPhase(
+    kind: ProgressiveInteractiveKind,
+    session: ReturnType<typeof progressiveSessions.beginSession>,
+    position: { lineNumber: number; column: number },
+  ): void {
+    if (!progressiveSessions.isCurrent(session)) return;
+    progressiveSessions.setPhase(session, "fast-settled");
+    statusOverlay.show(kind, position, "fast-settled");
+  }
+
+  function activateProgressivePrecisePhase(
+    kind: ProgressiveInteractiveKind,
+    session: ReturnType<typeof progressiveSessions.beginSession>,
+    position: { lineNumber: number; column: number },
+    payloadKey: string,
+  ): void {
+    if (!progressiveSessions.isCurrent(session)) return;
+    progressiveSessions.setPhase(session, "precise-active", {
+      lastPayloadKey: payloadKey,
+    });
+    statusOverlay.show(kind, position, "precise-active");
+  }
+
+  async function handleHoverPreciseUpgrade(
+    session: ReturnType<typeof progressiveSessions.beginSession>,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    start: ProgressiveInteractiveAccuracyResult,
+  ): Promise<void> {
+    if (!start.preciseUpgradePromise) {
+      return;
+    }
+    statusOverlay.show("hover", position, "pending-precise");
+    try {
+      const preciseDecision = await start.preciseUpgradePromise;
+      if (!progressiveSessions.isCurrent(session)) return;
+      if (!preciseDecision || !preciseDecision.proceed || preciseDecision.meta.analysisRoute !== "precise") {
+        settleProgressiveFastPhase("hover", session, position);
+        return;
+      }
+      const preciseResponse = await requestProgressiveInteractiveResponse(
+        "hover",
+        model,
+        fileId,
+        position,
+        preciseDecision,
+        null,
+      );
+      if (!progressiveSessions.isCurrent(session) || !preciseResponse?.hover) {
+        settleProgressiveFastPhase("hover", session, position);
+        return;
+      }
+      const payloadKey = computeProgressivePayloadKey(preciseResponse);
+      const lastPayloadKey = progressiveSessions.getLastPayloadKey(session);
+      activateProgressivePrecisePhase("hover", session, position, payloadKey);
+      if (payloadKey === lastPayloadKey) {
+        return;
+      }
+      progressiveSessions.setPreparedResult(session, payloadKey, preciseResponse);
+      triggerProgressiveRefresh("hover");
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error)) {
+        return;
+      }
+      console.warn("[shader-viewer-v2] hover precise upgrade failed", { fileId, error });
+      settleProgressiveFastPhase("hover", session, position);
+    }
+  }
+
+  async function handleCompletionPreciseUpgrade(
+    session: ReturnType<typeof progressiveSessions.beginSession>,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    start: ProgressiveInteractiveAccuracyResult,
+    fastResponse: ViewerV2CompletionsResult,
+  ): Promise<void> {
+    if (!start.preciseUpgradePromise) {
+      return;
+    }
+    statusOverlay.show("completion", position, "pending-precise");
+    try {
+      const preciseDecision = await start.preciseUpgradePromise;
+      if (!progressiveSessions.isCurrent(session)) return;
+      if (!preciseDecision || !preciseDecision.proceed || preciseDecision.meta.analysisRoute !== "precise") {
+        settleProgressiveFastPhase("completion", session, position);
+        return;
+      }
+      const preciseResponse = await requestProgressiveInteractiveResponse(
+        "completion",
+        model,
+        fileId,
+        position,
+        preciseDecision,
+        null,
+      );
+      if (!progressiveSessions.isCurrent(session) || !preciseResponse) {
+        settleProgressiveFastPhase("completion", session, position);
+        return;
+      }
+      const merged: ViewerV2CompletionsResult = {
+        items: mergeCompletionItems(preciseResponse.items, fastResponse.items),
+        meta: preciseResponse.meta,
+      };
+      const payloadKey = computeProgressivePayloadKey(merged);
+      const lastPayloadKey = progressiveSessions.getLastPayloadKey(session);
+      activateProgressivePrecisePhase("completion", session, position, payloadKey);
+      if (payloadKey === lastPayloadKey) {
+        return;
+      }
+      progressiveSessions.setPreparedResult(session, payloadKey, merged);
+      triggerProgressiveRefresh("completion");
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error)) {
+        return;
+      }
+      console.warn("[shader-viewer-v2] completion precise upgrade failed", { fileId, error });
+      settleProgressiveFastPhase("completion", session, position);
+    }
+  }
+
+  async function handleSignaturePreciseUpgrade(
+    session: ReturnType<typeof progressiveSessions.beginSession>,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    start: ProgressiveInteractiveAccuracyResult,
+  ): Promise<void> {
+    if (!start.preciseUpgradePromise) {
+      return;
+    }
+    statusOverlay.show("signature", position, "pending-precise");
+    try {
+      const preciseDecision = await start.preciseUpgradePromise;
+      if (!progressiveSessions.isCurrent(session)) return;
+      if (!preciseDecision || !preciseDecision.proceed || preciseDecision.meta.analysisRoute !== "precise") {
+        settleProgressiveFastPhase("signature", session, position);
+        return;
+      }
+      const preciseResponse = await requestProgressiveInteractiveResponse(
+        "signature",
+        model,
+        fileId,
+        position,
+        preciseDecision,
+        null,
+      );
+      if (!progressiveSessions.isCurrent(session) || !preciseResponse?.help) {
+        settleProgressiveFastPhase("signature", session, position);
+        return;
+      }
+      const payloadKey = computeProgressivePayloadKey(preciseResponse);
+      const lastPayloadKey = progressiveSessions.getLastPayloadKey(session);
+      activateProgressivePrecisePhase("signature", session, position, payloadKey);
+      if (payloadKey === lastPayloadKey) {
+        return;
+      }
+      progressiveSessions.setPreparedResult(session, payloadKey, preciseResponse);
+      triggerProgressiveRefresh("signature");
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error)) {
+        return;
+      }
+      console.warn("[shader-viewer-v2] signature precise upgrade failed", { fileId, error });
+      settleProgressiveFastPhase("signature", session, position);
+    }
+  }
+
   async function resolveDefinitionLocationsAtPosition(
     model: any,
     fileId: string,
@@ -228,21 +619,30 @@ export function createMonacoRegistrationController(
     const source = options?.source || "provider-definition";
     const cancelToken = options?.cancelToken || null;
     const requestKey = options?.requestKey || `definition:${fileId}`;
-    if (!await deps.highlight.ensureNavigationReady(fileId, cancelToken)) {
-      traceRuntime("monaco", "definition-navigation-not-ready", {
+    const accuracy = await deps.highlight.ensureInteractiveAccuracyReady(fileId, "definition", cancelToken);
+    if (!accuracy.proceed) {
+      traceInteractiveAccuracy("getDefinitions", "blocked", fileId, accuracy.meta, {
         source,
-        fileId,
         requestKey,
       });
       return [];
     }
-    const locations = await requestInteractiveLs(model, requestKey, "getDefinitions", {
+    traceInteractiveAccuracy("getDefinitions", "decision", fileId, accuracy.meta, {
+      source,
+      requestKey,
+    });
+    const response = await requestInteractiveLs(model, requestKey, "getDefinitions", {
       fileId,
       position: toWorkerPosition(position),
+      interactiveAccuracy: {
+        ...accuracy.meta,
+        analysisOverlay: accuracy.analysisOverlay || null,
+      },
     }, cancelToken);
-    if (!locations) {
+    if (!response) {
       return [];
     }
+    const locations = response.locations;
     traceDefinitionNavigation(source, "resolve", {
       fileId,
       line: position.lineNumber,
@@ -254,6 +654,12 @@ export function createMonacoRegistrationController(
       fileId,
       line: position.lineNumber,
       col: position.column,
+      count: locations.length,
+      fallbackReason: response.meta.fallbackReason || null,
+    });
+    traceInteractiveAccuracy("getDefinitions", "response", fileId, response.meta, {
+      source,
+      requestKey,
       count: locations.length,
     });
     return locations;
@@ -405,13 +811,30 @@ export function createMonacoRegistrationController(
           const fileId = tryGetModelFileId(model, "references");
           if (!fileId) return [];
           const requestKey = `references:${fileId}`;
-          if (!await deps.highlight.ensureNavigationReady(fileId, token)) return [];
-          const locations = await requestInteractiveLs(model, requestKey, "getReferences", {
+          const accuracy = await deps.highlight.ensureInteractiveAccuracyReady(fileId, "references", token);
+          if (!accuracy.proceed) {
+            traceInteractiveAccuracy("getReferences", "blocked", fileId, accuracy.meta, {
+              requestKey,
+            });
+            return [];
+          }
+          traceInteractiveAccuracy("getReferences", "decision", fileId, accuracy.meta, {
+            requestKey,
+          });
+          const response = await requestInteractiveLs(model, requestKey, "getReferences", {
             fileId,
             position: toWorkerPosition(position),
+            interactiveAccuracy: {
+              ...accuracy.meta,
+              analysisOverlay: accuracy.analysisOverlay || null,
+            },
           }, token);
-          if (!locations) return [];
-          return resolveMonacoLocations(locations);
+          if (!response) return [];
+          traceInteractiveAccuracy("getReferences", "response", fileId, response.meta, {
+            requestKey,
+            count: response.locations.length,
+          });
+          return resolveMonacoLocations(response.locations);
         },
       });
 
@@ -419,15 +842,88 @@ export function createMonacoRegistrationController(
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model, "hover");
           if (!fileId) return null;
-          const hover = await requestInteractiveLs(model, `hover:${fileId}`, "getHover", {
+          const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "hover", token);
+          if (!start.immediateDecision.proceed) {
+            traceInteractiveAccuracy("getHover", "blocked", fileId, start.immediateDecision.meta);
+            return null;
+          }
+          traceInteractiveAccuracy("getHover", "decision", fileId, start.immediateDecision.meta);
+          if (start.immediateDecision.meta.analysisRoute === "precise") {
+            const prepared = await requestPreparedOrProgressiveResponse(
+              "hover",
+              model,
+              fileId,
+              position,
+              start.immediateDecision,
+              token,
+            );
+            if (!prepared?.response.hover) {
+              clearProgressiveKind("hover");
+              return null;
+            }
+            const session = prepared.session || progressiveSessions.beginSession({
+              kind: "hover",
+              model,
+              fileId,
+              position,
+              enforceCursorPosition: false,
+            });
+            activateProgressivePrecisePhase("hover", session, position, prepared.payloadKey);
+            traceInteractiveAccuracy("getHover", "response", fileId, prepared.response.meta, {
+              hasHover: true,
+              reusedPreparedResult: prepared.reusedPreparedResult,
+            });
+            return {
+              range: toMonacoRange(monaco, prepared.response.hover.range),
+              contents: prepared.response.hover.markdown.map((value) => ({ value })),
+            };
+          }
+
+          const immediate = await requestProgressiveInteractiveResponse(
+            "hover",
+            model,
             fileId,
-            position: toWorkerPosition(position),
-          }, token);
-          if (!hover) return null;
-          return {
-            range: toMonacoRange(monaco, hover.range),
-            contents: hover.markdown.map((value) => ({ value })),
-          };
+            position,
+            start.immediateDecision,
+            token,
+          );
+          if (!immediate) {
+            clearProgressiveKind("hover");
+            return null;
+          }
+          if (!start.preciseUpgradePromise) {
+            traceInteractiveAccuracy("getHover", "response", fileId, immediate.meta, {
+              hasHover: !!immediate.hover,
+            });
+            return immediate.hover
+              ? {
+                  range: toMonacoRange(monaco, immediate.hover.range),
+                  contents: immediate.hover.markdown.map((value) => ({ value })),
+                }
+              : null;
+          }
+
+          const session = progressiveSessions.beginSession({
+            kind: "hover",
+            model,
+            fileId,
+            position,
+            enforceCursorPosition: false,
+          });
+          progressiveSessions.setPhase(session, "pending-precise", {
+            lastPayloadKey: computeProgressivePayloadKey(immediate),
+          });
+          statusOverlay.show("hover", position, "pending-precise");
+          void handleHoverPreciseUpgrade(session, model, fileId, position, start);
+          traceInteractiveAccuracy("getHover", "response", fileId, immediate.meta, {
+            hasHover: !!immediate.hover,
+          });
+          return immediate.hover
+            ? {
+                range: toMonacoRange(monaco, immediate.hover.range),
+                contents: immediate.hover.markdown.map((value) => ({ value })),
+              }
+            : null;
         },
       });
 
@@ -436,35 +932,104 @@ export function createMonacoRegistrationController(
         provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model, "completion");
           if (!fileId) return { suggestions: [] };
-          const items = await requestInteractiveLs(model, `completion:${fileId}`, "getCompletions", {
+          if (!deps.workbench.isEditorEditableContext()) {
+            const accuracy = await deps.highlight.ensureInteractiveAccuracyReady(fileId, "completion", token);
+            if (!accuracy.proceed) {
+              traceInteractiveAccuracy("getCompletions", "blocked", fileId, accuracy.meta);
+              return { suggestions: [] };
+            }
+            traceInteractiveAccuracy("getCompletions", "decision", fileId, accuracy.meta);
+            const response = await requestInteractiveLs(model, `completion:${fileId}`, "getCompletions", {
+              fileId,
+              position: toWorkerPosition(position),
+              interactiveAccuracy: {
+                ...accuracy.meta,
+                analysisOverlay: accuracy.analysisOverlay || null,
+              },
+            }, token);
+            if (!response) return { suggestions: [] };
+            traceInteractiveAccuracy("getCompletions", "response", fileId, response.meta, {
+              count: response.items.length,
+            });
+            return {
+              suggestions: toCompletionSuggestions(monaco, response.items),
+            };
+          }
+          const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "completion", token);
+          if (!start.immediateDecision.proceed) {
+            traceInteractiveAccuracy("getCompletions", "blocked", fileId, start.immediateDecision.meta);
+            return { suggestions: [] };
+          }
+          traceInteractiveAccuracy("getCompletions", "decision", fileId, start.immediateDecision.meta);
+          if (start.immediateDecision.meta.analysisRoute === "precise") {
+            const prepared = await requestPreparedOrProgressiveResponse(
+              "completion",
+              model,
+              fileId,
+              position,
+              start.immediateDecision,
+              token,
+            );
+            if (!prepared) {
+              clearProgressiveKind("completion");
+              return { suggestions: [] };
+            }
+            const session = prepared.session || progressiveSessions.beginSession({
+              kind: "completion",
+              model,
+              fileId,
+              position,
+              enforceCursorPosition: true,
+            });
+            activateProgressivePrecisePhase("completion", session, position, prepared.payloadKey);
+            traceInteractiveAccuracy("getCompletions", "response", fileId, prepared.response.meta, {
+              count: prepared.response.items.length,
+              reusedPreparedResult: prepared.reusedPreparedResult,
+            });
+            return {
+              suggestions: toCompletionSuggestions(monaco, prepared.response.items),
+            };
+          }
+
+          const immediate = await requestProgressiveInteractiveResponse(
+            "completion",
+            model,
             fileId,
-            position: toWorkerPosition(position),
-          }, token);
-          if (!items) return { suggestions: [] };
-          const suggestions = items.map((item) => ({
-            label: item.label,
-            kind:
-              item.kind === "function"
-                ? monaco.languages.CompletionItemKind.Function
-                : item.kind === "type"
-                  ? monaco.languages.CompletionItemKind.Struct
-                  : item.kind === "field"
-                    ? monaco.languages.CompletionItemKind.Field
-                    : item.kind === "property"
-                      ? monaco.languages.CompletionItemKind.Property
-                      : item.kind === "module"
-                        ? monaco.languages.CompletionItemKind.Module
-                        : item.kind === "snippet"
-                          ? monaco.languages.CompletionItemKind.Snippet
-                          : item.kind === "variable"
-                            ? monaco.languages.CompletionItemKind.Variable
-                            : monaco.languages.CompletionItemKind.Keyword,
-            insertText: item.insertText || item.label,
-            detail: item.detail,
-            documentation: item.documentation,
-            sortText: item.sortText,
-          }));
-          return { suggestions };
+            position,
+            start.immediateDecision,
+            token,
+          );
+          if (!immediate) {
+            clearProgressiveKind("completion");
+            return { suggestions: [] };
+          }
+          if (!start.preciseUpgradePromise) {
+            traceInteractiveAccuracy("getCompletions", "response", fileId, immediate.meta, {
+              count: immediate.items.length,
+            });
+            return {
+              suggestions: toCompletionSuggestions(monaco, immediate.items),
+            };
+          }
+
+          const session = progressiveSessions.beginSession({
+            kind: "completion",
+            model,
+            fileId,
+            position,
+            enforceCursorPosition: true,
+          });
+          progressiveSessions.setPhase(session, "pending-precise", {
+            lastPayloadKey: computeProgressivePayloadKey(immediate),
+          });
+          statusOverlay.show("completion", position, "pending-precise");
+          void handleCompletionPreciseUpgrade(session, model, fileId, position, start, immediate);
+          traceInteractiveAccuracy("getCompletions", "response", fileId, immediate.meta, {
+            count: immediate.items.length,
+          });
+          return {
+            suggestions: toCompletionSuggestions(monaco, immediate.items),
+          };
         },
       });
 
@@ -478,19 +1043,100 @@ export function createMonacoRegistrationController(
         ) => {
           const fileId = tryGetModelFileId(model, "signature-help");
           if (!fileId) return { value: null, dispose: () => {} };
-          const help = await requestInteractiveLs(model, `signature-help:${fileId}`, "getSignatureHelp", {
+          const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "signature", token);
+          if (!start.immediateDecision.proceed) {
+            traceInteractiveAccuracy("getSignatureHelp", "blocked", fileId, start.immediateDecision.meta);
+            return { value: null, dispose: () => {} };
+          }
+          traceInteractiveAccuracy("getSignatureHelp", "decision", fileId, start.immediateDecision.meta);
+          if (start.immediateDecision.meta.analysisRoute === "precise") {
+            const prepared = await requestPreparedOrProgressiveResponse(
+              "signature",
+              model,
+              fileId,
+              position,
+              start.immediateDecision,
+              token,
+            );
+            if (!prepared?.response.help) {
+              clearProgressiveKind("signature");
+              return { value: null, dispose: () => {} };
+            }
+            const session = prepared.session || progressiveSessions.beginSession({
+              kind: "signature",
+              model,
+              fileId,
+              position,
+              enforceCursorPosition: true,
+            });
+            activateProgressivePrecisePhase("signature", session, position, prepared.payloadKey);
+            traceInteractiveAccuracy("getSignatureHelp", "response", fileId, prepared.response.meta, {
+              signatureCount: prepared.response.help.signatures.length,
+              reusedPreparedResult: prepared.reusedPreparedResult,
+            });
+            return {
+              value: {
+                signatures: prepared.response.help.signatures,
+                activeSignature: prepared.response.help.activeSignature,
+                activeParameter: prepared.response.help.activeParameter,
+              },
+              dispose: () => {},
+            };
+          }
+
+          const immediate = await requestProgressiveInteractiveResponse(
+            "signature",
+            model,
             fileId,
-            position: toWorkerPosition(position),
-          }, token);
-          if (!help) return { value: null, dispose: () => {} };
-          return {
-            value: {
-              signatures: help.signatures,
-              activeSignature: help.activeSignature,
-              activeParameter: help.activeParameter,
-            },
-            dispose: () => {},
-          };
+            position,
+            start.immediateDecision,
+            token,
+          );
+          if (!immediate) {
+            clearProgressiveKind("signature");
+            return { value: null, dispose: () => {} };
+          }
+          if (!start.preciseUpgradePromise) {
+            traceInteractiveAccuracy("getSignatureHelp", "response", fileId, immediate.meta, {
+              signatureCount: immediate.help?.signatures.length || 0,
+            });
+            return immediate.help
+              ? {
+                  value: {
+                    signatures: immediate.help.signatures,
+                    activeSignature: immediate.help.activeSignature,
+                    activeParameter: immediate.help.activeParameter,
+                  },
+                  dispose: () => {},
+                }
+              : { value: null, dispose: () => {} };
+          }
+
+          const session = progressiveSessions.beginSession({
+            kind: "signature",
+            model,
+            fileId,
+            position,
+            enforceCursorPosition: true,
+          });
+          progressiveSessions.setPhase(session, "pending-precise", {
+            lastPayloadKey: computeProgressivePayloadKey(immediate),
+          });
+          statusOverlay.show("signature", position, "pending-precise");
+          void handleSignaturePreciseUpgrade(session, model, fileId, position, start);
+          traceInteractiveAccuracy("getSignatureHelp", "response", fileId, immediate.meta, {
+            signatureCount: immediate.help?.signatures.length || 0,
+          });
+          return immediate.help
+            ? {
+                value: {
+                  signatures: immediate.help.signatures,
+                  activeSignature: immediate.help.activeSignature,
+                  activeParameter: immediate.help.activeParameter,
+                },
+                dispose: () => {},
+              }
+            : { value: null, dispose: () => {} };
         },
       });
 
@@ -689,6 +1335,78 @@ export function createMonacoRegistrationController(
     };
     installDefinitionCommandBridge();
 
+    const clearHoverIfPositionChanged = (position: { lineNumber?: number; column?: number } | null | undefined) => {
+      const hoverSession = progressiveSessions.getCurrent("hover");
+      if (!hoverSession) return;
+      const lineNumber = Number(position?.lineNumber || 0);
+      const column = Number(position?.column || 0);
+      if (hoverSession.line !== lineNumber || hoverSession.col !== column) {
+        clearProgressiveKind("hover");
+      }
+    };
+
+    if (typeof state.editor.onDidBlurEditorWidget === "function") {
+      state.editor.onDidBlurEditorWidget(() => {
+        clearAllProgressive();
+      });
+    }
+    if (typeof state.editor.onDidChangeModel === "function") {
+      state.editor.onDidChangeModel(() => {
+        clearAllProgressive();
+      });
+    }
+    if (typeof state.editor.onDidChangeModelContent === "function") {
+      state.editor.onDidChangeModelContent(() => {
+        clearAllProgressive();
+      });
+    }
+    if (typeof state.editor.onDidChangeCursorPosition === "function") {
+      state.editor.onDidChangeCursorPosition((event: any) => {
+        const current = event?.position || null;
+        const completionSession = progressiveSessions.getCurrent("completion");
+        if (
+          completionSession
+          && (
+            completionSession.line !== Number(current?.lineNumber || 0)
+            || completionSession.col !== Number(current?.column || 0)
+          )
+        ) {
+          clearProgressiveKind("completion");
+        }
+        const signatureSession = progressiveSessions.getCurrent("signature");
+        if (
+          signatureSession
+          && (
+            signatureSession.line !== Number(current?.lineNumber || 0)
+            || signatureSession.col !== Number(current?.column || 0)
+          )
+        ) {
+          clearProgressiveKind("signature");
+        }
+        clearHoverIfPositionChanged(current);
+      });
+    }
+    if (typeof state.editor.onMouseMove === "function") {
+      state.editor.onMouseMove((event: any) => {
+        clearHoverIfPositionChanged(event?.target?.position || null);
+      });
+    }
+    if (typeof state.editor.onMouseLeave === "function") {
+      state.editor.onMouseLeave(() => {
+        clearProgressiveKind("hover");
+      });
+    }
+
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") {
+          clearAllProgressive();
+        }
+      },
+      true,
+    );
+
     state.editor.addCommand(monaco.KeyCode.F12, () => {
       runGoToDefinition("editor-keyboard");
     });
@@ -864,6 +1582,7 @@ export function createMonacoRegistrationController(
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
+        clearAllProgressive();
         deps.highlight.setPopoverOpen(false);
         if (isGoDef) {
           runGoToDefinition("editor-keyboard");
@@ -899,10 +1618,12 @@ export function createMonacoRegistrationController(
     );
 
     state.layout.navBackEl.addEventListener("click", () => {
+      clearAllProgressive();
       deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("back");
     });
     state.layout.navForwardEl.addEventListener("click", () => {
+      clearAllProgressive();
       deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("forward");
     });

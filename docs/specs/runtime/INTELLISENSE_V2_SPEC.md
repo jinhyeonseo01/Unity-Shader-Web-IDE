@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 33
+spec_version: 35
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -166,13 +166,63 @@ flowchart LR
 4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness, refreshes include preload state, and may queue a new background precise warm-up for the active file.
 5. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
-#### 3.2.4 Precise Navigation Readiness Sequence
+#### 3.2.4 Interactive Accuracy Readiness Sequence
 
-1. `preprocess-analysis-controller.ensureNavigationReady(...)` is the main-thread gate for precise-mode definition and reference navigation.
-2. If precise tracking is off, navigation proceeds immediately. If precise tracking is on and the file is already `precise-ready` for the current analysis key, navigation also proceeds immediately.
-3. Otherwise the controller promotes a precise warm-up to user-blocking priority, surfaces the accuracy popup, and waits for a fresh snapshot to be applied back into the interactive worker.
-4. In precise mode, `F12` and references must abort rather than knowingly use stale fast-local truth when the request is cancelled or the file cannot become `precise-ready`.
-5. Hover, completion, and signature help remain snapshot-carrying interactive reads and do not share the same blocking contract unless they explicitly opt into precise readiness later.
+1. `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` is the progressive routing gate for hover, completion, and signature help.
+2. `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the blocking/one-shot routing gate for definition and references, and is still the fallback one-shot path for completion outside editable context.
+3. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
+4. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results and may attach an overlay for reachable unopened includes.
+5. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata, while precise warm-up plus overlay priming continue in background.
+6. Definition and references keep the existing blocking precise contract when enhanced accuracy mode is on: they surface the accuracy popup, wait for a fresh snapshot to be applied back into the interactive worker, and return no result instead of a fast fallback if precise readiness cannot be reached.
+
+#### 3.2.5 Interactive Request/Response Flow
+
+1. Hover/completion/signature help first ask `beginProgressiveInteractiveAccuracy(...)` for:
+   - `immediateDecision`
+   - optional `preciseUpgradePromise`
+2. Definition/references still ask `ensureInteractiveAccuracyReady(...)` and remain one-shot.
+3. If a progressive immediate decision is `precise`, Monaco requests the precise LS result immediately and shows the attached status overlay as `정밀 모드`.
+4. If a progressive immediate decision is `fast`, Monaco requests the fast LS result immediately, shows the attached status overlay as `더 정확한 ... 추적중`, and stores a short-lived session record keyed by kind/file/version/position.
+5. `requestInteractiveLs(...)` always attaches the live `documentSnapshot` plus the request-side `interactiveAccuracy` hint to the LS request.
+6. `worker/ls-worker-router.ts` materializes `documentSnapshot` first, then forwards `analysisOverlay` into the provider/resolver path and stamps the final response envelope with the supplied route metadata.
+7. When the background precise upgrade completes for hover/completion/signature help:
+   - if the session is stale, Monaco ignores the late result
+   - if the precise payload is identical to the already shown fast payload, Monaco keeps the existing popup/list/help and only flips the attached status overlay to `정밀 모드`
+   - if the precise payload differs, Monaco stores that precise payload as the prepared replay result and retriggers the corresponding Monaco interaction so the visible UI is replaced with the precise result
+   - if the precise route cannot be used, Monaco keeps the current fast payload and flips the attached status overlay to `빠른 모드`
+8. Worker payloads remain formatting-neutral; the route/status UI now lives in the repo-owned attached overlay instead of inline fallback note/badge/doc injection.
+
+```mermaid
+sequenceDiagram
+  participant Monaco as Monaco Provider
+  participant Highlight as preprocess-analysis-controller
+  participant LS as ls-client
+  participant Router as ls-worker-router
+  participant Resolver as provider/resolver
+
+  Monaco->>Highlight: beginProgressiveInteractiveAccuracy(fileId, kind, cancelToken)
+  Highlight-->>Monaco: { immediateDecision, preciseUpgradePromise? }
+  Monaco->>LS: request(fast|precise lane, { documentSnapshot, interactiveAccuracy })
+  LS->>Router: dispatch interactive request
+  Router->>Router: materialize documentSnapshot
+  Router->>Resolver: run with analysisOverlay
+  Resolver-->>Router: raw data
+  Router-->>LS: { data, meta }
+  LS-->>Monaco: envelope result
+  alt immediate route = fast and precise upgrade pending
+    Monaco-->>Monaco: show attached status overlay (pending)
+    Highlight-->>Monaco: preciseUpgradePromise resolves
+    Monaco->>LS: request(precise lane, { documentSnapshot, interactiveAccuracy })
+    LS-->>Monaco: precise envelope result
+    alt precise payload changed
+      Monaco-->>Monaco: retrigger hover/suggest/signature help and replace visible UI
+    else precise payload unchanged
+      Monaco-->>Monaco: keep current UI and flip status to precise
+    end
+  else immediate route = precise
+    Monaco-->>Monaco: show attached status overlay (precise)
+  end
+```
 
 ### 3.3 Worker (`worker/**`)
 
@@ -270,16 +320,100 @@ Resolvers must delegate symbol/call/member/include decisions to the shared query
 Member completion (`a.b.c`) must be chain-resolved by type transitions through `StructRegistry`.
 Function completion must preserve overload entries (same name, different signatures) and dedupe only exact signature duplicates.
 Function completion labels should expose parameter signatures while keeping insertion text as the plain function name.
-SignatureHelp overload ranking must prioritize exact argument-count matches before type-distance scoring.
+SignatureHelp overload ranking must prioritize exact argument-count matches before same-arity evidence scoring.
 Call argument type inference used by overload ranking must use semantic expression typing (`inferExpressionTypeAtLine`) with project/include-aware symbols, not local-regex-only fallback.
+Interactive overload ranking must recover the enclosing call from the document source, not only the current line prefix:
+  - completed call identifiers should rank from the full argument list when the matching `)` can be recovered
+  - cursor-inside calls should keep `activeParameter` from the left-of-cursor comma count, but should still use the full argument list whenever the enclosing `)` is available
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
+Interactive providers/resolvers may accept `AnalysisContextOverlay` input, but must treat it as request-local analysis context only.
+Interactive providers/resolvers must return raw semantic data plus route metadata only; user-visible route/status copy is owned by the main-thread attached overlay controller rather than worker payload formatting.
 Completion/Definition/Diagnostics and semantic-token binding classification must share one worker-side request context that bundles the active document, include reachability, include lookup, known-file lookup, reachable open include documents, and identifier resolver state.
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 Call-context detection must tolerate whitespace/comment/newline gaps between callee identifier and `(` so multiline call formatting does not drop function-class resolution.
+Same-arity overload comparison must use a tiered tuple before scope/locality tie-breaks:
+  - `argCountPenalty`
+  - `strongMismatchCount`
+  - `unknownEvidenceCount`
+  - `numericConversionCost`
+  - `scopeDistance`
+  - `locality`
+  - `lineDistance`
+  - `symbolId`
+Type-distance scoring is intentionally heuristic rather than compiler-complete: it should understand common numeric-family promotions (`min16*`, `half`, `float`, `double`, `int`, `uint`) and expression-result shaping well enough to stabilize overload choice without introducing new schema/protocol fields, but known user-defined/object mismatches, bool mismatches, and unsupported numeric-shape mismatches must outrank locality. Safe numeric scalar-to-vector broadcast should stay in the numeric-cost bucket instead of being treated as an automatic strong mismatch.
 Function binding resolution must allow forward references (callee declared later in file) while keeping value-like bindings line-gated by declaration order.
 
-### 6.1 Identifier Protocol
+### 6.1 Query Engine Internal Flow
+
+`worker/semantic/query-engine.ts` is the shared semantic selection layer behind hover, definition, references, signature help, completion callable ordering, and function-token classification. The normative flow is request-context first, routed domain second, overload/member/include specialization last.
+
+```mermaid
+flowchart LR
+  A["createQueryEngine / createQueryEngineSync"] --> B["createIntelliSenseRequestContext"]
+  B --> C["routeQueryContext"]
+  C -->|"include literal"| D["resolveIncludeTarget"]
+  C -->|"member access"| E["resolveMemberChain + collectStructFieldSymbols"]
+  C -->|"identifier / call"| F["resolveIdentifierCandidates / resolveCall"]
+  F --> G["inferCallArgumentsAtPosition"]
+  G --> H["collect local + overlay + project callables"]
+  H --> I["sortOverloads"]
+  I --> J["definition / hover / refs / signature help seed"]
+```
+
+- Construction contract:
+  - `createQueryEngineSync(...)` and `createQueryEngine(...)` are the only query-engine construction entrypoints.
+  - Both must first build one `IntelliSenseRequestContext` through `createIntelliSenseRequestContext(...)`.
+  - The async path must remain cancel-aware and may yield once at `query-engine:prepared` before `buildQueryEngine(...)`.
+- `IntelliSenseRequestContext` is the request-local cache and reachability bundle shared by all semantic reads in that request. It must include:
+  - active `doc`
+  - transitive `includeTargets`, extended by `analysisOverlay.extraReachableFileIds`
+  - reachable open include documents
+  - request-local overlay documents plus overlay symbol maps by id and by name
+  - include lookup, known file ids/files, and identifier-resolver state
+  - reachable type buckets, reachable macro names, and the known type set used by expression typing
+  - memoized per-line scope chains and per-request type/function/struct-field lookup caches
+- Entry routing contract:
+  - `resolveCall(...)`, `resolveCallAtIdentifier(...)`, and `resolveIdentifierCandidates(...)` must all start from `routeQueryContext(...)`.
+  - `Comment` context is terminal for semantic resolution; the query engine should return no semantic result from comment positions.
+  - `getRequestScopeChain(...)` is memoized per line and reused by call inference, expression typing, and overload ranking.
+- Call-resolution flow:
+  1. `resolveCall(...)` must recover the enclosing call through `inferCallArgumentsAtPosition(...)` from `doc.source`, not only from `lineText.slice(0, cursorCol)`.
+  2. `argIndex` stays left-of-cursor and is derived from the active frame's comma count.
+  3. If a matching `)` is recoverable, `argCount` and `argTypes` must be inferred from the full argument list; otherwise they fall back to the partial left-of-cursor slice.
+  4. Expression typing should stay heuristic but semantic-first: identifier binding/type-ref lookup first, then function-call return inference, constructor/cast inference, and numeric literal fallback.
+  5. Callable candidates are collected from local document symbols, request-local overlay symbols, and include-visible project symbols; intrinsics remain globally visible.
+  6. Callable candidates are deduped by exact `name + signature`, then ranked once, and `best` is the first ranked symbol.
+- Completed-call identifier flow:
+  - `resolveCallAtIdentifier(...)` exists so a cursor on `Foo` in `Foo(...)` can still seed the same overload as a cursor inside the argument list.
+  - Probe columns must be attempted in this order:
+    - recovered matching `)` column
+    - recovered `(` column plus one
+    - identifier end column plus one
+    - current cursor column
+  - The first recovered call whose callee name matches the identifier becomes the shared call-resolution seed for definition, hover, references, and signature help.
+- Identifier-resolution flow:
+  1. If the cursor is inside a `#include` literal, `resolveIdentifierCandidates(...)` should emit the synthetic include-target symbol rather than value/type candidates.
+  2. If the routed context is member access, the engine should resolve the member chain first and return struct fields only.
+  3. Otherwise the engine merges active local symbols, reachable overlay symbols, and reachable project symbols for that name.
+  4. If binding resolution identifies a concrete `symbolId`, that symbol is moved to the front before generic dedupe so bound values/types beat locality-only order.
+  5. If the same identifier is also a callable callsite, only callable candidates are reranked with the shared overload policy.
+  6. Non-callable identifier results then return in stable deduped order.
+- Include-target resolution flow:
+  - prefer include-graph lookup matches when the target file is known
+  - otherwise score normalized literal matches, relative-parent candidates, basename matches, same-root matches, and `ShaderLibrary` suffix heuristics against known files
+  - the highest-scoring candidate becomes the synthetic include-target symbol
+- Location shaping flow:
+  - `toLocations(...)` should rank current-file symbols first, reachable include targets second, and other files last
+  - same-file line proximity is a secondary score only after file locality
+- Overload ranking flow:
+  - ranking input is the current file id, current line, per-line scope chain, include targets, inferred `argCount`, and inferred `argTypes`
+  - same-arity evidence must be decided before scope/locality tie-breaks
+  - `analyzeTypeCompatibility(...)` must keep `strongMismatch`, `unknownEvidence`, and `numericConversionCost` separate
+  - strong mismatches include user-defined/object mismatches, object-vs-numeric mismatches, bool-vs-non-bool mismatches, and unsupported numeric shape mismatches
+  - safe numeric scalar-to-vector broadcast is allowed to compete through `numericConversionCost`; it is not an automatic strong mismatch
+
+### 6.2 Identifier Protocol
 
 Shader Viewer v2 uses separate identifier domains. Identity fields are not interchangeable across domains, and canonical linkage should stay anchored to the domain-specific IDs below instead of inferred fallback keys.
 
@@ -379,12 +513,40 @@ Additional internal request payload contracts:
 - interactive read payloads
   - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`, `getSignatureHelp`, and `getSemanticTokens` may carry `documentSnapshot?: { source: string; version: number }`
   - the interactive worker must materialize that snapshot before running the read so unsaved Monaco edits do not have to synchronously travel through the heavier dependent-refresh path
+  - `getCompletions`, `getHover`, `getDefinitions`, `getReferences`, and `getSignatureHelp` may additionally carry `interactiveAccuracy?: InteractiveAccuracyHint`
+  - Monaco now uses separate LS request lanes for progressive interactive reads:
+    - `hover:fast:<fileId>` / `hover:precise:<fileId>`
+    - `completion:fast:<fileId>` / `completion:precise:<fileId>`
+    - `signature:fast:<fileId>` / `signature:precise:<fileId>`
+  - shared internal interactive shapes:
+    - `InteractiveMeta = { analysisRoute: "precise" | "fast"; isFallback: boolean; fallbackReason?: "cancelled" | "not-ready" | "error" }`
+    - `InteractiveAccuracyHint = InteractiveMeta & { analysisOverlay?: AnalysisContextOverlay | null }`
+    - `AnalysisContextOverlay = { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] }`
+  - `analysisOverlay.hostContext` is reserved for future host/pass bridge work and is not populated in the current tranche
 - `applyPrecisePreprocessSnapshot`
   - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot }`
   - response: `{ ok: true; applied: boolean }`
 - `computePrecisePreprocessSnapshot`
-  - request: `{ fileId: string; analysisKey: string; documentSnapshot?: { source: string; version: number }; progressToken?: string | null }`
+  - request: `{ fileId: string; analysisKey: string; documentSnapshot?: { source: string; version: number }; progressToken?: string | null; analysisOverlay?: { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] } | null }`
   - response: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot }`
+
+Additional internal interactive response contracts:
+
+- `getHover`
+  - response: `{ hover: ViewerV2Hover | null; meta: InteractiveMeta }`
+- `getCompletions`
+  - response: `{ items: ViewerV2CompletionItem[]; meta: InteractiveMeta }`
+- `getSignatureHelp`
+  - response: `{ help: ViewerV2SignatureHelp | null; meta: InteractiveMeta }`
+- `getDefinitions`
+  - response: `{ locations: ViewerV2Location[]; meta: InteractiveMeta }`
+- `getReferences`
+  - response: `{ locations: ViewerV2Location[]; meta: InteractiveMeta }`
+- `InteractiveMeta`
+  - shape: `{ analysisRoute: "precise" | "fast"; isFallback: boolean; fallbackReason?: "cancelled" | "not-ready" | "error" }`
+  - current main-thread display policy:
+    - hover/completion/signature help may derive visible route/status UI from `meta`, but the shipped contract now uses the attached overlay rather than inline fallback strings
+    - definition/references must not synthesize user-visible fallback copy from `meta` in the current contract
 
 Additional internal notification payload contracts:
 
@@ -519,7 +681,7 @@ Additional internal notification payload contracts:
   - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
   - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
 - Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources only when precise tracking is enabled, so include-derived defines can affect downstream conditional lines in the consumer file.
-- When precise tracking is already enabled from persisted settings, the first active-file open after mount and later active-file switches should proactively warm the current file through the precise include-aware path instead of waiting for a hover/completion-triggered include preload.
+- When precise tracking is already enabled from persisted settings, the first active-file open after mount and later active-file switches should proactively warm the current file through the precise include-aware path instead of waiting for the next interactive precise attempt.
 - File-level readiness must be explicit on the main thread:
   - `fast-ready`
   - `precise-pending`
@@ -530,7 +692,9 @@ Additional internal notification payload contracts:
   - the shared loading popup should switch to an accurate-navigation copy while waiting
   - before the precise snapshot is applied, the main thread should synchronize the latest active-document snapshot into the interactive worker so version/source-hash checks cannot silently reject the precise apply step
   - the interactive worker must validate precise snapshot apply against the live document source hash, not parser-specific AST/router hashes, so ShaderLab host files and plain HLSL files follow the same readiness rule
-  - navigation continues only after the interactive worker has applied the precise snapshot or the request is canceled
+  - navigation continues only after the interactive worker has applied the precise snapshot, the interactive overlay has been primed, or the request is canceled
+  - hover, completion, and signature help should use the same precise attempt silently first, then fall back to fast results with `analysisRoute`, `isFallback`, and `fallbackReason` metadata when readiness fails
+  - current precision guarantees stop at the active live document plus any reachable files rematerialized through the interactive overlay; project index symbols outside that live overlay still rely on persisted index `branchState`
 - Newly opened files should not wait for precise include-aware branch analysis before becoming visible:
   - initial `openDocument` indexing for file-open and include-preload paths may use a fast/local preprocess path even when precise tracking is enabled
   - the active file then restores precise include-aware truth through a follow-up background precise snapshot compute/apply cycle running behind the already-mounted model

@@ -1523,6 +1523,40 @@
     min-width: 0;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.26rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 152, 214, 0.42);
+    background: rgba(18, 24, 33, 0.94);
+    color: #d8e9ff;
+    box-shadow: 0 8px 24px rgba(4, 8, 12, 0.34);
+    font-family: var(--svv2-ui-font);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transform: translate(0.7rem, -0.38rem);
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="fast-settled"] {
+    border-color: rgba(181, 150, 87, 0.44);
+    color: #f0ddb0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="precise-active"] {
+    border-color: rgba(88, 167, 123, 0.42);
+    color: #c9f0d7;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status__label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-editor .shader-viewer-v2-inactive-branch-range,
   .shader-code-viewer-root--v2 .shader-viewer-v2-editor .monaco-editor .shader-viewer-v2-inactive-branch-range {
     opacity: 0.43;

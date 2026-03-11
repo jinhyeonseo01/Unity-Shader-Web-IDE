@@ -184,6 +184,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           progressReporter: toPreciseProgressReporter(postWorkerNotification, progressReporter),
           verifyPersistedPreciseSnapshotsEnabled,
           reachableSourceFingerprintCache,
+          extraMacros: payload.analysisOverlay?.extraMacros || null,
         });
         flushHighlightAnalysisProgress(postWorkerNotification, progressReporter);
         respondOk(message.id, {

@@ -1,4 +1,4 @@
-import type { ViewerV2Location } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Location } from "../../types";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
@@ -8,9 +8,13 @@ export async function resolveDefinitions(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2Location[]> {
   control?.throwIfCanceled("definition:start");
-  const engine = await createQueryEngine(store, fileId, control);
+  const engine = await createQueryEngine(store, fileId, {
+    control,
+    analysisOverlay: options?.analysisOverlay || null,
+  });
   if (!engine) return [];
   await control?.yieldCheckpoint("definition:engine-ready");
   const context = engine.getContext(position);

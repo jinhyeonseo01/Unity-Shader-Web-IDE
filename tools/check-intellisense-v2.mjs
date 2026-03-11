@@ -96,6 +96,8 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapDocumentSourceControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "document-source-controller.ts");
   const bootstrapModelLifecycleControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-lifecycle-controller.ts");
   const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
+  const bootstrapInteractiveProgressiveSessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-progressive-session.ts");
+  const bootstrapInteractiveStatusOverlayPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-status-overlay.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -110,6 +112,7 @@ async function verifyRuntimeSource(repoRoot) {
   const symbolIndexLoaderCachePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-cache.ts");
   const symbolIndexLoaderTransportPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-transport.ts");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
+  const i18nPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "i18n.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
   const parserBackendsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ast", "parser-backends.ts");
   const parserPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "hlsl-parser.ts");
@@ -157,6 +160,8 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapDocumentSourceControllerSource = await fs.readFile(bootstrapDocumentSourceControllerPath, "utf8");
   const bootstrapModelLifecycleControllerSource = await fs.readFile(bootstrapModelLifecycleControllerPath, "utf8");
   const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
+  const bootstrapInteractiveProgressiveSessionSource = await fs.readFile(bootstrapInteractiveProgressiveSessionPath, "utf8");
+  const bootstrapInteractiveStatusOverlaySource = await fs.readFile(bootstrapInteractiveStatusOverlayPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -171,6 +176,7 @@ async function verifyRuntimeSource(repoRoot) {
   const symbolIndexLoaderCacheSource = await fs.readFile(symbolIndexLoaderCachePath, "utf8");
   const symbolIndexLoaderTransportSource = await fs.readFile(symbolIndexLoaderTransportPath, "utf8");
   const layoutSource = await fs.readFile(layoutPath, "utf8");
+  const i18nSource = await fs.readFile(i18nPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
   const parserBackendsSource = await fs.readFile(parserBackendsPath, "utf8");
   const parserSource = await fs.readFile(parserPath, "utf8");
@@ -233,6 +239,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("getMacroControlCatalog"), "LS protocol must expose getMacroControlCatalog");
   assert(protocolSource.includes("getInactiveBranchRanges"), "LS protocol must expose getInactiveBranchRanges");
   assert(protocolSource.includes("documentSnapshot"), "LS protocol must expose snapshot-carrying interactive payloads");
+  assert(protocolSource.includes("interactiveAccuracy"), "LS protocol must expose interactive accuracy hints and envelopes");
   assert(protocolSource.includes("applyPrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot apply requests");
   assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
@@ -318,6 +325,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     precisePreprocessRuntimeSource.includes("export async function resolvePrecisePreprocessState")
       && precisePreprocessRuntimeSource.includes("computeReachableSourceFingerprint")
+      && precisePreprocessRuntimeSource.includes("extraMacros")
       && !precisePreprocessRuntimeSource.includes("function buildReachableSourceFingerprintResult(")
       && !precisePreprocessRuntimeSource.includes("function trimBoundedCache("),
     "precise-preprocess-runtime.ts must stay the persisted snapshot orchestration facade over extracted reachable fingerprint helpers",
@@ -353,6 +361,8 @@ async function verifyRuntimeSource(repoRoot) {
       && workerRouterSource.includes("async function handleInteractiveRequest")
       && workerRouterSource.includes("switch (message.method)")
       && workerRouterSource.includes("documentSnapshot")
+      && workerRouterSource.includes("resolveInteractiveMeta")
+      && workerRouterSource.includes("analysisOverlay")
       && workerRouterSource.includes("cancelRequest")
       && workerRouterSource.includes("provideCompletions")
       && workerRouterSource.includes("getMacroControlCatalog")
@@ -417,6 +427,7 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(interactiveWorkerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
+  assert(preciseWorkerSource.includes("analysisOverlay?.extraMacros"), "precise-analysis worker must forward overlay macro hints into precise preprocess evaluation");
   assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
   assert(
     !preciseWorkerSource.includes("function createHighlightAnalysisProgressReporter(")
@@ -494,9 +505,10 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("traceRuntime(\"bootstrap\", \"mount-start\")")
       && bootstrapWorkerClientsSource.includes("traceRuntime(\"bootstrap\", \"worker-init-start\"")
       && lsClientSource.includes("traceRuntime(\"worker-client\", \"request-dispatch\"")
-      && bootstrapPreprocessControllerSource.includes("traceRuntime(\"highlight\", \"ensure-navigation-ready\"")
+      && bootstrapPreprocessControllerSource.includes("traceRuntime(\"highlight\", \"ensure-interactive-accuracy-ready\"")
       && bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"open-file-start\"")
-      && bootstrapMonacoRegistrationControllerSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\""),
+      && bootstrapMonacoRegistrationControllerSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
+      && bootstrapMonacoRegistrationControllerSource.includes("traceInteractiveAccuracy"),
     "runtime tracing must be centrally wrapped and wired through bootstrap, worker init, LS request flow, highlight orchestration, and document/Monaco entrypoints",
   );
   assert(
@@ -579,6 +591,8 @@ async function verifyRuntimeSource(repoRoot) {
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
       && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
       && bootstrapHighlightControllerSource.includes("handleActiveFileChanged")
+      && bootstrapHighlightControllerSource.includes("beginProgressiveInteractiveAccuracy")
+      && bootstrapHighlightControllerSource.includes("ensureInteractiveAccuracyReady")
       && bootstrapHighlightControllerSource.includes("ensureNavigationReady")
       && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
@@ -597,6 +611,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessControllerSource.includes("backgroundPrecisePreparationEnabled")
       && bootstrapWorkerClientsSource.includes("createPreciseAnalysisWorker")
       && bootstrapPreprocessControllerSource.includes("requestPreciseAnalysisWarmupForFile")
+      && bootstrapPreprocessControllerSource.includes("requestPreciseInteractiveOverlayForFile")
+      && bootstrapPreprocessControllerSource.includes("interactive-overlay-start")
+      && bootstrapPreprocessControllerSource.includes("beginProgressiveInteractiveAccuracy")
       && bootstrapPreprocessControllerSource.includes("ensureNavigationReady")
       && bootstrapPreprocessControllerSource.includes("computePrecisePreprocessSnapshot")
       && bootstrapPreprocessControllerSource.includes("applyPrecisePreprocessSnapshot")
@@ -610,6 +627,20 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessControllerSource.includes("loading.popup.highlightAnalysisProgress")
       && bootstrapMonacoRegistrationControllerSource.includes("definition-resolved")
       && bootstrapMonacoRegistrationControllerSource.includes("definition-navigate")
+      && bootstrapMonacoRegistrationControllerSource.includes("beginProgressiveInteractiveAccuracy")
+      && bootstrapMonacoRegistrationControllerSource.includes("handleHoverPreciseUpgrade")
+      && bootstrapMonacoRegistrationControllerSource.includes("handleCompletionPreciseUpgrade")
+      && bootstrapMonacoRegistrationControllerSource.includes("handleSignaturePreciseUpgrade")
+      && bootstrapMonacoRegistrationControllerSource.includes("editor.action.triggerParameterHints")
+      && bootstrapMonacoRegistrationControllerSource.includes("editor.action.showHover")
+      && bootstrapInteractiveProgressiveSessionSource.includes("createInteractiveProgressiveSessionController")
+      && bootstrapInteractiveStatusOverlaySource.includes("createInteractiveStatusOverlayController")
+      && bootstrapInteractiveStatusOverlaySource.includes("interactive.progressive.status.precise")
+      && i18nSource.includes("\"interactive.progressive.hover.pending\"")
+      && i18nSource.includes("\"interactive.progressive.completion.pending\"")
+      && i18nSource.includes("\"interactive.progressive.signature.pending\"")
+      && i18nSource.includes("\"interactive.progressive.status.fast\"")
+      && i18nSource.includes("\"interactive.progressive.status.precise\"")
       && bootstrapSource.includes("renderLoadingLabelContent")
       && bootstrapSource.includes("createHighlightPreprocessController")
       && bootstrapSource.includes("resolveBootstrapRouting")
@@ -617,6 +648,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("createRuntimeState")
       && bootstrapSource.includes("initializeWorkerClients")
       && bootstrapRuntimeStateSource.includes("createRuntimeState")
+      && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && !bootstrapSource.includes("prepareInteractiveFileRequest")
       && !bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
       && !bootstrapSource.includes("ensurePreciseAnalysisReadyForNavigation")

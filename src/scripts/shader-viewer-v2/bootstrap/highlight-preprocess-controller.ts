@@ -4,7 +4,15 @@ import {
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
-import { createPreprocessAnalysisController, type HighlightPreprocessAnalysisDeps, type MonacoCancellationTokenLike } from "./preprocess-analysis-controller";
+import {
+  createPreprocessAnalysisController,
+  type HighlightPreprocessAnalysisDeps,
+  type InteractiveAccuracyDecision,
+  type InteractiveAccuracyKind,
+  type MonacoCancellationTokenLike,
+  type ProgressiveInteractiveAccuracyKind,
+  type ProgressiveInteractiveAccuracyResult,
+} from "./preprocess-analysis-controller";
 import {
   createHighlightPreprocessUi,
   getEnabledHighlightMacroList,
@@ -27,6 +35,16 @@ export type HighlightPreprocessController = {
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
+  beginProgressiveInteractiveAccuracy: (
+    fileId: string,
+    interactionKind: ProgressiveInteractiveAccuracyKind,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<ProgressiveInteractiveAccuracyResult>;
+  ensureInteractiveAccuracyReady: (
+    fileId: string,
+    interactionKind: InteractiveAccuracyKind,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<InteractiveAccuracyDecision>;
   ensureNavigationReady: (
     fileId: string,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
@@ -147,9 +165,19 @@ export function createHighlightPreprocessController(
     isPopoverTarget: (target) => ui.isPopoverTarget(target),
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
+    beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
+      analysis.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
+    ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
+      analysis.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
     ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
   };
 }
 
-export type { MonacoCancellationTokenLike };
+export type {
+  InteractiveAccuracyDecision,
+  InteractiveAccuracyKind,
+  MonacoCancellationTokenLike,
+  ProgressiveInteractiveAccuracyKind,
+  ProgressiveInteractiveAccuracyResult,
+};

@@ -54,7 +54,32 @@ export type FilePreciseAnalysisState = {
   taskId: string | null;
 };
 
-export type PreprocessBackgroundTaskKind = "interactive-include-preload" | "precise-preprocess";
+export type PreciseOverlayMacroState = {
+  analysisKey: string;
+  macroNames: string[];
+};
+
+export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
+
+export type ProgressiveInteractivePhase = "pending-precise" | "fast-settled" | "precise-active";
+
+export type ProgressiveInteractiveSessionState = {
+  sessionId: string;
+  fileId: string;
+  requestUri: string;
+  requestVersion: number;
+  requestEpoch: number;
+  line: number;
+  col: number;
+  enforceCursorPosition: boolean;
+  phase: ProgressiveInteractivePhase;
+  lastPayloadKey: string | null;
+};
+
+export type PreprocessBackgroundTaskKind =
+  | "interactive-include-preload"
+  | "precise-preprocess"
+  | "interactive-precise-overlay";
 
 export type PreprocessBackgroundTaskPopupPolicy = "none" | "auto" | "immediate";
 
@@ -152,6 +177,9 @@ export type RuntimeState = {
   preprocessTaskRunner: Promise<void> | null;
   preprocessTaskSequence: number;
   preciseAnalysisStateByFileId: Map<string, FilePreciseAnalysisState>;
+  preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
+  interactiveOverlayAnalysisKeyByFileId: Map<string, string>;
+  progressiveInteractiveSessionByKind: Map<ProgressiveInteractiveKind, ProgressiveInteractiveSessionState>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
@@ -326,6 +354,9 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     preprocessTaskRunner: null,
     preprocessTaskSequence: 0,
     preciseAnalysisStateByFileId: new Map(),
+    preciseOverlayMacroStateByFileId: new Map(),
+    interactiveOverlayAnalysisKeyByFileId: new Map(),
+    progressiveInteractiveSessionByKind: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
     codeZoomPercent: args.initialZoomPercent,

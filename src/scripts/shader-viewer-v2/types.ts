@@ -346,6 +346,22 @@ export type ViewerV2Location = {
   reason?: string;
 };
 
+export type ViewerV2InteractiveAnalysisRoute = "precise" | "fast";
+
+export type ViewerV2InteractiveFallbackReason = "cancelled" | "not-ready" | "error";
+
+export type ViewerV2AnalysisContextOverlay = {
+  hostContext?: Record<string, unknown> | null;
+  extraReachableFileIds?: string[];
+  extraMacros?: string[];
+};
+
+export type ViewerV2InteractiveMeta = {
+  analysisRoute: ViewerV2InteractiveAnalysisRoute;
+  isFallback: boolean;
+  fallbackReason?: ViewerV2InteractiveFallbackReason;
+};
+
 export type ViewerV2CompletionKind =
   | "keyword"
   | "function"
@@ -370,6 +386,11 @@ export type ViewerV2Hover = {
   markdown: string[];
 };
 
+export type ViewerV2HoverResult = {
+  hover: ViewerV2Hover | null;
+  meta: ViewerV2InteractiveMeta;
+};
+
 export type ViewerV2SignatureHelp = {
   signatures: Array<{
     label: string;
@@ -378,6 +399,21 @@ export type ViewerV2SignatureHelp = {
   }>;
   activeSignature: number;
   activeParameter: number;
+};
+
+export type ViewerV2CompletionsResult = {
+  items: ViewerV2CompletionItem[];
+  meta: ViewerV2InteractiveMeta;
+};
+
+export type ViewerV2SignatureHelpResult = {
+  help: ViewerV2SignatureHelp | null;
+  meta: ViewerV2InteractiveMeta;
+};
+
+export type ViewerV2LocationsResult = {
+  locations: ViewerV2Location[];
+  meta: ViewerV2InteractiveMeta;
 };
 
 export type ViewerV2DiagnosticSeverity = "error" | "warning" | "info" | "hint";

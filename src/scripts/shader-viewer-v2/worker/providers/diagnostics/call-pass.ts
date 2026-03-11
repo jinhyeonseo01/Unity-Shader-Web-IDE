@@ -5,7 +5,7 @@ import {
   parseParamTypesFromSignature,
   splitTopLevelCommaSegments,
 } from "../../semantic/signature-utils";
-import { typeDistance } from "../../semantic/type-system";
+import { typeDistance } from "../../semantic/implicit-cast-heuristics";
 import {
   findMatchingParen,
   makeRange,

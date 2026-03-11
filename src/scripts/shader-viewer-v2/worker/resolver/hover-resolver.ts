@@ -1,4 +1,4 @@
-import type { ViewerV2Hover, ViewerV2Symbol } from "../../types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Hover, ViewerV2Symbol } from "../../types";
 import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
@@ -51,109 +51,6 @@ function filterHoverCandidates(
     return valueFirst.length > 0 ? valueFirst : symbols;
   }
   return symbols;
-}
-
-function findCallOpenParenCol(lineText: string, fromCol: number): number | null {
-  let index = Math.max(0, fromCol - 1);
-  while (index < lineText.length) {
-    const ch = lineText[index];
-    const next = lineText[index + 1] || "";
-    if (/\s/.test(ch)) {
-      index += 1;
-      continue;
-    }
-    if (ch === "/" && next === "/") return null;
-    if (ch === "/" && next === "*") {
-      const end = lineText.indexOf("*/", index + 2);
-      if (end < 0) return null;
-      index = end + 2;
-      continue;
-    }
-    return ch === "(" ? index + 1 : null;
-  }
-  return null;
-}
-
-function findMatchingCloseParenCol(lineText: string, openCol: number): number | null {
-  let depth = 0;
-  let inString = false;
-  let quote = "";
-  let escaped = false;
-  let inLineComment = false;
-  let inBlockComment = false;
-  for (let index = Math.max(0, openCol - 1); index < lineText.length; index += 1) {
-    const ch = lineText[index];
-    const next = lineText[index + 1] || "";
-    if (inLineComment) break;
-    if (inBlockComment) {
-      if (ch === "*" && next === "/") {
-        inBlockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (inString) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "\\") {
-        escaped = true;
-        continue;
-      }
-      if (ch === quote) {
-        inString = false;
-        quote = "";
-      }
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      inLineComment = true;
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      inBlockComment = true;
-      index += 1;
-      continue;
-    }
-    if (ch === "\"" || ch === "'") {
-      inString = true;
-      quote = ch;
-      escaped = false;
-      continue;
-    }
-    if (ch === "(") {
-      depth += 1;
-      continue;
-    }
-    if (ch === ")") {
-      depth = Math.max(0, depth - 1);
-      if (depth === 0) return index + 1;
-    }
-  }
-  return null;
-}
-
-function collectCallProbeCols(
-  lineText: string,
-  currentCol: number,
-  wordEndCol: number,
-): number[] {
-  const out: number[] = [];
-  const push = (value: number | null | undefined) => {
-    if (!value || value < 1) return;
-    if (!out.includes(value)) out.push(value);
-  };
-
-  const openCol = findCallOpenParenCol(lineText, wordEndCol + 1);
-  const closeCol = openCol ? findMatchingCloseParenCol(lineText, openCol) : null;
-
-  // Prefer a probe near call-close so overload ranking can see complete argument list.
-  push(closeCol);
-  push(openCol ? openCol + 1 : null);
-  push(wordEndCol + 1);
-  push(currentCol);
-  return out;
 }
 
 function sortHoverFallbackCandidates(
@@ -224,9 +121,13 @@ export async function resolveHover(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
+  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2Hover | null> {
   control?.throwIfCanceled("hover:start");
-  const engine = await createQueryEngine(store, fileId, control);
+  const engine = await createQueryEngine(store, fileId, {
+    control,
+    analysisOverlay: options?.analysisOverlay || null,
+  });
   if (!engine) return null;
   await control?.yieldCheckpoint("hover:engine-ready");
   const context = engine.getContext(position);
@@ -235,14 +136,7 @@ export async function resolveHover(
   const wordInfo = engine.getWord(position);
   if (!wordInfo) return null;
   await control?.yieldCheckpoint("hover:context-ready");
-  const callProbeCols = collectCallProbeCols(context.lineText, position.col, wordInfo.endCol);
-  let call: ReturnType<typeof engine.resolveCall> = null;
-  for (const probeCol of callProbeCols) {
-    const candidate = engine.resolveCall({ line: position.line, col: probeCol });
-    if (!candidate || candidate.call.name !== wordInfo.word) continue;
-    call = candidate;
-    break;
-  }
+  const call = engine.resolveCallAtIdentifier(position, wordInfo.word);
   const callCandidates = call && call.call.name === wordInfo.word
     ? call.ranked.filter(isCallableSymbol)
     : [];

@@ -24,6 +24,7 @@ import {
   type ReachableSourceFingerprintStoreContext,
 } from "./reachable-source-fingerprint";
 import type { PreprocessState } from "../types";
+import { normalizeMacroTokenList } from "../../highlight-macro-controls";
 
 export { computeReachableSourceFingerprint, MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES };
 export type { ReachableSourceFingerprintResult };
@@ -60,13 +61,18 @@ function resolveFreshPrecisePreprocessState(params: {
   }>;
   reachableSourceFingerprint: string;
   progressReporter?: PrecisePreprocessProgressReporter | null;
+  extraMacros?: Iterable<string> | null;
 }): PreprocessState {
   params.progressReporter?.resetCompositeVisitTracking();
+  const externalDefines = normalizeMacroTokenList([
+    ...params.store.getExternalMacros(),
+    ...(params.extraMacros || []),
+  ]);
   return preprocessHlslSourceComposite({
     fileId: params.fileId,
     source: params.source,
     includeGraph: params.includeGraph,
-    externalDefines: params.store.getExternalMacros(),
+    externalDefines,
     resolveIncludeSource: (nextFileId) => {
       if (nextFileId === params.fileId) return params.source;
       return params.store.getDocument(nextFileId)?.source || null;
@@ -93,6 +99,7 @@ export async function resolvePrecisePreprocessState(params: {
   progressReporter?: PrecisePreprocessProgressReporter | null;
   verifyPersistedPreciseSnapshotsEnabled?: boolean;
   reachableSourceFingerprintCache: Map<string, string>;
+  extraMacros?: Iterable<string> | null;
 }): Promise<PreprocessState> {
   const reachableSource = computeReachableSourceFingerprint(
     params.store,
@@ -100,7 +107,11 @@ export async function resolvePrecisePreprocessState(params: {
     params.source,
     params.reachableSourceFingerprintCache,
   );
-  const externalMacroFingerprint = buildExternalMacroFingerprint(params.store.getExternalMacros());
+  const externalMacros = normalizeMacroTokenList([
+    ...params.store.getExternalMacros(),
+    ...(params.extraMacros || []),
+  ]);
+  const externalMacroFingerprint = buildExternalMacroFingerprint(externalMacros);
   const cacheMetadata = createPersistedPrecisePreprocessEntryMetadata({
     fileId: params.fileId,
     sourceHash: hashString(params.source),
@@ -120,6 +131,7 @@ export async function resolvePrecisePreprocessState(params: {
           const freshState = resolveFreshPrecisePreprocessState({
             ...params,
             reachableSourceFingerprint: reachableSource.fingerprint,
+            extraMacros: externalMacros,
           });
           const cachedHash = hashPersistedPrecisePreprocessSnapshot(cachedEntry.snapshot);
           const freshHash = hashPersistedPrecisePreprocessSnapshot(freshState);
@@ -149,6 +161,7 @@ export async function resolvePrecisePreprocessState(params: {
   const freshState = resolveFreshPrecisePreprocessState({
     ...params,
     reachableSourceFingerprint: reachableSource.fingerprint,
+    extraMacros: externalMacros,
   });
   if (eligible) {
     void writePersistedPrecisePreprocessSnapshot({

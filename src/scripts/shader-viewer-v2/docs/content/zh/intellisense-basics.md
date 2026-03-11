@@ -30,8 +30,12 @@ order: 10
 
 - 打开文件始终先完成。即使精确的 include-aware 分析还没结束，编辑器也会先可用。
 - 在精确模式下，可以为当前文件在后台预先准备精确预处理快照。
-- Hover、补全、签名帮助不会等待这一步。
-- `F12` / `Shift+F12` 只会在 fast-local truth 可能跳错位置时，短暂显示一个精度弹窗并等待精确快照。
+- Hover、补全、签名帮助现在采用 fast-first 的 progressive 流程。
+  - 如果 fast 结果先出现，IDE 会在交互附近显示一个小的状态浮层，同时继续进行 precise 追踪。
+  - 如果之后拿到了 precise 结果，Monaco 会重新触发该交互，并用更准确的结果替换当前内容。
+  - 如果 precise 路线最终不可用，则当前结果保持不变，状态浮层会固定为 `快速模式`。
+- `F12` / `Shift+F12` 在 enhanced accuracy mode 开启时仍然优先走 precise 导航；必要时会短暂显示精度弹窗并等待精确快照。
+- 如果 enhanced accuracy mode 关闭，hover/completion/signature help/definition/references 都会有意直接走 fast 路线，并且这不算 fallback。
 - 可在 Highlight 面板里通过 `后台精确预热` 控制 open/edit 之后是否自动准备。
 
 ## 定义/引用跳转更稳定的 3 个条件
