@@ -5,6 +5,36 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Landed the startup cleanup + second-pass controller split wave without changing runtime contracts:
+  - moved post-controller startup sequencing out of `src/scripts/shader-viewer-v2/bootstrap.ts` into `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`, keeping worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration in one ordered helper
+  - re-split `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` into:
+    - `workbench-pages-session.ts`
+    - `workbench-pages-surface.ts`
+    - `workbench-pages-actions.ts`
+  - re-split `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts` into:
+    - `workspace-runtime-selection-context.ts`
+    - `workspace-runtime-sync.ts`
+    - `workspace-runtime-transfer.ts`
+    - `workspace-runtime-mutations.ts`
+  - updated `tools/check-intellisense-v2.mjs` so source checks now guard the startup helper, the thin orchestrator boundaries, and the relocated model-registry/runtime ownership checks
+  - refreshed the canonical runtime spec plus continuity files so the new bootstrap/workbench/workspace ownership map is recorded
+- Hardened project-symbol chunk hydration against stale-cache drift and interrupted loads:
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts` now validates cached schema-4.0 index/chunk identity before reuse and evicts incompatible cache entries before network re-download
+  - project-symbol hydration now persists a session-scoped completed-chunk checkpoint so refresh/retry can resume from already cached chunks after an unexpected abort instead of restarting from zero
+  - hydration now aborts before runtime project-state configure if domain/type/binding indexes disagree on build version, preventing cross-build symbol merges during partial generator churn
+  - updated the canonical runtime spec and shader-viewer runbook to document the new cache-eviction + checkpoint-resume contract
+- Restored Node 24.12.0 compatibility for Astro-facing local commands after direct repo revalidation:
+  - verified `node tools/generate-shader-viewer-index-v2.mjs --unity-project-root .`, `pnpm build`, and Astro dev boot on Node `24.12.0`
+  - widened `package.json` `engines.node` and `tools/ensure-supported-astro-runtime.mjs` to accept Node `>=22.12.0 <23` or `>=24.12.0 <25` while keeping `.nvmrc` and `.node-version` pinned to Node `22.12.0` as the default local target
+  - updated canonical specs, runbook guidance, decision records, and continuity files so they distinguish the pinned Node 22 default from the additionally supported Node 24.12.0 runtime
+- Brought the docs-sidebar external link panel treatment down into the homepage footer:
+  - added a dedicated bottom section in `src/components/HomeEntryGateway.astro` with two external cards for the tech blog and GitHub repo
+  - localized the new section/card copy in `src/lib/home-i18n.ts` across `ko/en/zh/ja`
+  - recorded the canonical GitHub repository URL in `src/lib/site-config.ts` so the home card data stays config-backed instead of hard-coded inside the component
+  - kept the home visual language aligned with the existing docs-sidebar blog panel by reusing the compact avatar/title/domain treatment while scaling it into full-width cards
+  - revalidated with:
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs build`
+    - `npx -y node@22 C:\Users\jin\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.cjs check:seo-indexability`
 - Normalized home/docs/IDE head SEO scaffolding and extracted home-facing copy into dedicated i18n data:
   - moved home-screen visible labels/copy out of `HomeEntryGateway.astro` and `HomeLayout.astro` into `src/lib/home-i18n.ts` so localized home text is no longer component-local inline data
   - confirmed the generated `<title>` position was following the explicit Astro layout head order, not an unexpected Astro reordering, and moved `title` directly under `meta charset` in `HomeLayout.astro`, `DocsLayout.astro`, and `IdeLayout.astro`

@@ -456,8 +456,16 @@ export function createEditorDocumentController(
   }
 
   function refreshSemanticTokensForActiveModel(): void {
-    const model = state.editor.getModel();
-    if (!model) return;
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      state.editor.setModel(null);
+      return;
+    }
+    const model = getLiveModelForFile(state, currentFileId);
+    if (!model || (typeof model.isDisposed === "function" && model.isDisposed())) {
+      state.editor.setModel(null);
+      return;
+    }
     const viewState = state.editor.saveViewState();
     state.editor.setModel(null);
     state.editor.setModel(model);

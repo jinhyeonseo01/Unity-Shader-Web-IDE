@@ -13,6 +13,9 @@ export const SITE_DESCRIPTION_ZH = t("zh", "site.description");
 export const SITE_DESCRIPTION_JA = t("ja", "site.description");
 
 export const TECH_BLOG_URL = "https://techblog.clerindev.com/";
+export const GITHUB_PROFILE_URL = "https://github.com/jinhyeonseo01/";
+export const GITHUB_REPO_URL =
+  "https://github.com/jinhyeonseo01/Learning-Modern-Unity-Shaders";
 export const TECH_BLOG_BUTTON_LABEL = t("ko", "site.techBlogButtonLabel");
 export const TECH_BLOG_BUTTON_LABEL_EN = t("en", "site.techBlogButtonLabel");
 export const TECH_BLOG_BUTTON_LABEL_ZH = t("zh", "site.techBlogButtonLabel");

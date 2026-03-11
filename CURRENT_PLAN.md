@@ -33,11 +33,16 @@ status: ready
 - Localized home landing polish is now tuned for readability and cleaner product framing:
   - `HomeEntryGateway.astro` keeps the hero/nav copy localized across `ko/en/zh/ja`, with IDE-first home `h1` text still preserved for SEO
   - home-only typography now uses a more readable locale-aware stack, hero tags render as real chips, header/body type scale and panel spacing are more consistent, numbered step badges read like product UI instead of raw counters, and the `/ide*` preview is now a slimmer multi-shot gallery with synced captions instead of faux browser chrome
+  - the home footer now reuses the docs-sidebar external-link panel tone for dedicated blog and GitHub cards, so creator writing/source links are visible without competing with the primary `/ide` CTA earlier in the page
 - SEO validation now treats `HomeLayout.astro` separately from `DocsLayout.astro` while keeping the IDE-entry CTA and IDE-first copy checks for home routes.
 - Root and English home metadata and landing hero now frame the site as a `Unity Web Shader IDE` learning surface instead of a generic docs hub.
 - Worker diagnostics are now cache-backed and scheduled in the worker:
   - current file recomputes synchronously on open/update
   - dependent or config-triggered open files refresh asynchronously through a dirty-file queue
+- Project symbol hydration is now more resilient around generated chunk instability:
+  - cached schema-4.0 index/chunk payloads are identity-validated before reuse and incompatible entries are evicted before network re-download
+  - chunk hydration writes a session-scoped checkpoint of completed chunk cache keys so refresh/retry can resume from already cached chunks after an unexpected abort instead of restarting from zero
+  - mixed build versions across domain/type/binding indexes now abort hydration before runtime project state is configured
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
@@ -71,15 +76,14 @@ status: ready
   - precise-mode `F12` / `Shift+F12` now gate on per-file readiness (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and show an accuracy popup only when navigation must wait for the precise snapshot
   - highlight settings now include a persisted `백그라운드 정밀 준비` toggle (default on) for automatic active-file warm-up after open/edit
 - `src/scripts/shader-viewer-v2/bootstrap.ts` staged extraction wave is now complete:
-  - the composition root is down to roughly 1.1k lines and no longer owns the editor/document lifecycle, Monaco registration, workbench/workspace controllers, or highlight/preprocess controller bodies directly
-  - the next maintainability hotspots are the remaining startup-flow sequencing inside `bootstrap.ts` plus the still-large tranche-3 controller files
+  - the composition root is down to roughly 1.1k lines and no longer owns the editor/document lifecycle, Monaco registration, workbench/workspace controllers, highlight/preprocess controller bodies, or the post-controller startup choreography directly
   - tranche 1 foundation extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `constants.ts`
     - `settings.ts`
     - `routing.ts`
     - `runtime-state.ts`
     - `worker-clients.ts`
-  - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, initial worker sync, and controller creation
+  - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, controller creation, and startup-flow handoff
   - tranche 2 highlight/preprocess extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `highlight-preprocess-controller.ts`
     - `highlight-preprocess-ui.ts`
@@ -88,10 +92,19 @@ status: ready
     - `workbench-controller.ts`
     - `workbench-pages-controller.ts`
     - `workspace-runtime-controller.ts`
+  - startup sequencing is now centralized in `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+  - the former tranche-3 controller hotspots are now split again behind thin orchestrators:
+    - `workbench-pages-session.ts`
+    - `workbench-pages-surface.ts`
+    - `workbench-pages-actions.ts`
+    - `workspace-runtime-selection-context.ts`
+    - `workspace-runtime-sync.ts`
+    - `workspace-runtime-transfer.ts`
+    - `workspace-runtime-mutations.ts`
   - tranche 4 editor/document + Monaco registration extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `editor-document-controller.ts`
     - `monaco-registration-controller.ts`
-  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, workbench/files/docs/index/workspace controller bodies, or the editor/document + Monaco provider/command/listener implementation bodies directly
+  - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, workbench/files/docs/index/workspace controller bodies, the editor/document + Monaco provider/command/listener implementation bodies, or the restore/init/register/open startup sequence directly
 - Runtime flow tracing is now centrally wrapped for the modularized IDE runtime:
   - `src/scripts/shader-viewer-v2/runtime-trace.ts` is the single console-trace switch surface for bootstrap/controllers/worker-client flow logging
   - key bootstrap mount phases, worker init, LS request lifecycles, highlight preprocess orchestration, document sync/open flows, workbench/workspace actions, and Monaco interactive request entrypoints now emit structured `[shader-viewer-v2][trace]` records
@@ -132,28 +145,22 @@ status: ready
   - `pnpm build`
   - `pnpm check:seo-indexability`
   - `pnpm check:intellisense-v2`
+  - Node `24.12.0`: `pnpm build`
+  - Node `24.12.0`: `pnpm dev -- --host localhost --port 4330`
 - Local Astro validation contract:
-  - Astro-facing local commands are now intentionally supported only on Node `22.12.0` or another Node `22.x` runtime satisfying `>=22.12.0 <23`.
-  - `.nvmrc`, `.node-version`, `package.json` `engines.node`, and `tools/ensure-supported-astro-runtime.mjs` enforce that contract.
-  - Unsupported runtimes now fail fast before Astro/Vite boot with a short toolchain message instead of surfacing the deeper Windows `astro sync` / `spawn EPERM` stack.
+  - Astro-facing local commands are supported on Node `22.12.0` or another Node `22.x` runtime satisfying `>=22.12.0 <23`, and also on Node `24.12.0` or another Node `24.x` runtime satisfying `>=24.12.0 <25`.
+  - `.nvmrc` and `.node-version` still pin Node `22.12.0` as the default local target, while `package.json` `engines.node` and `tools/ensure-supported-astro-runtime.mjs` enforce the widened supported ranges.
+  - Unsupported runtimes still fail fast before Astro/Vite boot with a short toolchain message instead of surfacing a misleading deeper toolchain stack.
 
 ## Next Execution Point
 
-1. Follow up after `bootstrap.ts` tranche 4 with startup-flow / worker-boot sequencing cleanup:
-   - split the remaining `mountSingle()` startup body into explicit restore/init/register/open phases
-   - reconsider whether worker boot/listener hookup deserves its own helper/controller surface
-2. Use the new wrapped runtime trace to inspect remaining live IDE/runtime regressions before more structural edits:
+1. Use the wrapped runtime trace to inspect remaining live IDE/runtime regressions after the startup/controller split:
    - verify `/ide*` boot, initial file open, definition navigation, and workspace/share flows in a browser session now that tracing is available centrally
    - decide whether the trace default should stay `on`, flip back to `off`, or move behind a more explicit debug-only switch after the current bug-hunting pass
    - keep the new high-signal policy: flow logs stay, noisy per-snapshot/per-lookup spam should not come back outside anomaly events
-3. Run the second-pass split on the largest extracted controllers:
-   - `workbench-pages-controller.ts`
-   - `workspace-runtime-controller.ts`
-4. After the controller boundaries settle, do the deferred structure/flow follow-up:
+2. After the startup/controller boundaries settle, do the deferred structure/flow follow-up:
    - canonical spec refresh for the modularized `bootstrap/**` runtime
-5. Once the bootstrap-derived surfaces settle, revisit the next modularization candidate:
+3. Revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
-7. Treat Node 24 Astro compatibility as an optional later compatibility tranche, not an active blocker:
-   - keep the current Node 22 local-toolchain contract unless broader support becomes worth the maintenance cost

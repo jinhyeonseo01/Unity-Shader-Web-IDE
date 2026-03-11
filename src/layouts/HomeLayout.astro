@@ -2,8 +2,6 @@
 import "../styles/site.css";
 import {
   getSiteName,
-  getTechBlogButtonLabel,
-  getTechBlogUrl,
   SITE_OG_IMAGE,
   SITE_OG_IMAGE_HEIGHT,
   SITE_OG_IMAGE_TYPE,
@@ -43,8 +41,6 @@ const ideLocale = locale as IdeLocale;
 const localizedContentAvailable = localizedContentAvailableProp ?? true;
 const routeSeoPolicy = getSeoRoutePolicy(currentRoute);
 const showMissingLocaleBadge = locale !== "ko" && !localizedContentAvailable;
-const techBlogButtonLabel = getTechBlogButtonLabel(locale);
-const techBlogUrl = getTechBlogUrl(locale);
 const unavailableLabel = t(locale, "layout.badge.unavailable");
 const languageLabel = t(locale, "layout.language.label");
 const homeText = getHomeLayoutText(locale);
@@ -52,7 +48,7 @@ const siteName = getSiteName(locale);
 const localeEntries = SUPPORTED_LOCALES.map((targetLocale) => ({
   locale: targetLocale,
   href: withLocalePrefix("/", targetLocale),
-  available: getSeoRoutePolicy(withLocalePrefix("/", targetLocale)).indexable,
+  available: getSeoRoutePolicy(withLocalePrefix("/", targetLocale)).localizedContentAvailable,
   label: t(locale, `layout.locale.${targetLocale}`),
 }));
 const docsSeo = buildDocsSeoMetadata({
@@ -233,14 +229,6 @@ function serializeJsonForScript(value: unknown): string {
                   {link.label}
                 </a>
               ))}
-              <a
-                href={techBlogUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-[0.8rem] border border-transparent bg-transparent px-3.5 py-2 text-sm font-semibold text-[#334155] transition-colors hover:border-[#d2dbe6] hover:bg-white hover:text-[#173b6c]"
-              >
-                {techBlogButtonLabel}
-              </a>
             </nav>
           </div>
 

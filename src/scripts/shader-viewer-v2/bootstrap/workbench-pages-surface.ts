@@ -1,0 +1,669 @@
+import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "../i18n";
+import { renderFeatureNav } from "../ui/feature-nav";
+import { renderFilesPanel } from "../ui/files-panel";
+import { renderTopTabs } from "../ui/top-tabs";
+import { renderDocsSitemap } from "../ui/docs-sitemap";
+import {
+  renderSymbolIndexEntries,
+  type ViewerV2IndexSymbolEntry,
+} from "../ui/symbol-index-page";
+import { querySymbolIndex } from "../index/symbol-index-query";
+import { hideDocsToc, renderDocsToc, resetDocsTocState } from "../docs/toc";
+import { dispatchShaderRefGraphSetRoot } from "../graph/events";
+import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
+import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
+import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
+import { isQuickStartTabId, QUICK_START_TAB_ID, type QuickStartGroup } from "./quick-start";
+import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import { INDEX_PAGE_MAX_VISIBLE_RESULTS } from "./constants";
+import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
+import { traceRuntime } from "../runtime-trace";
+import type { ViewerHelpDoc } from "../docs/help-doc-types";
+import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
+
+type TextFn = (
+  state: RuntimeState,
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
+type NavigateToEntryFn = (
+  state: RuntimeState,
+  entry: ViewerV2NavigationEntry,
+  options?: { trackHistory?: boolean; clearForward?: boolean },
+) => Promise<void>;
+
+export type WorkbenchPagesSurfaceDeps = {
+  text: TextFn;
+  setStatus: (state: RuntimeState, text: string) => void;
+  openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
+  navigateToEntry: NavigateToEntryFn;
+  applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
+  applyAllKnownDiagnostics: (state: RuntimeState) => void;
+  workspace: WorkspaceRuntimeController;
+  session: WorkbenchPagesSessionController;
+  onActivateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
+  onCloseFileTab: (fileId: string) => Promise<void>;
+};
+
+export type WorkbenchPagesSurfaceController = {
+  renderTabStrip: () => void;
+  renderFilesList: (activeFileId: string | null) => void;
+  renderIndexPage: () => void;
+  renderFeatureNavigation: () => void;
+  syncLanguageSelector: () => void;
+  buildLanguageSwitchUrl: (targetLocale: ViewerV2Locale) => string;
+  applyWorkbenchPageState: () => void;
+  syncProjectSymbolUiState: () => void;
+  resolveHelpDocById: (docId: string | null) => ViewerHelpDoc | null;
+};
+
+function toFileLabel(fileId: string): string {
+  const normalized = String(fileId || "").replace(/\\/g, "/");
+  const segments = normalized.split("/");
+  return segments[segments.length - 1] || fileId;
+}
+
+export function createWorkbenchPagesSurfaceController(
+  state: RuntimeState,
+  deps: WorkbenchPagesSurfaceDeps,
+): WorkbenchPagesSurfaceController {
+  function getQuickStartGroupTitle(kind: QuickStartGroup["kind"]): string {
+    if (kind === "shader") return deps.text(state, "quickstart.group.shader");
+    if (kind === "hlsl") return deps.text(state, "quickstart.group.hlsl");
+    if (kind === "fullscreen") return deps.text(state, "quickstart.group.fullscreen");
+    if (kind === "ui") return deps.text(state, "quickstart.group.ui");
+    if (kind === "cg") return deps.text(state, "quickstart.group.cg");
+    return deps.text(state, "quickstart.group.compute");
+  }
+
+  function renderEditorQuickStart(): void {
+    const showQuickStart = state.workbenchState.activePageId === "code" && isQuickStartTabId(state.workbenchState.activeTabFileId);
+    state.layout.quickStartEl.hidden = !showQuickStart;
+    state.layout.editorEl.hidden = showQuickStart;
+    if (!showQuickStart) {
+      window.requestAnimationFrame(() => {
+        state.editor.layout();
+      });
+      return;
+    }
+
+    const container = state.layout.quickStartEl;
+    container.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "shader-viewer-v2-quick-start-card";
+
+    const heading = document.createElement("h2");
+    heading.className = "shader-viewer-v2-quick-start-title";
+    heading.textContent = deps.text(state, "quickstart.heading");
+    card.appendChild(heading);
+
+    const description = document.createElement("p");
+    description.className = "shader-viewer-v2-quick-start-description";
+    description.textContent = deps.text(state, "quickstart.description");
+    card.appendChild(description);
+
+    const groupsWrap = document.createElement("div");
+    groupsWrap.className = "shader-viewer-v2-quick-start-groups";
+
+    let renderedButtonCount = 0;
+    for (const group of state.quickStartGroups) {
+      if (group.fileIds.length === 0) continue;
+      const section = document.createElement("section");
+      section.className = "shader-viewer-v2-quick-start-group";
+
+      const label = document.createElement("h3");
+      label.className = "shader-viewer-v2-quick-start-group-title";
+      label.textContent = getQuickStartGroupTitle(group.kind);
+      section.appendChild(label);
+
+      const row = document.createElement("div");
+      row.className = "shader-viewer-v2-quick-start-actions";
+      for (const fileId of group.fileIds) {
+        if (!state.documentState.filesById.has(fileId)) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "shader-viewer-v2-quick-start-btn";
+        button.textContent = toFileLabel(fileId);
+        button.title = fileId;
+        button.addEventListener("click", () => {
+          void deps.openFile(state, fileId);
+        });
+        row.appendChild(button);
+        renderedButtonCount += 1;
+      }
+      if (row.childElementCount > 0) {
+        section.appendChild(row);
+        groupsWrap.appendChild(section);
+      }
+    }
+
+    if (renderedButtonCount === 0) {
+      const empty = document.createElement("p");
+      empty.className = "shader-viewer-v2-quick-start-empty";
+      empty.textContent = deps.text(state, "quickstart.empty");
+      card.appendChild(empty);
+    } else {
+      card.appendChild(groupsWrap);
+    }
+    container.appendChild(card);
+  }
+
+  function updateSymbolLoadIndicator(): void {
+    const indicator = state.layout.symbolLoadIndicatorEl;
+    const retryButton = state.layout.symbolRetryButtonEl;
+    if (state.projectSymbolsReady) {
+      indicator.hidden = true;
+      indicator.classList.remove("is-error");
+      retryButton.hidden = true;
+      retryButton.disabled = false;
+      return;
+    }
+    indicator.hidden = false;
+    if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
+      indicator.classList.add("is-error");
+      indicator.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
+      indicator.title = getViewerV2Text(state.locale, "status.symbol.failed.title");
+      retryButton.hidden = false;
+      retryButton.disabled = false;
+      retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
+      retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
+      return;
+    }
+    indicator.classList.remove("is-error");
+    indicator.textContent = getViewerV2Text(state.locale, "status.symbol.loading.text");
+    indicator.title = getViewerV2Text(state.locale, "status.symbol.loading.title");
+    retryButton.hidden = true;
+    retryButton.disabled = true;
+  }
+
+  function applyFilesPanelModeState(): void {
+    const isEditPage = deps.session.isEditWorkspacePageActive();
+    const isDocsPage = deps.session.isDocsPageActive();
+    state.layout.filesTitleEl.textContent = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.explorer.title")
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.sitemap.title") : getViewerV2Text(state.locale, "layout.files.title"));
+    state.layout.filesSubtitleEl.textContent = isEditPage
+      ? state.virtualWorkspace.rootPath
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.help.subtitle") : getViewerV2Text(state.locale, "layout.files.subtitle.generated"));
+    state.layout.filesActionsEl.hidden = !isEditPage;
+    state.layout.filesSearchInputEl.placeholder = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.workspace.search")
+      : (isDocsPage
+        ? getViewerV2Text(state.locale, "files.mode.docs.search")
+        : getViewerV2Text(state.locale, "layout.files.search.generated"));
+    state.layout.filesEmptyEl.textContent = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.workspace.empty")
+      : (isDocsPage
+        ? getViewerV2Text(state.locale, "files.mode.docs.empty")
+        : getViewerV2Text(state.locale, "layout.files.empty.generated"));
+    state.layout.exportButtonEl.textContent = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.workspace.export")
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
+    state.layout.exportButtonEl.title = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.workspace.exportTitle")
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.exportTitle") : getViewerV2Text(state.locale, "files.mode.file.exportTitle"));
+    state.layout.shareButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.share");
+    state.layout.shareButtonEl.title = isEditPage
+      ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.shareTitle") : getViewerV2Text(state.locale, "files.mode.code.shareTitle"));
+    deps.workspace.updateWorkspaceSelectionBadge();
+  }
+
+  function resolveHelpDocById(docId: string | null): ViewerHelpDoc | null {
+    const key = String(docId || "").trim();
+    if (!key) return null;
+    return state.helpDocsById.get(key) || null;
+  }
+
+  function renderActiveHelpDoc(): void {
+    const active = resolveHelpDocById(state.activeHelpDocId)
+      || state.helpCatalog.sections.flatMap((section) => section.docs)[0]
+      || null;
+    if (!active) {
+      state.layout.docsContentEl.innerHTML = `<p>${deps.text(state, "docs.empty.notFound")}</p>`;
+      resetDocsTocState(state);
+      hideDocsToc(state);
+      return;
+    }
+    state.activeHelpDocId = active.docId;
+    const html = String(active.html || "").trim();
+    if (html) {
+      state.layout.docsContentEl.innerHTML = html;
+    } else {
+      state.layout.docsContentEl.innerHTML = "";
+      const fallback = document.createElement("pre");
+      fallback.textContent = active.markdown;
+      state.layout.docsContentEl.append(fallback);
+    }
+    renderDocsToc(state);
+    if (deps.session.isDocsPageActive()) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("doc", active.docId);
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+  }
+
+  function reorderOpenTabs(
+    draggedFileId: string,
+    targetFileId: string,
+    placement: "before" | "after",
+  ): void {
+    const changed = reorderTabFiles(state.workbenchState.openTabFileIds, draggedFileId, targetFileId, placement);
+    if (!changed) return;
+    renderTabStrip();
+    deps.session.persistSessionSnapshot();
+  }
+
+  function reorderOpenTabsToEnd(draggedFileId: string): void {
+    const changed = moveTabFileToEnd(state.workbenchState.openTabFileIds, draggedFileId);
+    if (!changed) return;
+    renderTabStrip();
+    deps.session.persistSessionSnapshot();
+  }
+
+  function renderTabStrip(): void {
+    const quickStartLabel = deps.text(state, "quickstart.tab.label");
+    renderTopTabs({
+      tabFileIds: state.workbenchState.openTabFileIds,
+      activeFileId: state.workbenchState.activeTabFileId,
+      filesById: state.documentState.filesById,
+      containerEl: state.layout.tabStripEl,
+      tabLabelById: {
+        [QUICK_START_TAB_ID]: quickStartLabel,
+      },
+      isTabClosable: (fileId, tabCount) => !isQuickStartTabId(fileId) || tabCount > 1,
+      onSelect: (fileId) => {
+        if (isQuickStartTabId(fileId)) {
+          deps.onActivateQuickStartTab({ ensureTab: false, focusEditor: true });
+          return;
+        }
+        void deps.openFile(state, fileId);
+      },
+      onClose: (fileId) => {
+        void deps.onCloseFileTab(fileId);
+      },
+      onReorder: (draggedFileId, targetFileId, placement) => {
+        reorderOpenTabs(draggedFileId, targetFileId, placement);
+      },
+      onReorderToEnd: (draggedFileId) => {
+        reorderOpenTabsToEnd(draggedFileId);
+      },
+      labels: {
+        emptyText: getViewerV2Text(state.locale, "tabs.empty"),
+        closeTabTitle: getViewerV2Text(state.locale, "tabs.close.title"),
+        closeTabAria: (tabLabel: string) => getViewerV2Text(state.locale, "tabs.close.aria", { label: tabLabel }),
+      },
+      onContextMenu: (fileId, point) => {
+        deps.workspace.showViewerFileContextMenu(fileId, point);
+      },
+    });
+    renderEditorQuickStart();
+  }
+
+  function ensureGraphRootDataset(): void {
+    state.layout.graphRootEl.dataset.viewerVersion = state.manifest.versionDir;
+    const fileId = state.graphSelectedFileId
+      || state.documentState.currentFileId
+      || state.root.dataset.fileId
+      || state.manifest.initialFileId
+      || state.manifest.files[0]?.fileId
+      || "";
+    if (fileId) {
+      state.layout.graphRootEl.dataset.fileId = fileId;
+    } else {
+      delete state.layout.graphRootEl.dataset.fileId;
+    }
+  }
+
+  function selectGraphRootFromFilesPanel(fileId: string): void {
+    if (!fileId || !state.documentState.filesById.has(fileId)) return;
+    state.graphSelectedFileId = fileId;
+    ensureGraphRootDataset();
+    renderFilesList(fileId);
+    dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, {
+      fileId,
+      resetViewport: true,
+      syncUrl: true,
+      interactionBoost: true,
+      historyMode: "push",
+    });
+  }
+
+  async function ensureGraphPageMounted(): Promise<void> {
+    ensureGraphRootDataset();
+    if (state.graphBootstrapped) return;
+    if (state.graphBootstrapPromise) {
+      await state.graphBootstrapPromise;
+      return;
+    }
+    state.graphBootstrapPromise = import("../../reference-graph/reference-graph")
+      .then(({ mountShaderReferenceGraphs }) => {
+        mountShaderReferenceGraphs([state.layout.graphRootEl]);
+        state.graphBootstrapped = true;
+      })
+      .finally(() => {
+        state.graphBootstrapPromise = null;
+      });
+    await state.graphBootstrapPromise;
+  }
+
+  function updateSymbolsPageState(): void {
+    updateSymbolLoadIndicator();
+    if (state.projectSymbolsReady) {
+      state.layout.symbolsSummaryEl.textContent = deps.text(state, "layout.symbols.summary.ready", {
+        symbolCount: state.projectSymbolCount,
+        referenceCount: state.projectReferenceCount,
+      });
+      state.layout.symbolsDetailEl.textContent = deps.text(state, "layout.symbols.detail.ready", {
+        chunkCount: state.projectChunkCount,
+      });
+      return;
+    }
+    if (state.projectSymbolsFailed) {
+      state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
+      state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.title");
+      return;
+    }
+    state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "layout.symbols.summary.loading");
+    state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "layout.symbols.detail.loading");
+  }
+
+  function syncIndexKindFilterOptions(): void {
+    const select = state.layout.indexKindSelectEl;
+    const previous = String(state.indexKindFilter || "all").trim().toLowerCase() || "all";
+    const options = state.indexKindOptions.length > 0 ? state.indexKindOptions : ["all"];
+    const renderKey = `${state.locale}\u0000${options.join("\u0001")}`;
+    if (state.indexKindOptionsRenderKey !== renderKey || select.options.length !== options.length) {
+      select.innerHTML = "";
+      for (const optionValue of options) {
+        const option = document.createElement("option");
+        option.value = optionValue;
+        option.textContent = optionValue === "all"
+          ? deps.text(state, "index.kind.all")
+          : optionValue;
+        select.appendChild(option);
+      }
+      state.indexKindOptionsRenderKey = renderKey;
+    }
+    state.indexKindFilter = options.includes(previous) ? previous : "all";
+    select.value = state.indexKindFilter;
+  }
+
+  async function openIndexEntryInViewer(entry: ViewerV2IndexSymbolEntry): Promise<void> {
+    if (!state.documentState.filesById.has(entry.fileId)) return;
+    state.workbenchState.activePageId = "code";
+    applyWorkbenchPageState();
+    renderFeatureNavigation();
+    deps.session.syncActivePageRoutePath();
+    await deps.navigateToEntry(state, {
+      fileId: entry.fileId,
+      line: entry.line,
+      col: entry.col,
+    }, {
+      trackHistory: true,
+      clearForward: true,
+    });
+  }
+
+  function renderIndexPage(): void {
+    state.layout.indexTitleEl.textContent = deps.text(state, "index.title");
+    state.layout.indexDescriptionEl.textContent = deps.text(state, "index.description");
+    syncIndexKindFilterOptions();
+
+    const isLoading = !state.projectSymbolsReady && !state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
+    const isFailed = state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
+
+    if (isLoading) {
+      state.layout.indexListEl.innerHTML = "";
+      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.loading");
+      state.layout.indexEmptyEl.textContent = deps.text(state, "index.empty.loading");
+      state.layout.indexEmptyEl.hidden = false;
+      return;
+    }
+
+    if (isFailed) {
+      state.layout.indexListEl.innerHTML = "";
+      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.failed");
+      state.layout.indexEmptyEl.textContent = deps.text(state, "index.empty.failed");
+      state.layout.indexEmptyEl.hidden = false;
+      return;
+    }
+
+    const queryResult = querySymbolIndex(
+      state.indexQueryCache,
+      state.projectIndexEntries,
+      state.indexQuery,
+      state.indexKindFilter,
+    );
+    const result = renderSymbolIndexEntries({
+      entries: queryResult.entries,
+      maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
+      listEl: state.layout.indexListEl,
+      emptyEl: state.layout.indexEmptyEl,
+      onNavigate: (entry) => {
+        void openIndexEntryInViewer(entry);
+      },
+      getPositionLabel: (entry) => deps.text(state, "index.item.position", {
+        fileId: entry.fileId,
+        line: entry.line,
+        col: entry.col,
+      }),
+      goToLabel: deps.text(state, "index.item.goTo"),
+    });
+
+    if (result.visible === 0) {
+      state.layout.indexEmptyEl.textContent = deps.text(state, "index.empty.filtered");
+      state.layout.indexEmptyEl.hidden = false;
+    }
+
+    const kindLabel = state.indexKindFilter === "all"
+      ? deps.text(state, "index.kindLabel.all")
+      : state.indexKindFilter;
+    if (result.truncated) {
+      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.truncated", {
+        visible: result.visible,
+        matched: queryResult.matched,
+        total: queryResult.total,
+      });
+    } else {
+      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.ready", {
+        visible: result.visible,
+        total: queryResult.total,
+        kind: kindLabel,
+      });
+    }
+  }
+
+  function renderFilesList(activeFileId: string | null): void {
+    const resolvedActiveFileId = deps.session.isGraphPageActive()
+      ? (state.graphSelectedFileId || activeFileId)
+      : activeFileId;
+    if (deps.session.isDocsPageActive()) {
+      state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
+      state.layout.filesListEl.classList.add("shader-viewer-v2-list--docs-sitemap");
+      state.layout.filesListEl.oncontextmenu = null;
+      renderDocsSitemap({
+        sections: state.helpCatalog.sections,
+        query: state.uiState.filesQuery,
+        activeDocId: state.activeHelpDocId,
+        listEl: state.layout.filesListEl,
+        emptyEl: state.layout.filesEmptyEl,
+        onSelect: (docId) => {
+          state.activeHelpDocId = docId;
+          renderFilesList(state.documentState.currentFileId);
+          renderActiveHelpDoc();
+        },
+      });
+      deps.workspace.updateWorkspaceSelectionBadge();
+      return;
+    }
+
+    if (deps.session.isEditWorkspacePageActive()) {
+      deps.workspace.renderWorkspaceFilesPanel(resolvedActiveFileId);
+      return;
+    }
+
+    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
+    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
+    state.layout.filesListEl.oncontextmenu = null;
+    deps.workspace.updateWorkspaceSelectionBadge();
+    renderFilesPanel({
+      files: state.manifest.files,
+      query: state.uiState.filesQuery,
+      activeFileId: resolvedActiveFileId,
+      listEl: state.layout.filesListEl,
+      emptyEl: state.layout.filesEmptyEl,
+      quickStart: {
+        title: deps.text(state, "quickstart.files.title"),
+        label: deps.text(state, "quickstart.tab.label"),
+        active: isQuickStartTabId(state.workbenchState.activeTabFileId),
+        onSelect: () => {
+          deps.onActivateQuickStartTab({ ensureTab: true, focusEditor: true });
+        },
+      },
+      onSelect: (fileId) => {
+        if (deps.session.isGraphPageActive()) {
+          selectGraphRootFromFilesPanel(fileId);
+          return;
+        }
+        void deps.openFile(state, fileId);
+      },
+      onContextMenu: (fileId, point) => {
+        deps.workspace.showViewerFileContextMenu(fileId, point);
+      },
+    });
+  }
+
+  function renderFeatureNavigation(): void {
+    renderFeatureNav({
+      pages: getViewerV2WorkbenchPages(state.locale),
+      activePageId: state.workbenchState.activePageId,
+      pageRoutes: state.workbenchPageRoutes,
+      containerEl: state.layout.featureNavEl,
+    });
+  }
+
+  function buildLanguageSwitchUrl(targetLocale: ViewerV2Locale): string {
+    const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
+    const currentUrl = new URL(window.location.href);
+    const nextParams = new URLSearchParams();
+    currentUrl.searchParams.forEach((value, key) => {
+      if (key === SHARE_PAGE_QUERY_PARAM) return;
+      nextParams.append(key, value);
+    });
+    const query = nextParams.toString();
+    const hash = currentUrl.hash || "";
+    return `${targetPath}${query ? `?${query}` : ""}${hash}`;
+  }
+
+  function syncLanguageSelector(): void {
+    const selectEl = state.layout.languageSelectEl;
+    selectEl.innerHTML = "";
+    const localeOrder: ViewerV2Locale[] = ["ko", "en", "zh", "ja"];
+    const availableLocales = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
+      .sort((a, b) => localeOrder.indexOf(a) - localeOrder.indexOf(b));
+    const nativeLocaleLabel: Record<ViewerV2Locale, string> = {
+      ko: "한국어",
+      en: "English",
+      zh: "简体中文",
+      ja: "日本語",
+    };
+    for (const locale of availableLocales) {
+      const optionEl = document.createElement("option");
+      optionEl.value = locale;
+      optionEl.textContent = nativeLocaleLabel[locale];
+      if (locale === state.locale) {
+        optionEl.selected = true;
+      }
+      selectEl.appendChild(optionEl);
+    }
+    selectEl.value = state.locale;
+    const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-viewer-v2-language-label-text");
+    if (labelTextEl) {
+      labelTextEl.textContent = getViewerV2Text(state.locale, "language.label");
+    }
+  }
+
+  function applyWorkbenchPageState(): void {
+    traceRuntime("workbench", "apply-page-state", {
+      activePageId: state.workbenchState.activePageId,
+      currentFileId: state.documentState.currentFileId,
+    });
+    deps.workspace.hideContextMenu();
+    const resolvedMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId);
+    const isIndexPage = resolvedMode.isIndexSurface;
+    const isGraphPage = resolvedMode.isGraphSurface;
+    const isDocsPage = resolvedMode.isDocsSurface;
+    const isCodePage = resolvedMode.isCodeSurface;
+    state.layout.mainEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
+    state.layout.shellEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
+    if (isGraphPage && !state.graphSelectedFileId) {
+      ensureGraphRootDataset();
+      state.graphSelectedFileId = String(state.layout.graphRootEl.dataset.fileId || "").trim() || null;
+    }
+    state.layout.shellEl.classList.remove("is-graph-focus");
+    state.layout.shellEl.classList.toggle("is-graph-layout", isGraphPage);
+    state.layout.codePageEl.classList.toggle("is-active", isCodePage);
+    state.layout.codePageEl.hidden = !isCodePage;
+    state.layout.indexPageEl.classList.toggle("is-active", isIndexPage);
+    state.layout.indexPageEl.hidden = !isIndexPage;
+    state.layout.graphPageEl.classList.toggle("is-active", isGraphPage);
+    state.layout.graphPageEl.hidden = !isGraphPage;
+    state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
+    state.layout.docsPageEl.hidden = !isDocsPage;
+    if (!isDocsPage) {
+      hideDocsToc(state);
+    }
+    state.layout.tabStripEl.hidden = !isCodePage;
+    state.layout.symbolsPageEl.classList.remove("is-active");
+    state.layout.shortcutsPageEl.classList.remove("is-active");
+    state.layout.symbolsPageEl.hidden = true;
+    state.layout.shortcutsPageEl.hidden = true;
+    if (deps.session.isEditWorkspacePageActive() && !state.workspaceEditModeInitialized) {
+      state.uiState.isEditable = true;
+      state.workspaceEditModeInitialized = true;
+    }
+    applyFilesPanelModeState();
+    deps.applyEditorModeState(state, false);
+    if (isDocsPage) {
+      renderActiveHelpDoc();
+    } else if (isIndexPage) {
+      renderIndexPage();
+    } else if (isGraphPage) {
+      void ensureGraphPageMounted().catch((error) => {
+        console.error("[shader-viewer-v2] graph bootstrap failed", error);
+        deps.setStatus(state, String(error instanceof Error ? error.message : error));
+      });
+    } else {
+      ensureGraphRootDataset();
+      deps.applyAllKnownDiagnostics(state);
+    }
+    renderFilesList(state.documentState.currentFileId);
+    renderEditorQuickStart();
+    window.requestAnimationFrame(() => {
+      if (isCodePage) {
+        state.editor.layout();
+      }
+    });
+  }
+
+  function syncProjectSymbolUiState(): void {
+    updateSymbolsPageState();
+    if (deps.session.isIndexPageActive()) {
+      renderIndexPage();
+    }
+  }
+
+  return {
+    renderTabStrip,
+    renderFilesList,
+    renderIndexPage,
+    renderFeatureNavigation,
+    syncLanguageSelector,
+    buildLanguageSwitchUrl,
+    applyWorkbenchPageState,
+    syncProjectSymbolUiState,
+    resolveHelpDocById,
+  };
+}

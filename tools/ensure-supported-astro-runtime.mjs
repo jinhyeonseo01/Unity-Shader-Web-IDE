@@ -1,5 +1,17 @@
 const PINNED_NODE_VERSION = "22.12.0";
-const MINIMUM_NODE_VERSION = [22, 12, 0];
+const SECONDARY_SUPPORTED_NODE_VERSION = "24.12.0";
+const SUPPORTED_NODE_RANGES = [
+  {
+    major: 22,
+    minimum: [22, 12, 0],
+    label: ">=22.12.0 <23",
+  },
+  {
+    major: 24,
+    minimum: [24, 12, 0],
+    label: ">=24.12.0 <25",
+  },
+];
 const currentNodeVersion = process.versions.node;
 
 function parseSemver(version) {
@@ -27,8 +39,11 @@ function compareVersions(left, right) {
 const parsedNodeVersion = parseSemver(currentNodeVersion);
 const isSupportedNode =
   parsedNodeVersion !== null &&
-  parsedNodeVersion[0] === 22 &&
-  compareVersions(parsedNodeVersion, MINIMUM_NODE_VERSION) >= 0;
+  SUPPORTED_NODE_RANGES.some(
+    ({ major, minimum }) =>
+      parsedNodeVersion[0] === major &&
+      compareVersions(parsedNodeVersion, minimum) >= 0,
+  );
 
 if (isSupportedNode) {
   process.exit(0);
@@ -39,13 +54,15 @@ const targetCommand = lifecycleEvent.replace(/^pre/, "");
 
 console.error("[astro-runtime] Unsupported Node.js runtime for local Astro commands.");
 console.error(
-  `[astro-runtime] Current: ${currentNodeVersion}. Supported local Astro runtime: Node ${PINNED_NODE_VERSION} (allowed range: >=22.12.0 <23).`,
+  `[astro-runtime] Current: ${currentNodeVersion}. Supported local Astro runtimes: Node ${PINNED_NODE_VERSION} (default target, ${SUPPORTED_NODE_RANGES[0].label}) or Node ${SECONDARY_SUPPORTED_NODE_VERSION} (${SUPPORTED_NODE_RANGES[1].label}).`,
 );
 console.error(
-  `[astro-runtime] \`pnpm ${targetCommand}\` is intentionally supported only on Node 22 in this repo.`,
+  `[astro-runtime] \`pnpm ${targetCommand}\` is supported on Node 22.12.0+ <23 and Node 24.12.0+ <25 in this repo.`,
 );
 console.error(
-  "[astro-runtime] Node 24 is currently unsupported for `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview`.",
+  "[astro-runtime] `.nvmrc` and `.node-version` still pin Node 22.12.0 as the default local target.",
 );
-console.error(`[astro-runtime] Switch to Node ${PINNED_NODE_VERSION} and retry.`);
+console.error(
+  `[astro-runtime] Switch to Node ${PINNED_NODE_VERSION} or Node ${SECONDARY_SUPPORTED_NODE_VERSION} and retry.`,
+);
 process.exit(1);

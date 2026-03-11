@@ -18,7 +18,14 @@ async function main() {
 
   const cssPath = path.join(repoRoot, "src", "styles", "shader-viewer-v2.css");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
-  const bootstrapPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap.ts");
+  const workbenchPagesSurfacePath = path.join(
+    repoRoot,
+    "src",
+    "scripts",
+    "shader-viewer-v2",
+    "bootstrap",
+    "workbench-pages-surface.ts",
+  );
   const workbenchStatePath = path.join(
     repoRoot,
     "src",
@@ -28,10 +35,10 @@ async function main() {
     "workbench-state.ts",
   );
 
-  const [cssSource, layoutSource, bootstrapSource, workbenchStateSource] = await Promise.all([
+  const [cssSource, layoutSource, workbenchPagesSurfaceSource, workbenchStateSource] = await Promise.all([
     readUtf8(cssPath),
     readUtf8(layoutPath),
-    readUtf8(bootstrapPath),
+    readUtf8(workbenchPagesSurfacePath),
     readUtf8(workbenchStatePath),
   ]);
 
@@ -64,12 +71,12 @@ async function main() {
     "workbench-state.ts must define resolveViewerV2WorkbenchPageMode",
   );
   assert(
-    /state\.layout\.mainEl\.dataset\.svv2PageMode\s*=\s*pageMode\.surfaceMode/m.test(bootstrapSource),
-    "bootstrap.ts must set main workbench page mode dataset",
+    /state\.layout\.mainEl\.dataset\.svv2PageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
+    "workbench-pages-surface.ts must set main workbench page mode dataset",
   );
   assert(
-    /state\.layout\.shellEl\.dataset\.svv2PageMode\s*=\s*pageMode\.surfaceMode/m.test(bootstrapSource),
-    "bootstrap.ts must set shell page mode dataset",
+    /state\.layout\.shellEl\.dataset\.svv2PageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
+    "workbench-pages-surface.ts must set shell page mode dataset",
   );
 
   console.log("PASS check:ide-layout");

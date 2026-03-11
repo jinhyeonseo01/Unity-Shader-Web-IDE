@@ -12,6 +12,17 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+function assertSourceOrder(source, markers, message) {
+  let cursor = -1;
+  for (const marker of markers) {
+    const next = source.indexOf(marker, cursor + 1);
+    if (next < 0) {
+      throw new Error(`${message}: missing marker ${marker}`);
+    }
+    cursor = next;
+  }
+}
+
 async function loadDomainPayload(publicRoot, indexPathRel) {
   const indexPath = path.join(publicRoot, String(indexPathRel || "").replace(/^\/+/, ""));
   const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
@@ -64,13 +75,21 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapPreprocessControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-controller.ts");
   const bootstrapWorkbenchControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-controller.ts");
   const bootstrapWorkbenchPagesControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-controller.ts");
+  const bootstrapWorkbenchPagesSessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-session.ts");
+  const bootstrapWorkbenchPagesSurfacePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-surface.ts");
+  const bootstrapWorkbenchPagesActionsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-actions.ts");
   const bootstrapWorkspaceRuntimeControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-controller.ts");
+  const bootstrapWorkspaceRuntimeSelectionContextPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-selection-context.ts");
+  const bootstrapWorkspaceRuntimeSyncPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-sync.ts");
+  const bootstrapWorkspaceRuntimeTransferPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-transfer.ts");
+  const bootstrapWorkspaceRuntimeMutationsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-mutations.ts");
   const bootstrapEditorDocumentControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "editor-document-controller.ts");
   const bootstrapMonacoRegistrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-registration-controller.ts");
   const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
+  const bootstrapStartupFlowPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "startup-flow.ts");
   const runtimeTracePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "runtime-trace.ts");
   const lsClientPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "client.ts");
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
@@ -93,13 +112,21 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapPreprocessControllerSource = await fs.readFile(bootstrapPreprocessControllerPath, "utf8");
   const bootstrapWorkbenchControllerSource = await fs.readFile(bootstrapWorkbenchControllerPath, "utf8");
   const bootstrapWorkbenchPagesControllerSource = await fs.readFile(bootstrapWorkbenchPagesControllerPath, "utf8");
+  const bootstrapWorkbenchPagesSessionSource = await fs.readFile(bootstrapWorkbenchPagesSessionPath, "utf8");
+  const bootstrapWorkbenchPagesSurfaceSource = await fs.readFile(bootstrapWorkbenchPagesSurfacePath, "utf8");
+  const bootstrapWorkbenchPagesActionsSource = await fs.readFile(bootstrapWorkbenchPagesActionsPath, "utf8");
   const bootstrapWorkspaceRuntimeControllerSource = await fs.readFile(bootstrapWorkspaceRuntimeControllerPath, "utf8");
+  const bootstrapWorkspaceRuntimeSelectionContextSource = await fs.readFile(bootstrapWorkspaceRuntimeSelectionContextPath, "utf8");
+  const bootstrapWorkspaceRuntimeSyncSource = await fs.readFile(bootstrapWorkspaceRuntimeSyncPath, "utf8");
+  const bootstrapWorkspaceRuntimeTransferSource = await fs.readFile(bootstrapWorkspaceRuntimeTransferPath, "utf8");
+  const bootstrapWorkspaceRuntimeMutationsSource = await fs.readFile(bootstrapWorkspaceRuntimeMutationsPath, "utf8");
   const bootstrapEditorDocumentControllerSource = await fs.readFile(bootstrapEditorDocumentControllerPath, "utf8");
   const bootstrapMonacoRegistrationControllerSource = await fs.readFile(bootstrapMonacoRegistrationControllerPath, "utf8");
   const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
+  const bootstrapStartupFlowSource = await fs.readFile(bootstrapStartupFlowPath, "utf8");
   const runtimeTraceSource = await fs.readFile(runtimeTracePath, "utf8");
   const lsClientSource = await fs.readFile(lsClientPath, "utf8");
   const protocolSource = await fs.readFile(protocolPath, "utf8");
@@ -205,8 +232,8 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapEditorDocumentControllerSource.includes("getTrackedModelFileIds")
       && bootstrapPreprocessControllerSource.includes("getLiveModelForFile")
       && bootstrapMonacoRegistrationControllerSource.includes("resolveModelFileIdFromUri")
-      && bootstrapWorkspaceRuntimeControllerSource.includes("disposeModelForFile")
-      && bootstrapWorkbenchPagesControllerSource.includes("tryGetModelFileId")
+      && bootstrapWorkspaceRuntimeSyncSource.includes("disposeModelForFile")
+      && bootstrapWorkbenchPagesActionsSource.includes("tryGetModelFileId")
       && !bootstrapEditorDocumentControllerSource.includes("function getLiveModelForFile(")
       && !bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"load-file-payload\"")
       && !bootstrapEditorDocumentControllerSource.includes("capture-snapshot-from-model")
@@ -215,6 +242,32 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapEditorDocumentControllerSource.includes("recover-model-from-uri")
       && !bootstrapMonacoRegistrationControllerSource.includes("function getModelFileId("),
     "bootstrap-derived controllers must share one model-registry helper and keep only high-signal model/snapshot tracing",
+  );
+  assert(
+    bootstrapSource.includes("runBootstrapStartupFlow(state")
+      && bootstrapStartupFlowSource.includes("runBootstrapStartupFlow")
+      && bootstrapStartupFlowSource.includes("initializeWorkers")
+      && bootstrapStartupFlowSource.includes("registerWorkerListeners")
+      && bootstrapStartupFlowSource.includes("configureEmptyProjectState")
+      && bootstrapStartupFlowSource.includes("registerRuntime")
+      && bootstrapStartupFlowSource.includes("scheduleProjectSymbolHydration")
+      && !bootstrapSource.includes("const hasExplicitDeepLinkLocation =")
+      && !bootstrapSource.includes("workbenchController.readSessionSnapshot")
+      && !bootstrapSource.includes("highlightController.registerWorkerListeners()")
+      && !bootstrapSource.includes("scheduleProjectSymbolHydration();"),
+    "bootstrap must hand off post-controller startup sequencing to startup-flow.ts instead of keeping inline restore/init/open logic",
+  );
+  assertSourceOrder(
+    bootstrapStartupFlowSource,
+    [
+      "await initializeWorkers();",
+      "workbenchController.registerVirtualWorkspaceFiles();",
+      "highlightController.registerWorkerListeners();",
+      "await configureEmptyProjectState();",
+      "await registerRuntime();",
+      "scheduleProjectSymbolHydration();",
+    ],
+    "startup-flow.ts must keep worker init, restore, listener attach, runtime registration, and background hydration in the documented order",
   );
   assert(
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
@@ -272,25 +325,47 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapWorkbenchControllerSource.includes("syncProjectSymbolUiState")
       && bootstrapWorkbenchControllerSource.includes("resolveSharedWorkspaceFileId")
       && bootstrapWorkbenchPagesControllerSource.includes("createWorkbenchPagesController")
-      && bootstrapWorkbenchPagesControllerSource.includes("activateQuickStartTab")
-      && bootstrapWorkbenchPagesControllerSource.includes("closeFileTab")
-      && bootstrapWorkbenchPagesControllerSource.includes("applyWorkbenchPageState")
-      && bootstrapWorkbenchPagesControllerSource.includes("syncProjectSymbolUiState")
+      && bootstrapWorkbenchPagesControllerSource.includes("createWorkbenchPagesSessionController")
+      && bootstrapWorkbenchPagesControllerSource.includes("createWorkbenchPagesSurfaceController")
+      && bootstrapWorkbenchPagesControllerSource.includes("createWorkbenchPagesActionsController")
+      && bootstrapWorkbenchPagesSessionSource.includes("persistSessionSnapshot")
+      && bootstrapWorkbenchPagesSessionSource.includes("restoreSessionSnapshot")
+      && bootstrapWorkbenchPagesSurfaceSource.includes("applyWorkbenchPageState")
+      && bootstrapWorkbenchPagesSurfaceSource.includes("renderIndexPage")
+      && bootstrapWorkbenchPagesSurfaceSource.includes("syncProjectSymbolUiState")
+      && bootstrapWorkbenchPagesActionsSource.includes("activateQuickStartTab")
+      && bootstrapWorkbenchPagesActionsSource.includes("closeFileTab")
+      && bootstrapWorkbenchPagesActionsSource.includes("buildShareUrl")
+      && bootstrapWorkbenchPagesActionsSource.includes("registerUiBindings")
       && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeController")
-      && bootstrapWorkspaceRuntimeControllerSource.includes("applyWorkspaceSharePayload")
-      && bootstrapWorkspaceRuntimeControllerSource.includes("syncVirtualWorkspaceRuntime")
-      && bootstrapWorkspaceRuntimeControllerSource.includes("registerVirtualWorkspaceFiles")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeSelectionContextController")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeSyncController")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeTransferController")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("createWorkspaceRuntimeMutationsController")
+      && bootstrapWorkspaceRuntimeSelectionContextSource.includes("renderWorkspaceFilesPanel")
+      && bootstrapWorkspaceRuntimeSelectionContextSource.includes("showViewerFileContextMenu")
+      && bootstrapWorkspaceRuntimeSyncSource.includes("syncVirtualWorkspaceRuntime")
+      && bootstrapWorkspaceRuntimeSyncSource.includes("registerVirtualWorkspaceFiles")
+      && bootstrapWorkspaceRuntimeSyncSource.includes("finalizeWorkspaceMutation")
+      && bootstrapWorkspaceRuntimeTransferSource.includes("applyWorkspaceSharePayload")
+      && bootstrapWorkspaceRuntimeTransferSource.includes("buildWorkspaceShareSnapshot")
+      && bootstrapWorkspaceRuntimeTransferSource.includes("resolveSharedWorkspaceFileId")
+      && bootstrapWorkspaceRuntimeTransferSource.includes("importWorkspaceZip")
+      && bootstrapWorkspaceRuntimeMutationsSource.includes("createWorkspaceFolderAt")
+      && bootstrapWorkspaceRuntimeMutationsSource.includes("createWorkspaceFileAt")
+      && bootstrapWorkspaceRuntimeMutationsSource.includes("moveWorkspaceEntryByDrag")
+      && bootstrapWorkspaceRuntimeMutationsSource.includes("runWorkspaceContextAction")
       && bootstrapSource.includes("createWorkbenchController")
       && bootstrapSource.includes("workbenchControllerByState")
       && bootstrapSource.includes("requireWorkbenchController")
       && bootstrapSource.includes("workbenchController.registerUiBindings()")
-      && bootstrapSource.includes("workbenchController.registerVirtualWorkspaceFiles()")
-      && bootstrapSource.includes("workbenchController.applyWorkspaceSharePayload")
-      && bootstrapSource.includes("workbenchController.readSessionSnapshot")
-      && bootstrapSource.includes("workbenchController.restoreSessionSnapshot")
-      && bootstrapSource.includes("workbenchController.handleFileOpened")
-      && bootstrapSource.includes("workbenchController.activateQuickStartTab")
-      && bootstrapSource.includes("workbenchController.resolveSharedWorkspaceFileId")
+      && bootstrapStartupFlowSource.includes("workbenchController.registerVirtualWorkspaceFiles()")
+      && bootstrapStartupFlowSource.includes("workbenchController.applyWorkspaceSharePayload")
+      && bootstrapStartupFlowSource.includes("workbenchController.readSessionSnapshot")
+      && bootstrapStartupFlowSource.includes("workbenchController.restoreSessionSnapshot")
+      && bootstrapStartupFlowSource.includes("workbenchController.handleFileOpened")
+      && bootstrapStartupFlowSource.includes("workbenchController.activateQuickStartTab")
+      && bootstrapStartupFlowSource.includes("workbenchController.resolveSharedWorkspaceFileId")
       && !bootstrapSource.includes("function renderFilesList(")
       && !bootstrapSource.includes("function renderTabStrip(")
       && !bootstrapSource.includes("function renderIndexPage(")
@@ -300,6 +375,16 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime(")
       && !bootstrapSource.includes("function buildShareUrl("),
     "bootstrap must route workbench/page/workspace orchestration through extracted controllers instead of keeping local workbench helpers",
+  );
+  assert(
+    !bootstrapWorkbenchPagesControllerSource.includes("function renderIndexPage(")
+      && !bootstrapWorkbenchPagesControllerSource.includes("function buildShareUrl(")
+      && !bootstrapWorkbenchPagesControllerSource.includes("function persistSessionSnapshot(")
+      && !bootstrapWorkspaceRuntimeControllerSource.includes("async function syncVirtualWorkspaceRuntime(")
+      && !bootstrapWorkspaceRuntimeControllerSource.includes("async function runWorkspaceContextAction(")
+      && !bootstrapWorkspaceRuntimeControllerSource.includes("function showViewerFileContextMenu(")
+      && !bootstrapWorkspaceRuntimeControllerSource.includes("function buildWorkspaceShareSnapshot("),
+    "second-pass workbench/workspace controller split should leave the top-level controller files as thin orchestrators",
   );
   assert(
     bootstrapEditorDocumentControllerSource.includes("createEditorDocumentController")

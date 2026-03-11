@@ -42,8 +42,11 @@ pnpm check:shader-viewer-index-v2
 
 1. Confirm symbols are fully loaded (UI loading badge disappears).
 2. Check include graph and file id validity in `manifest.json`.
-3. Re-run generation scripts for the same version directory.
-4. Validate v2 chunks with `pnpm check:shader-viewer-index-v2`.
+3. Refresh once before regenerating:
+   - symbol hydration now evicts incompatible cached chunk/index entries automatically
+   - interrupted chunk hydration should resume from the session checkpoint and already cached completed chunks after refresh/retry
+4. Re-run generation scripts for the same version directory if the dev server still returns persistent generated-asset 404s after refresh.
+5. Validate v2 chunks with `pnpm check:shader-viewer-index-v2`.
 
 ## 4. Package Source Missing
 
@@ -55,7 +58,10 @@ If root `Packages/` is incomplete:
 
 ## 5. Pre-Deploy Checklist
 
-Run the Astro-facing commands on supported Node `22.12.0` first.
+Run the Astro-facing commands on a supported local runtime first.
+
+- default pinned target: Node `22.12.0`
+- additionally supported runtime: Node `24.12.0+`
 
 1. `pnpm check`
 2. `pnpm check:intellisense-v2`
@@ -79,7 +85,12 @@ pnpm build
 pnpm preview
 ```
 
-Local Astro commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`.
+Local Astro commands are supported on:
+
+- Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`
+- Node `24.12.0` or another Node `24.x` runtime that satisfies `>=24.12.0 <25`
+
+`.nvmrc` and `.node-version` still pin Node `22.12.0` as the default local target.
 
 - Pinned toolchain files:
   - `.nvmrc`
@@ -91,7 +102,6 @@ Local Astro commands are supported only on Node `22.12.0` or another Node `22.x`
   - `pnpm preview`
 - Unsupported runtime behavior:
   - the repo now fails fast with a short toolchain message before Astro/Vite starts
-  - Node 24 is intentionally unsupported for this local Astro command path
 
 Manual browser verification for this project should use `localhost`, not `127.0.0.1`, in the current Windows environment.
 

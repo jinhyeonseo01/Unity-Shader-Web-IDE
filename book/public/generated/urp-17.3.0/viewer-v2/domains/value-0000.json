@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-10T17:29:02.180Z",
+  "generatedAt": "2026-03-11T11:42:35.696Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T02:29",
+  "buildVersion": "2026-03-11T20:42",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0000",
-  "symbolCount": 48,
-  "referenceCount": 1805,
+  "symbolCount": 49,
+  "referenceCount": 1872,
   "symbols": [
     {
       "symbolId": "builtin:intrinsic:abs",
@@ -1583,6 +1583,39 @@
       "containerSymbolId": null,
       "overloadGroupId": "ovl:__builtin__:mul",
       "signatureHash": "hbddc699a",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "builtin",
+      "typeRefId": "type:intrinsic",
+      "builtin": true,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "builtin:intrinsic:normalize",
+      "symbolKey": "intrinsic:__builtin__:normalize:::",
+      "fileId": "__builtin__",
+      "kind": "intrinsic",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 1,
+          "col": 1
+        },
+        "end": {
+          "line": 1,
+          "col": 1
+        }
+      },
+      "detail": "HLSL intrinsic",
+      "signature": "normalize(...)",
+      "hover": "HLSL intrinsic function: normalize.",
+      "scopeId": "scope:file:__builtin__",
+      "containerSymbolId": null,
+      "overloadGroupId": "ovl:__builtin__:normalize",
+      "signatureHash": "h7f352011",
       "stageMask": [
         "any"
       ],
@@ -30093,98 +30126,6 @@
       "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:builtin:intrinsic:max:914:33:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 914,
-          "col": 33
-        },
-        "end": {
-          "line": 914,
-          "col": 36
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:914:70:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 914,
-          "col": 70
-        },
-        "end": {
-          "line": 914,
-          "col": 73
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:915:39:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 915,
-          "col": 39
-        },
-        "end": {
-          "line": 915,
-          "col": 42
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:915:56:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 915,
-          "col": 56
-        },
-        "end": {
-          "line": 915,
-          "col": 59
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
       "refId": "refv2gen:use:builtin:intrinsic:max:1002:19:call",
       "symbolId": "builtin:intrinsic:max",
       "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
@@ -34003,75 +33944,6 @@
       "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1604:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1604,
-          "col": 18
-        },
-        "end": {
-          "line": 1604,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1613:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1613,
-          "col": 18
-        },
-        "end": {
-          "line": 1613,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1631:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1631,
-          "col": 18
-        },
-        "end": {
-          "line": 1631,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
       "refId": "refv2gen:use:builtin:intrinsic:max:1781:24:call",
       "symbolId": "builtin:intrinsic:max",
       "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
@@ -34205,98 +34077,6 @@
       "accessMode": "call",
       "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
       "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1784:53:max",
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1885:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1885,
-          "col": 18
-        },
-        "end": {
-          "line": 1885,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1903:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1903,
-          "col": 18
-        },
-        "end": {
-          "line": 1903,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1908:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1908,
-          "col": 18
-        },
-        "end": {
-          "line": 1908,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:max",
-      "resolvedOverloadKey": "h79766532",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:max:1918:18:read",
-      "symbolId": "builtin:intrinsic:max",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "max",
-      "range": {
-        "start": {
-          "line": 1918,
-          "col": 18
-        },
-        "end": {
-          "line": 1918,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
       "resolvedSymbolId": "builtin:intrinsic:max",
       "resolvedOverloadKey": "h79766532",
       "branchState": "unknown"
@@ -35912,144 +35692,6 @@
       "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:builtin:intrinsic:min:914:28:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 914,
-          "col": 28
-        },
-        "end": {
-          "line": 914,
-          "col": 31
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:914:62:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 914,
-          "col": 62
-        },
-        "end": {
-          "line": 914,
-          "col": 65
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:914:76:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 914,
-          "col": 76
-        },
-        "end": {
-          "line": 914,
-          "col": 79
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:915:34:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 915,
-          "col": 34
-        },
-        "end": {
-          "line": 915,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:915:62:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 915,
-          "col": 62
-        },
-        "end": {
-          "line": 915,
-          "col": 65
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:915:73:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 915,
-          "col": 73
-        },
-        "end": {
-          "line": 915,
-          "col": 76
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
       "refId": "refv2gen:use:builtin:intrinsic:min:1161:33:call",
       "symbolId": "builtin:intrinsic:min",
       "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
@@ -37154,29 +36796,6 @@
       "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:builtin:intrinsic:min:225:89:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 225,
-          "col": 89
-        },
-        "end": {
-          "line": 225,
-          "col": 92
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
       "refId": "refv2gen:use:builtin:intrinsic:min:263:23:call",
       "symbolId": "builtin:intrinsic:min",
       "fileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
@@ -38143,98 +37762,6 @@
       "branchState": "unknown"
     },
     {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1603:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1603,
-          "col": 18
-        },
-        "end": {
-          "line": 1603,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1609:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1609,
-          "col": 18
-        },
-        "end": {
-          "line": 1609,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1623:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1623,
-          "col": 18
-        },
-        "end": {
-          "line": 1623,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1630:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1630,
-          "col": 18
-        },
-        "end": {
-          "line": 1630,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
       "refId": "refv2gen:use:builtin:intrinsic:min:1747:28:call",
       "symbolId": "builtin:intrinsic:min",
       "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
@@ -38391,121 +37918,6 @@
       "accessMode": "call",
       "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
       "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1783:53:min",
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1886:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1886,
-          "col": 18
-        },
-        "end": {
-          "line": 1886,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1895:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1895,
-          "col": 18
-        },
-        "end": {
-          "line": 1895,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1899:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1899,
-          "col": 18
-        },
-        "end": {
-          "line": 1899,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1909:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1909,
-          "col": 18
-        },
-        "end": {
-          "line": 1909,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "builtin:intrinsic:min",
-      "resolvedOverloadKey": "h1d1aceb8",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:builtin:intrinsic:min:1919:18:read",
-      "symbolId": "builtin:intrinsic:min",
-      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "name": "min",
-      "range": {
-        "start": {
-          "line": 1919,
-          "col": 18
-        },
-        "end": {
-          "line": 1919,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "callsiteId": null,
       "resolvedSymbolId": "builtin:intrinsic:min",
       "resolvedOverloadKey": "h1d1aceb8",
       "branchState": "unknown"
@@ -43108,6 +42520,2168 @@
       "callsiteId": "callsite:<URP>/Shaders/XR/XRVisibilityMeshHelper.hlsl:17:22:mul",
       "resolvedSymbolId": "builtin:intrinsic:mul",
       "resolvedOverloadKey": "hbddc699a",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:135:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 135,
+          "col": 12
+        },
+        "end": {
+          "line": 135,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:135:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:136:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 136,
+          "col": 12
+        },
+        "end": {
+          "line": 136,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:136:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:137:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 12
+        },
+        "end": {
+          "line": 137,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:137:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:145:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 145,
+          "col": 20
+        },
+        "end": {
+          "line": 145,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:145:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:149:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 20
+        },
+        "end": {
+          "line": 149,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:149:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:150:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 150,
+          "col": 20
+        },
+        "end": {
+          "line": 150,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:150:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:640:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 640,
+          "col": 12
+        },
+        "end": {
+          "line": 640,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:638:ShiftTangent",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:640:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:852:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 852,
+          "col": 12
+        },
+        "end": {
+          "line": 852,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:849:Orthonormalize",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:852:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:899:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 899,
+          "col": 12
+        },
+        "end": {
+          "line": 899,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:897:NLerp",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:899:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:1150:18:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 1150,
+          "col": 18
+        },
+        "end": {
+          "line": 1150,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:1148:DirectionToLatLongCoordinate",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:1150:18:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:389:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 389,
+          "col": 12
+        },
+        "end": {
+          "line": 389,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:383:ComputeWrappedNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/CommonLighting.hlsl:389:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:542:35:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 542,
+          "col": 35
+        },
+        "end": {
+          "line": 542,
+          "col": 44
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:531:GetOrthoBasisViewNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/CommonLighting.hlsl:542:35:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:316:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/CommonMaterial.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 316,
+          "col": 12
+        },
+        "end": {
+          "line": 316,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/CommonMaterial.hlsl:314:BlendNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/CommonMaterial.hlsl:316:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:410:25:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 410,
+          "col": 25
+        },
+        "end": {
+          "line": 410,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Coverage.hlsl:408:LineCoverageMask",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Coverage.hlsl:410:25:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:106:54:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 54
+        },
+        "end": {
+          "line": 106,
+          "col": 63
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:82:SampleProbeVolumeSH9",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:106:54:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:107:58:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 58
+        },
+        "end": {
+          "line": 107,
+          "col": 67
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:82:SampleProbeVolumeSH9",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:107:58:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:11:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 20
+        },
+        "end": {
+          "line": 11,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GeometricTools.hlsl:9:Rotate",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/GeometricTools.hlsl:11:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:84:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 12
+        },
+        "end": {
+          "line": 84,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:81:GetAnisotropicModifiedNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:84:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:179:9:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 179,
+          "col": 9
+        },
+        "end": {
+          "line": 179,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:167:SampleAnisoGGXDir",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:179:9:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:200:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 200,
+          "col": 22
+        },
+        "end": {
+          "line": 200,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:200:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:201:52:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 201,
+          "col": 52
+        },
+        "end": {
+          "line": 201,
+          "col": 61
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:201:52:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:216:14:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 216,
+          "col": 14
+        },
+        "end": {
+          "line": 216,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:216:14:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:13:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 17
+        },
+        "end": {
+          "line": 13,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:6:SolidAngleRectangle",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:13:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:14:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 17
+        },
+        "end": {
+          "line": 14,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:6:SolidAngleRectangle",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:14:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:15:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 17
+        },
+        "end": {
+          "line": 15,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:6:SolidAngleRectangle",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:15:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:16:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 17
+        },
+        "end": {
+          "line": 16,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:6:SolidAngleRectangle",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:16:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:38:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 17
+        },
+        "end": {
+          "line": 38,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:36:FlatAngleSegment",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:38:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:39:17:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 17
+        },
+        "end": {
+          "line": 39,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:36:FlatAngleSegment",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:39:17:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:17:14:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 14
+        },
+        "end": {
+          "line": 17,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:6:SurfaceGradientGenBasisTB",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/NormalSurfaceGradient.hlsl:17:14:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:19:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 12
+        },
+        "end": {
+          "line": 19,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:17:UnpackNormalMaxComponent",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:19:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:51:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 12
+        },
+        "end": {
+          "line": 51,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:40:UnpackNormalOctRectEncode",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:51:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:83:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 12
+        },
+        "end": {
+          "line": 83,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:71:UnpackNormalOctQuadEncode",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:83:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:99:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 12
+        },
+        "end": {
+          "line": 99,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:94:UnpackNormalHemiOctEncode",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:99:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:33:15:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 15
+        },
+        "end": {
+          "line": 33,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:30:ParallaxOffset1Step",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:33:15:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:35:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 16
+        },
+        "end": {
+          "line": 35,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:1:ADD_FUNC_SUFFIX",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Sampling/SampleUVMappingNormalInternal.hlsl:35:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:106:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 12
+        },
+        "end": {
+          "line": 106,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:100:CubemapTexelToDirection",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:106:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:250:10:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 250,
+          "col": 10
+        },
+        "end": {
+          "line": 250,
+          "col": 19
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:231:SampleCylinder",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:250:10:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:149:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 16
+        },
+        "end": {
+          "line": 149,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:141:TransformWorldToObjectDir",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:149:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:159:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 159,
+          "col": 16
+        },
+        "end": {
+          "line": 159,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:155:TransformWorldToViewDir",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:159:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:169:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 169,
+          "col": 16
+        },
+        "end": {
+          "line": 169,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:165:TransformViewToWorldDir",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:169:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:193:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/SpaceTransforms.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 193,
+          "col": 16
+        },
+        "end": {
+          "line": 193,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:189:TransformWorldToHClipDir",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/SpaceTransforms.hlsl:193:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:258:16:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<CORE>/ShaderLibrary/VolumeRendering.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 258,
+          "col": 16
+        },
+        "end": {
+          "line": 258,
+          "col": 25
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/VolumeRendering.hlsl:234:SampleHenyeyGreenstein",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/VolumeRendering.hlsl:258:16:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:122:28:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 122,
+          "col": 28
+        },
+        "end": {
+          "line": 122,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:104:UnpackGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:122:28:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:58:26:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 58,
+          "col": 26
+        },
+        "end": {
+          "line": 58,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl:53:ComputeLightCookieUVPoint",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/LightCookie/LightCookie.hlsl:58:26:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:80:30:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 30
+        },
+        "end": {
+          "line": 80,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/NormalReconstruction.hlsl:66:ReconstructNormalTap3",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/NormalReconstruction.hlsl:80:30:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:100:30:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 30
+        },
+        "end": {
+          "line": 100,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/NormalReconstruction.hlsl:87:ReconstructNormalTap4",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/NormalReconstruction.hlsl:100:30:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:129:30:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 129,
+          "col": 30
+        },
+        "end": {
+          "line": 129,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/NormalReconstruction.hlsl:107:ReconstructNormalTap5",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/NormalReconstruction.hlsl:129:30:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:186:30:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/NormalReconstruction.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 186,
+          "col": 30
+        },
+        "end": {
+          "line": 186,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/NormalReconstruction.hlsl:136:ReconstructNormalTap9",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/NormalReconstruction.hlsl:186:30:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:117:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 22
+        },
+        "end": {
+          "line": 117,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:111:GetObjectSpaceNormalizeViewDir",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:117:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:132:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 132,
+          "col": 22
+        },
+        "end": {
+          "line": 132,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:126:GetWorldSpaceNormalizeViewDir",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:132:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:286:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 286,
+          "col": 12
+        },
+        "end": {
+          "line": 286,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:284:NormalizeNormalPerVertex",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:286:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:291:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 291,
+          "col": 12
+        },
+        "end": {
+          "line": 291,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:289:NormalizeNormalPerVertex",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:291:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:300:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 300,
+          "col": 12
+        },
+        "end": {
+          "line": 300,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:294:NormalizeNormalPerPixel",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:300:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:309:12:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 309,
+          "col": 12
+        },
+        "end": {
+          "line": 309,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:304:NormalizeNormalPerPixel",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:309:12:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:279:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 279,
+          "col": 22
+        },
+        "end": {
+          "line": 279,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:279:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:331:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 331,
+          "col": 22
+        },
+        "end": {
+          "line": 331,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:331:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:120:26:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 120,
+          "col": 26
+        },
+        "end": {
+          "line": 120,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:115:InputDataFromGbufferAndWorldPosition",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/UnityGBuffer.deprecated.hlsl:120:26:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:20:32:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 32
+        },
+        "end": {
+          "line": 20,
+          "col": 41
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/LightingUtility.hlsl:20:32:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:36:32:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 32
+        },
+        "end": {
+          "line": 36,
+          "col": 41
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/LightingUtility.hlsl:36:32:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:55:36:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 36
+        },
+        "end": {
+          "line": 55,
+          "col": 45
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:52:SoftShadowDir",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:55:36:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:70:24:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 24
+        },
+        "end": {
+          "line": 70,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:70:24:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:71:24:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 24
+        },
+        "end": {
+          "line": 71,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:71:24:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:72:26:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 26
+        },
+        "end": {
+          "line": 72,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:72:26:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:77:27:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 77,
+          "col": 27
+        },
+        "end": {
+          "line": 77,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:77:27:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:69:23:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/DepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 23
+        },
+        "end": {
+          "line": 69,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/DepthNormalsPass.hlsl:49:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/DepthNormalsPass.hlsl:69:23:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:111:27:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 27
+        },
+        "end": {
+          "line": 111,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitDepthNormalsPass.hlsl:91:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/LitDepthNormalsPass.hlsl:111:27:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:244:22:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/LitInput.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 244,
+          "col": 22
+        },
+        "end": {
+          "line": 244,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/LitInput.hlsl:233:ApplyDetailNormal",
+      "callsiteId": "callsite:<URP>/Shaders/LitInput.hlsl:244:22:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:13:21:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 21
+        },
+        "end": {
+          "line": 13,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:13:21:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:14:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 31
+        },
+        "end": {
+          "line": 14,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:14:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:130:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 130,
+          "col": 31
+        },
+        "end": {
+          "line": 130,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:115:SpeedTree7VertDepth",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:130:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:24:33:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 33
+        },
+        "end": {
+          "line": 24,
+          "col": 42
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:24:33:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:25:35:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 35
+        },
+        "end": {
+          "line": 25,
+          "col": 44
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:25:35:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:56:29:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 29
+        },
+        "end": {
+          "line": 56,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:56:29:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:188:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 188,
+          "col": 31
+        },
+        "end": {
+          "line": 188,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:170:SpeedTree7VertDepth",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:188:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:176:50:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 176,
+          "col": 50
+        },
+        "end": {
+          "line": 176,
+          "col": 59
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:176:50:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:198:28:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 198,
+          "col": 28
+        },
+        "end": {
+          "line": 198,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:198:28:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:223:24:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 223,
+          "col": 24
+        },
+        "end": {
+          "line": 223,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:223:24:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:308:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 308,
+          "col": 31
+        },
+        "end": {
+          "line": 308,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:288:SpeedTree8VertDepth",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:308:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:429:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 429,
+          "col": 20
+        },
+        "end": {
+          "line": 429,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:429:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:595:20:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 595,
+          "col": 20
+        },
+        "end": {
+          "line": 595,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:562:SpeedTree8FragDepthNormal",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:595:20:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:1391:23:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 1391,
+          "col": 23
+        },
+        "end": {
+          "line": 1391,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1391:23:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:1497:11:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 1497,
+          "col": 11
+        },
+        "end": {
+          "line": 1497,
+          "col": 20
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1497:11:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:1746:19:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 1746,
+          "col": 19
+        },
+        "end": {
+          "line": 1746,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1746:19:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:2057:19:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 2057,
+          "col": 19
+        },
+        "end": {
+          "line": 2057,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:1985:FxaaPixelShader",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:2057:19:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:39:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/ShadowCasterPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 31
+        },
+        "end": {
+          "line": 39,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/ShadowCasterPass.hlsl:33:GetShadowPositionHClip",
+      "callsiteId": "callsite:<URP>/Shaders/ShadowCasterPass.hlsl:39:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:91:27:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 27
+        },
+        "end": {
+          "line": 91,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:71:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl:91:27:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:93:55:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 55
+        },
+        "end": {
+          "line": 93,
+          "col": 64
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:70:DepthNormalOnlyFragment",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:93:55:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:73:55:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 73,
+          "col": 55
+        },
+        "end": {
+          "line": 73,
+          "col": 64
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:58:InitializeInputData",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:73:55:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:163:23:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 163,
+          "col": 23
+        },
+        "end": {
+          "line": 163,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:147:NormalMapMix",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:163:23:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:537:31:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 537,
+          "col": 31
+        },
+        "end": {
+          "line": 537,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:527:ShadowPassVertex",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:537:31:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:86:29:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Terrain/WavingGrassInput.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 29
+        },
+        "end": {
+          "line": 86,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:62:TerrainWaveGrass",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/WavingGrassInput.hlsl:86:29:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:69:27:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/UnlitDepthNormalsPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 69,
+          "col": 27
+        },
+        "end": {
+          "line": 69,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:48:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/UnlitDepthNormalsPass.hlsl:69:27:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:34:26:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 34,
+          "col": 26
+        },
+        "end": {
+          "line": 34,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:29:InitializeInputData",
+      "callsiteId": "callsite:<URP>/Shaders/UnlitGBufferPass.hlsl:34:26:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:builtin:intrinsic:normalize:49:26:call",
+      "symbolId": "builtin:intrinsic:normalize",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "normalize",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 26
+        },
+        "end": {
+          "line": 49,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": "callsite:<URP>/Shaders/Utils/StencilDeferred.hlsl:49:26:normalize",
+      "resolvedSymbolId": "builtin:intrinsic:normalize",
+      "resolvedOverloadKey": "h7f352011",
       "branchState": "unknown"
     }
   ]

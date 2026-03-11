@@ -1,5 +1,33 @@
 # DECISIONS
 
+## 2026-03-11 - Bootstrap startup sequencing and tranche-3 controller follow-up stay behind thin orchestrators
+
+- Status: Accepted
+- Context: after tranche 4, `bootstrap.ts` was much smaller but still directly encoded the post-controller startup flow, and the extracted tranche-3 controller files (`workbench-pages-controller.ts`, `workspace-runtime-controller.ts`) were large enough to become replacement monoliths. The goal of the next cleanup wave was to preserve runtime behavior while making ownership boundaries explicit before further feature work landed on those files.
+- Decision:
+  - move post-controller startup sequencing out of `bootstrap.ts` into `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+  - keep `mountSingle()` as a composition root that resolves routing/settings/assets, creates runtime/controllers, and hands off startup execution
+  - keep `createWorkbenchPagesController()` and `createWorkspaceRuntimeController()` as the bootstrap-facing surfaces, but split their internal ownership into adjacent helper modules
+  - keep cross-link wiring between page/workspace helpers centralized in `workbench-controller.ts` instead of letting the new helpers own each other directly
+- Consequences:
+  - startup order is now easier to audit and source-check without reopening Monaco/provider/document-lifecycle code
+  - workbench/workspace follow-up work can target smaller helper files instead of growing new controller monoliths
+  - the remaining post-wave work shifts from extraction to trace-policy validation, spec refresh, and later foundation/runtime-state tightening
+
+## 2026-03-11 - Project symbol hydration uses targeted cache eviction plus session-scoped chunk checkpoints
+
+- Status: Accepted
+- Context: project-symbol hydration was already cache-backed, but the previous contract only covered stale same-build chunk fallback on fetch failure. It did not explicitly evict incompatible cached payloads, did not checkpoint partial chunk progress across refresh, and could still attempt to merge chunk/index payloads from inconsistent build windows while generated assets were being rewritten.
+- Decision:
+  - validate cached schema-4.0 index/chunk payload identity before reuse
+  - evict incompatible cached payloads immediately and re-download them from the network instead of trusting stale cache entries
+  - persist a session-scoped checkpoint of completed chunk cache keys during project-symbol hydration so refresh/retry can resume from cached completed chunks after an unexpected abort
+  - abort hydration before project-state configure if the loaded domain/type/binding indexes disagree on build version
+- Consequences:
+  - interrupted hydration becomes resumable without widening bootstrap ownership beyond the loader
+  - stale or mismatched cache entries stop poisoning later retries because they are deleted before reuse
+  - partial generator churn can no longer silently merge cross-build symbol datasets into one runtime state
+
 ## 2026-03-11 - Localized home routes use a dedicated landing shell instead of the docs layout
 
 - Status: Accepted
@@ -14,9 +42,22 @@
   - `DocsLayout.astro` no longer needs home-route visual/state branches
   - future homepage changes can evolve as product landing work without reopening docs-shell behavior
 
-## 2026-03-11 - Local Astro validation is standardized on Node 22 instead of absorbing the Windows Node 24 toolchain bug
+## 2026-03-11 - Local Astro toolchain supports Node 24.12.0 again after direct repo revalidation
 
 - Status: Accepted
+- Context: the earlier Node 22-only support decision was made while the investigation still appeared to point at a Windows Node 24 / Astro toolchain failure. Direct repo revalidation on 2026-03-11 showed a different result on this machine: `node tools/generate-shader-viewer-index-v2.mjs --unity-project-root .`, `astro build`, and Astro dev boot all succeed on Node `24.12.0`, while the remaining `pnpm check` failures come from existing repo TypeScript issues rather than a Node 24 boot/runtime block.
+- Decision:
+  - keep Node `22.12.0` pinned in `.nvmrc` and `.node-version` as the default local target
+  - widen the supported Astro-facing runtime contract to Node `>=22.12.0 <23` or Node `>=24.12.0 <25`
+  - keep the shared `tools/ensure-supported-astro-runtime.mjs` preflight, but use it only to reject versions outside those two validated ranges
+- Consequences:
+  - current Node `24.12.0` users can run `pnpm dev`, `pnpm build`, and `pnpm preview` without switching runtimes just to clear the repo guard
+  - repo docs and runbooks must distinguish the pinned default toolchain from the additionally supported Node 24.12.0 runtime
+  - any future widening beyond the validated Node `24.12.0+` range should be treated as a new compatibility decision, not implied automatically
+
+## 2026-03-11 - Local Astro validation is standardized on Node 22 instead of absorbing the Windows Node 24 toolchain bug
+
+- Status: Superseded by `2026-03-11 - Local Astro toolchain supports Node 24.12.0 again after direct repo revalidation`
 - Context: `pnpm check` and standalone `astro check` were failing on this Windows machine inside `astro sync` with `GenerateContentTypesError: spawn EPERM`. Investigation narrowed the problem to environment-level Node child-process spawning on the Vite Windows realpath optimization path (`optimizeSafeRealPathSync` -> `exec("net use")`), not to a project content/config regression. Attempting repo-side Vite workarounds such as `preserveSymlinks` did not restore `astro check` and also risked destabilizing normal builds.
 - Decision:
   - treat the issue as a supported-local-toolchain contract problem, not as a repo-side Windows/Vite compatibility patch target

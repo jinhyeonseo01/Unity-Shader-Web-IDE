@@ -136,19 +136,21 @@ This tranche adds only index generation, not search UI.
 
 ## 6. Local Astro Toolchain Contract
 
-- Local Astro-facing commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`.
+- Local Astro-facing commands are supported on either:
+  - Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`
+  - Node `24.12.0` or another Node `24.x` runtime that satisfies `>=24.12.0 <25`
 - The repository pins that contract through:
   - `.nvmrc`
   - `.node-version`
   - `package.json` `engines.node`
   - `tools/ensure-supported-astro-runtime.mjs`
+- `.nvmrc` and `.node-version` continue to pin Node `22.12.0` as the default local target even though Node `24.12.0+` is also supported for Astro-facing commands.
 - The guarded command set is:
   - `pnpm dev`
   - `pnpm build`
   - `pnpm check`
   - `pnpm preview`
 - Unsupported runtimes must fail fast before Astro/Vite boot so local users see a short actionable toolchain error instead of the deeper `astro sync` / `spawn EPERM` stack.
-- Node 24 is intentionally unsupported for the Astro-facing local command path in this tranche.
 
 ## 7. Invariants
 
@@ -162,7 +164,9 @@ This tranche adds only index generation, not search UI.
 
 Minimum validation after docs-pipeline changes:
 
-- run Astro-facing commands on supported Node 22 only
+- run Astro-facing commands on a supported local runtime:
+  - default pinned target: Node `22.12.0`
+  - additionally supported runtime: Node `24.12.0+`
 - `pnpm build`
 - `pnpm check`
 - `pnpm check:intellisense-v2`

@@ -2,6 +2,11 @@
 import { withLocalePrefix, type Locale } from "../lib/i18n";
 import { getIdePageRoute, type IdeLocale } from "../lib/ide-page-config";
 import {
+  GITHUB_PROFILE_URL,
+  TECH_BLOG_OG_PROFILE_IMAGE,
+  getTechBlogUrl,
+} from "../lib/site-config";
+import {
   getHomeGatewayCopy,
   type HomeGatewayCopy,
   type HomeGatewayRawGallerySlide,
@@ -41,6 +46,7 @@ const indexHref = getIdePageRoute(ideLocale, "index");
 const graphHref = getIdePageRoute(ideLocale, "graph");
 const docsHref = getIdePageRoute(ideLocale, "docs");
 const roadmapHref = withLocalePrefix("/00-roadmap", locale);
+const techBlogHref = getTechBlogUrl(locale);
 
 const formatSerial = (index: number) => String(index + 1).padStart(2, "0");
 const panelClass = "home-panel p-6 sm:p-7";
@@ -65,11 +71,14 @@ const rawCopy = getHomeGatewayCopy(locale, {
   docs: docsHref,
   index: indexHref,
   workspaces: workspacesHref,
+  blog: techBlogHref,
+  github: GITHUB_PROFILE_URL,
 });
 const copy: GatewayCopy = {
   ...rawCopy,
   gallerySlides: buildSlides(rawCopy.gallerySlides),
 };
+const gallerySlidesJson = JSON.stringify(copy.gallerySlides).replace(/</g, "\\u003c");
 ---
 
 <section data-home-entry-gateway class="space-y-6 md:space-y-7">
@@ -123,7 +132,9 @@ const copy: GatewayCopy = {
     </article>
 
     <article class={panelClass} data-home-gallery>
-      <div class="flex flex-col gap-4">
+      <script type="application/json" data-home-gallery-slides set:html={gallerySlidesJson}></script>
+
+      <div class="flex flex-col gap-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="max-w-2xl">
             <p class={kickerClass}>{copy.galleryLabel}</p>
@@ -136,42 +147,102 @@ const copy: GatewayCopy = {
           </div>
         </div>
 
-        <div class="home-gallery-track" data-home-gallery-track>
-          {copy.gallerySlides.map((slide, index) => (
-            <figure class="home-gallery-slide" data-home-gallery-slide data-index={String(index)} data-label={slide.label} data-title={slide.title} data-caption={slide.caption} data-notes={JSON.stringify(slide.notes)}>
-              <div class="home-gallery-frame">
-                <img src={slide.imageSrc} alt={slide.alt} class="block h-auto w-full" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-                <div class="home-gallery-frame-meta" aria-hidden="true">
-                  <span class="home-gallery-frame-chip">{slide.label}</span>
-                  <span class="home-gallery-frame-index">{formatSerial(index)}</span>
-                </div>
+        <div class="home-gallery-stage-grid">
+          <div
+            class="home-gallery-stage-shell"
+            data-home-gallery-stage
+            role="group"
+            aria-roledescription="carousel"
+            aria-label={copy.galleryLabel}
+          >
+            <div class="home-gallery-stage-viewport">
+              <button
+                type="button"
+                class="home-gallery-stage-trigger"
+                data-home-gallery-open
+                aria-label={copy.galleryZoomLabel}
+                title={copy.galleryZoomLabel}
+              >
+                <img
+                  src={copy.gallerySlides[0].imageSrc}
+                  alt={copy.gallerySlides[0].alt}
+                  class="home-gallery-stage-image"
+                  data-home-gallery-image
+                  loading="eager"
+                  decoding="async"
+                />
+                <span class="home-gallery-stage-zoom" aria-hidden="true">
+                  <span class="home-gallery-stage-zoom-icon">↗</span>
+                  <span>{copy.galleryZoomHint}</span>
+                </span>
+              </button>
+              <div class="home-gallery-frame-meta" aria-hidden="true">
+                <span class="home-gallery-frame-chip" data-home-gallery-stage-label>{copy.gallerySlides[0].label}</span>
+                <span class="home-gallery-frame-index" data-home-gallery-stage-index>{formatSerial(0)}</span>
               </div>
-            </figure>
-          ))}
-        </div>
+            </div>
+          </div>
 
-        <div class="home-subpanel p-5">
-          <p class={kickerClass} data-home-gallery-current-label>{copy.gallerySlides[0].label}</p>
-          <h3 class="home-display mt-2 text-[1.12rem] font-semibold leading-[1.2] tracking-[-0.024em] text-[#14253a] sm:text-[1.24rem]" data-home-gallery-current-title>{copy.gallerySlides[0].title}</h3>
-          <p class="mt-3 text-[0.95rem] leading-7 text-[#5a6a7c]" data-home-gallery-current-caption>{copy.gallerySlides[0].caption}</p>
-          <ul class="mt-4 grid gap-2.5" data-home-gallery-current-notes>
-            {copy.gallerySlides[0].notes.map((note, index) => (
-              <li class="home-note-item">
-                <span class="home-serial">{formatSerial(index)}</span>
-                <span class="min-w-0 text-[0.92rem] leading-7 text-[#56667b]">{note}</span>
-              </li>
-            ))}
-          </ul>
+          <div class="home-subpanel p-5">
+            <p class={kickerClass} data-home-gallery-current-label>{copy.gallerySlides[0].label}</p>
+            <h3 class="home-display mt-2 text-[1.12rem] font-semibold leading-[1.2] tracking-[-0.024em] text-[#14253a] sm:text-[1.24rem]" data-home-gallery-current-title>{copy.gallerySlides[0].title}</h3>
+            <p class="mt-3 text-[0.95rem] leading-7 text-[#5a6a7c]" data-home-gallery-current-caption>{copy.gallerySlides[0].caption}</p>
+            <ul class="mt-4 grid gap-2.5" data-home-gallery-current-notes>
+              {copy.gallerySlides[0].notes.map((note, index) => (
+                <li class="home-note-item">
+                  <span class="home-serial">{formatSerial(index)}</span>
+                  <span class="min-w-0 text-[0.92rem] leading-7 text-[#56667b]">{note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-[0.79rem] leading-6 text-[#6a8096]">{copy.galleryScrollHint}</p>
+          <div class="flex flex-col gap-1">
+            <p class="font-mono text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-[#315a87]" data-home-gallery-position>
+              {formatSerial(0)} / {formatSerial(copy.gallerySlides.length - 1)}
+            </p>
+            <p class="text-[0.79rem] leading-6 text-[#6a8096]">{copy.galleryScrollHint}</p>
+          </div>
           <div class="flex items-center gap-2" data-home-gallery-dots>
             {copy.gallerySlides.map((slide, index) => (
               <button type="button" class="home-gallery-dot" data-home-gallery-dot data-index={String(index)} data-active={index === 0 ? "true" : "false"} aria-label={slide.title} aria-current={index === 0 ? "true" : undefined}></button>
             ))}
           </div>
         </div>
+
+        <dialog class="home-gallery-lightbox" data-home-gallery-lightbox aria-label={copy.galleryDialogLabel}>
+          <div class="home-gallery-lightbox-shell">
+            <div class="home-gallery-lightbox-bar">
+              <div class="home-gallery-lightbox-tokens">
+                <span class="home-gallery-lightbox-chip" data-home-gallery-lightbox-label>{copy.gallerySlides[0].label}</span>
+                <span class="home-gallery-lightbox-chip home-gallery-lightbox-chip--index" data-home-gallery-lightbox-position>
+                  {formatSerial(0)} / {formatSerial(copy.gallerySlides.length - 1)}
+                </span>
+              </div>
+              <button type="button" class="home-gallery-lightbox-close" data-home-gallery-close aria-label={copy.galleryCloseLabel}>
+                {copy.galleryCloseLabel}
+              </button>
+            </div>
+
+            <div class="home-gallery-lightbox-frame">
+              <img
+                src={copy.gallerySlides[0].imageSrc}
+                alt={copy.gallerySlides[0].alt}
+                class="home-gallery-lightbox-image"
+                data-home-gallery-lightbox-image
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+
+            <div class="home-gallery-lightbox-copy">
+              <h3 class="home-display text-[1.12rem] font-semibold leading-[1.18] tracking-[-0.026em] text-[#edf4ff] sm:text-[1.24rem]" data-home-gallery-lightbox-title>{copy.gallerySlides[0].title}</h3>
+              <p class="text-[0.94rem] leading-7 text-[#c6d5e7]" data-home-gallery-lightbox-caption>{copy.gallerySlides[0].caption}</p>
+            </div>
+          </div>
+        </dialog>
       </div>
     </article>
   </section>
@@ -234,6 +305,67 @@ const copy: GatewayCopy = {
       </div>
     </article>
   </section>
+
+  <section class={`${panelClass} sm:p-8`}>
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class={kickerClass}>{copy.creatorLabel}</p>
+        <h2 class="home-display mt-2 text-[1.42rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[#14253a] sm:text-[1.58rem]">
+          {copy.creatorTitle}
+        </h2>
+        <p class="mt-3 text-[0.95rem] leading-7 text-[#57677b]">{copy.creatorIntro}</p>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      {copy.creatorCards.map((card) => (
+        <a
+          href={card.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="home-link-card group"
+        >
+          <div class="flex items-start gap-4">
+            {card.kind === "blog" ? (
+              <img
+                src={TECH_BLOG_OG_PROFILE_IMAGE}
+                alt=""
+                class="home-link-card-avatar home-link-card-avatar--image"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="home-link-card-avatar home-link-card-avatar--github" aria-hidden="true">
+                GH
+              </span>
+            )}
+
+            <div class="min-w-0 flex-1">
+              <p class="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[#315a87]">
+                {card.eyebrow}
+              </p>
+              <h3 class="mt-1 break-words text-[1.02rem] font-semibold leading-6 text-[#16304c]">
+                {card.title}
+              </h3>
+              <p class="mt-1 break-all text-[0.82rem] text-[#66788d]">{card.hrefLabel}</p>
+            </div>
+
+            <span class="home-link-card-arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <p class="mt-4 text-[0.94rem] leading-7 text-[#58687c]">{card.description}</p>
+
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {card.tags.map((tag) => (
+              <li>
+                <span class="home-link-card-tag">{tag}</span>
+              </li>
+            ))}
+          </ul>
+        </a>
+      ))}
+    </div>
+  </section>
 </section>
 
 <script is:inline>
@@ -253,26 +385,102 @@ const copy: GatewayCopy = {
   };
 
   for (const gallery of document.querySelectorAll("[data-home-gallery]")) {
-    const track = gallery.querySelector("[data-home-gallery-track]");
-    const slides = Array.from(gallery.querySelectorAll("[data-home-gallery-slide]"));
+    const slidesElement = gallery.querySelector("[data-home-gallery-slides]");
+    const stage = gallery.querySelector("[data-home-gallery-stage]");
+    const imageEl = gallery.querySelector("[data-home-gallery-image]");
+    const openButton = gallery.querySelector("[data-home-gallery-open]");
+    const stageLabelEl = gallery.querySelector("[data-home-gallery-stage-label]");
+    const stageIndexEl = gallery.querySelector("[data-home-gallery-stage-index]");
     const prevButton = gallery.querySelector("[data-home-gallery-prev]");
     const nextButton = gallery.querySelector("[data-home-gallery-next]");
     const dots = Array.from(gallery.querySelectorAll("[data-home-gallery-dot]"));
+    const positionEl = gallery.querySelector("[data-home-gallery-position]");
     const labelEl = gallery.querySelector("[data-home-gallery-current-label]");
     const titleEl = gallery.querySelector("[data-home-gallery-current-title]");
     const captionEl = gallery.querySelector("[data-home-gallery-current-caption]");
     const notesEl = gallery.querySelector("[data-home-gallery-current-notes]");
-    if (!track || slides.length === 0 || !labelEl || !titleEl || !captionEl || !notesEl) continue;
+    const lightbox = gallery.querySelector("[data-home-gallery-lightbox]");
+    const lightboxImageEl = gallery.querySelector("[data-home-gallery-lightbox-image]");
+    const lightboxLabelEl = gallery.querySelector("[data-home-gallery-lightbox-label]");
+    const lightboxPositionEl = gallery.querySelector("[data-home-gallery-lightbox-position]");
+    const lightboxTitleEl = gallery.querySelector("[data-home-gallery-lightbox-title]");
+    const lightboxCaptionEl = gallery.querySelector("[data-home-gallery-lightbox-caption]");
+    const closeButtons = Array.from(gallery.querySelectorAll("[data-home-gallery-close]"));
+    if (
+      !slidesElement ||
+      !stage ||
+      !imageEl ||
+      !stageLabelEl ||
+      !stageIndexEl ||
+      !labelEl ||
+      !titleEl ||
+      !captionEl ||
+      !notesEl
+    ) {
+      continue;
+    }
+
+    const slides = JSON.parse(slidesElement.textContent || "[]");
+    if (!Array.isArray(slides) || slides.length === 0) continue;
 
     let activeIndex = 0;
+    let suppressOpenOnClick = false;
+
+    const syncLightbox = (activeSlide) => {
+      if (
+        !lightboxImageEl ||
+        !lightboxLabelEl ||
+        !lightboxPositionEl ||
+        !lightboxTitleEl ||
+        !lightboxCaptionEl
+      ) {
+        return;
+      }
+      lightboxImageEl.src = activeSlide.imageSrc || "";
+      lightboxImageEl.alt = activeSlide.alt || "";
+      lightboxLabelEl.textContent = activeSlide.label || "";
+      lightboxPositionEl.textContent = `${formatGallerySerial(activeIndex)} / ${String(slides.length).padStart(2, "0")}`;
+      lightboxTitleEl.textContent = activeSlide.title || "";
+      lightboxCaptionEl.textContent = activeSlide.caption || "";
+    };
+
+    const openLightbox = () => {
+      if (!lightbox) return;
+      syncLightbox(slides[activeIndex]);
+      document.documentElement.classList.add("home-gallery-lightbox-open");
+      if (typeof lightbox.showModal === "function" && !lightbox.open) {
+        lightbox.showModal();
+        return;
+      }
+      lightbox.setAttribute("open", "");
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox) return;
+      document.documentElement.classList.remove("home-gallery-lightbox-open");
+      if (typeof lightbox.close === "function" && lightbox.open) {
+        lightbox.close();
+        return;
+      }
+      lightbox.removeAttribute("open");
+    };
+
     const updateActive = (index) => {
       activeIndex = Math.max(0, Math.min(index, slides.length - 1));
       const activeSlide = slides[activeIndex];
-      const notes = JSON.parse(activeSlide.dataset.notes || "[]");
-      labelEl.textContent = activeSlide.dataset.label || "";
-      titleEl.textContent = activeSlide.dataset.title || "";
-      captionEl.textContent = activeSlide.dataset.caption || "";
+      const notes = Array.isArray(activeSlide.notes) ? activeSlide.notes : [];
+      imageEl.src = activeSlide.imageSrc || "";
+      imageEl.alt = activeSlide.alt || "";
+      stageLabelEl.textContent = activeSlide.label || "";
+      stageIndexEl.textContent = formatGallerySerial(activeIndex);
+      labelEl.textContent = activeSlide.label || "";
+      titleEl.textContent = activeSlide.title || "";
+      captionEl.textContent = activeSlide.caption || "";
       notesEl.replaceChildren(...notes.map((note, noteIndex) => createNoteItem(note, noteIndex)));
+      syncLightbox(activeSlide);
+      if (positionEl) {
+        positionEl.textContent = `${formatGallerySerial(activeIndex)} / ${String(slides.length).padStart(2, "0")}`;
+      }
       dots.forEach((dot, dotIndex) => {
         const isActive = dotIndex === activeIndex;
         dot.dataset.active = isActive ? "true" : "false";
@@ -281,28 +489,60 @@ const copy: GatewayCopy = {
       });
       if (prevButton) prevButton.toggleAttribute("disabled", activeIndex === 0);
       if (nextButton) nextButton.toggleAttribute("disabled", activeIndex === slides.length - 1);
-      return activeSlide;
+      stage.classList.add("is-transitioning");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stage.classList.remove("is-transitioning");
+        });
+      });
     };
 
-    const scrollToIndex = (index) => {
-      const slide = updateActive(index);
-      slide.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    };
+    const goToIndex = (index) => updateActive(index);
 
-    prevButton?.addEventListener("click", () => scrollToIndex(activeIndex - 1));
-    nextButton?.addEventListener("click", () => scrollToIndex(activeIndex + 1));
-    dots.forEach((dot) => dot.addEventListener("click", () => scrollToIndex(Number(dot.dataset.index || 0))));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntry = entries.filter((entry) => entry.isIntersecting).sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
-        if (!visibleEntry) return;
-        updateActive(Number(visibleEntry.target.dataset.index || 0));
-      },
-      { root: track, threshold: [0.55, 0.72, 0.9] },
+    openButton?.addEventListener("click", (event) => {
+      if (suppressOpenOnClick) {
+        event.preventDefault();
+        suppressOpenOnClick = false;
+        return;
+      }
+      openLightbox();
+    });
+    prevButton?.addEventListener("click", () => goToIndex(activeIndex - 1));
+    nextButton?.addEventListener("click", () => goToIndex(activeIndex + 1));
+    dots.forEach((dot) =>
+      dot.addEventListener("click", () => goToIndex(Number(dot.dataset.index || 0))),
     );
+    closeButtons.forEach((button) => button.addEventListener("click", closeLightbox));
+    lightbox?.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    lightbox?.addEventListener("close", () => {
+      document.documentElement.classList.remove("home-gallery-lightbox-open");
+    });
+    lightbox?.addEventListener("cancel", () => {
+      document.documentElement.classList.remove("home-gallery-lightbox-open");
+    });
 
-    slides.forEach((slide) => observer.observe(slide));
+    let pointerStartX = null;
+    stage.addEventListener("pointerdown", (event) => {
+      pointerStartX = event.clientX;
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (pointerStartX === null) return;
+      const deltaX = event.clientX - pointerStartX;
+      pointerStartX = null;
+      if (Math.abs(deltaX) < 36) return;
+      suppressOpenOnClick = true;
+      goToIndex(activeIndex + (deltaX < 0 ? 1 : -1));
+      queueMicrotask(() => {
+        suppressOpenOnClick = false;
+      });
+    });
+    stage.addEventListener("pointercancel", () => {
+      pointerStartX = null;
+      suppressOpenOnClick = false;
+    });
+
     updateActive(0);
   }
 </script>
@@ -310,10 +550,18 @@ const copy: GatewayCopy = {
 <style>
   .home-panel { border: 1px solid #d7dde6; border-radius: 1.28rem; background: rgba(255, 255, 255, 0.96); box-shadow: 0 24px 52px -42px rgba(15, 23, 42, 0.34); }
   .home-subpanel { border: 1px solid #dbe3ec; border-radius: 1.06rem; background: linear-gradient(180deg, rgba(250, 252, 254, 0.96), rgba(247, 249, 252, 0.96)); }
-  .home-gallery-track { display: grid; grid-auto-columns: minmax(0, 92%); grid-auto-flow: column; gap: 1rem; overflow-x: auto; padding-bottom: 0.25rem; scroll-padding-inline: 0.12rem; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .home-gallery-track::-webkit-scrollbar { display: none; }
-  .home-gallery-slide { scroll-snap-align: center; }
-  .home-gallery-frame { position: relative; overflow: hidden; border: 1px solid #dbe3ec; border-radius: 1.1rem; background: #0d1522; box-shadow: 0 22px 48px -36px rgba(15, 23, 42, 0.55); }
+  .home-gallery-stage-grid { display: grid; gap: 1rem; }
+  .home-gallery-stage-shell { position: relative; overflow: hidden; border: 1px solid #dbe3ec; border-radius: 1.18rem; background: radial-gradient(circle at top, rgba(58, 87, 123, 0.34), rgba(13, 21, 34, 0.96) 52%), #0d1522; box-shadow: 0 24px 52px -38px rgba(15, 23, 42, 0.58); }
+  .home-gallery-stage-shell::after { content: ""; position: absolute; inset: auto 0 0; height: 5rem; background: linear-gradient(180deg, rgba(13, 21, 34, 0), rgba(13, 21, 34, 0.28)); pointer-events: none; }
+  .home-gallery-stage-shell.is-transitioning .home-gallery-stage-image { opacity: 0.9; transform: scale(0.992); }
+  .home-gallery-stage-viewport { position: relative; min-height: 20rem; padding: 1rem; }
+  .home-gallery-stage-trigger { position: relative; display: block; width: 100%; border: 0; padding: 0; background: transparent; text-align: left; cursor: zoom-in; }
+  .home-gallery-stage-trigger:focus-visible { outline: none; }
+  .home-gallery-stage-image { display: block; width: 100%; height: 100%; min-height: 20rem; border: 1px solid rgba(211, 222, 236, 0.18); border-radius: 1rem; background: #0b1220; object-fit: contain; box-shadow: 0 26px 44px -36px rgba(0, 0, 0, 0.72); transition: opacity 180ms ease, transform 180ms ease; }
+  .home-gallery-stage-trigger:hover .home-gallery-stage-image, .home-gallery-stage-trigger:focus-visible .home-gallery-stage-image { border-color: rgba(220, 232, 246, 0.4); }
+  .home-gallery-stage-zoom { position: absolute; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid rgba(211, 222, 236, 0.3); border-radius: 999px; background: rgba(8, 16, 28, 0.76); padding: 0.48rem 0.82rem; color: #eef5ff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; box-shadow: 0 18px 32px -24px rgba(0, 0, 0, 0.68); backdrop-filter: blur(12px); pointer-events: none; transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease; }
+  .home-gallery-stage-zoom-icon { font-size: 0.82rem; line-height: 1; }
+  .home-gallery-stage-trigger:hover .home-gallery-stage-zoom, .home-gallery-stage-trigger:focus-visible .home-gallery-stage-zoom { transform: translateY(-1px); border-color: rgba(222, 234, 248, 0.46); background: rgba(9, 18, 30, 0.88); }
   .home-gallery-frame-meta { position: absolute; inset: 0 auto auto 0; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 0.9rem 0; pointer-events: none; }
   .home-gallery-frame-chip, .home-gallery-frame-index { display: inline-flex; align-items: center; justify-content: center; min-height: 2rem; border: 1px solid rgba(211, 222, 236, 0.72); border-radius: 999px; background: rgba(8, 16, 28, 0.82); color: #edf4ff; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; backdrop-filter: blur(12px); }
   .home-gallery-frame-chip { padding: 0 0.85rem; text-transform: uppercase; }
@@ -323,12 +571,34 @@ const copy: GatewayCopy = {
   .home-gallery-nav:disabled { cursor: default; opacity: 0.46; }
   .home-gallery-dot { height: 0.78rem; width: 0.78rem; border: 1px solid #b4c3d4; border-radius: 999px; background: transparent; transition: width 160ms ease, border-color 160ms ease, background-color 160ms ease; }
   .home-gallery-dot[data-active="true"] { width: 1.68rem; border-color: #173b6c; background: #173b6c; }
+  .home-gallery-lightbox { width: min(92vw, 74rem); max-width: none; margin: auto; border: 1px solid rgba(194, 210, 232, 0.22); border-radius: 1.4rem; background: linear-gradient(180deg, rgba(10, 18, 30, 0.98), rgba(7, 13, 24, 0.98)); color: #edf4ff; padding: 0; box-shadow: 0 36px 88px -42px rgba(0, 0, 0, 0.76); }
+  .home-gallery-lightbox::backdrop { background: rgba(7, 11, 18, 0.78); backdrop-filter: blur(10px); }
+  .home-gallery-lightbox-shell { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+  .home-gallery-lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .home-gallery-lightbox-tokens { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .home-gallery-lightbox-chip { display: inline-flex; align-items: center; min-height: 2rem; border: 1px solid rgba(214, 225, 239, 0.32); border-radius: 999px; background: rgba(14, 24, 38, 0.78); padding: 0 0.88rem; color: #edf4ff; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .home-gallery-lightbox-chip--index { font-family: var(--font-mono); }
+  .home-gallery-lightbox-close { display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(214, 225, 239, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.05); padding: 0.55rem 0.95rem; color: #f6f9ff; font-size: 0.82rem; font-weight: 700; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
+  .home-gallery-lightbox-close:hover, .home-gallery-lightbox-close:focus-visible { border-color: rgba(230, 238, 248, 0.48); background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); outline: none; }
+  .home-gallery-lightbox-frame { overflow: hidden; border: 1px solid rgba(194, 210, 232, 0.18); border-radius: 1.12rem; background: radial-gradient(circle at top, rgba(63, 92, 128, 0.18), rgba(10, 16, 27, 0.94) 58%), #09111d; padding: 0.85rem; }
+  .home-gallery-lightbox-image { display: block; width: 100%; height: auto; max-height: 75vh; border: 1px solid rgba(214, 225, 239, 0.16); border-radius: 0.95rem; background: #09111d; object-fit: contain; box-shadow: 0 28px 54px -42px rgba(0, 0, 0, 0.72); }
+  .home-gallery-lightbox-copy { display: grid; gap: 0.35rem; }
   .home-note-item { display: flex; align-items: flex-start; gap: 0.85rem; border: 1px solid #dce5ee; border-radius: 1rem; background: rgba(255, 255, 255, 0.82); padding: 0.85rem 1rem; }
+  .home-link-card { display: block; border: 1px solid #d8e1ea; border-radius: 1.18rem; background: linear-gradient(180deg, rgba(250, 252, 254, 0.98), rgba(247, 249, 252, 0.96)); padding: 1.15rem; box-shadow: 0 18px 40px -34px rgba(15, 23, 42, 0.28); transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+  .home-link-card:hover { transform: translateY(-1px); border-color: #bcc9d8; background: rgba(255, 255, 255, 0.98); box-shadow: 0 24px 44px -34px rgba(15, 23, 42, 0.32); }
+  .home-link-card:focus-visible { outline: none; border-color: #aebfd3; box-shadow: 0 0 0 4px rgba(49, 90, 135, 0.14), 0 24px 44px -34px rgba(15, 23, 42, 0.32); }
+  .home-link-card-avatar { display: inline-flex; height: 3.15rem; width: 3.15rem; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid #d5deea; border-radius: 1rem; background: white; box-shadow: 0 14px 28px -24px rgba(15, 23, 42, 0.28); }
+  .home-link-card-avatar--image { object-fit: cover; }
+  .home-link-card-avatar--github { border-color: #1b3b64; background: linear-gradient(180deg, #173b6c, #112947); color: #f3f7ff; font-family: var(--font-mono); font-size: 0.92rem; font-weight: 700; letter-spacing: 0.08em; }
+  .home-link-card-arrow { display: inline-flex; min-height: 2rem; min-width: 2rem; align-items: center; justify-content: center; border: 1px solid #d8e1ea; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: #33557f; font-size: 1rem; font-weight: 700; transition: transform 160ms ease, border-color 160ms ease, color 160ms ease; }
+  .home-link-card:hover .home-link-card-arrow { transform: translateX(1px); border-color: #bdc9d8; color: #173b6c; }
+  .home-link-card-tag { display: inline-flex; align-items: center; border: 1px solid #d7e1ec; border-radius: 999px; background: rgba(255, 255, 255, 0.92); padding: 0.4rem 0.78rem; color: #47617f; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; }
   .home-serial { display: inline-flex; align-items: center; justify-content: center; min-width: 2.35rem; height: 2.35rem; border: 1px solid #d0dceb; border-radius: 0.9rem; background: #eef4fb; color: #244a77; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; }
   .home-serial--strong { border-color: #c4d6ea; background: linear-gradient(180deg, #f0f5fc, #e7eef9); color: #173b6c; }
   .home-step-list { display: grid; gap: 0.9rem; }
   .home-step-item { position: relative; }
   .home-step-item:not(:last-child)::after { content: ""; position: absolute; left: 1.18rem; top: calc(100% + 0.2rem); width: 1px; height: 0.75rem; background: linear-gradient(180deg, rgba(49, 90, 135, 0.32), rgba(49, 90, 135, 0)); }
-  @media (min-width: 960px) { .home-gallery-track { grid-auto-columns: minmax(0, 86%); } }
-  @media (max-width: 720px) { .home-gallery-track { grid-auto-columns: minmax(0, 96%); } .home-serial { min-width: 2.15rem; height: 2.15rem; } }
+  html.home-gallery-lightbox-open { overflow: hidden; }
+  @media (min-width: 960px) { .home-gallery-stage-viewport { min-height: 25rem; } .home-gallery-stage-image { min-height: 25rem; } }
+  @media (max-width: 720px) { .home-gallery-stage-viewport { min-height: 16rem; padding: 0.85rem; } .home-gallery-stage-image { min-height: 16rem; } .home-gallery-stage-zoom { right: 0.85rem; bottom: 0.85rem; padding: 0.45rem 0.72rem; } .home-gallery-lightbox { width: min(96vw, 74rem); border-radius: 1.18rem; } .home-gallery-lightbox-shell { padding: 0.85rem; } .home-gallery-lightbox-bar { align-items: flex-start; flex-direction: column; } .home-gallery-lightbox-close { width: 100%; } .home-serial { min-width: 2.15rem; height: 2.15rem; } }
 </style>

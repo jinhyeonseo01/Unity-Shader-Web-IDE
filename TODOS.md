@@ -2,112 +2,6 @@
 
 ## Pending
 
-### 2026-03-10 - Refactor `bootstrap.ts` in staged, behavior-neutral tranches
-
-- Priority: `P2_LATER`
-- What remains:
-  - Treat the staged extraction wave for `src/scripts/shader-viewer-v2/bootstrap.ts` as complete and only keep the post-wave cleanup/documentation tasks.
-  - Extract the refactor in dependency order instead of by arbitrary line ranges:
-    - tranche 1: boot/runtime foundation
-      - completed on 2026-03-10
-    - tranche 2: highlight/preprocess orchestration
-      - completed on 2026-03-10
-    - tranche 3: workspace/files/docs/index page controllers
-      - completed on 2026-03-11
-    - tranche 4: editor/provider/command registration
-      - completed on 2026-03-11
-  - Leave `mountSingle()` as a thin composition root that mostly wires modules together and sequences startup.
-- Why deferred:
-  - The recent precise-navigation and background-analysis work increased `bootstrap.ts` further and made it the single highest-risk edit surface in the IDE runtime.
-  - A big-bang rewrite would be hard to validate because `bootstrap.ts` currently mixes route parsing, persisted settings, worker sync, Monaco registration, workspace mutations, docs rendering, navigation history, and page mounting.
-- Objective:
-  - Reduce change risk and review cost by moving `bootstrap.ts` toward a controller/composition-root role instead of a catch-all lifecycle file.
-  - Make future feature work land in focused modules instead of extending the monolith further.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/state/**`
-  - `src/scripts/shader-viewer-v2/ui/**`
-  - `src/scripts/shader-viewer-v2/workspace/**`
-  - `src/scripts/shader-viewer-v2/viewer/**`
-  - `src/scripts/shader-viewer-v2/docs/**`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - Tranche 1 foundation extraction is complete:
-    - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
-  - Tranche 2 highlight/preprocess extraction is complete:
-    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
-  - Tranche 3 workbench/page/workspace extraction is complete:
-    - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
-  - Tranche 4 editor/document + Monaco registration extraction is complete:
-    - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
-  - `mountSingle()` now delegates boot routing/settings/runtime-state/worker-init, highlight/preprocess orchestration, workbench/page/workspace orchestration, and editor/document + Monaco registration through extracted helpers.
-  - What still remains after the staged extraction wave is follow-up cleanup, not another large ownership tranche:
-    - startup-flow / worker-boot sequencing cleanup inside the now-thinner `bootstrap.ts`
-    - second-pass splits for `workbench-pages-controller.ts` and `workspace-runtime-controller.ts`
-    - canonical flow/spec refresh and steady-state trace policy follow-up for the extracted `bootstrap/**` modules
-  - Several extractable support modules already exist (`state/virtual-workspace-state.ts`, `workspace/share-link.ts`, `highlight-macro-controls.ts`, `ui/layout.ts`), which means the next tranche should expand reuse rather than inventing a new architecture from scratch.
-- Open questions:
-  - Should `RuntimeState` move wholesale into a dedicated module first, or should state slices be extracted together with each controller?
-  - How much controller API surface should remain function-based versus becoming small module objects/factories?
-  - Should the post-tranche cleanup stop at startup-flow sequencing, or is there still one more safe shrink pass for `bootstrap.ts` itself after the controller re-splits land?
-- Most natural next step:
-  - Treat the staged extraction itself as complete and move to post-wave cleanup:
-    - startup-flow / worker-boot sequencing cleanup
-    - second-pass controller splits where tranche 3 left 1k+ line files
-    - modularized bootstrap flow/spec refresh and trace-policy cleanup
-
-### 2026-03-11 - Split the tranche-3 workbench/workspace controllers a second time before they become new hotspots
-
-- Priority: `P2_LATER`
-- What remains:
-  - Break `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts` (currently ~1202 lines) into smaller adjacent helpers instead of keeping page/session/tab/docs/index/graph orchestration in one file.
-  - Break `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts` (currently ~1331 lines) into smaller adjacent helpers instead of keeping workspace mutation, selection/context-menu, share/import/export, and runtime sync in one file.
-  - Keep `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts` as the thin aggregation surface unless its API surface itself starts to sprawl.
-- Why deferred:
-  - Tranche 3 optimized for safe extraction out of `bootstrap.ts`, not for final module size. That was the right tradeoff for this pass, but it left two second-order controller files well above the preferred steady-state size range.
-  - Starting a second split before tranche 4 landed would have mixed workbench/page/workspace re-splitting with the still-pending editor/document lifecycle extraction and made validation harder.
-- Objective:
-  - Prevent `workbench-pages-controller.ts` and `workspace-runtime-controller.ts` from becoming replacement monoliths after the original `bootstrap.ts` shrink.
-  - Move the controller layer toward smaller, domain-shaped files that match actual ownership boundaries and are easier to review and trace.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/state/**`
-  - `src/scripts/shader-viewer-v2/ui/**`
-  - `src/scripts/shader-viewer-v2/workspace/**`
-- Current status:
-  - `workbench-controller.ts` is already a thin entrypoint/facade (~131 lines).
-  - `workbench-pages-controller.ts` currently mixes:
-    - route/session helpers
-    - quick-start, tab strip, files panel orchestration
-    - docs/index/graph page rendering and page-state application
-    - symbol/index page loading state reflection
-  - `workspace-runtime-controller.ts` currently mixes:
-    - workspace selection badge + context-menu behavior
-    - file/folder mutation helpers
-    - workspace share payload apply/build, zip import/export, and viewer-context actions
-    - runtime sync/remap cleanup after workspace mutations
-- Open questions:
-  - Should `workbench-pages-controller.ts` split first by page surface (`docs`, `index`, `graph`, `editor-shell`) or by interaction type (`route/session`, `tabs/files`, `page renderers`)?
-  - Should `workspace-runtime-controller.ts` keep mutation primitives and share/import/export in one file, or should runtime sync/remap bookkeeping become its own helper first?
-  - Is the right steady-state shape more controller factories, or pure helper modules hidden behind the current controller factory?
-- Most natural next step:
-  - After tranche 4 lands, do one second-pass split with behavior-neutral extraction only:
-    - `workbench-pages-controller.ts` -> route/session helper + tabs/files/quick-start helper + docs/index/graph page helper
-    - `workspace-runtime-controller.ts` -> selection/context-menu helper + mutation helper + share/import/export helper + runtime-sync helper
-  - Keep `workbench-controller.ts` as the only bootstrap-facing façade while those internal splits happen.
-
 ### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
 
 - Priority: `P2_LATER`
@@ -145,7 +39,7 @@
   - Does startup/model listener ownership ultimately belong with `editor-document-controller.ts` or a future dedicated model-lifecycle module?
   - Should payload-loader ownership remain inside `editor-document-controller.ts`, or should a later `document-source-loader` helper own non-Monaco source retrieval for include preload / background warm-up?
 - Most natural next step:
-  - After the current startup/second-pass controller split work, add one small regression-focused test or harness around model-registry repair and then decide whether a dedicated model-lifecycle slice is justified.
+  - Now that the startup/second-pass controller split work is landed, add one small regression-focused test or harness around model-registry repair and then decide whether a dedicated model-lifecycle slice is justified.
 
 ### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
 
@@ -164,8 +58,8 @@
   - Update the canonical specs so they describe the post-split ownership and startup/runtime flow instead of only the original `bootstrap.ts` monolith.
   - Record the operational flow in enough detail that future work can follow startup order, active-file transitions, document-update sync, precise warm-up, and navigation gating without re-deriving it from code.
 - Why deferred:
-  - The bootstrap split is still mid-wave, so documenting the extracted module boundaries in detail right now would create churn while tranche 3 and tranche 4 are still pending.
-  - The current specs mention the existence of the extracted modules, but they do not yet serve as a durable flow map for the new controller boundaries.
+  - The bootstrap extraction wave and immediate startup/controller cleanup are now landed, but the current docs still only record the ownership map and not one fuller startup/runtime flow record.
+  - A larger flow-oriented refresh would add more churn than this cycle justified, so the current pass stopped at minimal canonical ownership updates plus continuity alignment.
 - Objective:
   - Make the modularized bootstrap structure a first-class documented runtime instead of a code-only refactor.
   - Reduce re-discovery cost when later changes touch boot sequencing, worker sync, controller ownership, or navigation flow.
@@ -177,13 +71,13 @@
   - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
   - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
 - Current status:
-  - Tranche 1 and tranche 2 are already extracted, but the specs still focus more on the old monolith and only lightly note the new helper/controller layout.
-  - There is not yet one canonical flow record for startup phases, worker boot/listener attachment, active-file change handling, document-update fan-out, or precise-navigation gating across the split modules.
+  - The modularized bootstrap runtime now includes startup handoff (`startup-flow.ts`), thin workbench/workspace orchestrators, and second-pass internal helper splits, and the minimal canonical ownership bullets were updated in this cycle.
+  - There is still not yet one canonical flow record for startup phases, worker boot/listener attachment, active-file change handling, document-update fan-out, or precise-navigation gating across the split modules.
 - Open questions:
   - Should the flow record live entirely in the canonical specs, or should one supporting runbook/sequence note be added for operational tracing?
   - Is a diagram warranted once tranche 3 and tranche 4 settle the final controller boundaries?
 - Most natural next step:
-  - After tranche 4, do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
+  - Do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
 
 ### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
 
@@ -410,39 +304,6 @@
     - keep the first cut limited to fast interactive reads
     - only after that, widen the same bridge object into precise diagnostics/semantic-token/inactive-branch flows and finalize the popover UX/persistence model
 
-### 2026-03-10 - Tighten post-tranche-1 bootstrap startup flow and worker boot sequencing
-
-- Priority: `P2_LATER`
-- What remains:
-  - Split the remaining `mountSingle()` startup body into explicit phases instead of one long inline sequence:
-    - initial context restore (`deep link`, shared-workspace payload, saved session)
-    - worker bridge/listener attachment
-    - project-state configure
-    - controller/provider registration
-    - initial target open and background hydration
-  - Move worker listener binding into a dedicated startup/worker-bridge helper so worker creation, initial sync, and event hookup are not spread across multiple areas of `bootstrap.ts`.
-  - Revisit the current multi-request worker boot contract (`setPreprocessSnapshotCacheDebugMode` -> `setHighlightAnalysisMode` -> `setExternalMacros`) and decide whether a later batched init request is worth it for startup clarity or latency.
-- Why deferred:
-  - Tranche 1 intentionally stopped at safe extraction boundaries, so the startup order is still encoded inline inside `mountSingle()`.
-  - The current flow works, but shared-workspace restore, saved-session restore, include-graph rebuild, worker event hookup, controller registration, and initial open are still interleaved enough that boot-order assumptions remain hard to audit.
-- Objective:
-  - Make the modularized bootstrap read like a documented startup pipeline instead of a large imperative block.
-  - Reduce the chance of future regressions when worker boot, deep-link restore, or initial file-open behavior changes.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-- Current status:
-  - Tranche 1 extracted routing/settings/runtime-state/worker-init, but `mountSingle()` still directly owns most of the startup choreography after `initializeWorkerClients(...)`.
-  - Worker event bridges are registered after workspace/session restoration and include-graph rebuild, so the effective startup contract still depends on call ordering across several inline blocks.
-- Open questions:
-  - Should worker bridge attachment happen before any deep-link/session restore that can influence the first opened file?
-  - Should worker creation, listener hookup, and initial sync become one controller-level contract even if the underlying RPCs remain separate?
-  - Is a later batched worker-init request useful, or is the clearer win simply moving the existing requests behind a single helper?
-- Most natural next step:
-  - After tranche 3 or tranche 4 settles the next startup-sensitive extraction, extract a startup-flow or worker-bootstrap controller that owns the post-foundation phases without changing behavior.
-
 ### 2026-03-10 - Split extracted bootstrap foundation helpers before they become mini-monoliths
 
 - Priority: `P2_LATER`
@@ -601,36 +462,6 @@
 - Most natural next step:
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
-### 2026-03-11 - Revisit Node 24 compatibility for Astro-facing local commands only if it becomes worth the maintenance cost
-
-- Priority: `P3_NICE`
-- What remains:
-  - Decide later whether this repo should support Node 24 for `pnpm dev`, `pnpm build`, `pnpm check`, and `pnpm preview`, or continue treating Node 22 as the only supported local Astro runtime.
-  - If compatibility is revisited, scope it as an explicit toolchain-compatibility tranche instead of mixing it into normal feature/refactor work.
-  - Re-check whether newer Astro/Vite/Node releases remove the current Windows realpath/child-process failure without a repo-side shim.
-- Why deferred:
-  - The immediate validation problem is already resolved as a support-policy decision: local Astro validation is now standardized on Node `22.12.0` with a fail-fast preflight on unsupported runtimes.
-  - Absorbing the Windows Node 24 issue now would likely require repo-side compatibility hacks around external toolchain behavior, which is a worse risk/reward tradeoff than pinning the supported runtime.
-- Objective:
-  - Keep future Node 24 support as an intentional compatibility investment rather than accidental maintenance debt.
-  - Re-open the question only if the team explicitly wants broader local toolchain support later.
-- Relevant context:
-  - `tools/ensure-supported-astro-runtime.mjs`
-  - `.nvmrc`
-  - `.node-version`
-  - `package.json`
-  - `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
-  - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
-- Current status:
-  - unsupported runtimes now fail fast before Astro/Vite boot with a short actionable toolchain message
-  - the supported local Astro runtime is Node `22.12.0` (allowed range `>=22.12.0 <23`)
-  - the earlier `spawn EPERM` investigation pointed at environment-level Node child-process failure on the Vite Windows realpath optimization path (`optimizeSafeRealPathSync` -> `exec("net use")`)
-- Open questions:
-  - Is Node 24 support actually valuable enough to justify a repo-side workaround if upstream toolchains do not fix it themselves?
-  - If support is revisited, should the repo accept a wrapper/shim, or only a clean upstream-compatible path?
-- Most natural next step:
-  - Leave the current Node 22 contract in place and revisit only when either upstream behavior changes or broader local runtime support becomes a real requirement.
-
 ### 2026-03-10 - Add safe cache-disable switches for symbol cache and persisted preprocess cache
 
 - Priority: `P2_LATER`
@@ -671,6 +502,35 @@
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ## Completed
+
+### 2026-03-11 - Finish the bootstrap startup cleanup + second-pass workbench/workspace controller split wave
+
+- Outcome:
+  - `src/scripts/shader-viewer-v2/bootstrap.ts` now hands post-controller startup execution to `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+  - `workbench-pages-controller.ts` is now a thin orchestrator over:
+    - `workbench-pages-session.ts`
+    - `workbench-pages-surface.ts`
+    - `workbench-pages-actions.ts`
+  - `workspace-runtime-controller.ts` is now a thin orchestrator over:
+    - `workspace-runtime-selection-context.ts`
+    - `workspace-runtime-sync.ts`
+    - `workspace-runtime-transfer.ts`
+    - `workspace-runtime-mutations.ts`
+  - `tools/check-intellisense-v2.mjs` now source-checks the startup helper, the thin orchestrator boundaries, and the relocated model-registry/runtime responsibilities
+- Validation:
+  - `pnpm check:intellisense-v2`
+
+### 2026-03-11 - Restore Node 24.12.0 support for Astro-facing local commands after direct repo revalidation
+
+- Outcome:
+  - direct repo validation confirmed Node `24.12.0` can run `generate-shader-viewer-index-v2`, Astro dev boot, and `pnpm build` on this Windows environment
+  - `package.json` `engines.node` and `tools/ensure-supported-astro-runtime.mjs` now accept Node `>=22.12.0 <23` or `>=24.12.0 <25`
+  - `.nvmrc` and `.node-version` stay pinned to Node `22.12.0` as the default local target, so the repo still guides normal local work toward Node 22 without blocking current Node 24.12.0 users
+  - canonical specs, runbook text, decision records, and continuity files now describe Node 22 as the pinned default and Node 24.12.0+ as an additionally supported Astro runtime
+- Validation:
+  - `node tools/generate-shader-viewer-index-v2.mjs --unity-project-root .`
+  - `pnpm build`
+  - `pnpm dev -- --host localhost --port 4330`
 
 ### 2026-03-11 - Add a multi-shot home gallery and second-pass professional spacing/type polish
 

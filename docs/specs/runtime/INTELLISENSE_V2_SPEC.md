@@ -42,8 +42,9 @@ Non-scope: v1 viewer bootstrap.
 - `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, but they are secondary to the code route in search/discovery priority.
 - Local runtime verification for `/ide*` must use `http://localhost[:port]/...` in the current Windows environment:
   - supported local Astro command flow remains `pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`
-  - those Astro-facing commands are supported only on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`
-  - the repo fails fast on unsupported runtimes before Astro/Vite starts; Node 24 is intentionally unsupported for this local command path
+  - those Astro-facing commands are supported on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`, and also on Node `24.12.0` or another Node `24.x` runtime that satisfies `>=24.12.0 <25`
+  - `.nvmrc` and `.node-version` still pin Node `22.12.0` as the default local target
+  - the repo fails fast on unsupported runtimes before Astro/Vite starts
   - `127.0.0.1` is not a reliable manual/browser access host for this project on that environment, even when the port matches
 
 ## 2. Architecture
@@ -69,10 +70,18 @@ Monaco Main Thread
 - Show diagnostics/markers and loading status.
 - Manage share/export/import/session UX.
 - Keep `bootstrap.ts` as the composition root while moving feature orchestration into focused `bootstrap/*` helpers:
+  - post-controller startup sequencing now flows through `bootstrap/startup-flow.ts`, which owns worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration handoff
   - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now live in `bootstrap/preprocess-analysis-controller.ts`
-  - workbench/page routing, quick-start/tab/files/docs/index/graph page UI orchestration now flows through `bootstrap/workbench-controller.ts` and `bootstrap/workbench-pages-controller.ts`
-  - virtual workspace runtime mutation, share/import/export, selection/context-menu handling, and workspace-to-runtime sync now flow through `bootstrap/workspace-runtime-controller.ts`
+  - workbench/page routing now flows through `bootstrap/workbench-controller.ts`, while the workbench page surface is split behind `bootstrap/workbench-pages-controller.ts` into:
+    - `bootstrap/workbench-pages-session.ts`
+    - `bootstrap/workbench-pages-surface.ts`
+    - `bootstrap/workbench-pages-actions.ts`
+  - virtual workspace runtime now flows through `bootstrap/workspace-runtime-controller.ts`, while internal ownership is split into:
+    - `bootstrap/workspace-runtime-selection-context.ts`
+    - `bootstrap/workspace-runtime-sync.ts`
+    - `bootstrap/workspace-runtime-transfer.ts`
+    - `bootstrap/workspace-runtime-mutations.ts`
   - editor/document lifecycle orchestration now flows through `bootstrap/editor-document-controller.ts`
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`
   - Monaco model identity, URI-to-file reconciliation, and live-model repair now flow through `bootstrap/model-registry.ts`
@@ -323,6 +332,14 @@ Additional internal notification payload contracts:
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
+- Cached project-symbol index/chunk payloads must be identity-validated before reuse:
+  - incompatible cached entries (`schemaVersion`, `kind`, `versionDir`, `buildVersion`, `chunkKey`, or domain mismatch) are evicted immediately
+  - after eviction, hydration falls back to network re-download for the affected index/chunk instead of trusting the stale cache entry
+- Project symbol hydration must keep a session-scoped chunk checkpoint so unexpected aborts stay resumable:
+  - hydration writes completed chunk cache keys after each successful chunk load
+  - refresh/retry should reuse already cached completed chunks and continue with the remaining chunk set instead of re-downloading the whole project-symbol dataset from zero
+  - successful full hydration clears the checkpoint
+- Mixed build versions across hydrated domain/type/binding indexes must abort project-symbol hydration before project state is configured, so cross-build symbol datasets are never merged into one runtime state.
 - Interactive LS read requests (`completion`/`hover`/`definition`/`references`/`signature help`/`semantic tokens`) should use request-keyed stale-response coalescing (`feature:fileId`) plus worker `cancelRequest` propagation so superseded cursor requests do not keep winning or consuming worker time.
 - Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.

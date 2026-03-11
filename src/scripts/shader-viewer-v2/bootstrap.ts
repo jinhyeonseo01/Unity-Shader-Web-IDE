@@ -109,6 +109,7 @@ import {
 } from "./bootstrap/monaco-registration-controller";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile } from "./bootstrap/model-registry";
+import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
@@ -1014,126 +1015,52 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
   highlightController.syncUi();
   traceRuntime("bootstrap", "highlight-ui-synced");
-  await initializeWorkerClients(state, {
-    enabledMacros: getEnabledHighlightMacroList(state),
-    verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
-  });
-  traceRuntime("bootstrap", "workers-ready");
-  void refreshTopbarCounter(state.layout.topbarCounterEl);
-
-  let preferredDeepLinkFileId = routing.deepLink.fileId;
-  if (routing.deepLink.workspacePayload) {
-    const restored = workbenchController.applyWorkspaceSharePayload(routing.deepLink.workspacePayload);
-    if (restored.restored) {
-      // Shared workspace links should land in Workspaces with editable context.
-      state.workbenchState.activePageId = "edit";
-      state.uiState.isEditable = true;
-      if (!preferredDeepLinkFileId && restored.preferredFileId) {
-        preferredDeepLinkFileId = restored.preferredFileId;
-      }
-      setStatus(state, text(state, "status.workspace.sharedRestored", { count: restored.fileCount }));
-      traceRuntime("bootstrap", "workspace-share-restored", {
-        fileCount: restored.fileCount,
-        preferredFileId: restored.preferredFileId,
-      });
-    } else {
-      console.warn("[shader-viewer-v2] workspace share payload decode failed");
-    }
-  } else if (routing.deepLink.pageId) {
-    state.workbenchState.activePageId = routing.deepLink.pageId;
-  }
-  workbenchController.syncActivePageRoutePath();
-  traceRuntime("bootstrap", "active-page-route-synced", {
-    activePageId: state.workbenchState.activePageId,
-  });
-
-  workbenchController.registerVirtualWorkspaceFiles();
-  const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
-    || !!routing.deepLink.line
-    || !!routing.deepLink.col
-    || !!routing.deepLink.workspacePayload;
-  if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
-    const savedSession = workbenchController.readSessionSnapshot(state.workbenchState.activePageId);
-    if (savedSession) {
-      workbenchController.restoreSessionSnapshot(savedSession);
-      traceRuntime("bootstrap", "session-restored", {
-        pageId: state.workbenchState.activePageId,
-      });
-    }
-  }
-  rebuildAllVirtualIncludeEdges(state);
-  state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
-  traceRuntime("bootstrap", "include-graph-built", {
-    sourceCount: state.includeTargetsBySource.size,
-  });
-
-  highlightController.registerWorkerListeners();
-  traceRuntime("bootstrap", "worker-listeners-registered");
-
-  // Load editor first with a lightweight index, then hydrate project symbols in background.
-  await configureProjectState(state, catalog, {
-    domains: {
-      macro: { symbols: [], references: [] },
-      include: { symbols: [], references: [] },
-      type: { symbols: [], references: [] },
-      value: { symbols: [], references: [] },
+  await runBootstrapStartupFlow(state, {
+    routing,
+    text: (key, params) => text(state, key, params),
+    workbenchController,
+    highlightController,
+    editorDocumentController,
+    initializeWorkers: () => initializeWorkerClients(state, {
+      enabledMacros: getEnabledHighlightMacroList(state),
+      verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
+    }),
+    refreshTopbarCounter: () => {
+      void refreshTopbarCounter(state.layout.topbarCounterEl);
     },
-    types: [],
-    bindings: [],
-  });
-
-  await monacoRegistrationController.registerProviders();
-  monacoRegistrationController.registerEditorCommands();
-  workbenchController.registerUiBindings();
-  registerDocsTocResizeObserver(state);
-  editorDocumentController.registerModelSync();
-  monacoRegistrationController.registerEditorMetricsSync();
-  monacoRegistrationController.registerEditorZoomControls();
-  traceRuntime("bootstrap", "registrations-complete");
-  applyEditorModeState(state, false);
-  applyPanelCollapseState(state);
-  workbenchController.syncUi();
-  traceRuntime("bootstrap", "workbench-ui-synced");
-
-  if (preferredDeepLinkFileId && !state.documentState.filesById.has(preferredDeepLinkFileId)) {
-    const workspaceResolved = workbenchController.resolveSharedWorkspaceFileId(preferredDeepLinkFileId);
-    if (workspaceResolved) {
-      preferredDeepLinkFileId = workspaceResolved;
-    }
-  }
-  const hasExplicitLocationRequest = !!preferredDeepLinkFileId
-    || !!routing.deepLink.line
-    || !!routing.deepLink.col;
-  const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
-    ? state.workbenchState.activeTabFileId
-    : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
-  // Workspaces should start with no forced file open unless URL/session explicitly requested one.
-  const shouldAutoOpenInitialFile = hasExplicitLocationRequest || !!preferredTabFileId;
-  const initialFileId = shouldAutoOpenInitialFile
-    ? (preferredTabFileId || resolveInitialFileId(state, preferredDeepLinkFileId))
-    : null;
-
-  if (initialFileId) {
-    traceRuntime("bootstrap", "initial-open-dispatch", {
-      initialFileId,
-      deepLinkLine: routing.deepLink.line,
-      deepLinkCol: routing.deepLink.col,
-    });
-    await editorDocumentController.openFile(initialFileId, routing.deepLink.line || undefined, routing.deepLink.col || undefined);
-    editorDocumentController.applyAllKnownDiagnostics();
-  } else {
-    if (state.workbenchState.activePageId === "code") {
-      workbenchController.activateQuickStartTab({ ensureTab: true });
-      setStatus(state, text(state, "quickstart.tab.label"));
-    } else {
-      workbenchController.handleFileOpened(null);
-    }
-  }
-
-  scheduleProjectSymbolHydration(state);
-  traceRuntime("bootstrap", "mount-complete", {
-    currentFileId: state.documentState.currentFileId,
-    activePageId: state.workbenchState.activePageId,
+    rebuildIncludeGraph: () => {
+      rebuildAllVirtualIncludeEdges(state);
+      state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
+    },
+    configureEmptyProjectState: () => configureProjectState(state, catalog, {
+      domains: {
+        macro: { symbols: [], references: [] },
+        include: { symbols: [], references: [] },
+        type: { symbols: [], references: [] },
+        value: { symbols: [], references: [] },
+      },
+      types: [],
+      bindings: [],
+    }),
+    registerRuntime: async () => {
+      await monacoRegistrationController.registerProviders();
+      monacoRegistrationController.registerEditorCommands();
+      workbenchController.registerUiBindings();
+      registerDocsTocResizeObserver(state);
+      editorDocumentController.registerModelSync();
+      monacoRegistrationController.registerEditorMetricsSync();
+      monacoRegistrationController.registerEditorZoomControls();
+      applyEditorModeState(state, false);
+      applyPanelCollapseState(state);
+      workbenchController.syncUi();
+    },
+    resolveInitialFileId: (preferredFileId) => resolveInitialFileId(state, preferredFileId),
+    scheduleProjectSymbolHydration: () => {
+      scheduleProjectSymbolHydration(state);
+    },
+    setStatus: (nextText) => {
+      setStatus(state, nextText);
+    },
   });
 }
 

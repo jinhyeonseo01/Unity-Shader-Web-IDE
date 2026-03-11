@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "engines": {
-    "node": ">=22.12.0 <23"
+    "node": ">=22.12.0 <23 || >=24.12.0 <25"
   },
   "scripts": {
     "gen:all": "node tools/generate-all.mjs --unity-project-root .",

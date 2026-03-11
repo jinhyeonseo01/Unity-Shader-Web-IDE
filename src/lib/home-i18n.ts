@@ -25,6 +25,16 @@ type HomeGatewayLink = {
   hrefKey: keyof HomeGatewayHrefMap;
 };
 
+type HomeGatewayCreatorCardTemplate = {
+  kind: "blog" | "github";
+  eyebrow: string;
+  title: string;
+  hrefLabel: string;
+  description: string;
+  tags: string[];
+  hrefKey: keyof HomeGatewayHrefMap;
+};
+
 export type HomeGatewayCopy = {
   eyebrow: string;
   title: string;
@@ -42,6 +52,10 @@ export type HomeGatewayCopy = {
   galleryScrollHint: string;
   galleryPrevLabel: string;
   galleryNextLabel: string;
+  galleryZoomHint: string;
+  galleryZoomLabel: string;
+  galleryDialogLabel: string;
+  galleryCloseLabel: string;
   gallerySlides: HomeGatewayRawGallerySlide[];
   capabilitiesLabel: string;
   capabilitiesIntro: string;
@@ -52,6 +66,18 @@ export type HomeGatewayCopy = {
   supportLabel: string;
   supportIntro: string;
   supportLinks: Array<{ label: string; detail: string; href: string }>;
+  creatorLabel: string;
+  creatorTitle: string;
+  creatorIntro: string;
+  creatorCards: Array<{
+    kind: "blog" | "github";
+    eyebrow: string;
+    title: string;
+    hrefLabel: string;
+    description: string;
+    tags: string[];
+    href: string;
+  }>;
 };
 
 export type HomeGatewayHrefMap = {
@@ -61,11 +87,17 @@ export type HomeGatewayHrefMap = {
   docs: string;
   index: string;
   workspaces: string;
+  blog: string;
+  github: string;
 };
 
-type HomeGatewayTemplate = Omit<HomeGatewayCopy, "flowSteps" | "supportLinks"> & {
+type HomeGatewayTemplate = Omit<
+  HomeGatewayCopy,
+  "flowSteps" | "supportLinks" | "creatorCards"
+> & {
   flowSteps: HomeGatewayLink[];
   supportLinks: HomeGatewayLink[];
+  creatorCards: HomeGatewayCreatorCardTemplate[];
 };
 
 const HOME_LAYOUT_TEXT_BY_LOCALE: Record<Locale, HomeLayoutText> = {
@@ -122,11 +154,17 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
     proofDescription:
       "첫 화면은 '문서 허브'보다 '작동하는 shader reader'에 가까워야 합니다. 실제 코드와 탐색이 먼저 보여야 보조 화면의 역할도 빠르게 납득됩니다.",
     galleryLabel: "실제 페이지 미리보기",
-    galleryTitle: "Code, Documents, Index, Graph, Workspaces를 옆으로 넘기며 비교합니다",
-    galleryIntro: "모든 보조 페이지는 같은 workbench를 공유합니다. 각 화면이 언제 필요한지 바로 읽히게 구성했습니다.",
-    galleryScrollHint: "가로로 넘기거나 화살표를 눌러 각 페이지와 설명을 함께 볼 수 있습니다.",
+    galleryTitle: "큰 화면에서 한 장씩 넘기며 Code, Documents, Index, Graph, Workspaces를 확인합니다",
+    galleryIntro:
+      "스크린샷을 한 번에 나열하지 않고, 현재 화면 하나에 집중하게 구성했습니다. 이전/다음으로 넘기면서 각 페이지가 언제 필요한지 바로 읽을 수 있습니다.",
+    galleryScrollHint:
+      "화살표나 점을 눌러 다음 화면으로 넘기며 설명을 함께 확인할 수 있습니다.",
     galleryPrevLabel: "이전 미리보기",
     galleryNextLabel: "다음 미리보기",
+    galleryZoomHint: "클릭해서 확대",
+    galleryZoomLabel: "현재 미리보기 확대",
+    galleryDialogLabel: "확대된 페이지 미리보기",
+    galleryCloseLabel: "닫기",
     gallerySlides: [
       ["code", "Code", "Lit.shader부터 시작하는 실제 코드 화면", "Unity Web Shader IDE code page showing Lit.shader", "Files, outline, editor, minimap이 한 화면에서 이어져 코드 리듬이 끊기지 않습니다.", ["대표 파일에서 바로 출발", "툴바 액션과 코드 탐색을 한 위치에 정렬", "파일 패널과 본문 밀도를 읽기 좋게 유지"]],
       ["docs", "Documents", "개념 문서를 같은 레이아웃 안에서 이어 읽기", "Unity Web Shader IDE documents page with help navigation", "가이드와 도움말도 같은 shell 안에서 열려 코드와 문서를 오가도 위치 감각이 유지됩니다.", ["문서를 별도 포털처럼 분리하지 않음", "검색과 섹션 목록으로 필요한 문서만 호출", "코드가 막히는 순간에만 보조로 보는 구조"]],
@@ -159,6 +197,32 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Workspaces", detail: "가상 Assets 파일을 만들고 실험 경로를 분리합니다.", hrefKey: "workspaces" },
       { label: "학습 트랙", detail: "추천 학습 순서와 챕터 흐름을 따라갑니다.", hrefKey: "roadmap" },
     ],
+    creatorLabel: "외부 링크",
+    creatorTitle: "블로그와 GitHub도 같은 톤으로 바로 이어집니다",
+    creatorIntro:
+      "docs 페이지 사이드바에서 쓰던 링크 패널 감각을 홈 하단에도 가져왔습니다. 글은 블로그로, 프로젝트와 작업 흐름은 GitHub 프로필로 곧바로 이어집니다.",
+    creatorCards: [
+      {
+        kind: "blog",
+        eyebrow: "Writing",
+        title: "Clerin Tech Blog",
+        hrefLabel: "techblog.clerindev.com",
+        description:
+          "셰이더 메모, 렌더링 글, 프로젝트 회고를 긴 호흡으로 정리하는 기술 블로그입니다.",
+        tags: ["셰이더 노트", "렌더링 글", "개발 로그"],
+        hrefKey: "blog",
+      },
+      {
+        kind: "github",
+        eyebrow: "Profile",
+        title: "jinhyeonseo01 GitHub Profile",
+        hrefLabel: "github.com/jinhyeonseo01",
+        description:
+          "이 저장소 하나가 아니라 셰이더 관련 실험, 웹 IDE 작업, 다른 프로젝트 흐름까지 한 번에 이어서 볼 수 있는 GitHub 프로필입니다.",
+        tags: ["프로필", "프로젝트 모음", "활동 기록"],
+        hrefKey: "github",
+      },
+    ],
   },
   en: {
     eyebrow: "Unity Web Shader IDE",
@@ -178,11 +242,17 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
     proofDescription:
       "The first fold should feel like a working shader reader, not a generic docs portal. Once real code and navigation are visible, the supporting views make immediate sense.",
     galleryLabel: "Live page preview",
-    galleryTitle: "Swipe through Code, Documents, Index, Graph, and Workspaces in one shell",
-    galleryIntro: "Every supporting page shares the same workbench. The gallery shows when each surface becomes the right next step.",
-    galleryScrollHint: "Swipe horizontally or use the arrows to inspect each page and its matching explanation.",
+    galleryTitle: "Step through Code, Documents, Index, Graph, and Workspaces one large frame at a time",
+    galleryIntro:
+      "Instead of laying every screenshot out at once, the gallery keeps one screen in focus so the next surface feels deliberate and easier to read.",
+    galleryScrollHint:
+      "Use the arrows or dots to move to the next screen and read its role alongside the preview.",
     galleryPrevLabel: "Previous preview",
     galleryNextLabel: "Next preview",
+    galleryZoomHint: "Click to expand",
+    galleryZoomLabel: "Open enlarged preview",
+    galleryDialogLabel: "Enlarged page preview",
+    galleryCloseLabel: "Close",
     gallerySlides: [
       ["code", "Code", "Start from Lit.shader in a real reading view", "Unity Web Shader IDE code page showing Lit.shader", "Files, outline, editor, and minimap stay aligned so the reading flow never feels fragmented.", ["Jump into a representative shader entry point", "Keep export and share actions on the main bar", "Balance file density and readable line height"]],
       ["docs", "Documents", "Keep concept docs attached to the same working context", "Unity Web Shader IDE documents page with help navigation", "Guides and help pages stay inside the same shell, so moving between code and explanation does not reset the user’s mental map.", ["Open support docs without leaving the workbench", "Use focused search and section navigation", "Treat docs as context on demand"]],
@@ -215,6 +285,32 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Workspaces", detail: "Create isolated virtual Assets files for experiments.", hrefKey: "workspaces" },
       { label: "Learning Track", detail: "Follow the recommended chapter and study sequence.", hrefKey: "roadmap" },
     ],
+    creatorLabel: "サイト外リンク",
+    creatorTitle: "The blog and GitHub stay one click away in the same visual language",
+    creatorIntro:
+      "The compact link-panel treatment from the docs sidebar now continues at the bottom of the homepage. Writing goes to the blog, while broader project activity continues through the GitHub profile.",
+    creatorCards: [
+      {
+        kind: "blog",
+        eyebrow: "Writing",
+        title: "Clerin Tech Blog",
+        hrefLabel: "techblog.clerindev.com",
+        description:
+          "Long-form shader notes, rendering articles, and project retrospectives live here.",
+        tags: ["Shader Notes", "Rendering", "Dev Log"],
+        hrefKey: "blog",
+      },
+      {
+        kind: "github",
+        eyebrow: "Profile",
+        title: "jinhyeonseo01 on GitHub",
+        hrefLabel: "github.com/jinhyeonseo01",
+        description:
+          "Browse the broader GitHub profile for shader experiments, IDE work, and other repositories beyond this single site.",
+        tags: ["Profile", "Projects", "Activity"],
+        hrefKey: "github",
+      },
+    ],
   },
   zh: {
     eyebrow: "Unity Web Shader IDE",
@@ -234,11 +330,17 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
     proofDescription:
       "首页应该像一个真正可工作的 shader reader，而不是通用文档门户。先看见真实代码与导航能力，后续辅助视图的价值才会立刻成立。",
     galleryLabel: "真实页面预览",
-    galleryTitle: "左右浏览 Code、Documents、Index、Graph 与 Workspaces",
-    galleryIntro: "所有辅助页面都共享同一 workbench。左右滑动即可看出什么时候该切到哪个页面。",
-    galleryScrollHint: "左右滑动或点击箭头，依次查看每个页面画面与对应说明。",
+    galleryTitle: "在大画面里逐张切换 Code、Documents、Index、Graph 与 Workspaces",
+    galleryIntro:
+      "这里不再把所有截图同时摊开，而是一次只聚焦当前页面，让每一次切换都更容易理解。",
+    galleryScrollHint:
+      "点击箭头或圆点，按顺序切换到下一张画面并阅读对应说明。",
     galleryPrevLabel: "上一张预览",
     galleryNextLabel: "下一张预览",
+    galleryZoomHint: "点击放大",
+    galleryZoomLabel: "打开放大预览",
+    galleryDialogLabel: "放大页面预览",
+    galleryCloseLabel: "关闭",
     gallerySlides: [
       ["code", "Code", "从 Lit.shader 开始的真实代码阅读视图", "Unity Web Shader IDE code page showing Lit.shader", "主代码页面把文件列表、outline、编辑器与 minimap 排在同一框架里，让阅读节奏保持连续。", ["从代表性 shader 入口文件出发", "导出与分享动作保持在主工具栏层级", "文件密度与代码可读性保持平衡"]],
       ["docs", "Documents", "把概念文档贴在同一工作上下文里阅读", "Unity Web Shader IDE documents page with help navigation", "帮助文档与指南继续留在同一界面壳层里，来回切换代码与说明时不会失去位置感。", ["不用离开 workbench 就能打开辅助文档", "通过搜索与章节导航只拉出真正需要的帮助页", "默认把文档当作按需上下文"]],
@@ -271,6 +373,30 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "工作区", detail: "为实验创建隔离的虚拟 Assets 文件。", hrefKey: "workspaces" },
       { label: "学习路径", detail: "沿着推荐章节与学习顺序前进。", hrefKey: "roadmap" },
     ],
+    creatorLabel: "站外延伸",
+    creatorTitle: "博客与 GitHub 也保持同一套链接卡片语气",
+    creatorIntro:
+      "首页底部现在沿用了 docs 侧栏里的紧凑链接面板风格。文章走向博客，而更完整的项目与工作轨迹则继续通往 GitHub 主页。",
+    creatorCards: [
+      {
+        kind: "blog",
+        eyebrow: "Writing",
+        title: "Clerin Tech Blog",
+        hrefLabel: "techblog.clerindev.com",
+        description: "这里汇总更长篇的着色器笔记、渲染文章与项目回顾。",
+        tags: ["着色器笔记", "渲染文章", "开发记录"],
+        hrefKey: "blog",
+      },
+      {
+        kind: "github",
+        eyebrow: "Profile",
+        title: "jinhyeonseo01 GitHub 主页",
+        hrefLabel: "github.com/jinhyeonseo01",
+        description: "这里不是单一仓库入口，而是可以继续浏览着色器实验、Web IDE 工作与其他项目的 GitHub 主页。",
+        tags: ["主页", "项目集合", "活动记录"],
+        hrefKey: "github",
+      },
+    ],
   },
   ja: {
     eyebrow: "Unity Web Shader IDE",
@@ -290,11 +416,17 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
     proofDescription:
       "最初の一画面は汎用 docs ポータルではなく、実際に動く shader reader であるべきです。コードとナビゲーションが見えた後なら補助 view の意味もすぐ伝わります。",
     galleryLabel: "実ページプレビュー",
-    galleryTitle: "Code、Documents、Index、Graph、Workspaces を同じ shell のまま見比べる",
-    galleryIntro: "補助ページはすべて同じ workbench を共有します。左右に送るだけで次に広げる画面が分かります。",
-    galleryScrollHint: "左右にスワイプするか矢印を押して、各ページ画面と説明を順番に確認できます。",
+    galleryTitle: "大きな一画面で Code、Documents、Index、Graph、Workspaces を順番に送って見る",
+    galleryIntro:
+      "スクリーンショットを一覧で並べるのではなく、一度に一画面だけを大きく見せて次のページへ送れる構成にしています。",
+    galleryScrollHint:
+      "矢印かドットを押して次の画面へ進み、その役割を順番に確認できます。",
     galleryPrevLabel: "前のプレビュー",
     galleryNextLabel: "次のプレビュー",
+    galleryZoomHint: "クリックで拡大",
+    galleryZoomLabel: "拡大プレビューを開く",
+    galleryDialogLabel: "拡大ページプレビュー",
+    galleryCloseLabel: "閉じる",
     gallerySlides: [
       ["code", "Code", "Lit.shader から始める実コードの読解画面", "Unity Web Shader IDE code page showing Lit.shader", "files、outline、editor、minimap が一つのフレームに揃い、読む流れが分断されません。", ["代表的な shader エントリから始める", "export と share の操作も主ツールバーに配置", "ファイル密度と行の読みやすさを両立"]],
       ["docs", "Documents", "概念 docs を同じ作業コンテキストに接続する", "Unity Web Shader IDE documents page with help navigation", "ガイドやヘルプ文書も同じシェル内で開くので、コードと説明を往復しても位置感覚が崩れません。", ["workbench を離れずに補助 docs を開ける", "検索と章ナビで必要な説明だけ呼び出せる", "docs は必要時のコンテキストとして使う"]],
@@ -327,6 +459,32 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "ワークスペース", detail: "実験用の仮想 Assets ファイルを分離して作ります。", hrefKey: "workspaces" },
       { label: "学習トラック", detail: "推奨チャプター順と学習シーケンスを辿ります。", hrefKey: "roadmap" },
     ],
+    creatorLabel: "Outside the Site",
+    creatorTitle: "ブログと GitHub も同じリンクカードのトーンでつなぐ",
+    creatorIntro:
+      "docs サイドバーで使っているコンパクトなリンクパネルの雰囲気を、ホーム最下部にも延長しました。文章はブログへ、より広い制作記録は GitHub プロフィールへつなぎます。",
+    creatorCards: [
+      {
+        kind: "blog",
+        eyebrow: "Writing",
+        title: "Clerin Tech Blog",
+        hrefLabel: "techblog.clerindev.com",
+        description:
+          "長めのシェーダーノート、レンダリング記事、プロジェクト回顧をまとめている場所です。",
+        tags: ["シェーダーノート", "レンダリング", "開発ログ"],
+        hrefKey: "blog",
+      },
+      {
+        kind: "github",
+        eyebrow: "Profile",
+        title: "jinhyeonseo01 GitHub Profile",
+        hrefLabel: "github.com/jinhyeonseo01",
+        description:
+          "このリポジトリだけでなく、シェーダー実験や Web IDE 関連の他プロジェクトまで続けて見られる GitHub プロフィールです。",
+        tags: ["プロフィール", "プロジェクト一覧", "活動記録"],
+        hrefKey: "github",
+      },
+    ],
   },
 };
 
@@ -349,6 +507,15 @@ export function getHomeGatewayCopy(
     supportLinks: template.supportLinks.map((item) => ({
       label: item.label,
       detail: item.detail,
+      href: hrefMap[item.hrefKey],
+    })),
+    creatorCards: template.creatorCards.map((item) => ({
+      kind: item.kind,
+      eyebrow: item.eyebrow,
+      title: item.title,
+      hrefLabel: item.hrefLabel,
+      description: item.description,
+      tags: item.tags,
       href: hrefMap[item.hrefKey],
     })),
   };
