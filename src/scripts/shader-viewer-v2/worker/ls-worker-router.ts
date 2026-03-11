@@ -9,6 +9,7 @@ import type {
   LSRequestMap,
   LSResponse,
 } from "../ls/protocol";
+import { traceRuntime } from "../runtime-trace";
 import type {
   ViewerV2AnalysisContextOverlay,
   ViewerV2CompletionItem,
@@ -190,20 +191,80 @@ export function createLsWorkerRouter(
     message: Extract<LSAnyRequest, { method: M }>,
     run: (control: RequestControl) => Promise<LSResponse<M>["result"]>,
   ): Promise<void> {
+    const traceableMethod = message.method === "getHover" || message.method === "getDefinitions";
+    const payload = message.payload as {
+      fileId?: unknown;
+      position?: unknown;
+      documentSnapshot?: { version?: unknown; source?: unknown } | null;
+      interactiveAccuracy?: { analysisOverlay?: { extraReachableFileIds?: unknown[]; extraMacros?: unknown[] } | null } | null;
+    };
+    const startTime = performance.now();
     activeRequests.set(message.id, { canceled: false });
     const control = createRequestControl(message.id, () => activeRequests.get(message.id)?.canceled === true);
     try {
+      if (traceableMethod) {
+        traceRuntime("ls-worker", "interactive-request-start", {
+          id: message.id,
+          method: message.method,
+          fileId: payload.fileId ?? null,
+          position: payload.position ?? null,
+          documentVersion: payload.documentSnapshot?.version ?? null,
+          documentSourceLength: String(payload.documentSnapshot?.source || "").length || null,
+          overlayReachableCount: Array.isArray(payload.interactiveAccuracy?.analysisOverlay?.extraReachableFileIds)
+            ? payload.interactiveAccuracy?.analysisOverlay?.extraReachableFileIds?.length || 0
+            : 0,
+          overlayMacroCount: Array.isArray(payload.interactiveAccuracy?.analysisOverlay?.extraMacros)
+            ? payload.interactiveAccuracy?.analysisOverlay?.extraMacros?.length || 0
+            : 0,
+        });
+      }
       if ("documentSnapshot" in message.payload) {
+        const snapshotStart = performance.now();
         await deps.documents.materializeDocumentSnapshot(
           String((message.payload as { fileId?: unknown }).fileId || ""),
           (message.payload as { documentSnapshot?: LSRequestMap["getHover"]["payload"]["documentSnapshot"] }).documentSnapshot || null,
         );
+        if (traceableMethod) {
+          traceRuntime("ls-worker", "interactive-request-phase", {
+            id: message.id,
+            method: message.method,
+            phase: "materialize-document-snapshot",
+            elapsedMs: Math.round((performance.now() - snapshotStart) * 100) / 100,
+          });
+        }
       }
+      const runStart = performance.now();
       const result = await run(control);
+      if (traceableMethod) {
+        traceRuntime("ls-worker", "interactive-request-complete", {
+          id: message.id,
+          method: message.method,
+          fileId: payload.fileId ?? null,
+          providerElapsedMs: Math.round((performance.now() - runStart) * 100) / 100,
+          totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+          hasHover: message.method === "getHover"
+            ? !!(result as { hover?: unknown }).hover
+            : undefined,
+          locationCount: message.method === "getDefinitions"
+            ? (Array.isArray((result as { locations?: unknown[] }).locations)
+              ? (result as { locations?: unknown[] }).locations?.length || 0
+              : 0)
+            : undefined,
+        });
+      }
       respondOk(message.id, result);
     } catch (error) {
       if (isRequestCancelledError(error)) {
         return;
+      }
+      if (traceableMethod) {
+        traceRuntime("ls-worker", "interactive-request-error", {
+          id: message.id,
+          method: message.method,
+          fileId: payload.fileId ?? null,
+          totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+          error,
+        });
       }
       respondError(message.id, error);
     } finally {

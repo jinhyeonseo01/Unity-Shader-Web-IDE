@@ -91,6 +91,9 @@ export function createIntelliSenseRequestContext(
   for (const openDoc of store.getOpenDocuments()) {
     knownFileIds.add(openDoc.fileId);
   }
+  let reachableTypeBucketsCache: ReachableTypeNameBuckets | null = null;
+  let reachableMacroNamesCache: Set<string> | null = null;
+  let knownTypeSetCache: Set<string> | null = null;
 
   return {
     store,
@@ -113,9 +116,24 @@ export function createIntelliSenseRequestContext(
       openIncludeBindingsByName: new Map<string, ViewerV2Binding[]>(),
       projectBindingsByName: new Map<string, ViewerV2Binding[]>(),
     },
-    reachableTypeBuckets: collectReachableTypeNameBuckets(store, doc),
-    reachableMacroNames: collectReachableMacroNameSet(store, doc),
-    knownTypeSet: collectKnownTypeSet(store, doc),
+    get reachableTypeBuckets() {
+      if (!reachableTypeBucketsCache) {
+        reachableTypeBucketsCache = collectReachableTypeNameBuckets(store, doc);
+      }
+      return reachableTypeBucketsCache;
+    },
+    get reachableMacroNames() {
+      if (!reachableMacroNamesCache) {
+        reachableMacroNamesCache = collectReachableMacroNameSet(store, doc);
+      }
+      return reachableMacroNamesCache;
+    },
+    get knownTypeSet() {
+      if (!knownTypeSetCache) {
+        knownTypeSetCache = collectKnownTypeSet(store, doc);
+      }
+      return knownTypeSetCache;
+    },
     memo: {
       scopeChainByLine: new Map<number, string[]>(),
       typeRefIdByTypeName: new Map<string, string | null>(),

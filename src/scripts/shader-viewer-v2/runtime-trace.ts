@@ -2,6 +2,11 @@ export const RUNTIME_TRACE_STORAGE_KEY = "shader-viewer-v2.debug.runtimeTrace.v1
 export const RUNTIME_TRACE_QUERY_PARAM = "svv2Trace";
 export const DEFAULT_RUNTIME_TRACE_ENABLED = false;
 
+type TraceHost = typeof globalThis & {
+  __SVV2_RUNTIME_TRACE__?: boolean;
+  location?: { href?: string };
+};
+
 declare global {
   interface Window {
     __SVV2_RUNTIME_TRACE__?: boolean;
@@ -98,18 +103,17 @@ function parseTraceToggle(raw: string | null | undefined): boolean | null {
 }
 
 export function isRuntimeTraceEnabled(): boolean {
-  if (typeof window === "undefined") {
-    return DEFAULT_RUNTIME_TRACE_ENABLED;
-  }
-  if (typeof window.__SVV2_RUNTIME_TRACE__ === "boolean") {
-    runtimeTraceEnabledCache = window.__SVV2_RUNTIME_TRACE__;
+  const host = globalThis as TraceHost;
+  if (typeof host.__SVV2_RUNTIME_TRACE__ === "boolean") {
+    runtimeTraceEnabledCache = host.__SVV2_RUNTIME_TRACE__;
     return runtimeTraceEnabledCache;
   }
   if (runtimeTraceEnabledCache !== null) {
     return runtimeTraceEnabledCache;
   }
   try {
-    const url = new URL(window.location.href);
+    const href = typeof host.location?.href === "string" ? host.location.href : "";
+    const url = new URL(href);
     const queryValue = parseTraceToggle(url.searchParams.get(RUNTIME_TRACE_QUERY_PARAM));
     if (queryValue !== null) {
       runtimeTraceEnabledCache = queryValue;
@@ -133,10 +137,9 @@ export function isRuntimeTraceEnabled(): boolean {
 
 export function setRuntimeTraceEnabled(enabled: boolean): void {
   runtimeTraceEnabledCache = !!enabled;
-  if (typeof window === "undefined") {
-    return;
-  }
-  window.__SVV2_RUNTIME_TRACE__ = runtimeTraceEnabledCache;
+  const host = globalThis as TraceHost;
+  host.__SVV2_RUNTIME_TRACE__ = runtimeTraceEnabledCache;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(RUNTIME_TRACE_STORAGE_KEY, runtimeTraceEnabledCache ? "1" : "0");
   } catch {

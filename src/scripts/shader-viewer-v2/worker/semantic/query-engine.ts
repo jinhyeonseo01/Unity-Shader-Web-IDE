@@ -1,4 +1,5 @@
 import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Symbol } from "../../types";
+import { traceRuntime } from "../../runtime-trace";
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { routeQueryContext } from "../router/context-router";
 import { inferCallArgumentsAtPosition, sortOverloads } from "./overload-resolver";
@@ -446,10 +447,10 @@ function buildQueryEngine(
       }
     }
 
-    const callResolution = resolveCallAtIdentifier(position, word);
-    if (callResolution && callResolution.call.name === word) {
-      const callable = merged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
-      if (callable.length > 0) {
+    const callable = merged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
+    if (callable.length > 0) {
+      const callResolution = resolveCallAtIdentifier(position, word);
+      if (callResolution && callResolution.call.name === word) {
         return rankOverloads(callable, position, callResolution.call.argCount, callResolution.argTypes);
       }
     }
@@ -533,10 +534,31 @@ export async function createQueryEngine(
 ): Promise<QueryEngine | null> {
   const control = options && "throwIfCanceled" in options ? options : options?.control;
   const analysisOverlay = options && "throwIfCanceled" in options ? null : (options?.analysisOverlay || null);
+  const startTime = performance.now();
   control?.throwIfCanceled("query-engine:start");
+  const requestContextStart = performance.now();
   const requestContext = createIntelliSenseRequestContext(store, fileId, analysisOverlay);
-  if (!requestContext) return null;
+  const requestContextElapsedMs = Math.round((performance.now() - requestContextStart) * 100) / 100;
+  if (!requestContext) {
+    traceRuntime("ls-worker", "query-engine-create", {
+      fileId,
+      requestContextElapsedMs,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      missingRequestContext: true,
+    });
+    return null;
+  }
   await control?.yieldCheckpoint("query-engine:prepared");
   control?.throwIfCanceled("query-engine:build");
-  return buildQueryEngine(store, fileId, requestContext);
+  const engine = buildQueryEngine(store, fileId, requestContext);
+  traceRuntime("ls-worker", "query-engine-create", {
+    fileId,
+    requestContextElapsedMs,
+    totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+    overlayReachableCount: analysisOverlay?.extraReachableFileIds?.length || 0,
+    overlayMacroCount: analysisOverlay?.extraMacros?.length || 0,
+    symbolCount: engine.doc.symbols.length,
+    includeTargetCount: engine.includeTargets.size,
+  });
+  return engine;
 }

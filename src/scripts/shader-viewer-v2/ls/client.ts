@@ -17,6 +17,7 @@ type Pending = {
   requestKey: string | null;
   generation: number | null;
   cancellationDisposable: { dispose(): void } | null;
+  startedAt: number;
 };
 
 export type LsDiagnosticsListener = (fileId: string, diagnostics: ViewerV2Diagnostic[]) => void;
@@ -177,6 +178,7 @@ export class ShaderViewerV2LsClient {
         requestKey,
         generation,
         cancellationDisposable: null,
+        startedAt: performance.now(),
       });
     });
     if (requestKey) {
@@ -217,6 +219,7 @@ export class ShaderViewerV2LsClient {
         requestKey: pending.requestKey,
         generation: pending.generation,
         latestGeneration,
+        elapsedMs: Math.round((performance.now() - pending.startedAt) * 100) / 100,
       });
       this.clearPending(message.id, pending);
       pending.reject(new LsRequestCancelledError("stale response dropped", {
@@ -232,6 +235,7 @@ export class ShaderViewerV2LsClient {
         workerLabel: this.workerLabel,
         id: message.id,
         requestKey: pending.requestKey,
+        elapsedMs: Math.round((performance.now() - pending.startedAt) * 100) / 100,
         error: message.error || "worker request failed",
       });
       pending.reject(new Error(message.error || "worker request failed"));
@@ -241,6 +245,7 @@ export class ShaderViewerV2LsClient {
       workerLabel: this.workerLabel,
       id: message.id,
       requestKey: pending.requestKey,
+      elapsedMs: Math.round((performance.now() - pending.startedAt) * 100) / 100,
     });
     pending.resolve(message.result);
   }
@@ -283,6 +288,7 @@ export class ShaderViewerV2LsClient {
       id,
       requestKey: pending.requestKey,
       reason,
+      elapsedMs: Math.round((performance.now() - pending.startedAt) * 100) / 100,
     });
     this.clearPending(id, pending);
     pending.reject(new LsRequestCancelledError(reason, {

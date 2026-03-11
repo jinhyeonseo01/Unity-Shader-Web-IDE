@@ -456,3 +456,14 @@ Record future cycle results here from this point onward.
   - documented `IntelliSenseRequestContext` composition, request-local overlay reachability, and the async/sync `createQueryEngine*` construction contract
   - documented `resolveCall`, `resolveCallAtIdentifier`, and `resolveIdentifierCandidates` branch order, including completed-call probe recovery and synthetic include-target resolution
   - clarified the overload-ranking flow so same-arity evidence, strong mismatches, unknown evidence, and numeric scalar-to-vector broadcast are described in the spec the same way the worker now behaves
+- Hardened the shared hover/F12 interactive fast path after a real latency regression:
+  - `documentSnapshot` materialization in the LS worker now skips reparsing when the incoming snapshot matches the already-open document version and normalized source exactly
+  - `IntelliSenseRequestContext` now computes reachable type buckets, reachable macro names, and known type sets lazily instead of front-loading them for every interactive request
+  - `resolveIdentifierCandidates(...)` now skips completed-call overload recovery when the merged candidate set has no callable symbols, reducing needless document-wide call inference on ordinary identifier hovers/definitions
+- Recorded a rollback checkpoint before deeper hover/F12 latency tracing:
+  - if the shared interactive fast-path tweaks need to be reverted as a batch, the current checkpoint is limited to `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`, `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`, and `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - those three edits remain conservative no-behavior-change optimizations, so treat them as a rollback unit only if the new trace evidence shows they correlated with the slowdown rather than merely failing to remove the dominant bottleneck
+- Traced the real hover/F12 latency regression to background include preload starving the interactive LS worker:
+  - direct browser trace on `Lit.shader` -> `LitForwardPass.hlsl` showed the worker-side definition resolver still finishing in about `15ms`, while the Monaco-facing request spent hundreds of milliseconds to several seconds waiting in the interactive worker queue
+  - the dominant blocker was `requestInteractiveIncludePreloadTask(...)` opportunistically opening transitive include files on the same interactive worker used by hover/definition/reference, even when precise preprocess tracking was off
+  - background include preload is now precise-only and no longer uses the interactive LS worker; strict precise overlay priming also no longer depends on that background preload task because the overlay path already performs its own target-by-target sync/apply work

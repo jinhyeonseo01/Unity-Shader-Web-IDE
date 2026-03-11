@@ -643,6 +643,9 @@ export function createPreprocessAnalysisController(
   }
 
   async function runInteractiveIncludePreloadTask(fileId: string): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled) {
+      return;
+    }
     const targets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
       .filter((target) => target !== fileId);
     for (const nextFileId of targets) {
@@ -655,8 +658,9 @@ export function createPreprocessAnalysisController(
         await deps.syncDocumentToWorkerTarget(
           state,
           {
-            client: state.lsClient,
-            indexedFileIds: state.indexedWorkerDocsByFileId,
+            client: state.preciseAnalysisClient,
+            indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+            syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
           },
           nextFileId,
           {
@@ -1025,7 +1029,6 @@ export function createPreprocessAnalysisController(
     }
     getLiveModelForFile(state, fileId);
     const version = getTrackedModelVersion(state, fileId);
-    requestInteractiveIncludePreloadTask(fileId);
     const promise = enqueuePreprocessTask({
       kind: "precise-preprocess",
       fileId,
@@ -1051,7 +1054,6 @@ export function createPreprocessAnalysisController(
     if (isInteractiveOverlayReadyForFile(state, fileId, analysisKey)) {
       return Promise.resolve();
     }
-    const includeTaskKey = buildPreprocessTaskKey("interactive-include-preload", fileId, analysisKey);
     const preciseTaskKey = buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey);
     return enqueuePreprocessTask({
       kind: "interactive-precise-overlay",
@@ -1059,7 +1061,7 @@ export function createPreprocessAnalysisController(
       analysisKey,
       priority: options?.priority || PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
       popupPolicy: "none",
-      dependsOn: [includeTaskKey, preciseTaskKey],
+      dependsOn: [preciseTaskKey],
       run: () => runPreciseOverlayPrimingTask(fileId, analysisKey),
     });
   }
@@ -1199,7 +1201,6 @@ export function createPreprocessAnalysisController(
     }
 
     try {
-      await requestInteractiveIncludePreloadTask(fileId);
       if (isCancellationRequested(cancelToken)) {
         return {
           proceed: true,

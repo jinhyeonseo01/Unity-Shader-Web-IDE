@@ -1,4 +1,5 @@
 import type { ViewerV2AnalysisContextOverlay, ViewerV2Hover, ViewerV2Symbol } from "../../types";
+import { traceRuntime } from "../../runtime-trace";
 import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
@@ -123,34 +124,90 @@ export async function resolveHover(
   control?: RequestControl,
   options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
 ): Promise<ViewerV2Hover | null> {
+  const startTime = performance.now();
   control?.throwIfCanceled("hover:start");
+  const engineStart = performance.now();
   const engine = await createQueryEngine(store, fileId, {
     control,
     analysisOverlay: options?.analysisOverlay || null,
   });
-  if (!engine) return null;
+  const engineElapsedMs = Math.round((performance.now() - engineStart) * 100) / 100;
+  if (!engine) {
+    traceRuntime("ls-worker", "hover-resolver", {
+      fileId,
+      position,
+      engineElapsedMs,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "missing-engine",
+    });
+    return null;
+  }
   await control?.yieldCheckpoint("hover:engine-ready");
   const context = engine.getContext(position);
-  if (context.kind === "Comment") return null;
+  if (context.kind === "Comment") {
+    traceRuntime("ls-worker", "hover-resolver", {
+      fileId,
+      position,
+      engineElapsedMs,
+      contextKind: context.kind,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "comment-context",
+    });
+    return null;
+  }
 
   const wordInfo = engine.getWord(position);
-  if (!wordInfo) return null;
+  if (!wordInfo) {
+    traceRuntime("ls-worker", "hover-resolver", {
+      fileId,
+      position,
+      engineElapsedMs,
+      contextKind: context.kind,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "no-word",
+    });
+    return null;
+  }
   await control?.yieldCheckpoint("hover:context-ready");
+  const callResolveStart = performance.now();
   const call = engine.resolveCallAtIdentifier(position, wordInfo.word);
+  const callResolveElapsedMs = Math.round((performance.now() - callResolveStart) * 100) / 100;
   const callCandidates = call && call.call.name === wordInfo.word
     ? call.ranked.filter(isCallableSymbol)
     : [];
   await control?.yieldCheckpoint("hover:candidates-ready");
+  let identifierResolveElapsedMs: number | null = null;
   const resolvedCandidates = callCandidates.length > 0
     ? callCandidates
-    : sortHoverFallbackCandidates(
-      filterHoverCandidates(engine.resolveIdentifierCandidates(position, wordInfo.word), context.kind),
-      fileId,
-      engine.includeTargets,
-      position.line,
-    );
+    : (() => {
+      const identifierResolveStart = performance.now();
+      const candidates = sortHoverFallbackCandidates(
+        filterHoverCandidates(engine.resolveIdentifierCandidates(position, wordInfo.word), context.kind),
+        fileId,
+        engine.includeTargets,
+        position.line,
+      );
+      identifierResolveElapsedMs = Math.round((performance.now() - identifierResolveStart) * 100) / 100;
+      return candidates;
+    })();
   control?.throwIfCanceled("hover:finalize");
   const symbol = resolvedCandidates[0];
+  traceRuntime("ls-worker", "hover-resolver", {
+    fileId,
+    position,
+    word: wordInfo.word,
+    contextKind: context.kind,
+    engineElapsedMs,
+    callResolveElapsedMs,
+    identifierResolveElapsedMs,
+    usedCallResolution: callCandidates.length > 0,
+    callCandidateCount: callCandidates.length,
+    resolvedCandidateCount: resolvedCandidates.length,
+    selectedSymbolId: symbol?.symbolId ?? null,
+    selectedKind: symbol?.kind ?? null,
+    totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+    result: symbol ? "ok" : "no-symbol",
+  });
   if (!symbol) return null;
   return {
     range: makeRange(position.line, wordInfo.startCol, position.line, wordInfo.endCol),

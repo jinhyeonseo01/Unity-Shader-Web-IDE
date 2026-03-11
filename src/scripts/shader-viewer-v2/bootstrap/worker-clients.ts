@@ -1,5 +1,5 @@
 import { ShaderViewerV2LsClient } from "../ls/client";
-import { traceRuntime } from "../runtime-trace";
+import { isRuntimeTraceEnabled, RUNTIME_TRACE_QUERY_PARAM, traceRuntime } from "../runtime-trace";
 
 type WorkerInitState = {
   lsClient: ShaderViewerV2LsClient;
@@ -12,13 +12,21 @@ export type BootstrapWorkerClients = {
   preciseAnalysisClient: ShaderViewerV2LsClient;
 };
 
+function createWorkerUrl(relativePath: string): URL {
+  const workerUrl = new URL(relativePath, import.meta.url);
+  if (isRuntimeTraceEnabled()) {
+    workerUrl.searchParams.set(RUNTIME_TRACE_QUERY_PARAM, "1");
+  }
+  return workerUrl;
+}
+
 export function createLanguageServiceWorker(): Worker {
   // Keep worker entry as a static `new URL()` expression so bundlers emit a JS worker chunk.
-  return new Worker(new URL("../worker/ls-worker.ts", import.meta.url), { type: "module" });
+  return new Worker(createWorkerUrl("../worker/ls-worker.ts"), { type: "module" });
 }
 
 export function createPreciseAnalysisWorker(): Worker {
-  return new Worker(new URL("../worker/precise-analysis-worker.ts", import.meta.url), { type: "module" });
+  return new Worker(createWorkerUrl("../worker/precise-analysis-worker.ts"), { type: "module" });
 }
 
 export function createWorkerClients(): BootstrapWorkerClients {

@@ -4,6 +4,7 @@ import type {
   LSPrecisePreprocessSnapshotPayload,
   LSRequestMap,
 } from "../ls/protocol";
+import { traceRuntime } from "../runtime-trace";
 import {
   createHighlightAnalysisProgressReporter,
   flushHighlightAnalysisProgress,
@@ -113,11 +114,29 @@ export function createDocumentStoreController(
     fileId: string,
     snapshot: LSDocumentSnapshot | null | undefined,
   ): Promise<void> {
+    const startTime = performance.now();
     if (!snapshot) {
       return;
     }
     const previous = store.getDocument(fileId);
     if (shouldIgnoreIncomingDocument(previous?.version, snapshot.version)) {
+      traceRuntime("ls-worker", "materialize-document-snapshot-skip", {
+        fileId,
+        version: snapshot.version,
+        reason: "ignored-incoming-version",
+        elapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      });
+      return;
+    }
+    const normalizedSource = normalizeWorkerDocumentSource(snapshot.source);
+    if (previous && previous.version === snapshot.version && previous.source === normalizedSource) {
+      traceRuntime("ls-worker", "materialize-document-snapshot-skip", {
+        fileId,
+        version: snapshot.version,
+        reason: "same-version-same-source",
+        sourceLength: normalizedSource.length,
+        elapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      });
       return;
     }
     const language = resolveWorkerDocumentLanguage({
@@ -125,16 +144,25 @@ export function createDocumentStoreController(
       fileId,
       currentLanguage: previous?.language,
     });
+    const parseStart = performance.now();
     const parsed = await parseIncomingDocument({
       fileId,
       language,
-      source: snapshot.source,
+      source: normalizedSource,
       version: snapshot.version,
       analysisMode: "fast",
     }, previous, {
       progressReporter: null,
     });
     store.setDocument(parsed);
+    traceRuntime("ls-worker", "materialize-document-snapshot", {
+      fileId,
+      version: snapshot.version,
+      language,
+      sourceLength: normalizedSource.length,
+      parseElapsedMs: Math.round((performance.now() - parseStart) * 100) / 100,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+    });
   }
 
   async function reparseOpenDocumentSet(
