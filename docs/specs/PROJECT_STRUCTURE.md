@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-12
-spec_version: 17
+spec_version: 18
 ---
 
 # Project Structure Spec
@@ -109,6 +109,12 @@ This document keeps only the information needed to understand project architectu
 - Index page modules:
   - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
   - `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
+- Project symbol hydration loader:
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader-cache.ts`
+  - `src/scripts/shader-viewer-v2/symbol-index-loader-transport.ts`
 - Workbench page-id parser/helpers:
   - `src/scripts/shader-viewer-v2/state/workbench-state.ts`
 - Shared runtime support:

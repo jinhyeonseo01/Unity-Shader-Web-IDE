@@ -95,6 +95,11 @@ async function verifyRuntimeSource(repoRoot) {
   const runtimeTracePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "runtime-trace.ts");
   const lsClientPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "client.ts");
   const protocolPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ls", "protocol.ts");
+  const symbolIndexLoaderPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader.ts");
+  const symbolIndexLoaderSharedPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-shared.ts");
+  const symbolIndexLoaderCheckpointPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-checkpoint.ts");
+  const symbolIndexLoaderCachePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-cache.ts");
+  const symbolIndexLoaderTransportPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "symbol-index-loader-transport.ts");
   const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const parseDocumentPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "parse-document.ts");
   const parserBackendsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ast", "parser-backends.ts");
@@ -150,6 +155,11 @@ async function verifyRuntimeSource(repoRoot) {
   const runtimeTraceSource = await fs.readFile(runtimeTracePath, "utf8");
   const lsClientSource = await fs.readFile(lsClientPath, "utf8");
   const protocolSource = await fs.readFile(protocolPath, "utf8");
+  const symbolIndexLoaderSource = await fs.readFile(symbolIndexLoaderPath, "utf8");
+  const symbolIndexLoaderSharedSource = await fs.readFile(symbolIndexLoaderSharedPath, "utf8");
+  const symbolIndexLoaderCheckpointSource = await fs.readFile(symbolIndexLoaderCheckpointPath, "utf8");
+  const symbolIndexLoaderCacheSource = await fs.readFile(symbolIndexLoaderCachePath, "utf8");
+  const symbolIndexLoaderTransportSource = await fs.readFile(symbolIndexLoaderTransportPath, "utf8");
   const layoutSource = await fs.readFile(layoutPath, "utf8");
   const parseDocumentSource = await fs.readFile(parseDocumentPath, "utf8");
   const parserBackendsSource = await fs.readFile(parserBackendsPath, "utf8");
@@ -400,6 +410,54 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
+  assert(
+    symbolIndexLoaderSource.includes("export async function loadProjectSymbolsWithCache")
+      && symbolIndexLoaderSource.includes("const progressMessage =")
+      && symbolIndexLoaderSource.includes("const tasks = buildChunkTasks")
+      && symbolIndexLoaderSource.includes("aggregateChunkResults")
+      && symbolIndexLoaderSource.includes("openSymbolTableCache")
+      && !symbolIndexLoaderSource.includes("function readHydrationCheckpoint(")
+      && !symbolIndexLoaderSource.includes("async function openCache(")
+      && !symbolIndexLoaderSource.includes("async function readCachedJson(")
+      && !symbolIndexLoaderSource.includes("async function loadIndexContext(")
+      && !symbolIndexLoaderSource.includes("async function loadChunkForTask(")
+      && !symbolIndexLoaderSource.includes("async function purgeStaleCacheEntries(")
+      && !symbolIndexLoaderSource.includes("safeSessionStorageGet")
+      && !symbolIndexLoaderSource.includes("fetchJsonWithRetry"),
+    "symbol-index-loader.ts must stay a thin hydration facade over extracted shared/checkpoint/cache/transport helpers",
+  );
+  assert(
+    symbolIndexLoaderSharedSource.includes("function buildIndexCacheKey(")
+      && symbolIndexLoaderSharedSource.includes("function buildChunkCacheKey(")
+      && symbolIndexLoaderSharedSource.includes("function resolveBuildVersion(")
+      && symbolIndexLoaderSharedSource.includes("function validateChunkBuildIdentity(")
+      && symbolIndexLoaderSharedSource.includes("function createEmptyDomainBuckets("),
+    "symbol-index-loader-shared.ts must own loader types, cache-key builders, build-version resolution, and chunk validation helpers",
+  );
+  assert(
+    symbolIndexLoaderCheckpointSource.includes("function readHydrationCheckpoint(")
+      && symbolIndexLoaderCheckpointSource.includes("function writeHydrationCheckpoint(")
+      && symbolIndexLoaderCheckpointSource.includes("function clearHydrationCheckpoint(")
+      && symbolIndexLoaderCheckpointSource.includes("function isHydrationCheckpointCompatible(")
+      && symbolIndexLoaderCheckpointSource.includes("function buildHydrationCheckpointChunkKey("),
+    "symbol-index-loader-checkpoint.ts must own hydration checkpoint lifecycle helpers",
+  );
+  assert(
+    symbolIndexLoaderCacheSource.includes("openSymbolTableCache")
+      && symbolIndexLoaderCacheSource.includes("readCachedJson")
+      && symbolIndexLoaderCacheSource.includes("writeCachedJson")
+      && symbolIndexLoaderCacheSource.includes("purgeStaleCacheEntries")
+      && symbolIndexLoaderCacheSource.includes("function isCacheExpired("),
+    "symbol-index-loader-cache.ts must own cache API access, TTL handling, and stale cache purge",
+  );
+  assert(
+    symbolIndexLoaderTransportSource.includes("loadIndexContext")
+      && symbolIndexLoaderTransportSource.includes("loadIndexContextsByEntries")
+      && symbolIndexLoaderTransportSource.includes("loadChunkPayloadForTask")
+      && symbolIndexLoaderTransportSource.includes("mapWithConcurrency")
+      && symbolIndexLoaderTransportSource.includes("fetchJsonWithRetry"),
+    "symbol-index-loader-transport.ts must own retrying fetch, index-context loading, chunk loading, and bounded concurrency helpers",
+  );
   assert(
     runtimeTraceSource.includes("traceRuntime")
       && runtimeTraceSource.includes("RUNTIME_TRACE_STORAGE_KEY")

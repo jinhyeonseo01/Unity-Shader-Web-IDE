@@ -2,16 +2,26 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Pick the first data-heavy UI resource split candidate
+### 2026-03-12 - Start the symbol-identity protocol standardization pass
 
-- `CURRENT_PLAN.md` 기준 next execution point는 `i18n.ts`, `ui/layout.ts`, `symbol-index-loader.ts` 중 하나를 다음 구조 개선 단위로 고르는 일이다.
-- 이번 current todo에서는 세 파일의 현재 크기, 혼합 책임, 최근 수정 맥락을 다시 비교해 가장 review-cost가 높은 1개를 다음 tranche 대상으로 확정한다.
-- 목표는 세 파일을 한 번에 건드리는 것이 아니라, 실제로 바로 착수 가능한 하나의 narrow refactor unit으로 내리는 것이다.
+- `symbol-index-loader.ts` 후보 비교는 끝났고, data-heavy modularization tranche에서는 `src/scripts/shader-viewer-v2/symbol-index-loader.ts` split이 먼저 landed 되었다.
+- 현재 next execution point는 다시 identifier contract 정렬로 복귀하는 일이다.
+- 이번 current todo의 목표는 schema/parser/runtime/generator layers 사이에 흩어진 identity-like fields를 spec-first로 정리해서 다음 코드 tranche가 decision-ready 하게 만드는 것이다.
+- First pass acceptance:
+  - canonical identity classes를 분리한다:
+    - persisted schema identity
+    - runtime-normalized identity
+    - synthetic/ephemeral runtime identity
+  - callable overload identity (`signatureHash`, `resolvedOverloadKey`)의 canonical rule을 정한다.
+  - `symbolKey`를 canonical identifier인지 secondary derived lookup key인지 명확히 결정한다.
 - Relevant context:
-  - `src/scripts/shader-viewer-v2/i18n.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
-  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
-  - `CURRENT_PLAN.md`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+  - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
+  - `src/scripts/shader-viewer-v2/types.ts`
+  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
+  - `tools/generate-shader-viewer-index-v2.mjs`
+  - `tools/verify-shader-viewer-index-v2.mjs`
 
 ## Deferred Backlog
 

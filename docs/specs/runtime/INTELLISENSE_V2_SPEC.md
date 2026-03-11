@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 31
+spec_version: 32
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -397,6 +397,11 @@ Additional internal notification payload contracts:
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
+- Project symbol hydration stays externally anchored at `src/scripts/shader-viewer-v2/symbol-index-loader.ts`, but internal ownership is split into:
+  - `symbol-index-loader-shared.ts`: loader-local types, cache-key builders, build-version resolution, and chunk/index identity validation
+  - `symbol-index-loader-checkpoint.ts`: session-scoped hydration checkpoint lifecycle
+  - `symbol-index-loader-cache.ts`: Cache API I/O, TTL handling, cached payload eviction, and stale cache purge
+  - `symbol-index-loader-transport.ts`: retrying fetch, index-context loading, chunk loading, and bounded concurrency helpers
 - Cached project-symbol index/chunk payloads must be identity-validated before reuse:
   - incompatible cached entries (`schemaVersion`, `kind`, `versionDir`, `buildVersion`, `chunkKey`, or domain mismatch) are evicted immediately
   - after eviction, hydration falls back to network re-download for the affected index/chunk instead of trusting the stale cache entry
@@ -604,6 +609,7 @@ Additional internal notification payload contracts:
 - `tools/verify-shader-viewer-index-v2.mjs`
 - `tools/collect-unity-language-catalog.mjs`
 - `tools/check-ide-workbench-layout.mjs`
+- `tools/check-symbol-index-loader.mjs`
 - `tools/check-intellisense-preprocess.mjs`
 - `tools/check-no-v1-viewer-runtime.mjs`
 

@@ -21,7 +21,7 @@
     "check": "astro check",
     "check:no-v1-runtime": "node tools/check-no-v1-viewer-runtime.mjs",
     "check:shader-viewer-index-v2": "node tools/verify-shader-viewer-index-v2.mjs",
-    "check:intellisense-v2": "node tools/check-intellisense-v2.mjs && node tools/check-model-lifecycle.mjs && node tools/check-ls-worker.mjs && node tools/check-precise-worker.mjs && node tools/check-hlsl-parser.mjs && node tools/check-intellisense-preprocess.mjs && node tools/check-no-v1-viewer-runtime.mjs",
+    "check:intellisense-v2": "node tools/check-intellisense-v2.mjs && node tools/check-model-lifecycle.mjs && node tools/check-ls-worker.mjs && node tools/check-precise-worker.mjs && node tools/check-symbol-index-loader.mjs && node tools/check-hlsl-parser.mjs && node tools/check-intellisense-preprocess.mjs && node tools/check-no-v1-viewer-runtime.mjs",
     "check:seo-indexability": "node tools/check-seo-indexability.mjs",
     "check:ide-layout": "node tools/check-ide-workbench-layout.mjs",
     "check:refgraph-layout": "node tools/check-reference-graph-layout.mjs",

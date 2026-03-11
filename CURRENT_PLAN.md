@@ -43,6 +43,13 @@ status: ready
   - cached schema-4.0 index/chunk payloads are identity-validated before reuse and incompatible entries are evicted before network re-download
   - chunk hydration writes a session-scoped checkpoint of completed chunk cache keys so refresh/retry can resume from already cached chunks after an unexpected abort instead of restarting from zero
   - mixed build versions across domain/type/binding indexes now abort hydration before runtime project state is configured
+- Project symbol hydration loader ownership is now split behind a stable facade:
+  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts` remains the public loader surface used by `bootstrap.ts`
+  - cache/build-version/validation types now live in `symbol-index-loader-shared.ts`
+  - session-scoped hydration checkpoint lifecycle now lives in `symbol-index-loader-checkpoint.ts`
+  - Cache API I/O and stale cache purge now live in `symbol-index-loader-cache.ts`
+  - retrying fetch, index-context loading, chunk loading, and concurrency helpers now live in `symbol-index-loader-transport.ts`
+  - `pnpm check:intellisense-v2` now includes `tools/check-symbol-index-loader.mjs`, which synthetically exercises invalid-cache eviction, resumable checkpoint reuse, stale same-build chunk fallback, mixed-build abort, and progress ordering
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
@@ -187,11 +194,12 @@ status: ready
 
 ## Next Execution Point
 
-1. Revisit the next modularization candidate:
-   - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
-   - keep the next tranche narrow to whichever file among `i18n.ts`, `layout.ts`, and `symbol-index-loader.ts` is the highest review-cost hotspot at the time of touch
-2. After that tranche, resume the later structural candidates:
+1. Resume the next later structural candidate:
    - symbol-identity protocol tier standardization across schema/parser/runtime/generator layers
+   - keep the first pass spec-first so schema/runtime/parser/generator identifier classes are aligned before renames or validator tightening
+2. Keep the remaining lower-priority UI/data cleanup candidates deferred:
+   - `src/scripts/shader-viewer-v2/i18n.ts`
+   - `src/scripts/shader-viewer-v2/ui/layout.ts`
 3. Keep wrapped runtime tracing as an opt-in debug surface:
    - preserve the single wrapped control path and high-signal event policy
    - only add a visible UI toggle later if real debugging frequency justifies the extra surface

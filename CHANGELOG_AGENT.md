@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Split the project symbol hydration loader into a stable facade plus focused helpers without changing the bootstrap-facing contract:
+  - kept `src/scripts/shader-viewer-v2/symbol-index-loader.ts` as the public `loadProjectSymbolsWithCache(...)` orchestration surface
+  - added `src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts` for loader-local types, cache-key builders, build-version resolution, and chunk/index identity validation
+  - added `src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts` for session-scoped hydration checkpoint lifecycle
+  - added `src/scripts/shader-viewer-v2/symbol-index-loader-cache.ts` for Cache API I/O, TTL handling, cached payload eviction, and stale cache purge
+  - added `src/scripts/shader-viewer-v2/symbol-index-loader-transport.ts` for retrying fetch, index-context loading, chunk loading, and bounded concurrency helpers
+  - added `tools/check-symbol-index-loader.mjs` plus `tools/check-symbol-index-loader.fixture.ts`, and expanded `package.json` / `tools/check-intellisense-v2.mjs` so invalid-cache eviction, resumable checkpoint reuse, stale same-build fallback, mixed-build abort, and progress ordering are synthetically exercised and source-checked
+  - aligned `CURRENT_PLAN.md`, `TODOS.md`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the landed loader ownership split and next execution point stay in sync
 - Reconciled duplicated interactive/precise worker control-plane helpers without changing runtime contracts:
   - added `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts` as the shared source of truth for highlight-analysis progress reporter creation, throttled publish/tracking, final flush, and `PrecisePreprocessProgressReporter` adaptation
   - added `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts` as the shared source of truth for CRLF normalization, include-graph lookup, language fallback, and stale-version ignore rules
