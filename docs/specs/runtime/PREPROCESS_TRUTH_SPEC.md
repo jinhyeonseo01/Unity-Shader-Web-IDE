@@ -1,8 +1,8 @@
 ---
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
-updated: 2026-03-10
-spec_version: 4
+updated: 2026-03-11
+spec_version: 5
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -59,7 +59,10 @@ This spec does not cover:
   - `src/scripts/shader-viewer-v2/ls/protocol.ts`
   - `src/scripts/shader-viewer-v2/ls/client.ts`
 - Main-thread consumers:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
 - Visual presentation:
   - `src/styles/shader-viewer-v2.css`
 - Regression harness:
@@ -143,6 +146,9 @@ This prevents stale cases where a taken `#elif` body is active but the `#elif de
 
 ## 5. Execution Flow
 
+This section records preprocess-specific flow only.  
+The broader startup/open/update ordering for the modularized `bootstrap/**` runtime lives in `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`.
+
 ```mermaid
 flowchart TD
   A["Main thread action\n(open/update/toggle macro/toggle precision)"] --> B["Worker parse request"]
@@ -159,6 +165,13 @@ flowchart TD
   J --> L["Monaco semantic tokens"]
   K --> M["Monaco range decorations"]
 ```
+
+### 5.1 Main-Thread Consumer Ownership
+
+- `highlight-preprocess-controller.ts` and `highlight-preprocess-ui.ts` own the user-facing settings surface, busy popup state, and macro-selection interactions, but they do not compute preprocess truth themselves.
+- `preprocess-analysis-controller.ts` owns include preload requests, precise warm-up scheduling, precise-readiness tracking, inactive-range refresh, and `ensureNavigationReady(...)`.
+- `editor-document-controller.ts` is the integration boundary that opens files, captures live Monaco snapshots, and fans those snapshots out to worker document sync before preprocess consumers react to the update.
+- `bootstrap.ts` remains a composition root only; preprocess runtime behavior should be documented against the controller surfaces above instead of treating the root bootstrap file as the consumer contract.
 
 ## 6. Fast Local Mode
 
@@ -187,11 +200,11 @@ Precise composite mode exists to make include-derived branch truth visible to th
 
 Activation:
 
-- if precise tracking is already enabled when the viewer mounts, the first active file should be proactively warmed through precise composite evaluation after open instead of waiting for the first interactive hover/completion request
+- if precise tracking is already enabled when the viewer mounts, the first active file should be proactively warmed through precise composite evaluation after `editor-document-controller.openFile(...)` makes the file visible instead of waiting for the first interactive hover/completion request
 - later active-file switches should follow the same proactive warm-up rule
 - proactive precise warm-up is controlled by a `background precise preparation` toggle in the highlight settings panel; it defaults to `on` and persists through `localStorage`
 - proactive warm-up must remain open-first:
-  - file-open/indexing paths may use fast/local preprocess to make the file visible immediately
+  - file-open/indexing paths may use fast/local preprocess to make the file visible immediately through the active Monaco model
   - precise composite evaluation is then restored by a follow-up warm-up pass behind the already-mounted model so reading/scrolling is not blocked by precise analysis startup
 - architecture contract:
   - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
@@ -199,7 +212,7 @@ Activation:
   - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
 - readiness contract:
   - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
-  - in precise mode, definition/reference navigation should wait for `precise-ready` instead of knowingly navigating with stale fast-local truth
+  - in precise mode, `preprocess-analysis-controller.ensureNavigationReady(...)` should wait for `precise-ready` instead of knowingly navigating with stale fast-local truth
 
 ### 7.1 Input Model
 

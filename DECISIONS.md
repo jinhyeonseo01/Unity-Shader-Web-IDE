@@ -1,5 +1,21 @@
 # DECISIONS
 
+## 2026-03-11 - Interactive LS worker keeps one entrypoint but splits internal ownership by router/document/diagnostics
+
+- Status: Accepted
+- Context: after the two-worker navigation split, `src/scripts/shader-viewer-v2/worker/ls-worker.ts` still mixed protocol routing, cancel bookkeeping, document parse/materialization, precise snapshot apply, diagnostics queueing, and notification publishing in one file. The Monaco-facing worker contract was still correct, but review cost and regression risk were rising because every interactive feature touched the same scope.
+- Decision:
+  - keep `src/scripts/shader-viewer-v2/worker/ls-worker.ts` as the Monaco-facing interactive worker entrypoint and composition root
+  - move request dispatch, response/error helpers, cancel bookkeeping, and snapshot-first interactive wrapper logic into `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+  - move document parse/materialization, shared open/update upsert, reparse-all flows, refresh, and `applyPrecisePreprocessSnapshot` into `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - move diagnostics cache state, queued drain scheduling, publish notifications, and inactive-branch range queries into `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
+  - keep `precise-analysis-worker.ts` on its own smaller duplicated document-upsert path for now instead of forcing a cross-worker abstraction during this tranche
+  - require both source checks and a small synthetic harness to validate the extracted ownership split
+- Consequences:
+  - Monaco-facing worker protocol, message shapes, and precise-navigation behavior remain unchanged
+  - future interactive worker changes can target narrower modules instead of reopening one orchestration file
+  - the next safer structural target shifts to parser/preprocess internals rather than another worker-router cleanup pass
+
 ## 2026-03-11 - Model lifecycle becomes its own runtime slice and static payload fallback becomes explicit
 
 - Status: Accepted

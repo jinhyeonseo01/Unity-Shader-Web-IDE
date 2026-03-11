@@ -124,6 +124,23 @@ Recommended smoke pass for the current `/ide*` runtime:
 7. Smoke-check `http://localhost:4321/ide/index/`, `http://localhost:4321/ide/graph/`, `http://localhost:4321/ide/docs/`, and `http://localhost:4321/en/ide/`.
 8. After runtime-trace default is back to `off`, verify a normal `http://localhost:4321/ide/` session stays trace-quiet unless `svv2Trace` or the persisted override is explicitly enabled.
 
+Operational phase checkpoints for the current modularized bootstrap runtime:
+
+1. Startup checkpoint:
+   - With `?svv2Trace=1`, expect the startup flow to reach `workers-ready`, route/share/session restoration, `include-graph-built`, `worker-listeners-registered`, `registrations-complete`, and `mount-complete`.
+   - Quick Start is the expected visible fallback when there is no initial file target on the `code` page.
+2. Initial open checkpoint:
+   - Opening `<URP>/Shaders/Lit.shader` should produce a readable Monaco model immediately.
+   - Treat this as open-first verification: the file must become readable before any longer precise warm-up finishes.
+3. Precise warm-up and navigation checkpoint:
+   - After enabling precise tracking, `F12` should either navigate immediately or briefly show the accuracy popup while `ensureNavigationReady(...)` waits for a fresh precise snapshot.
+   - The successful path should end at `<URP>/Shaders/LitForwardPass.hlsl` without knowingly using stale fast-local truth.
+4. Workspace/share/export checkpoint:
+   - Localize from viewer to Workspaces, confirm the runtime stays on the current `localhost` origin, and verify the localized `Assets/Localized/...` file remains active.
+   - `Copy Link` must restore the same workspace/file context, code-page `Export` must download the active file, and Workspaces `ZIP Export` must download the workspace archive.
+5. Route smoke checkpoint:
+   - `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/` should boot without requiring a prior code-page visit.
+
 Local preview note:
 
 - `pnpm preview` / static local verification currently returns `404 /api/site-counter`; treat that as preview-only noise, not as an `/ide*` runtime blocker.

@@ -2,43 +2,43 @@
 
 ## Pending
 
-### 2026-03-10 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
+### 2026-03-11 - Reconcile duplicated worker-local document/progress scaffolding between interactive and precise workers
 
 - Priority: `P2_LATER`
 - What remains:
-  - Run a dedicated documentation pass over the extracted bootstrap-derived modules once tranche 3 and tranche 4 land:
-    - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
-    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
-    - later tranche modules for workbench/page/workspace and editor/document lifecycle
-  - Update the canonical specs so they describe the post-split ownership and startup/runtime flow instead of only the original `bootstrap.ts` monolith.
-  - Record the operational flow in enough detail that future work can follow startup order, active-file transitions, document-update sync, precise warm-up, and navigation gating without re-deriving it from code.
+  - Revisit the duplicated worker-local helpers that now exist on both sides of the two-worker split:
+    - highlight-analysis progress reporter creation/publication/tracking
+    - include-graph resolution + source normalization
+    - version-gated document upsert/materialization helpers
+  - Decide whether the right follow-up is:
+    - one narrow shared helper module for the duplicated control-plane pieces only
+    - or keeping two separate implementations but explicitly shrinking/normalizing them so later edits cannot drift silently
+  - Keep diagnostics scheduling, Monaco-facing routing, and precise-only snapshot compute out of any shared abstraction unless a later tranche proves that sharing them is clearly better.
 - Why deferred:
-  - The bootstrap extraction wave and immediate startup/controller cleanup are now landed, but the current docs still only record the ownership map and not one fuller startup/runtime flow record.
-  - A larger flow-oriented refresh would add more churn than this cycle justified, so the current pass stopped at minimal canonical ownership updates plus continuity alignment.
+  - The `ls-worker.ts` modularization tranche was intentionally behavior-neutral and explicitly kept `precise-analysis-worker.ts` on its smaller duplicated path instead of widening scope into a cross-worker abstraction.
+  - Validation passed, so this is not a correctness blocker now.
+  - But the split left a real drift surface: the same helper family now exists in both `document-store-controller.ts` and `precise-analysis-worker.ts`, which will raise review cost the next time document lifecycle or progress semantics change.
 - Objective:
-  - Make the modularized bootstrap structure a first-class documented runtime instead of a code-only refactor.
-  - Reduce re-discovery cost when later changes touch boot sequencing, worker sync, controller ownership, or navigation flow.
+  - Prevent the interactive worker and precise worker from slowly diverging on source normalization, version-ignore rules, and highlight-analysis progress semantics.
+  - Keep the two-worker contract understandable without re-merging the workers or introducing a heavy shared controller prematurely.
 - Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/**`
-  - `docs/specs/PROJECT_STRUCTURE.md`
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
-  - `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`
 - Current status:
-  - The modularized bootstrap runtime now includes startup handoff (`startup-flow.ts`), thin workbench/workspace orchestrators, and second-pass internal helper splits, and the minimal canonical ownership bullets were updated in this cycle.
-  - There is still not yet one canonical flow record for startup phases, worker boot/listener attachment, active-file change handling, document-update fan-out, or precise-navigation gating across the split modules.
+  - `document-store-controller.ts` and `precise-analysis-worker.ts` both own near-identical `createHighlightAnalysisProgressReporter`, `publishHighlightAnalysisProgress`, `trackHighlightAnalysisVisit`, `flushHighlightAnalysisProgress`, `toPreciseProgressReporter`, `resolveIncludeGraph`, and version-gated document upsert helpers.
+  - The current duplication is small enough to tolerate for one tranche, but it is now explicit debt rather than an incidental overlap inside one file.
+  - `DECISIONS.md` already records that this duplication was accepted temporarily during the `ls-worker` split.
 - Open questions:
-  - Should the flow record live entirely in the canonical specs, or should one supporting runbook/sequence note be added for operational tracing?
-  - Is a diagram warranted once tranche 3 and tranche 4 settle the final controller boundaries?
+  - Should the next pass extract one shared worker helper, or is “same rules, separate small files” still the better maintenance tradeoff?
+  - If shared, what is the narrowest safe boundary that avoids dragging diagnostics/router concerns into the abstraction?
+  - Should this follow the parser/preprocess internals pass, or wait until a future change actually touches both worker control planes again?
 - Most natural next step:
-  - Do one structure-and-flow documentation pass that updates the canonical specs and adds one explicit flow-oriented record for the modularized bootstrap runtime.
+  - Do not make this the immediate next tranche.
+  - Re-evaluate it right after the parser/preprocess internals pass, or sooner only if another change needs to touch both `document-store-controller.ts` and `precise-analysis-worker.ts` in the same cycle.
 
 ### 2026-03-11 - Standardize symbol-identity protocol tiers across schema, parser, semantic IR, and query/runtime layers
 
@@ -272,36 +272,6 @@
 - Most natural next step:
   - As each later bootstrap tranche lands, peel the matching settings/routing/state slice into a smaller adjacent helper instead of doing another one-shot split.
 
-### 2026-03-10 - Split `ls-worker.ts` into request routing, document lifecycle, and diagnostics scheduling
-
-- Priority: `P2_LATER`
-- What remains:
-  - Refactor `src/scripts/shader-viewer-v2/worker/ls-worker.ts` so it no longer mixes:
-    - protocol dispatch
-    - document parse/update/materialization
-    - diagnostics queue/drain behavior
-    - precise snapshot apply logic
-    - progress publication
-  - Move those concerns into smaller worker-local modules with narrow exports.
-- Why deferred:
-  - The new two-worker architecture clarified responsibilities, but `ls-worker.ts` still acts as a second orchestration hub and will become harder to change safely if more interactive features land there.
-- Objective:
-  - Keep the Monaco-facing worker understandable and make request-specific testing easier.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
-  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
-  - `src/scripts/shader-viewer-v2/worker/request-control.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
-  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
-- Current status:
-  - The file is only ~680 lines, but responsibility density is high because protocol routing, queueing, and document/preprocess lifecycle all share one scope.
-  - Recent snapshot-carrying interactive reads and `applyPrecisePreprocessSnapshot` support added more orchestration pressure.
-- Open questions:
-  - Should diagnostics scheduling live beside the worker router, or in a dedicated diagnostics-controller module?
-  - Should the document-materialization path be shared with `precise-analysis-worker.ts`, or remain duplicated but intentionally smaller?
-- Most natural next step:
-  - Extract a `worker/document-store-controller` style module first, then peel off diagnostics scheduling second.
-
 ### 2026-03-10 - Refactor parser/preprocess cores into smaller internal modules before the next feature wave
 
 - Priority: `P2_LATER`
@@ -435,6 +405,36 @@
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ## Completed
+
+### 2026-03-11 - Split `ls-worker.ts` into request routing, document lifecycle, and diagnostics scheduling
+
+- Outcome:
+  - thinned `src/scripts/shader-viewer-v2/worker/ls-worker.ts` down to worker composition and message wiring only
+  - added `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` for protocol dispatch, cancel bookkeeping, response/error helpers, and snapshot-first interactive request wrapping
+  - added `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` for parse/materialization, shared open/update upsert, project/document reparses, refresh, and precise snapshot apply
+  - added `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` for diagnostics cache state, queued drain behavior, publish notifications, and inactive-range queries
+  - updated `tools/check-intellisense-v2.mjs` so interactive worker ownership checks span the new router/controller files instead of assuming one monolith
+  - added `tools/check-ls-worker.mjs` plus `tools/check-ls-worker.fixture.ts`, and expanded `package.json` `check:intellisense-v2` so the extracted worker behavior is exercised synthetically
+  - aligned `CURRENT_PLAN.md`, `CHANGELOG_AGENT.md`, `DECISIONS.md`, and canonical runtime docs so the next structural tranche now points at parser/preprocess internals
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
+
+### 2026-03-11 - Refresh canonical specs and record runtime flow for extracted `bootstrap/**` modules after the modularization wave settles
+
+- Outcome:
+  - updated `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` so the post-split `bootstrap/**` runtime now has one canonical structure-and-flow record for:
+    - startup sequencing
+    - open-first file open
+    - live document update fan-out
+    - precise navigation readiness
+  - added one compact Mermaid flow diagram to that runtime spec instead of creating another standalone bootstrap doc
+  - updated `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` so its main-thread consumer contract points at the highlight/preprocess and editor-document controllers rather than implying one monolithic `bootstrap.ts` consumer
+  - updated `docs/specs/PROJECT_STRUCTURE.md` and `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md` so the settled `bootstrap/**` module map and localhost runtime checkpoints can be followed without re-deriving the flow from source
+  - aligned `CURRENT_PLAN.md` and `CHANGELOG_AGENT.md` so the next safe backlog unit is now `src/scripts/shader-viewer-v2/worker/ls-worker.ts` modularization
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
 
 ### 2026-03-11 - Close post-split runtime validation and return wrapped trace default to off
 

@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-11
-spec_version: 29
+spec_version: 30
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -126,11 +126,63 @@ Monaco Main Thread
   - opening a file should mount the Monaco model and restore read/scroll interaction before precise highlight-analysis warm-up finishes
   - precise include-aware branch analysis for a newly opened file runs as a background warm-up task after the file is already visible
 
-### 3.2 Worker (`worker/**`)
+### 3.2 Main-Thread Runtime Flow
+
+- The post-split `bootstrap/**` runtime is defined by ordered controller handoffs, not by one monolithic `bootstrap.ts` body.
+- `bootstrap.ts` stays the composition root only; `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` remains the deeper companion document for preprocess truth and evaluator-specific behavior.
+
+```mermaid
+flowchart LR
+  A["bootstrap.ts\nrouting/settings/runtime-state composition"] --> B["startup-flow.ts\nworker init + route/share/session restore"]
+  B --> C["workbench-controller\npage/session/workspace registration"]
+  B --> D["editor-document-controller\ninitial file open or Quick Start fallback"]
+  D --> E["model-lifecycle-controller\nensure live Monaco model"]
+  E --> F["editor-document-controller\noutline/status/worker sync"]
+  F --> G["preprocess-analysis-controller\ninactive ranges + include preload + precise warm-up"]
+  C --> H["workspace-runtime-controller\nlocalize/share/import/export sync"]
+```
+
+#### 3.2.1 Bootstrap Startup Sequence
+
+1. `bootstrap.ts` resolves routing, persisted settings, preloaded help payload, and runtime state, then instantiates the controller graph. It must not inline later startup choreography again.
+2. `startup-flow.ts` initializes workers, refreshes the topbar counter, restores deep-link workspace payload or target page, syncs the active page route, registers virtual workspace files, and restores editor session only when no explicit deep-link location overrides it.
+3. After route/session resolution, `startup-flow.ts` rebuilds the include graph, registers highlight/preprocess worker listeners, configures empty-project state, and registers runtime/provider surfaces before any initial file open.
+4. The startup helper resolves the initial target from deep link or restored tabs. If a file is selected it dispatches `editorDocumentController.openFile(...)`; otherwise the `code` page falls back to Quick Start and non-code pages stay page-only.
+5. Background project symbol hydration is scheduled last so boot sequencing finishes before the longer symbol-loading flow begins.
+
+#### 3.2.2 Active File Open-First Sequence
+
+1. `editor-document-controller.openFile(...)` first captures current cursor state, closes transient popovers, and refreshes inactive-range decorations for the old active file before switching models.
+2. `model-lifecycle-controller.ensureModel(...)` must create or recover the canonical live Monaco model before the active file id changes, and the editor should switch to that model immediately.
+3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
+4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, and schedules background precise preparation for the new file.
+5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
+
+#### 3.2.3 Live Document Update Sequence
+
+1. Live Monaco edits call `handleLiveModelContentChanged(...)`, which marks the file `stale`, clears inactive-range and semantic-token caches, and debounces the actual worker update.
+2. `sendDocumentUpdate(...)` captures the live Monaco snapshot, persists the current source, mirrors virtual-workspace edits back into workspace state when applicable, rebuilds virtual include edges, and resyncs the include graph before worker fan-out.
+3. The same snapshot is sent to the interactive `lsClient` and the background `preciseAnalysisClient`; the precise worker keeps its own per-file synced-version table, but both flows derive from the same live Monaco source.
+4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness, refreshes include preload state, and may queue a new background precise warm-up for the active file.
+5. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
+
+#### 3.2.4 Precise Navigation Readiness Sequence
+
+1. `preprocess-analysis-controller.ensureNavigationReady(...)` is the main-thread gate for precise-mode definition and reference navigation.
+2. If precise tracking is off, navigation proceeds immediately. If precise tracking is on and the file is already `precise-ready` for the current analysis key, navigation also proceeds immediately.
+3. Otherwise the controller promotes a precise warm-up to user-blocking priority, surfaces the accuracy popup, and waits for a fresh snapshot to be applied back into the interactive worker.
+4. In precise mode, `F12` and references must abort rather than knowingly use stale fast-local truth when the request is cancelled or the file cannot become `precise-ready`.
+5. Hover, completion, and signature help remain snapshot-carrying interactive reads and do not share the same blocking contract unless they explicitly opt into precise readiness later.
+
+### 3.3 Worker (`worker/**`)
 
 - Interactive LS worker (`worker/ls-worker.ts`)
   - remains the single Monaco-facing source of truth for open-document parse state, semantic queries, semantic tokens, inactive-branch decorations, and diagnostics publishing
   - accepts snapshot-carrying interactive read payloads so hover/completion/definition/reference/signature requests do not have to synchronously flush the full `updateDocument` path first
+  - `worker/ls-worker.ts` is only the composition root for `IndexStore`, worker message wiring, and the extracted controller/router family
+  - `worker/ls-worker-router.ts` owns request dispatch, response/error shaping, cancel bookkeeping, and the snapshot-first interactive request wrapper
+  - `worker/document-store-controller.ts` owns parse/materialization, open-update shared upsert, reparse-all flows, refresh, and `applyPrecisePreprocessSnapshot`
+  - `worker/diagnostics-controller.ts` owns diagnostics cache state, queued drain scheduling, publish notifications, and inactive-branch range queries
 - Precise analysis worker (`worker/precise-analysis-worker.ts`)
   - computes precise include-aware preprocess snapshots in background
   - does not answer Monaco providers directly

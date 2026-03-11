@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Completed the `ls-worker.ts` modularization tranche without changing the Monaco-facing worker contract:
+  - thinned `src/scripts/shader-viewer-v2/worker/ls-worker.ts` down to `IndexStore` creation, extracted controller/router composition, and worker message wiring
+  - added `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` for protocol dispatch, cancel bookkeeping, response/error helpers, and snapshot-first interactive provider wrapping
+  - added `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` for document parse/materialization, shared open/update upsert, reparse-all, refresh, and `applyPrecisePreprocessSnapshot`
+  - added `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` for diagnostics cache state, queued refresh drain, publish notifications, and inactive-branch range queries
+  - expanded `tools/check-intellisense-v2.mjs` to source-check the extracted worker ownership split instead of assuming everything lives in `ls-worker.ts`
+  - added `tools/check-ls-worker.mjs` plus `tools/check-ls-worker.fixture.ts`, and expanded `package.json` `check:intellisense-v2` so the extracted router/controller behavior is synthetically exercised
+  - aligned canonical specs and continuity files so the next safe backlog unit moves to parser/preprocess internals
+- Closed the deferred canonical documentation pass for the modularized `bootstrap/**` runtime:
+  - updated `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` with one post-split flow record covering startup, open-first file open, live document updates, and precise navigation readiness, plus a compact Mermaid handoff diagram
+  - updated `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` so preprocess main-thread ownership now points at the highlight/preprocess and editor-document controllers instead of the old monolithic bootstrap mental model
+  - updated `docs/specs/PROJECT_STRUCTURE.md` and `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md` so the settled `bootstrap/**` module map and localhost runtime checkpoints are documented without introducing a new standalone bootstrap spec
+  - aligned `CURRENT_PLAN.md` and `TODOS.md` so the next safe backlog unit is `src/scripts/shader-viewer-v2/worker/ls-worker.ts` modularization
+  - revalidated with `pnpm check:intellisense-v2` and `pnpm build`
 - Closed the post-split localhost runtime validation tranche and returned wrapped trace to default-off:
   - verified `http://localhost:4321/ide/?svv2Trace=1`, open-first `Lit.shader`, precise `F12` into `LitForwardPass.hlsl`, Workspaces localize/copy-link/export, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
   - changed `src/scripts/shader-viewer-v2/runtime-trace.ts` back to `DEFAULT_RUNTIME_TRACE_ENABLED = false` while keeping `svv2Trace` query override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override intact

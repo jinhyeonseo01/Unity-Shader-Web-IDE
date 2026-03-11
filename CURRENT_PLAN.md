@@ -105,11 +105,21 @@ status: ready
     - `editor-document-controller.ts`
     - `monaco-registration-controller.ts`
   - `bootstrap.ts` no longer owns the busy popup path, precise preprocess task queue, precise navigation gate, inactive-branch range request/apply logic, highlight-settings UI binding/render implementation, workbench/files/docs/index/workspace controller bodies, the editor/document + Monaco provider/command/listener implementation bodies, or the restore/init/register/open startup sequence directly
+- Canonical docs now describe the modularized bootstrap runtime as an ordered controller flow instead of a code-only split:
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now records startup, open-first file open, live document update, and precise-navigation gating sequences for the post-split `bootstrap/**` runtime
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` now points its main-thread consumer contract at the highlight/preprocess and editor-document controllers instead of implying one monolithic `bootstrap.ts` consumer
+  - `docs/specs/PROJECT_STRUCTURE.md` and `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md` now reflect the settled `bootstrap/**` module map and the operational trace/checkpoint flow for localhost validation
 - Runtime flow tracing is now centrally wrapped for the modularized IDE runtime:
   - `src/scripts/shader-viewer-v2/runtime-trace.ts` is the single console-trace switch surface for bootstrap/controllers/worker-client flow logging
   - key bootstrap mount phases, worker init, LS request lifecycles, highlight preprocess orchestration, document sync/open flows, workbench/workspace actions, and Monaco interactive request entrypoints now emit structured `[shader-viewer-v2][trace]` records
   - the steady-state default is trace-off again after localhost runtime validation, while `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override remain unchanged
   - trace noise is now trimmed again after the precise `.shader` fix: routine payload reads no longer emit `load-file-payload`, and `snapshot-payload-fallback` is limited to active/tracked-file anomalies instead of every include preload
+- Interactive LS worker modularization is now landed without changing the Monaco-facing protocol:
+  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts` is now only the worker composition root and message listener
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` owns request dispatch, cancellation, and snapshot-first interactive wrappers
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` owns document parse/materialization, shared open/update upsert, refresh, and precise snapshot apply
+  - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` owns diagnostics cache/queue/publish behavior and inactive-range queries
+  - `pnpm check:intellisense-v2` now includes `tools/check-ls-worker.mjs`, which synthetically exercises the extracted router/controller behavior
 - Precise-mode definition navigation now re-syncs the active document snapshot into the interactive worker before applying a computed precise preprocess snapshot:
   - this prevents `applyPrecisePreprocessSnapshot` from being skipped on version/source-hash mismatch during `F12` / context-menu definition navigation after the user-visible precise wait path
   - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
@@ -166,11 +176,10 @@ status: ready
 
 ## Next Execution Point
 
-1. After the startup/controller boundaries settle, do the deferred structure/flow follow-up:
-   - canonical spec refresh for the modularized `bootstrap/**` runtime
-2. Revisit the next modularization candidate:
-   - `worker/ls-worker.ts`
+1. Revisit the next modularization candidate:
    - parser/preprocess internals
+   - keep the next tranche focused on helper-only extraction inside `worker/hlsl-parser.ts`, `worker/preprocess/hlsl-preprocessor.ts`, and `worker/preprocess/precise-preprocess-runtime.ts`
+2. After the parser/preprocess tranche, resume the later structural candidates:
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
 3. Keep wrapped runtime tracing as an opt-in debug surface:
    - preserve the single wrapped control path and high-signal event policy

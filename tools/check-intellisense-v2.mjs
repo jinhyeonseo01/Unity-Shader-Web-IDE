@@ -102,6 +102,9 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessSerializationPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-serialization.ts");
   const preprocessStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-store.ts");
   const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
+  const workerRouterPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker-router.ts");
+  const workerDocumentStoreControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "document-store-controller.ts");
+  const workerDiagnosticsControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "diagnostics-controller.ts");
   const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
@@ -141,9 +144,18 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessSerializationSource = await fs.readFile(preprocessSerializationPath, "utf8");
   const preprocessStoreSource = await fs.readFile(preprocessStorePath, "utf8");
   const workerSource = await fs.readFile(workerPath, "utf8");
+  const workerRouterSource = await fs.readFile(workerRouterPath, "utf8");
+  const workerDocumentStoreControllerSource = await fs.readFile(workerDocumentStoreControllerPath, "utf8");
+  const workerDiagnosticsControllerSource = await fs.readFile(workerDiagnosticsControllerPath, "utf8");
   const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
+  const interactiveWorkerSource = [
+    workerSource,
+    workerRouterSource,
+    workerDocumentStoreControllerSource,
+    workerDiagnosticsControllerSource,
+  ].join("\n");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
   assert(
     bootstrapConstantsSource.includes("\"inactive\""),
@@ -191,18 +203,61 @@ async function verifyRuntimeSource(repoRoot) {
     "preprocess persistence modules must split cache policy, snapshot serialization, and IndexedDB storage responsibilities",
   );
   assert(parseDocumentSource.includes("externalDefines"), "parseDocument must forward externalDefines");
-  assert(workerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
-  assert(workerSource.includes("setHighlightAnalysisMode"), "worker must handle setHighlightAnalysisMode");
-  assert(workerSource.includes("setPreprocessSnapshotCacheDebugMode"), "worker must handle preprocess snapshot cache debug configuration");
-  assert(workerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
-  assert(workerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
-  assert(workerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
-  assert(workerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
   assert(
-    workerSource.includes("hashPrecisePreprocessSource(previous.source)"),
+    workerSource.includes("createDiagnosticsController")
+      && workerSource.includes("createDocumentStoreController")
+      && workerSource.includes("createLsWorkerRouter")
+      && workerSource.includes("router.handleWorkerMessage(event.data)")
+      && !workerSource.includes("switch (message.method)")
+      && !workerSource.includes("const activeRequests = new Map")
+      && !workerSource.includes("const diagnosticsQueue")
+      && !workerSource.includes("function materializeDocumentSnapshot("),
+    "ls-worker.ts must stay a thin entrypoint over extracted router/document/diagnostics helpers",
+  );
+  assert(
+    workerRouterSource.includes("const activeRequests = new Map")
+      && workerRouterSource.includes("async function handleInteractiveRequest")
+      && workerRouterSource.includes("switch (message.method)")
+      && workerRouterSource.includes("documentSnapshot")
+      && workerRouterSource.includes("cancelRequest")
+      && workerRouterSource.includes("provideCompletions")
+      && workerRouterSource.includes("getMacroControlCatalog")
+      && workerRouterSource.includes("getInactiveBranchRanges"),
+    "ls-worker-router.ts must own request routing, cancel bookkeeping, and interactive snapshot wrapper",
+  );
+  assert(
+    workerDocumentStoreControllerSource.includes("async function parseIncomingDocument")
+      && workerDocumentStoreControllerSource.includes("async function materializeDocumentSnapshot")
+      && workerDocumentStoreControllerSource.includes("async function reparseOpenDocumentSet")
+      && workerDocumentStoreControllerSource.includes("async function upsertDocument")
+      && workerDocumentStoreControllerSource.includes("async function refreshDocumentAnalysis")
+      && workerDocumentStoreControllerSource.includes("async function applyPrecisePreprocessSnapshot")
+      && workerDocumentStoreControllerSource.includes("hashPrecisePreprocessSource(previous.source)")
+      && workerDocumentStoreControllerSource.includes("reachableSourceFingerprintCache"),
+    "document-store-controller.ts must own document parse/materialization, refresh, and precise snapshot apply",
+  );
+  assert(
+    workerDiagnosticsControllerSource.includes("const diagnosticsQueue: string[] = []")
+      && workerDiagnosticsControllerSource.includes("function enqueueDiagnosticsRefresh")
+      && workerDiagnosticsControllerSource.includes("function drainDiagnosticsQueueTurn")
+      && workerDiagnosticsControllerSource.includes("function publishDiagnostics")
+      && workerDiagnosticsControllerSource.includes("function collectInactiveBranchRanges")
+      && workerDiagnosticsControllerSource.includes("provideDiagnostics")
+      && workerDiagnosticsControllerSource.includes("clearDiagnosticsComputationCache"),
+    "diagnostics-controller.ts must own diagnostics caching, queue drain, publishing, and inactive-range queries",
+  );
+  assert(interactiveWorkerSource.includes("setExternalMacros"), "worker must handle setExternalMacros");
+  assert(interactiveWorkerSource.includes("setHighlightAnalysisMode"), "worker must handle setHighlightAnalysisMode");
+  assert(interactiveWorkerSource.includes("setPreprocessSnapshotCacheDebugMode"), "worker must handle preprocess snapshot cache debug configuration");
+  assert(interactiveWorkerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
+  assert(interactiveWorkerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
+  assert(interactiveWorkerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
+  assert(interactiveWorkerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
+  assert(
+    interactiveWorkerSource.includes("hashPrecisePreprocessSource(previous.source)"),
     "interactive worker must validate precise snapshot apply against the live document source hash",
   );
-  assert(workerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
+  assert(interactiveWorkerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
   assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
   assert(layoutSource.includes("data-svv2-highlight-settings-preset-select"), "layout must render preset-select host");
@@ -478,7 +533,7 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     macroControlsSource.includes("HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS")
-      && workerSource.includes("getMacroControlCatalog"),
+      && interactiveWorkerSource.includes("getMacroControlCatalog"),
     "macro-control metadata must expose helper include mappings to the worker pipeline",
   );
   assert(

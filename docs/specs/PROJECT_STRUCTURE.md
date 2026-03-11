@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-11
-spec_version: 15
+spec_version: 16
 ---
 
 # Project Structure Spec
@@ -80,17 +80,27 @@ This document keeps only the information needed to understand project architectu
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
 - Bootstrap support modules:
   - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
@@ -113,6 +123,12 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/docs/help-doc-types.ts`
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
+- Worker support modules:
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 - Canonical public IDE route family is `/ide*` only.
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.

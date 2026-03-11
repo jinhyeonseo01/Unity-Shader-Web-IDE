@@ -1,0 +1,340 @@
+import type {
+  LSAnyRequest,
+  LSCancelRequest,
+  LSErrorResponse,
+  LSMapResponse,
+  LSMethod,
+  LSNotification,
+  LSPosition,
+  LSRequestMap,
+  LSResponse,
+} from "../ls/protocol";
+import type {
+  ViewerV2CompletionItem,
+  ViewerV2Hover,
+  ViewerV2Location,
+  ViewerV2OutlineItem,
+  ViewerV2SemanticTokens,
+  ViewerV2SignatureHelp,
+} from "../types";
+import { buildMacroControlCatalog } from "./macro-control-catalog";
+import type { DiagnosticsController } from "./diagnostics-controller";
+import type { DocumentStoreController } from "./document-store-controller";
+import { IndexStore } from "./index-store";
+import { provideCompletions } from "./providers/completion";
+import { provideDefinitions } from "./providers/definition";
+import { provideDocumentSymbols } from "./providers/document-symbols";
+import { provideHover } from "./providers/hover";
+import { mapEmbeddedToHost, mapHostToEmbedded } from "./providers/mapping";
+import { provideReferences } from "./providers/references";
+import { provideSemanticTokens } from "./providers/semantic-tokens";
+import { provideSignatureHelp } from "./providers/signature";
+import { createRequestControl, isRequestCancelledError, type RequestControl } from "./request-control";
+
+type InteractiveProviderDeps = {
+  provideCompletions: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+    control?: RequestControl,
+  ) => Promise<ViewerV2CompletionItem[]>;
+  provideHover: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+    control?: RequestControl,
+  ) => Promise<ViewerV2Hover | null>;
+  provideDefinitions: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+    control?: RequestControl,
+  ) => Promise<ViewerV2Location[]>;
+  provideReferences: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+    control?: RequestControl,
+  ) => Promise<ViewerV2Location[]>;
+  provideSignatureHelp: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+    control?: RequestControl,
+  ) => Promise<ViewerV2SignatureHelp | null>;
+  provideDocumentSymbols: (
+    store: IndexStore,
+    fileId: string,
+  ) => ViewerV2OutlineItem[];
+  provideSemanticTokens: (
+    store: IndexStore,
+    fileId: string,
+    control?: RequestControl,
+  ) => Promise<ViewerV2SemanticTokens>;
+  buildMacroControlCatalog: (
+    store: IndexStore,
+    fileId: string,
+  ) => LSRequestMap["getMacroControlCatalog"]["result"];
+  mapHostToEmbedded: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+  ) => LSMapResponse | null;
+  mapEmbeddedToHost: (
+    store: IndexStore,
+    fileId: string,
+    position: LSPosition,
+  ) => LSMapResponse | null;
+};
+
+export type LsWorkerRouterDeps = {
+  store: IndexStore;
+  documents: DocumentStoreController;
+  diagnostics: DiagnosticsController;
+  postMessage: (message: LSResponse | LSErrorResponse | LSNotification) => void;
+  providers?: Partial<InteractiveProviderDeps>;
+};
+
+export type LsWorkerRouter = {
+  handleRequest: (message: LSAnyRequest) => Promise<void>;
+  cancelRequest: (message: LSCancelRequest) => void;
+  handleWorkerMessage: (message: LSAnyRequest | LSCancelRequest) => void;
+};
+
+export function createLsWorkerRouter(
+  deps: LsWorkerRouterDeps,
+): LsWorkerRouter {
+  const activeRequests = new Map<number, { canceled: boolean }>();
+  const providers: InteractiveProviderDeps = {
+    provideCompletions,
+    provideHover,
+    provideDefinitions,
+    provideReferences,
+    provideSignatureHelp,
+    provideDocumentSymbols,
+    provideSemanticTokens,
+    buildMacroControlCatalog,
+    mapHostToEmbedded,
+    mapEmbeddedToHost,
+    ...deps.providers,
+  };
+
+  function respondOk<M extends LSMethod>(id: number, result: LSResponse<M>["result"]): void {
+    if (activeRequests.get(id)?.canceled) {
+      return;
+    }
+    const message: LSResponse<M> = {
+      id,
+      ok: true,
+      result,
+    };
+    deps.postMessage(message);
+  }
+
+  function respondError(id: number, error: unknown): void {
+    if (activeRequests.get(id)?.canceled || isRequestCancelledError(error)) {
+      return;
+    }
+    const message: LSErrorResponse = {
+      id,
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+    deps.postMessage(message);
+  }
+
+  async function handleInteractiveRequest<M extends LSMethod>(
+    message: Extract<LSAnyRequest, { method: M }>,
+    run: (control: RequestControl) => Promise<LSResponse<M>["result"]>,
+  ): Promise<void> {
+    activeRequests.set(message.id, { canceled: false });
+    const control = createRequestControl(message.id, () => activeRequests.get(message.id)?.canceled === true);
+    try {
+      if ("documentSnapshot" in message.payload) {
+        await deps.documents.materializeDocumentSnapshot(
+          String((message.payload as { fileId?: unknown }).fileId || ""),
+          (message.payload as { documentSnapshot?: LSRequestMap["getHover"]["payload"]["documentSnapshot"] }).documentSnapshot || null,
+        );
+      }
+      const result = await run(control);
+      respondOk(message.id, result);
+    } catch (error) {
+      if (isRequestCancelledError(error)) {
+        return;
+      }
+      respondError(message.id, error);
+    } finally {
+      activeRequests.delete(message.id);
+    }
+  }
+
+  function cancelRequest(message: LSCancelRequest): void {
+    const request = activeRequests.get(message.requestId);
+    if (!request) {
+      return;
+    }
+    request.canceled = true;
+  }
+
+  async function handleRequest(message: LSAnyRequest): Promise<void> {
+    try {
+      switch (message.method) {
+        case "configureProject": {
+          deps.store.configure(message.payload);
+          const reparsedFileIds = await deps.documents.reparseAllOpenDocuments({ analysisMode: "fast" });
+          deps.diagnostics.handleProjectReparse(reparsedFileIds);
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "setIncludeGraph": {
+          deps.store.setIncludeGraph(message.payload.includeGraph);
+          const reparsedFileIds = await deps.documents.reparseAllOpenDocuments({ analysisMode: "fast" });
+          deps.diagnostics.handleProjectReparse(reparsedFileIds);
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "setPreprocessSnapshotCacheDebugMode": {
+          deps.documents.setPreprocessSnapshotCacheDebugMode(!!message.payload.verifyPersistedPreciseSnapshots);
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "clearHighlightAnalysisCaches": {
+          await deps.documents.clearHighlightAnalysisCaches();
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "setExternalMacros": {
+          const changed = deps.store.setExternalMacros(message.payload.enabledMacros);
+          if (changed) {
+            const openFileIds = await deps.documents.reparseAllOpenDocuments({ analysisMode: "fast" });
+            deps.diagnostics.handleProjectReparse(openFileIds);
+          }
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "setHighlightAnalysisMode": {
+          const changed = deps.documents.setHighlightAnalysisMode(!!message.payload.preciseBranchTracking);
+          if (changed) {
+            const openFileIds = await deps.documents.reparseAllOpenDocuments({ analysisMode: "fast" });
+            deps.diagnostics.handleProjectReparse(openFileIds);
+          }
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "openDocument": {
+          const result = await deps.documents.upsertDocument(message.payload);
+          if (!result.ignored) {
+            deps.diagnostics.handleDocumentReparsed(result.fileId, result.reparsedDependentFileIds);
+          }
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "updateDocument": {
+          const result = await deps.documents.upsertDocument(message.payload);
+          if (!result.ignored) {
+            deps.diagnostics.handleDocumentReparsed(result.fileId, result.reparsedDependentFileIds);
+          }
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "closeDocument": {
+          deps.documents.closeDocument(message.payload.fileId);
+          deps.diagnostics.handleDocumentClosed(message.payload.fileId);
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "applyPrecisePreprocessSnapshot": {
+          const result = await deps.documents.applyPrecisePreprocessSnapshot(message.payload);
+          if (result.applied) {
+            deps.diagnostics.handleDocumentReparsed(result.fileId);
+          }
+          respondOk(message.id, { ok: true, applied: result.applied });
+          return;
+        }
+        case "refreshDocumentAnalysis": {
+          const result = await deps.documents.refreshDocumentAnalysis(message.payload.fileId, message.payload.progressToken);
+          if (!result.missing) {
+            deps.diagnostics.handleDocumentReparsed(result.fileId);
+          }
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "getCompletions": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideCompletions(deps.store, payload.fileId, payload.position, control));
+          return;
+        }
+        case "getHover": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideHover(deps.store, payload.fileId, payload.position, control));
+          return;
+        }
+        case "getDefinitions": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideDefinitions(deps.store, payload.fileId, payload.position, control));
+          return;
+        }
+        case "getReferences": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideReferences(deps.store, payload.fileId, payload.position, control));
+          return;
+        }
+        case "getSignatureHelp": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideSignatureHelp(deps.store, payload.fileId, payload.position, control));
+          return;
+        }
+        case "getDocumentSymbols": {
+          respondOk(message.id, providers.provideDocumentSymbols(deps.store, message.payload.fileId));
+          return;
+        }
+        case "getDiagnostics": {
+          respondOk(message.id, deps.diagnostics.getDiagnosticsSnapshot(message.payload.fileId));
+          return;
+        }
+        case "getInactiveBranchRanges": {
+          respondOk(message.id, deps.diagnostics.collectInactiveBranchRanges(message.payload.fileId));
+          return;
+        }
+        case "getSemanticTokens": {
+          const payload = message.payload;
+          await handleInteractiveRequest(message, (control) => providers.provideSemanticTokens(deps.store, payload.fileId, control));
+          return;
+        }
+        case "getMacroControlCatalog": {
+          respondOk(message.id, providers.buildMacroControlCatalog(deps.store, message.payload.fileId));
+          return;
+        }
+        case "mapHostToEmbedded": {
+          respondOk(message.id, providers.mapHostToEmbedded(deps.store, message.payload.fileId, message.payload.position));
+          return;
+        }
+        case "mapEmbeddedToHost": {
+          respondOk(message.id, providers.mapEmbeddedToHost(deps.store, message.payload.fileId, message.payload.position));
+          return;
+        }
+        default: {
+          const unknownMethod = (message as { method?: unknown }).method;
+          respondError(0, `Unknown method: ${String(unknownMethod || "unknown")}`);
+          return;
+        }
+      }
+    } catch (error) {
+      respondError(message.id, error);
+    }
+  }
+
+  function handleWorkerMessage(message: LSAnyRequest | LSCancelRequest): void {
+    if ("type" in message && message.type === "cancelRequest") {
+      cancelRequest(message);
+      return;
+    }
+    void handleRequest(message as LSAnyRequest);
+  }
+
+  return {
+    handleRequest,
+    cancelRequest,
+    handleWorkerMessage,
+  };
+}
