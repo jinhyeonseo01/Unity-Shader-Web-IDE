@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-11
 
+- Closed the post-split localhost runtime validation tranche and returned wrapped trace to default-off:
+  - verified `http://localhost:4321/ide/?svv2Trace=1`, open-first `Lit.shader`, precise `F12` into `LitForwardPass.hlsl`, Workspaces localize/copy-link/export, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
+  - changed `src/scripts/shader-viewer-v2/runtime-trace.ts` back to `DEFAULT_RUNTIME_TRACE_ENABLED = false` while keeping `svv2Trace` query override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override intact
+  - documented the remaining `pnpm preview` `404 /api/site-counter` behavior as preview-only noise, not an `/ide*` runtime blocker
+- Fixed three runtime regressions exposed by that validation:
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` now forces semantic retokenization in place instead of bouncing through `editor.setModel(null)`, which had been canceling precise-mode definition navigation
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts` and `workbench-pages-actions.ts` now build workbench/share URLs from `window.location.origin`, so localize/copy-link/page navigation stay on the current host instead of jumping to the canonical production origin
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts` now uses `buildWorkspaceZipBytes(...)` for workspace export instead of feeding file lists into `collectWorkspaceZipCandidates(...)`, restoring ZIP downloads
 - Landed the model lifecycle hardening + dedicated runtime-slice wave without changing public IDE contracts:
   - added `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts` for payload loading plus explicit static snapshot fallback on unopened/dependent files
   - added `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts` for live Monaco model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T11:42:35.696Z",
+  "generatedAt": "2026-03-11T13:31:45.160Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-11T20:42",
+  "buildVersion": "2026-03-11T22:31",
   "kind": "shader-viewer-type-table-chunk-v4",
   "chunkKey": "type-table-0000",
   "typeCount": 2137,
@@ -15,7 +15,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:88:PACK_BITS25"
     },
     {
       "typeRefId": "type:_,x,x,x,",
@@ -25,7 +27,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:83:PACK_BITS25"
     },
     {
       "typeRefId": "type:-",
@@ -35,7 +39,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:297:RotateHue"
     },
     {
       "typeRefId": "type:...",
@@ -45,7 +51,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl"
     },
     {
       "typeRefId": "type:(",
@@ -55,7 +63,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:VertVFX"
     },
     {
       "typeRefId": "type:{",
@@ -65,7 +75,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:83:PACK_BITS25"
     },
     {
       "typeRefId": "type:}",
@@ -75,7 +87,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11"
     },
     {
       "typeRefId": "type:*",
@@ -85,7 +99,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:406:ComputeShadowColor"
     },
     {
       "typeRefId": "type:/*--------------------------------------------------------------------------*/",
@@ -95,7 +111,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:774:FxaaPixelShader"
     },
     {
       "typeRefId": "type:\\",
@@ -105,7 +123,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl"
     },
     {
       "typeRefId": "type:#",
@@ -115,7 +135,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/DBuffer.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/DBuffer.hlsl:72:EncodeIntoDBuffer"
     },
     {
       "typeRefId": "type:#elif",
@@ -125,7 +147,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/Utils/ClusterDeferred.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/Utils/ClusterDeferred.hlsl:69:defined"
     },
     {
       "typeRefId": "type:#if",
@@ -135,7 +159,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:702:SMAALumaEdgeDetectionPS"
     },
     {
       "typeRefId": "type:#ifdef",
@@ -145,7 +171,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/BakedLitDepthNormalsPass.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/BakedLitDepthNormalsPass.hlsl:57:DepthNormalsFragment"
     },
     {
       "typeRefId": "type:23",
@@ -155,7 +183,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:26",
@@ -165,7 +195,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:28",
@@ -175,7 +207,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:2x2",
@@ -185,7 +219,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:30/2",
@@ -195,7 +231,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:32",
@@ -205,7 +243,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:33",
@@ -215,7 +255,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:34/2",
@@ -225,7 +267,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:35",
@@ -235,7 +279,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:36",
@@ -245,7 +291,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:39",
@@ -255,7 +303,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:4",
@@ -265,7 +315,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl"
     },
     {
       "typeRefId": "type:41",
@@ -275,7 +327,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:41/2",
@@ -285,7 +339,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:44/2",
@@ -295,7 +351,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:46",
@@ -305,7 +363,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:47",
@@ -315,7 +375,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:48",
@@ -325,7 +387,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:48/2",
@@ -335,7 +399,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:49/2",
@@ -345,7 +411,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:50",
@@ -355,7 +423,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:53",
@@ -365,7 +435,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:54",
@@ -375,7 +447,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:64",
@@ -385,7 +459,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:AmbientOcclusionFactor",
@@ -433,7 +509,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/SixWayLighting.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/SixWayLighting.hlsl:38:SampleAPVSixWay"
     },
     {
       "typeRefId": "type:Attributes",
@@ -470,9 +548,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:AttributesDepthNormalsParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:100"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:100",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:100:AttributesDepthNormalsParticle"
     },
     {
       "typeRefId": "type:AttributesDepthOnlyParticle",
@@ -483,9 +561,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:AttributesDepthOnlyParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:66"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:66",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:66:AttributesDepthOnlyParticle"
     },
     {
       "typeRefId": "type:AttributesLean",
@@ -509,9 +587,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:AttributesParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:6"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:6",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:6:AttributesParticle"
     },
     {
       "typeRefId": "type:AttributesXR",
@@ -534,7 +612,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1042:SMAASearchXLeft"
     },
     {
       "typeRefId": "type:bool",
@@ -554,7 +634,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:173:FunctionName"
     },
     {
       "typeRefId": "type:bool3",
@@ -564,7 +646,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/GeometricTools.hlsl:253:CullFullTriangleAndEdgesFrustum"
     },
     {
       "typeRefId": "type:bool4",
@@ -574,7 +658,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/GeometricTools.hlsl:253:CullFullTriangleAndEdgesFrustum"
     },
     {
       "typeRefId": "type:BRDFData",
@@ -597,7 +683,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl"
     },
     {
       "typeRefId": "type:CBSDF",
@@ -633,7 +721,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/ACES.hlsl"
     },
     {
       "typeRefId": "type:counter",
@@ -643,7 +733,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:DecalSurfaceData",
@@ -654,9 +746,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/ShaderLibrary/DecalInput.hlsl:scope:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4:DecalSurfaceData",
       "sourceFileId": "<URP>/ShaderLibrary/DecalInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4"
+      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4",
+      "qualifiedKey": "struct:<URP>/ShaderLibrary/DecalInput.hlsl:scope:struct:<URP>/ShaderLibrary/DecalInput.hlsl:4:DecalSurfaceData"
     },
     {
       "typeRefId": "type:DefaultParticleInstanceData",
@@ -712,7 +804,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/API/FoveatedRendering_Metal.hlsl"
     },
     {
       "typeRefId": "type:float2x2",
@@ -722,7 +816,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Hashes.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Hashes.hlsl:185:Hash_LegacySine_2_2_float"
     },
     {
       "typeRefId": "type:float2x4",
@@ -732,7 +828,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:626:LoadDOTSInstancedData_float2x4"
     },
     {
       "typeRefId": "type:float3",
@@ -742,7 +840,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:296:ACES_to_ACEScg"
     },
     {
       "typeRefId": "type:float3x3",
@@ -752,7 +852,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:378:ComputeLineWidthFactor"
     },
     {
       "typeRefId": "type:float3x4",
@@ -774,7 +876,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:ReconvolveAmbientProbeWithPower"
     },
     {
       "typeRefId": "type:float4x3",
@@ -784,7 +888,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/MostRepresentativePoint.hlsl:6:SolidAngleRectangle"
     },
     {
       "typeRefId": "type:float4x4",
@@ -794,7 +900,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:917:Inverse"
     },
     {
       "typeRefId": "type:FragmentOutput",
@@ -19837,7 +19945,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:774:FxaaPixelShader"
     },
     {
       "typeRefId": "type:FxaaFloat",
@@ -19847,7 +19957,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/Common.hlsl"
     },
     {
       "typeRefId": "type:FxaaFloat2",
@@ -19857,7 +19969,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA"
     },
     {
       "typeRefId": "type:FxaaFloat4",
@@ -19867,7 +19981,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "sourceScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:214:ApplyFXAA"
     },
     {
       "typeRefId": "type:FxaaTex",
@@ -19878,9 +19994,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:scope:struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723:FxaaTex",
       "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723",
+      "qualifiedKey": "struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:scope:struct:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl:723:FxaaTex"
     },
     {
       "typeRefId": "type:g2f",
@@ -19941,7 +20057,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:308:GranitePrivate_SampleArray"
     },
     {
       "typeRefId": "type:gra_Float4",
@@ -19963,7 +20081,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:554:Granite_DitherResolveOutput"
     },
     {
       "typeRefId": "type:gra_Float4x4",
@@ -19985,7 +20105,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/GraniteShaderLibBase.hlsl:382:GranitePrivate_Load"
     },
     {
       "typeRefId": "type:GraniteCacheTexture",
@@ -20226,7 +20348,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:473:segmented_spline_c5_fwd"
     },
     {
       "typeRefId": "type:half2x2",
@@ -20236,7 +20360,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Hashes.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Hashes.hlsl:196:Hash_LegacySine_2_2_half"
     },
     {
       "typeRefId": "type:half3",
@@ -20246,7 +20372,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/ACES.hlsl"
     },
     {
       "typeRefId": "type:half3x3",
@@ -20256,7 +20384,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ParallaxMapping.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/ParallaxMapping.hlsl:5:GetViewDirectionTangentSpace"
     },
     {
       "typeRefId": "type:half4",
@@ -20266,7 +20396,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:719:EncodeRGBM"
     },
     {
       "typeRefId": "type:hereby",
@@ -20276,7 +20408,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl"
     },
     {
       "typeRefId": "type:hlslcc_SubpassInput_f_",
@@ -20403,9 +20537,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/ShaderLibrary/Input.hlsl:scope:struct:<URP>/ShaderLibrary/Input.hlsl:43:InputData",
       "sourceFileId": "<URP>/ShaderLibrary/Input.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/Input.hlsl:43"
+      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/Input.hlsl:43",
+      "qualifiedKey": "struct:<URP>/ShaderLibrary/Input.hlsl:scope:struct:<URP>/ShaderLibrary/Input.hlsl:43:InputData"
     },
     {
       "typeRefId": "type:InputData2D",
@@ -20416,9 +20550,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:scope:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:InputData2D",
       "sourceFileId": "<URP>/Shaders/2D/Include/InputData2D.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5",
+      "qualifiedKey": "struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:scope:struct:<URP>/Shaders/2D/Include/InputData2D.hlsl:5:InputData2D"
     },
     {
       "typeRefId": "type:int",
@@ -20438,7 +20572,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:522:GetQuadOffset"
     },
     {
       "typeRefId": "type:int3",
@@ -20448,7 +20584,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:57:SignExtend"
     },
     {
       "typeRefId": "type:int4",
@@ -20458,7 +20596,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Coverage.hlsl:349:CreateCoverageMask"
     },
     {
       "typeRefId": "type:intrinsic",
@@ -20481,9 +20621,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:scope:struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:12:Light",
       "sourceFileId": "<URP>/ShaderLibrary/RealtimeLights.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:12"
+      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:12",
+      "qualifiedKey": "struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:scope:struct:<URP>/ShaderLibrary/RealtimeLights.hlsl:12:Light"
     },
     {
       "typeRefId": "type:LightData",
@@ -20519,7 +20659,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl"
     },
     {
       "typeRefId": "type:linear",
@@ -20529,7 +20671,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:LineArea",
@@ -20564,7 +20708,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/UniversalMetaPass.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/UniversalMetaPass.hlsl:37:UniversalFragmentMeta"
     },
     {
       "typeRefId": "type:min16float",
@@ -20574,7 +20720,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:66:FunctionName"
     },
     {
       "typeRefId": "type:min16float2",
@@ -20584,7 +20732,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:67:FunctionName"
     },
     {
       "typeRefId": "type:min16float3",
@@ -20594,7 +20744,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:68:FunctionName"
     },
     {
       "typeRefId": "type:min16float4",
@@ -20604,7 +20756,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Macros.hlsl:69:FunctionName"
     },
     {
       "typeRefId": "type:more",
@@ -20614,7 +20768,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl"
     },
     {
       "typeRefId": "type:MotionVectorPassAttributes",
@@ -20624,7 +20780,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:VertVFX"
     },
     {
       "typeRefId": "type:on",
@@ -20634,7 +20792,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:Or",
@@ -20644,7 +20804,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:PackedVaryings",
@@ -20654,7 +20816,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/VisualEffectVertex.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/VisualEffectVertex.hlsl:2:VertVFX"
     },
     {
       "typeRefId": "type:ParamsLogC",
@@ -20742,7 +20906,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:11:DiffuseSphereLightIrradiance"
     },
     {
       "typeRefId": "type:real2",
@@ -20752,7 +20918,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:DV_SmithJointGGX"
     },
     {
       "typeRefId": "type:real3",
@@ -20762,7 +20930,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:45:EvaluateAmbientProbe"
     },
     {
       "typeRefId": "type:real3x3",
@@ -20772,7 +20942,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/CommonLighting.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/CommonLighting.hlsl:250:GetIESTextureCoordinate"
     },
     {
       "typeRefId": "type:real4",
@@ -20782,7 +20954,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:74:EvaluateAmbientProbeL1"
     },
     {
       "typeRefId": "type:real4x3",
@@ -20792,7 +20966,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:130:PolygonFormFactor"
     },
     {
       "typeRefId": "type:real4x4",
@@ -20802,7 +20978,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:189:SampleSphere"
     },
     {
       "typeRefId": "type:RefractionModelResult",
@@ -20825,7 +21003,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:RWStructuredBuffer<float4>",
@@ -20835,7 +21015,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:193:PackSH"
     },
     {
       "typeRefId": "type:RWStructuredBuffer<uint>",
@@ -20845,7 +21027,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/ShaderDebugPrint.hlsl"
     },
     {
       "typeRefId": "type:sampler1D_f",
@@ -20881,7 +21065,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/MetaPass.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/MetaPass.hlsl"
     },
     {
       "typeRefId": "type:sampler3D_f",
@@ -20942,7 +21128,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:ShadowSamplingData",
@@ -21005,9 +21193,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63:SpeedTreeVertexDepthNormalOutput",
       "sourceFileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63",
+      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:63:SpeedTreeVertexDepthNormalOutput"
     },
     {
       "typeRefId": "type:SpeedTreeVertexDepthOutput",
@@ -21018,9 +21206,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53:SpeedTreeVertexDepthOutput",
       "sourceFileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53",
+      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:53:SpeedTreeVertexDepthOutput"
     },
     {
       "typeRefId": "type:SpeedTreeVertexInput",
@@ -21031,9 +21219,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12:SpeedTreeVertexInput",
       "sourceFileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12",
+      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:12:SpeedTreeVertexInput"
     },
     {
       "typeRefId": "type:SpeedTreeVertexOutput",
@@ -21044,9 +21232,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26:SpeedTreeVertexOutput",
       "sourceFileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26",
+      "qualifiedKey": "struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:scope:struct:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:26:SpeedTreeVertexOutput"
     },
     {
       "typeRefId": "type:StackInfo",
@@ -21057,9 +21245,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<CORE>/ShaderLibrary/TextureStack.hlsl:scope:struct:<CORE>/ShaderLibrary/TextureStack.hlsl:345:StackInfo",
       "sourceFileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
-      "sourceScopeId": "scope:struct:<CORE>/ShaderLibrary/TextureStack.hlsl:345"
+      "sourceScopeId": "scope:struct:<CORE>/ShaderLibrary/TextureStack.hlsl:345",
+      "qualifiedKey": "struct:<CORE>/ShaderLibrary/TextureStack.hlsl:scope:struct:<CORE>/ShaderLibrary/TextureStack.hlsl:345:StackInfo"
     },
     {
       "typeRefId": "type:StructuredBuffer<float>",
@@ -21069,7 +21257,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "sourceScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<float4>",
@@ -21079,7 +21269,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/SphericalHarmonics.hlsl:130:SampleSH9"
     },
     {
       "typeRefId": "type:StructuredBuffer<float4x4>",
@@ -21089,7 +21281,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl",
+      "sourceScopeId": "scope:file:<URP>/ShaderLibrary/LightCookie/LightCookieInput.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<GraniteTilesetConstantBuffer>",
@@ -21099,7 +21293,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<int>",
@@ -21109,7 +21305,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/Input.hlsl",
+      "sourceScopeId": "scope:file:<URP>/ShaderLibrary/Input.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<LightData>",
@@ -21119,7 +21317,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/Input.hlsl",
+      "sourceScopeId": "scope:file:<URP>/ShaderLibrary/Input.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<PerLight2D>",
@@ -21129,7 +21329,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/2D/Include/LightingUtility.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/2D/Include/LightingUtility.hlsl"
     },
     {
       "typeRefId": "type:StructuredBuffer<UNITY_PARTICLE_INSTANCE_DATA>",
@@ -21139,7 +21341,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/ParticlesInstancing.hlsl",
+      "sourceScopeId": "scope:file:<URP>/ShaderLibrary/ParticlesInstancing.hlsl"
     },
     {
       "typeRefId": "type:SurfaceData",
@@ -21150,9 +21354,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/ShaderLibrary/SurfaceData.hlsl:scope:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5:SurfaceData",
       "sourceFileId": "<URP>/ShaderLibrary/SurfaceData.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5"
+      "sourceScopeId": "scope:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5",
+      "qualifiedKey": "struct:<URP>/ShaderLibrary/SurfaceData.hlsl:scope:struct:<URP>/ShaderLibrary/SurfaceData.hlsl:5:SurfaceData"
     },
     {
       "typeRefId": "type:SurfaceData2D",
@@ -21163,9 +21367,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:scope:struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:SurfaceData2D",
       "sourceFileId": "<URP>/Shaders/2D/Include/SurfaceData2D.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5",
+      "qualifiedKey": "struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:scope:struct:<URP>/Shaders/2D/Include/SurfaceData2D.hlsl:5:SurfaceData2D"
     },
     {
       "typeRefId": "type:Texture2D",
@@ -21199,7 +21403,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl"
     },
     {
       "typeRefId": "type:to.",
@@ -21209,7 +21415,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/TextureStack.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/TextureStack.hlsl"
     },
     {
       "typeRefId": "type:triangle.",
@@ -21219,7 +21427,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Coverage.hlsl"
     },
     {
       "typeRefId": "type:TriangleStream<g2f>",
@@ -21229,7 +21439,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "sourceScopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:70:geom"
     },
     {
       "typeRefId": "type:TYPE",
@@ -21239,7 +21451,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/ThreadingEmuImpl.hlsl"
     },
     {
       "typeRefId": "type:Type##2",
@@ -21249,7 +21463,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:Type##3",
@@ -21259,7 +21475,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:Type##4",
@@ -21269,7 +21487,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sourceScopeId": "scope:file:<CORE>/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl"
     },
     {
       "typeRefId": "type:uint",
@@ -21301,7 +21521,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/CommonDeprecated.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/CommonDeprecated.hlsl:8:LODDitheringTransition"
     },
     {
       "typeRefId": "type:uint4",
@@ -21311,7 +21533,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11"
     },
     {
       "typeRefId": "type:UNITY_PARTICLE_INSTANCE_DATA",
@@ -21321,7 +21545,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/ShaderLibrary/Particles.hlsl",
+      "sourceScopeId": "scope:function:<URP>/ShaderLibrary/Particles.hlsl:172:GetParticleColor"
     },
     {
       "typeRefId": "type:UnityDisplayOrientationPreTransformData",
@@ -21432,7 +21658,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<URP>/Shaders/PostProcessing/FXAA3_11.hlsl",
+      "sourceScopeId": "scope:file:<URP>/Shaders/PostProcessing/FXAA3_11.hlsl"
     },
     {
       "typeRefId": "type:UVMapping",
@@ -21534,9 +21762,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:VaryingsDepthNormalsParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:124"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:124",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:124:VaryingsDepthNormalsParticle"
     },
     {
       "typeRefId": "type:VaryingsDepthOnlyParticle",
@@ -21547,9 +21775,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:VaryingsDepthOnlyParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:83"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:83",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:83:VaryingsDepthOnlyParticle"
     },
     {
       "typeRefId": "type:VaryingsEdge",
@@ -21599,9 +21827,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:VaryingsParticle",
       "sourceFileId": "<URP>/Shaders/Particles/ParticlesInput.hlsl",
-      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:25"
+      "sourceScopeId": "scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:25",
+      "qualifiedKey": "struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:scope:struct:<URP>/Shaders/Particles/ParticlesInput.hlsl:25:VaryingsParticle"
     },
     {
       "typeRefId": "type:VertexNormalInputs",
@@ -21648,9 +21876,9 @@
       "cols": null,
       "arraySize": null,
       "targetTypeId": null,
-      "qualifiedKey": "struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:scope:struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:VtInputParameters",
       "sourceFileId": "<CORE>/ShaderLibrary/VirtualTexturing.hlsl",
-      "sourceScopeId": "scope:struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20"
+      "sourceScopeId": "scope:struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20",
+      "qualifiedKey": "struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:scope:struct:<CORE>/ShaderLibrary/VirtualTexturing.hlsl:20:VtInputParameters"
     },
     {
       "typeRefId": "type:VTProperty",
@@ -21699,7 +21927,9 @@
       "rows": null,
       "cols": null,
       "arraySize": null,
-      "targetTypeId": null
+      "targetTypeId": null,
+      "sourceFileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "sourceScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:84:PACK_BITS25"
     }
   ]
 }

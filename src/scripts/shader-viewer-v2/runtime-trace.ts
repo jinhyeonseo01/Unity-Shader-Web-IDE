@@ -1,6 +1,6 @@
 export const RUNTIME_TRACE_STORAGE_KEY = "shader-viewer-v2.debug.runtimeTrace.v1";
 export const RUNTIME_TRACE_QUERY_PARAM = "svv2Trace";
-export const DEFAULT_RUNTIME_TRACE_ENABLED = true;
+export const DEFAULT_RUNTIME_TRACE_ENABLED = false;
 
 declare global {
   interface Window {

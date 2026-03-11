@@ -19,7 +19,7 @@ import {
   type ViewerV2WorkbenchSurfaceMode,
 } from "../state/workbench-state";
 import { tryGetModelFileId } from "./model-registry";
-import { normalizeRoutePath, resolveConfiguredSiteOrigin } from "./routing";
+import { normalizeRoutePath } from "./routing";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import { QUICK_START_TAB_ID } from "./quick-start";
 
@@ -91,7 +91,7 @@ export function createWorkbenchPagesSessionController(
     pageId: ViewerV2WorkbenchPageId,
     options?: { fileId?: string | null; line?: number | null; col?: number | null },
   ): URL {
-    const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
+    const url = new URL(state.workbenchPageRoutes[pageId], window.location.origin);
     if (options?.fileId) {
       url.searchParams.set("file", String(options.fileId));
     }

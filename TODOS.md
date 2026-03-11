@@ -117,34 +117,6 @@
     - decide canonical vs derived vs synthetic ID classes
   - Then align generator/parser/runtime/checks in one coordinated tranche instead of making more ad-hoc field-level fixes.
 
-### 2026-03-11 - Revisit the steady-state policy for wrapped runtime tracing after the current bug-hunting pass
-
-- Priority: `P2_LATER`
-- What remains:
-  - Decide whether the new wrapped runtime tracing should remain default-on, flip back to default-off, or move behind a more explicit debug switch after the current investigation window ends.
-  - If the default changes, keep the single-switch control surface intact instead of reintroducing scattered per-file debug logs.
-  - Consider whether a later UI-facing debug toggle is worth adding, or whether `svv2Trace` + `shader-viewer-v2.debug.runtimeTrace.v1` are sufficient.
-- Why deferred:
-  - The wrapped tracing path has now landed, but the current debugging default is intentionally noisy so the live bug hunt can proceed without another enablement step.
-  - The right steady-state default depends on what the next browser debugging pass shows about log volume and usefulness.
-- Objective:
-  - Preserve the new single wrapped tracing path while avoiding a permanent accidental always-on production debugging posture if that stops being useful.
-  - Keep future debugging cheap by maintaining one predictable control contract instead of a mix of wrapper logs and ad-hoc leftovers.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/**`
-  - `src/scripts/shader-viewer-v2/ls/client.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - `runtime-trace.ts` now exists and the main bootstrap/controller/worker-client seams emit structured `[shader-viewer-v2][trace]` records through it.
-  - The control surface currently supports query-param override (`svv2Trace`) and persisted override (`shader-viewer-v2.debug.runtimeTrace.v1`), but the default is still `on` for immediate bug observation.
-- Open questions:
-  - Is query-param + persisted override enough, or does the team want a future visible debug toggle after all?
-  - Should the eventual default be environment-sensitive (`dev` only) or simply default-off everywhere once the current investigation ends?
-- Most natural next step:
-  - Use the current wrapped tracing path in a real browser session, then decide whether to keep the default-on posture or dial it back while preserving the same central wrapper.
-
 ### 2026-03-11 - Add a lowest-priority UI toggle for wrapped runtime tracing without weakening trace discipline
 
 - Priority: `P3_NICE`
@@ -463,6 +435,24 @@
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
 ## Completed
+
+### 2026-03-11 - Close post-split runtime validation and return wrapped trace default to off
+
+- Outcome:
+  - validated the post-split `/ide*` runtime on `http://localhost:4321`, covering:
+    - `/ide/?svv2Trace=1` boot with Quick Start
+    - open-first `<URP>/Shaders/Lit.shader`
+    - precise `F12` into `<URP>/Shaders/LitForwardPass.hlsl`
+    - Workspaces localize, Copy Link restore, code export, and workspace ZIP export
+    - `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
+  - changed `src/scripts/shader-viewer-v2/runtime-trace.ts` back to default-off while preserving the existing `svv2Trace` query override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override contract
+  - fixed `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` so semantic-token refresh retokenizes the active Monaco model in place instead of bouncing through `setModel(null)`, which had been canceling precise definition navigation
+  - fixed `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts` and `workbench-pages-actions.ts` so workbench/share/localize URLs stay on the current host via `window.location.origin` during local runtime validation
+  - fixed `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts` so workspace export uses `buildWorkspaceZipBytes(...)` and restores ZIP downloads
+  - recorded the remaining `pnpm preview` `404 /api/site-counter` behavior as preview-only noise instead of widening this tranche
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
 
 ### 2026-03-11 - Finish the model-registry hardening after the precise `.shader` navigation fix
 

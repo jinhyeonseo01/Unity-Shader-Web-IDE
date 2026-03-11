@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-11
-spec_version: 28
+spec_version: 29
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -111,11 +111,12 @@ Monaco Main Thread
 - Quick Start file grouping and tab-id rules are isolated in `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`.
 - Runtime flow tracing is centralized in `src/scripts/shader-viewer-v2/runtime-trace.ts`:
   - bootstrap/controllers/worker-client flow logs must use the shared wrapper instead of ad-hoc `console.log(...)`
-  - the current bootstrap-debug default is `on`, so live flow logs appear immediately until the central switch policy is revisited
+  - the steady-state runtime default is `off`; browser/runtime investigations should opt in through the shared override surface instead of leaving routine sessions trace-noisy
   - tracing is centrally controllable through the runtime helper, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
   - trace points should stay high-signal and flow-oriented; repetitive model/snapshot internals should be summarized only through anomaly events such as `model-registry-repair` or `snapshot-payload-fallback`
   - interactive Monaco-originated LS requests must use live Monaco snapshots only; static payload fallback is reserved for unopened/dependent-file sync paths
   - routine include-preload/static-payload reads should not emit per-file flow logs by default; `snapshot-payload-fallback` is reserved for active/tracked-file anomalies where the runtime expected a live Monaco model but had to fall back to payload source
+  - active-file semantic-token refresh must retokenize the current Monaco model in place; forcing refresh through a temporary `setModel(null)` hop is invalid because it can cancel in-flight definition/navigation work
 - Workbench session snapshot/storage helpers are isolated in:
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
@@ -317,6 +318,9 @@ Additional internal notification payload contracts:
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
+- Code-route export downloads the current file bytes, while Workspaces export downloads a ZIP assembled from the current virtual workspace file set.
+- Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.

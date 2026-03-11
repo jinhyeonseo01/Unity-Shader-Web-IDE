@@ -8,7 +8,6 @@ import {
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
 import { tryGetModelFileId } from "./model-registry";
-import { resolveConfiguredSiteOrigin } from "./routing";
 import type { RuntimeState } from "./runtime-state";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
 import type { WorkbenchPagesSurfaceController } from "./workbench-pages-surface";
@@ -101,7 +100,7 @@ export function createWorkbenchPagesActionsController(
     workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
   } {
     const pageId = state.workbenchState.activePageId;
-    const url = new URL(state.workbenchPageRoutes[pageId], resolveConfiguredSiteOrigin());
+    const url = new URL(state.workbenchPageRoutes[pageId], window.location.origin);
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
     const currentModelFileId = model ? tryGetModelFileId(state, model) : null;

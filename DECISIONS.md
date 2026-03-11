@@ -113,6 +113,22 @@
   - later cleanup can turn tracing down from one place instead of searching every touched controller
   - the next follow-up is no longer “add tracing”, but “decide the steady-state trace policy after the current investigation”
 
+## 2026-03-11 - Wrapped runtime tracing returns to default-off after localhost validation
+
+- Status: Accepted
+- Context: wrapped runtime tracing was left default-on during the post-split bug hunt so `/ide*` browser sessions could show flow logs immediately. The follow-up localhost validation closed the directly blocking regressions (`F12` cancellation, same-host workbench/share navigation, and workspace ZIP export), and the remaining default-on behavior mostly produced routine log noise in normal browser sessions and `pnpm check:intellisense-v2`.
+- Decision:
+  - set `src/scripts/shader-viewer-v2/runtime-trace.ts` `DEFAULT_RUNTIME_TRACE_ENABLED` back to `false`
+  - keep the existing single-switch debug contract unchanged:
+    - `svv2Trace` query-param override
+    - `shader-viewer-v2.debug.runtimeTrace.v1` persisted override
+  - keep the wrapped trace surface high-signal and flow-oriented; routine per-file/per-snapshot noise stays out unless it represents an anomaly
+  - use explicit trace opt-in during local validation runs such as `http://localhost:4321/ide/?svv2Trace=1`
+- Consequences:
+  - normal `/ide*` sessions and `pnpm check:intellisense-v2` are quiet again unless the override is explicitly enabled
+  - future browser debugging still has one stable enablement path instead of scattered debug flags
+  - a future UI trace toggle remains optional convenience work, not a required runtime contract change
+
 ## 2026-03-11 - Bootstrap tranche 4 splits editor/document lifecycle from Monaco registration
 
 - Status: Accepted

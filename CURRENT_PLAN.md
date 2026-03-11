@@ -108,12 +108,14 @@ status: ready
 - Runtime flow tracing is now centrally wrapped for the modularized IDE runtime:
   - `src/scripts/shader-viewer-v2/runtime-trace.ts` is the single console-trace switch surface for bootstrap/controllers/worker-client flow logging
   - key bootstrap mount phases, worker init, LS request lifecycles, highlight preprocess orchestration, document sync/open flows, workbench/workspace actions, and Monaco interactive request entrypoints now emit structured `[shader-viewer-v2][trace]` records
-  - the current debugging default is trace-on, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+  - the steady-state default is trace-off again after localhost runtime validation, while `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override remain unchanged
   - trace noise is now trimmed again after the precise `.shader` fix: routine payload reads no longer emit `load-file-payload`, and `snapshot-payload-fallback` is limited to active/tracked-file anomalies instead of every include preload
 - Precise-mode definition navigation now re-syncs the active document snapshot into the interactive worker before applying a computed precise preprocess snapshot:
   - this prevents `applyPrecisePreprocessSnapshot` from being skipped on version/source-hash mismatch during `F12` / context-menu definition navigation after the user-visible precise wait path
   - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
   - definition tracing now also emits `definition-navigation-not-ready`, `definition-resolved`, `definition-no-target`, and `definition-navigate` runtime trace events
+- Active-file semantic-token refresh no longer bounces Monaco through `setModel(null)`:
+  - `editor-document-controller.ts` now retokenizes the current model in place, which avoids Monaco `Canceled` failures during precise-mode `F12`
 - Monaco model identity is now hardened behind a shared model registry helper:
   - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts` now owns payload loading plus static snapshot fallback for unopened/dependent files
   - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts` now owns model creation, live Monaco snapshot capture, editor model listeners, and live-version bookkeeping
@@ -121,6 +123,13 @@ status: ready
   - `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` is now the dedicated internal model slice, and other controllers consume helper/controller APIs instead of raw map access
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` is now limited to open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
   - `pnpm check:intellisense-v2` now includes `tools/check-model-lifecycle.mjs`, which exercises canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live-snapshot capture with a synthetic runtime fixture
+- Workbench/share navigation is now same-host safe during local runtime validation:
+  - `workbench-pages-session.ts` and `workbench-pages-actions.ts` now build route/share URLs from the current window origin, so localize/copy-link/page navigation stay on `localhost` instead of jumping to the canonical site origin
+- Workspace ZIP export is restored:
+  - `workspace-runtime-transfer.ts` now builds export archives through `buildWorkspaceZipBytes(...)`, so Workspaces export downloads the current virtual workspace instead of crashing on an invalid candidate-collection call
+- Browser runtime validation for the post-split `/ide*` surfaces is closed on `http://localhost:4321`:
+  - verified `/ide/?svv2Trace=1` boot, open-first `Lit.shader`, precise `F12` into `LitForwardPass.hlsl`, Workspaces localize/copy-link/export, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
+  - the remaining local preview noise is the known `404 /api/site-counter` on static `pnpm preview`, which is not treated as an `/ide*` runtime blocker
 - Worker-client runtime traces now preserve nested `documentSnapshot.sourceLength` summaries correctly:
   - request-dispatch traces for snapshot-carrying interactive and precise-worker requests no longer falsely show `sourceLength: 0` when the payload was already normalized into `{ version, sourceLength }`
 - The `triggerFileDownload` bootstrap regression introduced during tranche 4 wiring is fixed:
@@ -157,13 +166,12 @@ status: ready
 
 ## Next Execution Point
 
-1. Use the wrapped runtime trace to inspect remaining live IDE/runtime regressions after the startup/controller split:
-   - verify `/ide*` boot, initial file open, definition navigation, and workspace/share flows in a browser session now that tracing is available centrally
-   - decide whether the trace default should stay `on`, flip back to `off`, or move behind a more explicit debug-only switch after the current bug-hunting pass
-   - keep the new high-signal policy: flow logs stay, noisy per-snapshot/per-lookup spam should not come back outside anomaly events
-2. After the startup/controller boundaries settle, do the deferred structure/flow follow-up:
+1. After the startup/controller boundaries settle, do the deferred structure/flow follow-up:
    - canonical spec refresh for the modularized `bootstrap/**` runtime
-3. Revisit the next modularization candidate:
+2. Revisit the next modularization candidate:
    - `worker/ls-worker.ts`
    - parser/preprocess internals
    - data-heavy UI resources (`i18n.ts`, `layout.ts`, `symbol-index-loader.ts`)
+3. Keep wrapped runtime tracing as an opt-in debug surface:
+   - preserve the single wrapped control path and high-signal event policy
+   - only add a visible UI toggle later if real debugging frequency justifies the extra surface

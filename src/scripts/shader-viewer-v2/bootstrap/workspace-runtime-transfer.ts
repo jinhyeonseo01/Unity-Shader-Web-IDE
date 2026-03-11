@@ -17,7 +17,6 @@ import {
 import { promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore } from "../workspace/file-prompts";
 import {
   buildWorkspaceZipBytes,
-  collectWorkspaceZipCandidates,
   tryReadWorkspaceZipArchive,
 } from "../workspace/zip-transfer";
 import {
@@ -235,11 +234,7 @@ export function createWorkspaceRuntimeTransferController(
       deps.setStatus(state, deps.text(state, "status.workspace.export.skipped"));
       return;
     }
-    const candidates = collectWorkspaceZipCandidates(
-      files,
-      (workspacePath) => toWorkspaceExportPath(workspacePath),
-    );
-    const bytes = buildWorkspaceZipBytes(candidates);
+    const bytes = buildWorkspaceZipBytes(files, (workspacePath) => toWorkspaceExportPath(workspacePath));
     const blob = new Blob([bytes], { type: "application/zip" });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const filename = `${state.manifest.versionDir}-workspace-${stamp}.zip`;

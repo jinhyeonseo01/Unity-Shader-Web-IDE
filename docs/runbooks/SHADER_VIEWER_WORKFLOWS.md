@@ -112,3 +112,18 @@ Manual browser verification for this project should use `localhost`, not `127.0.
 - Not reliable on this environment:
   - `http://127.0.0.1:4321/`
   - `http://127.0.0.1:4321/ide/`
+
+Recommended smoke pass for the current `/ide*` runtime:
+
+1. Run `pnpm check:intellisense-v2` first and treat unexpected failures as blockers before browser work.
+2. Run `pnpm build`, then serve the built app on `http://localhost:4321`.
+3. Start with `http://localhost:4321/ide/?svv2Trace=1` and confirm the IDE boots with Quick Start visible.
+4. Open `<URP>/Shaders/Lit.shader` and confirm the editor is usable before precise warm-up finishes.
+5. Enable precise tracking and verify `F12` reaches `<URP>/Shaders/LitForwardPass.hlsl`.
+6. From the viewer, localize into Workspaces and confirm the runtime switches to `Assets/Localized/...` on the same host, keeps the localized file active, `Copy Link` restores the same workspace/file context, code-page `Export` downloads the current file, and Workspaces `ZIP Export` downloads the workspace archive.
+7. Smoke-check `http://localhost:4321/ide/index/`, `http://localhost:4321/ide/graph/`, `http://localhost:4321/ide/docs/`, and `http://localhost:4321/en/ide/`.
+8. After runtime-trace default is back to `off`, verify a normal `http://localhost:4321/ide/` session stays trace-quiet unless `svv2Trace` or the persisted override is explicitly enabled.
+
+Local preview note:
+
+- `pnpm preview` / static local verification currently returns `404 /api/site-counter`; treat that as preview-only noise, not as an `/ide*` runtime blocker.

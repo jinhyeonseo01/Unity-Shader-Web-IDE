@@ -316,11 +316,20 @@ export function createEditorDocumentController(
       state.editor.setModel(null);
       return;
     }
-    const viewState = state.editor.saveViewState();
-    state.editor.setModel(null);
-    state.editor.setModel(model);
-    if (viewState) {
-      state.editor.restoreViewState(viewState);
+    if (state.editor.getModel() !== model) {
+      const viewState = state.editor.saveViewState();
+      state.editor.setModel(model);
+      if (viewState) {
+        state.editor.restoreViewState(viewState);
+      }
+    }
+    try {
+      state.editor.trigger("shader-viewer-v2", "editor.action.forceRetokenize", null);
+      traceRuntime("document", "semantic-tokens-force-retokenize", {
+        fileId: currentFileId,
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] semantic token retokenize failed", { fileId: currentFileId, error });
     }
     state.editor.focus();
   }
