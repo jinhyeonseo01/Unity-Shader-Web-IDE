@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-12
-spec_version: 7
+spec_version: 8
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -223,6 +223,9 @@ Activation:
 - readiness contract:
   - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
   - `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` should route hover/completion/signature toward immediate fast-or-precise results plus optional background precise upgrade
+  - root-file precise readiness and overlay readiness are separate:
+    - hover/completion/signature may use the precise route as soon as the root file is `precise-ready`
+    - definition/references continue to require both root precise readiness and overlay readiness
   - `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` should continue to route definition/references through the blocking precise-only contract when enhanced accuracy mode is on
   - `preprocess-analysis-controller.ensureNavigationReady(...)` remains a thin definition/reference wrapper over that routing contract
 
@@ -304,14 +307,17 @@ Contract:
 ### 7.5 Interactive Overlay Priming Contract
 
 - Overlay priming is request-keyed by the same active-file `analysisKey` used for precise readiness.
-- The main thread first computes a precise snapshot for the active file, then extracts active define names from that precise snapshot into `extraMacros`.
-- If reachable unopened include files are present, the main thread synchronizes those files into both workers through the normal document-upsert path (`analysisMode: "fast"` for the sync step), computes precise snapshots for them with the same `extraMacros`, and applies the resulting snapshots back into the interactive worker.
+- The main thread first computes a precise snapshot for the active file, then extracts:
+  - active define names into `extraMacros`
+  - active include targets from `snapshot.includeDirectives` where `active === true` and `targetFileId` is present
+- The active include target list is cached by `fileId + analysisKey` and becomes the canonical overlay target set for the current precise snapshot.
+- If active unopened include files are present, the main thread synchronizes those files into both workers through the normal document-upsert path (`analysisMode: "fast"` for the sync step), computes precise snapshots for them with the same `extraMacros`, and applies the resulting snapshots back into the interactive worker.
 - Overlay readiness is separate from root-file precise readiness:
   - root file may be `precise-ready` while overlay priming is still incomplete
-  - this separate overlay-ready gate exists only when `extraReachableFileIds` is non-empty
+  - this separate overlay-ready gate exists only when the cached active include target list is non-empty
   - `extraMacros` alone do not create a second readiness state; when there are no extra reachable files, the runtime marks overlay-ready immediately for the current `analysisKey`
   - definition/references must treat both root precise readiness and overlay readiness as part of the blocking precise contract when enhanced accuracy mode is on
-  - hover/completion/signature help may fall back to the fast route if overlay priming cannot complete in time
+  - hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep `analysisOverlay: null` until overlay readiness is actually reached
 - The overlay is request-local runtime context only:
   - it must not widen generated `viewer-v2/**` schema
   - it must not be serialized into persisted project symbol data
@@ -352,7 +358,8 @@ Contract:
   - hover/completion/signature help/definition/references all run on the fast path immediately
   - route metadata must report `analysisRoute: "fast"` and `isFallback: false`
 - With enhanced accuracy mode on:
-  - hover/completion/signature help return immediate fast results when precise is not already ready, and continue precise readiness plus overlay priming in background
+  - hover/completion/signature help return immediate fast results when the root precise snapshot is not already ready, and continue root precise warm-up in background
+  - once the root file becomes `precise-ready`, hover/completion/signature help may upgrade to the precise route even if overlay priming is still pending
   - if the background precise route becomes usable, Monaco may retrigger the corresponding interaction and replace the visible hover/completion/signature payload with the prepared precise result
   - if that precise attempt cannot be used, Monaco keeps the fast payload and marks the attached status overlay as `빠른 모드`
   - definition/references promote the same precise path to a blocking contract and must return no result instead of a fast fallback when the request is cancelled or precise readiness cannot be reached
@@ -381,12 +388,12 @@ sequenceDiagram
       Highlight->>Precise: compute precise root snapshot
       Precise-->>Highlight: root precise snapshot
       Highlight->>LS: apply precise root snapshot
-      opt reachable include overlay needed
+      Highlight-->>Monaco: preciseUpgradePromise resolves with precise or fast-settled decision
+      opt strict action or later overlay preparation
         Highlight->>Precise: compute precise overlay snapshots with extraMacros
         Precise-->>Highlight: overlay snapshots
         Highlight->>LS: apply precise overlay snapshots
       end
-      Highlight-->>Monaco: preciseUpgradePromise resolves with precise or fast-settled decision
     end
   end
 ```

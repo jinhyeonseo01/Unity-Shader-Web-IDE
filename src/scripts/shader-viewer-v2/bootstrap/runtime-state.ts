@@ -59,6 +59,11 @@ export type PreciseOverlayMacroState = {
   macroNames: string[];
 };
 
+export type PreciseActiveIncludeTargetsState = {
+  analysisKey: string;
+  fileIds: string[];
+};
+
 export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
 
 export type ProgressiveInteractivePhase = "pending-precise" | "fast-settled" | "precise-active";
@@ -178,6 +183,7 @@ export type RuntimeState = {
   preprocessTaskSequence: number;
   preciseAnalysisStateByFileId: Map<string, FilePreciseAnalysisState>;
   preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
+  preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
   interactiveOverlayAnalysisKeyByFileId: Map<string, string>;
   progressiveInteractiveSessionByKind: Map<ProgressiveInteractiveKind, ProgressiveInteractiveSessionState>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
@@ -355,6 +361,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     preprocessTaskSequence: 0,
     preciseAnalysisStateByFileId: new Map(),
     preciseOverlayMacroStateByFileId: new Map(),
+    preciseActiveIncludeTargetsByFileId: new Map(),
     interactiveOverlayAnalysisKeyByFileId: new Map(),
     progressiveInteractiveSessionByKind: new Map(),
     inactiveBranchRangesByFileId: new Map(),

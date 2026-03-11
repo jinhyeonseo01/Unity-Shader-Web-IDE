@@ -2,16 +2,71 @@
 
 ## Current TODOs
 
+### 2026-03-12 - Stop precise overlay priming from turning hover/F12 on include functions into a long blocking queue
+
+- Browser repro on `http://127.0.0.1:4327/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)` shows the main regression is no longer query-engine compute time.
+- Current objective:
+  - keep fast hover/definition reads fast even while precise enhancement is warming in the background
+  - prevent hover-triggered precise overlay priming from monopolizing the preprocess task runner and the interactive LS worker
+  - make strict `F12` able to cut ahead of background precise overlay work instead of waiting for the full transitive include overlay to finish
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
+  - `tools/reports/playwright-console-all.txt`
+- Current status:
+  - forced hover on `GetWorldSpaceNormalizeViewDir` returned fast worker data in about `2.2ms`, so the base hover resolver/query-engine path is not the dominant bottleneck for this case
+  - runtime `EditorOption.hover.delay` is still `300ms`, so plain mouse-hover already carries a UI-side delay before LS timing is even relevant
+  - tranche 1 is landed:
+    - progressive and other non-strict interactive reads can now switch to the precise route as soon as the root file is `precise-ready`, without waiting for overlay readiness
+    - active include targets are now derived from the root precise snapshot `includeDirectives` and cached by `fileId + analysisKey` for overlay gating
+    - overlay-ready is marked immediately when that active include subset is empty
+  - `runPrecisePreprocessTask(...)` still preloads the full raw transitive include closure into the precise worker before root precise readiness is reached, so the expensive input set still starts before active-subset overlay gating helps
+  - strict overlay materialization is narrower than before because it now uses the cached active include subset instead of the full raw closure, but it is not yet query-shaped by the current symbol candidates
+  - the preprocess task runner is single-threaded and non-preemptive, so once a background/user-visible overlay task is already running, a later user-blocking definition request can only wait; bumping task priority does not interrupt the running task
+  - hidden overlay targets currently cause interactive-worker reparses plus immediate diagnostics publication, so cost scales with worker churn and queue contention rather than simple file count
+  - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
+- Chosen direction:
+  - keep correctness by moving from one raw transitive-closure gate to staged readiness:
+    - root precise truth for the active file
+    - active-include subset readiness under that precise truth
+    - strict query-shaped overlay readiness only for the symbol files actually competing in the current request
+  - keep speed by removing hidden include churn from the interactive worker unless a request truly needs that file materialized there
+- Ordered work units:
+  1. Narrow strict `F12` / references overlay to a query-shaped subset.
+     - Start from fast/live/index candidates for the current symbol.
+     - Prime only the candidate symbol files, already-open docs, and active include files needed for that request.
+  2. Reassess root precise warm-up input narrowing under the current worker constraints.
+     - The active include subset is now available only after the root precise snapshot exists.
+     - Confirm whether root precise warm-up can safely stop preloading the raw transitive include closure without losing include-derived branch truth, or whether that requires a deeper worker/source-availability tranche.
+  3. Reduce hidden overlay materialization cost on the interactive worker.
+     - Avoid eager `applyPrecisePreprocessSnapshot -> diagnostics publish` churn for unopened non-visible overlay files where possible.
+     - Let user-blocking navigation cut ahead of background overlay work for the same file/analysis key.
+  4. Re-run browser trace plus worker/source regressions after each narrowing step.
+     - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
+     - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.
+- Sequencing note:
+  - parser/runtime overload sharing and hybrid references remain valid follow-up work, but they are no longer the next execution point while hover/F12 latency is visibly regressed.
+
+## Deferred Backlog
+
 ### 2026-03-12 - Share the stabilized overload-selection algorithm with parser/runtime and generator call resolution
 
-- The interactive `LightingPhysicallyBased(...)` overload-ranking hardening is now landed and guarded by single-line plus multiline regressions across hover, definition, references, and signature help ordering.
-- Current objective:
-  - reuse the stabilized worker-local overload contract in:
+- Priority: `P1_SOON`
+- What remains:
+  - Reuse the stabilized worker-local overload contract in:
     - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
     - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
     - `tools/generate-shader-viewer-index-v2.mjs`
-  - keep persisted `resolvedOverloadKey` generation aligned with the same callable winner used by interactive resolution
-  - avoid dragging Monaco/live-request-only concerns into parser/generator code while extracting the shared ranking helper
+  - Keep persisted `resolvedOverloadKey` generation aligned with the same callable winner used by interactive resolution.
+  - Avoid dragging Monaco/live-request-only concerns into parser/generator code while extracting the shared ranking helper.
+- Why deferred:
+  - The overload contract itself is stable, but user-visible hover/F12 latency from precise overlay gating is the more urgent blocking issue.
+  - Resolver sharing should land after the current overlay narrowing tranche so performance regressions are not mixed with a separate correctness-sharing refactor.
+- Objective:
+  - Keep interactive and persisted callable winner selection aligned once the user-facing precise-latency tranche is stable.
 - Relevant context:
   - `CURRENT_PLAN.md`
   - `CHANGELOG_AGENT.md`
@@ -22,8 +77,15 @@
   - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
   - `tools/generate-shader-viewer-index-v2.mjs`
   - `tools/check-ls-worker.fixture.ts`
-
-## Deferred Backlog
+  - `tools/check-hlsl-parser.fixture.ts`
+- Current status:
+  - Interactive `LightingPhysicallyBased(...)` overload ranking is now guarded across hover, definition, references, and signature help ordering.
+  - Parser/runtime and generator resolution still use older local logic and can drift from the stabilized interactive contract.
+- Open questions:
+  - Which ranking helper boundary can be shared without dragging interactive-only request-context behavior into parser/generator code?
+  - Should parser/runtime sharing land before generator sharing, or should both be extracted together behind one narrow helper surface?
+- Most natural next step:
+  - After the overlay latency tranche stabilizes, extract the shared overload winner helper and revalidate interactive plus persisted `resolvedOverloadKey` behavior together.
 
 ### 2026-03-12 - Make `Find References` prefer live refs for open docs and persisted refs only for unopened project files
 
@@ -35,7 +97,8 @@
     - unopened project files: persisted/generated refs from the index store
   - Avoid treating persisted refs as the only project-wide truth when fresher open-document parse state exists.
 - Why deferred:
-  - The overload seed decision is now stable enough to unblock this, but parser/generator resolver sharing is the next higher-leverage follow-up because it also affects persisted callable identity.
+  - The overload seed decision is now stable enough to unblock this, but the current blocking issue is precise hover/F12 latency on include-heavy files.
+  - Parser/generator resolver sharing still needs to land before this so persisted callable identity stays aligned with the same winner used by interactive seed selection.
   - The existing reference path is functionally usable today, but it still leans too hard on persisted refs outside the active document.
 - Objective:
   - Keep `Find References` fast at project scale while reducing drift between live interactive state and stored project references.
@@ -55,7 +118,7 @@
   - Should open-document refs be merged through request-context reachable/open-doc sets, or should the resolver explicitly iterate `store.getOpenDocuments()` outside the query-engine context?
   - How should dedupe and scoring behave when the same location appears in both live and persisted ref sets?
 - Most natural next step:
-  - After parser/runtime + generator sharing is aligned, widen the reference collector to merge open-document live refs before falling back to index-store project refs for unopened files.
+  - After the overlay latency tranche and parser/runtime + generator sharing are aligned, widen the reference collector to merge open-document live refs before falling back to index-store project refs for unopened files.
 
 ### 2026-03-12 - Extend analysis overlay beyond reachable include + live define priming
 
@@ -67,8 +130,8 @@
     - add future-facing `hostContext` semantics only when a real host/pass source is ready
     - avoid another parallel routing/fallback system
 - Why deferred:
-  - Reachable include overlay priming is now landed for the current live define set, so the old “unopened reachable include” gap is narrowed.
-  - The remaining work is broader context modeling, not the original missing reachable-include materialization path.
+  - The current overlay contract itself is being narrowed from raw transitive closure to staged active/query-shaped readiness, so broader host/pass extension should wait until that base contract settles.
+  - Reachable include overlay priming is already landed for the current live define set, so the remaining work is broader context modeling, not the immediate latency blocker.
 - Objective:
   - Keep future accuracy gains inside the existing overlay/request-context layer instead of widening LS protocol payloads or adding another persisted schema contract too early.
   - Reuse the same overlay abstraction for future host shader/pass context rather than rebuilding interactive routing again.
@@ -82,6 +145,7 @@
 - Current status:
   - interactive requests now carry route metadata and optional overlay inputs
   - reachable include files can already be precisely primed into the worker under the current live define set
+  - the next overlay tranche is expected to narrow target selection to active/query-shaped subsets before this broader extension proceeds
   - future overlay slots (`hostContext`) are intentionally present but still unused
 - Open questions:
   - What concrete `hostContext` payload is strong enough to represent a `.shader` host + pass/program scope without leaking Monaco/UI concerns into the worker?

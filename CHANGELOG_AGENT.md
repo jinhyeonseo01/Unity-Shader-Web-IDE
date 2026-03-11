@@ -467,3 +467,13 @@ Record future cycle results here from this point onward.
   - direct browser trace on `Lit.shader` -> `LitForwardPass.hlsl` showed the worker-side definition resolver still finishing in about `15ms`, while the Monaco-facing request spent hundreds of milliseconds to several seconds waiting in the interactive worker queue
   - the dominant blocker was `requestInteractiveIncludePreloadTask(...)` opportunistically opening transitive include files on the same interactive worker used by hover/definition/reference, even when precise preprocess tracking was off
   - background include preload is now precise-only and no longer uses the interactive LS worker; strict precise overlay priming also no longer depends on that background preload task because the overlay path already performs its own target-by-target sync/apply work
+- Reprioritized the next execution point around precise overlay narrowing instead of resolver sharing:
+  - decomposed the current latency investigation into ordered work units covering staged readiness split, active-include subset derivation, query-shaped strict navigation overlay, and hidden-overlay churn reduction
+  - moved parser/runtime + generator overload sharing out of `Current TODOs` and into deferred follow-up so the user-visible hover/F12 latency tranche is isolated first
+  - updated `CURRENT_PLAN.md` and `TODOS.md` so later reference-hybrid and host-context overlay work explicitly wait for the narrowed overlay contract to settle
+- Landed precise overlay latency tranche 1 on the main thread:
+  - non-strict interactive reads now use the precise route as soon as the root file is `precise-ready`, without waiting for overlay readiness
+  - root precise snapshot application now extracts active include targets from `snapshot.includeDirectives`, caches them by `fileId + analysisKey`, and marks overlay-ready immediately when that subset is empty
+  - strict overlay priming now consumes that cached active include subset instead of the raw transitive closure, while strict definition/reference routing itself stays blocking-precise
+  - removed the old eager include-preload hop from the progressive/non-strict path and updated canonical specs plus source checks to document the new staged root-vs-overlay readiness contract
+  - validated with `node tools/check-ls-worker.mjs` and `node tools/check-intellisense-v2.mjs`, and spot-checked localhost hover on `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)`

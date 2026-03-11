@@ -216,6 +216,14 @@ status: ready
   - `AnalysisContextOverlay` now carries `extraReachableFileIds` / `extraMacros` through the interactive request path
   - the main thread can prime precise snapshots for reachable include files under the current live define set
   - worker request-context/query-engine resolution now prefers overlay symbols ahead of project-index symbols when that overlay is present
+- Precise overlay latency tranche 1 is now partially landed on the main thread:
+  - hover/completion/signature and other non-strict interactive reads can now use the precise route as soon as the root file is `precise-ready`, without waiting for overlay readiness
+  - root precise snapshot application now records active include targets from `snapshot.includeDirectives`, caches them by `fileId + analysisKey`, and marks overlay-ready immediately when that active subset is empty
+  - strict definition/references still require both root precise readiness and overlay readiness, and hidden include overlay materialization still happens only when that stricter path requests it
+- Runtime tracing on include-heavy files now shows the dominant hover/F12 latency is still precise warm-up and overlay orchestration cost, not base query-engine resolution:
+  - `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)` returns fast hover data quickly, but precise readiness still widens to raw transitive include closure work
+  - current root precise warm-up still starts from raw transitive include sets in the precise worker even though overlay gating now narrows to the active include subset
+  - hidden overlay targets still cause interactive-worker reparses and diagnostics churn when snapshots are applied back
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -229,15 +237,19 @@ status: ready
 
 ## Next Execution Point
 
-1. Reuse the now-stable overload contract instead of reopening the worker-only ranking tranche:
+1. Finish the latency tranche by narrowing strict `F12` / references overlay materialization instead of whole-closure gating:
+   - shortlist overlay targets from fast/live/index symbol candidates, already-open documents, and active include files
+   - let user-blocking navigation cut ahead of same-file background overlay work instead of waiting for a long-running whole-closure task
+2. Reduce root precise warm-up and hidden overlay churn while keeping the current routing contract:
+   - reassess whether raw transitive precise-worker preload can be narrowed safely without weakening include-derived branch truth
+   - avoid eager non-visible overlay reparses plus diagnostics publication where the request does not actually need that file materialized in the interactive worker
+   - preserve the existing LS envelope and main-thread-owned progressive replay + attached status overlay contract
+3. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
    - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
-   - keep that sharing scoped to existing worker/runtime/generator helpers without widening LS protocol or generated schema
-2. Make `Find References` more explicitly hybrid now that the seed overload decision is stable:
-   - keep current-file refs live and merge open-document refs before falling back to persisted project refs
    - then make references collection prefer live refs for open docs and persisted refs only for unopened project files
-3. Keep the new interactive accuracy routing contract stable while resolver sharing and hybrid references land:
+4. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-4. Resume lower-priority UI/data cleanup only after the resolver-sharing and references follow-up settles:
+5. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

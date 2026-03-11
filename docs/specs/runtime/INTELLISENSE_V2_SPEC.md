@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 35
+spec_version: 36
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -163,7 +163,7 @@ flowchart LR
 1. Live Monaco edits call `handleLiveModelContentChanged(...)`, which marks the file `stale`, clears inactive-range and semantic-token caches, and debounces the actual worker update.
 2. `sendDocumentUpdate(...)` captures the live Monaco snapshot, persists the current source, mirrors virtual-workspace edits back into workspace state when applicable, rebuilds virtual include edges, and resyncs the include graph before worker fan-out.
 3. The same snapshot is sent to the interactive `lsClient` and the background `preciseAnalysisClient`; the precise worker keeps its own per-file synced-version table, but both flows derive from the same live Monaco source.
-4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness, refreshes include preload state, and may queue a new background precise warm-up for the active file.
+4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness/overlay readiness and may queue a new background precise warm-up for the active file.
 5. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
 #### 3.2.4 Interactive Accuracy Readiness Sequence
@@ -171,9 +171,9 @@ flowchart LR
 1. `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` is the progressive routing gate for hover, completion, and signature help.
 2. `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the blocking/one-shot routing gate for definition and references, and is still the fallback one-shot path for completion outside editable context.
 3. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
-4. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results and may attach an overlay for reachable unopened includes.
-5. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata, while precise warm-up plus overlay priming continue in background.
-6. Definition and references keep the existing blocking precise contract when enhanced accuracy mode is on: they surface the accuracy popup, wait for a fresh snapshot to be applied back into the interactive worker, and return no result instead of a fast fallback if precise readiness cannot be reached.
+4. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
+5. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
+6. Definition and references keep the existing blocking precise contract when enhanced accuracy mode is on: they surface the accuracy popup, wait for a fresh snapshot to be applied back into the interactive worker, require overlay readiness when active include overlay targets exist, and return no result instead of a fast fallback if precise readiness cannot be reached.
 
 #### 3.2.5 Interactive Request/Response Flow
 
