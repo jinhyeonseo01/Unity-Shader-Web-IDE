@@ -1,11 +1,13 @@
 import {
-  createDefaultAnalysisBridgeSettings,
   doesAnalysisBridgeDependOnFile,
-  isAnalysisBridgeSettingsEmpty,
   refreshAnalysisBridgeState,
   resolveAnalysisBridgeOverlaySignature,
-  resolveAnalysisBridgeSettings,
 } from "./analysis-context-bridge";
+import {
+  createDefaultAnalysisBridgeSettings,
+  isAnalysisBridgeSettingsEmpty,
+  resolveAnalysisBridgeSettings,
+} from "./analysis-bridge-settings";
 import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSettingsTabId } from "./runtime-state";
 import {
   LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
@@ -19,7 +21,7 @@ import {
   persistHighlightMacroSettings,
   rememberSavedCustomHighlightMacros,
   syncHighlightMacroPresetId,
-} from "./highlight-preprocess-ui";
+} from "./highlight-macro-state";
 import { removeLoadingPopup as removeLoadingPopupUi, upsertLoadingPopup } from "../viewer/loading-status";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";

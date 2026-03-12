@@ -1,7 +1,6 @@
 import {
   DEFAULT_EDITOR_FONT_SIZE_PX,
   DEFAULT_EDITOR_ZOOM_PERCENT,
-  DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
   DEFAULT_BACKGROUND_PRECISE_PREPARATION,
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
@@ -28,6 +27,11 @@ import {
 } from "../highlight-macro-controls";
 import { parseCollapsedDataset } from "../state/ui-state";
 import type { AnalysisBridgeSettings, StoredHighlightMacroSettings } from "./runtime-state";
+import {
+  isAnalysisBridgeSettingsEmpty,
+  normalizeAnalysisBridgeSettings,
+} from "./analysis-bridge-settings";
+import { normalizeHighlightMacroSet } from "./highlight-macro-state";
 
 export type BootstrapSettings = {
   preciseBranchTrackingEnabled: boolean;
@@ -51,10 +55,6 @@ type PersistedAnalysisBridgeSettings = {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-function normalizeHighlightMacroSet(values: Iterable<unknown> | null | undefined): Set<string> {
-  return new Set<string>(normalizeMacroTokenList(values));
 }
 
 export function normalizeEditorZoomPercent(raw: unknown): number {
@@ -85,41 +85,6 @@ function buildAnalysisBridgeStorageKey(versionDir: string): string {
   return `${ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX}${String(versionDir || "")}`;
 }
 
-function normalizeAnalysisBridgeSettings(
-  input: Partial<AnalysisBridgeSettings> | null | undefined,
-): AnalysisBridgeSettings {
-  return {
-    hostShaderFileId: String(input?.hostShaderFileId || "").trim() || null,
-    hostProgramBlockId: String(input?.hostProgramBlockId || "").trim() || null,
-    includeAllHostPrograms: !!input?.includeAllHostPrograms,
-    manualExtraFileIds: [...new Set(
-      (Array.isArray(input?.manualExtraFileIds) ? input?.manualExtraFileIds : [])
-        .map((fileId) => String(fileId || "").trim())
-        .filter(Boolean),
-    )],
-  };
-}
-
-function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
-  return {
-    hostShaderFileId: DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
-    hostProgramBlockId: null,
-    includeAllHostPrograms: false,
-    manualExtraFileIds: [],
-  };
-}
-
-function isDefaultAnalysisBridgeSettings(
-  input: AnalysisBridgeSettings | null | undefined,
-): boolean {
-  const normalized = normalizeAnalysisBridgeSettings(input);
-  const defaults = createDefaultAnalysisBridgeSettings();
-  return normalized.hostShaderFileId === defaults.hostShaderFileId
-    && normalized.hostProgramBlockId === defaults.hostProgramBlockId
-    && normalized.includeAllHostPrograms === defaults.includeAllHostPrograms
-    && JSON.stringify(normalized.manualExtraFileIds) === JSON.stringify(defaults.manualExtraFileIds);
-}
-
 export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string, AnalysisBridgeSettings> {
   try {
     const raw = window.localStorage.getItem(buildAnalysisBridgeStorageKey(versionDir));
@@ -133,7 +98,7 @@ export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string
       const normalizedFileId = String(fileId || "").trim();
       if (!normalizedFileId) continue;
       const normalized = normalizeAnalysisBridgeSettings(value);
-      if (isDefaultAnalysisBridgeSettings(normalized)) {
+      if (isAnalysisBridgeSettingsEmpty(normalized)) {
         continue;
       }
       out.set(normalizedFileId, normalized);
@@ -153,7 +118,7 @@ export function persistAnalysisBridgeSettings(
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) continue;
     const normalized = normalizeAnalysisBridgeSettings(settings);
-    if (isDefaultAnalysisBridgeSettings(normalized)) {
+    if (isAnalysisBridgeSettingsEmpty(normalized)) {
       continue;
     }
     files[normalizedFileId] = normalized;

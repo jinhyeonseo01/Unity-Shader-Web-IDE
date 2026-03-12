@@ -5,6 +5,17 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Completed the IntelliSense bootstrap mid-tranche bridge/highlight refactor without changing runtime behavior:
+  - extracted bridge settings ownership into `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
+  - extracted host/manual candidate discovery plus include-closure/include-chain collection into `analysis-context-bridge-candidates.ts`
+  - extracted ranking, shared-auto collapse, block macro derivation, and overlay-signature helpers into `analysis-context-bridge-derive.ts`
+  - reduced `analysis-context-bridge.ts` to the public bridge facade and resolved-state coordinator used by the rest of bootstrap/runtime code
+  - extracted shared macro normalization/effective-toggle/persist helpers into `highlight-macro-state.ts`
+  - reduced `highlight-preprocess-ui.ts` to the popover composition root while moving analyzer-tab rendering into `highlight-preprocess-ui-analyzer.ts` and macro-tab rendering into `highlight-preprocess-ui-macros.ts`
+  - removed the remaining duplicate highlight-macro helper implementations from `bootstrap.ts`
+  - updated `tools/check-intellisense-v2.mjs`, `PROJECT_STRUCTURE.md`, and `INTELLISENSE_V2_SPEC.md` so the new internal module boundaries are treated as canonical
+  - validation: `pnpm check:intellisense-v2`
+
 - Retuned the detailed-settings tab/header wording without changing runtime behavior:
   - the top tab order is now `분석기 | 일반`, with `일반` rendered on the right
   - the Korean preprocess master label is now `정확도 향상 모드`
@@ -15,6 +26,7 @@ Record future cycle results here from this point onward.
   - kept the shared asset contract at `book/public/images/ide-help/intellisense/*.webp` so every locale page reuses the same image set
   - added localized `intellisense-detailed-settings.md` help pages for `en`, `zh`, and `ja`, and updated the Korean page to explicitly note that the screenshots use the English UI for consistency
   - expanded the same locale pages with per-setting cropped screenshots for General preprocess controls, General cache actions, Analyzer host/pass controls, Analyzer direct-link controls, and an extended Individual Macros view so the explanation flow no longer depends only on tab-level images
+  - split each locale's long detailed-settings doc into a shorter hub plus four topic pages (`intellisense-general-tab`, `intellisense-analyzer-host-pass`, `intellisense-direct-links-and-macros`, `intellisense-cache-and-reset`) so `/ide/docs` is easier to read in smaller units
   - added `.gitignore` coverage for browser-automation byproducts used during capture: `.playwright-cli/`, `output/playwright/`, and `output/chrome-profile/`
 
 - Hardened workspace IntelliSense continuity and added a workspace-only reset path:
@@ -22,6 +34,7 @@ Record future cycle results here from this point onward.
   - added `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화`, wired through the highlight settings controller into one runtime reset flow
   - workspace reset now clears only workspace-specific state: virtual files/folders, workspace selection/clipboard, virtual-file bridge settings, workspace tabs/navigation/session snapshots
   - workspace reset explicitly keeps global symbol cache, highlight/macro settings, and generated project data intact
+  - workspace reset now ignores best-effort failure when reopening a fallback non-workspace file after the reset, so the already-cleared workspace state is still reported as completed instead of surfacing a false `failed`
   - `INTELLISENSE_V2_SPEC.md` now records virtual workspace files as first-class IntelliSense inputs plus the workspace-data reset boundary
 - Added a detailed Korean IntelliSense help guide with captured IDE screenshots and `/ide/docs` image enlargement support:
   - new `src/scripts/shader-viewer-v2/docs/content/ko/intellisense-detailed-settings.md` now documents `일반`/`분석기` usage, preprocess enhanced-accuracy mode, host `.shader` bridge semantics, direct HLSL link, direct macro link, and cache/reset behavior in one step-by-step guide

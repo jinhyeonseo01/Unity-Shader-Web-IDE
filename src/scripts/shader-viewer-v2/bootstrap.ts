@@ -22,16 +22,6 @@ import {
 } from "./viewer/loading-status";
 import { getViewerV2Text } from "./i18n";
 import {
-  DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
-  detectHighlightMacroPresetId,
-  HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
-  HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
-  isBuiltInHighlightMacro,
-  normalizeMacroTokenList,
-  type HighlightMacroPresetId,
-  type PersistedHighlightMacroSettings,
-} from "./highlight-macro-controls";
-import {
   isEditorWorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
@@ -77,6 +67,12 @@ import {
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
+import {
+  getEnabledHighlightMacroList,
+  isEffectiveInactiveBranchRangeDimmingEnabled,
+  isEffectiveInactiveSemanticDimmingEnabled,
+  rememberSavedCustomHighlightMacros,
+} from "./bootstrap/highlight-macro-state";
 import { clearHydrationCheckpoint } from "./symbol-index-loader-checkpoint";
 import { clearSymbolTableCache } from "./symbol-index-loader-cache";
 import {
@@ -201,105 +197,6 @@ function renderLoadingLabelContent(target: HTMLElement, label: string): void {
   const textEl = document.createElement("span");
   textEl.textContent = label;
   target.replaceChildren(spinnerEl, textEl);
-}
-
-function normalizeHighlightMacroSet(values: Iterable<unknown> | null | undefined): Set<string> {
-  return new Set<string>(normalizeMacroTokenList(values));
-}
-
-function getEnabledHighlightMacroList(state: RuntimeState): string[] {
-  return normalizeMacroTokenList(state.highlightEnabledMacros);
-}
-
-function isEffectiveInactiveSemanticDimmingEnabled(state: RuntimeState): boolean {
-  return state.preciseBranchTrackingEnabled && state.inactiveSemanticDimmingEnabled;
-}
-
-function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState): boolean {
-  return state.preciseBranchTrackingEnabled && state.inactiveBranchRangeDimmingEnabled;
-}
-
-function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {
-  const presetId = detectHighlightMacroPresetId(state.highlightEnabledMacros);
-  state.highlightMacroPresetId = presetId;
-  return presetId;
-}
-
-function rememberSavedCustomHighlightMacros(state: RuntimeState, values: Iterable<unknown> | null | undefined): void {
-  for (const value of normalizeMacroTokenList(values)) {
-    if (isBuiltInHighlightMacro(value)) continue;
-    state.highlightSavedCustomMacros.add(value);
-  }
-}
-
-function serializeHighlightMacroSettings(state: RuntimeState): PersistedHighlightMacroSettings {
-  return {
-    schemaVersion: HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
-    selectedPresetId: syncHighlightMacroPresetId(state),
-    enabledMacros: getEnabledHighlightMacroList(state),
-    savedCustomMacros: normalizeMacroTokenList(state.highlightSavedCustomMacros),
-  };
-}
-
-function persistHighlightMacroSettings(state: RuntimeState): void {
-  try {
-    window.localStorage.setItem(
-      HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
-      JSON.stringify(serializeHighlightMacroSettings(state)),
-    );
-  } catch {
-    // Ignore storage failures; runtime state still applies for the current session.
-  }
-}
-
-function createDefaultHighlightMacroSettings(): {
-  presetId: HighlightMacroPresetId;
-  enabledMacros: Set<string>;
-  savedCustomMacros: Set<string>;
-} {
-  const defaultMacros = resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId);
-  return {
-    presetId: DEFAULT_HIGHLIGHT_MACRO_PRESET_ID as HighlightMacroPresetId,
-    enabledMacros: new Set<string>(defaultMacros),
-    savedCustomMacros: new Set<string>(),
-  };
-}
-
-function readStoredHighlightMacroSettings(): {
-  presetId: HighlightMacroPresetId;
-  enabledMacros: Set<string>;
-  savedCustomMacros: Set<string>;
-} {
-  try {
-    const raw = window.localStorage.getItem(HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY);
-    if (!raw) {
-      return createDefaultHighlightMacroSettings();
-    }
-    const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
-    const enabledMacros = normalizeHighlightMacroSet(parsed?.enabledMacros || []);
-    const savedCustomMacros = normalizeHighlightMacroSet([
-      ...(parsed?.savedCustomMacros || []),
-      ...enabledMacros,
-    ]);
-    const schemaVersion = Number(parsed?.schemaVersion || 0);
-    const shouldMigrateLegacyEmptyState = schemaVersion > 0
-      && schemaVersion < HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION
-      && enabledMacros.size === 0
-      && savedCustomMacros.length === 0;
-    if (shouldMigrateLegacyEmptyState) {
-      return createDefaultHighlightMacroSettings();
-    }
-    const presetId = detectHighlightMacroPresetId(enabledMacros);
-    return {
-      presetId,
-      enabledMacros,
-      savedCustomMacros: new Set(
-        [...savedCustomMacros].filter((name) => !isBuiltInHighlightMacro(name)),
-      ),
-    };
-  } catch {
-    return createDefaultHighlightMacroSettings();
-  }
 }
 
 function normalizeIncludeLiteral(value: string): string {

@@ -50,6 +50,7 @@ export type WorkspaceRuntimeSyncOptions = {
   preferredOpenFileId?: string | null;
   fileRemaps?: VirtualWorkspaceFileRemap[];
   removedFileIds?: string[];
+  ignoreOpenFileFailure?: boolean;
 };
 
 export type WorkspaceRuntimeControllerDeps = {
@@ -319,6 +320,7 @@ export function createWorkspaceRuntimeController(
     await deps.syncIncludeGraphToWorker(state);
     await sync.syncVirtualWorkspaceRuntime({
       removedFileIds: removedVirtualFileIds,
+      ignoreOpenFileFailure: true,
     });
     selection.updateWorkspaceSelectionBadge();
     deps.setStatus(state, deps.text(state, "status.workspace.reset.completed"));

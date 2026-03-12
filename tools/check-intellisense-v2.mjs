@@ -80,6 +80,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapConstantsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "constants.ts");
   const bootstrapHighlightControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-controller.ts");
   const bootstrapHighlightUiPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui.ts");
+  const bootstrapHighlightUiAnalyzerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui-analyzer.ts");
+  const bootstrapHighlightUiMacrosPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui-macros.ts");
+  const bootstrapHighlightMacroStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-macro-state.ts");
   const bootstrapPreprocessControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-controller.ts");
   const bootstrapPreprocessTypesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-types.ts");
   const bootstrapPreprocessOverlayStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-overlay-state.ts");
@@ -110,6 +113,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapInteractiveStatusOverlayPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-status-overlay.ts");
   const bootstrapProjectSymbolHydrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "project-symbol-hydration-controller.ts");
   const bootstrapAnalysisContextBridgePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "analysis-context-bridge.ts");
+  const bootstrapAnalysisBridgeSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "analysis-bridge-settings.ts");
+  const bootstrapAnalysisContextBridgeCandidatesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "analysis-context-bridge-candidates.ts");
+  const bootstrapAnalysisContextBridgeDerivePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "analysis-context-bridge-derive.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -167,6 +173,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapConstantsSource = await fs.readFile(bootstrapConstantsPath, "utf8");
   const bootstrapHighlightControllerSource = await fs.readFile(bootstrapHighlightControllerPath, "utf8");
   const bootstrapHighlightUiSource = await fs.readFile(bootstrapHighlightUiPath, "utf8");
+  const bootstrapHighlightUiAnalyzerSource = await fs.readFile(bootstrapHighlightUiAnalyzerPath, "utf8");
+  const bootstrapHighlightUiMacrosSource = await fs.readFile(bootstrapHighlightUiMacrosPath, "utf8");
+  const bootstrapHighlightMacroStateSource = await fs.readFile(bootstrapHighlightMacroStatePath, "utf8");
   const bootstrapPreprocessControllerSource = await fs.readFile(bootstrapPreprocessControllerPath, "utf8");
   const bootstrapPreprocessTypesSource = await fs.readFile(bootstrapPreprocessTypesPath, "utf8");
   const bootstrapPreprocessOverlayStateSource = await fs.readFile(bootstrapPreprocessOverlayStatePath, "utf8");
@@ -197,6 +206,9 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapInteractiveStatusOverlaySource = await fs.readFile(bootstrapInteractiveStatusOverlayPath, "utf8");
   const bootstrapProjectSymbolHydrationControllerSource = await fs.readFile(bootstrapProjectSymbolHydrationControllerPath, "utf8");
   const bootstrapAnalysisContextBridgeSource = await fs.readFile(bootstrapAnalysisContextBridgePath, "utf8");
+  const bootstrapAnalysisBridgeSettingsSource = await fs.readFile(bootstrapAnalysisBridgeSettingsPath, "utf8");
+  const bootstrapAnalysisContextBridgeCandidatesSource = await fs.readFile(bootstrapAnalysisContextBridgeCandidatesPath, "utf8");
+  const bootstrapAnalysisContextBridgeDeriveSource = await fs.readFile(bootstrapAnalysisContextBridgeDerivePath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -248,6 +260,17 @@ async function verifyRuntimeSource(repoRoot) {
   const definitionResolverSource = await fs.readFile(definitionResolverPath, "utf8");
   const referenceResolverSource = await fs.readFile(referenceResolverPath, "utf8");
   const completionResolverSource = await fs.readFile(completionResolverPath, "utf8");
+  const bootstrapHighlightUiCompositeSource = [
+    bootstrapHighlightUiSource,
+    bootstrapHighlightUiAnalyzerSource,
+    bootstrapHighlightUiMacrosSource,
+  ].join("\n");
+  const bootstrapAnalysisContextBridgeCompositeSource = [
+    bootstrapAnalysisContextBridgeSource,
+    bootstrapAnalysisBridgeSettingsSource,
+    bootstrapAnalysisContextBridgeCandidatesSource,
+    bootstrapAnalysisContextBridgeDeriveSource,
+  ].join("\n");
   const interactiveWorkerSource = [
     workerSource,
     workerRouterSource,
@@ -635,9 +658,9 @@ async function verifyRuntimeSource(repoRoot) {
     "analyzer tab must keep host -> manual HLSL group -> macro tabs -> preset -> macro control order",
   );
   assert(
-    bootstrapAnalysisContextBridgeSource.includes("listVirtualWorkspaceFiles(state.virtualWorkspace)")
-      && bootstrapAnalysisContextBridgeSource.includes("file.language !== \"shaderlab\"")
-      && bootstrapAnalysisContextBridgeSource.includes("isHlslFamilyFile(file.fileId, file.path)"),
+    bootstrapAnalysisContextBridgeCompositeSource.includes("listVirtualWorkspaceFiles(state.virtualWorkspace)")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("file.language !== \"shaderlab\"")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("isHlslFamilyFile(file.fileId, file.path)"),
     "analysis bridge must include virtual shader hosts and virtual HLSL-family files in bridge candidate collection",
   );
   assert(
@@ -858,28 +881,31 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightControllerSource.includes("ensureStrictInteractiveAccuracyReady")
       && bootstrapHighlightControllerSource.includes("ensureInteractiveAccuracyReady")
       && bootstrapHighlightControllerSource.includes("ensureNavigationReady")
-      && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsClearSymbolCacheEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsResetSettingsEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsMacroTabPresetsEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("highlightSettingsMacroTabIndividualEl.addEventListener")
-      && bootstrapHighlightUiSource.includes("syncHighlightSettingsMacroTabs(state)")
-      && bootstrapHighlightUiSource.includes("isDefaultBridgeSettings")
-      && bootstrapHighlightUiSource.includes("renderAnalysisBridgeControls")
-      && bootstrapHighlightUiSource.includes("ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE")
-      && bootstrapHighlightUiSource.includes("highlightSettingsTabAnalyzerEl")
-      && bootstrapHighlightUiSource.includes("highlightSettingsPanelAnalyzerEl")
-      && bootstrapHighlightUiSource.includes("onSelectBridgeHost")
-      && bootstrapHighlightUiSource.includes("onSelectBridgeProgram")
-      && bootstrapHighlightUiSource.includes("onAddBridgeManualFile")
-      && bootstrapHighlightUiSource.includes("onAddCustomHighlightMacro")
-      && bootstrapHighlightUiSource.includes("onRemoveCustomHighlightMacro")
-      && bootstrapHighlightUiSource.includes("onResetBridge")
-      && bootstrapHighlightUiSource.includes("layout.highlightSettings.sections.savedCustom.addPlaceholder")
-      && bootstrapHighlightUiSource.includes("layout.highlightSettings.sections.savedCustom.remove")
-      && bootstrapHighlightUiSource.includes("layout.highlightSettings.state.on")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsCloseEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsRangeToggleEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsClearSymbolCacheEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsResetSettingsEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsMacroTabPresetsEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsMacroTabIndividualEl.addEventListener")
+      && bootstrapHighlightUiCompositeSource.includes("syncHighlightSettingsMacroTabs(state)")
+      && bootstrapHighlightUiCompositeSource.includes("isDefaultBridgeSettings")
+      && bootstrapHighlightUiCompositeSource.includes("renderAnalysisBridgeControls")
+      && bootstrapHighlightUiCompositeSource.includes("ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsTabAnalyzerEl")
+      && bootstrapHighlightUiCompositeSource.includes("highlightSettingsPanelAnalyzerEl")
+      && bootstrapHighlightUiCompositeSource.includes("onSelectBridgeHost")
+      && bootstrapHighlightUiCompositeSource.includes("onSelectBridgeProgram")
+      && bootstrapHighlightUiCompositeSource.includes("onAddBridgeManualFile")
+      && bootstrapHighlightUiCompositeSource.includes("onAddCustomHighlightMacro")
+      && bootstrapHighlightUiCompositeSource.includes("onRemoveCustomHighlightMacro")
+      && bootstrapHighlightUiCompositeSource.includes("onResetBridge")
+      && bootstrapHighlightUiCompositeSource.includes("layout.highlightSettings.sections.savedCustom.addPlaceholder")
+      && bootstrapHighlightUiCompositeSource.includes("layout.highlightSettings.sections.savedCustom.remove")
+      && bootstrapHighlightUiCompositeSource.includes("layout.highlightSettings.state.on")
+      && bootstrapHighlightMacroStateSource.includes("getEnabledHighlightMacroList")
+      && bootstrapHighlightMacroStateSource.includes("persistHighlightMacroSettings")
+      && bootstrapHighlightMacroStateSource.includes("rememberSavedCustomHighlightMacros")
       && layoutSource.includes("data-svv2-highlight-settings-tab-analyzer")
       && layoutSource.includes("data-svv2-highlight-settings-panel-analyzer")
       && layoutSource.includes("data-svv2-highlight-settings-bridge-host")
@@ -927,7 +953,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapRuntimeStateSource.includes("highlightSettingsActiveTab")
       && bootstrapSettingsSource.includes("readStoredAnalysisBridgeSettings")
       && bootstrapSettingsSource.includes("persistAnalysisBridgeSettings")
-      && bootstrapSettingsSource.includes("DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID")
+      && bootstrapAnalysisBridgeSettingsSource.includes("DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID")
       && bootstrapSource.includes("storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings")
       && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
@@ -947,7 +973,7 @@ async function verifyRuntimeSource(repoRoot) {
     "bootstrap must split highlight precision mode, carry snapshots into interactive reads, drive the background precise worker, and expose preprocess-analysis busy handling",
   );
   assertSourceOrder(
-    bootstrapHighlightUiSource,
+    bootstrapHighlightUiCompositeSource,
     [
       '{ presetId: "baseline-none" as HighlightMacroPresetId',
       '{ presetId: "custom" as HighlightMacroPresetId',
@@ -971,27 +997,27 @@ async function verifyRuntimeSource(repoRoot) {
     "preprocess-analysis-controller.ts must be a thin composition facade over extracted accuracy, overlay, queue, and precise-sync modules",
   );
   assert(
-    bootstrapAnalysisContextBridgeSource.includes("createDefaultAnalysisBridgeSettings")
-      && bootstrapAnalysisContextBridgeSource.includes("resolveAnalysisBridgeOverlay")
-      && bootstrapAnalysisContextBridgeSource.includes("resolveAnalysisBridgeOverlaySignature")
-      && bootstrapAnalysisContextBridgeSource.includes("isStrictAnalysisBridgeReady")
-      && bootstrapAnalysisContextBridgeSource.includes("refreshAnalysisBridgeState")
-      && bootstrapAnalysisContextBridgeSource.includes("collectRecursiveIncludeTargets")
-      && bootstrapAnalysisContextBridgeSource.includes("collectBridgeIncludeChains")
-      && bootstrapAnalysisContextBridgeSource.includes("collectCommonShortestAutoBridgeSignatures")
-      && bootstrapAnalysisContextBridgeSource.includes("selectAutoBridgeCandidates")
-      && bootstrapAnalysisContextBridgeSource.includes("buildCollapsedCommonBridgeIncludeChains")
-      && bootstrapAnalysisContextBridgeSource.includes("shortestChainSignatureKeys")
-      && bootstrapAnalysisContextBridgeSource.includes("hostProgramResolution = \"auto\"")
-      && bootstrapAnalysisContextBridgeSource.includes("strictReady = false")
-      && bootstrapAnalysisContextBridgeSource.includes("hostProgramResolution")
-      && bootstrapAnalysisContextBridgeSource.includes("includeAllHostPrograms")
-      && bootstrapAnalysisContextBridgeSource.includes("hostProgramBlockIds")
-      && bootstrapAnalysisContextBridgeSource.includes("manualExtraFileIds")
-      && bootstrapAnalysisContextBridgeSource.includes("bridgeIncludeChains")
-      && bootstrapAnalysisContextBridgeSource.includes("includeLine")
-      && bootstrapAnalysisContextBridgeSource.includes("hostContext: normalizeAnalysisBridgeHostContext({")
-      && bootstrapAnalysisContextBridgeSource.includes("mode: \"host-bridge\""),
+    bootstrapAnalysisContextBridgeCompositeSource.includes("createDefaultAnalysisBridgeSettings")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("resolveAnalysisBridgeOverlay")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("resolveAnalysisBridgeOverlaySignature")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("isStrictAnalysisBridgeReady")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("refreshAnalysisBridgeState")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("collectRecursiveIncludeTargets")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("collectBridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("collectCommonShortestAutoBridgeSignatures")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("selectAutoBridgeCandidates")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("buildCollapsedCommonBridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("shortestChainSignatureKeys")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("hostProgramResolution = \"auto\"")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("strictReady = false")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("hostProgramResolution")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("includeAllHostPrograms")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("hostProgramBlockIds")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("manualExtraFileIds")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("bridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("includeLine")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("hostContext: normalizeAnalysisBridgeHostContext({")
+      && bootstrapAnalysisContextBridgeCompositeSource.includes("mode: \"host-bridge\""),
     "analysis-context-bridge.ts must own host/pass bridge derivation, overlay shaping, and persisted bridge-state resolution",
   );
   assert(
@@ -1004,8 +1030,8 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     i18nSource.includes("layout.highlightSettings.analyzer.summary.boundAutoShared")
       && i18nSource.includes("layout.highlightSettings.analyzer.program.autoValueShared")
-      && bootstrapHighlightUiSource.includes("boundAutoShared")
-      && bootstrapHighlightUiSource.includes("autoValueShared"),
+      && bootstrapHighlightUiCompositeSource.includes("boundAutoShared")
+      && bootstrapHighlightUiCompositeSource.includes("autoValueShared"),
     "analyzer bridge UI must expose shared auto-context copy when auto inference collapses equivalent host blocks",
   );
   assert(

@@ -42,6 +42,100 @@
 
 ## Deferred Backlog
 
+### 2026-03-13 - Split the reference-graph runtime into smaller render/interaction/state-sync modules
+
+- Priority: `P1_SOON`
+- What remains:
+  - Break `src/scripts/reference-graph/reference-graph.ts` into smaller adjacent modules so one file no longer owns:
+    - graph rendering and DOM surface assembly
+    - pointer/zoom/pan/drag interaction handling
+    - URL/history/search/settings synchronization
+    - top-level mount/bootstrap orchestration
+  - Reconfirm the intended boundary between:
+    - `reference-graph.ts`
+    - `reference-graph-core.ts`
+    - `reference-graph-force.ts`
+    - `url-state.ts`
+  - Keep the external `/ide/graph` mount contract stable while reducing the internal change surface.
+- Why deferred:
+  - The current graph surface is working, and the latest task was repository inspection rather than graph feature work.
+  - This is a structural maintainability follow-up with a wide touch surface, so it is safer to pick up alongside the next intentional graph change rather than during unrelated IntelliSense stabilization.
+- Objective:
+  - Reduce regression radius on graph work and make future rendering, interaction, and route-state changes easier to review in isolation.
+- Relevant context:
+  - `src/scripts/reference-graph/reference-graph.ts`
+  - `src/scripts/reference-graph/reference-graph-core.ts`
+  - `src/scripts/reference-graph/reference-graph-force.ts`
+  - `src/scripts/reference-graph/url-state.ts`
+  - `src/scripts/reference-graph/types.ts`
+- Current status:
+  - `reference-graph.ts` is still a multi-thousand-line orchestration file and currently contains the main render path, layout mount, event wiring, and page bootstrap together.
+  - The surrounding files already suggest natural seams (`core`, `force`, `url-state`), but the runtime surface has not yet been sliced along those seams.
+- Open questions:
+  - Should the first cut split by lifecycle phase (`mount/render/interaction`) or by ownership boundary (`DOM surface`, `graph state`, `browser route sync`)?
+  - Should `reference-graph-core.ts` remain purely data/model-oriented, or absorb some currently UI-adjacent derived-state helpers?
+- Most natural next step:
+  - Map the current `reference-graph.ts` sections into render, interaction, and state-sync slices first, then move one slice at a time behind the existing mount entrypoint and smoke-check `/ide/graph`.
+
+### 2026-03-13 - Decouple `check-intellisense-v2` from brittle source-layout and literal-string assertions
+
+- Priority: `P2_LATER`
+- What remains:
+  - Refactor `tools/check-intellisense-v2.mjs` so the highest-value checks are grouped by domain instead of one large file that directly inspects many source files through `includes(...)` and order-sensitive string assertions.
+  - Replace the most layout-sensitive checks with narrower helpers, fixture-based assertions, or contract-oriented scans where possible so harmless file moves and helper extraction do not fail the safety net.
+  - Keep the script useful as a regression guardrail while making it friendlier to the next structural refactor wave.
+- Why deferred:
+  - The current script still catches real regressions and remains useful today.
+  - This is a guardrail-maintenance follow-up rather than an immediate product/runtime blocker, and part of the concern is already partially tracked under the earlier bootstrap-foundation split backlog item.
+- Objective:
+  - Make the IntelliSense v2 verification harness support refactors instead of resisting harmless module moves or literal-text cleanup.
+- Relevant context:
+  - `tools/check-intellisense-v2.mjs`
+  - `tools/check-ls-worker.mjs`
+  - `tools/check-precise-worker.mjs`
+  - `tools/check-model-lifecycle.mjs`
+  - `tools/check-hlsl-parser.mjs`
+- Current status:
+  - `check-intellisense-v2.mjs` is already large and still contains many assertions that are sensitive to concrete file placement, literal snippets, and exact local source order.
+  - The recent bridge/highlight mid-tranche refactor already required the checker to read split helper modules, which confirms the current source-layout coupling is still a real maintenance cost.
+- Open questions:
+  - Should the first cut split the file by domain (`bootstrap`, `worker`, `generation`, `UI`), or first replace only the most brittle `includes/order` assertions while leaving the file shape intact?
+  - Which invariants truly need source-structure checks versus behavior-oriented fixture/runtime validation?
+- Most natural next step:
+  - Extract shared assertion helpers, identify the noisiest layout-sensitive checks, and migrate one domain at a time toward contract/fixture-based verification.
+
+### 2026-03-13 - Resolve recurring duplicate-id warning for IDE help detailed-settings hub pages
+
+- Priority: `P2_LATER`
+- What remains:
+  - Identify why Astro content sync still warns about duplicate IDs for:
+    - `en/intellisense-detailed-settings`
+    - `ko/intellisense-detailed-settings`
+    - `ja/intellisense-detailed-settings`
+    - `zh/intellisense-detailed-settings`
+  - Confirm whether the duplicate registration is caused by `ideHelpDocs` collection loading, `help-docs.ts` module globbing, path normalization, or another content-loader interaction.
+  - Remove the warning without changing the intended doc IDs or breaking the `/ide/docs?doc=...` deep-link contract.
+- Why deferred:
+  - The doc split requested by the user is landed and `pnpm build` still succeeds.
+  - The warning is noisy but not currently blocking build output or doc navigation.
+- Objective:
+  - Keep IDE help content loading deterministic and warning-free now that the detailed-settings hub pages act as locale-wide navigation entrypoints into the split docs.
+- Relevant context:
+  - `src/content.config.ts`
+  - `src/scripts/shader-viewer-v2/docs/help-docs.ts`
+  - `src/scripts/shader-viewer-v2/docs/content/en/intellisense-detailed-settings.md`
+  - `src/scripts/shader-viewer-v2/docs/content/ko/intellisense-detailed-settings.md`
+  - `src/scripts/shader-viewer-v2/docs/content/ja/intellisense-detailed-settings.md`
+  - `src/scripts/shader-viewer-v2/docs/content/zh/intellisense-detailed-settings.md`
+- Current status:
+  - After the docs were split into a hub plus four topic pages per locale, `pnpm build` still reports duplicate-ID warnings only for the `intellisense-detailed-settings` hub pages.
+  - The newly added child pages do not emit the same warning.
+- Open questions:
+  - Is Astro seeing the hub files twice through content collection setup, or is the warning tied to internal ID normalization after the delete/re-add history of those files?
+  - Why does the warning target only the hub docs and not the newly added sibling pages in the same folders?
+- Most natural next step:
+  - Inspect `ideHelpDocs` collection inputs and any secondary markdown-module discovery path, then reproduce with a minimal content-sync check focused on the four hub files.
+
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
 - Priority: `P2_LATER`

@@ -21,6 +21,12 @@ status: ready
   - `/ide*` and current `noindex` support surfaces emit `data-pagefind-ignore="all"`
 - `/ide/docs` compiled help HTML is sanitized at the string-HTML boundary before it is serialized into `ViewerHelpCatalog`.
 - `/ide/docs` detailed-settings help is now aligned across `ko/en/zh/ja`, and the shared screenshot set under `book/public/images/ide-help/intellisense/*.webp` is standardized on high-resolution English UI captures with both full-tab and per-setting cropped views for consistent cross-locale docs presentation.
+- The former long `intellisense-detailed-settings.md` help page is now split per locale into a short index page plus four topic pages:
+  - `intellisense-general-tab.md`
+  - `intellisense-analyzer-host-pass.md`
+  - `intellisense-direct-links-and-macros.md`
+  - `intellisense-cache-and-reset.md`
+  - all stay under the `intellisense` help section so `/ide/docs` reads as a smaller sequential guide instead of one long scroll wall.
 - Browser automation byproducts used during docs capture are now explicitly ignored through `.gitignore` (`.playwright-cli/`, `output/playwright/`, `output/chrome-profile/`).
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
 - Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
@@ -69,6 +75,7 @@ status: ready
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - `분석기` now persists per-file bridge settings (`hostShaderFileId`, `hostProgramBlockId`, `manualExtraFileIds`) and lets users choose a host `.shader`, accept auto-inferred program scope, or add/remove manual supplement `.hlsl` files
   - `bootstrap/analysis-context-bridge.ts` now derives one bridge-aware `AnalysisContextOverlay` with structured `hostContext`, extra reachable files, and extra macros
+  - bridge settings/runtime ownership is now split so `analysis-bridge-settings.ts` owns default/normalize/resolve, `analysis-context-bridge-candidates.ts` owns host/manual candidate discovery plus include-chain collection, and `analysis-context-bridge-derive.ts` owns ranking/common-chain/macro/overlay helpers while `analysis-context-bridge.ts` stays the public facade
   - auto infer can now collapse one equivalent best-ranked block group into a shared common bridge context, so deep include descendants are not forced into manual/all selection when multiple passes share the same include ancestry
   - the same bridge overlay now feeds fast interactive reads, strict definition seeds, and precise preprocess snapshot compute/apply so hover/F12/references/highlighting stay on one context source of truth
   - strict navigation now additionally treats ambiguous bridge program resolution as not strict-ready
@@ -77,6 +84,7 @@ status: ready
 - Workspace IntelliSense alignment is now explicitly treated as stable:
   - virtual `.shader` / HLSL files already flow through bridge candidate collection, merged include graph, worker project config, and live document sync
   - `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화` now clears workspace-only runtime/persisted state (virtual files, workspace tabs/nav/session, virtual-file bridge settings, selection/clipboard) without touching symbol cache, macro/highlight settings, or generated project data
+  - workspace reset now treats post-reset fallback viewer-file reopen as best-effort, so a later outline/highlight/open-file failure does not surface as a false reset failure after workspace state has already been cleared
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
@@ -94,6 +102,7 @@ status: ready
   - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
   - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
+  - shared highlight-macro state ownership is now split so `highlight-macro-state.ts` owns normalize/effective-toggle/persist helpers while `highlight-preprocess-ui.ts` stays the composition root over `highlight-preprocess-ui-analyzer.ts` and `highlight-preprocess-ui-macros.ts`
   - the default highlight preset is now an engine baseline (`SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`), while `None` remains as an explicit opt-out
   - `lit-default` now represents a richer opaque URP Lit baseline with cascaded main-light shadows plus common material features such as `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
   - built-in macro coverage now spans forward/deferred, decal/DBuffer, reflection/lightmap, DOTS, motion-vector, and debug/editor keyword families
@@ -131,6 +140,14 @@ status: ready
     - `highlight-preprocess-controller.ts`
     - `highlight-preprocess-ui.ts`
     - `preprocess-analysis-controller.ts`
+    - follow-up mid-tranche split is now landed:
+      - `highlight-macro-state.ts`
+      - `highlight-preprocess-ui-analyzer.ts`
+      - `highlight-preprocess-ui-macros.ts`
+      - `analysis-bridge-settings.ts`
+      - `analysis-context-bridge-candidates.ts`
+      - `analysis-context-bridge-derive.ts`
+      - `analysis-context-bridge.ts` and `highlight-preprocess-ui.ts` now stay as thin public facades/composition roots over those narrower helpers
   - tranche 3 workbench/page/workspace extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `workbench-controller.ts`
     - `workbench-pages-controller.ts`

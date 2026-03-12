@@ -4,7 +4,7 @@ import {
   getEnabledHighlightMacroList,
   isEffectiveInactiveBranchRangeDimmingEnabled,
   rememberSavedCustomHighlightMacros,
-} from "./highlight-preprocess-ui";
+} from "./highlight-macro-state";
 import { traceRuntime } from "../runtime-trace";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import { markPreciseAnalysisState } from "./runtime-state";

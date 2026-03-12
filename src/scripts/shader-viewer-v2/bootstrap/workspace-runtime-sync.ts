@@ -232,7 +232,16 @@ export function createWorkspaceRuntimeSyncController(
       return;
     }
     if (fallback && state.documentState.filesById.has(fallback)) {
-      await deps.openFile(state, fallback);
+      try {
+        await deps.openFile(state, fallback);
+      } catch (error) {
+        if (!options?.ignoreOpenFileFailure) {
+          throw error;
+        }
+        console.warn("[shader-viewer-v2] workspace runtime fallback open failed", { fileId: fallback, error });
+        deps.syncActiveFileQueryParam(state.documentState.currentFileId);
+        deps.persistSessionSnapshot();
+      }
       return;
     }
     deps.persistSessionSnapshot();

@@ -6,7 +6,7 @@ import {
   resolveAnalysisBridgeOverlay,
   resolveAnalysisBridgeOverlaySignature,
 } from "./analysis-context-bridge";
-import { getEnabledHighlightMacroList } from "./highlight-preprocess-ui";
+import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type {

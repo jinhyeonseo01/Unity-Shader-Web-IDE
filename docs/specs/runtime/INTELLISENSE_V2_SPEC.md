@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 57
+spec_version: 58
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -73,11 +73,18 @@ Monaco Main Thread
   - post-controller startup sequencing now flows through `bootstrap/startup-flow.ts`, which owns worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration handoff
   - project-symbol hydration orchestration now lives in `bootstrap/project-symbol-hydration-controller.ts`
   - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
+    - shared macro-state normalization/persistence now lives in `bootstrap/highlight-macro-state.ts`
+    - analyzer-tab rendering now lives in `bootstrap/highlight-preprocess-ui-analyzer.ts`
+    - macro-tab rendering now lives in `bootstrap/highlight-preprocess-ui-macros.ts`
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now flow through `bootstrap/preprocess-analysis-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-accuracy-router.ts`
     - `bootstrap/preprocess-overlay-state.ts`
     - `bootstrap/preprocess-task-queue.ts`
     - `bootstrap/precise-snapshot-sync.ts`
+  - host/pass bridge settings and derivation now split behind `bootstrap/analysis-context-bridge.ts`:
+    - settings normalization/default resolution in `bootstrap/analysis-bridge-settings.ts`
+    - host/manual candidate discovery plus include-chain collection in `bootstrap/analysis-context-bridge-candidates.ts`
+    - ranking/common-chain collapse plus macro/overlay derivation helpers in `bootstrap/analysis-context-bridge-derive.ts`
   - workbench/page routing now flows through `bootstrap/workbench-controller.ts`, while the workbench page surface is split behind `bootstrap/workbench-pages-controller.ts` into:
     - `bootstrap/workbench-pages-session.ts`
     - `bootstrap/workbench-pages-surface.ts`
@@ -142,6 +149,7 @@ Monaco Main Thread
   - general-tab maintenance rows now include `심볼 캐시`, `하이라이트 캐시`, `설정`, and `워크스페이스 데이터`
     - `데이터 초기화` deletes only workspace-specific state: virtual files/folders, workspace selection/clipboard, virtual-file bridge settings, workspace tabs/navigation/session snapshots
     - it must not delete project symbol cache, general highlight settings, macro settings, or generated project data
+    - if the post-reset fallback reopen of a normal viewer file fails, that reopen is best-effort only and must not flip the already-completed workspace reset into a false failure
 - IDE scroll surfaces now use one root-scoped thin custom scrollbar theme under `.shader-code-viewer-root--v2`:
   - files / outline lists
   - settings-popover internal panels
@@ -154,7 +162,7 @@ Monaco Main Thread
   - `hostProgramBlockId`
   - `includeAllHostPrograms`
   - `manualExtraFileIds`
-- `bootstrap/analysis-context-bridge.ts` is the main-thread host/pass bridge builder:
+- `bootstrap/analysis-context-bridge.ts` is the thin main-thread host/pass bridge facade over the extracted bridge helper modules:
   - collects host `.shader` candidates from generated and virtual-workspace files
   - recursively traverses nested include edges from each embedded-HLSL block so deep include files can still be matched back to the selected host/pass
   - auto-infers the matching program block when unique, and may also auto-activate a shared common bridge context when the best-ranked matching blocks are include-chain-equivalent

@@ -9,10 +9,12 @@ import {
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
 import {
-  createDefaultAnalysisBridgeSettings,
   getResolvedAnalysisBridgeState,
-  resolveAnalysisBridgeSettings,
 } from "./analysis-context-bridge";
+import {
+  createDefaultAnalysisBridgeSettings,
+  resolveAnalysisBridgeSettings,
+} from "./analysis-bridge-settings";
 import type { HighlightSettingsTabId } from "./runtime-state";
 import {
   DEFAULT_BACKGROUND_PRECISE_PREPARATION,
@@ -31,9 +33,9 @@ import {
 } from "./preprocess-analysis-controller";
 import {
   createHighlightPreprocessUi,
-  getEnabledHighlightMacroList,
   type HighlightTextFn,
 } from "./highlight-preprocess-ui";
+import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import type { RuntimeState } from "./runtime-state";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
