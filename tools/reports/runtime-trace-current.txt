@@ -1,14 +1,15 @@
 Canonical repro: http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24
 Symbol: GetWorldSpaceNormalizeViewDir(...)
-Date: 2026-03-12
+Date: 2026-03-13
 
 Summary
 
-- Goal: validate whether `actual-demand + direct-plus-augment + exact-missing fallback` is now a real root warm-up mainline.
-- Result: branch B.
-  - exact-missing fallback is working and narrowly bounded
-  - root warm-up still does not converge in one fallback round on this repro
-  - next tranche should be bounded iterative exact-missing rounds
+- Goal: validate the landed strict root-complete split on the canonical localhost repro.
+- Result: strict correctness contract is behaving as intended.
+  - best-effort hover/highlighting stays fast on `precise-ready`
+  - strict `F12` blocks while `requiredSourceComplete !== true`
+  - same-session strict continuation converges to `requiredSourceComplete === true`
+- Next tranche: reassess hidden overlay parse/store cost and remaining single-runner queue pressure.
 
 Static sanity
 
@@ -17,90 +18,67 @@ Static sanity
 - `node tools/check-hlsl-parser.mjs`
 - `pnpm -s build`
 
-3-run validation
+Runtime validation
 
-Run 1
-- `plannerMode = direct-plus-augment`
-- `plannerModeReason = default`
-- `directTargetCount = 2`
-- `stickyAugmentTargetCount = 0`
-- `rawClosureTargetCount = 65`
-- `fallbackStarted = true`
-- `additionalTargetCount = 6`
-- `requiredSourceComplete = false`
-- `requiredSourceMissingCount = 14`
-- `missingRequiredTargetCount = 14`
-- derived `rootPreciseReadyElapsedMs ~= 211ms`
-- precise hover request `totalElapsedMs = 1.9ms`
-- strict `F12` stages:
-  - `rootReadyElapsedMs = 0.2ms`
-  - `seedElapsedMs = 1.8ms`
+- Repeated localhost validation cycles on the canonical repro showed the same staged behavior:
+  - hover requests stayed on the best-effort precise lane with `analysisRoute = precise`
+  - initial strict definition requests saw an already applied best-effort precise snapshot but still treated root readiness as incomplete
+  - strict definition was blocked at `root-precise` until strict continuation completed
+  - later strict references in the same session proceeded after root completeness converged
+
+Observed values
+
+- Best-effort hover:
+  - `plannerMode = direct-plus-augment`
+  - `directTargetCount = 2`
+  - `stickyAugmentTargetCount = 0`
+  - `requiredSourceComplete = false`
+  - `requiredSourceMissingCount = 1`
+  - `missingRequiredTargetCount = 1`
+  - `exactMissingRoundCount = 2`
+  - hover `totalElapsedMs ~= 2.0ms - 2.2ms`
+- Initial strict definition escalation:
+  - `demandCompleteness = strict-complete`
+  - `strict-root-precise-incomplete`
+  - `requiredSourceComplete = false`
+  - `requiredSourceMissingCount = 1`
+  - `missingRequiredTargetCount = 1`
+  - `exactMissingRoundCount = 4`
+  - strict definition `blockedAt = root-precise`
+  - `rootReadyElapsedMs ~= 1237.5ms - 1248.7ms`
+- Same-session strict convergence:
+  - later `precise-warmup-finalized` switched to `plannerModeReason = sticky-augment`
+  - `stickyAugmentTargetCount = 52`
+  - `requiredSourceComplete = true`
+  - `requiredSourceMissingCount = 0`
+  - `missingRequiredTargetCount = 0`
+  - `strict-root-precise-ready`
+- Strict references after convergence:
+  - `rootReadyElapsedMs ~= 246.6ms - 263.1ms`
+  - `seedElapsedMs ~= 6.1ms - 7.0ms`
   - `requestedOverlayTargetCount = 1`
-  - `overlayElapsedMs = 0.2ms`
-  - `totalElapsedMs = 2.2ms`
-- `definition-resolved.totalElapsedMs = 3.8ms`
-- strict references stages:
-  - `rootReadyElapsedMs = 0.5ms`
-  - `seedElapsedMs = 81.0ms`
-  - `requestedOverlayTargetCount = 1`
-  - `overlayElapsedMs = 0.2ms`
-  - `totalElapsedMs = 81.7ms`
-- `references-resolved.totalElapsedMs = 201.4ms`
-- references count: `46`
-
-Run 2
-- `plannerMode = direct-plus-augment`
-- `plannerModeReason = default`
-- `directTargetCount = 2`
-- `stickyAugmentTargetCount = 0`
-- `rawClosureTargetCount = 65`
-- `fallbackStarted = true`
-- `additionalTargetCount = 6`
-- `requiredSourceComplete = false`
-- `requiredSourceMissingCount = 14`
-- `missingRequiredTargetCount = 14`
-- derived `rootPreciseReadyElapsedMs ~= 260ms`
-- precise hover request `totalElapsedMs = 2.3ms`
-- strict `F12` stages total `5.9ms`
-- `definition-resolved.totalElapsedMs = 8.4ms`
-- strict references stages total `55.0ms`
-- `references-resolved.totalElapsedMs = 176.3ms`
-- references count: `46`
-
-Run 3
-- `plannerMode = direct-plus-augment`
-- `plannerModeReason = default`
-- `directTargetCount = 2`
-- `stickyAugmentTargetCount = 0`
-- `rawClosureTargetCount = 65`
-- `fallbackStarted = true`
-- `additionalTargetCount = 6`
-- `requiredSourceComplete = false`
-- `requiredSourceMissingCount = 14`
-- `missingRequiredTargetCount = 14`
-- derived `rootPreciseReadyElapsedMs ~= 381ms`
-- precise hover request `totalElapsedMs = 2.1ms`
-- strict `F12` stages total `2.4ms`
-- `definition-resolved.totalElapsedMs = 3.6ms`
-- strict references stages total `64.4ms`
-- `references-resolved.totalElapsedMs = 182.5ms`
-- references count: `46`
+  - `overlayElapsedMs ~= 0.5ms - 0.9ms`
+  - staging `totalElapsedMs ~= 253.6ms - 270.6ms`
+  - `references-resolved.totalElapsedMs ~= 376.7ms - 397.7ms`
+  - references count: `46`
 
 Highlight verification
 
-- `InputData` remained recolored on the current page.
-- `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted on the current page.
-- strict definition target stayed `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:126:7`.
+- Current-page highlighting remained correct during the repro:
+  - `InputData` stayed recolored on the current page
+  - `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` stayed highlighted on the current page
 
 Interpretation
 
-- Actual-demand metadata is explaining the fallback narrowing correctly.
-- Stage A is small and stable: `2` targets versus raw closure `65`.
-- The fallback set is also small and stable: `6` additional targets.
-- The remaining problem is convergence: even after the fallback compute, `requiredSourceComplete` still stays `false` and `missingRequiredTargetCount` still stays `14`.
-- Reload-based validation does not prove sticky augment reuse because planner memory is page-local and resets on full reload.
+- The strict split is now doing the right thing:
+  - best-effort precise state improves hover/highlighting without authorizing strict navigation
+  - strict navigation waits for actual root completeness instead of reusing an incomplete precise snapshot
+- Root warm-up policy no longer needs immediate redesign based on this repro.
+- The next useful latency investigation is downstream of root completeness:
+  - hidden overlay materialization cost
+  - remaining single-runner queue pressure
 
 Decision
 
-- Next tranche: bounded iterative exact-missing rounds in `precise-snapshot-sync.ts`.
-- Do not branch to hidden overlay materialization or queue fairness yet.
+- Mark the strict root-complete validation tranche as complete.
+- Move the next execution point to hidden overlay parse/store cost and queue pressure reassessment.

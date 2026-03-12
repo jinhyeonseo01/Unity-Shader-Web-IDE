@@ -33,12 +33,17 @@ export type HighlightPreprocessUiCallbacks = {
   onExportHighlightMacroSettings: () => void | Promise<void>;
   onImportHighlightMacroSettings: (file: File | null | undefined) => void | Promise<void>;
   onSelectBridgeHost: (hostShaderFileId: string | null) => void | Promise<void>;
-  onSelectBridgeProgram: (hostProgramBlockId: string | null) => void | Promise<void>;
+  onSelectBridgeProgram: (selection: {
+    hostProgramBlockId: string | null;
+    includeAllHostPrograms: boolean;
+  }) => void | Promise<void>;
   onAddBridgeManualFile: (fileId: string) => void | Promise<void>;
   onRemoveBridgeManualFile: (fileId: string) => void | Promise<void>;
   onResetBridge: () => void | Promise<void>;
   getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
+
+const ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE = "__all__";
 
 const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
   "default-engine": "layout.highlightSettings.presets.default-engine.label",
@@ -282,6 +287,20 @@ function buildBridgeSummaryText(
       count: resolved.hostProgramOptions.length,
     });
   }
+  if (resolved.hostShaderFileId && resolved.hostProgramResolution === "all") {
+    return text(state, "layout.highlightSettings.analyzer.summary.boundAll", {
+      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
+      count: resolved.hostProgramBlockIds.length,
+      extraCount: resolved.settings.manualExtraFileIds.length,
+    });
+  }
+  if (resolved.hostShaderFileId && resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockIds.length > 1) {
+    return text(state, "layout.highlightSettings.analyzer.summary.boundAutoShared", {
+      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
+      count: resolved.hostProgramBlockIds.length,
+      extraCount: resolved.settings.manualExtraFileIds.length,
+    });
+  }
   if (resolved.hostShaderFileId && resolved.hostProgramBlockId) {
     const selectedProgramLabel = resolved.hostProgramOptions.find(
       (option) => option.blockId === resolved.hostProgramBlockId,
@@ -335,6 +354,24 @@ function renderAnalysisBridgeControls(
   const enableProgramSelect = !disabled && !!resolved?.hostShaderFileId && resolved.hostProgramOptions.length > 1;
   const programOptions = !resolved?.hostShaderFileId
     ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.selectHostFirst") }]
+    : resolved.hostProgramResolution === "all"
+      ? [{
+          value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
+          label: text(state, "layout.highlightSettings.analyzer.program.allValue", {
+            count: resolved.hostProgramBlockIds.length,
+          }),
+        }]
+    : resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockIds.length > 1
+      ? [
+          {
+            value: "",
+            label: text(state, "layout.highlightSettings.analyzer.program.autoValueShared", {
+              count: resolved.hostProgramBlockIds.length,
+            }),
+          },
+          { value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE, label: text(state, "layout.highlightSettings.analyzer.program.all") },
+          ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
+        ]
     : resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockId
       ? [{
           value: "",
@@ -346,12 +383,17 @@ function renderAnalysisBridgeControls(
         ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
         : [
             { value: "", label: text(state, "layout.highlightSettings.analyzer.program.auto") },
+            { value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE, label: text(state, "layout.highlightSettings.analyzer.program.all") },
             ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
           ];
   replaceSelectOptions(
     programSelectEl,
     programOptions,
-    resolved?.hostProgramResolution === "manual" ? (resolved.hostProgramBlockId || "") : "",
+    resolved?.hostProgramResolution === "all"
+      ? ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE
+      : resolved?.hostProgramResolution === "manual"
+        ? (resolved.hostProgramBlockId || "")
+        : "",
   );
   programSelectEl.disabled = !enableProgramSelect;
 
@@ -371,6 +413,7 @@ function renderAnalysisBridgeControls(
   resetEl.disabled = disabled || (
     !resolved?.hostShaderFileId
     && !resolved?.hostProgramBlockId
+    && !resolved?.settings.includeAllHostPrograms
     && (resolved?.settings.manualExtraFileIds.length || 0) === 0
   );
 
@@ -726,8 +769,11 @@ export function createHighlightPreprocessUi(
 
     state.layout.highlightSettingsBridgeProgramSelectEl.addEventListener("change", (event) => {
       event.stopPropagation();
-      const nextProgramBlockId = state.layout.highlightSettingsBridgeProgramSelectEl.value || null;
-      void callbacks.onSelectBridgeProgram(nextProgramBlockId);
+      const nextValue = state.layout.highlightSettingsBridgeProgramSelectEl.value || "";
+      void callbacks.onSelectBridgeProgram({
+        hostProgramBlockId: nextValue && nextValue !== ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE ? nextValue : null,
+        includeAllHostPrograms: nextValue === ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
+      });
     });
 
     state.layout.highlightSettingsBridgeManualSelectEl.addEventListener("change", () => {

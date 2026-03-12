@@ -198,10 +198,12 @@ export function createHighlightPreprocessController(
       ...current,
       hostShaderFileId,
       hostProgramBlockId: null,
+      includeAllHostPrograms: false,
     })),
-    onSelectBridgeProgram: (hostProgramBlockId) => applyBridgeSettingsForCurrentFile((current) => ({
+    onSelectBridgeProgram: ({ hostProgramBlockId, includeAllHostPrograms }) => applyBridgeSettingsForCurrentFile((current) => ({
       ...current,
       hostProgramBlockId,
+      includeAllHostPrograms,
     })),
     onAddBridgeManualFile: (manualFileId) => applyBridgeSettingsForCurrentFile((current) => ({
       ...current,

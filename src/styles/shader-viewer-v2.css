@@ -219,6 +219,8 @@
     padding: 0.18rem 0.2rem 0.26rem;
     display: grid;
     gap: 0.06rem;
+    align-content: start;
+    grid-auto-rows: max-content;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-item {
@@ -1604,8 +1606,13 @@
     font-size: 0.68rem;
     letter-spacing: 0.02em;
     pointer-events: none;
-    transform: translate(0.7rem, -0.38rem);
+    transform: translate(0.82rem, 0.46rem);
     white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="completion"],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="signature"] {
+    transform: translate(0.78rem, -0.34rem);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="fast-settled"] {
@@ -2891,23 +2898,26 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading {
     position: absolute;
-    left: 50%;
-    top: 0.78rem;
-    transform: translateX(-50%);
+    right: max(1.1rem, env(safe-area-inset-right));
+    top: calc(var(--svv2-topnav-height) + 0.62rem);
     z-index: 36;
     pointer-events: none;
+    display: flex;
+    justify-content: flex-end;
+    width: min(30rem, calc(100vw - 3rem));
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-stack {
     display: grid;
     grid-auto-flow: row;
     gap: 0.5rem;
-    justify-items: stretch;
+    justify-items: end;
+    width: 100%;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card {
     min-width: 20rem;
-    max-width: min(30rem, calc(100vw - 1.4rem));
+    max-width: min(28rem, calc(100vw - 3rem));
     border: 1px solid var(--svv2-loading-border);
     border-radius: 0.24rem;
     background: var(--svv2-loading-bg);

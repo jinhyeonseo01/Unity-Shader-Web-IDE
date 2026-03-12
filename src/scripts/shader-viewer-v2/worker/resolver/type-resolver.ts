@@ -3,6 +3,11 @@ import { normalizeTypeName } from "../semantic/type-system";
 import type { MemberResolveResult } from "../semantic-ir/types";
 import type { IdentifierResolverContext, IntelliSenseRequestContext } from "../semantic/request-context";
 import { getRequestScopeChain } from "../semantic/request-context";
+import {
+  getSymbolVisibilityBucket,
+  isDeclarationLineVisibleInRequestContext,
+  isSymbolVisibleInRequestContext,
+} from "../semantic/symbol-visibility";
 
 export type IdentifierResolveResult = {
   binding: ViewerV2Binding | null;
@@ -129,14 +134,11 @@ function findBestFunctionSymbol(
   const candidates = [...context.doc.symbols, ...context.store.getProjectSymbolsByName(functionName)]
     .filter((symbol) => symbol.kind === "function")
     .filter((symbol) => symbol.name === functionName)
+    .filter((symbol) => isSymbolVisibleInRequestContext(symbol, context))
     .sort((a, b) => {
-      const sameFileA = a.fileId === context.doc.fileId ? 0 : 1;
-      const sameFileB = b.fileId === context.doc.fileId ? 0 : 1;
-      if (sameFileA !== sameFileB) return sameFileA - sameFileB;
-
-      const includeA = context.includeTargets.has(a.fileId) ? 0 : 1;
-      const includeB = context.includeTargets.has(b.fileId) ? 0 : 1;
-      if (includeA !== includeB) return includeA - includeB;
+      const visibilityA = getSymbolVisibilityBucket(a, context);
+      const visibilityB = getSymbolVisibilityBucket(b, context);
+      if (visibilityA !== visibilityB) return visibilityA - visibilityB;
 
       return Math.abs(a.range.start.line - line) - Math.abs(b.range.start.line - line);
     });
@@ -184,6 +186,7 @@ function resolveFieldTypeFromStruct(
 
   const projectStructs = context.store.getStructSymbolsByName(structTypeName);
   for (const struct of projectStructs) {
+    if (!isSymbolVisibleInRequestContext(struct, context)) continue;
     const fields = context.store.getFieldsByContainerSymbolId(struct.symbolId);
     const field = fields.find((item) => item.name === memberName);
     if (!field) continue;
@@ -204,7 +207,6 @@ function resolveBindingCandidates(
 ): ViewerV2Binding[] {
   const scopeChain = getRequestScopeChain(context, line);
   const activeResolverContext = resolverContext || context.identifierResolverContext;
-  const includeTargets = activeResolverContext.includeTargets;
 
   const local = (context.doc.semanticIr.bindingsByName.get(name) || [])
     // Functions can be forward-referenced in HLSL/C-style languages.
@@ -227,7 +229,7 @@ function resolveBindingCandidates(
     const cached = activeResolverContext.projectBindingsByName.get(name);
     if (cached) return cached;
     const resolved = context.store.getProjectBindingsByName(name)
-      .filter((binding) => includeTargets.has(binding.fileId));
+      .filter((binding) => isDeclarationLineVisibleInRequestContext(binding.fileId, binding.declRange.start.line, context));
     activeResolverContext.projectBindingsByName.set(name, resolved);
     return resolved;
   })();
@@ -246,6 +248,9 @@ function resolveBindingCandidates(
     for (const openDoc of activeResolverContext.openIncludeDocuments) {
       const entries = openDoc.semanticIr.bindingsByName.get(name) || [];
       for (const entry of entries) {
+        if (!isDeclarationLineVisibleInRequestContext(entry.fileId, entry.declRange.start.line, context)) {
+          continue;
+        }
         resolved.push({
           bindingId: entry.bindingId,
           fileId: entry.fileId,
@@ -392,7 +397,7 @@ export function collectStructFieldSymbols(
       for (const field of entry.fields) {
         if (!field.symbolId || seen.has(field.symbolId)) continue;
         const symbol = resolver(field.symbolId);
-        if (!symbol) continue;
+        if (!symbol || !isSymbolVisibleInRequestContext(symbol, context)) continue;
         seen.add(symbol.symbolId);
         out.push(symbol);
       }
@@ -424,7 +429,9 @@ export function collectStructFieldSymbols(
     );
   }
   for (const structSymbol of context.store.getStructSymbolsByName(typeName)) {
+    if (!isSymbolVisibleInRequestContext(structSymbol, context)) continue;
     for (const field of context.store.getFieldsByContainerSymbolId(structSymbol.symbolId)) {
+      if (!isSymbolVisibleInRequestContext(field, context)) continue;
       if (seen.has(field.symbolId)) continue;
       seen.add(field.symbolId);
       out.push(field);

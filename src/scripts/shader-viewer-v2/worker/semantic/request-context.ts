@@ -4,6 +4,7 @@ import type {
   ViewerV2Symbol,
   ViewerV2TypeRef,
 } from "../../types";
+import { normalizeAnalysisBridgeHostContext } from "../../shared/analysis-bridge-host-context";
 import { buildIncludeLookup } from "../include-graph-utils";
 import { IndexStore } from "../index-store";
 import type { DocumentIndex } from "../types";
@@ -32,6 +33,12 @@ export type IntelliSenseRequestMemo = {
   structFieldSymbolsByTypeRefId: Map<string, ViewerV2Symbol[]>;
 };
 
+export type BridgeAncestorEdgeInfo = {
+  childFileId: string;
+  includeLine: number;
+  distance: number;
+};
+
 export type IntelliSenseRequestContext = {
   store: IndexStore;
   fileId: string;
@@ -47,6 +54,11 @@ export type IntelliSenseRequestContext = {
   includeLookup: ReturnType<typeof buildIncludeLookup>;
   knownFileIds: Set<string>;
   knownFiles: string[];
+  bridgeAncestorFileIds: Set<string>;
+  bridgeAncestorEdgesByFileId: Map<string, BridgeAncestorEdgeInfo[]>;
+  bridgeVisiblePrefixLinesByFileId: Map<string, number[]>;
+  bridgeFileDistanceByFileId: Map<string, number>;
+  isBridgeAncestorFile: (fileId: string) => boolean;
   identifierResolverContext: IdentifierResolverContext;
   reachableTypeBuckets: ReachableTypeNameBuckets;
   reachableMacroNames: Set<string>;
@@ -91,6 +103,40 @@ export function createIntelliSenseRequestContext(
   for (const openDoc of store.getOpenDocuments()) {
     knownFileIds.add(openDoc.fileId);
   }
+  const hostContext = normalizeAnalysisBridgeHostContext(analysisOverlay?.hostContext || null);
+  const bridgeAncestorFileIds = new Set<string>();
+  const bridgeAncestorEdgesByFileId = new Map<string, BridgeAncestorEdgeInfo[]>();
+  const bridgeVisiblePrefixLinesByFileId = new Map<string, number[]>();
+  const bridgeFileDistanceByFileId = new Map<string, number>();
+  if (hostContext?.ownerFileId === fileId) {
+    for (const chain of hostContext.bridgeIncludeChains) {
+      for (let index = 0; index < chain.edges.length; index += 1) {
+        const edge = chain.edges[index];
+        if (!edge.ancestorFileId || !edge.childFileId || edge.includeLine <= 0) {
+          continue;
+        }
+        bridgeAncestorFileIds.add(edge.ancestorFileId);
+        const edgeInfo = bridgeAncestorEdgesByFileId.get(edge.ancestorFileId) || [];
+        edgeInfo.push({
+          childFileId: edge.childFileId,
+          includeLine: edge.includeLine,
+          distance: chain.edges.length - index,
+        });
+        bridgeAncestorEdgesByFileId.set(edge.ancestorFileId, edgeInfo);
+        const prefixLines = bridgeVisiblePrefixLinesByFileId.get(edge.ancestorFileId) || [];
+        prefixLines.push(edge.includeLine);
+        bridgeVisiblePrefixLinesByFileId.set(edge.ancestorFileId, prefixLines);
+        const previousDistance = bridgeFileDistanceByFileId.get(edge.ancestorFileId);
+        const nextDistance = chain.edges.length - index;
+        if (previousDistance === undefined || nextDistance < previousDistance) {
+          bridgeFileDistanceByFileId.set(edge.ancestorFileId, nextDistance);
+        }
+      }
+    }
+  }
+  for (const [ancestorFileId, prefixLines] of bridgeVisiblePrefixLinesByFileId) {
+    bridgeVisiblePrefixLinesByFileId.set(ancestorFileId, [...new Set(prefixLines)].sort((a, b) => a - b));
+  }
   let reachableTypeBucketsCache: ReachableTypeNameBuckets | null = null;
   let reachableMacroNamesCache: Set<string> | null = null;
   let knownTypeSetCache: Set<string> | null = null;
@@ -110,6 +156,13 @@ export function createIntelliSenseRequestContext(
     includeLookup: buildIncludeLookup(store.getConfig().includeGraph || [], fileId),
     knownFileIds,
     knownFiles: [...knownFileIds],
+    bridgeAncestorFileIds,
+    bridgeAncestorEdgesByFileId,
+    bridgeVisiblePrefixLinesByFileId,
+    bridgeFileDistanceByFileId,
+    isBridgeAncestorFile(candidateFileId) {
+      return bridgeAncestorFileIds.has(String(candidateFileId || "").trim());
+    },
     identifierResolverContext: {
       includeTargets,
       openIncludeDocuments,

@@ -151,12 +151,16 @@ async function verifyRuntimeSource(repoRoot) {
   const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const callableRankingCorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "shared", "callable-ranking-core.js");
+  const analysisBridgeHostContextPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "shared", "analysis-bridge-host-context.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const interactiveQuerySessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "interactive-query-session.ts");
+  const requestContextPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "request-context.ts");
+  const symbolVisibilityPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "symbol-visibility.ts");
   const overloadResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "overload-resolver.ts");
   const hoverResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "hover-resolver.ts");
   const definitionResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "definition-resolver.ts");
   const referenceResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "reference-resolver.ts");
+  const completionResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "completion-resolver.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
@@ -234,12 +238,16 @@ async function verifyRuntimeSource(repoRoot) {
   const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const callableRankingCoreSource = await fs.readFile(callableRankingCorePath, "utf8");
+  const analysisBridgeHostContextSource = await fs.readFile(analysisBridgeHostContextPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   const interactiveQuerySessionSource = await fs.readFile(interactiveQuerySessionPath, "utf8");
+  const requestContextSource = await fs.readFile(requestContextPath, "utf8");
+  const symbolVisibilitySource = await fs.readFile(symbolVisibilityPath, "utf8");
   const overloadResolverSource = await fs.readFile(overloadResolverPath, "utf8");
   const hoverResolverSource = await fs.readFile(hoverResolverPath, "utf8");
   const definitionResolverSource = await fs.readFile(definitionResolverPath, "utf8");
   const referenceResolverSource = await fs.readFile(referenceResolverPath, "utf8");
+  const completionResolverSource = await fs.readFile(completionResolverPath, "utf8");
   const interactiveWorkerSource = [
     workerSource,
     workerRouterSource,
@@ -287,7 +295,8 @@ async function verifyRuntimeSource(repoRoot) {
     queryEngineSource.includes("createInteractiveQuerySession")
       && queryEngineSource.includes("createInteractiveQuerySessionSync")
       && !queryEngineSource.includes("isSymbolVisibleInIncludeTargets")
-      && interactiveQuerySessionSource.includes("isSymbolVisibleInIncludeTargets")
+      && interactiveQuerySessionSource.includes("isSymbolVisibleInRequestContext")
+      && interactiveQuerySessionSource.includes("getSymbolVisibilityBucket")
       && interactiveQuerySessionSource.includes("getRequestScopeChain")
       && interactiveQuerySessionSource.includes("routeQueryContext")
       && interactiveQuerySessionSource.includes("inferCallArgumentsAtPosition")
@@ -298,6 +307,28 @@ async function verifyRuntimeSource(repoRoot) {
       && interactiveQuerySessionSource.includes("rankOverloads")
       && interactiveQuerySessionSource.includes("toLocations"),
     "query-engine.ts must stay a thin facade while interactive-query-session.ts owns include-aware query assembly and callsite resolution",
+  );
+  assert(
+    requestContextSource.includes("normalizeAnalysisBridgeHostContext")
+      && requestContextSource.includes("bridgeAncestorEdgesByFileId")
+      && requestContextSource.includes("bridgeVisiblePrefixLinesByFileId")
+      && requestContextSource.includes("bridgeFileDistanceByFileId")
+      && requestContextSource.includes("isBridgeAncestorFile(candidateFileId)"),
+    "request-context.ts must derive bridge ancestor edge, prefix visibility, and distance metadata from host bridge overlays",
+  );
+  assert(
+    symbolVisibilitySource.includes("isSymbolVisibleInRequestContext")
+      && symbolVisibilitySource.includes("isDeclarationLineVisibleInRequestContext")
+      && symbolVisibilitySource.includes("getBridgeVisiblePrefixLinesForFile")
+      && symbolVisibilitySource.includes("getSymbolVisibilityBucket"),
+    "symbol-visibility.ts must expose shared bridge-aware declaration visibility and ranking helpers",
+  );
+  assert(
+    completionResolverSource.includes("isSymbolVisibleInRequestContext")
+      && completionResolverSource.includes("getSymbolVisibilityBucket")
+      && completionResolverSource.includes("collectDirectiveCandidates(engine")
+      && completionResolverSource.includes("collectTypeCandidates(engine"),
+    "completion-resolver.ts must consume the shared bridge-aware visibility contract instead of raw include membership only",
   );
   assert(
     callableRankingCoreSource.includes("function buildCallableRankResult(")
@@ -754,6 +785,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("renderAnalysisBridgeControls")
+      && bootstrapHighlightUiSource.includes("ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE")
       && bootstrapHighlightUiSource.includes("highlightSettingsTabAnalyzerEl")
       && bootstrapHighlightUiSource.includes("highlightSettingsPanelAnalyzerEl")
       && bootstrapHighlightUiSource.includes("onSelectBridgeHost")
@@ -780,6 +812,8 @@ async function verifyRuntimeSource(repoRoot) {
       && i18nSource.includes("\"interactive.progressive.status.precise\"")
       && i18nSource.includes("\"layout.highlightSettings.tabs.analyzer\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.host.title\"")
+      && i18nSource.includes("\"layout.highlightSettings.analyzer.program.all\"")
+      && i18nSource.includes("\"layout.highlightSettings.analyzer.summary.boundAll\"")
       && bootstrapSource.includes("renderLoadingLabelContent")
       && bootstrapSource.includes("createHighlightPreprocessController")
       && bootstrapSource.includes("resolveBootstrapRouting")
@@ -838,11 +872,37 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapAnalysisContextBridgeSource.includes("resolveAnalysisBridgeOverlaySignature")
       && bootstrapAnalysisContextBridgeSource.includes("isStrictAnalysisBridgeReady")
       && bootstrapAnalysisContextBridgeSource.includes("refreshAnalysisBridgeState")
+      && bootstrapAnalysisContextBridgeSource.includes("collectRecursiveIncludeTargets")
+      && bootstrapAnalysisContextBridgeSource.includes("collectBridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeSource.includes("collectCommonShortestAutoBridgeSignatures")
+      && bootstrapAnalysisContextBridgeSource.includes("selectAutoBridgeCandidates")
+      && bootstrapAnalysisContextBridgeSource.includes("buildCollapsedCommonBridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeSource.includes("shortestChainSignatureKeys")
+      && bootstrapAnalysisContextBridgeSource.includes("hostProgramResolution = \"auto\"")
+      && bootstrapAnalysisContextBridgeSource.includes("strictReady = false")
       && bootstrapAnalysisContextBridgeSource.includes("hostProgramResolution")
+      && bootstrapAnalysisContextBridgeSource.includes("includeAllHostPrograms")
+      && bootstrapAnalysisContextBridgeSource.includes("hostProgramBlockIds")
       && bootstrapAnalysisContextBridgeSource.includes("manualExtraFileIds")
-      && bootstrapAnalysisContextBridgeSource.includes("hostContext: {")
+      && bootstrapAnalysisContextBridgeSource.includes("bridgeIncludeChains")
+      && bootstrapAnalysisContextBridgeSource.includes("includeLine")
+      && bootstrapAnalysisContextBridgeSource.includes("hostContext: normalizeAnalysisBridgeHostContext({")
       && bootstrapAnalysisContextBridgeSource.includes("mode: \"host-bridge\""),
     "analysis-context-bridge.ts must own host/pass bridge derivation, overlay shaping, and persisted bridge-state resolution",
+  );
+  assert(
+    analysisBridgeHostContextSource.includes("normalizeAnalysisBridgeHostContext")
+      && analysisBridgeHostContextSource.includes("normalizeAnalysisBridgeIncludeChains")
+      && analysisBridgeHostContextSource.includes("bridgeIncludeChains")
+      && analysisBridgeHostContextSource.includes("includeLine"),
+    "analysis-bridge-host-context.ts must own the shared bridge hostContext shape and normalization",
+  );
+  assert(
+    i18nSource.includes("layout.highlightSettings.analyzer.summary.boundAutoShared")
+      && i18nSource.includes("layout.highlightSettings.analyzer.program.autoValueShared")
+      && bootstrapHighlightUiSource.includes("boundAutoShared")
+      && bootstrapHighlightUiSource.includes("autoValueShared"),
+    "analyzer bridge UI must expose shared auto-context copy when auto inference collapses equivalent host blocks",
   );
   assert(
     bootstrapPreprocessOverlayStateSource.includes("buildPreciseInteractiveDecision")

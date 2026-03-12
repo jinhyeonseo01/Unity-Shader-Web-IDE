@@ -9,6 +9,12 @@ import {
 } from "../state/virtual-workspace-state";
 import { normalizeIncludeLiteral } from "../worker/include-graph-utils";
 import type {
+  AnalysisBridgeHostContext,
+  AnalysisBridgeIncludeChain,
+  AnalysisBridgeIncludeChainEdge,
+} from "../shared/analysis-bridge-host-context";
+import { normalizeAnalysisBridgeHostContext } from "../shared/analysis-bridge-host-context";
+import type {
   AnalysisBridgeHostProgramResolution,
   AnalysisBridgeOption,
   AnalysisBridgeProgramOption,
@@ -19,6 +25,18 @@ import type {
 
 type LoadFilePayload = (fileId: string) => Promise<ViewerV2FilePayload>;
 
+type DirectIncludeEdge = AnalysisBridgeIncludeChainEdge;
+
+type BlockBridgeCandidate = {
+  block: ViewerV2BlockMapEntry;
+  directTargets: string[];
+  closure: string[];
+  includeChains: AnalysisBridgeIncludeChain[];
+  chainSignatureKeys: string[];
+  shortestChainSignatureKeys: string[];
+  shortestChainLength: number;
+};
+
 const ANALYSIS_BRIDGE_HLSL_EXTENSIONS = new Set([".hlsl", ".hlsli", ".cginc"]);
 
 function normalizeAnalysisBridgeSettings(
@@ -27,6 +45,7 @@ function normalizeAnalysisBridgeSettings(
   return {
     hostShaderFileId: String(settings?.hostShaderFileId || "").trim() || null,
     hostProgramBlockId: String(settings?.hostProgramBlockId || "").trim() || null,
+    includeAllHostPrograms: !!settings?.includeAllHostPrograms,
     manualExtraFileIds: [...new Set(
       (Array.isArray(settings?.manualExtraFileIds) ? settings?.manualExtraFileIds : [])
         .map((fileId) => String(fileId || "").trim())
@@ -39,12 +58,16 @@ export function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
   return {
     hostShaderFileId: null,
     hostProgramBlockId: null,
+    includeAllHostPrograms: false,
     manualExtraFileIds: [],
   };
 }
 
 export function isAnalysisBridgeSettingsEmpty(settings: AnalysisBridgeSettings | null | undefined): boolean {
-  return !settings?.hostShaderFileId && !settings?.hostProgramBlockId && (settings?.manualExtraFileIds.length || 0) === 0;
+  return !settings?.hostShaderFileId
+    && !settings?.hostProgramBlockId
+    && !settings?.includeAllHostPrograms
+    && (settings?.manualExtraFileIds.length || 0) === 0;
 }
 
 export function resolveAnalysisBridgeSettings(
@@ -96,22 +119,99 @@ function collectManualCandidates(state: RuntimeState, ownerFileId: string): Anal
   return [...out.values()].sort((left, right) => left.displayPath.localeCompare(right.displayPath, "en", { sensitivity: "base" }));
 }
 
-function collectTransitiveIncludeTargets(
-  includeTargetsBySource: Map<string, Set<string>>,
-  rootFileId: string,
+function extractDirectIncludeEdgesFromSource(
+  state: RuntimeState,
+  sourceFileId: string,
+  source: string,
+  lineOffset = 0,
+): DirectIncludeEdge[] {
+  const out: DirectIncludeEdge[] = [];
+  for (const [index, rawLine] of String(source || "").replace(/\r\n/g, "\n").split("\n").entries()) {
+    const match = /^\s*#\s*(include|include_with_pragmas)\s+(?:"([^"]+)"|<([^>]+)>)/.exec(rawLine);
+    if (!match) continue;
+    const targetFileId = resolveIncludeTargetForLiteral(state, sourceFileId, match[2] || match[3] || "");
+    if (!targetFileId || targetFileId === sourceFileId) continue;
+    out.push({
+      ancestorFileId: sourceFileId,
+      childFileId: targetFileId,
+      includeLine: lineOffset + index + 1,
+    });
+  }
+  return out;
+}
+
+function extractDirectIncludeTargetsFromSource(
+  state: RuntimeState,
+  sourceFileId: string,
+  source: string,
 ): string[] {
+  return [...new Set(
+    extractDirectIncludeEdgesFromSource(state, sourceFileId, source)
+      .map((edge) => edge.childFileId),
+  )];
+}
+
+function collectKnownDirectIncludeTargets(
+  state: RuntimeState,
+  fileId: string,
+): string[] {
+  return [...new Set(
+    [...(state.includeTargetsBySource.get(fileId) || [])]
+      .map((candidate) => String(candidate || "").trim())
+      .filter(Boolean),
+  )];
+}
+
+async function collectRecursiveIncludeTargets(
+  state: RuntimeState,
+  rootFileIds: string[],
+  loadFilePayload: LoadFilePayload,
+): Promise<string[]> {
   const out = new Set<string>();
-  const queue = [...(includeTargetsBySource.get(rootFileId) || [])];
+  const queue = [...new Set(
+    rootFileIds
+      .map((candidate) => String(candidate || "").trim())
+      .filter(Boolean),
+  )];
+  const directTargetsByFileId = new Map<string, Promise<string[]>>();
+
+  const resolveDirectTargets = (fileId: string): Promise<string[]> => {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId) {
+      return Promise.resolve([]);
+    }
+    const cached = directTargetsByFileId.get(normalizedFileId);
+    if (cached) {
+      return cached;
+    }
+    const pending = (async () => {
+      const directTargets = new Set<string>(collectKnownDirectIncludeTargets(state, normalizedFileId));
+      try {
+        const payload = await loadFilePayload(normalizedFileId);
+        for (const candidate of extractDirectIncludeTargetsFromSource(state, normalizedFileId, payload.source)) {
+          directTargets.add(candidate);
+        }
+      } catch {
+        // Fall back to manifest-known edges when payload loading is unavailable.
+      }
+      return [...directTargets];
+    })();
+    directTargetsByFileId.set(normalizedFileId, pending);
+    return pending;
+  };
+
   while (queue.length > 0) {
     const next = String(queue.shift() || "").trim();
     if (!next || out.has(next)) continue;
     out.add(next);
-    const children = includeTargetsBySource.get(next);
-    if (!children) continue;
+    const children = await resolveDirectTargets(next);
     for (const child of children) {
-      queue.push(child);
+      if (!out.has(child)) {
+        queue.push(child);
+      }
     }
   }
+
   return [...out];
 }
 
@@ -219,21 +319,264 @@ function extractBlockSourceLines(source: string, block: ViewerV2BlockMapEntry): 
   return lines.slice(Math.max(0, block.contentStartLine - 1), Math.max(block.contentStartLine - 1, block.contentEndLine));
 }
 
-function collectBlockDirectIncludeTargets(
+function extractBlockDirectIncludeEdges(
   state: RuntimeState,
   hostFileId: string,
   source: string,
   block: ViewerV2BlockMapEntry,
-): string[] {
-  const out = new Set<string>();
-  for (const line of extractBlockSourceLines(source, block)) {
-    const match = /^\s*#\s*(include|include_with_pragmas)\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
-    if (!match) continue;
-    const targetFileId = resolveIncludeTargetForLiteral(state, hostFileId, match[2] || match[3] || "");
-    if (!targetFileId || targetFileId === hostFileId) continue;
-    out.add(targetFileId);
+): DirectIncludeEdge[] {
+  const blockSource = extractBlockSourceLines(source, block).join("\n");
+  return extractDirectIncludeEdgesFromSource(
+    state,
+    hostFileId,
+    blockSource,
+    Math.max(0, block.contentStartLine - 1),
+  );
+}
+
+async function collectBridgeIncludeChains(
+  state: RuntimeState,
+  rootEdges: DirectIncludeEdge[],
+  ownerFileId: string,
+  loadFilePayload: LoadFilePayload,
+): Promise<AnalysisBridgeIncludeChainEdge[][]> {
+  const directEdgesByFileId = new Map<string, Promise<DirectIncludeEdge[]>>();
+
+  const resolveDirectEdges = (fileId: string): Promise<DirectIncludeEdge[]> => {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId) {
+      return Promise.resolve([]);
+    }
+    const cached = directEdgesByFileId.get(normalizedFileId);
+    if (cached) {
+      return cached;
+    }
+    const pending = (async () => {
+      try {
+        const payload = await loadFilePayload(normalizedFileId);
+        return extractDirectIncludeEdgesFromSource(state, normalizedFileId, payload.source);
+      } catch {
+        return [];
+      }
+    })();
+    directEdgesByFileId.set(normalizedFileId, pending);
+    return pending;
+  };
+
+  const out: AnalysisBridgeIncludeChainEdge[][] = [];
+  const visit = async (
+    edge: DirectIncludeEdge,
+    path: AnalysisBridgeIncludeChainEdge[],
+    seen: Set<string>,
+  ): Promise<void> => {
+    const nextPath = [...path, edge];
+    if (edge.childFileId === ownerFileId) {
+      out.push(nextPath);
+      return;
+    }
+    if (seen.has(edge.childFileId)) {
+      return;
+    }
+    const nextSeen = new Set(seen);
+    nextSeen.add(edge.childFileId);
+    for (const childEdge of await resolveDirectEdges(edge.childFileId)) {
+      await visit(childEdge, nextPath, nextSeen);
+    }
+  };
+
+  for (const rootEdge of rootEdges) {
+    await visit(rootEdge, [], new Set<string>([rootEdge.ancestorFileId]));
   }
-  return [...out];
+  return out;
+}
+
+async function buildBlockBridgeCandidate(
+  state: RuntimeState,
+  hostFileId: string,
+  ownerFileId: string,
+  source: string,
+  block: ViewerV2BlockMapEntry,
+  loadFilePayload: LoadFilePayload,
+): Promise<BlockBridgeCandidate> {
+  const directEdges = extractBlockDirectIncludeEdges(state, hostFileId, source, block);
+  const directTargets = [...new Set(directEdges.map((edge) => edge.childFileId))];
+  const closure = await collectRecursiveIncludeTargets(state, directTargets, loadFilePayload);
+  const includeChains = (await collectBridgeIncludeChains(state, directEdges, ownerFileId, loadFilePayload))
+    .map((edges) => ({
+      blockId: block.blockId,
+      edges,
+    }));
+  const chainSignatureKeys = [...new Set(
+    includeChains
+      .map((chain) => chain.edges.map((edge) => `${edge.ancestorFileId}>${edge.childFileId}`).join("|"))
+      .filter(Boolean),
+  )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+  const shortestChainLength = includeChains.length > 0
+    ? Math.min(...includeChains.map((chain) => chain.edges.length || Number.MAX_SAFE_INTEGER))
+    : Number.MAX_SAFE_INTEGER;
+  const shortestChainSignatureKeys = [...new Set(
+    includeChains
+      .filter((chain) => chain.edges.length === shortestChainLength)
+      .map((chain) => chain.edges.map((edge) => `${edge.ancestorFileId}>${edge.childFileId}`).join("|"))
+      .filter(Boolean),
+  )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+  return {
+    block,
+    directTargets,
+    closure,
+    includeChains,
+    chainSignatureKeys,
+    shortestChainSignatureKeys,
+    shortestChainLength,
+  };
+}
+
+function intersectStringArrays(values: readonly string[][]): string[] {
+  if (values.length === 0) {
+    return [];
+  }
+  let current = new Set(values[0] || []);
+  for (const candidates of values.slice(1)) {
+    const next = new Set<string>();
+    for (const candidate of candidates || []) {
+      if (current.has(candidate)) {
+        next.add(candidate);
+      }
+    }
+    current = next;
+  }
+  return [...current].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+}
+
+function unionStringArrays(values: readonly string[][]): string[] {
+  return [...new Set(values.flat().map((candidate) => String(candidate || "").trim()).filter(Boolean))]
+    .sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+}
+
+function getBlockBridgeCandidateRank(
+  ownerFileId: string,
+  candidate: BlockBridgeCandidate,
+): readonly [number, number, number, number, string] {
+  const directMatch = candidate.directTargets.includes(ownerFileId) ? 1 : 0;
+  const chainMatch = candidate.includeChains.length > 0 ? 1 : 0;
+  const closureMatch = candidate.closure.includes(ownerFileId) ? 1 : 0;
+  const shortestChainLength = Number.isFinite(candidate.shortestChainLength)
+    ? candidate.shortestChainLength
+    : Number.MAX_SAFE_INTEGER;
+  return [
+    directMatch,
+    chainMatch,
+    closureMatch,
+    -shortestChainLength,
+    candidate.shortestChainSignatureKeys[0] || candidate.chainSignatureKeys[0] || candidate.block.blockId,
+  ];
+}
+
+function hasSameStructuralBlockBridgeRank(
+  ownerFileId: string,
+  left: BlockBridgeCandidate,
+  right: BlockBridgeCandidate,
+): boolean {
+  const leftRank = getBlockBridgeCandidateRank(ownerFileId, left);
+  const rightRank = getBlockBridgeCandidateRank(ownerFileId, right);
+  for (let index = 0; index < leftRank.length - 1; index += 1) {
+    if (leftRank[index] !== rightRank[index]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function compareBlockBridgeCandidates(
+  ownerFileId: string,
+  left: BlockBridgeCandidate,
+  right: BlockBridgeCandidate,
+): number {
+  const leftRank = getBlockBridgeCandidateRank(ownerFileId, left);
+  const rightRank = getBlockBridgeCandidateRank(ownerFileId, right);
+  for (let index = 0; index < leftRank.length - 1; index += 1) {
+    const diff = Number(rightRank[index]) - Number(leftRank[index]);
+    if (diff !== 0) {
+      return diff;
+    }
+  }
+  return String(leftRank[leftRank.length - 1]).localeCompare(
+    String(rightRank[rightRank.length - 1]),
+    "en",
+    { sensitivity: "base" },
+  );
+}
+
+function collectCommonShortestAutoBridgeSignatures(
+  candidates: readonly BlockBridgeCandidate[],
+): string[] {
+  if (candidates.length === 0) {
+    return [];
+  }
+  let common = new Set(candidates[0]?.shortestChainSignatureKeys || []);
+  for (const candidate of candidates.slice(1)) {
+    const next = new Set<string>();
+    const candidateKeys = new Set(candidate.shortestChainSignatureKeys);
+    for (const key of common) {
+      if (candidateKeys.has(key)) {
+        next.add(key);
+      }
+    }
+    common = next;
+    if (common.size === 0) {
+      return [];
+    }
+  }
+  return [...common].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+}
+
+function selectAutoBridgeCandidates(
+  ownerFileId: string,
+  candidates: readonly BlockBridgeCandidate[],
+): BlockBridgeCandidate[] {
+  const ranked = [...candidates].sort((left, right) => compareBlockBridgeCandidates(ownerFileId, left, right));
+  if (ranked.length === 0) {
+    return [];
+  }
+  const best = ranked[0];
+  const tiedBest = ranked.filter((candidate) => hasSameStructuralBlockBridgeRank(ownerFileId, candidate, best));
+  if (tiedBest.length === 1) {
+    return tiedBest;
+  }
+  return collectCommonShortestAutoBridgeSignatures(tiedBest).length > 0 ? tiedBest : [];
+}
+
+function buildCollapsedCommonBridgeIncludeChains(
+  candidates: readonly BlockBridgeCandidate[],
+): AnalysisBridgeIncludeChain[] {
+  const commonShortestSignatures = new Set(collectCommonShortestAutoBridgeSignatures(candidates));
+  if (commonShortestSignatures.size === 0) {
+    return [];
+  }
+  const bySignature = new Map<string, AnalysisBridgeIncludeChain["edges"][]>();
+  for (const candidate of candidates) {
+    for (const chain of candidate.includeChains) {
+      const signature = chain.edges.map((edge) => `${edge.ancestorFileId}>${edge.childFileId}`).join("|");
+      if (!signature || !commonShortestSignatures.has(signature)) continue;
+      const entries = bySignature.get(signature) || [];
+      entries.push(chain.edges);
+      bySignature.set(signature, entries);
+    }
+  }
+  return [...bySignature.entries()]
+    .sort((left, right) => left[0].localeCompare(right[0], "en", { sensitivity: "base" }))
+    .map(([, chains]) => {
+      const template = chains[0] || [];
+      return {
+        blockId: null,
+        edges: template.map((edge, index) => ({
+          ancestorFileId: edge.ancestorFileId,
+          childFileId: edge.childFileId,
+          includeLine: Math.min(...chains.map((chain) => chain[index]?.includeLine || edge.includeLine)),
+        })),
+      };
+    })
+    .filter((chain) => chain.edges.length > 0);
 }
 
 function buildBridgeProgramLabel(block: ViewerV2BlockMapEntry): string {
@@ -310,6 +653,7 @@ function buildReadOnlyBridgeState(
     hostShaderFileId: null,
     hostShaderDisplayPath: null,
     hostProgramBlockId: null,
+    hostProgramBlockIds: [],
     hostProgramOptions: [],
     hostProgramResolution: "none",
     strictReady: true,
@@ -317,6 +661,7 @@ function buildReadOnlyBridgeState(
     overlaySignature: "none",
     derivedReachableFileIds: [],
     derivedMacroNames: [],
+    bridgeIncludeChains: [],
     dependencyFileIds: [],
   };
 }
@@ -400,6 +745,7 @@ export async function refreshAnalysisBridgeState(
   const programOptions: AnalysisBridgeProgramOption[] = [];
   let hostProgramResolution: AnalysisBridgeHostProgramResolution = "none";
   let selectedProgramBlockId: string | null = null;
+  let selectedProgramBlockIds: string[] = [];
   let derivedReachableFileIds = [...manualExtraFileIds];
   let derivedMacroNames: string[] = [];
   let strictReady = true;
@@ -409,39 +755,51 @@ export async function refreshAnalysisBridgeState(
     dependencyFileIds.add(selectedHostShaderFileId);
     try {
       const hostPayload = await loadFilePayload(selectedHostShaderFileId);
-      const blockCandidates = hostPayload.blockMap
-        .filter((block) => block.kind === "embedded-hlsl")
-        .map((block) => {
-          const directTargets = collectBlockDirectIncludeTargets(state, selectedHostShaderFileId, hostPayload.source, block);
-          const closure = new Set<string>(directTargets);
-          for (const targetFileId of directTargets) {
-            for (const transitive of collectTransitiveIncludeTargets(state.includeTargetsBySource, targetFileId)) {
-              closure.add(transitive);
-            }
-          }
-          return {
+      const blockCandidates = (await Promise.all(
+        hostPayload.blockMap
+          .filter((block) => block.kind === "embedded-hlsl")
+          .map((block) => buildBlockBridgeCandidate(
+            state,
+            selectedHostShaderFileId,
+            normalizedFileId,
+            hostPayload.source,
             block,
-            directTargets,
-            closure: [...closure],
-          };
-        })
-        .filter((candidate) => candidate.directTargets.includes(normalizedFileId) || candidate.closure.includes(normalizedFileId));
+            loadFilePayload,
+          )),
+      ))
+        .filter((candidate) => (
+          candidate.directTargets.includes(normalizedFileId)
+          || candidate.closure.includes(normalizedFileId)
+          || candidate.includeChains.length > 0
+        ))
+        .sort((left, right) => compareBlockBridgeCandidates(normalizedFileId, left, right));
       for (const candidate of blockCandidates) {
         programOptions.push({
           blockId: candidate.block.blockId,
           label: buildBridgeProgramLabel(candidate.block),
         });
       }
+      const includeAllHostPrograms = settings.includeAllHostPrograms && blockCandidates.length > 0;
       const manualProgramBlockId = settings.hostProgramBlockId
         && blockCandidates.some((candidate) => candidate.block.blockId === settings.hostProgramBlockId)
         ? settings.hostProgramBlockId
         : null;
-      if (manualProgramBlockId) {
+      const autoCandidates = selectAutoBridgeCandidates(normalizedFileId, blockCandidates);
+      if (includeAllHostPrograms) {
+        hostProgramResolution = "all";
+        selectedProgramBlockIds = blockCandidates.map((candidate) => candidate.block.blockId);
+      } else if (manualProgramBlockId) {
         hostProgramResolution = "manual";
         selectedProgramBlockId = manualProgramBlockId;
-      } else if (blockCandidates.length === 1) {
+        selectedProgramBlockIds = [manualProgramBlockId];
+      } else if (autoCandidates.length === 1) {
         hostProgramResolution = "auto";
-        selectedProgramBlockId = blockCandidates[0]?.block.blockId || null;
+        selectedProgramBlockId = autoCandidates[0]?.block.blockId || null;
+        selectedProgramBlockIds = selectedProgramBlockId ? [selectedProgramBlockId] : [];
+      } else if (autoCandidates.length > 1) {
+        hostProgramResolution = "auto";
+        selectedProgramBlockIds = autoCandidates.map((candidate) => candidate.block.blockId);
+        strictReady = false;
       } else if (blockCandidates.length > 1) {
         hostProgramResolution = "ambiguous";
         strictReady = false;
@@ -449,21 +807,95 @@ export async function refreshAnalysisBridgeState(
         hostProgramResolution = "none";
         strictReady = false;
       }
-      const selectedBlock = selectedProgramBlockId
-        ? blockCandidates.find((candidate) => candidate.block.blockId === selectedProgramBlockId) || null
-        : null;
-      if (selectedBlock) {
-        for (const targetFileId of selectedBlock.closure) {
-          if (targetFileId && targetFileId !== normalizedFileId) {
-            dependencyFileIds.add(targetFileId);
-          }
-        }
-        derivedReachableFileIds = [...new Set(
-          [...selectedBlock.closure, ...manualExtraFileIds]
+      const selectedBlocks = selectedProgramBlockIds.length > 0
+        ? blockCandidates.filter((candidate) => selectedProgramBlockIds.includes(candidate.block.blockId))
+        : [];
+      if (selectedBlocks.length > 0) {
+        const useSharedAutoContext = hostProgramResolution === "auto" && selectedBlocks.length > 1;
+        const derivedTargets = new Set<string>(manualExtraFileIds);
+        const bridgeIncludeChains: AnalysisBridgeIncludeChain[] = useSharedAutoContext
+          ? buildCollapsedCommonBridgeIncludeChains(selectedBlocks)
+          : [];
+        const blockClosureLists = selectedBlocks.map((selectedBlock) =>
+          selectedBlock.closure
             .map((targetFileId) => String(targetFileId || "").trim())
             .filter((targetFileId) => !!targetFileId && targetFileId !== normalizedFileId),
-        )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
-        derivedMacroNames = extractBlockMacros(hostPayload.source, selectedBlock.block);
+        );
+        const blockMacroLists = selectedBlocks.map((selectedBlock) => extractBlockMacros(hostPayload.source, selectedBlock.block));
+        const derivedBlockTargets = useSharedAutoContext
+          ? intersectStringArrays(blockClosureLists)
+          : unionStringArrays(blockClosureLists);
+        const derivedBlockMacros = useSharedAutoContext
+          ? intersectStringArrays(blockMacroLists)
+          : unionStringArrays(blockMacroLists);
+        for (const selectedBlock of selectedBlocks) {
+          for (const targetFileId of selectedBlock.closure) {
+            if (targetFileId && targetFileId !== normalizedFileId) {
+              dependencyFileIds.add(targetFileId);
+            }
+          }
+          for (const chain of selectedBlock.includeChains) {
+            if (!useSharedAutoContext) {
+              bridgeIncludeChains.push(chain);
+            }
+            for (const edge of chain.edges) {
+              dependencyFileIds.add(edge.ancestorFileId);
+              dependencyFileIds.add(edge.childFileId);
+            }
+          }
+        }
+        for (const targetFileId of derivedBlockTargets) {
+          derivedTargets.add(targetFileId);
+        }
+        derivedReachableFileIds = [...derivedTargets]
+          .map((targetFileId) => String(targetFileId || "").trim())
+          .filter((targetFileId) => !!targetFileId && targetFileId !== normalizedFileId)
+          .sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+        derivedMacroNames = normalizeMacroNames(derivedBlockMacros);
+        const hostContext = normalizeAnalysisBridgeHostContext({
+          mode: "host-bridge",
+          ownerFileId: normalizedFileId,
+          hostShaderFileId: selectedHostShaderFileId,
+          hostProgramBlockId: selectedProgramBlockId,
+          hostProgramBlockIds: selectedProgramBlockIds,
+          hostProgramResolution,
+          includeAllHostPrograms: hostProgramResolution === "all",
+          manualExtraFileIds,
+          bridgeIncludeChains,
+        });
+        const overlay: ViewerV2AnalysisContextOverlay = {
+          hostContext,
+          extraReachableFileIds: derivedReachableFileIds,
+          extraMacros: derivedMacroNames,
+        };
+        const resolved: AnalysisBridgeResolvedState = {
+          ownerFileId: normalizedFileId,
+          applicable: true,
+          readOnlyReason: null,
+          settings: {
+            hostShaderFileId: selectedHostShaderFileId,
+            hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
+            includeAllHostPrograms: hostProgramResolution === "all",
+            manualExtraFileIds,
+          },
+          hostCandidates,
+          manualCandidates,
+          hostShaderFileId: selectedHostShaderFileId,
+          hostShaderDisplayPath: selectedHostDisplayPath,
+          hostProgramBlockId: selectedProgramBlockId,
+          hostProgramBlockIds: selectedProgramBlockIds,
+          hostProgramOptions: programOptions,
+          hostProgramResolution,
+          strictReady,
+          overlay,
+          overlaySignature: buildOverlaySignature(overlay),
+          derivedReachableFileIds,
+          derivedMacroNames,
+          bridgeIncludeChains: hostContext?.bridgeIncludeChains || [],
+          dependencyFileIds: [...dependencyFileIds].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" })),
+        };
+        state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
+        return resolved;
       }
     } catch {
       strictReady = false;
@@ -477,14 +909,17 @@ export async function refreshAnalysisBridgeState(
     || manualExtraFileIds.length > 0
   )
     ? {
-        hostContext: {
+        hostContext: normalizeAnalysisBridgeHostContext({
           mode: "host-bridge",
           ownerFileId: normalizedFileId,
           hostShaderFileId: selectedHostShaderFileId,
           hostProgramBlockId: selectedProgramBlockId,
+          hostProgramBlockIds: selectedProgramBlockIds,
           hostProgramResolution,
+          includeAllHostPrograms: hostProgramResolution === "all",
           manualExtraFileIds,
-        },
+          bridgeIncludeChains: [],
+        }),
         extraReachableFileIds: derivedReachableFileIds,
         extraMacros: derivedMacroNames,
       }
@@ -497,6 +932,7 @@ export async function refreshAnalysisBridgeState(
     settings: {
       hostShaderFileId: selectedHostShaderFileId,
       hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
+      includeAllHostPrograms: hostProgramResolution === "all",
       manualExtraFileIds,
     },
     hostCandidates,
@@ -504,6 +940,7 @@ export async function refreshAnalysisBridgeState(
     hostShaderFileId: selectedHostShaderFileId,
     hostShaderDisplayPath: selectedHostDisplayPath,
     hostProgramBlockId: selectedProgramBlockId,
+    hostProgramBlockIds: selectedProgramBlockIds,
     hostProgramOptions: programOptions,
     hostProgramResolution,
     strictReady,
@@ -511,6 +948,7 @@ export async function refreshAnalysisBridgeState(
     overlaySignature: buildOverlaySignature(overlay),
     derivedReachableFileIds,
     derivedMacroNames,
+    bridgeIncludeChains: [],
     dependencyFileIds: [...dependencyFileIds].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" })),
   };
   state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);

@@ -8,7 +8,13 @@ import { IndexStore } from "../index-store";
 import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
 import type { DocumentIndex } from "../types";
 import { normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
-import { isBuiltinSymbol, isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
+import {
+  getBridgeFileDistance,
+  getSymbolVisibilityBucket,
+  isBuiltinSymbol,
+  isSymbolActive,
+  isSymbolVisibleInRequestContext,
+} from "./symbol-visibility";
 import type { RequestControl } from "../request-control";
 import {
   createIntelliSenseRequestContext,
@@ -124,27 +130,22 @@ function filterPrimaryTargetCandidates(
 
 function sortPrimaryTargetCandidates(
   symbols: ViewerV2Symbol[],
-  currentFileId: string,
-  includeTargets: ReadonlySet<string>,
+  context: IntelliSenseRequestContext,
   currentLine: number,
 ): ViewerV2Symbol[] {
-  const rank = (symbol: ViewerV2Symbol): [number, number, number, number, number, string] => {
+  const rank = (symbol: ViewerV2Symbol): [number, number, number, number, number, number, string] => {
     const callablePenalty = isCallableSymbol(symbol) ? 0 : 1;
     const intrinsicPenalty = isBuiltinIntrinsicSymbol(symbol) ? 2 : (symbol.kind === "intrinsic" ? 1 : 0);
     const signaturePenalty = /\.\.\./.test(String(symbol.signature || "")) ? 1 : 0;
-    const localityPenalty = symbol.fileId === "__builtin__"
-      ? 3
-      : symbol.fileId === currentFileId
-        ? 0
-        : includeTargets.has(symbol.fileId)
-          ? 1
-          : 2;
+    const localityPenalty = getSymbolVisibilityBucket(symbol, context);
+    const bridgeDistance = getBridgeFileDistance(context, symbol.fileId) ?? Number.MAX_SAFE_INTEGER;
     const lineDistance = Math.abs((symbol.range?.start?.line || 1) - currentLine);
     return [
       callablePenalty,
       intrinsicPenalty,
       signaturePenalty,
       localityPenalty,
+      bridgeDistance,
       lineDistance,
       symbol.symbolId,
     ];
@@ -157,7 +158,8 @@ function sortPrimaryTargetCandidates(
     if (ar[2] !== br[2]) return ar[2] - br[2];
     if (ar[3] !== br[3]) return ar[3] - br[3];
     if (ar[4] !== br[4]) return ar[4] - br[4];
-    return ar[5].localeCompare(br[5]);
+    if (ar[5] !== br[5]) return ar[5] - br[5];
+    return ar[6].localeCompare(br[6]);
   });
 }
 
@@ -459,11 +461,11 @@ function buildInteractiveQuerySession(
     const local = doc.symbols.filter((symbol) => symbol.kind === "function" && symbol.name === resolvedCall.name);
     const overlay = (overlaySymbolsByName.get(resolvedCall.name) || [])
       .filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic")
-      .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol));
+      .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol));
     const project = store.getProjectSymbolsByName(resolvedCall.name)
       .filter((symbol) => (
         (symbol.kind === "function" || symbol.kind === "intrinsic")
-        && isSymbolVisibleInIncludeTargets(symbol, includeTargets)
+        && isSymbolVisibleInRequestContext(symbol, requestContext)
         && isSymbolActive(symbol)
       ));
     const candidates = dedupeBySignature([...local.filter(isSymbolActive), ...overlay, ...project]);
@@ -534,8 +536,7 @@ function buildInteractiveQuerySession(
           resolveMemberCandidates(position, context.memberExpression, wordInfo.word),
           context.kind,
         ),
-        fileId,
-        includeTargets,
+        requestContext,
         position.line,
       );
       const symbol = ordered[0] || null;
@@ -572,8 +573,7 @@ function buildInteractiveQuerySession(
 
     const ordered = sortPrimaryTargetCandidates(
       filterPrimaryTargetCandidates(resolveIdentifierCandidates(position, wordInfo.word), context.kind),
-      fileId,
-      includeTargets,
+      requestContext,
       position.line,
     );
     const symbol = ordered[0] || null;
@@ -632,9 +632,9 @@ function buildInteractiveQuerySession(
     const merged = [
       ...doc.symbols.filter((symbol) => symbol.name === word && isSymbolActive(symbol)),
       ...(overlaySymbolsByName.get(word) || [])
-        .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol)),
+        .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
       ...store.getProjectSymbolsByName(word)
-        .filter((symbol) => isSymbolVisibleInIncludeTargets(symbol, includeTargets) && isSymbolActive(symbol)),
+        .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
     ];
     if (binding?.symbolId) {
       const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
@@ -672,8 +672,10 @@ function buildInteractiveQuerySession(
   const toLocations: InteractiveQuerySession["toLocations"] = (symbols, position) => {
     return symbols.map((symbol) => {
       let score = 0;
-      if (symbol.fileId === fileId) score += 1500;
-      else if (includeTargets.has(symbol.fileId)) score += 1000;
+      const visibilityBucket = getSymbolVisibilityBucket(symbol, requestContext);
+      if (visibilityBucket === 0) score += 1800;
+      else if (visibilityBucket < 1000) score += 1400 - visibilityBucket;
+      else if (visibilityBucket === 1000) score += 1000;
       else score += 600;
       if (symbol.fileId === fileId) {
         score += Math.max(0, 600 - Math.abs(symbol.range.start.line - position.line));

@@ -5,6 +5,43 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Strengthened analyzer host/pass auto inference for deep include descendants where best-ranked blocks share only common shortest ancestry rather than identical full chain sets:
+  - `analysis-context-bridge.ts` now keeps `shortestChainSignatureKeys` per block candidate and uses common shortest include-chain signatures, not exact full-chain-set equality, when deciding whether auto inference can collapse multiple best-ranked blocks into one shared bridge context
+  - collapsed shared-auto `bridgeIncludeChains` are now limited to those common shortest chains instead of widening to the union of every candidate chain
+  - this keeps `Lit.shader + auto infer` eligible to bridge deep descendants such as `SpaceTransforms.hlsl` even when individual passes carry extra side chains beyond the common `LitInput -> Core/Input` ancestry
+- Strengthened analyzer host/pass auto inference for deep include descendants without changing LS/schema contracts:
+  - `analysis-context-bridge.ts` now ranks matching embedded-HLSL blocks by include-chain quality instead of treating every multi-match case as immediately ambiguous
+  - when the best-ranked matching blocks are include-chain-equivalent, auto infer now activates a shared common bridge context across that block group instead of forcing manual/all selection
+  - shared auto context stays conservative: it keeps strict readiness off, intersects block-local macros/reachable targets, and collapses bridge include-chain prefix visibility to a common chain instead of widening to explicit `all`
+  - analyzer UI now surfaces that shared auto context through dedicated summary/program copy rather than showing `host only`
+  - `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, and `tools/check-intellisense-v2.mjs` were updated to lock the equivalent-chain auto-infer contract
+- Fixed left-panel list density and popup placement polish without changing runtime contracts:
+  - `src/styles/shader-viewer-v2.css` now forces `.shader-viewer-v2-list` to `align-content: start` with `grid-auto-rows: max-content`, so files/outline rows no longer stretch taller when search results are sparse
+  - the shared loading popup stack is now right-docked inside the IDE shell instead of top-centered, keeping project-symbol/preprocess cards clear of the Monaco hover band and the editor scrollbar gutter
+  - `src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts` now makes hover attached status widgets prefer `BELOW -> ABOVE`, while completion/signature keep `ABOVE -> BELOW`
+  - hover-mode status badge offset is now tuned separately from completion/signature, so the small `빠른 모드` / `정밀 모드` badge no longer sits in the same visual band as the Monaco hover by default
+  - `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and `TODOS.md` were updated to treat the popup-placement tranche as landed rather than deferred
+- Extended the host/pass bridge from flat reachable-file context into include-ancestry-aware visibility:
+  - added shared bridge host-context normalization so `AnalysisContextOverlay.hostContext` can carry `bridgeIncludeChains` with `ancestorFileId -> childFileId -> includeLine` edges
+  - `analysis-context-bridge.ts` now records selected host-block include chains instead of only recursive closure membership
+  - worker request-context now derives bridge ancestor edge maps, visible prefix lines, and bridge distance metadata from those chains
+  - shared symbol visibility/ranking now treats bridge ancestor files differently from plain reachable includes: only declarations/macros before the child include line are visible, and nearer bridge ancestors outrank plain reachable files
+  - `interactive-query-session.ts`, `type-resolver.ts`, and `completion-resolver.ts` now consume that shared bridge-aware visibility contract so hover/definition/references/completion stay aligned on deep include symbols such as ancestor-defined macros
+  - `tools/check-ls-worker.fixture.ts` now covers a synthetic `Host.shader -> LitInput.hlsl -> Core.hlsl -> Input.hlsl -> SpaceTransforms.hlsl` chain and asserts that `UNITY_PREV_MATRIX_M` resolves to the pre-include `Input.hlsl` macro instead of later or plain-reachable homonyms
+  - `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and `TODOS.md` were updated to lock the include-ancestry visibility contract
+- Extended the analyzer host/pass bridge so deeper nested include files can inherit host context more reliably:
+  - `analysis-context-bridge.ts` now recursively traverses nested include payloads when building embedded-HLSL block closures instead of relying only on the current in-memory include graph depth
+  - analyzer bridge settings now persist `includeAllHostPrograms`, and the resolved bridge state now exposes `hostProgramBlockIds` plus `hostProgramResolution = "all"` for explicit all-pass union mode
+  - the analyzer tab now offers `모두 포함으로 취급` in the pass/program selector, unions reachable files and macros across every matching embedded-HLSL block, and summarizes that broader bridge state explicitly in the popover
+  - `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, and `tools/check-intellisense-v2.mjs` were updated to lock the recursive bridge-closure + all-pass contract
+- Validated the strict root-complete split on the canonical localhost repro `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24`:
+  - static sanity stayed green with `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-hlsl-parser.mjs`, and `pnpm -s build`
+  - best-effort hover/highlighting remained fast on the precise lane at about `2.0ms` to `2.2ms`
+  - initial strict definition escalation correctly blocked at `root-precise` while `requiredSourceComplete = false`, with strict root wait around `1237.5ms` to `1248.7ms`
+  - same-session strict continuation later converged through sticky augment reuse, reaching `plannerModeReason = sticky-augment`, `stickyAugmentTargetCount = 52`, and `requiredSourceComplete = true`
+  - after convergence, strict references proceeded with root-ready staging around `246.6ms` to `263.1ms`, total strict staging around `253.6ms` to `270.6ms`, and `references-resolved` around `376.7ms` to `397.7ms` for `46` refs
+  - current-page highlighting stayed correct during the repro; `InputData` and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted
+  - continuity now treats strict root-complete validation as complete and moves the next latency branch to hidden overlay parse/store cost plus remaining queue-pressure reassessment
 - Fixed a best-effort precise bridge-context regression in interactive reads:
   - `preprocess-overlay-state.ts` now builds best-effort precise `analysisOverlay` through `buildBestEffortPreciseAnalysisOverlay(...)` instead of dropping to `null` whenever strict include-subset overlay coverage is still pending
   - already-derived host/pass bridge overlay now stays attached for hover/completion/signature help on the precise lane, while strict include-subset overlay extras remain gated on overlay readiness

@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 48
+spec_version: 51
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -112,16 +112,22 @@ Monaco Main Thread
 - Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
   - `hostShaderFileId`
   - `hostProgramBlockId`
+  - `includeAllHostPrograms`
   - `manualExtraFileIds`
 - `bootstrap/analysis-context-bridge.ts` is the main-thread host/pass bridge builder:
   - collects host `.shader` candidates from generated and virtual-workspace files
-  - auto-infers the matching program block when unique and marks ambiguous host-program resolution otherwise
-  - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass plus manual supplement files
+  - recursively traverses nested include edges from each embedded-HLSL block so deep include files can still be matched back to the selected host/pass
+  - auto-infers the matching program block when unique, and may also auto-activate a shared common bridge context when the best-ranked matching blocks are include-chain-equivalent
+  - exposes an explicit `모두 포함으로 취급` union mode, and marks host-program resolution ambiguous only when auto inference cannot isolate one best-ranked block or one best-ranked block group that still shares common shortest include ancestry to the owner file
+  - preserves selected host-block include ancestry as `bridgeIncludeChains` instead of flattening the bridge to a pure reachable-file set
+  - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass union plus manual supplement files
+  - worker request-context must derive ancestor-prefix visibility and bridge-distance ranking from those include-chain edges so deep include files can still see declarations/macros that appear before the child include line in ancestor files
 - Reuse the standard loading popup for user-triggered highlight-analysis syncs:
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
   - the shared popup should expose animated loading feedback plus a throttled cumulative analysis-step counter while precise highlight analysis is recomputing
   - the shared popup surface is owner-scoped and stack-based: project-symbol hydration and highlight-analysis each own at most one card, cards may coexist, and one owner cannot dismiss another owner's card
+  - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
   - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
@@ -216,7 +222,9 @@ flowchart LR
    - when a standalone `.hlsl` file has a selected host/pass bridge context, those fast/precise interactive reads should still carry the same bridge-derived `analysisOverlay` so hover/F12/references/completion/signature help share one context source of truth
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
    - strict definition/references now require `requiredSourceComplete === true` on the root precise snapshot before they may proceed into overlay/subset preparation
-   - strict root readiness must also honor bridge ambiguity: a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
+   - strict root readiness must also honor bridge ambiguity:
+     - a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
+     - auto-inferred shared multi-block context may still feed best-effort interactive reads, but it must not count as strict-ready unless the user later resolves the block scope explicitly (`manual` or explicit `all`)
    - if strict root continuation reaches no-progress or the strict round cap while `requiredSourceComplete !== true`, the runtime must block navigation instead of continuing with inaccurate strict results
 8. Hidden overlay target materialization is silent by default:
    - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage
@@ -239,6 +247,7 @@ flowchart LR
    - if the precise payload differs, Monaco stores that precise payload as the prepared replay result and retriggers the corresponding Monaco interaction so the visible UI is replaced with the precise result
    - if the precise route cannot be used, Monaco keeps the current fast payload and flips the attached status overlay to `빠른 모드`
 9. Worker payloads remain formatting-neutral; the route/status UI now lives in the repo-owned attached overlay instead of inline fallback note/badge/doc injection.
+   - hover-mode attached status placement should prefer below-first positioning, while completion/signature may keep above-first placement
 10. Final definition navigation must preserve the worker-provided location order for callable callsites; the main thread must not re-rank returned definition locations by generic score/proximity after overload winner selection has already happened in the worker.
 
 ```mermaid
@@ -382,6 +391,10 @@ Interactive overload ranking must recover the enclosing call from the document s
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
 Interactive providers/resolvers may accept `AnalysisContextOverlay` input, but must treat it as request-local analysis context only.
 `AnalysisContextOverlay.hostContext` is now actively used for the first host/pass bridge tranche on standalone `.hlsl` files; it remains runtime-local request/session context and must not turn into a second semantic source outside the overlay path.
+When `analysisOverlay.hostContext.mode === "host-bridge"` and `bridgeIncludeChains` are present, request-context visibility must prefer bridge-aware ancestor prefix rules over plain reachable-file membership:
+  - owner file declarations stay unrestricted
+  - ancestor-file declarations/macros are visible only when their declaration line is earlier than the child include line recorded in the bridge chain
+  - manual supplement files stay supplemental reachable files only and do not gain ancestor-prefix semantics
 Interactive providers/resolvers must return raw semantic data plus route metadata only; user-visible route/status copy is owned by the main-thread attached overlay controller rather than worker payload formatting.
 Completion/Definition/Diagnostics and semantic-token binding classification must share one worker-side request context that bundles the active document, include reachability, include lookup, known-file lookup, reachable open include documents, and identifier resolver state.
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
@@ -588,8 +601,9 @@ Additional internal request payload contracts:
     - `InteractiveMeta = { analysisRoute: "precise" | "fast"; isFallback: boolean; fallbackReason?: "cancelled" | "not-ready" | "error" }`
     - `InteractiveAccuracyHint = InteractiveMeta & { analysisOverlay?: AnalysisContextOverlay | null }`
     - `AnalysisContextOverlay = { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] }`
-  - `analysisOverlay.hostContext` is now populated for the first host/pass bridge tranche with a runtime-local shape:
-    - `{ mode: "host-bridge"; ownerFileId: string; hostShaderFileId: string | null; hostProgramBlockId: string | null; hostProgramResolution: "auto" | "manual" | "ambiguous"; manualExtraFileIds: string[] }`
+- `analysisOverlay.hostContext` is now populated for the first host/pass bridge tranche with a runtime-local shape:
+    - `{ mode: "host-bridge"; ownerFileId: string; hostShaderFileId: string | null; hostProgramBlockId: string | null; hostProgramBlockIds: string[]; hostProgramResolution: "auto" | "manual" | "all" | "ambiguous"; includeAllHostPrograms: boolean; manualExtraFileIds: string[]; bridgeIncludeChains: Array<{ programBlockId: string; edges: Array<{ ancestorFileId: string; childFileId: string; includeLine: number }> }> }`
+    - when `hostProgramResolution === "auto"` and `hostProgramBlockIds.length > 1`, the bridge is using an auto-inferred shared context derived from one best-ranked block group that still shares common shortest include ancestry to the owner file rather than one unique block
 - `applyPrecisePreprocessSnapshot`
   - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot; analysisOverlay?: { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] } | null }`
   - response: `{ ok: true; applied: boolean }`

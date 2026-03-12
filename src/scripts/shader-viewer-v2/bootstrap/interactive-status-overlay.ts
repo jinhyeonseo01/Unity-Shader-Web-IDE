@@ -62,6 +62,17 @@ function getPhaseText(
   );
 }
 
+function getPositionPreferences(
+  state: RuntimeState,
+  kind: ProgressiveInteractiveKind,
+): number[] {
+  const preferences = state.monaco.editor.ContentWidgetPositionPreference;
+  if (kind === "hover") {
+    return [preferences.BELOW, preferences.ABOVE];
+  }
+  return [preferences.ABOVE, preferences.BELOW];
+}
+
 export function createInteractiveStatusOverlayController(
   state: RuntimeState,
   deps: { text: TextFn },
@@ -97,10 +108,9 @@ export function createInteractiveStatusOverlayController(
         getDomNode: () => node,
         getPosition: () => {
           if (!record.position) return null;
-          const preferences = state.monaco.editor.ContentWidgetPositionPreference;
           return {
             position: record.position,
-            preference: [preferences.ABOVE, preferences.BELOW],
+            preference: getPositionPreferences(state, kind),
           };
         },
         allowEditorOverflow: true,

@@ -1176,6 +1176,193 @@ async function testPrimaryTargetSelectionConsistency(): Promise<void> {
   );
 }
 
+async function testBridgeAncestorPrefixVisibility(): Promise<void> {
+  const hostFileId = "Tests/BridgeHost.shader";
+  const litInputFileId = "Tests/LitInput.hlsl";
+  const coreFileId = "Tests/Core.hlsl";
+  const inputFileId = "Tests/Input.hlsl";
+  const instancingFileId = "Tests/UnityInstancing.hlsl";
+  const ownerFileId = "Tests/SpaceTransforms.hlsl";
+  const ownerSource = [
+    "float4 TestBridgeMacro() {",
+    "  return UNITY_PREV_MATRIX_M;",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const config = createConfig({
+    files: [
+      { fileId: hostFileId, language: "shaderlab", lineCount: 40 },
+      { fileId: litInputFileId, language: "hlsl", lineCount: 20 },
+      { fileId: coreFileId, language: "hlsl", lineCount: 30 },
+      { fileId: inputFileId, language: "hlsl", lineCount: 20 },
+      { fileId: instancingFileId, language: "hlsl", lineCount: 20 },
+      { fileId: ownerFileId, language: "hlsl", lineCount: ownerSource.split("\n").length },
+    ],
+    includeGraph: [
+      createIncludeEdge(hostFileId, litInputFileId),
+      createIncludeEdge(litInputFileId, coreFileId),
+      createIncludeEdge(coreFileId, inputFileId),
+      createIncludeEdge(coreFileId, instancingFileId),
+      createIncludeEdge(inputFileId, ownerFileId),
+    ],
+  });
+  const inputMacroPre = createSymbol({
+    fileId: inputFileId,
+    line: 2,
+    name: "UNITY_PREV_MATRIX_M",
+    kind: "macro",
+  });
+  const inputMacroPost = createSymbol({
+    fileId: inputFileId,
+    line: 10,
+    name: "UNITY_PREV_MATRIX_M",
+    kind: "macro",
+  });
+  const instancingMacro = createSymbol({
+    fileId: instancingFileId,
+    line: 4,
+    name: "UNITY_PREV_MATRIX_M",
+    kind: "macro",
+  });
+  config.domains.macro.symbols = [
+    inputMacroPre,
+    inputMacroPost,
+    instancingMacro,
+  ];
+  config.domains.macro.references = [
+    {
+      refId: "ref:BridgeMacro:pre",
+      symbolId: inputMacroPre.symbolId,
+      fileId: "Tests/BridgeMacroRefs.hlsl",
+      name: "UNITY_PREV_MATRIX_M",
+      range: {
+        start: { line: 12, col: 3 },
+        end: { line: 12, col: 22 },
+      },
+      refKind: "read",
+      accessMode: "read",
+    },
+    {
+      refId: "ref:BridgeMacro:post",
+      symbolId: inputMacroPost.symbolId,
+      fileId: "Tests/BridgeMacroRefs.hlsl",
+      name: "UNITY_PREV_MATRIX_M",
+      range: {
+        start: { line: 24, col: 3 },
+        end: { line: 24, col: 22 },
+      },
+      refKind: "read",
+      accessMode: "read",
+    },
+    {
+      refId: "ref:BridgeMacro:instancing",
+      symbolId: instancingMacro.symbolId,
+      fileId: "Tests/BridgeMacroRefs.hlsl",
+      name: "UNITY_PREV_MATRIX_M",
+      range: {
+        start: { line: 36, col: 3 },
+        end: { line: 36, col: 22 },
+      },
+      refKind: "read",
+      accessMode: "read",
+    },
+  ];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId: ownerFileId,
+    language: "hlsl",
+    source: ownerSource,
+    version: 1,
+  });
+
+  const symbolLine = 2;
+  const symbolCol = (ownerSource.split("\n")[symbolLine - 1] || "").indexOf("UNITY_PREV_MATRIX_M") + 2;
+  const analysisOverlay = {
+    hostContext: {
+      mode: "host-bridge",
+      ownerFileId,
+      hostShaderFileId: hostFileId,
+      hostProgramBlockId: "block:forward",
+      hostProgramBlockIds: ["block:forward"],
+      hostProgramResolution: "auto",
+      includeAllHostPrograms: false,
+      manualExtraFileIds: [],
+      bridgeIncludeChains: [{
+        blockId: "block:forward",
+        edges: [
+          { ancestorFileId: hostFileId, childFileId: litInputFileId, includeLine: 12 },
+          { ancestorFileId: litInputFileId, childFileId: coreFileId, includeLine: 4 },
+          { ancestorFileId: coreFileId, childFileId: inputFileId, includeLine: 3 },
+          { ancestorFileId: inputFileId, childFileId: ownerFileId, includeLine: 6 },
+        ],
+      }],
+    },
+    extraReachableFileIds: [litInputFileId, coreFileId, inputFileId, instancingFileId],
+    extraMacros: [],
+  } as const;
+
+  const hover = await provideHover(harness.store, ownerFileId, { line: symbolLine, col: symbolCol }, undefined, { analysisOverlay });
+  assert(
+    (hover?.markdown.join("\n") || "").includes("#define UNITY_PREV_MATRIX_M"),
+    "hover should resolve bridge ancestor prefix-visible macros",
+  );
+
+  const definitions = await provideDefinitions(harness.store, ownerFileId, { line: symbolLine, col: symbolCol }, undefined, { analysisOverlay });
+  assert(
+    definitions[0]?.fileId === inputFileId && definitions[0]?.range.start.line === 2,
+    "definition should prefer the Input.hlsl pre-include macro over post-include and plain reachable macros",
+  );
+
+  const references = await provideReferences(harness.store, ownerFileId, { line: symbolLine, col: symbolCol }, undefined, { analysisOverlay });
+  assert(
+    references.some((item) => item.fileId === "Tests/BridgeMacroRefs.hlsl" && item.range.start.line === 12),
+    "references should keep the bridge ancestor macro seed",
+  );
+  assert(
+    !references.some((item) => item.fileId === "Tests/BridgeMacroRefs.hlsl" && item.range.start.line === 24),
+    "references should exclude same-name macros declared after the owner include line",
+  );
+  assert(
+    !references.some((item) => item.fileId === "Tests/BridgeMacroRefs.hlsl" && item.range.start.line === 36),
+    "references should exclude same-name plain reachable macros when a nearer bridge ancestor macro exists",
+  );
+
+  const includeAllOverlay = {
+    ...analysisOverlay,
+    hostContext: {
+      ...analysisOverlay.hostContext,
+      hostProgramBlockId: null,
+      hostProgramBlockIds: ["block:forward", "block:shadow"],
+      hostProgramResolution: "all",
+      includeAllHostPrograms: true,
+      bridgeIncludeChains: [
+        ...analysisOverlay.hostContext.bridgeIncludeChains,
+        {
+          blockId: "block:shadow",
+          edges: [
+            { ancestorFileId: hostFileId, childFileId: litInputFileId, includeLine: 24 },
+            { ancestorFileId: litInputFileId, childFileId: coreFileId, includeLine: 4 },
+            { ancestorFileId: coreFileId, childFileId: inputFileId, includeLine: 3 },
+            { ancestorFileId: inputFileId, childFileId: ownerFileId, includeLine: 6 },
+          ],
+        },
+      ],
+    },
+  } as const;
+  const includeAllDefinitions = await provideDefinitions(
+    harness.store,
+    ownerFileId,
+    { line: symbolLine, col: symbolCol },
+    undefined,
+    { analysisOverlay: includeAllOverlay },
+  );
+  assert(
+    includeAllDefinitions[0]?.fileId === inputFileId && includeAllDefinitions[0]?.range.start.line === 2,
+    "include-all host program union mode should preserve chain-visible ancestor candidates",
+  );
+}
+
 async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
   const childFileId = "Tests/QueuedShared.hlsl";
   const parentFileId = "Tests/QueuedParent.hlsl";
@@ -1242,8 +1429,9 @@ async function main(): Promise<void> {
   await testDefinitionPrefersTypedOverloadWithImplicitPromotion();
   await testLightingPhysicallyBasedOverloadRegression();
   await testPrimaryTargetSelectionConsistency();
+  await testBridgeAncestorPrefixVisibility();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=12\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=13\n");
 }
 
 void main().catch((error) => {

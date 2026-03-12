@@ -2,45 +2,43 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Re-measure strict root-complete readiness on the LitForwardPass repro
+### 2026-03-13 - Reassess hidden overlay parse/store cost and remaining queue pressure after strict root-complete validation
 
-- Browser repro is now fixed to `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)`.
+- Canonical localhost validation is now complete:
+  - best-effort hover/highlighting stayed fast on the canonical repro
+  - strict `F12` stayed blocked while `requiredSourceComplete !== true`
+  - same-session strict continuation converged to `requiredSourceComplete === true`
 - Current objective:
-  - keep fast hover/highlighting best-effort precise upgrades fast while preserving strict navigation correctness
-  - keep the new strict root-complete contract as the navigation gate instead of letting incomplete precise snapshots count as strict-ready
-  - leave query-engine and strict overlay routing stable unless new runtime evidence proves they are the bottleneck again
+  - treat strict root-complete correctness as validated on the canonical repro
+  - stop redesigning root warm-up policy unless fresh evidence shows regressions on a new repro
+  - identify whether the next real latency bottleneck is hidden overlay materialization or remaining single-runner queue pressure
 - Relevant context:
   - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
   - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
   - `tools/reports/runtime-trace-current.txt`
 - Current status:
-  - strict root-complete split is landed
-  - best-effort hover/highlighting still use `precise-ready`
-  - strict `F12` / references now require `requiredSourceComplete === true`
-  - canonical repro still needs remeasurement after the strict split
-- Chosen direction:
-  - keep correctness by blocking strict navigation on incomplete precise state
-  - keep speed by letting hover/highlighting stay on best-effort precise-ready
-  - only continue warm-up optimization if fresh runtime trace shows strict root-complete still cannot converge acceptably
+  - strict root-complete split is landed and validated on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)`
+  - bridge-aware best-effort precise hover/highlighting remains fast
+  - strict `F12` / references no longer use incomplete precise snapshots as navigation authority
 - Ordered work units:
-  1. Re-run canonical localhost trace plus worker/source regressions after strict root-complete split landed.
-     - Confirm whether strict `F12` / references now stay blocked whenever `requiredSourceComplete !== true`.
-     - Confirm whether hover/highlighting still use best-effort `precise-ready` promptly on the canonical repro.
-  2. Reassess whether the strict `12`-round continuation can converge `requiredSourceComplete` on the canonical repro.
-     - Confirm whether same-session warm-ups finally show `stickyAugmentTargetCount > 0`.
-  3. Reassess hidden overlay parse/store cost and the remaining single-runner queue pressure only after that strict root-warm-up step.
-     - Keep include-derived branch truth and strict navigation correctness unchanged.
-  4. Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop after each warm-up change.
+  1. Re-run the canonical localhost trace with hidden overlay/queue-oriented attention.
+     - Distinguish root-complete wait from later hidden overlay materialization cost.
+     - Record whether any strict request still waits materially after `strict-root-precise-ready`.
+  2. Reassess non-current overlay apply/store cost.
+     - Confirm whether hidden overlay targets still cause meaningful worker-side parse/store churn after the silent/full split.
+  3. Reassess single-runner queue pressure.
+     - Confirm whether user-blocking strict requests still wait behind background units even after root completeness is already satisfied.
+  4. Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop after each latency-oriented change.
 - Sequencing note:
-  - broader host-context follow-up work and any deeper hidden-overlay cost reduction remain valid follow-up work, but the next execution point stays on measurable hover/F12 latency rather than another correctness-sharing refactor.
+  - broader host-context follow-up work remains deferred.
+  - bridge include-ancestry and ancestor-prefix visibility are now landed; do not reopen host bridge correctness work unless a fresh repro shows a remaining deep-include visibility gap.
+  - only reopen root warm-up policy redesign if new trace evidence shows strict root-complete is again the dominant unresolved cost.
 
 ## Deferred Backlog
 
@@ -235,42 +233,5 @@
     - cold-path behavior specified for read/write bypass
     - shared user-facing warning copy for slower initial load/highlight analysis
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
-
-### 2026-03-12 - Reposition interactive status and loading popups so they stop obscuring hover and scrollbar space
-
-- Priority: `P2_LATER`
-- What remains:
-  - Rework the progressive interactive status overlay placement so the small `빠른 모드` / `정밀 모드` / pending badge does not sit on top of the Monaco hover tooltip.
-  - Rework the shared loading popup stack placement so project-symbol/preprocess/background cards anchor from the right side of the IDE shell instead of the current top-center position.
-  - Keep the two surfaces distinct:
-    - attached interactive status overlay should remain cursor/position-aware and prefer a non-overlapping placement relative to hover/suggest/signature UI
-    - owner-scoped loading popup cards should remain stack-based but pivot from the right edge and stay clear of the vertical scrollbar gutter
-- Why deferred:
-  - The current behavior is functionally correct but visually conflicts with the hover surface and wastes the safer right-side space in the main shell.
-  - This is a UI placement/polish tranche, not a correctness or latency blocker, so it should follow the current symbol-hydration / warm-up stability work.
-- Objective:
-  - Make progressive hover status readable without covering the actual hover content.
-  - Make loading cards feel intentionally docked instead of floating over the center line of the editor.
-  - Preserve the existing owner-scoped popup stack and attached-overlay contracts while improving spatial behavior only.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts`
-  - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
-  - `src/scripts/shader-viewer-v2/ui/layout.ts`
-  - `src/styles/shader-viewer-v2.css`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - interactive status uses a Monaco content widget with `ContentWidgetPositionPreference` ordering `ABOVE -> BELOW` and a fixed CSS translate, so hover-mode badges can sit in the same visual band as the Monaco hover popup
-  - loading popup cards are currently anchored through `.shader-viewer-v2-loading { left: 50%; transform: translateX(-50%); }`, so the stack is centered rather than right-docked
-  - the loading popup stack is already owner-scoped and stack-based, so the remaining work is placement/pivot refinement rather than popup state redesign
-- Open questions:
-  - Is `BELOW`-first sufficient for hover status, or does the overlay need simple collision-aware preference switching based on the current editor viewport / hover direction?
-  - Should completion/signature help reuse the same placement policy as hover, or should each kind have a slightly different offset?
-  - For the loading popup stack, what fixed right gutter should be reserved so cards do not crowd the Monaco scrollbar or narrow-layout controls?
-  - Should the right-docked loading stack be editor-shell relative only, or viewport relative across all `/ide*` pages?
-- Most natural next step:
-  - Prototype a below-first / hover-aware status-overlay placement in `interactive-status-overlay.ts`.
-  - Move the loading stack container to a right-anchored CSS contract in `shader-viewer-v2.css` and validate project-symbol + preprocess popup stacking against the editor scrollbar on the canonical `/ide/` layout.
 
 Completed history was intentionally trimmed from `TODOS.md`. Refer to `CHANGELOG_AGENT.md` for landed work details.

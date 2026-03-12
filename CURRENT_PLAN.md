@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-12
+updated: 2026-03-13
 status: ready
 ---
 
@@ -67,8 +67,11 @@ status: ready
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - `분석기` now persists per-file bridge settings (`hostShaderFileId`, `hostProgramBlockId`, `manualExtraFileIds`) and lets users choose a host `.shader`, accept auto-inferred program scope, or add/remove manual supplement `.hlsl` files
   - `bootstrap/analysis-context-bridge.ts` now derives one bridge-aware `AnalysisContextOverlay` with structured `hostContext`, extra reachable files, and extra macros
+  - auto infer can now collapse one equivalent best-ranked block group into a shared common bridge context, so deep include descendants are not forced into manual/all selection when multiple passes share the same include ancestry
   - the same bridge overlay now feeds fast interactive reads, strict definition seeds, and precise preprocess snapshot compute/apply so hover/F12/references/highlighting stay on one context source of truth
   - strict navigation now additionally treats ambiguous bridge program resolution as not strict-ready
+  - bridge host context now preserves `bridgeIncludeChains` (`ancestorFileId -> childFileId -> includeLine`) instead of flattening host/pass context to reachable-file membership only
+  - worker request-context now derives bridge-aware ancestor prefix visibility and ranking from those chains, so deep include files can resolve pre-include declarations/macros from ancestor files consistently across hover, definition, references, and completion
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
@@ -104,6 +107,7 @@ status: ready
   - toggling precision mode, changing presets, toggling macros, or importing macro JSON now reuses the standard loading popup immediately so toolbar actions provide visible feedback
   - precise-mode recompute continues to attach the recursive-visit progress counter, and popover controls stay disabled while sync is in flight
   - project-symbol hydration and highlight-analysis now render through an owner-scoped loading popup stack, so the two flows can coexist without racing to overwrite or hide a singleton popup
+  - the owner-scoped loading popup stack is now right-docked inside the IDE shell instead of top-centered, so project-symbol/preprocess cards stay clear of the editor hover band and scrollbar gutter
 - Interactive navigation and precise preprocess preparation are now split more aggressively:
   - interactive reads carry `documentSnapshot { source, version }` directly into the interactive worker instead of synchronously waiting on `prepareInteractiveFileRequest()`-style include preload + flush work
   - precise include-aware preprocess now runs in a dedicated `precise-analysis-worker` and is applied back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`
@@ -230,6 +234,7 @@ status: ready
 - Progressive fast+precise interactive UI is now landed on the main thread without changing worker/protocol shape:
   - hover/completion/signature help use immediate fast-or-precise results plus optional background precise replay
   - repo-owned attached status overlay now shows pending precise tracking, `빠른 모드`, or `정밀 모드`
+  - hover-mode attached status now prefers below-first placement while completion/signature keep above-first placement, so the small status badge no longer sits in the same visual band as the Monaco hover by default
   - completion upgrade keeps precise results first while preserving fast-only discovery extras
   - definition/references still consume route metadata without user-visible route/status UI
 - Precise interactive overlay priming is now landed for reachable include context without changing generated schema:
@@ -278,6 +283,12 @@ status: ready
   - once root precise was ready, precise hover stayed about `1.9ms` to `2.3ms`, strict `F12` staging stayed about `2.2ms` to `5.9ms` (`definition-resolved` about `3.6ms` to `8.4ms`), and strict references staging stayed about `55.0ms` to `81.7ms` (`references-resolved` about `176.3ms` to `201.4ms`)
   - current-page highlighting remained correct on the repro: `InputData` recolored and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted on the current page
   - the reload-based harness did not prove sticky augment reuse because planner memory is page-local and resets on full reload; this needs a follow-up same-session validation after the next implementation step
+- Strict root-complete validation is now confirmed on the same canonical localhost repro:
+  - best-effort hover/highlighting still use `precise-ready` and remained fast at about `2.0ms` to `2.2ms`
+  - initial strict definition escalation saw best-effort precise state but still blocked correctly at `root-precise` while `requiredSourceComplete = false`, with strict root wait around `1237.5ms` to `1248.7ms`
+  - same-session strict continuation converged through sticky augment reuse, later reaching `plannerModeReason = sticky-augment`, `stickyAugmentTargetCount = 52`, and `requiredSourceComplete = true`
+  - after convergence, strict references proceeded on the precise route with root-ready staging around `246.6ms` to `263.1ms`, total strict staging around `253.6ms` to `270.6ms`, and `references-resolved` around `376.7ms` to `397.7ms` for `46` refs
+  - conclusion: the strict correctness contract is behaving as intended on the canonical repro, so the next latency branch moves from root-complete policy redesign to hidden overlay / queue pressure reassessment
 - Bounded iterative exact-missing rounds are now landed for root precise warm-up:
   - `precise-snapshot-sync.ts` keeps stage A as `direct + augment`
   - same-cycle fallback remains exact-missing only, but may now iterate up to `3` times for one `fileId + analysisKey`
@@ -301,21 +312,18 @@ status: ready
 
 ## Next Execution Point
 
-1. Re-run the canonical localhost trace after the strict root-complete split landed:
-   - confirm whether strict `F12` / references stay blocked whenever `requiredSourceComplete !== true`
-   - confirm whether hover/highlighting still reach best-effort `precise-ready` quickly on the same repro
-2. Reassess whether the strict `12`-round exact-missing continuation is enough or whether the repro still stops on no-progress / round cap:
-   - stop exact-missing work if strict root-complete now converges
-   - only continue warm-up policy work if strict root-complete still cannot converge on the canonical repro
-3. Reassess hidden overlay parse/store cost and queue pressure only after the strict completeness remeasurement:
-   - keep strict definition/reference correctness unchanged
-   - only optimize hidden materialization or runner fairness first if fresh runtime trace shows root warm-up is no longer the dominant cost
-4. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
+1. Reassess hidden overlay parse/store cost on the canonical localhost repro now that strict root-complete validation is confirmed:
+   - distinguish strict root-complete wait from later hidden overlay materialization/store cost
+   - confirm whether hidden non-current overlay targets still create meaningful worker churn after the silent/full apply split
+2. Reassess remaining single-runner queue pressure only after the hidden-overlay trace split is clear:
+   - confirm whether user-blocking strict requests still wait behind background units once root completeness is already satisfied
+   - only reopen queue/fairness work if fresh trace shows it is the dominant remaining latency source
+3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-5. Keep the hardened project-symbol hydration path stable while latency work resumes:
+4. Keep the hardened project-symbol hydration path stable while latency work resumes:
    - keep first-load failure and retry UI behavior intact
    - preserve the last successful project-symbol snapshot on refresh failure and keep `servedTreeMismatch` failure-kind diagnosis intact
-6. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
+5. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

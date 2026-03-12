@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 17
+spec_version: 20
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -184,7 +184,8 @@ flowchart TD
 ### 5.1 Main-Thread Consumer Ownership
 
 - `highlight-preprocess-controller.ts` and `highlight-preprocess-ui.ts` own the user-facing settings surface, busy popup state, and macro-selection interactions, but they do not compute preprocess truth themselves.
-- `analysis-context-bridge.ts` owns host/pass bridge candidate collection, auto/manual program resolution, and the derived `AnalysisContextOverlay` extras used by both fast interactive reads and precise preprocess warm-up.
+- `analysis-context-bridge.ts` owns host/pass bridge candidate collection, recursive nested-include block matching, auto/manual/all program resolution, bridge include-chain derivation, and the derived `AnalysisContextOverlay` extras used by both fast interactive reads and precise preprocess warm-up.
+  - auto resolution may collapse one best-ranked block group into a shared common bridge context when those blocks still share common shortest include ancestry to the owner file, instead of requiring a single unique block id
 - `preprocess-analysis-controller.ts` is the composition facade for preprocess orchestration.
 - The preprocess facade is split into dedicated ownership modules:
   - `interactive-accuracy-router.ts` owns `beginProgressiveInteractiveAccuracy(...)`, `ensureRootPreciseReady(...)`, `ensureStrictInteractiveAccuracyReady(...)`, and `ensureInteractiveAccuracyReady(...)`
@@ -240,6 +241,7 @@ Activation:
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - once a given `fileId + analysisKey` discovers those exact-missing required targets, later same-key warm-ups should stage through `direct targets + sticky augment targets`; file-wide sticky `full-closure` mode is no longer the mainline contract
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
+  - the owner-scoped preprocess/project-symbol loading popup stack should be right-docked inside the IDE shell rather than top-centered, so background cards stay clear of hover UI and the editor scrollbar gutter
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
   - architecture contract:
     - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
@@ -270,7 +272,9 @@ Composite evaluation runs from:
   - `extraReachableFileIds`
   - `hostContext?`, which is now populated for the first host/pass bridge tranche with runtime-local host/pass context metadata
     - the bridge builder derives this from the selected host `.shader`, the inferred or explicit program block, and any manual supplement `.hlsl` files
+    - host bridge context may additionally carry `bridgeIncludeChains`, which preserve `ancestorFileId -> childFileId -> includeLine` edges for the selected host/pass include chain instead of flattening the bridge to reachable-file membership only
     - strict navigation must treat `hostProgramResolution: "ambiguous"` as not strict-ready
+    - shared multi-block `hostProgramResolution: "auto"` may still feed best-effort reads, but it is not strict-ready until the user resolves the block scope explicitly (`manual` or explicit `all`)
 
 Planner/fallback rule:
 
@@ -378,6 +382,10 @@ Contract:
   - it must not widen generated `viewer-v2/**` schema
   - it must not be serialized into persisted project symbol data
   - the same `AnalysisContextOverlay` abstraction is now reused by the landed host/pass bridge tranche for standalone `.hlsl` files
+  - worker request-context must derive bridge-aware ancestor prefix visibility from `hostContext.bridgeIncludeChains`
+    - owner file declarations remain unrestricted
+    - bridge ancestor declarations/macros are visible only when their declaration line is earlier than the child include line recorded in the chain
+    - `manualExtraFileIds` remain supplemental reachable files only and do not gain ancestor-prefix semantics
   - hidden/current-file precise apply must preserve that applied overlay so diagnostics, semantic tokens, and inactive-branch dimming read the same bridge context as hover/F12
 
 ## 8. Flow Details by Trigger

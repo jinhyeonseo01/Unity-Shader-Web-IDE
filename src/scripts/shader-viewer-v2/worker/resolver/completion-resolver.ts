@@ -2,6 +2,7 @@ import type { ViewerV2AnalysisContextOverlay, ViewerV2CompletionItem, ViewerV2Sy
 import { HLSL_INTRINSIC_NAMES } from "../../language/hlsl-intrinsics";
 import { IndexStore } from "../index-store";
 import { collectScopeChain, findInnermostScope, symbolsInScopeChain } from "../semantic/scope-graph";
+import { getSymbolVisibilityBucket, isSymbolVisibleInRequestContext } from "../semantic/symbol-visibility";
 import type { RequestControl } from "../request-control";
 import type { DocumentIndex } from "../types";
 import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
@@ -91,7 +92,7 @@ function collectValueCandidates(
 ): ViewerV2CompletionItem[] {
   const { store, doc, requestContext } = engine;
   const out: ViewerV2CompletionItem[] = [];
-  const { includeTargets, openIncludeDocuments } = requestContext;
+  const { openIncludeDocuments } = requestContext;
 
   const scopedSymbolIds = new Set(collectScopedDocSymbols(doc, line).map((symbol) => symbol.symbolId));
   for (const symbol of doc.symbols) {
@@ -108,6 +109,7 @@ function collectValueCandidates(
   for (const openDoc of openIncludeDocuments) {
     for (const symbol of openDoc.symbols) {
       if (symbol.kind === "include" || symbol.kind === "pragma" || symbol.kind === "field" || symbol.kind === "parameter") continue;
+      if (!isSymbolVisibleInRequestContext(symbol, requestContext)) continue;
       pushSymbolCompletion(out, symbol, "include symbol · ", 18, prefix);
     }
   }
@@ -115,9 +117,17 @@ function collectValueCandidates(
   const projectValueSymbols = prefix
     ? store.getDomainSymbolsByPrefix("value", prefix, 1200)
     : store.getDomainSymbols("value").slice(0, 1200);
+  projectValueSymbols.sort((a, b) => {
+    const bucketDiff = getSymbolVisibilityBucket(a, requestContext) - getSymbolVisibilityBucket(b, requestContext);
+    if (bucketDiff !== 0) return bucketDiff;
+    return a.symbolId.localeCompare(b.symbolId);
+  });
   for (const symbol of projectValueSymbols) {
     if (symbol.fileId === doc.fileId) continue;
-    if (includeTargets.has(symbol.fileId)) {
+    if (!isSymbolVisibleInRequestContext(symbol, requestContext)) {
+      continue;
+    }
+    if (requestContext.includeTargets.has(symbol.fileId)) {
       pushSymbolCompletion(out, symbol, "include symbol · ", 20, prefix);
     } else {
       pushSymbolCompletion(out, symbol, "project symbol · ", 34, prefix);
@@ -140,14 +150,22 @@ function collectValueCandidates(
   return dedupe(out).slice(0, 250);
 }
 
-function collectTypeCandidates(store: IndexStore, doc: DocumentIndex, prefix: string): ViewerV2CompletionItem[] {
+function collectTypeCandidates(engine: QueryEngine, prefix: string): ViewerV2CompletionItem[] {
+  const { store, doc, requestContext } = engine;
   const out: ViewerV2CompletionItem[] = [];
   for (const symbol of doc.symbols) {
     if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
     pushSymbolCompletion(out, symbol, "local type · ", 10, prefix);
   }
-  for (const symbol of store.getDomainSymbolsByPrefix("type", prefix, 1200, { allowEmptyPrefix: true })) {
+  const projectTypeSymbols = store.getDomainSymbolsByPrefix("type", prefix, 1200, { allowEmptyPrefix: true });
+  projectTypeSymbols.sort((a, b) => {
+    const bucketDiff = getSymbolVisibilityBucket(a, requestContext) - getSymbolVisibilityBucket(b, requestContext);
+    if (bucketDiff !== 0) return bucketDiff;
+    return a.symbolId.localeCompare(b.symbolId);
+  });
+  for (const symbol of projectTypeSymbols) {
     if (symbol.fileId === doc.fileId) continue;
+    if (!isSymbolVisibleInRequestContext(symbol, requestContext)) continue;
     pushSymbolCompletion(out, symbol, "project type · ", 20, prefix);
   }
 
@@ -164,12 +182,20 @@ function collectTypeCandidates(store: IndexStore, doc: DocumentIndex, prefix: st
   return dedupe(out).slice(0, 250);
 }
 
-function collectDirectiveCandidates(store: IndexStore, prefix: string): ViewerV2CompletionItem[] {
+function collectDirectiveCandidates(engine: QueryEngine, prefix: string): ViewerV2CompletionItem[] {
+  const { store, requestContext } = engine;
   const out: ViewerV2CompletionItem[] = [];
-  const config = store.getConfig();
-  for (const symbol of store.getDomainSymbolsByPrefix("macro", prefix, 1000, { allowEmptyPrefix: true })) {
+  const macroSymbols = store.getDomainSymbolsByPrefix("macro", prefix, 1000, { allowEmptyPrefix: true });
+  macroSymbols.sort((a, b) => {
+    const bucketDiff = getSymbolVisibilityBucket(a, requestContext) - getSymbolVisibilityBucket(b, requestContext);
+    if (bucketDiff !== 0) return bucketDiff;
+    return a.symbolId.localeCompare(b.symbolId);
+  });
+  for (const symbol of macroSymbols) {
+    if (!isSymbolVisibleInRequestContext(symbol, requestContext)) continue;
     pushSymbolCompletion(out, symbol, "macro · ", 8, prefix);
   }
+  const config = store.getConfig();
   for (const keyword of config.catalog.keywords.pragmaDirectives) {
     if (!matchesPrefix(keyword, prefix)) continue;
     out.push(toCompletion(keyword, "keyword", "#pragma directive", 16));
@@ -259,7 +285,7 @@ export async function resolveCompletions(
     return collectIncludeCandidates(store, context.activePrefix);
   }
   if (context.kind === "Directive") {
-    return collectDirectiveCandidates(store, context.activePrefix);
+    return collectDirectiveCandidates(engine, context.activePrefix);
   }
   if (context.kind === "Attribute") {
     return collectAttributeCandidates(store, context.activePrefix);
@@ -273,7 +299,7 @@ export async function resolveCompletions(
   }
   if (context.kind === "TypePos") {
     await control?.yieldCheckpoint("completion:type-candidates");
-    return collectTypeCandidates(store, doc, context.activePrefix);
+    return collectTypeCandidates(engine, context.activePrefix);
   }
   await control?.yieldCheckpoint("completion:value-candidates");
   return collectValueCandidates(engine, context.activePrefix, position.line);

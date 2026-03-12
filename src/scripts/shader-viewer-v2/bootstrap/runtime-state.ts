@@ -28,6 +28,10 @@ import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerV2DocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
 import type { ViewerV2SymbolLoadFailureKind } from "../symbol-index-loader-shared";
+import type {
+  AnalysisBridgeHostProgramResolution,
+  AnalysisBridgeIncludeChain,
+} from "../shared/analysis-bridge-host-context";
 import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = any;
@@ -102,10 +106,9 @@ export type HighlightSettingsTabId = "general" | "analyzer";
 export type AnalysisBridgeSettings = {
   hostShaderFileId: string | null;
   hostProgramBlockId: string | null;
+  includeAllHostPrograms: boolean;
   manualExtraFileIds: string[];
 };
-
-export type AnalysisBridgeHostProgramResolution = "none" | "auto" | "manual" | "ambiguous";
 
 export type AnalysisBridgeOption = {
   fileId: string;
@@ -127,6 +130,7 @@ export type AnalysisBridgeResolvedState = {
   hostShaderFileId: string | null;
   hostShaderDisplayPath: string | null;
   hostProgramBlockId: string | null;
+  hostProgramBlockIds: string[];
   hostProgramOptions: AnalysisBridgeProgramOption[];
   hostProgramResolution: AnalysisBridgeHostProgramResolution;
   strictReady: boolean;
@@ -134,6 +138,7 @@ export type AnalysisBridgeResolvedState = {
   overlaySignature: string;
   derivedReachableFileIds: string[];
   derivedMacroNames: string[];
+  bridgeIncludeChains: AnalysisBridgeIncludeChain[];
   dependencyFileIds: string[];
 };
 

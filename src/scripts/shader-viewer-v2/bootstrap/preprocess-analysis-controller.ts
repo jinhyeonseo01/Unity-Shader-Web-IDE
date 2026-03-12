@@ -536,6 +536,7 @@ export function createPreprocessAnalysisController(
     const normalizedSettings = {
       hostShaderFileId: String(nextSettings.hostShaderFileId || "").trim() || null,
       hostProgramBlockId: String(nextSettings.hostProgramBlockId || "").trim() || null,
+      includeAllHostPrograms: !!nextSettings.includeAllHostPrograms,
       manualExtraFileIds: [...new Set(
         (Array.isArray(nextSettings.manualExtraFileIds) ? nextSettings.manualExtraFileIds : [])
           .map((candidate) => String(candidate || "").trim())

@@ -39,10 +39,11 @@ export type BootstrapSettings = {
 };
 
 type PersistedAnalysisBridgeSettings = {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   files: Record<string, {
     hostShaderFileId?: string | null;
     hostProgramBlockId?: string | null;
+    includeAllHostPrograms?: boolean;
     manualExtraFileIds?: string[];
   }>;
 };
@@ -89,6 +90,7 @@ function normalizeAnalysisBridgeSettings(
   return {
     hostShaderFileId: String(input?.hostShaderFileId || "").trim() || null,
     hostProgramBlockId: String(input?.hostProgramBlockId || "").trim() || null,
+    includeAllHostPrograms: !!input?.includeAllHostPrograms,
     manualExtraFileIds: [...new Set(
       (Array.isArray(input?.manualExtraFileIds) ? input?.manualExtraFileIds : [])
         .map((fileId) => String(fileId || "").trim())
@@ -110,7 +112,7 @@ export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string
       const normalizedFileId = String(fileId || "").trim();
       if (!normalizedFileId) continue;
       const normalized = normalizeAnalysisBridgeSettings(value);
-      if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && normalized.manualExtraFileIds.length === 0) {
+      if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && !normalized.includeAllHostPrograms && normalized.manualExtraFileIds.length === 0) {
         continue;
       }
       out.set(normalizedFileId, normalized);
@@ -130,7 +132,7 @@ export function persistAnalysisBridgeSettings(
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) continue;
     const normalized = normalizeAnalysisBridgeSettings(settings);
-    if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && normalized.manualExtraFileIds.length === 0) {
+    if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && !normalized.includeAllHostPrograms && normalized.manualExtraFileIds.length === 0) {
       continue;
     }
     files[normalizedFileId] = normalized;
@@ -139,7 +141,7 @@ export function persistAnalysisBridgeSettings(
     window.localStorage.setItem(
       buildAnalysisBridgeStorageKey(versionDir),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         files,
       } satisfies PersistedAnalysisBridgeSettings),
     );
