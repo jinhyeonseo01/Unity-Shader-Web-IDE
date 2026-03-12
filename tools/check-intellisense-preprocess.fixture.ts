@@ -3,7 +3,11 @@ import { resolveHighlightPresetMacros } from "../src/scripts/shader-viewer-v2/hi
 import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
 import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
 import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
-import { preprocessHlslSource, preprocessHlslSourceComposite } from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
+import {
+  preprocessHlslSource,
+  preprocessHlslSourceComposite,
+  preprocessHlslSourceCompositeWithMetadata,
+} from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
 import {
   buildExternalMacroFingerprint,
   buildPrecisePreprocessCacheKey,
@@ -338,6 +342,15 @@ const CYCLIC_INCLUDE_B_SOURCE = createSource([
   "#endif",
 ]);
 
+const ACTUAL_DEMAND_CHILD_SOURCE = createSource([
+  "#if defined(USE_NEEDED)",
+  "#include \"Needed.hlsl\"",
+  "#endif",
+  "#if 0",
+  "#include \"Unused.hlsl\"",
+  "#endif",
+]);
+
 function testConditionalDirectiveLineTruth(): void {
   const preprocess = preprocessHlslSource({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -621,6 +634,37 @@ function testCompositeCycleSafety(): void {
   expectDefine(docA.preprocess, "B_DONE");
 }
 
+function testCompositeActualDemandMetadataTracksOnlyRequiredIncludes(): void {
+  const rootFileId = "Tests/Root.hlsl";
+  const childFileId = "Tests/Child.hlsl";
+  const neededFileId = "Tests/Needed.hlsl";
+  const unusedFileId = "Tests/Unused.hlsl";
+  const rootSource = createSource(["#include \"Child.hlsl\""]);
+  const includeGraph = [
+    createIncludeEdge(rootFileId, childFileId, 1, "Child.hlsl"),
+    createIncludeEdge(childFileId, neededFileId, 2, "Needed.hlsl"),
+    createIncludeEdge(childFileId, unusedFileId, 5, "Unused.hlsl"),
+  ];
+  const result = preprocessHlslSourceCompositeWithMetadata({
+    fileId: rootFileId,
+    source: rootSource,
+    includeGraph,
+    externalDefines: ["USE_NEEDED"],
+    resolveIncludeSource: (targetFileId) => {
+      if (targetFileId === rootFileId) return rootSource;
+      if (targetFileId === childFileId) return ACTUAL_DEMAND_CHILD_SOURCE;
+      return null;
+    },
+    reachableSourceFingerprint: `${rootFileId}:h-root`,
+  });
+
+  assert(result.demand.requiredSourceComplete === false, "actual-demand metadata must report missing active include sources");
+  assert(result.demand.requiredSourceMissingCount === 1, "actual-demand metadata must count only missing active include sources");
+  assert(result.demand.requiredSourceFileIds.includes(childFileId), "actual-demand metadata must include the active direct child");
+  assert(result.demand.missingRequiredSourceFileIds.includes(neededFileId), "actual-demand metadata must report the missing active transitive include");
+  assert(!result.demand.missingRequiredSourceFileIds.includes(unusedFileId), "actual-demand metadata must ignore inactive include targets");
+}
+
 function testPersistedPreciseSnapshotRoundtripAndInvalidationContract(): void {
   const preprocess = preprocessHlslSourceComposite({
     fileId: "Tests/PersistedSnapshot.hlsl",
@@ -774,10 +818,11 @@ async function main(): Promise<void> {
   await testIncludeAwareDerivedDefineTruth();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
+  testCompositeActualDemandMetadataTracksOnlyRequiredIncludes();
   testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
   testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=11\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=12\n");
 }
 
 void main().catch((error) => {

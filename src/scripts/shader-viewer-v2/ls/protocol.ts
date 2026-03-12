@@ -73,6 +73,10 @@ export type LSPrecisePreprocessSnapshotPayload = {
   // Internal-only precise worker metadata used by main-thread warm-up orchestration.
   reachableSourceComplete?: boolean;
   reachableSourceMissingCount?: number;
+  requiredSourceComplete?: boolean;
+  requiredSourceMissingCount?: number;
+  requiredSourceFileIds?: string[];
+  missingRequiredSourceFileIds?: string[];
 };
 
 export type LSApplyPrecisePreprocessMode = "full" | "silent";

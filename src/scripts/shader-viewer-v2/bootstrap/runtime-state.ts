@@ -81,11 +81,9 @@ export type PreciseOverlayCoverageState = {
   readyFileIds: string[];
 };
 
-export type RootWarmupPlannerMode = "direct-first" | "full-closure";
-
 export type RootWarmupPlannerState = {
   analysisKey: string;
-  mode: RootWarmupPlannerMode;
+  augmentTargetFileIds: string[];
 };
 
 export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";

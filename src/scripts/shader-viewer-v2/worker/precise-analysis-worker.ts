@@ -242,6 +242,10 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           snapshot: serializePrecisePreprocessSnapshot(resolved.state),
           reachableSourceComplete: resolved.reachableSource.complete,
           reachableSourceMissingCount: resolved.reachableSource.missingCount,
+          requiredSourceComplete: resolved.requiredSource.requiredSourceComplete,
+          requiredSourceMissingCount: resolved.requiredSource.requiredSourceMissingCount,
+          requiredSourceFileIds: resolved.requiredSource.requiredSourceFileIds,
+          missingRequiredSourceFileIds: resolved.requiredSource.missingRequiredSourceFileIds,
         });
         return;
       }

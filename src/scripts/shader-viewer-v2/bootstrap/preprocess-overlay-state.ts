@@ -9,7 +9,6 @@ import type {
   PreciseActiveIncludeTargetsState,
   PreciseAnalysisStatus,
   PreciseOverlayCoverageState,
-  RootWarmupPlannerMode,
   RuntimeState,
 } from "./runtime-state";
 import type {
@@ -54,12 +53,13 @@ function collectDirectIncludeTargets(
 }
 
 export type RootWarmupTargetPlan = {
-  plannerMode: RootWarmupPlannerMode;
-  plannerModeReason: "default" | "sticky-fallback";
+  plannerMode: "direct-plus-augment";
+  plannerModeReason: "default" | "sticky-augment";
   targetFileIds: string[];
+  directTargetFileIds: string[];
   directTargetCount: number;
+  stickyAugmentTargetCount: number;
   rawClosureTargetCount: number;
-  fallbackTargetFileIds: string[];
 };
 
 export function resolvePreciseAnalysisState(
@@ -85,26 +85,35 @@ export function isPreciseAnalysisReadyForFile(
   return !!current && current.status === "precise-ready" && current.analysisKey === analysisKey;
 }
 
-export function resolveRootWarmupPlannerMode(
+export function resolveRootWarmupPlannerAugmentTargets(
   state: RuntimeState,
   fileId: string,
   analysisKey: string,
-): RootWarmupPlannerMode {
+): string[] {
   const current = state.rootWarmupPlannerStateByFileId.get(fileId) || null;
   if (!current || current.analysisKey !== analysisKey) {
-    return "direct-first";
+    return [];
   }
-  return current.mode;
+  return [...current.augmentTargetFileIds];
 }
 
-export function markRootWarmupPlannerFallbackRequired(
+export function storeRootWarmupPlannerAugmentTargets(
   state: RuntimeState,
   fileId: string,
   analysisKey: string,
+  augmentTargetFileIds: Iterable<string>,
 ): void {
+  const ordered = new Set<string>();
+  for (const targetFileId of augmentTargetFileIds) {
+    const normalized = String(targetFileId || "").trim();
+    if (!normalized || normalized === fileId || !state.documentState.filesById.has(normalized)) {
+      continue;
+    }
+    ordered.add(normalized);
+  }
   state.rootWarmupPlannerStateByFileId.set(fileId, {
     analysisKey,
-    mode: "full-closure",
+    augmentTargetFileIds: [...ordered],
   });
 }
 
@@ -128,16 +137,20 @@ export function planRootWarmupTargets(
 
   const directTargets = filterKnownTargets(collectDirectIncludeTargets(state.includeTargetsBySource, fileId));
   const rawClosureTargets = filterKnownTargets(collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, maxTargets));
-  const plannerMode = resolveRootWarmupPlannerMode(state, fileId, analysisKey);
-  const stageATargets = plannerMode === "full-closure" ? rawClosureTargets : directTargets;
-  const staged = new Set(stageATargets);
+  const stickyAugmentTargets = filterKnownTargets(resolveRootWarmupPlannerAugmentTargets(state, fileId, analysisKey));
+  const staged = new Set<string>(directTargets);
+  for (const targetFileId of stickyAugmentTargets) {
+    staged.add(targetFileId);
+  }
+  const stageATargets = [...staged];
   return {
-    plannerMode,
-    plannerModeReason: plannerMode === "full-closure" ? "sticky-fallback" : "default",
+    plannerMode: "direct-plus-augment",
+    plannerModeReason: stickyAugmentTargets.length > 0 ? "sticky-augment" : "default",
     targetFileIds: stageATargets,
+    directTargetFileIds: directTargets,
     directTargetCount: directTargets.length,
+    stickyAugmentTargetCount: stickyAugmentTargets.length,
     rawClosureTargetCount: rawClosureTargets.length,
-    fallbackTargetFileIds: rawClosureTargets.filter((targetFileId) => !staged.has(targetFileId)),
   };
 }
 

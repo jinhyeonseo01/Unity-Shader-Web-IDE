@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Re-centered root precise warm-up on actual-demand completeness without changing Monaco-facing behavior, generated schema, or semantic/query-engine logic:
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` now exposes `preprocessHlslSourceCompositeWithMetadata(...)` and records actual-demand include usage as `requiredSourceFileIds` plus `missingRequiredSourceFileIds`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`, `worker/precise-analysis-worker.ts`, and `ls/protocol.ts` now carry worker-private `requiredSource*` metadata alongside the existing raw-closure reachable-source metadata
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts` now plans root warm-up as `direct-plus-augment`, and `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` now remembers per-`fileId + analysisKey` `augmentTargetFileIds` instead of sticky file-wide `full-closure` mode
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts` now runs stage B as exact-missing fallback driven by `missingRequiredSourceFileIds`, then refreshes augment memory from the discovered actual-demand subtree for the next cycle
+  - `tools/check-intellisense-preprocess.fixture.ts` now guards that composite preprocess reports only actually demanded missing includes, and `tools/check-intellisense-v2.mjs` now source-checks the new actual-demand planner/metadata contract
+  - validated with `node tools/check-intellisense-preprocess.mjs`, `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-hlsl-parser.mjs`, and `pnpm -s build`
 - Hardened project-symbol hydration failure handling and generator publish stability without changing LS protocol or generated schema:
   - extracted `src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts` so bootstrap now stages project symbol hydration as `load -> configure -> install` with phase-separated runtime trace events (`project-symbol-hydration-start`, `project-symbol-load-failed`, `project-symbol-configure-failed`, `project-symbol-install-success`)
   - runtime symbol hydration no longer destructively clears a previously installed symbol snapshot at refresh start; post-success refresh failure now keeps the last successful project symbol/index state active and exposes a refresh-warning state instead of collapsing back to empty failed state

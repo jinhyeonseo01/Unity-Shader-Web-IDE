@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-12
-spec_version: 12
+spec_version: 13
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -225,10 +225,13 @@ Activation:
   - proactive warm-up must remain open-first:
   - file-open/indexing paths may use fast/local preprocess to make the file visible immediately through the active Monaco model
   - precise composite evaluation is then restored by a follow-up warm-up pass behind the already-mounted model so reading/scrolling is not blocked by precise analysis startup
-  - root precise warm-up should plan direct include targets first for source-cache priming instead of defaulting immediately to the raw transitive closure
+  - root precise warm-up should plan direct include targets first, then merge any sticky actual-demand augment targets discovered on earlier same-key cycles
   - unopened reachable includes should be primed into the precise worker as raw source-cache entries instead of parse-opened documents before the root precise snapshot is computed
-  - if the first root precise compute reports `reachableSourceComplete === false`, the same warm-up cycle must prime the remaining raw transitive include targets and recompute before the root file is marked `precise-ready`
-  - once a given `fileId + analysisKey` requires that fallback, later same-key warm-ups stay on `full-closure` until the normal precise/overlay invalidation paths clear the planner state
+  - precise snapshot compute now returns two completeness views:
+    - compatibility/debug reachable-source metadata derived from the raw transitive closure
+    - actual-demand required-source metadata derived from include targets the composite evaluator actually needed under the current macro environment
+  - if the first root precise compute reports `requiredSourceComplete === false`, the same warm-up cycle must prime only `missingRequiredSourceFileIds` and recompute before the root file is marked `precise-ready`
+  - once a given `fileId + analysisKey` discovers those exact-missing required targets, later same-key warm-ups should stage through `direct targets + sticky augment targets`; file-wide sticky `full-closure` mode is no longer the mainline contract
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
   - architecture contract:
@@ -262,9 +265,15 @@ Composite evaluation runs from:
 
 Planner/fallback rule:
 
-- root precise warm-up may begin from the direct include frontier only
-- completeness is still judged against the existing reachable-source fingerprint contract
-- raw transitive closure stays the correctness-safe fallback set rather than being removed from the runtime
+- root precise warm-up stage A now uses `direct include frontier + sticky actual-demand augment targets`
+- same-cycle fallback is driven by actual-demand metadata:
+  - `requiredSourceComplete`
+  - `requiredSourceMissingCount`
+  - `requiredSourceFileIds`
+  - `missingRequiredSourceFileIds`
+- stage B primes only `missingRequiredSourceFileIds`, not the blanket raw-closure remainder
+- the existing reachable-source fingerprint contract remains in place for persisted precise-snapshot eligibility, cache identity, and debug/trace comparison
+- raw transitive closure stays available as a compatibility/debug comparison set, but it is no longer the warm-up readiness gate
 
 ### 7.2 Include Semantics
 

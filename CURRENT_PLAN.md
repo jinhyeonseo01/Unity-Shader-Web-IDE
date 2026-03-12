@@ -250,12 +250,13 @@ status: ready
   - root precise warm-up is now staged as `root sync/open -> per-target source-cache prime -> root precise compute/apply`, so higher-priority requests can raise include-source units independently
   - hidden overlay target applies now distinguish `silent` vs `full` side effects; non-current, non-visible targets update semantic state/coverage without immediate diagnostics churn
   - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
-- Root precise warm-up input narrowing is now landed on top of the source-cache path:
-  - warm-up planning now defaults to `direct-first` instead of immediately priming the raw transitive include closure
-  - precise worker snapshot compute now returns internal reachable-source completeness metadata so the main thread can decide whether the first narrowed pass was sufficient
-  - if the first narrowed pass is incomplete, the same warm-up cycle primes the remaining raw transitive include targets, recomputes, and records `full-closure` mode for that `fileId + analysisKey` until normal invalidation clears it
-  - strict/navigation correctness, Monaco-facing behavior, and generated schema remain unchanged; this tranche only changes root warm-up input planning
-- Direct-first runtime benchmark is now measured on the canonical repro:
+- Root precise warm-up actual-demand mainline is now landed on top of the source-cache path:
+  - composite precise preprocess now records worker-private actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) separately from the raw-closure reachable-source fingerprint
+  - root warm-up stage A now uses `direct include targets + sticky augment targets` instead of `direct-first` plus a sticky `full-closure` mode
+  - if the first root precise compute is incomplete for actual demand, the same cycle now primes only `missingRequiredSourceFileIds` and recomputes
+  - later same-key warm-ups remember those discovered required targets as `augmentTargetFileIds` rather than widening back to file-wide `full-closure`
+  - strict/navigation correctness, Monaco-facing behavior, generated schema, and persisted precise-snapshot eligibility remain unchanged; this tranche only changes root warm-up readiness/fallback semantics
+- The previous direct-first runtime benchmark remains the canonical baseline for comparison:
   - `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)` shrank stage-A warm-up input from `65` raw-closure targets to `2` direct targets on every observed run
   - the same repro still fell back to same-cycle `full-closure` on every measured root warm-up, and `reachableSourceComplete` remained `false` with `reachableSourceMissingCount = 9`
   - measured `rootPreciseReadyElapsedMs` stayed in the `~517ms` to `~640ms` range, so root warm-up is still the dominant cost on this file
@@ -275,12 +276,12 @@ status: ready
 
 ## Next Execution Point
 
-1. Resume root precise warm-up narrowing on include-heavy files without changing the semantic/query-engine contract:
-   - preserve correctness with a fallback-safe planner, but stop relying on direct-first alone for the `LitForwardPass.hlsl` repro
-   - treat current evidence as a planner/input-shaping problem first, not a strict-overlay or query-engine problem
-2. Reassess hidden overlay parse/store cost and queue pressure only after the next root-warm-up narrowing step:
+1. Validate the actual-demand root warm-up mainline on the canonical `LitForwardPass.hlsl` repro without changing the semantic/query-engine contract:
+   - confirm `direct + augment` is now the real mainline and that same-cycle fallback widens only to exact missing required targets
+   - if the second compute still commonly leaves unresolved actual-demand gaps, decide whether the next step is bounded iterative exact-missing rounds or persisted precise-snapshot contract redesign
+2. Reassess hidden overlay parse/store cost and queue pressure only after the actual-demand root-warm-up validation step:
    - keep strict definition/reference correctness unchanged
-   - only optimize hidden materialization or runner fairness first if fresh runtime trace still shows them dominating after the next planner tranche
+   - only optimize hidden materialization or runner fairness first if fresh runtime trace still shows them dominating after the actual-demand planner tranche
 3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract

@@ -312,6 +312,10 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("primeDocumentSourceCache"), "LS protocol must expose precise worker raw-source cache priming");
   assert(protocolSource.includes("reachableSourceComplete?: boolean"), "LS protocol must expose internal precise snapshot completeness metadata");
   assert(protocolSource.includes("reachableSourceMissingCount?: number"), "LS protocol must expose internal precise snapshot missing-source counts");
+  assert(protocolSource.includes("requiredSourceComplete?: boolean"), "LS protocol must expose actual-demand precise snapshot completeness metadata");
+  assert(protocolSource.includes("requiredSourceMissingCount?: number"), "LS protocol must expose actual-demand precise snapshot missing-source counts");
+  assert(protocolSource.includes("requiredSourceFileIds?: string[]"), "LS protocol must expose actual-demand required source ids");
+  assert(protocolSource.includes("missingRequiredSourceFileIds?: string[]"), "LS protocol must expose actual-demand missing source ids");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
   assert(parserBackendsSource.includes("parseHlslWithFallback"), "parser-backends must keep the parser entrypoint contract");
   assert(
@@ -373,6 +377,9 @@ async function verifyRuntimeSource(repoRoot) {
     preprocessSource.includes("externalDefines")
       && preprocessSource.includes("activeDefineTable")
       && preprocessSource.includes("preprocessHlslSourceComposite")
+      && preprocessSource.includes("preprocessHlslSourceCompositeWithMetadata")
+      && preprocessSource.includes("requiredSourceFileIds")
+      && preprocessSource.includes("missingRequiredSourceFileIds")
       && !preprocessSource.includes("function evaluateIfExpression(")
       && !preprocessSource.includes("function fingerprintActiveDefineTable(")
       && !preprocessSource.includes("function evaluateDirectiveProgram("),
@@ -400,6 +407,8 @@ async function verifyRuntimeSource(repoRoot) {
     precisePreprocessRuntimeSource.includes("export async function resolvePrecisePreprocessState")
       && precisePreprocessRuntimeSource.includes("resolvePrecisePreprocessStateWithMetadata")
       && precisePreprocessRuntimeSource.includes("computeReachableSourceFingerprint")
+      && precisePreprocessRuntimeSource.includes("CompositePreprocessDemandMetadata")
+      && precisePreprocessRuntimeSource.includes("requiredSource")
       && precisePreprocessRuntimeSource.includes("extraMacros")
       && precisePreprocessRuntimeSource.includes("getCachedDocumentSource?.(")
       && precisePreprocessRuntimeSource.includes("reachableSource")
@@ -520,6 +529,10 @@ async function verifyRuntimeSource(repoRoot) {
   assert(preciseWorkerSource.includes("createPrecisePreprocessStoreContext"), "precise-analysis worker must wrap store access for cached include source lookup");
   assert(preciseWorkerSource.includes("reachableSourceComplete: resolved.reachableSource.complete"), "precise-analysis worker must return precise snapshot completeness metadata");
   assert(preciseWorkerSource.includes("reachableSourceMissingCount: resolved.reachableSource.missingCount"), "precise-analysis worker must return precise snapshot missing-source counts");
+  assert(preciseWorkerSource.includes("requiredSourceComplete: resolved.requiredSource.requiredSourceComplete"), "precise-analysis worker must return actual-demand completeness metadata");
+  assert(preciseWorkerSource.includes("requiredSourceMissingCount: resolved.requiredSource.requiredSourceMissingCount"), "precise-analysis worker must return actual-demand missing-source counts");
+  assert(preciseWorkerSource.includes("requiredSourceFileIds: resolved.requiredSource.requiredSourceFileIds"), "precise-analysis worker must return actual-demand required source ids");
+  assert(preciseWorkerSource.includes("missingRequiredSourceFileIds: resolved.requiredSource.missingRequiredSourceFileIds"), "precise-analysis worker must return actual-demand missing source ids");
   assert(
     !preciseWorkerSource.includes("function createHighlightAnalysisProgressReporter(")
       && !preciseWorkerSource.includes("function publishHighlightAnalysisProgress(")
@@ -742,6 +755,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
       && bootstrapRuntimeStateSource.includes("interactiveOverlayCoverageByFileId")
       && bootstrapRuntimeStateSource.includes("rootWarmupPlannerStateByFileId")
+      && bootstrapRuntimeStateSource.includes("augmentTargetFileIds")
       && bootstrapEditorDocumentControllerSource.includes("semantic-tokens-provider-invalidate")
       && !bootstrapRuntimeStateSource.includes("interactiveOverlayAnalysisKeyByFileId")
       && !bootstrapSource.includes("prepareInteractiveFileRequest")
@@ -773,12 +787,18 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessOverlayStateSource.includes("analysisOverlay: overlayReady")
       && bootstrapPreprocessOverlayStateSource.includes("interactiveOverlayCoverageByFileId")
       && bootstrapPreprocessOverlayStateSource.includes("rootWarmupPlannerStateByFileId")
+      && bootstrapPreprocessOverlayStateSource.includes("resolveRootWarmupPlannerAugmentTargets")
+      && bootstrapPreprocessOverlayStateSource.includes("storeRootWarmupPlannerAugmentTargets")
+      && bootstrapPreprocessOverlayStateSource.includes("stickyAugmentTargetCount")
+      && !bootstrapPreprocessOverlayStateSource.includes("sticky-fallback")
+      && !bootstrapPreprocessOverlayStateSource.includes("mode: \"full-closure\"")
       && bootstrapPreprocessTaskQueueSource.includes("syncQueuedPreprocessTaskPopup")
       && bootstrapPreprocessTaskQueueSource.includes("popupPolicy: \"auto\"")
       && bootstrapPreprocessTaskQueueSource.includes("precise-include-source-prime")
       && bootstrapPreprocessTaskQueueSource.includes("planRootWarmupTargets(state, fileId, analysisKey, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("precise-warmup-plan")
       && bootstrapPreprocessTaskQueueSource.includes("plannerModeReason")
+      && bootstrapPreprocessTaskQueueSource.includes("stickyAugmentTargetCount")
       && !bootstrapPreprocessTaskQueueSource.includes("collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
       && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
@@ -793,16 +813,21 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreciseSnapshotSyncSource.includes("precise-warmup-fallback-start")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-warmup-finalized")
       && bootstrapPreciseSnapshotSyncSource.includes("markPreciseAnalysisState")
-      && bootstrapPreciseSnapshotSyncSource.includes("markRootWarmupPlannerFallbackRequired")
+      && bootstrapPreciseSnapshotSyncSource.includes("storeRootWarmupPlannerAugmentTargets")
       && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceComplete")
       && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceMissingCount")
+      && bootstrapPreciseSnapshotSyncSource.includes("requiredSourceComplete")
+      && bootstrapPreciseSnapshotSyncSource.includes("requiredSourceMissingCount")
+      && bootstrapPreciseSnapshotSyncSource.includes("missingRequiredSourceFileIds")
       && bootstrapPreciseSnapshotSyncSource.includes("plannerModeReason")
+      && bootstrapPreciseSnapshotSyncSource.includes("stickyAugmentTargetCount")
       && bootstrapPreciseSnapshotSyncSource.includes("fallbackStarted")
       && bootstrapPreciseSnapshotSyncSource.includes("rootPreciseReadyElapsedMs")
       && bootstrapPreciseSnapshotSyncSource.includes("applyMode =")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-apply-skipped")
       && bootstrapPreciseSnapshotSyncSource.includes("documentSnapshot")
+      && !bootstrapPreciseSnapshotSyncSource.includes("fallbackTargetFileIds")
       && preprocessAnalysisRuntimeSource.includes("highlight-macro-catalog")
       && preprocessAnalysisRuntimeSource.includes("getInactiveBranchRanges")
       && preprocessAnalysisRuntimeSource.includes("highlightAnalysisProgressToken")

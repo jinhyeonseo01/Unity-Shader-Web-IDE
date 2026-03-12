@@ -18,10 +18,10 @@ import {
   extractOverlayMacroNamesFromSnapshot,
   markAllOpenPreciseAnalysisStates,
   markInteractiveOverlayTargetCovered,
-  markRootWarmupPlannerFallbackRequired,
   normalizeRequestedOverlayTargets,
   planRootWarmupTargets,
   resolvePreciseOverlayMacroNames,
+  storeRootWarmupPlannerAugmentTargets,
   storeInteractiveOverlayCoverage,
   storePreciseActiveIncludeTargets,
 } from "./preprocess-overlay-state";
@@ -357,16 +357,17 @@ export function createPreciseSnapshotSyncController(
         force: true,
       },
     );
-    traceRuntime("highlight", "precise-warmup-stage-a-complete", {
-      fileId,
-      analysisKey,
-      plannerMode: warmupPlan.plannerMode,
-      plannerModeReason: warmupPlan.plannerModeReason,
-      directTargetCount: warmupPlan.directTargetCount,
-      rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
-      primedTargetCount: warmupPlan.targetFileIds.length,
-      stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
-    });
+      traceRuntime("highlight", "precise-warmup-stage-a-complete", {
+        fileId,
+        analysisKey,
+        plannerMode: warmupPlan.plannerMode,
+        plannerModeReason: warmupPlan.plannerModeReason,
+        directTargetCount: warmupPlan.directTargetCount,
+        stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
+        rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
+        primedTargetCount: warmupPlan.targetFileIds.length,
+        stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+      });
 
     async function computeRootSnapshot() {
       const preciseRequestSnapshot: LSDocumentSnapshot = {
@@ -419,6 +420,13 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         readyFileIds: [],
       });
+      const directTargets = new Set(warmupPlan.directTargetFileIds);
+      const stickyAugmentTargets = [...new Set(
+        (Array.isArray(result.requiredSourceFileIds) ? result.requiredSourceFileIds : [])
+          .map((targetFileId) => String(targetFileId || "").trim())
+          .filter((targetFileId) => !!targetFileId && targetFileId !== fileId && state.documentState.filesById.has(targetFileId) && !directTargets.has(targetFileId)),
+      )];
+      storeRootWarmupPlannerAugmentTargets(state, fileId, analysisKey, stickyAugmentTargets);
       traceRuntime("highlight", "precise-root-ready", {
         fileId,
         analysisKey,
@@ -427,9 +435,13 @@ export function createPreciseSnapshotSyncController(
         plannerMode: warmupPlan.plannerMode,
         plannerModeReason: warmupPlan.plannerModeReason,
         directTargetCount: warmupPlan.directTargetCount,
+        stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
         rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
         reachableSourceComplete: result.reachableSourceComplete !== false,
         reachableSourceMissingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
+        requiredSourceComplete: result.requiredSourceComplete !== false,
+        requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+        missingRequiredTargetCount: Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds.length : 0,
         fallbackStarted,
         rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
@@ -439,9 +451,13 @@ export function createPreciseSnapshotSyncController(
         plannerMode: warmupPlan.plannerMode,
         plannerModeReason: warmupPlan.plannerModeReason,
         directTargetCount: warmupPlan.directTargetCount,
+        stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
         rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
         reachableSourceComplete: result.reachableSourceComplete !== false,
         missingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
+        requiredSourceComplete: result.requiredSourceComplete !== false,
+        requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+        missingRequiredTargetCount: Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds.length : 0,
         fallbackStarted,
         rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
@@ -470,11 +486,12 @@ export function createPreciseSnapshotSyncController(
       return;
     }
 
-    if (
-      warmupPlan.plannerMode === "direct-first"
-      && result.reachableSourceComplete === false
-      && warmupPlan.fallbackTargetFileIds.length > 0
-    ) {
+    const exactMissingTargets = [...new Set(
+      (Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds : [])
+        .map((targetFileId) => String(targetFileId || "").trim())
+        .filter((targetFileId) => !!targetFileId && targetFileId !== fileId && state.documentState.filesById.has(targetFileId)),
+    )];
+    if (result.requiredSourceComplete === false && exactMissingTargets.length > 0) {
       fallbackStarted = true;
       traceRuntime("highlight", "precise-warmup-fallback-start", {
         fileId,
@@ -482,19 +499,19 @@ export function createPreciseSnapshotSyncController(
         plannerMode: warmupPlan.plannerMode,
         plannerModeReason: warmupPlan.plannerModeReason,
         directTargetCount: warmupPlan.directTargetCount,
+        stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
         rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
-        additionalTargetCount: warmupPlan.fallbackTargetFileIds.length,
+        additionalTargetCount: exactMissingTargets.length,
         missingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
+        requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
         priority,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
-      markRootWarmupPlannerFallbackRequired(state, fileId, analysisKey);
-      for (const targetFileId of warmupPlan.fallbackTargetFileIds) {
+      storeRootWarmupPlannerAugmentTargets(state, fileId, analysisKey, exactMissingTargets);
+      for (const targetFileId of exactMissingTargets) {
         if (!isCurrentAnalysisKey()) {
           return;
         }
-        // Running fallback inline avoids deadlocking the single-runner task queue.
-        // Stage A still keeps the queue-visible per-target units for fairness.
         // eslint-disable-next-line no-await-in-loop
         await runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId);
       }

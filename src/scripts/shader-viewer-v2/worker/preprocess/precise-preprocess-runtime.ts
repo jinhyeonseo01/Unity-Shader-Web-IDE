@@ -1,4 +1,7 @@
-import { preprocessHlslSourceComposite } from "./hlsl-preprocessor";
+import {
+  preprocessHlslSourceCompositeWithMetadata,
+  type CompositePreprocessDemandMetadata,
+} from "./hlsl-preprocessor";
 import {
   buildExternalMacroFingerprint,
   createPersistedPrecisePreprocessEntryMetadata,
@@ -41,6 +44,7 @@ export type PrecisePreprocessProgressReporter = {
 export type ResolvedPrecisePreprocessState = {
   state: PreprocessState;
   reachableSource: ReachableSourceFingerprintResult;
+  requiredSource: CompositePreprocessDemandMetadata;
 };
 
 function hashString(input: string): string {
@@ -67,13 +71,16 @@ function resolveFreshPrecisePreprocessState(params: {
   reachableSourceFingerprint: string;
   progressReporter?: PrecisePreprocessProgressReporter | null;
   extraMacros?: Iterable<string> | null;
-}): PreprocessState {
+}): {
+  state: PreprocessState;
+  demand: CompositePreprocessDemandMetadata;
+} {
   params.progressReporter?.resetCompositeVisitTracking();
   const externalDefines = normalizeMacroTokenList([
     ...params.store.getExternalMacros(),
     ...(params.extraMacros || []),
   ]);
-  return preprocessHlslSourceComposite({
+  return preprocessHlslSourceCompositeWithMetadata({
     fileId: params.fileId,
     source: params.source,
     includeGraph: params.includeGraph,
@@ -137,13 +144,13 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
         const cachedState = deserializePrecisePreprocessSnapshot(cachedEntry.snapshot);
         void touchPersistedPrecisePreprocessSnapshot(cachedEntry);
         if (shouldDebugVerifyPersistedPreciseSnapshot(!!params.verifyPersistedPreciseSnapshotsEnabled, cacheMetadata.cacheKey)) {
-          const freshState = resolveFreshPrecisePreprocessState({
-            ...params,
-            reachableSourceFingerprint: reachableSource.fingerprint,
-            extraMacros: externalMacros,
-          });
+        const freshResult = resolveFreshPrecisePreprocessState({
+          ...params,
+          reachableSourceFingerprint: reachableSource.fingerprint,
+          extraMacros: externalMacros,
+        });
           const cachedHash = hashPersistedPrecisePreprocessSnapshot(cachedEntry.snapshot);
-          const freshHash = hashPersistedPrecisePreprocessSnapshot(freshState);
+          const freshHash = hashPersistedPrecisePreprocessSnapshot(freshResult.state);
           if (cachedHash !== freshHash) {
             console.warn("[shader-viewer-v2] persisted preprocess snapshot mismatch; evicting cache entry", {
               fileId: params.fileId,
@@ -151,17 +158,24 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
             void removePersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
             void writePersistedPrecisePreprocessSnapshot({
               ...cacheMetadata,
-              snapshot: serializePrecisePreprocessSnapshot(freshState),
+              snapshot: serializePrecisePreprocessSnapshot(freshResult.state),
             });
           }
           return {
-            state: freshState,
+            state: freshResult.state,
             reachableSource,
+            requiredSource: freshResult.demand,
           };
         }
         return {
           state: cachedState,
           reachableSource,
+          requiredSource: {
+            requiredSourceComplete: eligible,
+            requiredSourceMissingCount: 0,
+            requiredSourceFileIds: [],
+            missingRequiredSourceFileIds: [],
+          },
         };
       } catch (error) {
         console.warn("[shader-viewer-v2] persisted preprocess snapshot was invalid; recomputing", {
@@ -173,7 +187,7 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
     }
   }
 
-  const freshState = resolveFreshPrecisePreprocessState({
+  const freshResult = resolveFreshPrecisePreprocessState({
     ...params,
     reachableSourceFingerprint: reachableSource.fingerprint,
     extraMacros: externalMacros,
@@ -181,12 +195,13 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
   if (eligible) {
     void writePersistedPrecisePreprocessSnapshot({
       ...cacheMetadata,
-      snapshot: serializePrecisePreprocessSnapshot(freshState),
+      snapshot: serializePrecisePreprocessSnapshot(freshResult.state),
     });
   }
   return {
-    state: freshState,
+    state: freshResult.state,
     reachableSource,
+    requiredSource: freshResult.demand,
   };
 }
 

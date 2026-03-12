@@ -2,12 +2,12 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Narrow root precise warm-up after direct-first still falls back on the LitForwardPass repro
+### 2026-03-12 - Validate the actual-demand root warm-up mainline on the LitForwardPass repro
 
 - Browser repro on `http://127.0.0.1:4327/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)` shows the main regression is no longer query-engine compute time.
 - Current objective:
   - keep fast hover/definition reads fast while reducing root precise-ready time on include-heavy files
-  - narrow root warm-up inputs further without weakening the current same-cycle completeness fallback contract
+  - keep the new actual-demand completeness contract as the mainline instead of letting fallback retake the hot path
   - leave query-engine and strict overlay routing stable unless new runtime evidence proves they are the bottleneck again
 - Relevant context:
   - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
@@ -44,29 +44,30 @@
   - newly landed:
     - unopened reachable includes are now primed into the precise worker as raw source-cache entries instead of being parse-opened there during root warm-up
     - root precise warm-up now stages through per-target source-cache prime units before root snapshot compute, so later strict work can raise those target units independently
-    - root precise warm-up planning now starts `direct-first` and only widens to the remaining raw transitive closure when the first precise compute reports incomplete reachable source coverage
-    - once a given `fileId + analysisKey` needs that fallback, later same-key warm-ups now stay on `full-closure` until the usual precise/overlay invalidation paths clear that planner memory
+    - composite precise preprocess now reports actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) separately from the raw-closure reachable-source fingerprint
+    - root precise warm-up stage A now uses `direct targets + sticky augment targets`, and same-cycle fallback now primes only exact `missingRequiredSourceFileIds`
+    - later same-key warm-ups now remember `augmentTargetFileIds` instead of falling back to a sticky file-wide `full-closure` mode
     - hidden overlay target apply now distinguishes `silent` vs `full` side effects, so non-current/non-visible targets no longer force immediate diagnostics churn
     - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
   - benchmarked on the canonical repro:
     - `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)` measured `directTargetCount = 2` versus `rawClosureTargetCount = 65`
-    - every observed root warm-up still widened to same-cycle `full-closure`
+    - the previous benchmark that justified this tranche still showed every observed root warm-up widening to same-cycle `full-closure`
     - `reachableSourceComplete` stayed `false` after fallback with `reachableSourceMissingCount = 9`
     - observed `rootPreciseReadyElapsedMs` stayed around `517ms` to `640ms`
     - once root precise was already ready, precise hover stayed around `1.2ms` to `1.4ms`, strict `F12` stayed around `2.4ms` to `3.1ms`, and strict references stayed around `2.1ms` to `6.5ms`
     - strict `F12` / references requested `0` overlay targets after seeding on this repro, so strict overlay materialization is not the dominant remaining cost here
   - remaining bottleneck:
-    - the next main target is root precise warm-up input shaping beyond the current `direct-first` planner
-    - the preprocess task runner is still single-threaded at the running-task level, so extremely large root warm-up sets can still dominate before further input narrowing lands
+    - the next main target is validating whether actual-demand completeness plus augment memory is enough to keep fallback out of the mainline on the canonical repro
+    - the preprocess task runner is still single-threaded at the running-task level, so repeated exact-missing fallback or unexpectedly large required-target sets can still dominate if the new mainline does not converge quickly
   - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
 - Chosen direction:
-  - keep correctness by treating the next latency tranche as a root warm-up planner/input-shaping problem, not a query-engine or strict-overlay problem
+  - keep correctness by treating the next latency tranche as an actual-demand warm-up validation problem, not a query-engine or strict-overlay problem
   - keep speed by preserving the current `silent` hidden-overlay behavior and only revisiting hidden materialization if it still dominates after the next root warm-up narrowing step
   - hydration first-load failure is now resolved on localhost, so this returns to the actual next execution point
 - Ordered work units:
-  1. Narrow root precise warm-up further on include-heavy files while keeping the current same-cycle completeness fallback contract.
+  1. Validate `direct + augment + exact-missing fallback` on include-heavy files while keeping the current same-cycle completeness fallback contract.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
-     - Optimize planner/input shaping before touching query-engine or strict-overlay logic again.
+     - Confirm the new actual-demand metadata is enough to make stage A succeed or keep stage B narrowly bounded before touching query-engine or strict-overlay logic again.
   2. Reassess hidden overlay parse/store cost and the remaining single-runner queue pressure only after that next root-warm-up narrowing step.
      - Keep include-derived branch truth and strict navigation correctness unchanged.
   3. Re-run browser trace plus worker/source regressions after each narrowing step.

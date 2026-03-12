@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 43
+spec_version: 44
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -169,10 +169,11 @@ flowchart LR
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
 6. Root precise warm-up is staged:
    - root file sync/open happens first
-   - the warm-up planner now primes direct include targets first instead of the raw transitive closure by default
+   - the warm-up planner now stages `direct include targets + sticky actual-demand augment targets` instead of the raw transitive closure by default
    - unopened reachable include files are still primed into the precise worker as raw source-cache entries rather than parse-opened documents
-   - if the first root precise compute reports incomplete reachable source coverage, the same warm-up cycle primes the remaining raw transitive targets and recomputes before marking the root file `precise-ready`
-   - once an `analysisKey` needs that fallback, later same-key warm-ups stay on `full-closure` until the usual precise/overlay invalidation paths clear that planner memory
+   - precise snapshot compute now returns worker-private actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) alongside compatibility/debug reachable-source metadata
+   - if the first root precise compute reports `requiredSourceComplete === false`, the same warm-up cycle primes only `missingRequiredSourceFileIds` and recomputes before marking the root file `precise-ready`
+   - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
    - only the current file receives immediate full UI refresh on apply
 
 #### 3.2.3 Live Document Update Sequence
@@ -266,7 +267,7 @@ sequenceDiagram
   - does not answer Monaco providers directly
   - keeps a raw include-source cache separate from parsed open documents so unopened reachable includes can participate in precise preprocess without being parsed/indexed first
   - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
-  - snapshot compute results now also carry internal-only reachable-source completeness metadata so main-thread warm-up orchestration can decide whether a same-cycle full-closure fallback is required
+  - snapshot compute results now carry worker-private actual-demand completeness metadata (`requiredSource*`) plus compatibility/debug reachable-source completeness metadata, so main-thread warm-up orchestration can decide whether exact-missing fallback is required without widening back to the raw closure by default
   - stays a single worker entrypoint, but now consumes the same narrow control-plane helpers as the interactive worker instead of keeping duplicate local progress/document gating helpers
 - Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.
 - Interactive semantic request assembly is split behind a stable facade:

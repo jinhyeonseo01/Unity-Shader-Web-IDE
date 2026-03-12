@@ -32,6 +32,20 @@ type CompositeEvaluationSession = {
   onCompositeVisit?: (recursiveVisitCount: number) => void;
   inFlight: Set<string>;
   recursiveVisitCount: number;
+  requiredSourceFileIds: Set<string>;
+  missingRequiredSourceFileIds: Set<string>;
+};
+
+export type CompositePreprocessDemandMetadata = {
+  requiredSourceComplete: boolean;
+  requiredSourceMissingCount: number;
+  requiredSourceFileIds: string[];
+  missingRequiredSourceFileIds: string[];
+};
+
+export type CompositePreprocessResult = {
+  state: PreprocessState;
+  demand: CompositePreprocessDemandMetadata;
 };
 
 function evaluateSingleDocumentPreprocess(params: SingleDocumentPreprocessParams): PreprocessState {
@@ -74,6 +88,10 @@ function evaluateCompositeDocument(
   source: string,
   initialTable: DefineTable,
 ): PreprocessState {
+  if (fileId) {
+    session.requiredSourceFileIds.add(fileId);
+    session.missingRequiredSourceFileIds.delete(fileId);
+  }
   const program = getLocalDirectiveProgram({
     fileId,
     source,
@@ -114,7 +132,14 @@ function evaluateCompositeDocument(
       evaluateInclude: (targetFileId, currentDefineTable) => {
         const childSource = session.resolveIncludeSource(targetFileId);
         if (!childSource) {
+          if (targetFileId) {
+            session.missingRequiredSourceFileIds.add(targetFileId);
+          }
           return null;
+        }
+        if (targetFileId) {
+          session.requiredSourceFileIds.add(targetFileId);
+          session.missingRequiredSourceFileIds.delete(targetFileId);
         }
         const childState = evaluateCompositeDocument(
           session,
@@ -168,6 +193,18 @@ export function preprocessHlslSourceComposite(params: {
   reachableSourceFingerprint?: string;
   onCompositeVisit?: (recursiveVisitCount: number) => void;
 }): PreprocessState {
+  return preprocessHlslSourceCompositeWithMetadata(params).state;
+}
+
+export function preprocessHlslSourceCompositeWithMetadata(params: {
+  fileId: string;
+  source: string;
+  includeGraph?: IncludeGraphEdge[];
+  externalDefines?: Iterable<string>;
+  resolveIncludeSource: (fileId: string) => string | null;
+  reachableSourceFingerprint?: string;
+  onCompositeVisit?: (recursiveVisitCount: number) => void;
+}): CompositePreprocessResult {
   const includeGraph = params.includeGraph || [];
   const { externalDefineNames, activeDefineTable } = createInitialDefineState(params.externalDefines);
   const session: CompositeEvaluationSession = {
@@ -178,12 +215,24 @@ export function preprocessHlslSourceComposite(params: {
     onCompositeVisit: params.onCompositeVisit,
     inFlight: new Set<string>(),
     recursiveVisitCount: 0,
+    requiredSourceFileIds: new Set<string>(),
+    missingRequiredSourceFileIds: new Set<string>(),
   };
-
-  return evaluateCompositeDocument(
+  const state = evaluateCompositeDocument(
     session,
     params.fileId,
     params.source,
     activeDefineTable,
   );
+  session.requiredSourceFileIds.delete(params.fileId);
+  session.missingRequiredSourceFileIds.delete(params.fileId);
+  return {
+    state,
+    demand: {
+      requiredSourceComplete: session.missingRequiredSourceFileIds.size === 0,
+      requiredSourceMissingCount: session.missingRequiredSourceFileIds.size,
+      requiredSourceFileIds: [...session.requiredSourceFileIds].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" })),
+      missingRequiredSourceFileIds: [...session.missingRequiredSourceFileIds].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" })),
+    },
+  };
 }
