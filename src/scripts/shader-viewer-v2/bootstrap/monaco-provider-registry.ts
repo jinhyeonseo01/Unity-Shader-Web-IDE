@@ -156,6 +156,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerReferenceProvider(languageId, {
         provideReferences: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
+          const startedAt = performance.now();
           const fileId = tryGetModelFileId(model, "references");
           if (!fileId) return [];
           const requestKey = `references:${fileId}`;
@@ -188,6 +189,15 @@ export function createMonacoProviderRegistry(
           deps.requestExecutor.traceInteractiveAccuracy("getReferences", "response", fileId, response.meta, {
             requestKey,
             count: response.locations.length,
+          });
+          traceRuntime("monaco", "references-resolved", {
+            fileId,
+            line: position.lineNumber,
+            col: position.column,
+            requestKey,
+            count: response.locations.length,
+            fallbackReason: response.meta.fallbackReason || null,
+            totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
           });
           return resolveMonacoLocations(response.locations);
         },

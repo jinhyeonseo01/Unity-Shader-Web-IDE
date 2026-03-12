@@ -152,7 +152,21 @@ export function createWorkbenchPagesSurfaceController(
   function updateSymbolLoadIndicator(): void {
     const indicator = state.layout.symbolLoadIndicatorEl;
     const retryButton = state.layout.symbolRetryButtonEl;
-    if (state.projectSymbolsReady) {
+    const servedTreeMismatch = state.projectSymbolLastFailureKind === "servedTreeMismatch";
+    if (state.projectSymbolHydrationInFlight) {
+      indicator.hidden = false;
+      indicator.classList.remove("is-error");
+      indicator.textContent = state.projectSymbolsReady
+        ? getViewerV2Text(state.locale, "status.symbol.refreshing.text")
+        : getViewerV2Text(state.locale, "status.symbol.loading.text");
+      indicator.title = state.projectSymbolsReady
+        ? getViewerV2Text(state.locale, "status.symbol.refreshing.title")
+        : getViewerV2Text(state.locale, "status.symbol.loading.title");
+      retryButton.hidden = true;
+      retryButton.disabled = true;
+      return;
+    }
+    if (state.projectSymbolsReady && !state.projectSymbolRefreshFailed) {
       indicator.hidden = true;
       indicator.classList.remove("is-error");
       retryButton.hidden = true;
@@ -160,12 +174,26 @@ export function createWorkbenchPagesSurfaceController(
       return;
     }
     indicator.hidden = false;
+    retryButton.hidden = false;
+    retryButton.disabled = false;
     if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
       indicator.classList.add("is-error");
       indicator.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
-      indicator.title = getViewerV2Text(state.locale, "status.symbol.failed.title");
-      retryButton.hidden = false;
-      retryButton.disabled = false;
+      indicator.title = getViewerV2Text(
+        state.locale,
+        servedTreeMismatch ? "status.symbol.failed.servedTreeMismatch.title" : "status.symbol.failed.title",
+      );
+      retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
+      retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
+      return;
+    }
+    if (state.projectSymbolsReady && state.projectSymbolRefreshFailed) {
+      indicator.classList.remove("is-error");
+      indicator.textContent = getViewerV2Text(state.locale, "status.symbol.refreshFailed.text");
+      indicator.title = getViewerV2Text(
+        state.locale,
+        servedTreeMismatch ? "status.symbol.failed.servedTreeMismatch.title" : "status.symbol.refreshFailed.title",
+      );
       retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
       retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
       return;
@@ -350,19 +378,29 @@ export function createWorkbenchPagesSurfaceController(
 
   function updateSymbolsPageState(): void {
     updateSymbolLoadIndicator();
+    const servedTreeMismatch = state.projectSymbolLastFailureKind === "servedTreeMismatch";
     if (state.projectSymbolsReady) {
       state.layout.symbolsSummaryEl.textContent = deps.text(state, "layout.symbols.summary.ready", {
         symbolCount: state.projectSymbolCount,
         referenceCount: state.projectReferenceCount,
       });
-      state.layout.symbolsDetailEl.textContent = deps.text(state, "layout.symbols.detail.ready", {
-        chunkCount: state.projectChunkCount,
-      });
+      state.layout.symbolsDetailEl.textContent = state.projectSymbolRefreshFailed
+        ? (servedTreeMismatch
+          ? getViewerV2Text(state.locale, "status.symbol.failed.servedTreeMismatch.title")
+          : deps.text(state, "layout.symbols.detail.refreshFailed", {
+            chunkCount: state.projectChunkCount,
+          }))
+        : deps.text(state, "layout.symbols.detail.ready", {
+          chunkCount: state.projectChunkCount,
+        });
       return;
     }
     if (state.projectSymbolsFailed) {
       state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
-      state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.title");
+      state.layout.symbolsDetailEl.textContent = getViewerV2Text(
+        state.locale,
+        servedTreeMismatch ? "status.symbol.failed.servedTreeMismatch.title" : "status.symbol.failed.title",
+      );
       return;
     }
     state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "layout.symbols.summary.loading");

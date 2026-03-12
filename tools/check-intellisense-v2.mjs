@@ -108,6 +108,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
   const bootstrapInteractiveProgressiveSessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-progressive-session.ts");
   const bootstrapInteractiveStatusOverlayPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-status-overlay.ts");
+  const bootstrapProjectSymbolHydrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "project-symbol-hydration-controller.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -186,6 +187,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
   const bootstrapInteractiveProgressiveSessionSource = await fs.readFile(bootstrapInteractiveProgressiveSessionPath, "utf8");
   const bootstrapInteractiveStatusOverlaySource = await fs.readFile(bootstrapInteractiveStatusOverlayPath, "utf8");
+  const bootstrapProjectSymbolHydrationControllerSource = await fs.readFile(bootstrapProjectSymbolHydrationControllerPath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -444,7 +446,9 @@ async function verifyRuntimeSource(repoRoot) {
       && workerRouterSource.includes("cancelRequest")
       && workerRouterSource.includes("provideCompletions")
       && workerRouterSource.includes("getMacroControlCatalog")
-      && workerRouterSource.includes("getInactiveBranchRanges"),
+      && workerRouterSource.includes("getInactiveBranchRanges")
+      && workerRouterSource.includes("apply-precise-preprocess-snapshot-complete")
+      && workerRouterSource.includes("diagnosticsPublished"),
     "ls-worker-router.ts must own request routing, cancel bookkeeping, and interactive snapshot wrapper",
   );
   assert(
@@ -470,7 +474,10 @@ async function verifyRuntimeSource(repoRoot) {
       && workerDocumentStoreControllerSource.includes("async function refreshDocumentAnalysis")
       && workerDocumentStoreControllerSource.includes("async function applyPrecisePreprocessSnapshot")
       && workerDocumentStoreControllerSource.includes("hashPrecisePreprocessSource(previous.source)")
-      && workerDocumentStoreControllerSource.includes("reachableSourceFingerprintCache"),
+      && workerDocumentStoreControllerSource.includes("reachableSourceFingerprintCache")
+      && workerDocumentStoreControllerSource.includes("apply-precise-preprocess-snapshot")
+      && workerDocumentStoreControllerSource.includes("parseElapsedMs")
+      && workerDocumentStoreControllerSource.includes("totalElapsedMs"),
     "document-store-controller.ts must own document parse/materialization, refresh, and precise snapshot apply",
   );
   assert(
@@ -592,6 +599,9 @@ async function verifyRuntimeSource(repoRoot) {
       && preprocessAnalysisRuntimeSource.includes("traceRuntime(\"highlight\", \"ensure-interactive-accuracy-ready\"")
       && bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"open-file-start\"")
       && bootstrapInteractiveRequestExecutorSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
+      && bootstrapInteractiveRequestExecutorSource.includes("traceRuntime(\"monaco\", \"interactive-request-complete\"")
+      && bootstrapInteractiveRequestExecutorSource.includes("requestElapsedMs")
+      && bootstrapInteractiveRequestExecutorSource.includes("totalElapsedMs")
       && bootstrapMonacoRegistrationControllerSource.includes("traceInteractiveAccuracy"),
     "runtime tracing must be centrally wrapped and wired through bootstrap, worker init, LS request flow, highlight orchestration, and document/Monaco entrypoints",
   );
@@ -639,8 +649,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapStartupFlowSource.includes("scheduleProjectSymbolHydration")
       && !bootstrapSource.includes("const hasExplicitDeepLinkLocation =")
       && !bootstrapSource.includes("workbenchController.readSessionSnapshot")
-      && !bootstrapSource.includes("highlightController.registerWorkerListeners()")
-      && !bootstrapSource.includes("scheduleProjectSymbolHydration();"),
+      && !bootstrapSource.includes("highlightController.registerWorkerListeners()"),
     "bootstrap must hand off post-controller startup sequencing to startup-flow.ts instead of keeping inline restore/init/open logic",
   );
   assert(
@@ -651,6 +660,27 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId)")
       && bootstrapSource.includes("modelLifecycleController.registerEditorModelListeners();"),
     "bootstrap.ts must wire document-source and model-lifecycle controllers and register lifecycle listeners through the startup flow",
+  );
+  assert(
+    bootstrapSource.includes("createProjectSymbolHydrationController(state")
+      && bootstrapSource.includes("controller: \"project-symbol-hydration\"")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("project-symbol-hydration-start")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("project-symbol-load-failed")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("project-symbol-configure-failed")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("project-symbol-install-success")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("tryRestoreInstalledProjectSymbols")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("projectSymbolRefreshFailed")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("projectSymbolLastFailurePhase")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("projectSymbolLastFailureKind")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("servedTreeMismatch")
+      && bootstrapProjectSymbolHydrationControllerSource.includes("projectSymbolLastFailureMessage")
+      && bootstrapRuntimeStateSource.includes("projectSymbolRefreshFailed")
+      && bootstrapRuntimeStateSource.includes("projectSymbolLastFailurePhase")
+      && bootstrapRuntimeStateSource.includes("projectSymbolLastFailureKind")
+      && bootstrapRuntimeStateSource.includes("projectSymbolLastFailureMessage")
+      && !bootstrapSource.includes("async function hydrateProjectSymbolsInBackground(")
+      && !bootstrapSource.includes("async function requestProjectSymbolHydration("),
+    "project symbol hydration must live in its extracted controller, split load/configure/install phases, and preserve refresh-warning state plus structured load failure kinds",
   );
   assert(
     !bootstrapMonacoRegistrationControllerSource.includes("state.modelState.")
@@ -748,6 +778,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessTaskQueueSource.includes("precise-include-source-prime")
       && bootstrapPreprocessTaskQueueSource.includes("planRootWarmupTargets(state, fileId, analysisKey, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("precise-warmup-plan")
+      && bootstrapPreprocessTaskQueueSource.includes("plannerModeReason")
       && !bootstrapPreprocessTaskQueueSource.includes("collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
       && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
@@ -765,6 +796,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreciseSnapshotSyncSource.includes("markRootWarmupPlannerFallbackRequired")
       && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceComplete")
       && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceMissingCount")
+      && bootstrapPreciseSnapshotSyncSource.includes("plannerModeReason")
+      && bootstrapPreciseSnapshotSyncSource.includes("fallbackStarted")
+      && bootstrapPreciseSnapshotSyncSource.includes("rootPreciseReadyElapsedMs")
       && bootstrapPreciseSnapshotSyncSource.includes("applyMode =")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-apply-skipped")
@@ -805,15 +839,34 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapStrictNavigationControllerSource.includes("collectStrictDefinitionSeedFileIds")
       && bootstrapStrictNavigationControllerSource.includes("resolveStrictNavigationAccuracy")
       && bootstrapStrictNavigationControllerSource.includes("strict-seed-collected")
+      && bootstrapStrictNavigationControllerSource.includes("strict-navigation-stages")
+      && bootstrapStrictNavigationControllerSource.includes("rootReadyElapsedMs")
+      && bootstrapStrictNavigationControllerSource.includes("seedElapsedMs")
+      && bootstrapStrictNavigationControllerSource.includes("overlayElapsedMs")
       && bootstrapMonacoProviderRegistrySource.includes("onDidChange: state.semanticTokensDidChange.event")
       && bootstrapMonacoProviderRegistrySource.includes("semantic-tokens-provider-request")
       && bootstrapMonacoProviderRegistrySource.includes("beginProgressiveInteractiveAccuracy")
+      && bootstrapMonacoProviderRegistrySource.includes("references-resolved")
+      && bootstrapMonacoProviderRegistrySource.includes("totalElapsedMs")
       && bootstrapProgressiveInteractionControllerSource.includes("handleHoverPreciseUpgrade")
       && bootstrapProgressiveInteractionControllerSource.includes("handleCompletionPreciseUpgrade")
       && bootstrapProgressiveInteractionControllerSource.includes("handleSignaturePreciseUpgrade")
       && bootstrapProgressiveInteractionControllerSource.includes("editor.action.triggerParameterHints")
       && bootstrapProgressiveInteractionControllerSource.includes("editor.action.showHover"),
     "Monaco interactive runtime must split request execution, strict navigation, progressive replay, and provider registration across dedicated modules",
+  );
+  assert(
+    generatorSource.includes("buildStableViewerV2PublishPaths")
+      && generatorSource.includes("publishStableViewerV2Root")
+      && generatorSource.includes("swapPublishedViewerV2Manifest")
+      && generatorSource.includes("function buildDomainChunkPlan(versionDir, buildSegment, domain, symbols, references)")
+      && generatorSource.includes('path.join("generated", versionDir, "viewer-v2", "builds", buildSegment, "domains", `${chunkKey}.json`)')
+      && generatorSource.includes("viewer-v2.__staging__")
+      && generatorSource.includes('path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment')
+      && generatorSource.includes("await fs.cp(stagingBuildRoot, liveBuildRoot, { recursive: true, force: true });")
+      && generatorSource.includes("const liveBuildsRoot = path.join(liveRoot, \"builds\");")
+      && generatorSource.includes("return date.toISOString();"),
+    "generator must publish viewer-v2 through a stable live root, build-specific subtrees, manifest-last swap, and a run-unique buildVersion",
   );
   assert(
     referenceResolverSource.includes("const openDocuments = store.getOpenDocuments()")

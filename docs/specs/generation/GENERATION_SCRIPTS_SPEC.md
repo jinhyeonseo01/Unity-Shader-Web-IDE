@@ -2,7 +2,7 @@
 title: Generation Scripts Spec
 description: Canonical generation pipeline, shared config, and validation contracts for tools/*.mjs.
 updated: 2026-03-12
-spec_version: 7
+spec_version: 10
 ---
 
 # Generation Scripts Spec
@@ -75,14 +75,29 @@ Manual one-off helpers:
 
 `book/public/generated/<version>/viewer-v2/**`
 
-- `manifest.json`
-- `language-catalog.json`
-- `files/*.json`
-- `domains/*-index.json`, `domains/*-*.json`
-- `types/type-table-index.json`, `types/type-table-*.json`
-- `bindings/binding-table-index.json`, `bindings/binding-table-*.json`
+- stable live-root files:
+  - `manifest.json`
+  - `language-catalog.json`
+- manifest-advertised build payloads:
+  - `builds/<encoded-buildVersion>/files/*.json`
+  - `builds/<encoded-buildVersion>/domains/*-index.json`, `builds/<encoded-buildVersion>/domains/*-*.json`
+  - `builds/<encoded-buildVersion>/types/type-table-index.json`, `builds/<encoded-buildVersion>/types/type-table-*.json`
+  - `builds/<encoded-buildVersion>/bindings/binding-table-index.json`, `builds/<encoded-buildVersion>/bindings/binding-table-*.json`
 
 Chunking target: about 1MB per chunk with stable ordering.
+
+Publish contract:
+
+- `tools/generate-shader-viewer-index-v2.mjs` must write a complete sibling staging tree first, then publish into the stable live root through `builds/<encoded-buildVersion>/...` plus manifest-last commit.
+- Live `viewer-v2/` output must not expose a new `manifest.json` until the corresponding build subtree is fully present.
+- Stable-root publish order is normative:
+  1. create a sibling staging root such as `viewer-v2.__staging__*`
+  2. write the full next build tree into staging
+  3. copy or rename the staged build subtree into the stable live root under `viewer-v2/builds/<encoded-buildVersion>/...`
+  4. prune stale build subtrees that are no longer retained
+  5. replace `viewer-v2/manifest.json` last through temp-write + atomic rename
+  6. remove the staging root after a successful publish
+- The loader/runtime may continue reading the old manifest + old build subtree until the final manifest replacement; partial mixed-build trees must not become visible through the manifest-advertised paths.
 
 ## 6. Required Commands
 
@@ -111,6 +126,9 @@ Chunking target: about 1MB per chunk with stable ordering.
    - `resolvedOverloadKey` must continue to mirror the chosen callable symbol's `signatureHash`
 9. Generated binding tables keep `bindingId` as the canonical binding identifier and should continue to serialize the current `bind:${symbolId}` pattern unless a later schema version changes that contract explicitly.
 10. Runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` must not be serialized into persisted `viewer-v2/**` outputs.
+11. Every file written during one `viewer-v2` generation run must share the same single-run `buildVersion`.
+12. `buildVersion` must be run-unique at better than minute precision; full ISO timestamp with milliseconds is the current canonical default.
+13. `generatedAt` and the derived `buildVersion` for one generation run must be computed once and reused consistently across manifest, domain indexes/chunks, type tables, binding tables, and per-file payloads for that publish.
 
 ## 8. Maintenance Notes
 

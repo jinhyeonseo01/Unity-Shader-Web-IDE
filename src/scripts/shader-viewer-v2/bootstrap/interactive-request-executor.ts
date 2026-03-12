@@ -92,6 +92,7 @@ export function createInteractiveRequestExecutor(
     payload: LSRequestMap[M]["payload"],
     token: MonacoCancellationTokenLike | null | undefined,
   ): Promise<LSRequestMap[M]["result"] | null> {
+    const startedAt = performance.now();
     traceRuntime("monaco", "interactive-request-start", {
       method,
       fileId: payload.fileId,
@@ -99,10 +100,13 @@ export function createInteractiveRequestExecutor(
     });
     if (isCancellationRequested(token)) return null;
     try {
+      const snapshotStartedAt = performance.now();
       const payloadWithSnapshot = {
         ...payload,
         documentSnapshot: await deps.modelLifecycle.captureLiveModelSnapshot(payload.fileId),
       } as LSRequestMap[M]["payload"];
+      const snapshotElapsedMs = Math.round((performance.now() - snapshotStartedAt) * 100) / 100;
+      const requestStartedAt = performance.now();
       const promise = state.lsClient.request(method, payloadWithSnapshot, {
         cancelToken: token,
         requestKey,
@@ -121,6 +125,8 @@ export function createInteractiveRequestExecutor(
           method,
           fileId: payloadWithSnapshot.fileId,
           requestKey,
+          snapshotElapsedMs,
+          totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
         });
         return null;
       }
@@ -128,6 +134,9 @@ export function createInteractiveRequestExecutor(
         method,
         fileId: payloadWithSnapshot.fileId,
         requestKey,
+        snapshotElapsedMs,
+        requestElapsedMs: Math.round((performance.now() - requestStartedAt) * 100) / 100,
+        totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
       });
       return result;
     } catch (error) {
@@ -136,6 +145,7 @@ export function createInteractiveRequestExecutor(
           method,
           fileId: payload.fileId,
           requestKey,
+          totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
         });
         return null;
       }

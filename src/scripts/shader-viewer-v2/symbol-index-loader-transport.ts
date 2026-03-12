@@ -10,6 +10,7 @@ import {
   buildChunkCacheKey,
   buildIndexCacheKey,
   DEFAULT_NETWORK_RETRY_COUNT,
+  extractFetchStatusCode,
   NETWORK_RETRY_BASE_DELAY_MS,
   type AnyChunkTask,
   type BindingChunkTask,
@@ -23,8 +24,53 @@ import {
   isDomainChunkValid,
   isIndexPayloadValid,
   isTypeChunkValid,
+  isViewerV2SymbolLoadError,
   resolveBuildVersion,
+  ViewerV2SymbolLoadError,
 } from "./symbol-index-loader-shared";
+
+function createIndexLoadError(
+  manifest: ViewerV2Manifest,
+  indexPath: string,
+  error: unknown,
+): ViewerV2SymbolLoadError {
+  const statusCode = extractFetchStatusCode(error);
+  return new ViewerV2SymbolLoadError(
+    "indexFetch",
+    `failed to load symbol index (${indexPath})`,
+    {
+      requestPath: indexPath,
+      statusCode,
+      versionDir: manifest.versionDir,
+      buildVersion: manifest.buildVersion || null,
+    },
+    error,
+  );
+}
+
+function createServedTreeMismatchError<TTag>(
+  manifest: ViewerV2Manifest,
+  successes: Array<{ tag: TTag; context: IndexContext<ChunkedIndex> }>,
+  failures: Array<{ tag: TTag; path: string; error: unknown }>,
+): ViewerV2SymbolLoadError | null {
+  const notFoundFailures = failures.filter((failure) => {
+    return isViewerV2SymbolLoadError(failure.error)
+      && failure.error.kind === "indexFetch"
+      && failure.error.detail.statusCode === 404;
+  });
+  if (notFoundFailures.length === 0 || successes.length === 0) return null;
+  return new ViewerV2SymbolLoadError(
+    "servedTreeMismatch",
+    `served-tree mismatch during project symbol hydration index load (${notFoundFailures.length} missing paths)`,
+    {
+      missingPaths: notFoundFailures.map((failure) => failure.path),
+      succeededPaths: successes.map((entry) => entry.context.indexPath),
+      versionDir: manifest.versionDir,
+      buildVersion: manifest.buildVersion || null,
+    },
+    notFoundFailures[0]?.error,
+  );
+}
 
 async function fetchJson<T>(requestPath: string, init?: RequestInit, retryCount = 0): Promise<T> {
   return fetchJsonWithRetry<T>(requestPath, {
@@ -70,18 +116,37 @@ export async function loadIndexContext<TIndex extends ChunkedIndex>(
   try {
     const fetched = await fetchJson<TIndex>(indexPath, { cache: "no-store" }, DEFAULT_NETWORK_RETRY_COUNT);
     if (!isIndexPayloadValid(fetched)) {
-      throw new Error(`invalid index payload (${indexPath})`);
+      throw new ViewerV2SymbolLoadError(
+        "invalidPayload",
+        `invalid index payload (${indexPath})`,
+        {
+          requestPath: indexPath,
+          versionDir: manifest.versionDir,
+          buildVersion: manifest.buildVersion || null,
+        },
+      );
     }
     networkIndex = fetched;
   } catch (error) {
     if (!cachedIndex?.data) {
-      throw error;
+      if (isViewerV2SymbolLoadError(error)) {
+        throw error;
+      }
+      throw createIndexLoadError(manifest, indexPath, error);
     }
   }
 
   const index = networkIndex || cachedIndex?.data || null;
   if (!index || !Array.isArray(index.chunks) || index.chunks.length === 0) {
-    throw new Error(`missing chunk entries (${indexPath})`);
+    throw new ViewerV2SymbolLoadError(
+      "missingChunkEntries",
+      `missing chunk entries (${indexPath})`,
+      {
+        requestPath: indexPath,
+        versionDir: manifest.versionDir,
+        buildVersion: manifest.buildVersion || null,
+      },
+    );
   }
 
   if (cache && networkIndex) {
@@ -116,12 +181,28 @@ export async function loadIndexContextsByEntries<
   onEntryLoaded?: (loadedCount: number, totalCount: number) => void,
 ): Promise<Array<{ tag: TTag; context: IndexContext<TIndex> }>> {
   const out: Array<{ tag: TTag; context: IndexContext<TIndex> }> = [];
+  const failures: Array<{ tag: TTag; path: string; error: unknown }> = [];
   for (const entry of entries) {
-    // eslint-disable-next-line no-await-in-loop
-    const context = await loadIndexContext<TIndex>(manifest, entry.path, cache);
-    out.push({ tag: entry.tag, context });
-    progressState.loaded += 1;
-    onEntryLoaded?.(progressState.loaded, progressState.total);
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const context = await loadIndexContext<TIndex>(manifest, entry.path, cache);
+      out.push({ tag: entry.tag, context });
+      progressState.loaded += 1;
+      onEntryLoaded?.(progressState.loaded, progressState.total);
+    } catch (error) {
+      failures.push({ tag: entry.tag, path: entry.path, error });
+    }
+  }
+  if (failures.length > 0) {
+    const servedTreeMismatch = createServedTreeMismatchError(
+      manifest,
+      out as Array<{ tag: TTag; context: IndexContext<ChunkedIndex> }>,
+      failures,
+    );
+    if (servedTreeMismatch) {
+      throw servedTreeMismatch;
+    }
+    throw failures[0].error;
   }
   return out;
 }
@@ -190,7 +271,17 @@ async function loadChunkForTask<TChunk, TIndex extends ChunkedIndex>(
   try {
     const chunk = await fetchJson<TChunk>(chunkPath, { cache: "no-store" }, DEFAULT_NETWORK_RETRY_COUNT);
     if (!validateChunk(chunk)) {
-      throw new Error(`invalid chunk payload (${chunkPath})`);
+      throw new ViewerV2SymbolLoadError(
+        "invalidPayload",
+        `invalid chunk payload (${chunkPath})`,
+        {
+          requestPath: chunkPath,
+          versionDir: String(task.context.index.versionDir || "").trim(),
+          buildVersion: String(task.context.activeBuildVersion || "").trim(),
+          group: task.group,
+          domain: task.group === "domain" ? task.domain : undefined,
+        },
+      );
     }
     if (cache) {
       await writeCachedJson(cache, chunkCacheKey, chunk);
@@ -201,7 +292,22 @@ async function loadChunkForTask<TChunk, TIndex extends ChunkedIndex>(
     if (staleChunk) {
       return staleChunk;
     }
-    throw error;
+    if (isViewerV2SymbolLoadError(error)) {
+      throw error;
+    }
+    throw new ViewerV2SymbolLoadError(
+      "chunkFetch",
+      `failed to load symbol chunk (${chunkPath})`,
+      {
+        requestPath: chunkPath,
+        statusCode: extractFetchStatusCode(error),
+        versionDir: String(task.context.index.versionDir || "").trim(),
+        buildVersion: String(task.context.activeBuildVersion || "").trim(),
+        group: task.group,
+        domain: task.group === "domain" ? task.domain : undefined,
+      },
+      error,
+    );
   }
 }
 

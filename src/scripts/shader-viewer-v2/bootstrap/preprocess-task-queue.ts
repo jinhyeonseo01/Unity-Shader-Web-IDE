@@ -324,6 +324,7 @@ export function createPreprocessTaskQueueController(
       fileId,
       analysisKey,
       plannerMode: warmupPlan.plannerMode,
+      plannerModeReason: warmupPlan.plannerModeReason,
       directTargetCount: warmupPlan.directTargetCount,
       rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
     });
@@ -347,6 +348,7 @@ export function createPreprocessTaskQueueController(
       includePrimeTargetCount: includePrimeTaskKeys.length,
       priority,
       plannerMode: warmupPlan.plannerMode,
+      plannerModeReason: warmupPlan.plannerModeReason,
     });
     return promise;
   }

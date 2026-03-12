@@ -116,8 +116,18 @@ export function createStrictNavigationController(
     token: MonacoCancellationTokenLike | null | undefined,
     requestKey: string,
   ): Promise<InteractiveAccuracyDecision> {
+    const startedAt = performance.now();
     const rootDecision = await deps.highlight.ensureRootPreciseReady(fileId, token);
+    const rootReadyElapsedMs = Math.round((performance.now() - startedAt) * 10) / 10;
     if (!rootDecision.proceed || rootDecision.meta.analysisRoute !== "precise") {
+      traceRuntime("monaco", "strict-navigation-stages", {
+        kind,
+        fileId,
+        requestKey,
+        blockedAt: "root-precise",
+        rootReadyElapsedMs,
+        totalElapsedMs: rootReadyElapsedMs,
+      });
       return rootDecision;
     }
     if (deps.requestExecutor.isCancellationRequested(token)) {
@@ -131,6 +141,7 @@ export function createStrictNavigationController(
         analysisOverlay: null,
       };
     }
+    const seedStartedAt = performance.now();
     const seedTargets = await collectStrictDefinitionSeedFileIds(
       model,
       fileId,
@@ -138,6 +149,7 @@ export function createStrictNavigationController(
       token,
       `${requestKey}:strict-seed`,
     );
+    const seedElapsedMs = Math.round((performance.now() - seedStartedAt) * 10) / 10;
     if (deps.requestExecutor.isCancellationRequested(token)) {
       return {
         proceed: false,
@@ -149,7 +161,22 @@ export function createStrictNavigationController(
         analysisOverlay: null,
       };
     }
-    return deps.highlight.ensureStrictInteractiveAccuracyReady(fileId, kind, seedTargets, token);
+    const overlayStartedAt = performance.now();
+    const decision = await deps.highlight.ensureStrictInteractiveAccuracyReady(fileId, kind, seedTargets, token);
+    traceRuntime("monaco", "strict-navigation-stages", {
+      kind,
+      fileId,
+      requestKey,
+      rootReadyElapsedMs,
+      seedElapsedMs,
+      requestedOverlayTargetCount: seedTargets.length,
+      overlayElapsedMs: Math.round((performance.now() - overlayStartedAt) * 10) / 10,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+      proceed: decision.proceed,
+      analysisRoute: decision.meta.analysisRoute,
+      fallbackReason: decision.meta.fallbackReason || null,
+    });
+    return decision;
   }
 
   async function resolveDefinitionLocationsAtPosition(
@@ -162,6 +189,7 @@ export function createStrictNavigationController(
       requestKey?: string;
     },
   ): Promise<ViewerV2Location[]> {
+    const startedAt = performance.now();
     const source = options?.source || "provider-definition";
     const cancelToken = options?.cancelToken || null;
     const requestKey = options?.requestKey || `definition:${fileId}`;
@@ -207,6 +235,7 @@ export function createStrictNavigationController(
       col: position.column,
       count: response.locations.length,
       fallbackReason: response.meta.fallbackReason || null,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
     return response.locations;
   }

@@ -12,8 +12,6 @@ import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
 import { isLsRequestCancelledError } from "./ls/client";
 import {
-  loadProjectSymbolsWithCache,
-  type ViewerV2SymbolLoadMessages,
   type ViewerV2SymbolLoadProgress,
 } from "./symbol-index-loader";
 import {
@@ -22,7 +20,7 @@ import {
   removeLoadingPopup as removeLoadingPopupUi,
   upsertLoadingPopup,
 } from "./viewer/loading-status";
-import { getViewerV2Text, type ViewerV2Locale } from "./i18n";
+import { getViewerV2Text } from "./i18n";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   detectHighlightMacroPresetId,
@@ -38,16 +36,6 @@ import {
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
-import {
-  type ViewerV2IndexSymbolEntry,
-} from "./ui/symbol-index-page";
-import {
-  buildProjectIndexEntries as buildProjectIndexEntriesFromDomains,
-  collectIndexKindOptions,
-} from "./index/symbol-index-model";
-import {
-  resetSymbolIndexQueryCache,
-} from "./index/symbol-index-query";
 import {
   registerDocsTocResizeObserver,
 } from "./docs/toc";
@@ -72,8 +60,6 @@ import {
   MAX_EDITOR_ZOOM_PERCENT,
   MIN_EDITOR_ZOOM_PERCENT,
   PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY,
-  PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS,
-  PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS,
   WORKSPACE_EDITOR_TAB_SIZE,
   WORKSPACE_FILE_EXTENSIONS,
   WORKSPACE_IMPORT_EXTENSIONS,
@@ -114,6 +100,9 @@ import {
   createModelLifecycleController,
   type ModelLifecycleController,
 } from "./bootstrap/model-lifecycle-controller";
+import {
+  createProjectSymbolHydrationController,
+} from "./bootstrap/project-symbol-hydration-controller";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
@@ -699,139 +688,8 @@ async function configureProjectState(
   }
 }
 
-function createProjectSymbolLoadMessages(locale: ViewerV2Locale): ViewerV2SymbolLoadMessages {
-  return {
-    indexMetadata: (loaded, total) => getViewerV2Text(locale, "loading.progress.indexMetadata", { loaded, total }),
-    chunkPayloads: () => getViewerV2Text(locale, "loading.progress.chunksPayload"),
-    chunks: (loaded, total) => getViewerV2Text(locale, "loading.progress.chunks", { loaded, total }),
-  };
-}
-
-function applyProjectIndexEntries(state: RuntimeState, entries: ViewerV2IndexSymbolEntry[]): void {
-  state.projectIndexEntries = entries;
-  state.indexKindOptions = collectIndexKindOptions(entries);
-  state.indexKindOptionsRenderKey = "";
-  resetSymbolIndexQueryCache(state.indexQueryCache, entries);
-}
-
-function applyProjectSymbolHydrationSuccess(
-  state: RuntimeState,
-  loaded: Awaited<ReturnType<typeof loadProjectSymbolsWithCache>>,
-): void {
-  state.projectSymbolsReady = true;
-  state.projectSymbolsFailed = false;
-  state.projectSymbolCount = loaded.symbolCount;
-  state.projectReferenceCount = loaded.referenceCount;
-  state.projectChunkCount = loaded.chunkCount;
-  applyProjectIndexEntries(
-    state,
-    buildProjectIndexEntriesFromDomains(loaded.domains, {
-      isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
-    }),
-  );
-}
-
-function applyProjectSymbolHydrationFailure(state: RuntimeState): void {
-  state.projectSymbolsReady = false;
-  state.projectSymbolsFailed = true;
-  state.projectSymbolCount = 0;
-  state.projectReferenceCount = 0;
-  state.projectChunkCount = 0;
-  applyProjectIndexEntries(state, []);
-}
-
 function syncProjectSymbolUiState(state: RuntimeState): void {
   requireWorkbenchController(state).syncProjectSymbolUiState();
-}
-
-async function hydrateProjectSymbolsInBackground(state: RuntimeState, catalog: UnityLanguageCatalog): Promise<void> {
-  // Non-blocking initialization: editor is already usable while project-wide symbols stream in.
-  upsertLoadingPopup(
-    state.layout,
-    LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
-    {
-      title: getViewerV2Text(state.locale, "loading.popup.projectTitle"),
-      detail: getViewerV2Text(state.locale, "layout.loading.detail"),
-    },
-  );
-  syncProjectSymbolUiState(state);
-  const progressMessages = createProjectSymbolLoadMessages(state.locale);
-  try {
-    const loaded = await loadProjectSymbolsWithCache(state.manifest, (progress) => {
-      updateLoadingPopupFromProgress(state, progress);
-    }, progressMessages);
-
-    await configureProjectState(state, catalog, {
-      domains: loaded.domains,
-      types: loaded.types,
-      bindings: loaded.bindings,
-    });
-
-    applyProjectSymbolHydrationSuccess(state, loaded);
-    removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
-    syncProjectSymbolUiState(state);
-
-    const sourceLabel = loaded.source === "schema-4.0"
-      ? text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
-      : loaded.source;
-    setStatus(state, text(state, "status.symbol.ready", {
-      symbolCount: loaded.symbolCount,
-      referenceCount: loaded.referenceCount,
-      sourceLabel,
-    }));
-    window.requestAnimationFrame(() => {
-      requireEditorDocumentController(state).refreshSemanticTokensForActiveModel();
-    });
-    scheduleActiveFileStatusRefresh(state, 1400);
-  } catch (error) {
-    applyProjectSymbolHydrationFailure(state);
-    removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
-    syncProjectSymbolUiState(state);
-    const message = error instanceof Error ? error.message : String(error);
-    setStatus(state, text(state, "status.symbol.failed.withReason", { message }));
-    scheduleActiveFileStatusRefresh(state, 1800);
-    console.warn("[shader-viewer-v2] symbol chunk loading failed", error);
-  }
-}
-
-async function requestProjectSymbolHydration(state: RuntimeState): Promise<void> {
-  if (state.projectSymbolHydrationInFlight) return;
-  const isRetry = state.projectSymbolsFailed;
-  state.projectSymbolHydrationInFlight = true;
-  state.projectSymbolsReady = false;
-  state.projectSymbolsFailed = false;
-  syncProjectSymbolUiState(state);
-  if (isRetry) {
-    setStatus(state, text(state, "status.symbol.retrying"));
-  }
-  try {
-    await hydrateProjectSymbolsInBackground(state, state.catalog);
-  } finally {
-    state.projectSymbolHydrationInFlight = false;
-    syncProjectSymbolUiState(state);
-  }
-}
-
-function scheduleProjectSymbolHydration(state: RuntimeState): void {
-  const requestIdle =
-    "requestIdleCallback" in window
-      ? (window.requestIdleCallback?.bind(window) as
-          | ((callback: IdleRequestCallback, options?: IdleRequestOptions) => number)
-          | undefined)
-      : undefined;
-  if (requestIdle) {
-    requestIdle(
-      () => {
-        void requestProjectSymbolHydration(state);
-      },
-      { timeout: PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS },
-    );
-    return;
-  }
-
-  window.setTimeout(() => {
-    void requestProjectSymbolHydration(state);
-  }, PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS);
 }
 
 function isPreprocessSnapshotVerifyDebugEnabled(): boolean {
@@ -928,6 +786,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   let editorDocumentController: EditorDocumentController | null = null;
   let modelLifecycleController: ModelLifecycleController | null = null;
+  let projectSymbolHydrationController: ReturnType<typeof createProjectSymbolHydrationController> | null = null;
   const requireMountedEditorDocumentController = (): EditorDocumentController => {
     if (!editorDocumentController) {
       throw new Error("Editor document controller has not been initialized.");
@@ -960,6 +819,31 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "highlight-preprocess",
   });
+  projectSymbolHydrationController = createProjectSymbolHydrationController(state, {
+    text,
+    setStatus,
+    configureProjectState: (nextState, payload) => configureProjectState(nextState, catalog, payload),
+    syncProjectSymbolUiState,
+    refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
+    scheduleActiveFileStatusRefresh,
+    showProjectSymbolsLoadingPopup: (nextState) => {
+      upsertLoadingPopup(
+        nextState.layout,
+        LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
+        {
+          title: getViewerV2Text(nextState.locale, "loading.popup.projectTitle"),
+          detail: getViewerV2Text(nextState.locale, "layout.loading.detail"),
+        },
+      );
+    },
+    updateProjectSymbolsLoadingProgress: updateLoadingPopupFromProgress,
+    removeProjectSymbolsLoadingPopup: (nextState) => {
+      removeLoadingPopupUi(nextState.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
+    },
+  });
+  traceRuntime("bootstrap", "controller-created", {
+    controller: "project-symbol-hydration",
+  });
   const workbenchController = createWorkbenchController(state, {
     text,
     setStatus,
@@ -970,7 +854,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     applyEditorModeState,
     applyAllKnownDiagnostics: () => requireMountedEditorDocumentController().applyAllKnownDiagnostics(),
     syncIncludeGraphToWorker,
-    requestProjectSymbolHydration,
+    requestProjectSymbolHydration: () => projectSymbolHydrationController
+      ? projectSymbolHydrationController.requestProjectSymbolHydration()
+      : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     triggerFileDownload,
     registerHighlightUiBindings: () => highlightController.registerUiBindings(),
     setHighlightPopoverOpen: (open) => highlightController.setPopoverOpen(open),
@@ -1103,7 +989,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     },
     resolveInitialFileId: (preferredFileId) => resolveInitialFileId(state, preferredFileId),
     scheduleProjectSymbolHydration: () => {
-      scheduleProjectSymbolHydration(state);
+      if (!projectSymbolHydrationController) {
+        throw new Error("Project symbol hydration controller has not been initialized.");
+      }
+      projectSymbolHydrationController.scheduleProjectSymbolHydration();
     },
     setStatus: (nextText) => {
       setStatus(state, nextText);

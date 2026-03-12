@@ -40,6 +40,57 @@ export type ViewerV2SymbolLoadMessages = {
   chunks: (loaded: number, total: number) => string;
 };
 
+export type ViewerV2SymbolLoadFailureKind =
+  | "indexFetch"
+  | "chunkFetch"
+  | "mixedBuild"
+  | "missingChunkEntries"
+  | "invalidPayload"
+  | "servedTreeMismatch";
+
+export type ViewerV2SymbolLoadFailureDetail = {
+  requestPath?: string;
+  statusCode?: number | null;
+  missingPaths?: string[];
+  succeededPaths?: string[];
+  versionDir?: string;
+  buildVersion?: string | null;
+  activeBuildVersions?: string[];
+  group?: "domain" | "type" | "binding";
+  domain?: ViewerV2DomainKind;
+};
+
+export class ViewerV2SymbolLoadError extends Error {
+  readonly kind: ViewerV2SymbolLoadFailureKind;
+  readonly detail: ViewerV2SymbolLoadFailureDetail;
+  override readonly cause?: unknown;
+
+  constructor(
+    kind: ViewerV2SymbolLoadFailureKind,
+    message: string,
+    detail: ViewerV2SymbolLoadFailureDetail = {},
+    cause?: unknown,
+  ) {
+    super(message);
+    this.name = "ViewerV2SymbolLoadError";
+    this.kind = kind;
+    this.detail = detail;
+    this.cause = cause;
+  }
+}
+
+export function isViewerV2SymbolLoadError(error: unknown): error is ViewerV2SymbolLoadError {
+  return error instanceof ViewerV2SymbolLoadError;
+}
+
+export function extractFetchStatusCode(error: unknown): number | null {
+  const message = error instanceof Error ? error.message : String(error || "");
+  const match = /\((\d{3})\)\s*$/.exec(message);
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export type CachedJsonEntry<T> = {
   data: T;
   cachedAt: number;

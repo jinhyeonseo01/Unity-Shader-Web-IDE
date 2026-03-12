@@ -353,10 +353,18 @@ export function createLsWorkerRouter(
           return;
         }
         case "applyPrecisePreprocessSnapshot": {
+          const startedAt = performance.now();
           const result = await deps.documents.applyPrecisePreprocessSnapshot(message.payload);
           if (result.applied && message.payload.applyMode !== "silent") {
             deps.diagnostics.handleDocumentReparsed(result.fileId);
           }
+          traceRuntime("ls-worker", "apply-precise-preprocess-snapshot-complete", {
+            fileId: result.fileId,
+            applied: result.applied,
+            applyMode: message.payload.applyMode || "full",
+            diagnosticsPublished: result.applied && message.payload.applyMode !== "silent",
+            totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
+          });
           respondOk(message.id, { ok: true, applied: result.applied });
           return;
         }

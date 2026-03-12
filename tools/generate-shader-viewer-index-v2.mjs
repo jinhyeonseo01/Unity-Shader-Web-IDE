@@ -84,12 +84,12 @@ function toPosix(value) {
   return String(value || "").replace(/\\/g, "/");
 }
 
-function pad2(value) {
-  return String(value).padStart(2, "0");
+function buildLocalBuildVersion(date = new Date()) {
+  return date.toISOString();
 }
 
-function buildLocalBuildVersion(date = new Date()) {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+function encodeBuildPathSegment(value) {
+  return Buffer.from(String(value || "").trim() || "build", "utf8").toString("base64url");
 }
 
 async function exists(targetPath) {
@@ -99,6 +99,77 @@ async function exists(targetPath) {
   } catch {
     return false;
   }
+}
+
+function buildStableViewerV2PublishPaths(generatedRoot, versionDir, buildVersion) {
+  const versionRoot = path.join(generatedRoot, versionDir);
+  const buildSegment = encodeBuildPathSegment(buildVersion);
+  const stamp = `${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+  return {
+    versionRoot,
+    liveRoot: path.join(versionRoot, "viewer-v2"),
+    stagingRoot: path.join(versionRoot, `viewer-v2.__staging__${stamp}`),
+    buildSegment,
+    liveBuildRoot: path.join(versionRoot, "viewer-v2", "builds", buildSegment),
+    stagingBuildRoot: path.join(versionRoot, `viewer-v2.__staging__${stamp}`, "builds", buildSegment),
+  };
+}
+
+async function swapPublishedViewerV2Manifest(liveManifestPath, stagedManifestPath) {
+  const backupManifestPath = `${liveManifestPath}.__prev__`;
+  try {
+    if (await exists(backupManifestPath)) {
+      await fs.rm(backupManifestPath, { force: true });
+    }
+    if (await exists(liveManifestPath)) {
+      await fs.rename(liveManifestPath, backupManifestPath);
+    }
+    await fs.rename(stagedManifestPath, liveManifestPath);
+  } catch (error) {
+    if (!(await exists(liveManifestPath)) && await exists(backupManifestPath)) {
+      try {
+        await fs.rename(backupManifestPath, liveManifestPath);
+      } catch {
+        // Preserve original failure; recovery is best-effort only.
+      }
+    }
+    throw error;
+  }
+  if (await exists(backupManifestPath)) {
+    await fs.rm(backupManifestPath, { force: true });
+  }
+}
+
+async function publishStableViewerV2Root({
+  liveRoot,
+  liveBuildRoot,
+  stagingRoot,
+  stagingBuildRoot,
+  buildSegment,
+  previousBuildVersion,
+}) {
+  const liveBuildsRoot = path.join(liveRoot, "builds");
+  await fs.mkdir(liveBuildsRoot, { recursive: true });
+  if (await exists(liveBuildRoot)) {
+    await fs.rm(liveBuildRoot, { recursive: true, force: true });
+  }
+  await fs.cp(stagingBuildRoot, liveBuildRoot, { recursive: true, force: true });
+  await swapPublishedViewerV2Manifest(path.join(liveRoot, "manifest.json"), path.join(stagingRoot, "manifest.json"));
+
+  const keepSegments = new Set([buildSegment]);
+  if (previousBuildVersion) {
+    keepSegments.add(encodeBuildPathSegment(previousBuildVersion));
+  }
+  if (await exists(liveBuildsRoot)) {
+    const entries = await fs.readdir(liveBuildsRoot, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      if (keepSegments.has(entry.name)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await fs.rm(path.join(liveBuildsRoot, entry.name), { recursive: true, force: true });
+    }
+  }
+  await fs.rm(stagingRoot, { recursive: true, force: true });
 }
 
 function resolveGeneratedPublicPath(generatedRoot, publicPath) {
@@ -1449,7 +1520,7 @@ function splitChunks(items, targetBytes, estimate) {
   return chunks;
 }
 
-function buildDomainChunkPlan(versionDir, domain, symbols, references) {
+function buildDomainChunkPlan(versionDir, buildSegment, domain, symbols, references) {
   const symbolIdSet = new Set(symbols.map((symbol) => symbol.symbolId));
   const refsBySymbolId = new Map();
   for (const ref of references) {
@@ -1471,25 +1542,11 @@ function buildDomainChunkPlan(versionDir, domain, symbols, references) {
     const chunkKey = `${domain}-${String(index).padStart(4, "0")}`;
     return {
       chunkKey,
-      pathRel: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "domains", `${chunkKey}.json`))}`,
+      pathRel: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", buildSegment, "domains", `${chunkKey}.json`))}`,
       symbols: chunkUnits.map((unit) => unit.symbol),
       references: chunkUnits.flatMap((unit) => unit.refs),
     };
   });
-}
-
-async function clearFiles(targetDir, matcher) {
-  let entries = [];
-  try {
-    entries = await fs.readdir(targetDir, { withFileTypes: true });
-  } catch {
-    return;
-  }
-  for (const entry of entries) {
-    if (!entry.isFile() || !matcher(entry.name)) continue;
-    // eslint-disable-next-line no-await-in-loop
-    await fs.unlink(path.join(targetDir, entry.name));
-  }
 }
 
 async function listVersionDirs(generatedRoot, requestedVersionDir) {
@@ -1539,41 +1596,45 @@ async function loadExistingDomainSymbols(viewerV2Root, generatedRoot, manifest) 
 }
 
 async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, versionDir }) {
-  const v2Root = path.join(generatedRoot, versionDir, "viewer-v2");
-  const sourceManifestPath = path.join(v2Root, "manifest.json");
+  const generatedAtDate = new Date();
+  const generatedAt = generatedAtDate.toISOString();
+  const buildVersion = buildLocalBuildVersion(generatedAtDate);
+  const publishPaths = buildStableViewerV2PublishPaths(generatedRoot, versionDir, buildVersion);
+  const liveV2Root = publishPaths.liveRoot;
+  const v2Root = publishPaths.stagingRoot;
+  const sourceManifestPath = path.join(liveV2Root, "manifest.json");
   if (!(await exists(sourceManifestPath))) return { ok: false, reason: "missing v2 manifest" };
 
   const sourceManifest = JSON.parse(await fs.readFile(sourceManifestPath, "utf8"));
-  const v2FilesRoot = path.join(v2Root, "files");
-  const v2DomainsRoot = path.join(v2Root, "domains");
-  const v2TypesRoot = path.join(v2Root, "types");
-  const v2BindingsRoot = path.join(v2Root, "bindings");
-  await fs.mkdir(v2FilesRoot, { recursive: true });
-  await fs.mkdir(v2DomainsRoot, { recursive: true });
-  await fs.mkdir(v2TypesRoot, { recursive: true });
-  await fs.mkdir(v2BindingsRoot, { recursive: true });
+  await fs.rm(v2Root, { recursive: true, force: true });
+  let published = false;
+  try {
+    const v2FilesRoot = path.join(publishPaths.stagingBuildRoot, "files");
+    const v2DomainsRoot = path.join(publishPaths.stagingBuildRoot, "domains");
+    const v2TypesRoot = path.join(publishPaths.stagingBuildRoot, "types");
+    const v2BindingsRoot = path.join(publishPaths.stagingBuildRoot, "bindings");
+    await fs.mkdir(v2FilesRoot, { recursive: true });
+    await fs.mkdir(v2DomainsRoot, { recursive: true });
+    await fs.mkdir(v2TypesRoot, { recursive: true });
+    await fs.mkdir(v2BindingsRoot, { recursive: true });
 
-  const catalogPath = await collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir });
-  const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
+    const catalogPath = await collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir });
+    const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
 
-  const loaded = await loadExistingDomainSymbols(v2Root, generatedRoot, sourceManifest);
-  await clearFiles(v2DomainsRoot, (name) => /-index\.json$|-\d+\.json$/i.test(name));
-  await clearFiles(v2TypesRoot, (name) => /^type-table-(index|\d+)\.json$/i.test(name));
-  await clearFiles(v2BindingsRoot, (name) => /^binding-table-(index|\d+)\.json$/i.test(name));
-  await clearFiles(path.join(v2Root, "symbols"), (name) => /^symbol-(index|\d+)\.json$/i.test(name));
-  const indexedSymbols = sanitizeIndexedSymbols(
-    dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
-  );
-  const indexedSymbolById = new Map(indexedSymbols.map((symbol) => [symbol.symbolId, symbol]));
-  const indexedReferences = sanitizeIndexedReferences(
-    dedupeBy(loaded.references, (item) => item.refId),
-    indexedSymbolById,
-  );
-  const projectCallableByName = buildProjectCallableIndex(indexedSymbols);
-  const generatedSymbols = [];
-  const generatedReferences = [];
-  const filePayloadPlans = [];
-  for (const file of sourceManifest.files || []) {
+    const loaded = await loadExistingDomainSymbols(liveV2Root, generatedRoot, sourceManifest);
+    const indexedSymbols = sanitizeIndexedSymbols(
+      dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
+    );
+    const indexedSymbolById = new Map(indexedSymbols.map((symbol) => [symbol.symbolId, symbol]));
+    const indexedReferences = sanitizeIndexedReferences(
+      dedupeBy(loaded.references, (item) => item.refId),
+      indexedSymbolById,
+    );
+    const projectCallableByName = buildProjectCallableIndex(indexedSymbols);
+    const generatedSymbols = [];
+    const generatedReferences = [];
+    const filePayloadPlans = [];
+    for (const file of sourceManifest.files || []) {
     const v2FilePath = resolveGeneratedPublicPath(generatedRoot, file.filePath)
       || path.join(v2FilesRoot, `${file.fileKey}.json`);
     // eslint-disable-next-line no-await-in-loop
@@ -1646,14 +1707,14 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     });
   }
 
-  const symbols = dedupeBy(
-    [...indexedSymbols, ...generatedSymbols],
-    (item) => item.symbolId,
-  ).sort(symbolSortStable);
-  const references = dedupeBy(
-    [...indexedReferences, ...generatedReferences],
-    (item) => item.refId,
-  ).sort(referenceSortStable);
+    const symbols = dedupeBy(
+      [...indexedSymbols, ...generatedSymbols],
+      (item) => item.symbolId,
+    ).sort(symbolSortStable);
+    const references = dedupeBy(
+      [...indexedReferences, ...generatedReferences],
+      (item) => item.refId,
+    ).sort(referenceSortStable);
 
   const fileEntries = [];
   for (const plan of filePayloadPlans) {
@@ -1692,12 +1753,12 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       includesCount: Number.isFinite(Number(plan.file.includesCount))
         ? Number(plan.file.includesCount)
         : (Array.isArray(plan.filePayload.includes) ? plan.filePayload.includes.length : 0),
-      filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "files", `${plan.file.fileKey}.json`))}`,
+      filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "files", `${plan.file.fileKey}.json`))}`,
     });
   }
 
-  const typeData = buildTypeData(symbols);
-  const typedSymbols = symbols.map((symbol) => {
+    const typeData = buildTypeData(symbols);
+    const typedSymbols = symbols.map((symbol) => {
     if (symbol.typeRefId) return symbol;
     let inferredTypeRefId = typeData.symbolTypeRefIdBySymbolId.get(symbol.symbolId) || null;
     if (!inferredTypeRefId) {
@@ -1717,26 +1778,30 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       typeRefId: inferredTypeRefId || null,
     };
   });
-  const bindings = buildBindingData(typedSymbols, typeData);
-  const symbolsByDomain = { macro: [], include: [], type: [], value: [] };
-  for (const symbol of typedSymbols) symbolsByDomain[resolveDomainKind(symbol)].push(symbol);
-  const symbolIdDomain = new Map();
-  for (const domain of DOMAIN_KINDS) {
-    for (const symbol of symbolsByDomain[domain]) symbolIdDomain.set(symbol.symbolId, domain);
-  }
-  const referencesByDomain = { macro: [], include: [], type: [], value: [] };
-  for (const ref of references) {
-    const domain = symbolIdDomain.get(ref.symbolId);
-    if (domain) referencesByDomain[domain].push(ref);
-  }
+    const bindings = buildBindingData(typedSymbols, typeData);
+    const symbolsByDomain = { macro: [], include: [], type: [], value: [] };
+    for (const symbol of typedSymbols) symbolsByDomain[resolveDomainKind(symbol)].push(symbol);
+    const symbolIdDomain = new Map();
+    for (const domain of DOMAIN_KINDS) {
+      for (const symbol of symbolsByDomain[domain]) symbolIdDomain.set(symbol.symbolId, domain);
+    }
+    const referencesByDomain = { macro: [], include: [], type: [], value: [] };
+    for (const ref of references) {
+      const domain = symbolIdDomain.get(ref.symbolId);
+      if (domain) referencesByDomain[domain].push(ref);
+    }
 
-  const generatedAt = new Date().toISOString();
-  const buildVersion = buildLocalBuildVersion();
-  const domainIndexPaths = {};
-  let totalChunks = 0;
+    const domainIndexPaths = {};
+    let totalChunks = 0;
 
-  for (const domain of DOMAIN_KINDS) {
-    const plan = buildDomainChunkPlan(versionDir, domain, symbolsByDomain[domain], referencesByDomain[domain]);
+    for (const domain of DOMAIN_KINDS) {
+    const plan = buildDomainChunkPlan(
+      versionDir,
+      publishPaths.buildSegment,
+      domain,
+      symbolsByDomain[domain],
+      referencesByDomain[domain],
+    );
     const chunkEntries = [];
     for (const chunk of plan) {
       const payload = {
@@ -1778,13 +1843,13 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       chunks: chunkEntries,
     };
     await fs.writeFile(indexPath, `${JSON.stringify(indexPayload, null, 2)}\n`, "utf8");
-    domainIndexPaths[domain] = `/${toPosix(path.join("generated", versionDir, "viewer-v2", "domains", indexName))}`;
+    domainIndexPaths[domain] = `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "domains", indexName))}`;
     totalChunks += chunkEntries.length;
   }
 
-  const typeChunks = splitChunks(typeData.types, CHUNK_TARGET_BYTES, (item) => estimateBytes(item) + 4);
-  const typeChunkEntries = [];
-  for (let i = 0; i < typeChunks.length; i += 1) {
+    const typeChunks = splitChunks(typeData.types, CHUNK_TARGET_BYTES, (item) => estimateBytes(item) + 4);
+    const typeChunkEntries = [];
+    for (let i = 0; i < typeChunks.length; i += 1) {
     const chunkKey = `type-table-${String(i).padStart(4, "0")}`;
     const payload = {
       schemaVersion: SCHEMA_VERSION,
@@ -1803,13 +1868,13 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     await fs.writeFile(chunkPath, serialized, "utf8");
     typeChunkEntries.push({
       chunkKey,
-      path: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "types", fileName))}`,
+      path: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "types", fileName))}`,
       entryCount: typeChunks[i].length,
       byteSize: Buffer.byteLength(serialized, "utf8"),
     });
   }
-  const typeIndexName = "type-table-index.json";
-  await fs.writeFile(
+    const typeIndexName = "type-table-index.json";
+    await fs.writeFile(
     path.join(v2TypesRoot, typeIndexName),
     `${JSON.stringify({
       schemaVersion: SCHEMA_VERSION,
@@ -1823,11 +1888,11 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     }, null, 2)}\n`,
     "utf8",
   );
-  totalChunks += typeChunkEntries.length;
+    totalChunks += typeChunkEntries.length;
 
-  const bindingChunks = splitChunks(bindings, CHUNK_TARGET_BYTES, (item) => estimateBytes(item) + 4);
-  const bindingChunkEntries = [];
-  for (let i = 0; i < bindingChunks.length; i += 1) {
+    const bindingChunks = splitChunks(bindings, CHUNK_TARGET_BYTES, (item) => estimateBytes(item) + 4);
+    const bindingChunkEntries = [];
+    for (let i = 0; i < bindingChunks.length; i += 1) {
     const chunkKey = `binding-table-${String(i).padStart(4, "0")}`;
     const payload = {
       schemaVersion: SCHEMA_VERSION,
@@ -1846,13 +1911,13 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     await fs.writeFile(chunkPath, serialized, "utf8");
     bindingChunkEntries.push({
       chunkKey,
-      path: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "bindings", fileName))}`,
+      path: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "bindings", fileName))}`,
       entryCount: bindingChunks[i].length,
       byteSize: Buffer.byteLength(serialized, "utf8"),
     });
   }
-  const bindingIndexName = "binding-table-index.json";
-  await fs.writeFile(
+    const bindingIndexName = "binding-table-index.json";
+    await fs.writeFile(
     path.join(v2BindingsRoot, bindingIndexName),
     `${JSON.stringify({
       schemaVersion: SCHEMA_VERSION,
@@ -1866,11 +1931,11 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     }, null, 2)}\n`,
     "utf8",
   );
-  totalChunks += bindingChunkEntries.length;
+    totalChunks += bindingChunkEntries.length;
 
-  const manifest = {
+    const manifest = {
     schemaVersion: SCHEMA_VERSION,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     versionDir,
     buildVersion,
     kind: "shader-viewer-index-v2",
@@ -1878,23 +1943,37 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     includeGraph: Array.isArray(sourceManifest.includeGraph) ? sourceManifest.includeGraph : [],
     languageCatalogPath: catalogRel,
     domainIndexPaths,
-    typeTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "types", typeIndexName))}`],
-    bindingTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "bindings", bindingIndexName))}`],
+    typeTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "types", typeIndexName))}`],
+    bindingTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "bindings", bindingIndexName))}`],
     initialFileId: sourceManifest.initialFileId || fileEntries[0]?.fileId || null,
   };
-  const manifestPath = path.join(v2Root, "manifest.json");
-  await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+    const manifestPath = path.join(v2Root, "manifest.json");
+    await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+    await publishStableViewerV2Root({
+      liveRoot: liveV2Root,
+      liveBuildRoot: publishPaths.liveBuildRoot,
+      stagingRoot: v2Root,
+      stagingBuildRoot: publishPaths.stagingBuildRoot,
+      buildSegment: publishPaths.buildSegment,
+      previousBuildVersion: typeof sourceManifest.buildVersion === "string" ? sourceManifest.buildVersion : null,
+    });
+    published = true;
 
-  return {
-    ok: true,
-    manifestPath,
-    files: fileEntries.length,
-    symbols: symbols.length,
-    references: references.length,
-    types: typeData.types.length,
-    bindings: bindings.length,
-    chunks: totalChunks,
-  };
+    return {
+      ok: true,
+      manifestPath: path.join(liveV2Root, "manifest.json"),
+      files: fileEntries.length,
+      symbols: symbols.length,
+      references: references.length,
+      types: typeData.types.length,
+      bindings: bindings.length,
+      chunks: totalChunks,
+    };
+  } finally {
+    if (!published) {
+      await fs.rm(v2Root, { recursive: true, force: true });
+    }
+  }
 }
 
 async function main() {

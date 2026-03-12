@@ -49,7 +49,16 @@ status: ready
   - session-scoped hydration checkpoint lifecycle now lives in `symbol-index-loader-checkpoint.ts`
   - Cache API I/O and stale cache purge now live in `symbol-index-loader-cache.ts`
   - retrying fetch, index-context loading, chunk loading, and concurrency helpers now live in `symbol-index-loader-transport.ts`
+  - runtime hydration orchestration now lives in `src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts`, which splits load/configure/install phases and keeps post-success refresh failure non-destructive
+  - refresh failure after one successful install now keeps the previously installed project-symbol snapshot active instead of clearing the index/UI state immediately
+  - generated `viewer-v2` publish now uses a stable live root with build-specific subtrees and manifest-last commit, so hydration should see either the previous complete tree or the next complete manifest-advertised tree
+  - generator `buildVersion` is now run-unique (`generatedAt` full ISO timestamp with milliseconds) instead of minute precision
   - `pnpm check:intellisense-v2` now includes `tools/check-symbol-index-loader.mjs`, which synthetically exercises invalid-cache eviction, resumable checkpoint reuse, stale same-build chunk fallback, mixed-build abort, and progress ordering
+  - served-tree mismatch hardening is now verified on localhost:
+    - `viewer-v2/manifest.json` now advertises build-specific subtree paths under `viewer-v2/builds/<encoded-buildVersion>/**`
+    - domain index chunk paths now point at the same build subtree instead of the retired flat `viewer-v2/domains/*.json` root
+    - localhost `http://127.0.0.1:4327/ide/` no longer shows the `심볼 로드 실패 · 인텔리센스 제한됨` first-load banner after regeneration/reload
+    - the remaining local console noise on that repro is the known `404 /api/site-counter`, not project-symbol hydration failure
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
@@ -234,10 +243,8 @@ status: ready
   - `bootstrap/monaco-registration-controller.ts` is now a thin facade over `interactive-request-executor.ts`, `strict-navigation-controller.ts`, `progressive-interaction-controller.ts`, `monaco-provider-registry.ts`, and `monaco-editor-actions.ts`
   - `worker/semantic/query-engine.ts` is now the stable facade over `worker/semantic/interactive-query-session.ts`
   - `tools/check-intellisense-v2.mjs` now source-checks those module boundaries so future latency work stays inside the extracted modules
-- Runtime tracing on include-heavy files now shows the dominant hover/F12 latency is still precise warm-up and overlay orchestration cost, not base query-engine resolution:
+- Runtime tracing on include-heavy files now shows the dominant hover/F12 latency is still root precise warm-up cost, not base query-engine resolution:
   - `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)` returns fast hover data quickly, but precise readiness still widens to raw transitive include closure work
-  - current root precise warm-up still starts from raw transitive include sets in the precise worker even though strict overlay gating now narrows to a query-shaped active subset
-  - hidden overlay targets still cause interactive-worker reparses and diagnostics churn when snapshots are applied back, so hidden-overlay materialization remains the next hotspot after strict subset narrowing
 - Precise warm-up and hidden overlay churn reduction is now landed without changing Monaco-facing behavior or generated schema:
   - unopened reachable include files are now primed into the precise worker as raw source-cache entries instead of being parse-opened there during root warm-up
   - root precise warm-up is now staged as `root sync/open -> per-target source-cache prime -> root precise compute/apply`, so higher-priority requests can raise include-source units independently
@@ -248,6 +255,13 @@ status: ready
   - precise worker snapshot compute now returns internal reachable-source completeness metadata so the main thread can decide whether the first narrowed pass was sufficient
   - if the first narrowed pass is incomplete, the same warm-up cycle primes the remaining raw transitive include targets, recomputes, and records `full-closure` mode for that `fileId + analysisKey` until normal invalidation clears it
   - strict/navigation correctness, Monaco-facing behavior, and generated schema remain unchanged; this tranche only changes root warm-up input planning
+- Direct-first runtime benchmark is now measured on the canonical repro:
+  - `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)` shrank stage-A warm-up input from `65` raw-closure targets to `2` direct targets on every observed run
+  - the same repro still fell back to same-cycle `full-closure` on every measured root warm-up, and `reachableSourceComplete` remained `false` with `reachableSourceMissingCount = 9`
+  - measured `rootPreciseReadyElapsedMs` stayed in the `~517ms` to `~640ms` range, so root warm-up is still the dominant cost on this file
+  - once root precise was already ready, precise hover completed in about `1.2ms` to `1.4ms`, strict `F12` completed in about `2.4ms` to `3.1ms`, and strict references completed in about `2.1ms` to `6.5ms`
+  - strict `F12` / references on this repro requested `0` overlay targets after seeding, so query-shaped strict overlay materialization is not the dominant cost here
+  - current-file visible side effects stayed scoped to one diagnostics publish plus semantic-token invalidate/request on precise apply; hidden-overlay churn is no longer the first-order bottleneck on this repro
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -261,16 +275,18 @@ status: ready
 
 ## Next Execution Point
 
-1. Benchmark the new `direct-first -> same-cycle full-closure fallback` planner on `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)`:
-   - confirm whether root precise ready time is materially lower when the first pass completes without fallback
-   - measure how often include-heavy files still fall back to `full-closure`
-   - keep the current LS envelope and main-thread-owned progressive replay + attached status overlay contract unchanged
-2. Reassess whether hidden overlay parse/store cost itself should be reduced further now that root warm-up no longer always primes the raw closure first:
+1. Resume root precise warm-up narrowing on include-heavy files without changing the semantic/query-engine contract:
+   - preserve correctness with a fallback-safe planner, but stop relying on direct-first alone for the `LitForwardPass.hlsl` repro
+   - treat current evidence as a planner/input-shaping problem first, not a strict-overlay or query-engine problem
+2. Reassess hidden overlay parse/store cost and queue pressure only after the next root-warm-up narrowing step:
    - keep strict definition/reference correctness unchanged
-   - only optimize parse/materialization cost if runtime trace still shows it dominating after the new source-cache/direct-first/silent-apply tranches
+   - only optimize hidden materialization or runner fairness first if fresh runtime trace still shows them dominating after the next planner tranche
 3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-4. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
+4. Keep the hardened project-symbol hydration path stable while latency work resumes:
+   - keep first-load failure and retry UI behavior intact
+   - preserve the last successful project-symbol snapshot on refresh failure and keep `servedTreeMismatch` failure-kind diagnosis intact
+5. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

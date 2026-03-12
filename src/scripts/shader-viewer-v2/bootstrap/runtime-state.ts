@@ -27,6 +27,7 @@ import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerV2DocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
+import type { ViewerV2SymbolLoadFailureKind } from "../symbol-index-loader-shared";
 import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = any;
@@ -171,6 +172,10 @@ export type RuntimeState = {
   projectSymbolsReady: boolean;
   projectSymbolsFailed: boolean;
   projectSymbolHydrationInFlight: boolean;
+  projectSymbolRefreshFailed: boolean;
+  projectSymbolLastFailurePhase: "load" | "configure" | null;
+  projectSymbolLastFailureKind: ViewerV2SymbolLoadFailureKind | null;
+  projectSymbolLastFailureMessage: string | null;
   projectSymbolCount: number;
   projectReferenceCount: number;
   projectChunkCount: number;
@@ -379,6 +384,10 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     projectSymbolsReady: false,
     projectSymbolsFailed: false,
     projectSymbolHydrationInFlight: false,
+    projectSymbolRefreshFailed: false,
+    projectSymbolLastFailurePhase: null,
+    projectSymbolLastFailureKind: null,
+    projectSymbolLastFailureMessage: null,
     projectSymbolCount: 0,
     projectReferenceCount: 0,
     projectChunkCount: 0,

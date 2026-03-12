@@ -305,6 +305,7 @@ export function createPreciseSnapshotSyncController(
     priority: number,
   ): Promise<void> {
     const startedAt = performance.now();
+    let fallbackStarted = false;
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
@@ -360,7 +361,11 @@ export function createPreciseSnapshotSyncController(
       fileId,
       analysisKey,
       plannerMode: warmupPlan.plannerMode,
+      plannerModeReason: warmupPlan.plannerModeReason,
+      directTargetCount: warmupPlan.directTargetCount,
+      rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
       primedTargetCount: warmupPlan.targetFileIds.length,
+      stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
 
     async function computeRootSnapshot() {
@@ -419,13 +424,26 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         activeIncludeTargetCount: activeIncludeTargets.length,
         overlayReady: activeIncludeTargets.length === 0,
+        plannerMode: warmupPlan.plannerMode,
+        plannerModeReason: warmupPlan.plannerModeReason,
+        directTargetCount: warmupPlan.directTargetCount,
+        rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
+        reachableSourceComplete: result.reachableSourceComplete !== false,
+        reachableSourceMissingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
+        fallbackStarted,
+        rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       traceRuntime("highlight", "precise-warmup-finalized", {
         fileId,
         analysisKey,
         plannerMode: warmupPlan.plannerMode,
+        plannerModeReason: warmupPlan.plannerModeReason,
+        directTargetCount: warmupPlan.directTargetCount,
+        rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
         reachableSourceComplete: result.reachableSourceComplete !== false,
         missingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
+        fallbackStarted,
+        rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
@@ -457,12 +475,18 @@ export function createPreciseSnapshotSyncController(
       && result.reachableSourceComplete === false
       && warmupPlan.fallbackTargetFileIds.length > 0
     ) {
+      fallbackStarted = true;
       traceRuntime("highlight", "precise-warmup-fallback-start", {
         fileId,
         analysisKey,
+        plannerMode: warmupPlan.plannerMode,
+        plannerModeReason: warmupPlan.plannerModeReason,
+        directTargetCount: warmupPlan.directTargetCount,
+        rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
         additionalTargetCount: warmupPlan.fallbackTargetFileIds.length,
         missingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
         priority,
+        elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       markRootWarmupPlannerFallbackRequired(state, fileId, analysisKey);
       for (const targetFileId of warmupPlan.fallbackTargetFileIds) {
@@ -495,6 +519,7 @@ export function createPreciseSnapshotSyncController(
     analysisKey: string,
     targetFileId: string,
   ): Promise<void> {
+    const startedAt = performance.now();
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
@@ -561,6 +586,7 @@ export function createPreciseSnapshotSyncController(
       targetFileId: nextFileId,
       overlayMacroCount: overlayMacros.length,
       applyMode,
+      elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
   }
 

@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 40
+spec_version: 43
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -71,6 +71,7 @@ Monaco Main Thread
 - Manage share/export/import/session UX.
 - Keep `bootstrap.ts` as the composition root while moving feature orchestration into focused `bootstrap/*` helpers:
   - post-controller startup sequencing now flows through `bootstrap/startup-flow.ts`, which owns worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration handoff
+  - project-symbol hydration orchestration now lives in `bootstrap/project-symbol-hydration-controller.ts`
   - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now flow through `bootstrap/preprocess-analysis-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-accuracy-router.ts`
@@ -634,8 +635,26 @@ Additional internal notification payload contracts:
   - refresh/retry should reuse already cached completed chunks and continue with the remaining chunk set instead of re-downloading the whole project-symbol dataset from zero
   - successful full hydration clears the checkpoint
 - Mixed build versions across hydrated domain/type/binding indexes must abort project-symbol hydration before project state is configured, so cross-build symbol datasets are never merged into one runtime state.
+- Main-thread project-symbol hydration orchestration is phase-separated:
+  - `project-symbol-hydration-controller.ts` stages `loadProjectSymbolsWithCache(...) -> configureProjectState(...) -> install hydrated state`
+  - runtime tracing must distinguish `project-symbol-hydration-start`, `project-symbol-load-failed`, `project-symbol-configure-failed`, and `project-symbol-install-success`
+  - load failure and configure failure must be traced/logged as separate phases instead of being collapsed into one generic chunk-load failure
+  - successful refresh is installed only after both load and configure succeed
+- Post-success refresh failure is non-destructive:
+  - if hydration has never succeeded, failure still enters the existing failed + retry UI state
+  - if hydration has succeeded before, refresh failure must keep the last successful symbol/index snapshot active and show a refresh-warning state instead of clearing cross-file IntelliSense immediately
+  - configure failure after prior success should best-effort restore the previously installed project-symbol payload before leaving the runtime in refresh-warning state
+- Runtime state must distinguish hydration failure classes:
+  - first-load failure remains the terminal failed + retry state for the current session
+  - post-success refresh failure is a warning state layered on top of the last successful installed symbol snapshot
+  - internal failure bookkeeping may retain phase/message detail (`load` vs `configure`), but that detail is runtime-local and must not widen LS protocol or generated schema
+  - loader-side load failures should also retain a runtime-local `failureKind` such as `indexFetch`, `chunkFetch`, `mixedBuild`, `missingChunkEntries`, `invalidPayload`, or `servedTreeMismatch`
+- Toolbar/status/index UI must distinguish first-load failure from post-success refresh failure:
+  - first-load failure may continue to use the existing `IntelliSense limited` / retry language
+  - post-success refresh failure must communicate `previous symbols still active` rather than implying that cross-file IntelliSense backing state was lost
+  - when the retained `failureKind` is `servedTreeMismatch`, detail/status copy should explain that the generated symbol tree is only partially available rather than presenting it as a generic chunk-load error
 - Interactive LS read requests (`completion`/`hover`/`definition`/`references`/`signature help`/`semantic tokens`) should use request-keyed stale-response coalescing (`feature:fileId`) plus worker `cancelRequest` propagation so superseded cursor requests do not keep winning or consuming worker time.
-- Toolbar symbol status must expose a manual retry action when hydration failed, and must ignore duplicate retry clicks while hydration is already in flight.
+- Toolbar symbol status must expose a manual retry action when hydration failed or refresh-warning state is present, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
 - In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
 - In narrow mobile layout (`max-width: 640px`), topbar switches to two rows (feature tabs first, locale/github controls second) so feature navigation remains readable.

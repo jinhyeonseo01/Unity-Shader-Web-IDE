@@ -2,13 +2,13 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Stop precise overlay priming from turning hover/F12 on include functions into a long blocking queue
+### 2026-03-12 - Narrow root precise warm-up after direct-first still falls back on the LitForwardPass repro
 
 - Browser repro on `http://127.0.0.1:4327/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)` shows the main regression is no longer query-engine compute time.
 - Current objective:
-  - keep fast hover/definition reads fast even while precise enhancement is warming in the background
-  - prevent hover-triggered precise overlay priming from monopolizing the preprocess task runner and the interactive LS worker
-  - make strict `F12` able to cut ahead of background precise overlay work instead of waiting for the full transitive include overlay to finish
+  - keep fast hover/definition reads fast while reducing root precise-ready time on include-heavy files
+  - narrow root warm-up inputs further without weakening the current same-cycle completeness fallback contract
+  - leave query-engine and strict overlay routing stable unless new runtime evidence proves they are the bottleneck again
 - Relevant context:
   - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
@@ -21,6 +21,11 @@
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
   - `tools/reports/playwright-console-all.txt`
 - Current status:
+  - project symbol hydration failure hardening is now landed:
+    - hydration orchestration moved behind `src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts`
+    - load failure and `configureProjectState` failure are now traced separately
+    - post-success refresh failure keeps the last successful symbol snapshot/index state instead of clearing immediately
+    - generated `viewer-v2` publish now uses a stable live root with build-specific subtrees and manifest-last commit, and generator `buildVersion` is run-unique instead of minute precision
   - forced hover on `GetWorldSpaceNormalizeViewDir` returned fast worker data in about `2.2ms`, so the base hover resolver/query-engine path is not the dominant bottleneck for this case
   - runtime `EditorOption.hover.delay` is still `300ms`, so plain mouse-hover already carries a UI-side delay before LS timing is even relevant
   - tranche 1 is landed:
@@ -43,21 +48,26 @@
     - once a given `fileId + analysisKey` needs that fallback, later same-key warm-ups now stay on `full-closure` until the usual precise/overlay invalidation paths clear that planner memory
     - hidden overlay target apply now distinguishes `silent` vs `full` side effects, so non-current/non-visible targets no longer force immediate diagnostics churn
     - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
+  - benchmarked on the canonical repro:
+    - `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)` measured `directTargetCount = 2` versus `rawClosureTargetCount = 65`
+    - every observed root warm-up still widened to same-cycle `full-closure`
+    - `reachableSourceComplete` stayed `false` after fallback with `reachableSourceMissingCount = 9`
+    - observed `rootPreciseReadyElapsedMs` stayed around `517ms` to `640ms`
+    - once root precise was already ready, precise hover stayed around `1.2ms` to `1.4ms`, strict `F12` stayed around `2.4ms` to `3.1ms`, and strict references stayed around `2.1ms` to `6.5ms`
+    - strict `F12` / references requested `0` overlay targets after seeding on this repro, so strict overlay materialization is not the dominant remaining cost here
   - remaining bottleneck:
-    - include-heavy files may still fall back to `full-closure`, so the next question is whether the new direct-first planner materially reduced root precise ready time on the real runtime repro
+    - the next main target is root precise warm-up input shaping beyond the current `direct-first` planner
     - the preprocess task runner is still single-threaded at the running-task level, so extremely large root warm-up sets can still dominate before further input narrowing lands
   - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
 - Chosen direction:
-  - keep correctness by moving from one raw transitive-closure gate to staged readiness:
-    - root precise truth for the active file
-    - active-include subset readiness under that precise truth
-    - strict query-shaped overlay readiness only for the symbol files actually competing in the current request
-  - keep speed by removing hidden include churn from the interactive worker unless a request truly needs that file materialized there
+  - keep correctness by treating the next latency tranche as a root warm-up planner/input-shaping problem, not a query-engine or strict-overlay problem
+  - keep speed by preserving the current `silent` hidden-overlay behavior and only revisiting hidden materialization if it still dominates after the next root warm-up narrowing step
+  - hydration first-load failure is now resolved on localhost, so this returns to the actual next execution point
 - Ordered work units:
-  1. Benchmark whether the landed direct-first planner removes most of the root warm-up regression on top of the raw-source cache path.
+  1. Narrow root precise warm-up further on include-heavy files while keeping the current same-cycle completeness fallback contract.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
-     - Record whether the first precise pass completes without fallback and how much smaller `directTargetCount` is than `rawClosureTargetCount`.
-  2. If warm-up is still dominant after the new planner, reassess hidden overlay parse/store cost and the remaining single-runner queue pressure before attempting more aggressive closure-membership narrowing.
+     - Optimize planner/input shaping before touching query-engine or strict-overlay logic again.
+  2. Reassess hidden overlay parse/store cost and the remaining single-runner queue pressure only after that next root-warm-up narrowing step.
      - Keep include-derived branch truth and strict navigation correctness unchanged.
   3. Re-run browser trace plus worker/source regressions after each narrowing step.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
@@ -69,7 +79,7 @@
 
 ### 2026-03-12 - Extend analysis overlay beyond reachable include + live define priming
 
-- Priority: `P1_SOON`
+- Priority: `P2_LATER`
 - What remains:
   - Extend the landed `AnalysisContextOverlay` hook beyond `extraReachableFileIds` / `extraMacros` so standalone `.hlsl` and host/pass bridge scenarios can reuse the same path.
   - Keep the next scope narrow:
@@ -79,6 +89,7 @@
 - Why deferred:
   - The current overlay contract itself is being narrowed from raw transitive closure to staged active/query-shaped readiness, so broader host/pass extension should wait until that base contract settles.
   - Reachable include overlay priming is already landed for the current live define set, so the remaining work is broader context modeling, not the immediate latency blocker.
+  - This is no longer the next correctness step while project-symbol hydration reliability and root precise warm-up latency are both still open.
 - Objective:
   - Keep future accuracy gains inside the existing overlay/request-context layer instead of widening LS protocol payloads or adding another persisted schema contract too early.
   - Reuse the same overlay abstraction for future host shader/pass context rather than rebuilding interactive routing again.
@@ -192,7 +203,7 @@
 
 ### 2026-03-11 - Add a host-shader context bridge preset for standalone `.hlsl` definition/navigation in the highlight popover
 
-- Priority: `P3_NICE`
+- Priority: `P2_LATER`
 - What remains:
   - Design a new highlight-settings capability that lets the IDE treat an opened standalone `.hlsl` file as if it is being compiled from a selected top-level `.shader` host context.
   - Model this as a host-context bridge/preset, not as a raw text include hack:
@@ -275,7 +286,7 @@
 
 ### 2026-03-12 - Reconcile the future-facing overlay hook with the real `.shader` host bridge once the first bridge tranche lands
 
-- Priority: `P1_SOON`
+- Priority: `P2_LATER`
 - What remains:
   - After the first `.shader` host/pass bridge tranche lands, audit whether the currently seeded future-facing overlay hook is actually the right attachment point for the real bridge payload.
   - Verify that one canonical bridge object can flow through:
@@ -420,7 +431,57 @@
     - shared user-facing warning copy for slower initial load/highlight analysis
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
+### 2026-03-12 - Reposition interactive status and loading popups so they stop obscuring hover and scrollbar space
+
+- Priority: `P2_LATER`
+- What remains:
+  - Rework the progressive interactive status overlay placement so the small `빠른 모드` / `정밀 모드` / pending badge does not sit on top of the Monaco hover tooltip.
+  - Rework the shared loading popup stack placement so project-symbol/preprocess/background cards anchor from the right side of the IDE shell instead of the current top-center position.
+  - Keep the two surfaces distinct:
+    - attached interactive status overlay should remain cursor/position-aware and prefer a non-overlapping placement relative to hover/suggest/signature UI
+    - owner-scoped loading popup cards should remain stack-based but pivot from the right edge and stay clear of the vertical scrollbar gutter
+- Why deferred:
+  - The current behavior is functionally correct but visually conflicts with the hover surface and wastes the safer right-side space in the main shell.
+  - This is a UI placement/polish tranche, not a correctness or latency blocker, so it should follow the current symbol-hydration / warm-up stability work.
+- Objective:
+  - Make progressive hover status readable without covering the actual hover content.
+  - Make loading cards feel intentionally docked instead of floating over the center line of the editor.
+  - Preserve the existing owner-scoped popup stack and attached-overlay contracts while improving spatial behavior only.
+- Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts`
+  - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/styles/shader-viewer-v2.css`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - interactive status uses a Monaco content widget with `ContentWidgetPositionPreference` ordering `ABOVE -> BELOW` and a fixed CSS translate, so hover-mode badges can sit in the same visual band as the Monaco hover popup
+  - loading popup cards are currently anchored through `.shader-viewer-v2-loading { left: 50%; transform: translateX(-50%); }`, so the stack is centered rather than right-docked
+  - the loading popup stack is already owner-scoped and stack-based, so the remaining work is placement/pivot refinement rather than popup state redesign
+- Open questions:
+  - Is `BELOW`-first sufficient for hover status, or does the overlay need simple collision-aware preference switching based on the current editor viewport / hover direction?
+  - Should completion/signature help reuse the same placement policy as hover, or should each kind have a slightly different offset?
+  - For the loading popup stack, what fixed right gutter should be reserved so cards do not crowd the Monaco scrollbar or narrow-layout controls?
+  - Should the right-docked loading stack be editor-shell relative only, or viewport relative across all `/ide*` pages?
+- Most natural next step:
+  - Prototype a below-first / hover-aware status-overlay placement in `interactive-status-overlay.ts`.
+  - Move the loading stack container to a right-anchored CSS contract in `shader-viewer-v2.css` and validate project-symbol + preprocess popup stacking against the editor scrollbar on the canonical `/ide/` layout.
+
 ## Completed
+
+### 2026-03-12 - Restore project-symbol first-load hydration on localhost
+
+- Fixed the served-tree mismatch that was producing `심볼 로드 실패 · 인텔리센스 제한됨` on first load.
+- Landed work:
+  - `project-symbol-hydration-controller.ts` now records load/configure phase separately and retains runtime-local `failureKind`
+  - loader now classifies `servedTreeMismatch` when manifest-advertised index paths partially succeed and partially `404`
+  - generator publish now uses a stable live root with build-specific subtrees plus manifest-last commit
+  - domain index chunk paths now point at the same `viewer-v2/builds/<encoded-buildVersion>/domains/*.json` subtree as the manifest instead of the retired flat root
+- Validation:
+  - localhost `http://127.0.0.1:4327/ide/` no longer shows the first-load symbol-failure banner after regenerate + reload
+  - manifest and advertised domain index paths return `200`
+  - remaining localhost console noise is the known `/api/site-counter` `404`, not hydration failure
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
 

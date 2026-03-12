@@ -29,12 +29,15 @@ import {
   type LoadedChunkResult,
   type SymbolHydrationCheckpointPhase,
   type ViewerV2LoadedProjectSymbols,
+  type ViewerV2SymbolLoadFailureKind,
   type ViewerV2SymbolLoadMessages,
   type ViewerV2SymbolLoadProgress,
+  ViewerV2SymbolLoadError,
 } from "./symbol-index-loader-shared";
 
 export type {
   ViewerV2LoadedProjectSymbols,
+  ViewerV2SymbolLoadFailureKind,
   ViewerV2SymbolLoadMessages,
   ViewerV2SymbolLoadProgress,
 } from "./symbol-index-loader-shared";
@@ -233,7 +236,15 @@ export async function loadProjectSymbolsWithCache(
   ].sort((left, right) => left.localeCompare(right));
   if (checkpointActiveBuildVersions.length !== 1) {
     persistHydrationCheckpoint("aborted", "inconsistent symbol build versions");
-    throw new Error("inconsistent symbol build versions detected during project symbol hydration");
+    throw new ViewerV2SymbolLoadError(
+      "mixedBuild",
+      "inconsistent symbol build versions detected during project symbol hydration",
+      {
+        versionDir: manifest.versionDir,
+        buildVersion: manifest.buildVersion || null,
+        activeBuildVersions: checkpointActiveBuildVersions,
+      },
+    );
   }
 
   if (existingCheckpoint && !isHydrationCheckpointCompatible(existingCheckpoint, manifest.versionDir, checkpointActiveBuildVersions)) {

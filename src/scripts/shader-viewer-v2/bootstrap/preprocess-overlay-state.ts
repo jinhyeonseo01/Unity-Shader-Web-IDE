@@ -55,6 +55,7 @@ function collectDirectIncludeTargets(
 
 export type RootWarmupTargetPlan = {
   plannerMode: RootWarmupPlannerMode;
+  plannerModeReason: "default" | "sticky-fallback";
   targetFileIds: string[];
   directTargetCount: number;
   rawClosureTargetCount: number;
@@ -132,6 +133,7 @@ export function planRootWarmupTargets(
   const staged = new Set(stageATargets);
   return {
     plannerMode,
+    plannerModeReason: plannerMode === "full-closure" ? "sticky-fallback" : "default",
     targetFileIds: stageATargets,
     directTargetCount: directTargets.length,
     rawClosureTargetCount: rawClosureTargets.length,

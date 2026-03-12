@@ -246,20 +246,38 @@ export function createDocumentStoreController(
   async function applyPrecisePreprocessSnapshot(
     payload: LSApplyPrecisePreprocessSnapshotPayload,
   ): Promise<ApplyPreciseSnapshotResult> {
+    const startedAt = performance.now();
     const previous = store.getDocument(payload.fileId);
     if (!previous || shouldIgnoreIncomingDocument(previous.version, payload.version)) {
+      traceRuntime("ls-worker", "apply-precise-preprocess-snapshot", {
+        fileId: payload.fileId,
+        version: payload.version,
+        applyMode: payload.applyMode || "full",
+        applied: false,
+        reason: "missing-or-ignored",
+        totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
+      });
       return {
         fileId: payload.fileId,
         applied: false,
       };
     }
     if (previous.version !== payload.version || hashPrecisePreprocessSource(previous.source) !== payload.sourceHash) {
+      traceRuntime("ls-worker", "apply-precise-preprocess-snapshot", {
+        fileId: payload.fileId,
+        version: payload.version,
+        applyMode: payload.applyMode || "full",
+        applied: false,
+        reason: "version-or-source-mismatch",
+        totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
+      });
       return {
         fileId: payload.fileId,
         applied: false,
       };
     }
     const preprocessOverride = deserializePrecisePreprocessSnapshot(payload.snapshot);
+    const parseStartedAt = performance.now();
     const next = parseDocument({
       fileId: previous.fileId,
       language: previous.language,
@@ -271,6 +289,14 @@ export function createDocumentStoreController(
       preprocessOverride,
     });
     store.setDocument(next);
+    traceRuntime("ls-worker", "apply-precise-preprocess-snapshot", {
+      fileId: payload.fileId,
+      version: payload.version,
+      applyMode: payload.applyMode || "full",
+      applied: true,
+      parseElapsedMs: Math.round((performance.now() - parseStartedAt) * 100) / 100,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
+    });
     return {
       fileId: payload.fileId,
       applied: true,

@@ -7,6 +7,7 @@ import { SYMBOL_TABLE_CACHE_NAME } from "../src/scripts/shader-viewer-v2/symbol-
 import {
   buildChunkCacheKey,
   buildIndexCacheKey,
+  isViewerV2SymbolLoadError,
 } from "../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -423,7 +424,9 @@ async function testMixedBuildVersionsAbortBeforeAggregation(): Promise<void> {
     } catch (error) {
       threw = true;
       assert(
-        String(error).includes("inconsistent symbol build versions"),
+        isViewerV2SymbolLoadError(error)
+          && error.kind === "mixedBuild"
+          && String(error).includes("inconsistent symbol build versions"),
         "loader must surface the mixed-build hydration abort",
       );
     }
@@ -434,6 +437,37 @@ async function testMixedBuildVersionsAbortBeforeAggregation(): Promise<void> {
       String(checkpoint?.failureReason || "").includes("inconsistent symbol build versions"),
       "loader must record the mixed-build failure reason in the checkpoint",
     );
+  });
+}
+
+async function testPartialMissingIndexPathsBecomeServedTreeMismatch(): Promise<void> {
+  await withEnvironment(async (env) => {
+    const dataset = createDataset();
+    registerDataset(env.fetchHarness, dataset, {
+      overridePlans: {
+        [dataset.paths.domainIndexPaths.macro]: [{ kind: "status", status: 404, body: { error: "missing" } }],
+      },
+    });
+
+    let threw = false;
+    try {
+      await loadProjectSymbolsWithCache(dataset.manifest as never);
+    } catch (error) {
+      threw = true;
+      assert(
+        isViewerV2SymbolLoadError(error)
+          && error.kind === "servedTreeMismatch"
+          && Array.isArray(error.detail.missingPaths)
+          && error.detail.missingPaths.includes(dataset.paths.domainIndexPaths.macro)
+          && Array.isArray(error.detail.succeededPaths)
+          && error.detail.succeededPaths.includes(dataset.paths.domainIndexPaths.include)
+          && error.detail.succeededPaths.includes(dataset.paths.domainIndexPaths.type)
+          && error.detail.succeededPaths.includes(dataset.paths.domainIndexPaths.value)
+          && error.detail.buildVersion === dataset.buildVersion,
+        "loader must classify partial advertised index 404s as served-tree mismatch with structured path details",
+      );
+    }
+    assert(threw, "loader must reject partial advertised index 404s");
   });
 }
 
@@ -529,6 +563,7 @@ async function testRefreshModeFallsBackToStaleSameBuildChunkCache(): Promise<voi
 async function main(): Promise<void> {
   await testInvalidCachedPayloadFallsBackToNetwork();
   await testMixedBuildVersionsAbortBeforeAggregation();
+  await testPartialMissingIndexPathsBecomeServedTreeMismatch();
   await testResumedHydrationReusesCheckpointAndClearsOnSuccess();
   await testRefreshModeFallsBackToStaleSameBuildChunkCache();
 }
