@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 38
+spec_version: 39
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -166,6 +166,10 @@ flowchart LR
 3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
 4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, and schedules background precise preparation for the new file.
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
+6. Root precise warm-up is staged:
+   - root file sync/open happens first
+   - unopened reachable include files are then primed into the precise worker as raw source-cache entries rather than parse-opened documents
+   - root precise snapshot compute waits on those source-cache units and only the current file receives immediate full UI refresh on apply
 
 #### 3.2.3 Live Document Update Sequence
 
@@ -188,6 +192,9 @@ flowchart LR
 5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
 6. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
+8. Hidden overlay target materialization is silent by default:
+   - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage
+   - diagnostics publish plus semantic-token/inactive-range refresh remain reserved for the current or otherwise visible file
 
 #### 3.2.5 Interactive Request/Response Flow
 
@@ -253,6 +260,7 @@ sequenceDiagram
 - Precise analysis worker (`worker/precise-analysis-worker.ts`)
   - computes precise include-aware preprocess snapshots in background
   - does not answer Monaco providers directly
+  - keeps a raw include-source cache separate from parsed open documents so unopened reachable includes can participate in precise preprocess without being parsed/indexed first
   - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
   - stays a single worker entrypoint, but now consumes the same narrow control-plane helpers as the interactive worker instead of keeping duplicate local progress/document gating helpers
 - Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.

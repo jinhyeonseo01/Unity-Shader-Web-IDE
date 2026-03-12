@@ -19,6 +19,7 @@ import type {
 import { traceRuntime } from "../runtime-trace";
 import {
   buildHighlightAnalysisWarmupKey,
+  collectTransitiveIncludeTargets,
   isPreciseAnalysisReadyForFile,
   isRequestedOverlayCovered,
   normalizeRequestedOverlayTargets,
@@ -101,6 +102,7 @@ export function createPreprocessTaskQueueController(
   deps: HighlightPreprocessAnalysisDeps,
   callbacks: {
     runInteractiveIncludePreloadTask: (fileId: string) => Promise<void>;
+    runPreciseIncludeSourcePrimeTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
     runPrecisePreprocessTask: (fileId: string, analysisKey: string, progressToken: string | null) => Promise<void>;
     runPreciseOverlayPrimingTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
   },
@@ -292,6 +294,21 @@ export function createPreprocessTaskQueueController(
     }
     getLiveModelForFile(state, fileId);
     const version = getTrackedModelVersion(state, fileId);
+    const includePrimeTaskKeys = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((targetFileId) => targetFileId !== fileId && state.documentState.filesById.has(targetFileId))
+      .map((targetFileId) => {
+        const taskKey = buildPreprocessTaskKey("precise-include-source-prime", fileId, analysisKey, targetFileId);
+        void enqueuePreprocessTask({
+          kind: "precise-include-source-prime",
+          fileId,
+          analysisKey,
+          targetFileId,
+          priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+          popupPolicy: "none",
+          run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId),
+        });
+        return taskKey;
+      });
     const promise = enqueuePreprocessTask({
       kind: "precise-preprocess",
       fileId,
@@ -299,10 +316,17 @@ export function createPreprocessTaskQueueController(
       priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
       popupPolicy: options?.popupPolicy || "none",
       progressToken: options?.progressToken || null,
+      dependsOn: includePrimeTaskKeys,
       run: () => callbacks.runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null),
     });
     const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
     markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
+    traceRuntime("highlight", "request-precise-warmup-staged", {
+      fileId,
+      analysisKey,
+      includePrimeTargetCount: includePrimeTaskKeys.length,
+      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+    });
     return promise;
   }
 

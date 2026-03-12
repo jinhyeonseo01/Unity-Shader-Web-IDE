@@ -947,6 +947,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     flushPendingDocumentUpdate: (_state, fileId) => requireMountedEditorDocumentController().flushPendingDocumentUpdate(fileId),
     captureLiveModelSnapshot: (_state, fileId) => requireMountedModelLifecycleController().captureLiveModelSnapshot(fileId),
     captureStaticDocumentSnapshot: (_state, fileId) => documentSourceController.captureStaticDocumentSnapshot(fileId),
+    loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId),
     syncDocumentToWorkerTarget: (_state, target, fileId, options) =>
       requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
     applyDiagnosticsForFile: (_state, fileId) => requireMountedEditorDocumentController().applyDiagnosticsForFile(fileId),

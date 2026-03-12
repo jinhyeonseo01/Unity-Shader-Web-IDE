@@ -72,12 +72,23 @@ export type LSPrecisePreprocessSnapshotPayload = {
   snapshot: PersistedPrecisePreprocessSnapshot;
 };
 
+export type LSApplyPrecisePreprocessMode = "full" | "silent";
+
+export type LSApplyPrecisePreprocessSnapshotPayload = LSPrecisePreprocessSnapshotPayload & {
+  applyMode?: LSApplyPrecisePreprocessMode;
+};
+
 export type LSComputePrecisePreprocessSnapshotPayload = {
   fileId: string;
   analysisKey: string;
   documentSnapshot?: LSDocumentSnapshot;
   progressToken?: string | null;
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+};
+
+export type LSPrimeDocumentSourceCachePayload = {
+  fileId: string;
+  source: string;
 };
 
 export type LSRequestMap = {
@@ -158,8 +169,12 @@ export type LSRequestMap = {
     payload: { fileId: string };
     result: { ok: true };
   };
+  primeDocumentSourceCache: {
+    payload: LSPrimeDocumentSourceCachePayload;
+    result: { ok: true };
+  };
   applyPrecisePreprocessSnapshot: {
-    payload: LSPrecisePreprocessSnapshotPayload;
+    payload: LSApplyPrecisePreprocessSnapshotPayload;
     result: { ok: true; applied: boolean };
   };
   refreshDocumentAnalysis: {

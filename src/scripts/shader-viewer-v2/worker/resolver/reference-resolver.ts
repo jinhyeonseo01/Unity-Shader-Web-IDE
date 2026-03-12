@@ -28,6 +28,27 @@ function dedupeLocations(locations: ViewerV2Location[]): ViewerV2Location[] {
   return out;
 }
 
+function dedupeReferences(references: ViewerV2Reference[]): ViewerV2Reference[] {
+  const seen = new Set<string>();
+  const out: ViewerV2Reference[] = [];
+  for (const ref of references) {
+    const key = [
+      ref.fileId,
+      ref.range.start.line,
+      ref.range.start.col,
+      ref.range.end.line,
+      ref.range.end.col,
+      ref.symbolId || "",
+      ref.resolvedSymbolId || "",
+      ref.resolvedOverloadKey || "",
+    ].join(":");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(ref);
+  }
+  return out;
+}
+
 export async function resolveReferences(
   store: IndexStore,
   fileId: string,
@@ -57,8 +78,36 @@ export async function resolveReferences(
     return false;
   };
 
-  const docRefs = engine.doc.references.filter(refMatches);
-  const projectRefs = store.getProjectReferencesBySymbolId(symbol.symbolId).filter(refMatches);
+  const overlayFileIds = new Set(
+    (options?.analysisOverlay?.extraReachableFileIds || [])
+      .map((value) => String(value || "").trim())
+      .filter(Boolean),
+  );
+  const openDocuments = store.getOpenDocuments();
+  const currentDocRefs = engine.doc.references.filter(refMatches);
+  const otherOpenDocRefs: ViewerV2Reference[] = [];
+  const overlayDocRefs: ViewerV2Reference[] = [];
+  const openFileIds = new Set<string>([engine.doc.fileId]);
+  for (const doc of openDocuments) {
+    openFileIds.add(doc.fileId);
+    if (doc.fileId === engine.doc.fileId) {
+      continue;
+    }
+    const bucket = overlayFileIds.has(doc.fileId) ? overlayDocRefs : otherOpenDocRefs;
+    bucket.push(...doc.references.filter(refMatches));
+  }
+  const projectRefs = store.getProjectReferencesBySymbolId(symbol.symbolId)
+    .filter(refMatches)
+    .filter((ref) => !openFileIds.has(ref.fileId));
   await control?.yieldCheckpoint("references:collected");
-  return dedupeLocations(referencesToLocations([...docRefs, ...projectRefs])).slice(0, 400);
+  return dedupeLocations(
+    referencesToLocations(
+      dedupeReferences([
+        ...currentDocRefs,
+        ...otherOpenDocRefs,
+        ...overlayDocRefs,
+        ...projectRefs,
+      ]),
+    ),
+  ).slice(0, 400);
 }

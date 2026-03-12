@@ -149,6 +149,7 @@ async function verifyRuntimeSource(repoRoot) {
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const interactiveQuerySessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "interactive-query-session.ts");
+  const referenceResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "reference-resolver.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
@@ -224,6 +225,7 @@ async function verifyRuntimeSource(repoRoot) {
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   const interactiveQuerySessionSource = await fs.readFile(interactiveQuerySessionPath, "utf8");
+  const referenceResolverSource = await fs.readFile(referenceResolverPath, "utf8");
   const interactiveWorkerSource = [
     workerSource,
     workerRouterSource,
@@ -290,7 +292,9 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("documentSnapshot"), "LS protocol must expose snapshot-carrying interactive payloads");
   assert(protocolSource.includes("interactiveAccuracy"), "LS protocol must expose interactive accuracy hints and envelopes");
   assert(protocolSource.includes("applyPrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot apply requests");
+  assert(protocolSource.includes("applyMode"), "LS protocol must expose internal precise snapshot apply modes");
   assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
+  assert(protocolSource.includes("primeDocumentSourceCache"), "LS protocol must expose precise worker raw-source cache priming");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
   assert(parserBackendsSource.includes("parseHlslWithFallback"), "parser-backends must keep the parser entrypoint contract");
   assert(
@@ -375,6 +379,7 @@ async function verifyRuntimeSource(repoRoot) {
     precisePreprocessRuntimeSource.includes("export async function resolvePrecisePreprocessState")
       && precisePreprocessRuntimeSource.includes("computeReachableSourceFingerprint")
       && precisePreprocessRuntimeSource.includes("extraMacros")
+      && precisePreprocessRuntimeSource.includes("getCachedDocumentSource?.(")
       && !precisePreprocessRuntimeSource.includes("function buildReachableSourceFingerprintResult(")
       && !precisePreprocessRuntimeSource.includes("function trimBoundedCache("),
     "precise-preprocess-runtime.ts must stay the persisted snapshot orchestration facade over extracted reachable fingerprint helpers",
@@ -382,6 +387,8 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     preprocessReachableFingerprintSource.includes("function buildReachableSourceFingerprintResult(")
       && preprocessReachableFingerprintSource.includes("MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES")
+      && preprocessReachableFingerprintSource.includes("getCachedDocumentSource?")
+      && preprocessReachableFingerprintSource.includes("getCachedDocumentSourceRevision?")
       && preprocessReachableFingerprintSource.includes("function computeReachableSourceFingerprint("),
     "reachable-source-fingerprint.ts must own reachable-source hash building and bounded cache logic",
   );
@@ -469,6 +476,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(interactiveWorkerSource.includes("getMacroControlCatalog"), "worker must handle getMacroControlCatalog");
   assert(interactiveWorkerSource.includes("getInactiveBranchRanges"), "worker must handle getInactiveBranchRanges");
   assert(interactiveWorkerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
+  assert(interactiveWorkerSource.includes("message.payload.applyMode !== \"silent\""), "interactive worker must skip diagnostics publication for silent precise snapshot apply");
   assert(interactiveWorkerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
   assert(
     interactiveWorkerSource.includes("hashPrecisePreprocessSource(previous.source)"),
@@ -478,6 +486,9 @@ async function verifyRuntimeSource(repoRoot) {
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
   assert(preciseWorkerSource.includes("analysisOverlay?.extraMacros"), "precise-analysis worker must forward overlay macro hints into precise preprocess evaluation");
   assert(preciseWorkerSource.includes("setHighlightAnalysisMode"), "precise-analysis worker must accept highlight analysis mode sync");
+  assert(preciseWorkerSource.includes("primeDocumentSourceCache"), "precise-analysis worker must accept raw include source cache priming");
+  assert(preciseWorkerSource.includes("sourceCacheByFileId"), "precise-analysis worker must maintain a raw include source cache");
+  assert(preciseWorkerSource.includes("createPrecisePreprocessStoreContext"), "precise-analysis worker must wrap store access for cached include source lookup");
   assert(
     !preciseWorkerSource.includes("function createHighlightAnalysisProgressReporter(")
       && !preciseWorkerSource.includes("function publishHighlightAnalysisProgress(")
@@ -707,6 +718,8 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessOverlayStateSource.includes("interactiveOverlayCoverageByFileId")
       && bootstrapPreprocessTaskQueueSource.includes("syncQueuedPreprocessTaskPopup")
       && bootstrapPreprocessTaskQueueSource.includes("popupPolicy: \"auto\"")
+      && bootstrapPreprocessTaskQueueSource.includes("precise-include-source-prime")
+      && bootstrapPreprocessTaskQueueSource.includes("includePrimeTaskKeys")
       && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
       && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-root-precise-ready")
@@ -714,6 +727,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-overlay-coverage-miss")
       && bootstrapPreciseSnapshotSyncSource.includes("computePrecisePreprocessSnapshot")
       && bootstrapPreciseSnapshotSyncSource.includes("applyPrecisePreprocessSnapshot")
+      && bootstrapPreciseSnapshotSyncSource.includes("primeDocumentSourceCache")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-source-cache-primed")
+      && bootstrapPreciseSnapshotSyncSource.includes("applyMode =")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-apply-skipped")
       && bootstrapPreciseSnapshotSyncSource.includes("documentSnapshot")
@@ -762,6 +778,13 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapProgressiveInteractionControllerSource.includes("editor.action.triggerParameterHints")
       && bootstrapProgressiveInteractionControllerSource.includes("editor.action.showHover"),
     "Monaco interactive runtime must split request execution, strict navigation, progressive replay, and provider registration across dedicated modules",
+  );
+  assert(
+    referenceResolverSource.includes("const openDocuments = store.getOpenDocuments()")
+      && referenceResolverSource.includes("otherOpenDocRefs")
+      && referenceResolverSource.includes("overlayDocRefs")
+      && referenceResolverSource.includes("getProjectReferencesBySymbolId"),
+    "reference resolution must prefer current/open/overlay live refs before falling back to persisted project refs",
   );
   assert(
     bootstrapWorkbenchControllerSource.includes("createWorkbenchController")

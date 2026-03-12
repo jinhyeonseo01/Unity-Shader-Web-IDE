@@ -36,10 +36,14 @@
     - hot-path logic is now split across `interactive-accuracy-router.ts`, `preprocess-overlay-state.ts`, `preprocess-task-queue.ts`, `precise-snapshot-sync.ts`, `interactive-request-executor.ts`, and `strict-navigation-controller.ts`
     - `worker/semantic/query-engine.ts` is now a stable facade over `worker/semantic/interactive-query-session.ts`
     - `tools/check-intellisense-v2.mjs` now guards those boundaries so further latency work should happen inside the extracted modules rather than by growing the facade files again
-  - `runPrecisePreprocessTask(...)` still preloads the full raw transitive include closure into the precise worker before root precise readiness is reached, so the expensive input set still starts before active-subset overlay gating helps
-  - strict overlay materialization is now query-shaped, but root precise warm-up is still coarse and can dominate the same `F12` path before the overlay subset even matters
-  - the preprocess task runner is still single-threaded and non-preemptive at the running-task level, so long root warm-up units remain uninterruptible even though per-target overlay units now honor priority between files
-  - hidden overlay targets currently cause interactive-worker reparses plus immediate diagnostics publication, so cost scales with worker churn and queue contention rather than simple file count
+  - newly landed:
+    - unopened reachable includes are now primed into the precise worker as raw source-cache entries instead of being parse-opened there during root warm-up
+    - root precise warm-up now stages through per-target source-cache prime units before root snapshot compute, so later strict work can raise those target units independently
+    - hidden overlay target apply now distinguishes `silent` vs `full` side effects, so non-current/non-visible targets no longer force immediate diagnostics churn
+    - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
+  - remaining bottleneck:
+    - root precise warm-up still starts from the raw transitive include closure, even though those includes are now raw-source primed instead of parse-opened
+    - the preprocess task runner is still single-threaded at the running-task level, so extremely large root warm-up sets can still dominate before further input narrowing lands
   - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
 - Chosen direction:
   - keep correctness by moving from one raw transitive-closure gate to staged readiness:
@@ -48,12 +52,11 @@
     - strict query-shaped overlay readiness only for the symbol files actually competing in the current request
   - keep speed by removing hidden include churn from the interactive worker unless a request truly needs that file materialized there
 - Ordered work units:
-  1. Reassess root precise warm-up input narrowing under the current worker constraints.
-     - The active include subset is now available only after the root precise snapshot exists.
-     - Confirm whether root precise warm-up can safely stop preloading the raw transitive include closure without losing include-derived branch truth, or whether that requires a deeper worker/source-availability tranche.
-  2. Reduce hidden overlay materialization cost on the interactive worker.
-     - Avoid eager `applyPrecisePreprocessSnapshot -> diagnostics publish` churn for unopened non-visible overlay files where possible.
-     - Let user-blocking navigation cut ahead of background overlay work for the same file/analysis key.
+  1. Benchmark whether the raw-source cache path removed most of the root warm-up regression before changing closure membership.
+     - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
+     - Compare root precise ready timing before/after the source-cache tranche.
+  2. If warm-up is still dominant, narrow root precise warm-up input selection on top of the new source-cache path.
+     - Reduce from raw transitive closure toward the smallest correctness-safe subset without weakening include-derived branch truth.
   3. Re-run browser trace plus worker/source regressions after each narrowing step.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
      - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.
@@ -96,39 +99,6 @@
   - Should parser/runtime sharing land before generator sharing, or should both be extracted together behind one narrow helper surface?
 - Most natural next step:
   - After the overlay latency tranche stabilizes, extract the shared overload winner helper and revalidate interactive plus persisted `resolvedOverloadKey` behavior together.
-
-### 2026-03-12 - Make `Find References` prefer live refs for open docs and persisted refs only for unopened project files
-
-- Priority: `P1_SOON`
-- What remains:
-  - Keep query-engine symbol selection as the seed step, but make reference collection more explicitly hybrid:
-    - current file: live `doc.references`
-    - other open/overlay documents: live document refs
-    - unopened project files: persisted/generated refs from the index store
-  - Avoid treating persisted refs as the only project-wide truth when fresher open-document parse state exists.
-- Why deferred:
-  - The overload seed decision is now stable enough to unblock this, but the current blocking issue is precise hover/F12 latency on include-heavy files.
-  - Parser/generator resolver sharing still needs to land before this so persisted callable identity stays aligned with the same winner used by interactive seed selection.
-  - The existing reference path is functionally usable today, but it still leans too hard on persisted refs outside the active document.
-- Objective:
-  - Keep `Find References` fast at project scale while reducing drift between live interactive state and stored project references.
-  - Ensure open edited files do not lose accuracy because stale persisted refs outrank current in-memory parse results.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts`
-  - `src/scripts/shader-viewer-v2/worker/index-store.ts`
-  - `src/scripts/shader-viewer-v2/worker/parse-document.ts`
-  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
-  - `tools/check-ls-worker.fixture.ts`
-- Current status:
-  - reference resolution already seeds the target symbol through the interactive query engine
-  - current-file refs are live, but project-wide collection still relies on persisted/indexed refs keyed by `symbolId` and `resolvedOverloadKey`
-  - open non-active documents are not yet promoted to first-class live reference sources in the collector
-- Open questions:
-  - Should open-document refs be merged through request-context reachable/open-doc sets, or should the resolver explicitly iterate `store.getOpenDocuments()` outside the query-engine context?
-  - How should dedupe and scoring behave when the same location appears in both live and persisted ref sets?
-- Most natural next step:
-  - After the overlay latency tranche and parser/runtime + generator sharing are aligned, widen the reference collector to merge open-document live refs before falling back to index-store project refs for unopened files.
 
 ### 2026-03-12 - Extend analysis overlay beyond reachable include + live define priming
 

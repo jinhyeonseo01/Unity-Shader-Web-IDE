@@ -35,6 +35,42 @@ const store = new IndexStore();
 const activeRequests = new Map<number, { canceled: boolean }>();
 const reachableSourceFingerprintCache = new Map<string, string>();
 let verifyPersistedPreciseSnapshotsEnabled = false;
+const sourceCacheByFileId = new Map<string, string>();
+let sourceCacheRevision = 0;
+
+function normalizeSourceCacheInput(source: string): string {
+  return normalizeWorkerDocumentSource(source);
+}
+
+function upsertSourceCache(fileId: string, source: string): void {
+  const normalizedSource = normalizeSourceCacheInput(source);
+  const previous = sourceCacheByFileId.get(fileId) || null;
+  if (previous === normalizedSource) {
+    return;
+  }
+  sourceCacheByFileId.set(fileId, normalizedSource);
+  sourceCacheRevision += 1;
+}
+
+function clearSourceCache(): void {
+  if (sourceCacheByFileId.size === 0) {
+    return;
+  }
+  sourceCacheByFileId.clear();
+  sourceCacheRevision += 1;
+}
+
+function createPrecisePreprocessStoreContext() {
+  return {
+    getIncludeTargetsTransitive: (fileId: string) => store.getIncludeTargetsTransitive(fileId),
+    getDocument: (fileId: string) => store.getDocument(fileId),
+    getIncludeGraphRevision: () => store.getIncludeGraphRevision(),
+    getOpenDocumentContentRevision: () => store.getOpenDocumentContentRevision(),
+    getCachedDocumentSource: (fileId: string) => sourceCacheByFileId.get(fileId) || null,
+    getCachedDocumentSourceRevision: () => sourceCacheRevision,
+    getExternalMacros: () => store.getExternalMacros(),
+  };
+}
 
 function postWorkerNotification(notification: LSNotification): void {
   self.postMessage(notification);
@@ -93,7 +129,12 @@ async function upsertDocument(input: {
   if (shouldIgnoreIncomingDocument(previous?.version, input.version)) {
     return;
   }
-  store.setDocument(await parseIncomingDocument(input));
+  const normalizedSource = normalizeWorkerDocumentSource(input.source);
+  upsertSourceCache(input.fileId, normalizedSource);
+  store.setDocument(await parseIncomingDocument({
+    ...input,
+    source: normalizedSource,
+  }));
 }
 
 function cancelRequest(message: LSCancelRequest): void {
@@ -110,6 +151,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
     switch (message.method) {
       case "configureProject": {
         store.configure(message.payload);
+        clearSourceCache();
         respondOk(message.id, { ok: true });
         return;
       }
@@ -154,6 +196,11 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         respondOk(message.id, { ok: true });
         return;
       }
+      case "primeDocumentSourceCache": {
+        upsertSourceCache(message.payload.fileId, message.payload.source);
+        respondOk(message.id, { ok: true });
+        return;
+      }
       case "computePrecisePreprocessSnapshot": {
         const payload = message.payload;
         const doc = store.getDocument(payload.fileId);
@@ -177,7 +224,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
         }
         const progressReporter = createHighlightAnalysisProgressReporter(payload.progressToken);
         const preprocess = await resolvePrecisePreprocessState({
-          store,
+          store: createPrecisePreprocessStoreContext(),
           fileId: current.fileId,
           source: current.source,
           includeGraph: resolveWorkerIncludeGraph(store),

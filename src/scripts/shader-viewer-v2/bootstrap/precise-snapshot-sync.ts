@@ -248,20 +248,15 @@ export function createPreciseSnapshotSyncController(
         continue;
       }
       try {
-        // Keep include preload cooperative so higher-priority tasks can cut in between files.
+        const payload = await deps.loadFilePayload(state, nextFileId);
         // eslint-disable-next-line no-await-in-loop
-        await deps.syncDocumentToWorkerTarget(
-          state,
-          {
-            client: state.preciseAnalysisClient,
-            indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
-            syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
-          },
-          nextFileId,
-          {
-            analysisMode: "fast",
-          },
-        );
+        await state.preciseAnalysisClient.request("primeDocumentSourceCache", {
+          fileId: nextFileId,
+          source: String(payload.source || ""),
+        }, {
+          requestKey: `precise-source-cache:${nextFileId}`,
+          dropStale: true,
+        });
       } catch (error) {
         console.warn("[shader-viewer-v2] include preload failed", { fileId: nextFileId, error });
       } finally {
@@ -270,6 +265,34 @@ export function createPreciseSnapshotSyncController(
       // eslint-disable-next-line no-await-in-loop
       await Promise.resolve();
     }
+  }
+
+  async function runPreciseIncludeSourcePrimeTask(
+    fileId: string,
+    analysisKey: string,
+    targetFileId: string,
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return;
+    }
+    if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
+      return;
+    }
+    const payload = await deps.loadFilePayload(state, targetFileId);
+    await state.preciseAnalysisClient.request("primeDocumentSourceCache", {
+      fileId: targetFileId,
+      source: String(payload.source || ""),
+    }, {
+      requestKey: `precise-source-cache:${fileId}:${analysisKey}:${targetFileId}`,
+      dropStale: true,
+    });
+    callbacks.bumpHighlightAnalysisProgressCount();
+    traceRuntime("highlight", "precise-source-cache-primed", {
+      fileId,
+      analysisKey,
+      targetFileId,
+      sourceLength: String(payload.source || "").length,
+    });
   }
 
   async function runPrecisePreprocessTask(
@@ -327,29 +350,6 @@ export function createPreciseSnapshotSyncController(
         force: true,
       },
     );
-    const includeTargets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
-      .filter((target) => target !== fileId);
-    for (const nextFileId of includeTargets) {
-      if (!state.documentState.filesById.has(nextFileId)) {
-        continue;
-      }
-      // eslint-disable-next-line no-await-in-loop
-      await deps.syncDocumentToWorkerTarget(
-        state,
-        {
-          client: state.preciseAnalysisClient,
-          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
-          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
-        },
-        nextFileId,
-        {
-          analysisMode: "fast",
-        },
-      );
-      callbacks.bumpHighlightAnalysisProgressCount();
-      // eslint-disable-next-line no-await-in-loop
-      await Promise.resolve();
-    }
     const preciseRequestSnapshot: LSDocumentSnapshot = {
       source: baseSnapshot.source,
       version: baseSnapshot.version,
@@ -473,7 +473,13 @@ export function createPreciseSnapshotSyncController(
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
       return;
     }
-    const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", snapshot);
+    const applyMode = state.documentState.currentFileId === nextFileId || !!getLiveModelForFile(state, nextFileId)
+      ? "full"
+      : "silent";
+    const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", {
+      ...snapshot,
+      applyMode,
+    });
     if (!applyResult.applied) {
       throw new Error(`interactive overlay precise snapshot apply skipped: ${nextFileId}`);
     }
@@ -483,6 +489,7 @@ export function createPreciseSnapshotSyncController(
       analysisKey,
       targetFileId: nextFileId,
       overlayMacroCount: overlayMacros.length,
+      applyMode,
     });
   }
 
@@ -592,6 +599,7 @@ export function createPreciseSnapshotSyncController(
     clearAllInactiveBranchRangeDecorations,
     syncCurrentInteractiveDocumentState,
     runInteractiveIncludePreloadTask,
+    runPreciseIncludeSourcePrimeTask,
     runPrecisePreprocessTask,
     runPreciseOverlayPrimingTask,
     syncHighlightAnalysisModeToWorker,

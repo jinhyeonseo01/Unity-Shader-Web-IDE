@@ -12,6 +12,8 @@ export type ReachableSourceFingerprintStoreContext = {
   getDocument(fileId: string): DocumentIndex | null;
   getIncludeGraphRevision(): number;
   getOpenDocumentContentRevision(): number;
+  getCachedDocumentSource?(fileId: string): string | null;
+  getCachedDocumentSourceRevision?(): number;
 };
 
 function hashString(input: string): string {
@@ -52,11 +54,12 @@ function buildReachableSourceFingerprintResult(
       continue;
     }
     const doc = store.getDocument(nextFileId);
-    if (!doc) {
+    const cachedSource = !doc ? store.getCachedDocumentSource?.(nextFileId) || null : null;
+    if (!doc && !cachedSource) {
       complete = false;
       continue;
     }
-    parts.push(`${nextFileId}:${doc.ast.sourceHash}`);
+    parts.push(`${nextFileId}:${doc ? doc.ast.sourceHash : hashString(String(cachedSource || "").replace(/\r\n/g, "\n"))}`);
   }
   return {
     fingerprint: parts.join("|"),
@@ -76,6 +79,7 @@ export function computeReachableSourceFingerprint(
     hashString(normalizedSource),
     store.getIncludeGraphRevision(),
     store.getOpenDocumentContentRevision(),
+    store.getCachedDocumentSourceRevision?.() || 0,
   ].join("\u0000");
   const cached = cache.get(cacheKey);
   if (cached) {

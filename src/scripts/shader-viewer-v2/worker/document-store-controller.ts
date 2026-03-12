@@ -1,7 +1,7 @@
 import type {
+  LSApplyPrecisePreprocessSnapshotPayload,
   LSDocumentSnapshot,
   LSNotification,
-  LSPrecisePreprocessSnapshotPayload,
   LSRequestMap,
 } from "../ls/protocol";
 import { traceRuntime } from "../runtime-trace";
@@ -244,7 +244,7 @@ export function createDocumentStoreController(
   }
 
   async function applyPrecisePreprocessSnapshot(
-    payload: LSPrecisePreprocessSnapshotPayload,
+    payload: LSApplyPrecisePreprocessSnapshotPayload,
   ): Promise<ApplyPreciseSnapshotResult> {
     const previous = store.getDocument(payload.fileId);
     if (!previous || shouldIgnoreIncomingDocument(previous.version, payload.version)) {

@@ -234,6 +234,11 @@ status: ready
   - `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)` returns fast hover data quickly, but precise readiness still widens to raw transitive include closure work
   - current root precise warm-up still starts from raw transitive include sets in the precise worker even though strict overlay gating now narrows to a query-shaped active subset
   - hidden overlay targets still cause interactive-worker reparses and diagnostics churn when snapshots are applied back, so hidden-overlay materialization remains the next hotspot after strict subset narrowing
+- Precise warm-up and hidden overlay churn reduction is now landed without changing Monaco-facing behavior or generated schema:
+  - unopened reachable include files are now primed into the precise worker as raw source-cache entries instead of being parse-opened there during root warm-up
+  - root precise warm-up is now staged as `root sync/open -> per-target source-cache prime -> root precise compute/apply`, so higher-priority requests can raise include-source units independently
+  - hidden overlay target applies now distinguish `silent` vs `full` side effects; non-current, non-visible targets update semantic state/coverage without immediate diagnostics churn
+  - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -247,11 +252,14 @@ status: ready
 
 ## Next Execution Point
 
-1. Reduce root precise warm-up and hidden overlay churn while keeping the current routing contract:
-   - reassess whether raw transitive precise-worker preload can be narrowed safely without weakening include-derived branch truth
-   - avoid eager non-visible overlay reparses plus diagnostics publication where the request does not actually need that file materialized in the interactive worker
-   - preserve the existing LS envelope and main-thread-owned progressive replay + attached status overlay contract
-   - make those changes through the extracted preprocess/Monaco modules instead of reinflating the top-level facade files
+1. Benchmark and then narrow root precise warm-up input selection on top of the new source-cache path:
+   - measure whether raw-source priming already removes most of the hover/F12 regression before changing closure membership
+   - if not, reduce root warm-up from raw transitive closure toward the smallest correctness-safe subset under the existing include-derived branch-truth contract
+   - keep the current LS envelope and main-thread-owned progressive replay + attached status overlay contract unchanged
+   - continue the work inside the extracted preprocess/runtime modules instead of reinflating facade files
+2. Reassess whether hidden overlay parse/store cost itself should be reduced further now that diagnostics/token churn is silent for non-visible targets:
+   - keep strict definition/reference correctness unchanged
+   - only optimize parse/materialization cost if runtime trace still shows it dominating after the new source-cache/silent-apply tranche
 2. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
    - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
    - then make references collection prefer live refs for open docs and persisted refs only for unopened project files

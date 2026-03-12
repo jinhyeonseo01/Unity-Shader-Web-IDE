@@ -236,6 +236,7 @@ export function createPreprocessAnalysisController(
 
   taskQueue = createPreprocessTaskQueueController(state, deps, {
     runInteractiveIncludePreloadTask: preciseSync.runInteractiveIncludePreloadTask,
+    runPreciseIncludeSourcePrimeTask: preciseSync.runPreciseIncludeSourcePrimeTask,
     runPrecisePreprocessTask: preciseSync.runPrecisePreprocessTask,
     runPreciseOverlayPrimingTask: preciseSync.runPreciseOverlayPrimingTask,
   });

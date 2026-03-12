@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-12
-spec_version: 10
+spec_version: 11
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -97,7 +97,7 @@ The runtime supports two preprocess truth modes.
   - selected when `preciseBranchTracking = false`
 - Precise composite mode:
   - source: `preprocessHlslSourceComposite(...)`
-  - scope: current file plus worker-available/preloaded reachable include sources
+  - scope: current file plus worker-available reachable include sources
   - include-derived `#define/#undef` mutations can affect downstream lines in the consumer file
   - recursive include-visit progress can be reported back to the main thread
   - selected when `preciseBranchTracking = true`
@@ -225,12 +225,14 @@ Activation:
 - proactive warm-up must remain open-first:
   - file-open/indexing paths may use fast/local preprocess to make the file visible immediately through the active Monaco model
   - precise composite evaluation is then restored by a follow-up warm-up pass behind the already-mounted model so reading/scrolling is not blocked by precise analysis startup
+  - unopened reachable includes should be primed into the precise worker as raw source-cache entries instead of parse-opened documents before the root precise snapshot is computed
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
-- architecture contract:
-  - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
-  - a separate background worker computes precise composite preprocess snapshots
-  - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
+  - architecture contract:
+    - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
+    - a separate background worker computes precise composite preprocess snapshots
+    - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
+    - non-current, non-visible overlay target applies should default to silent semantic-state updates; diagnostics publication and visible-model refresh remain current/visible-file side effects only
   - readiness contract:
     - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
     - `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` should route hover/completion/signature toward immediate fast-or-precise results plus optional background precise upgrade
@@ -249,7 +251,7 @@ Composite evaluation runs from:
 
 - current file source
 - enabled external macros
-- worker-available/preloaded reachable include sources
+- worker-available reachable include sources, including raw-source cache entries primed into the precise worker for unopened include files
 - optional interactive overlay inputs:
   - `extraMacros`
   - `extraReachableFileIds`

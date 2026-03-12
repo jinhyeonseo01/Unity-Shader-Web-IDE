@@ -75,7 +75,11 @@ function resolveFreshPrecisePreprocessState(params: {
     externalDefines,
     resolveIncludeSource: (nextFileId) => {
       if (nextFileId === params.fileId) return params.source;
-      return params.store.getDocument(nextFileId)?.source || null;
+      const openDocumentSource = params.store.getDocument(nextFileId)?.source || null;
+      if (openDocumentSource) {
+        return openDocumentSource;
+      }
+      return params.store.getCachedDocumentSource?.(nextFileId) || null;
     },
     reachableSourceFingerprint: params.reachableSourceFingerprint,
     onCompositeVisit: (recursiveVisitCount) => {

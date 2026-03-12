@@ -1,6 +1,7 @@
 import type { LSInactiveBranchRangesResponse, LSDocumentSnapshot } from "../ls/protocol";
 import type {
   ViewerV2AnalysisContextOverlay,
+  ViewerV2FilePayload,
   ViewerV2InteractiveFallbackReason,
   ViewerV2InteractiveMeta,
 } from "../types";
@@ -47,6 +48,7 @@ export type HighlightPreprocessAnalysisDeps = {
   flushPendingDocumentUpdate: (state: RuntimeState, fileId: string) => Promise<void>;
   captureLiveModelSnapshot: (state: RuntimeState, fileId: string) => Promise<LSDocumentSnapshot>;
   captureStaticDocumentSnapshot: (state: RuntimeState, fileId: string) => Promise<LSDocumentSnapshot>;
+  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
   syncDocumentToWorkerTarget: (
     state: RuntimeState,
     target: {

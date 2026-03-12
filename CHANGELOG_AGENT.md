@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Reduced precise warm-up and hidden overlay churn without changing Monaco-facing behavior or generated schema:
+  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts` now keeps a raw include-source cache separate from parsed open documents and accepts internal `primeDocumentSourceCache` requests so unopened reachable includes can participate in precise preprocess without parse/index preload
+  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` and `reachable-source-fingerprint.ts` now consult cached include sources in addition to open documents, and cache invalidation now includes the raw-source cache revision
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts` now primes precise-worker include source cache entries from `document-source-controller.loadFilePayload(...)` instead of parse-opening unopened include files in the precise worker during root warm-up
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts` now stages root precise warm-up behind per-target `precise-include-source-prime` tasks, so later user-blocking work can raise those target units independently before root snapshot compute
+  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` now treats hidden overlay `applyPrecisePreprocessSnapshot` calls as `silent` when requested, so non-current/non-visible overlay materialization no longer forces immediate diagnostics publication
+  - `src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
+  - updated `tools/check-intellisense-v2.mjs`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and `TODOS.md` to record the new source-cache, staged warm-up, silent-apply, and live-reference contracts
 - Landed the interactive runtime flow refactor as a behavior-preserving ownership split:
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts` is now a composition facade over:
     - `interactive-accuracy-router.ts`

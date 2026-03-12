@@ -99,6 +99,7 @@ export type ProgressiveInteractiveSessionState = {
 
 export type PreprocessBackgroundTaskKind =
   | "interactive-include-preload"
+  | "precise-include-source-prime"
   | "precise-preprocess"
   | "interactive-precise-overlay";
 

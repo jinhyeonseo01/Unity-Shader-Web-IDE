@@ -347,9 +347,14 @@ export function createLsWorkerRouter(
           respondOk(message.id, { ok: true });
           return;
         }
+        case "primeDocumentSourceCache": {
+          // Interactive worker has no separate raw-source cache; keep the protocol surface aligned.
+          respondOk(message.id, { ok: true });
+          return;
+        }
         case "applyPrecisePreprocessSnapshot": {
           const result = await deps.documents.applyPrecisePreprocessSnapshot(message.payload);
-          if (result.applied) {
+          if (result.applied && message.payload.applyMode !== "silent") {
             deps.diagnostics.handleDocumentReparsed(result.fileId);
           }
           respondOk(message.id, { ok: true, applied: result.applied });
