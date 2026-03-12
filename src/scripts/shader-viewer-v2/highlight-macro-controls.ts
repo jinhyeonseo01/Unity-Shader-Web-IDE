@@ -1,7 +1,7 @@
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.externalMacros.v1";
 export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 2;
 export const HIGHLIGHT_MACRO_EXPORT_FILE_NAME = "shader-viewer-v2-highlight-macros.json";
-export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "default-engine";
+export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "lit-default";
 
 export const HIGHLIGHT_MACRO_TOKEN_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
 

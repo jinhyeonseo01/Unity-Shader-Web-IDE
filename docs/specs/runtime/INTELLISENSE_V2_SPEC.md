@@ -115,8 +115,15 @@ Monaco Main Thread
   - `심볼 캐시 삭제` must clear the browser symbol chunk cache plus hydration checkpoint, then immediately request project-symbol hydration again
   - `하이라이트 캐시 삭제` keeps clearing persisted precise preprocess snapshots plus in-memory highlight-analysis caches
   - `설정 초기화` restores the general highlight toggles, current-file analyzer bridge settings, and macro preset selection to defaults
-  - `분석기` owns per-file host/pass bridge controls plus analyzer-scoped macro preset/manual controls for standalone `.hlsl` interpretation
-  - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> manual supplement HLSL -> macro preset/import/export -> macro controls -> reset`
+  - `분석기` owns per-file host/pass bridge controls plus analyzer-scoped macro controls for standalone `.hlsl` interpretation
+  - the analyzer macro area is a nested `매크로` section with two subtabs:
+    - `프리셋`: preset select plus JSON export/import
+    - `개별 매크로`: per-macro toggle groups
+  - analyzer defaults are now biased toward URP Lit:
+    - default host bridge target is `<URP>/Shaders/Lit.shader`
+    - default macro preset is `lit-default`
+    - the retired `default-engine` preset remains compatibility-only and is no longer surfaced in the preset picker UI
+  - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> 직접 HLSL 연결 -> 직접 매크로 연결(프리셋/개별 매크로) -> reset`
   - selecting a known URP host shader (`Lit.shader`, `ComplexLit.shader`, `TerrainLit.shader`) may auto-sync the macro preset to the matching analyzer preset when the current preset is still on a baseline or another host-family default; custom and specialized presets must not be overwritten implicitly
 - Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
   - `hostShaderFileId`
@@ -775,7 +782,7 @@ Additional internal notification payload contracts:
   - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-on baseline
   - inactive semantic dimming and inactive branch-range dimming persist through `localStorage`, default to `on`, and should keep their stored `on/off` state even when precise tracking is off
   - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
-  - default preset is `default-engine` (engine/platform baseline: `SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`)
+  - default preset is `lit-default`
   - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
   - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `UNITY_INSTANCING_ENABLED`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
   - built-in presets are exact flat macro sets with no implicit dependency resolution

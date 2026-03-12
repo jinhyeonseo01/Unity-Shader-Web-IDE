@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Renamed analyzer-side manual and macro section labels for clearer direct-link semantics without changing behavior:
+  - `수동 HLSL` / `Manual HLSL` is now `직접 HLSL 연결` / `Direct HLSL Link`
+  - analyzer macro section title is now `직접 매크로 연결` / `Direct Macro Link`
+- Retuned analyzer defaults and layout in `상세 설정`:
+  - default host bridge is now `<URP>/Shaders/Lit.shader`
+  - default macro preset is now `lit-default`
+  - the compatibility-only `default-engine` preset stays internal but is removed from the visible preset picker
+  - manual HLSL supplements now live in their own analyzer sub-group instead of one flat block
+  - the detailed-settings popover is wider on both desktop and mobile while still staying viewport-bounded with internal scrolling
+- Restructured the analyzer-side macro controls in `상세 설정` without changing runtime macro behavior:
+  - the analyzer macro area is now titled `매크로` and uses nested subtabs instead of one flat presets/macro block
+  - `프리셋` now owns preset selection plus JSON export/import
+  - `개별 매크로` now owns the grouped per-macro toggle sections
+  - `tools/check-intellisense-v2.mjs` and `INTELLISENSE_V2_SPEC.md` now lock the nested macro-tab contract
 - Refined the detailed-settings `일반` tab maintenance actions without changing runtime semantics:
   - reshaped `심볼 캐시`, `하이라이트 캐시`, and `설정` into three bottom maintenance setting rows (`설명 + 우측 액션 버튼`) instead of one button strip
   - `심볼 캐시 삭제` now clears the browser symbol chunk cache plus hydration checkpoint and immediately re-requests project symbol hydration

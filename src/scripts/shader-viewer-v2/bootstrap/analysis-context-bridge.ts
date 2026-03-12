@@ -22,6 +22,7 @@ import type {
   AnalysisBridgeSettings,
   RuntimeState,
 } from "./runtime-state";
+import { DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID } from "./constants";
 
 type LoadFilePayload = (fileId: string) => Promise<ViewerV2FilePayload>;
 
@@ -56,7 +57,7 @@ function normalizeAnalysisBridgeSettings(
 
 export function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
   return {
-    hostShaderFileId: null,
+    hostShaderFileId: DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
     hostProgramBlockId: null,
     includeAllHostPrograms: false,
     manualExtraFileIds: [],
@@ -64,10 +65,11 @@ export function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
 }
 
 export function isAnalysisBridgeSettingsEmpty(settings: AnalysisBridgeSettings | null | undefined): boolean {
-  return !settings?.hostShaderFileId
-    && !settings?.hostProgramBlockId
-    && !settings?.includeAllHostPrograms
-    && (settings?.manualExtraFileIds.length || 0) === 0;
+  const defaults = createDefaultAnalysisBridgeSettings();
+  return String(settings?.hostShaderFileId || "") === String(defaults.hostShaderFileId || "")
+    && String(settings?.hostProgramBlockId || "") === String(defaults.hostProgramBlockId || "")
+    && !!settings?.includeAllHostPrograms === defaults.includeAllHostPrograms
+    && JSON.stringify(settings?.manualExtraFileIds || []) === JSON.stringify(defaults.manualExtraFileIds);
 }
 
 export function resolveAnalysisBridgeSettings(

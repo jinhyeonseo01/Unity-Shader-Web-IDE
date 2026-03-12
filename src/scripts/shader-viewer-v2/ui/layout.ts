@@ -583,23 +583,27 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           ${text("layout.highlightSettings.analyzer.summary.loading")}
         </p>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
-        <div class="shader-viewer-v2-highlight-settings-controls">
-          <div class="shader-viewer-v2-highlight-settings-copy">
-            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.manual.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.manual.description")}</p>
+        <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--manual" data-svv2-highlight-settings-bridge-manual-group>
+          <div class="shader-viewer-v2-highlight-settings-group-head">
+            <div class="shader-viewer-v2-highlight-settings-group-head-copy">
+              <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.analyzer.manual.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-group-description">${text("layout.highlightSettings.analyzer.manual.description")}</p>
+            </div>
           </div>
-          <div class="shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--stacked">
-            <select
-              class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
-              data-svv2-highlight-settings-bridge-manual-select
-              aria-label="${text("layout.highlightSettings.analyzer.manual.title")}"
-            ></select>
-            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-bridge-manual-add>
-              ${text("layout.highlightSettings.analyzer.manual.add")}
-            </button>
+          <div class="shader-viewer-v2-highlight-settings-controls">
+            <div class="shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--stacked">
+              <select
+                class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
+                data-svv2-highlight-settings-bridge-manual-select
+                aria-label="${text("layout.highlightSettings.analyzer.manual.title")}"
+              ></select>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-bridge-manual-add>
+                ${text("layout.highlightSettings.analyzer.manual.add")}
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="shader-viewer-v2-highlight-settings-bridge-list" data-svv2-highlight-settings-bridge-manual-list></div>
+          <div class="shader-viewer-v2-highlight-settings-bridge-list" data-svv2-highlight-settings-bridge-manual-list></div>
+        </section>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
         <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--macro">
           <div class="shader-viewer-v2-highlight-settings-group-head">
@@ -641,7 +645,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
                   data-svv2-highlight-settings-preset-select
                   aria-label="${text("layout.highlightSettings.presets.currentLabel")}"
                 >
-                  <option value="default-engine">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
+                  <option value="lit-default">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
                 </select>
               </div>
               <div class="shader-viewer-v2-highlight-settings-action-row">

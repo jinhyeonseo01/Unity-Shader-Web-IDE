@@ -12,6 +12,7 @@ import {
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
 import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, HighlightSettingsTabId, RuntimeState } from "./runtime-state";
+import { DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID } from "./constants";
 
 export type HighlightTextFn = (
   state: RuntimeState,
@@ -255,6 +256,14 @@ function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
   state.layout.highlightSettingsMacroPanelIndividualEl.hidden = isPresets;
 }
 
+function isDefaultBridgeSettings(resolved: AnalysisBridgeResolvedState | null): boolean {
+  return !!resolved
+    && String(resolved.settings.hostShaderFileId || "") === DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID
+    && !resolved.settings.hostProgramBlockId
+    && !resolved.settings.includeAllHostPrograms
+    && resolved.settings.manualExtraFileIds.length === 0;
+}
+
 function replaceSelectOptions(
   selectEl: HTMLSelectElement,
   options: Array<{ value: string; label: string }>,
@@ -423,12 +432,7 @@ function renderAnalysisBridgeControls(
   );
   manualSelectEl.disabled = disabled || availableManualCandidates.length === 0;
   manualAddEl.disabled = manualSelectEl.disabled || !manualSelectEl.value;
-  resetEl.disabled = disabled || (
-    !resolved?.hostShaderFileId
-    && !resolved?.hostProgramBlockId
-    && !resolved?.settings.includeAllHostPrograms
-    && (resolved?.settings.manualExtraFileIds.length || 0) === 0
-  );
+  resetEl.disabled = disabled || isDefaultBridgeSettings(resolved);
 
   manualListEl.replaceChildren();
   const manualItems = resolved?.settings.manualExtraFileIds || [];
@@ -477,11 +481,11 @@ function renderHighlightMacroControls(
 
   const presetSelectEl = state.layout.highlightSettingsPresetSelectEl;
   const nextPresetOptions = [
-    { presetId: "default-engine" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "default-engine") },
+    { presetId: "lit-default" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "lit-default") },
     { presetId: "baseline-none" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "baseline-none") },
     { presetId: "custom" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "custom") },
     ...HIGHLIGHT_MACRO_PRESETS
-      .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none")
+      .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none" && preset.presetId !== "lit-default")
       .map((preset) => ({ presetId: preset.presetId as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, preset.presetId) })),
   ];
   const currentOptionsKey = nextPresetOptions.map((option) => `${option.presetId}:${option.label}`).join("|");
@@ -495,7 +499,9 @@ function renderHighlightMacroControls(
     }
     presetSelectEl.dataset.renderKey = currentOptionsKey;
   }
-  presetSelectEl.value = state.highlightMacroPresetId;
+  presetSelectEl.value = nextPresetOptions.some((option) => option.presetId === state.highlightMacroPresetId)
+    ? state.highlightMacroPresetId
+    : "custom";
   presetSelectEl.disabled = state.highlightAnalysisBusy;
 
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;

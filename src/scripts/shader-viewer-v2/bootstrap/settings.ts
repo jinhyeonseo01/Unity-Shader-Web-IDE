@@ -1,6 +1,7 @@
 import {
   DEFAULT_EDITOR_FONT_SIZE_PX,
   DEFAULT_EDITOR_ZOOM_PERCENT,
+  DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
   DEFAULT_BACKGROUND_PRECISE_PREPARATION,
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
@@ -99,6 +100,26 @@ function normalizeAnalysisBridgeSettings(
   };
 }
 
+function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
+  return {
+    hostShaderFileId: DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
+    hostProgramBlockId: null,
+    includeAllHostPrograms: false,
+    manualExtraFileIds: [],
+  };
+}
+
+function isDefaultAnalysisBridgeSettings(
+  input: AnalysisBridgeSettings | null | undefined,
+): boolean {
+  const normalized = normalizeAnalysisBridgeSettings(input);
+  const defaults = createDefaultAnalysisBridgeSettings();
+  return normalized.hostShaderFileId === defaults.hostShaderFileId
+    && normalized.hostProgramBlockId === defaults.hostProgramBlockId
+    && normalized.includeAllHostPrograms === defaults.includeAllHostPrograms
+    && JSON.stringify(normalized.manualExtraFileIds) === JSON.stringify(defaults.manualExtraFileIds);
+}
+
 export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string, AnalysisBridgeSettings> {
   try {
     const raw = window.localStorage.getItem(buildAnalysisBridgeStorageKey(versionDir));
@@ -112,7 +133,7 @@ export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string
       const normalizedFileId = String(fileId || "").trim();
       if (!normalizedFileId) continue;
       const normalized = normalizeAnalysisBridgeSettings(value);
-      if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && !normalized.includeAllHostPrograms && normalized.manualExtraFileIds.length === 0) {
+      if (isDefaultAnalysisBridgeSettings(normalized)) {
         continue;
       }
       out.set(normalizedFileId, normalized);
@@ -132,7 +153,7 @@ export function persistAnalysisBridgeSettings(
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) continue;
     const normalized = normalizeAnalysisBridgeSettings(settings);
-    if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && !normalized.includeAllHostPrograms && normalized.manualExtraFileIds.length === 0) {
+    if (isDefaultAnalysisBridgeSettings(normalized)) {
       continue;
     }
     files[normalizedFileId] = normalized;
@@ -163,15 +184,18 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
       ...enabledMacros,
     ]);
     const schemaVersion = Number(parsed?.schemaVersion || 0);
+    const detectedPresetId = detectHighlightMacroPresetId(enabledMacros);
     const shouldMigrateLegacyEmptyState = schemaVersion > 0
       && schemaVersion < HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION
       && enabledMacros.size === 0
       && savedCustomMacros.length === 0;
-    if (shouldMigrateLegacyEmptyState) {
+    const shouldPromoteRemovedDefaultPreset = detectedPresetId === "default-engine"
+      && savedCustomMacros.length === 0;
+    if (shouldMigrateLegacyEmptyState || shouldPromoteRemovedDefaultPreset) {
       return createDefaultHighlightMacroSettings();
     }
     return {
-      presetId: detectHighlightMacroPresetId(enabledMacros),
+      presetId: detectedPresetId,
       enabledMacros,
       savedCustomMacros: new Set(
         [...savedCustomMacros].filter((name) => !isBuiltInHighlightMacro(name)),

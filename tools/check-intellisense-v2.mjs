@@ -601,6 +601,11 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-clear-symbol-cache"), "layout must render symbol-cache clear action");
   assert(layoutSource.includes("data-svv2-highlight-settings-reset-settings"), "layout must render detailed-settings reset action");
   assert(layoutSource.includes("shader-viewer-v2-highlight-settings-maintenance"), "layout must render bottom maintenance settings section");
+  assert(layoutSource.includes("data-svv2-highlight-settings-macro-tab-presets"), "layout must render macro presets subtab");
+  assert(layoutSource.includes("data-svv2-highlight-settings-macro-tab-individual"), "layout must render macro individual subtab");
+  assert(layoutSource.includes("data-svv2-highlight-settings-macro-panel-presets"), "layout must render macro presets subpanel");
+  assert(layoutSource.includes("data-svv2-highlight-settings-macro-panel-individual"), "layout must render macro individual subpanel");
+  assert(layoutSource.includes("data-svv2-highlight-settings-bridge-manual-group"), "layout must render manual HLSL analyzer group");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
   assertSourceOrder(
@@ -619,11 +624,13 @@ async function verifyRuntimeSource(repoRoot) {
     layoutSource,
     [
       "data-svv2-highlight-settings-bridge-host-select",
+      "data-svv2-highlight-settings-bridge-manual-group",
       "data-svv2-highlight-settings-bridge-manual-select",
+      "data-svv2-highlight-settings-macro-tab-presets",
       "data-svv2-highlight-settings-preset-select",
       "data-svv2-highlight-settings-macro-sections",
     ],
-    "analyzer tab must keep host -> manual supplement -> preset -> macro control order",
+    "analyzer tab must keep host -> manual HLSL group -> macro tabs -> preset -> macro control order",
   );
   assert(
     symbolIndexLoaderSource.includes("export async function loadProjectSymbolsWithCache")
@@ -797,6 +804,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightControllerSource.includes("resetDetailedSettingsToDefaults")
       && bootstrapHighlightControllerSource.includes("onRefreshAnalyzer")
       && bootstrapHighlightControllerSource.includes("onSwitchHighlightSettingsTab")
+      && bootstrapHighlightControllerSource.includes("onSwitchHighlightSettingsMacroTab")
       && bootstrapHighlightControllerSource.includes("onClearProjectSymbolCaches")
       && bootstrapHighlightControllerSource.includes("onResetDetailedSettings")
       && bootstrapHighlightControllerSource.includes("onSelectBridgeHost")
@@ -818,6 +826,10 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsClearSymbolCacheEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsResetSettingsEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsMacroTabPresetsEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsMacroTabIndividualEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("syncHighlightSettingsMacroTabs(state)")
+      && bootstrapHighlightUiSource.includes("isDefaultBridgeSettings")
       && bootstrapHighlightUiSource.includes("renderAnalysisBridgeControls")
       && bootstrapHighlightUiSource.includes("ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE")
       && bootstrapHighlightUiSource.includes("highlightSettingsTabAnalyzerEl")
@@ -849,6 +861,9 @@ async function verifyRuntimeSource(repoRoot) {
       && i18nSource.includes("\"layout.highlightSettings.symbolCacheClear.button\"")
       && i18nSource.includes("\"layout.highlightSettings.reset.title\"")
       && i18nSource.includes("\"layout.highlightSettings.reset.button\"")
+      && i18nSource.includes("\"layout.highlightSettings.macros.tabs.presets\"")
+      && i18nSource.includes("\"layout.highlightSettings.macros.tabs.individual\"")
+      && i18nSource.includes("\"layout.highlightSettings.macros.individual.description\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.host.title\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.program.all\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.summary.boundAll\"")
@@ -871,6 +886,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapRuntimeStateSource.includes("highlightSettingsActiveTab")
       && bootstrapSettingsSource.includes("readStoredAnalysisBridgeSettings")
       && bootstrapSettingsSource.includes("persistAnalysisBridgeSettings")
+      && bootstrapSettingsSource.includes("DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID")
       && bootstrapSource.includes("storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings")
       && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
@@ -1219,6 +1235,7 @@ async function verifyRuntimeSource(repoRoot) {
       && macroControlsSource.includes("_REFLECTION_PROBE_BLENDING")
       && macroControlsSource.includes("DOTS_INSTANCING_ON")
       && macroControlsSource.includes("default-engine")
+      && macroControlsSource.includes("DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = \"lit-default\"")
       && macroControlsSource.includes("lit-deferred-decals")
       && macroControlsSource.includes("lit-reflection-probes")
       && macroControlsSource.includes("lit-dots-instanced")

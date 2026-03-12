@@ -376,7 +376,7 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-popover {
     position: absolute;
     z-index: 22;
-    width: min(29rem, calc(100% - 1.25rem));
+    width: min(34rem, calc(100% - 1.25rem));
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);
     gap: 0.72rem;
@@ -3271,7 +3271,7 @@
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-popover {
-      width: min(28rem, calc(100% - 1rem));
+      width: min(30rem, calc(100% - 1rem));
       padding: 0.84rem 0.82rem 0.88rem;
     }
 

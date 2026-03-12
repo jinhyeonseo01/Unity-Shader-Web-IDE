@@ -87,7 +87,7 @@ const EN_TEXT = {
   "layout.highlightSettings.macros.tabs.individual": "Individual Macros",
   "layout.highlightSettings.actions.export": "Export JSON",
   "layout.highlightSettings.actions.import": "Import JSON",
-  "layout.highlightSettings.macros.title": "Macro Controls",
+  "layout.highlightSettings.macros.title": "Direct Macro Link",
   "layout.highlightSettings.macros.description":
     "Manage the macro context for the current analyzer bridge. Use presets first, then tune individual macros if needed.",
   "layout.highlightSettings.macros.individual.description":
@@ -194,7 +194,7 @@ const EN_TEXT = {
   "layout.highlightSettings.analyzer.program.autoValueShared": "Auto inferred shared context: {count} blocks",
   "layout.highlightSettings.analyzer.program.none": "No matching HLSL block found",
   "layout.highlightSettings.analyzer.program.auto": "Auto infer",
-  "layout.highlightSettings.analyzer.manual.title": "Manual Supplement Files",
+  "layout.highlightSettings.analyzer.manual.title": "Direct HLSL Link",
   "layout.highlightSettings.analyzer.manual.description":
     "Add extra HLSL-family files when host-pass inference alone is not enough.",
   "layout.highlightSettings.analyzer.manual.placeholder": "Choose a supplement file",
@@ -541,7 +541,7 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.tabs.individual": "개별 매크로",
   "layout.highlightSettings.actions.export": "JSON 내보내기",
   "layout.highlightSettings.actions.import": "JSON 가져오기",
-  "layout.highlightSettings.macros.title": "매크로",
+  "layout.highlightSettings.macros.title": "직접 매크로 연결",
   "layout.highlightSettings.macros.description":
     "현재 분석기 브리지 문맥에서 사용할 매크로 구성을 관리합니다. 먼저 프리셋을 고르고, 필요하면 개별 매크로를 세부 조정합니다.",
   "layout.highlightSettings.macros.individual.description":
@@ -651,9 +651,9 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.analyzer.program.none": "일치하는 HLSL 블록이 없습니다",
   "layout.highlightSettings.analyzer.program.auto": "자동 추론",
   "layout.highlightSettings.analyzer.program.all": "모두 포함으로 취급",
-  "layout.highlightSettings.analyzer.manual.title": "수동 보조 파일",
+  "layout.highlightSettings.analyzer.manual.title": "직접 HLSL 연결",
   "layout.highlightSettings.analyzer.manual.description":
-    "host/pass 추론만으로 부족할 때 추가 HLSL 계열 파일을 연결합니다.",
+    "host/pass 추론만으로 부족할 때 별도 HLSL 계열 파일을 수동 패널에서 연결합니다.",
   "layout.highlightSettings.analyzer.manual.placeholder": "보조 파일 선택",
   "layout.highlightSettings.analyzer.manual.add": "파일 추가",
   "layout.highlightSettings.analyzer.manual.remove": "제거",
