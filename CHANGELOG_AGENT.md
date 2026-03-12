@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Tightened host bridge macro semantics for standalone `.hlsl` analysis without widening schema, UI sections, or analyzer settings:
+  - `analysis-context-bridge-derive.ts` now separates block-local `#define` macros, pass variant pragma keywords, and `#include_with_pragmas` helper-derived macros instead of treating them as one active bridge set
+  - host/pass bridge `overlay.extraMacros` now keeps only real local defines plus helper-derived macros; pass-level `multi_compile*` / `shader_feature*` keywords no longer behave as active bridge defines when a `.shader` host is selected
+  - the direct macro catalog was audited against known supported URP hosts (`Lit`, `ComplexLit`, `TerrainLit`) and required no static additions because the existing built-in groups already cover those pass keyword names
+  - `tools/check-intellisense-v2.mjs` now runs `tools/check-analysis-bridge-macros.fixture.ts` through `check-analysis-bridge-macros.mjs`, and source checks also lock that active bridge macros exclude `variantKeywordMacros`
+  - updated `INTELLISENSE_V2_SPEC.md` and `CURRENT_PLAN.md` so bridge semantics explicitly distinguish host-pass activation from current-context macro suggestions
+
 - Completed the bootstrap foundation split + checker hardening tranche without changing public runtime contracts:
   - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` now stays a stable facade over:
     - `runtime-state-types.ts`

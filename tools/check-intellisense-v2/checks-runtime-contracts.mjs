@@ -1,4 +1,4 @@
-import { assert, assertIncludesAll, assertSourceOrder } from "./assertions.mjs";
+import { assert, assertExcludesAll, assertIncludesAll, assertSourceOrder } from "./assertions.mjs";
 import { loadSources } from "./load-sources.mjs";
 
 const SOURCE_PATHS = [
@@ -241,8 +241,28 @@ export async function runRuntimeContractChecks(repoRoot) {
       && analysisContextBridgeCandidatesSource.includes("collectRecursiveIncludeTargets")
       && analysisContextBridgeCandidatesSource.includes("collectBridgeIncludeChains")
       && analysisContextBridgeDeriveSource.includes("collectCommonShortestAutoBridgeSignatures")
-      && analysisContextBridgeDeriveSource.includes("buildCollapsedCommonBridgeIncludeChains"),
+      && analysisContextBridgeDeriveSource.includes("buildCollapsedCommonBridgeIncludeChains")
+      && analysisContextBridgeDeriveSource.includes("extractBlockMacroBuckets"),
     "analysis bridge runtime must stay split across settings, candidate discovery, derive helpers, and the public facade",
+  );
+
+  assertSourceOrder(
+    analysisContextBridgeDeriveSource,
+    [
+      "export function extractBlockMacros(source: string, block: ViewerV2BlockMapEntry): string[] {",
+      "const macroBuckets = extractBlockMacroBuckets(source, block);",
+      "...macroBuckets.definedMacros,",
+      "...macroBuckets.helperDerivedMacros,",
+    ],
+    "analysis bridge active macros must be derived from real defines plus include_with_pragmas helpers only",
+  );
+
+  assertExcludesAll(
+    analysisContextBridgeDeriveSource,
+    [
+      "...macroBuckets.variantKeywordMacros",
+    ],
+    "analysis bridge active macros must not include host-pass variant keywords",
   );
 
   assert(

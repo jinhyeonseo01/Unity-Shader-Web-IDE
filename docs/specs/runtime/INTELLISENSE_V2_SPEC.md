@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 58
+spec_version: 59
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -169,6 +169,7 @@ Monaco Main Thread
   - exposes an explicit `모두 포함으로 취급` union mode, and marks host-program resolution ambiguous only when auto inference cannot isolate one best-ranked block or one best-ranked block group that still shares common shortest include ancestry to the owner file
   - preserves selected host-block include ancestry as `bridgeIncludeChains` instead of flattening the bridge to a pure reachable-file set
   - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass union plus manual supplement files
+  - for standalone `.hlsl` host bridging, `extraMacros` may include only real block-local `#define` names and recognized `#include_with_pragmas` helper keywords; pass-level `#pragma multi_compile*` / `#pragma shader_feature*` keywords remain variant candidates and must not be treated as active bridge defines
   - worker request-context must derive ancestor-prefix visibility and bridge-distance ranking from those include-chain edges so deep include files can still see declarations/macros that appear before the child include line in ancestor files
 - Bootstrap foundation facades must stay stable while delegating internal ownership:
   - `bootstrap/runtime-state.ts` remains the import surface for `RuntimeState`, `createRuntimeState(...)`, and `markPreciseAnalysisState(...)`, while:
@@ -676,6 +677,7 @@ Additional internal request payload contracts:
 - `analysisOverlay.hostContext` is now populated for the first host/pass bridge tranche with a runtime-local shape:
     - `{ mode: "host-bridge"; ownerFileId: string; hostShaderFileId: string | null; hostProgramBlockId: string | null; hostProgramBlockIds: string[]; hostProgramResolution: "auto" | "manual" | "all" | "ambiguous"; includeAllHostPrograms: boolean; manualExtraFileIds: string[]; bridgeIncludeChains: Array<{ programBlockId: string; edges: Array<{ ancestorFileId: string; childFileId: string; includeLine: number }> }> }`
     - when `hostProgramResolution === "auto"` and `hostProgramBlockIds.length > 1`, the bridge is using an auto-inferred shared context derived from one best-ranked block group that still shares common shortest include ancestry to the owner file rather than one unique block
+    - host-bridge `extraMacros` are intentionally narrower than `.shader` current-context suggestions: they include only real local `#define` names plus recognized `#include_with_pragmas` helper keywords, and must not auto-activate pass variant keywords from `#pragma multi_compile*` / `#pragma shader_feature*`
 - `applyPrecisePreprocessSnapshot`
   - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot; analysisOverlay?: { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] } | null }`
   - response: `{ ok: true; applied: boolean }`

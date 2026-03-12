@@ -13,6 +13,21 @@
   - image maintenance cost stays low while textual guidance remains fully localized
   - future screenshot refreshes for this guide should update the shared English UI asset set once, not fork by locale
 
+## 2026-03-13 - Host `.shader` bridge no longer treats pass variant pragmas as active defines
+
+- Status: Accepted
+- Context: standalone `.hlsl` host/pass bridging reuses `.shader` pass context to improve reachable-file and include-ancestry-aware IntelliSense, but pass-level `#pragma multi_compile*` / `#pragma shader_feature*` keywords represent variant-split compile options rather than macros that are always defined in the active bridge context.
+- Decision:
+  - keep host bridge reachable-file and include-ancestry behavior unchanged
+  - keep real block-local `#define` names and recognized `#include_with_pragmas` helper keywords flowing into bridge `extraMacros`
+  - stop treating pass-level `multi_compile*` / `shader_feature*` keywords as active bridge defines
+  - keep current-context macro suggestions unchanged for real/open `.shader` files; do not introduce a new bridge-aware dynamic macro UI source
+  - leave the static direct macro catalog unchanged because the known URP host audit (`Lit`, `ComplexLit`, `TerrainLit`) found no missing keyword names
+- Consequences:
+  - standalone `.hlsl` host bridging no longer falsely activates pass variant branches just because a `.shader` host was selected
+  - users must continue enabling variant keywords explicitly through direct macro link / presets when they want those branches active
+  - analyzer bridge semantics now stay aligned with the distinction between host context and actual active external macro state
+
 ## 2026-03-12 - Root precise warm-up now narrows inputs first and widens only on completeness fallback
 
 - Status: Accepted

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAnalysisBridgeMacroChecks } from "./check-analysis-bridge-macros.mjs";
 import {
   formatResultLine,
   listGeneratedVersions,
@@ -20,6 +21,7 @@ async function main() {
 
   await runBootstrapFoundationChecks(repoRoot);
   await runRuntimeContractChecks(repoRoot);
+  await runAnalysisBridgeMacroChecks(repoRoot);
 
   for (const versionDir of versionDirs) {
     // eslint-disable-next-line no-await-in-loop

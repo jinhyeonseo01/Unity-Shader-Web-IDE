@@ -78,6 +78,7 @@ status: ready
   - bridge settings/runtime ownership is now split so `analysis-bridge-settings.ts` owns default/normalize/resolve, `analysis-context-bridge-candidates.ts` owns host/manual candidate discovery plus include-chain collection, and `analysis-context-bridge-derive.ts` owns ranking/common-chain/macro/overlay helpers while `analysis-context-bridge.ts` stays the public facade
   - auto infer can now collapse one equivalent best-ranked block group into a shared common bridge context, so deep include descendants are not forced into manual/all selection when multiple passes share the same include ancestry
   - the same bridge overlay now feeds fast interactive reads, strict definition seeds, and precise preprocess snapshot compute/apply so hover/F12/references/highlighting stay on one context source of truth
+  - host bridge extra macros are now intentionally narrow: block-local `#define` names and recognized `#include_with_pragmas` helper keywords survive, but pass-level `multi_compile*` / `shader_feature*` variant keywords are no longer treated as active bridge defines
   - strict navigation now additionally treats ambiguous bridge program resolution as not strict-ready
   - bridge host context now preserves `bridgeIncludeChains` (`ancestorFileId -> childFileId -> includeLine`) instead of flattening host/pass context to reachable-file membership only
   - worker request-context now derives bridge-aware ancestor prefix visibility and ranking from those chains, so deep include files can resolve pre-include declarations/macros from ancestor files consistently across hover, definition, references, and completion
@@ -107,6 +108,7 @@ status: ready
   - `lit-default` now represents a richer opaque URP Lit baseline with cascaded main-light shadows plus common material features such as `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
   - built-in macro coverage now spans forward/deferred, decal/DBuffer, reflection/lightmap, DOTS, motion-vector, and debug/editor keyword families
   - current-context macros are derived from the active `.shader` file, open dependent shader hosts, and known `#include_with_pragmas` helper keyword sources; they can be exported/imported as JSON
+  - known URP host audit (`Lit`, `ComplexLit`, `TerrainLit`) showed no missing pass keyword names relative to the existing built-in direct macro catalog, so this bridge-semantics cleanup did not require static direct-macro list expansion
 - Worker preprocess truth is now post-evaluation, include-aware, and descriptor-backed:
   - conditional directive lines (`#if/#elif/#else`) now share the same active/inactive truth as their selected branch body
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
