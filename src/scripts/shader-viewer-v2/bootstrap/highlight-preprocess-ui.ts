@@ -11,7 +11,7 @@ import {
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
-import type { RuntimeState } from "./runtime-state";
+import type { AnalysisBridgeResolvedState, HighlightSettingsTabId, RuntimeState } from "./runtime-state";
 
 export type HighlightTextFn = (
   state: RuntimeState,
@@ -21,6 +21,8 @@ export type HighlightTextFn = (
 
 export type HighlightPreprocessUiCallbacks = {
   onRefreshContextCatalog: () => void;
+  onRefreshAnalyzer: () => void;
+  onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
   onTogglePreciseBranchTracking: () => void | Promise<void>;
   onToggleBackgroundPrecisePreparation: () => void | Promise<void>;
   onToggleInactiveSemanticDimming: () => void | Promise<void>;
@@ -30,6 +32,12 @@ export type HighlightPreprocessUiCallbacks = {
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
   onExportHighlightMacroSettings: () => void | Promise<void>;
   onImportHighlightMacroSettings: (file: File | null | undefined) => void | Promise<void>;
+  onSelectBridgeHost: (hostShaderFileId: string | null) => void | Promise<void>;
+  onSelectBridgeProgram: (hostProgramBlockId: string | null) => void | Promise<void>;
+  onAddBridgeManualFile: (fileId: string) => void | Promise<void>;
+  onRemoveBridgeManualFile: (fileId: string) => void | Promise<void>;
+  onResetBridge: () => void | Promise<void>;
+  getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
 
 const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<typeof getViewerV2Text>[1]> = {
@@ -217,6 +225,191 @@ function positionHighlightSettingsPopover(state: RuntimeState): void {
 
   popover.style.left = `${Math.round(left)}px`;
   popover.style.top = `${Math.round(top)}px`;
+}
+
+function syncHighlightSettingsTabs(state: RuntimeState): void {
+  const isAnalyzer = state.highlightSettingsActiveTab === "analyzer";
+  state.layout.highlightSettingsTabGeneralEl.classList.toggle("is-active", !isAnalyzer);
+  state.layout.highlightSettingsTabGeneralEl.setAttribute("aria-selected", !isAnalyzer ? "true" : "false");
+  state.layout.highlightSettingsTabAnalyzerEl.classList.toggle("is-active", isAnalyzer);
+  state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
+  state.layout.highlightSettingsPanelGeneralEl.hidden = isAnalyzer;
+  state.layout.highlightSettingsPanelAnalyzerEl.hidden = !isAnalyzer;
+}
+
+function replaceSelectOptions(
+  selectEl: HTMLSelectElement,
+  options: Array<{ value: string; label: string }>,
+  nextValue: string,
+): void {
+  const renderKey = options.map((option) => `${option.value}:${option.label}`).join("|");
+  if ((selectEl.dataset.renderKey || "") !== renderKey) {
+    selectEl.replaceChildren();
+    for (const option of options) {
+      const optionEl = document.createElement("option");
+      optionEl.value = option.value;
+      optionEl.textContent = option.label;
+      selectEl.appendChild(optionEl);
+    }
+    selectEl.dataset.renderKey = renderKey;
+  }
+  selectEl.value = options.some((option) => option.value === nextValue) ? nextValue : (options[0]?.value || "");
+}
+
+function buildBridgeSummaryText(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  resolved: AnalysisBridgeResolvedState | null,
+): string {
+  if (!state.documentState.currentFileId) {
+    return text(state, "layout.highlightSettings.analyzer.summary.noFile");
+  }
+  if (!resolved) {
+    return text(state, "layout.highlightSettings.analyzer.summary.loading");
+  }
+  if (!resolved.applicable) {
+    if (resolved.readOnlyReason === "shaderlab") {
+      return text(state, "layout.highlightSettings.analyzer.summary.shaderlab");
+    }
+    if (resolved.readOnlyReason === "unsupported") {
+      return text(state, "layout.highlightSettings.analyzer.summary.unsupported");
+    }
+    return text(state, "layout.highlightSettings.analyzer.summary.unavailable");
+  }
+  if (resolved.hostProgramResolution === "ambiguous") {
+    return text(state, "layout.highlightSettings.analyzer.summary.ambiguous", {
+      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId || "",
+      count: resolved.hostProgramOptions.length,
+    });
+  }
+  if (resolved.hostShaderFileId && resolved.hostProgramBlockId) {
+    const selectedProgramLabel = resolved.hostProgramOptions.find(
+      (option) => option.blockId === resolved.hostProgramBlockId,
+    )?.label || resolved.hostProgramBlockId;
+    return text(state, "layout.highlightSettings.analyzer.summary.bound", {
+      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
+      program: selectedProgramLabel,
+      extraCount: resolved.settings.manualExtraFileIds.length,
+    });
+  }
+  if (resolved.hostShaderFileId) {
+    return text(state, "layout.highlightSettings.analyzer.summary.hostOnly", {
+      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
+    });
+  }
+  if (resolved.settings.manualExtraFileIds.length > 0) {
+    return text(state, "layout.highlightSettings.analyzer.summary.manualOnly", {
+      count: resolved.settings.manualExtraFileIds.length,
+    });
+  }
+  return text(state, "layout.highlightSettings.analyzer.summary.inactive");
+}
+
+function renderAnalysisBridgeControls(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  callbacks: HighlightPreprocessUiCallbacks,
+): void {
+  const resolved = callbacks.getResolvedBridgeState();
+  const summaryEl = state.layout.highlightSettingsBridgeSummaryEl;
+  const hostSelectEl = state.layout.highlightSettingsBridgeHostSelectEl;
+  const programSelectEl = state.layout.highlightSettingsBridgeProgramSelectEl;
+  const manualSelectEl = state.layout.highlightSettingsBridgeManualSelectEl;
+  const manualAddEl = state.layout.highlightSettingsBridgeManualAddEl;
+  const manualListEl = state.layout.highlightSettingsBridgeManualListEl;
+  const resetEl = state.layout.highlightSettingsBridgeResetEl;
+  const disabled = state.highlightAnalysisBusy || !resolved || !resolved.applicable;
+
+  summaryEl.textContent = buildBridgeSummaryText(state, text, resolved);
+
+  replaceSelectOptions(
+    hostSelectEl,
+    [
+      { value: "", label: text(state, "layout.highlightSettings.analyzer.host.none") },
+      ...((resolved?.hostCandidates || []).map((option) => ({ value: option.fileId, label: option.displayPath }))),
+    ],
+    resolved?.hostShaderFileId || "",
+  );
+  hostSelectEl.disabled = disabled;
+
+  const enableProgramSelect = !disabled && !!resolved?.hostShaderFileId && resolved.hostProgramOptions.length > 1;
+  const programOptions = !resolved?.hostShaderFileId
+    ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.selectHostFirst") }]
+    : resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockId
+      ? [{
+          value: "",
+          label: text(state, "layout.highlightSettings.analyzer.program.autoValue", {
+            program: resolved.hostProgramOptions.find((option) => option.blockId === resolved.hostProgramBlockId)?.label || resolved.hostProgramBlockId,
+          }),
+        }]
+      : resolved.hostProgramResolution === "none"
+        ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
+        : [
+            { value: "", label: text(state, "layout.highlightSettings.analyzer.program.auto") },
+            ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
+          ];
+  replaceSelectOptions(
+    programSelectEl,
+    programOptions,
+    resolved?.hostProgramResolution === "manual" ? (resolved.hostProgramBlockId || "") : "",
+  );
+  programSelectEl.disabled = !enableProgramSelect;
+
+  const currentManualSelection = manualSelectEl.value;
+  const availableManualCandidates = (resolved?.manualCandidates || [])
+    .filter((option) => !(resolved?.settings.manualExtraFileIds || []).includes(option.fileId));
+  replaceSelectOptions(
+    manualSelectEl,
+    [
+      { value: "", label: text(state, "layout.highlightSettings.analyzer.manual.placeholder") },
+      ...availableManualCandidates.map((option) => ({ value: option.fileId, label: option.displayPath })),
+    ],
+    currentManualSelection,
+  );
+  manualSelectEl.disabled = disabled || availableManualCandidates.length === 0;
+  manualAddEl.disabled = manualSelectEl.disabled || !manualSelectEl.value;
+  resetEl.disabled = disabled || (
+    !resolved?.hostShaderFileId
+    && !resolved?.hostProgramBlockId
+    && (resolved?.settings.manualExtraFileIds.length || 0) === 0
+  );
+
+  manualListEl.replaceChildren();
+  const manualItems = resolved?.settings.manualExtraFileIds || [];
+  if (manualItems.length === 0) {
+    const emptyEl = document.createElement("p");
+    emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+    emptyEl.textContent = text(state, "layout.highlightSettings.analyzer.manual.empty");
+    manualListEl.appendChild(emptyEl);
+    return;
+  }
+  for (const fileId of manualItems) {
+    const option = resolved?.manualCandidates.find((candidate) => candidate.fileId === fileId);
+    const rowEl = document.createElement("div");
+    rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+    const copyEl = document.createElement("div");
+    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+    const titleEl = document.createElement("p");
+    titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+    titleEl.textContent = option?.displayPath || fileId;
+    const descEl = document.createElement("p");
+    descEl.className = "shader-viewer-v2-highlight-settings-row-description";
+    descEl.textContent = text(state, "layout.highlightSettings.analyzer.manual.itemDescription");
+    copyEl.appendChild(titleEl);
+    copyEl.appendChild(descEl);
+    const removeEl = document.createElement("button");
+    removeEl.type = "button";
+    removeEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+    removeEl.textContent = text(state, "layout.highlightSettings.analyzer.manual.remove");
+    removeEl.disabled = disabled;
+    removeEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onRemoveBridgeManualFile(fileId);
+    });
+    rowEl.appendChild(copyEl);
+    rowEl.appendChild(removeEl);
+    manualListEl.appendChild(rowEl);
+  }
 }
 
 function renderHighlightMacroControls(
@@ -412,7 +605,9 @@ export function createHighlightPreprocessUi(
     state.root.dataset.backgroundPrecisePreparation = state.backgroundPrecisePreparationEnabled ? "true" : "false";
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
+    syncHighlightSettingsTabs(state);
     renderHighlightMacroControls(state, text, callbacks);
+    renderAnalysisBridgeControls(state, text, callbacks);
     popover.hidden = !isOpen;
     if (isOpen) {
       positionHighlightSettingsPopover(state);
@@ -429,9 +624,13 @@ export function createHighlightPreprocessUi(
     syncUi();
     if (nextOpen) {
       callbacks.onRefreshContextCatalog();
+      callbacks.onRefreshAnalyzer();
       window.requestAnimationFrame(() => {
         if (state.highlightSettingsPopoverOpen) {
-          state.layout.highlightSettingsGroupToggleEl.focus({ preventScroll: true });
+          const focusTarget = state.highlightSettingsActiveTab === "analyzer"
+            ? state.layout.highlightSettingsBridgeHostSelectEl
+            : state.layout.highlightSettingsGroupToggleEl;
+          focusTarget.focus({ preventScroll: true });
         }
       });
       return;
@@ -455,6 +654,17 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsCloseEl.addEventListener("click", (event) => {
       event.stopPropagation();
       setPopoverOpen(false);
+    });
+
+    state.layout.highlightSettingsTabGeneralEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      callbacks.onSwitchHighlightSettingsTab("general");
+    });
+
+    state.layout.highlightSettingsTabAnalyzerEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      callbacks.onSwitchHighlightSettingsTab("analyzer");
+      callbacks.onRefreshAnalyzer();
     });
 
     state.layout.highlightSettingsGroupToggleEl.addEventListener("click", (event) => {
@@ -506,6 +716,36 @@ export function createHighlightPreprocessUi(
       const file = state.layout.highlightSettingsImportInputEl.files?.[0] || null;
       state.layout.highlightSettingsImportInputEl.value = "";
       void callbacks.onImportHighlightMacroSettings(file);
+    });
+
+    state.layout.highlightSettingsBridgeHostSelectEl.addEventListener("change", (event) => {
+      event.stopPropagation();
+      const nextHostFileId = state.layout.highlightSettingsBridgeHostSelectEl.value || null;
+      void callbacks.onSelectBridgeHost(nextHostFileId);
+    });
+
+    state.layout.highlightSettingsBridgeProgramSelectEl.addEventListener("change", (event) => {
+      event.stopPropagation();
+      const nextProgramBlockId = state.layout.highlightSettingsBridgeProgramSelectEl.value || null;
+      void callbacks.onSelectBridgeProgram(nextProgramBlockId);
+    });
+
+    state.layout.highlightSettingsBridgeManualSelectEl.addEventListener("change", () => {
+      syncUi();
+    });
+
+    state.layout.highlightSettingsBridgeManualAddEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const nextFileId = state.layout.highlightSettingsBridgeManualSelectEl.value || "";
+      if (!nextFileId) {
+        return;
+      }
+      void callbacks.onAddBridgeManualFile(nextFileId);
+    });
+
+    state.layout.highlightSettingsBridgeResetEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onResetBridge();
     });
 
     state.layout.highlightSettingsPopoverEl.addEventListener("pointerdown", (event) => {

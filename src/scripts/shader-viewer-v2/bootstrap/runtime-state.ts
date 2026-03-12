@@ -86,6 +86,57 @@ export type RootWarmupPlannerState = {
   augmentTargetFileIds: string[];
 };
 
+export type PreciseDemandCompletenessMode = "best-effort" | "strict-complete";
+
+export type PreciseDemandCompletenessState = {
+  analysisKey: string;
+  requiredSourceComplete: boolean;
+  requiredSourceMissingCount: number;
+  missingRequiredSourceFileIds: string[];
+  exactMissingRoundCount: number;
+  demandCompleteness: PreciseDemandCompletenessMode;
+};
+
+export type HighlightSettingsTabId = "general" | "analyzer";
+
+export type AnalysisBridgeSettings = {
+  hostShaderFileId: string | null;
+  hostProgramBlockId: string | null;
+  manualExtraFileIds: string[];
+};
+
+export type AnalysisBridgeHostProgramResolution = "none" | "auto" | "manual" | "ambiguous";
+
+export type AnalysisBridgeOption = {
+  fileId: string;
+  displayPath: string;
+};
+
+export type AnalysisBridgeProgramOption = {
+  blockId: string;
+  label: string;
+};
+
+export type AnalysisBridgeResolvedState = {
+  ownerFileId: string;
+  applicable: boolean;
+  readOnlyReason: "missing" | "shaderlab" | "unsupported" | null;
+  settings: AnalysisBridgeSettings;
+  hostCandidates: AnalysisBridgeOption[];
+  manualCandidates: AnalysisBridgeOption[];
+  hostShaderFileId: string | null;
+  hostShaderDisplayPath: string | null;
+  hostProgramBlockId: string | null;
+  hostProgramOptions: AnalysisBridgeProgramOption[];
+  hostProgramResolution: AnalysisBridgeHostProgramResolution;
+  strictReady: boolean;
+  overlay: import("../types").ViewerV2AnalysisContextOverlay | null;
+  overlaySignature: string;
+  derivedReachableFileIds: string[];
+  derivedMacroNames: string[];
+  dependencyFileIds: string[];
+};
+
 export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
 
 export type ProgressiveInteractivePhase = "pending-precise" | "fast-settled" | "precise-active";
@@ -122,6 +173,7 @@ export type PreprocessBackgroundTask = {
   popupPolicy: PreprocessBackgroundTaskPopupPolicy;
   dependsOn: string[];
   progressToken: string | null;
+  demandCompleteness: PreciseDemandCompletenessMode;
   createdAt: number;
   status: "pending" | "running";
   run: () => Promise<void>;
@@ -192,11 +244,14 @@ export type RuntimeState = {
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   highlightSettingsPopoverOpen: boolean;
+  highlightSettingsActiveTab: HighlightSettingsTabId;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
   highlightSavedCustomMacros: Set<string>;
   highlightContextMacros: string[];
   highlightContextSourceFileIds: string[];
+  analysisBridgeSettingsByFileId: Map<string, AnalysisBridgeSettings>;
+  analysisBridgeResolvedStateByFileId: Map<string, AnalysisBridgeResolvedState>;
   highlightAnalysisBusy: boolean;
   highlightAnalysisPopupTimerId: number | null;
   highlightAnalysisQueuedPopupTimerId: number | null;
@@ -217,6 +272,7 @@ export type RuntimeState = {
   preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
   interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
   rootWarmupPlannerStateByFileId: Map<string, RootWarmupPlannerState>;
+  preciseDemandCompletenessByFileId: Map<string, PreciseDemandCompletenessState>;
   progressiveInteractiveSessionByKind: Map<ProgressiveInteractiveKind, ProgressiveInteractiveSessionState>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
@@ -282,6 +338,7 @@ type CreateRuntimeStateArgs = {
   preciseAnalysisClient: ShaderViewerV2LsClient;
   routePageId: ViewerV2WorkbenchPageId;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
+  storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   preciseBranchTrackingEnabled: boolean;
   backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
@@ -404,11 +461,14 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: args.inactiveBranchRangeDimmingEnabled,
     highlightSettingsPopoverOpen: false,
+    highlightSettingsActiveTab: "general",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
     highlightEnabledMacros: new Set(args.storedHighlightMacroSettings.enabledMacros),
     highlightSavedCustomMacros: new Set(args.storedHighlightMacroSettings.savedCustomMacros),
     highlightContextMacros: [],
     highlightContextSourceFileIds: [],
+    analysisBridgeSettingsByFileId: new Map(args.storedAnalysisBridgeSettings),
+    analysisBridgeResolvedStateByFileId: new Map(),
     highlightAnalysisBusy: false,
     highlightAnalysisPopupTimerId: null,
     highlightAnalysisQueuedPopupTimerId: null,
@@ -429,6 +489,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     preciseActiveIncludeTargetsByFileId: new Map(),
     interactiveOverlayCoverageByFileId: new Map(),
     rootWarmupPlannerStateByFileId: new Map(),
+    preciseDemandCompletenessByFileId: new Map(),
     progressiveInteractiveSessionByKind: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),

@@ -9,6 +9,7 @@ import { fetchJsonNoStore } from "../../shared/http/fetch-json";
 import { traceRuntime } from "../runtime-trace";
 import type { RuntimeState } from "./runtime-state";
 import { hasTrackedModelEntry } from "./model-registry";
+import { parseShaderLabScopeRouter } from "../worker/shaderlab-router";
 
 export type DocumentSourceController = {
   loadFilePayload: (fileId: string) => Promise<ViewerV2FilePayload>;
@@ -18,6 +19,9 @@ export type DocumentSourceController = {
 function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
   const source = String(file.source || "");
   const lineCount = Math.max(1, source.split(/\r?\n/).length);
+  const shaderlabRouter = file.language === "shaderlab"
+    ? parseShaderLabScopeRouter(file.fileId, source)
+    : null;
   return {
     schemaVersion: state.manifest.schemaVersion,
     generatedAt: new Date().toISOString(),
@@ -28,9 +32,9 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
     language: file.language,
     lineCount,
     source,
-    blockMap: [],
-    sourceMap: [],
-    localScopes: [
+    blockMap: shaderlabRouter?.blockMap || [],
+    sourceMap: shaderlabRouter?.sourceMap || [],
+    localScopes: shaderlabRouter?.localScopes || [
       {
         scopeId: `scope:file:${file.fileId}`,
         fileId: file.fileId,
@@ -40,14 +44,29 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
         kind: "file",
       },
     ],
-    tokenContexts: [
-      {
-        startLine: 1,
-        endLine: lineCount,
-        languageContext: "hlsl",
-        blockId: null,
-      },
-    ],
+    tokenContexts: shaderlabRouter
+      ? [
+          {
+            startLine: 1,
+            endLine: lineCount,
+            languageContext: "shaderlab",
+            blockId: null,
+          },
+          ...shaderlabRouter.blockMap.map((block) => ({
+            startLine: block.contentStartLine,
+            endLine: block.contentEndLine,
+            languageContext: "embedded-hlsl" as const,
+            blockId: block.blockId,
+          })),
+        ]
+      : [
+          {
+            startLine: 1,
+            endLine: lineCount,
+            languageContext: "hlsl",
+            blockId: null,
+          },
+        ],
     symbolIds: [],
   };
 }

@@ -1,6 +1,11 @@
 import type {
   ViewerV2AnalysisContextOverlay,
 } from "../types";
+import {
+  isStrictAnalysisBridgeReady,
+  resolveAnalysisBridgeOverlay,
+  resolveAnalysisBridgeOverlaySignature,
+} from "./analysis-context-bridge";
 import { getEnabledHighlightMacroList } from "./highlight-preprocess-ui";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import { markPreciseAnalysisState } from "./runtime-state";
@@ -8,6 +13,7 @@ import type {
   FilePreciseAnalysisState,
   PreciseActiveIncludeTargetsState,
   PreciseAnalysisStatus,
+  PreciseDemandCompletenessState,
   PreciseOverlayCoverageState,
   RuntimeState,
 } from "./runtime-state";
@@ -73,7 +79,8 @@ export function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: str
   getLiveModelForFile(state, fileId);
   const version = getTrackedModelVersion(state, fileId);
   const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
-  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}`;
+  const bridgeSignature = resolveAnalysisBridgeOverlaySignature(state, fileId);
+  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}\u0000${bridgeSignature}`;
 }
 
 export function isPreciseAnalysisReadyForFile(
@@ -152,6 +159,49 @@ export function planRootWarmupTargets(
     stickyAugmentTargetCount: stickyAugmentTargets.length,
     rawClosureTargetCount: rawClosureTargets.length,
   };
+}
+
+export function resolvePreciseDemandCompletenessState(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+): PreciseDemandCompletenessState | null {
+  const current = state.preciseDemandCompletenessByFileId.get(fileId) || null;
+  if (!current || current.analysisKey !== analysisKey) {
+    return null;
+  }
+  return current;
+}
+
+export function storePreciseDemandCompletenessState(
+  state: RuntimeState,
+  fileId: string,
+  value: PreciseDemandCompletenessState,
+): void {
+  state.preciseDemandCompletenessByFileId.set(fileId, {
+    analysisKey: value.analysisKey,
+    requiredSourceComplete: value.requiredSourceComplete === true,
+    requiredSourceMissingCount: Math.max(0, Number(value.requiredSourceMissingCount || 0)),
+    missingRequiredSourceFileIds: [...new Set(
+      (value.missingRequiredSourceFileIds || [])
+        .map((targetFileId) => String(targetFileId || "").trim())
+        .filter(Boolean),
+    )],
+    exactMissingRoundCount: Math.max(0, Number(value.exactMissingRoundCount || 0)),
+    demandCompleteness: value.demandCompleteness,
+  });
+}
+
+export function isStrictRootPreciseReadyForFile(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+): boolean {
+  if (!isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+    return false;
+  }
+  const completeness = resolvePreciseDemandCompletenessState(state, fileId, analysisKey);
+  return completeness?.requiredSourceComplete === true;
 }
 
 export function markAllOpenPreciseAnalysisStates(
@@ -318,6 +368,7 @@ export function clearInteractiveOverlayStateForFile(state: RuntimeState, fileId:
   state.preciseOverlayMacroStateByFileId.delete(fileId);
   state.preciseActiveIncludeTargetsByFileId.delete(fileId);
   state.rootWarmupPlannerStateByFileId.delete(fileId);
+  state.preciseDemandCompletenessByFileId.delete(fileId);
 }
 
 export function clearAllInteractiveOverlayState(state: RuntimeState): void {
@@ -325,6 +376,7 @@ export function clearAllInteractiveOverlayState(state: RuntimeState): void {
   state.preciseOverlayMacroStateByFileId.clear();
   state.preciseActiveIncludeTargetsByFileId.clear();
   state.rootWarmupPlannerStateByFileId.clear();
+  state.preciseDemandCompletenessByFileId.clear();
 }
 
 export function buildInteractiveAnalysisOverlay(
@@ -333,18 +385,40 @@ export function buildInteractiveAnalysisOverlay(
   analysisKey: string,
   requestedTargetFileIds?: StrictOverlayTargetList,
 ): ViewerV2AnalysisContextOverlay | null {
+  const bridgeOverlay = resolveAnalysisBridgeOverlay(state, fileId);
   const extraReachableFileIds = normalizeRequestedOverlayTargets(state, fileId, analysisKey, requestedTargetFileIds);
   const extraMacros = resolvePreciseOverlayMacroNames(state, fileId, analysisKey);
-  if (requestedTargetFileIds !== undefined && extraReachableFileIds.length === 0) {
+  const mergedReachable = [...new Set([
+    ...(bridgeOverlay?.extraReachableFileIds || []),
+    ...extraReachableFileIds,
+  ])];
+  const mergedMacros = [...new Set([
+    ...(bridgeOverlay?.extraMacros || []),
+    ...extraMacros,
+  ])];
+  if (requestedTargetFileIds !== undefined && extraReachableFileIds.length === 0 && !bridgeOverlay) {
     return null;
   }
-  if (extraReachableFileIds.length === 0 && extraMacros.length === 0) {
+  if (mergedReachable.length === 0 && mergedMacros.length === 0 && !bridgeOverlay?.hostContext) {
     return null;
   }
   return {
-    extraReachableFileIds,
-    extraMacros,
+    hostContext: bridgeOverlay?.hostContext || null,
+    extraReachableFileIds: mergedReachable,
+    extraMacros: mergedMacros,
   };
+}
+
+export function buildBestEffortPreciseAnalysisOverlay(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+  requestedTargetFileIds?: StrictOverlayTargetList,
+): ViewerV2AnalysisContextOverlay | null {
+  if (resolveOverlayReadyForFile(state, fileId, analysisKey, requestedTargetFileIds)) {
+    return buildInteractiveAnalysisOverlay(state, fileId, analysisKey, requestedTargetFileIds);
+  }
+  return resolveAnalysisBridgeOverlay(state, fileId);
 }
 
 export function requiresInteractiveOverlayPriming(
@@ -377,7 +451,25 @@ export function buildRootPreciseDecision(
   return {
     proceed: true,
     meta: buildPreciseInteractiveMeta(),
-    analysisOverlay: null,
+    analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
+  };
+}
+
+export function buildStrictRootPreciseDecision(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+): InteractiveAccuracyDecision | null {
+  if (!isStrictRootPreciseReadyForFile(state, fileId, analysisKey)) {
+    return null;
+  }
+  if (!isStrictAnalysisBridgeReady(state, fileId)) {
+    return null;
+  }
+  return {
+    proceed: true,
+    meta: buildPreciseInteractiveMeta(),
+    analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
   };
 }
 
@@ -405,8 +497,11 @@ export function buildPreciseInteractiveDecision(
   return {
     proceed: true,
     meta: buildPreciseInteractiveMeta(),
-    analysisOverlay: overlayReady
-      ? buildInteractiveAnalysisOverlay(state, fileId, analysisKey, options?.requestedOverlayTargets)
-      : null,
+    analysisOverlay: buildBestEffortPreciseAnalysisOverlay(
+      state,
+      fileId,
+      analysisKey,
+      options?.requestedOverlayTargets,
+    ),
   };
 }

@@ -109,6 +109,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapInteractiveProgressiveSessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-progressive-session.ts");
   const bootstrapInteractiveStatusOverlayPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-status-overlay.ts");
   const bootstrapProjectSymbolHydrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "project-symbol-hydration-controller.ts");
+  const bootstrapAnalysisContextBridgePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "analysis-context-bridge.ts");
   const bootstrapRuntimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
   const bootstrapSettingsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "settings.ts");
   const bootstrapWorkerClientsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "worker-clients.ts");
@@ -142,6 +143,7 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "preprocess", "persisted-cache-store.ts");
   const workerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker.ts");
   const workerRouterPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "ls-worker-router.ts");
+  const workerIndexStorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "index-store.ts");
   const workerDocumentStoreControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "document-store-controller.ts");
   const workerDiagnosticsControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "diagnostics-controller.ts");
   const workerHighlightProgressPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "highlight-analysis-progress.ts");
@@ -190,6 +192,7 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapInteractiveProgressiveSessionSource = await fs.readFile(bootstrapInteractiveProgressiveSessionPath, "utf8");
   const bootstrapInteractiveStatusOverlaySource = await fs.readFile(bootstrapInteractiveStatusOverlayPath, "utf8");
   const bootstrapProjectSymbolHydrationControllerSource = await fs.readFile(bootstrapProjectSymbolHydrationControllerPath, "utf8");
+  const bootstrapAnalysisContextBridgeSource = await fs.readFile(bootstrapAnalysisContextBridgePath, "utf8");
   const bootstrapRuntimeStateSource = await fs.readFile(bootstrapRuntimeStatePath, "utf8");
   const bootstrapSettingsSource = await fs.readFile(bootstrapSettingsPath, "utf8");
   const bootstrapWorkerClientsSource = await fs.readFile(bootstrapWorkerClientsPath, "utf8");
@@ -223,6 +226,7 @@ async function verifyRuntimeSource(repoRoot) {
   const preprocessStoreSource = await fs.readFile(preprocessStorePath, "utf8");
   const workerSource = await fs.readFile(workerPath, "utf8");
   const workerRouterSource = await fs.readFile(workerRouterPath, "utf8");
+  const workerIndexStoreSource = await fs.readFile(workerIndexStorePath, "utf8");
   const workerDocumentStoreControllerSource = await fs.readFile(workerDocumentStoreControllerPath, "utf8");
   const workerDiagnosticsControllerSource = await fs.readFile(workerDiagnosticsControllerPath, "utf8");
   const workerHighlightProgressSource = await fs.readFile(workerHighlightProgressPath, "utf8");
@@ -312,6 +316,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("documentSnapshot"), "LS protocol must expose snapshot-carrying interactive payloads");
   assert(protocolSource.includes("interactiveAccuracy"), "LS protocol must expose interactive accuracy hints and envelopes");
   assert(protocolSource.includes("applyPrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot apply requests");
+  assert(protocolSource.includes("analysisOverlay?: ViewerV2AnalysisContextOverlay | null;"), "LS protocol must carry analysisOverlay through precise snapshot payloads");
   assert(protocolSource.includes("applyMode"), "LS protocol must expose internal precise snapshot apply modes");
   assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
   assert(protocolSource.includes("primeDocumentSourceCache"), "LS protocol must expose precise worker raw-source cache priming");
@@ -521,9 +526,16 @@ async function verifyRuntimeSource(repoRoot) {
   assert(interactiveWorkerSource.includes("applyPrecisePreprocessSnapshot"), "interactive worker must apply precise preprocess snapshots");
   assert(interactiveWorkerSource.includes("message.payload.applyMode !== \"silent\""), "interactive worker must skip diagnostics publication for silent precise snapshot apply");
   assert(interactiveWorkerSource.includes("documentSnapshot"), "interactive worker must materialize document snapshots for interactive reads");
+  assert(workerIndexStoreSource.includes("setAppliedAnalysisOverlay("), "interactive worker store must remember applied analysis overlays");
+  assert(workerIndexStoreSource.includes("getAppliedAnalysisOverlay("), "interactive worker store must expose applied analysis overlays");
   assert(
     interactiveWorkerSource.includes("hashPrecisePreprocessSource(previous.source)"),
     "interactive worker must validate precise snapshot apply against the live document source hash",
+  );
+  assert(
+    queryEngineSource.includes("store.getAppliedAnalysisOverlay(fileId)")
+      && queryEngineSource.includes("analysisOverlay === undefined"),
+    "query-engine construction must reuse applied analysis overlays when request-local overlay input is omitted",
   );
   assert(interactiveWorkerSource.includes("highlightAnalysisProgress"), "worker must publish highlightAnalysisProgress notifications");
   assert(preciseWorkerSource.includes("computePrecisePreprocessSnapshot"), "precise-analysis worker must compute precise preprocess snapshots");
@@ -722,6 +734,16 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
       && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
+      && bootstrapHighlightControllerSource.includes("onRefreshAnalyzer")
+      && bootstrapHighlightControllerSource.includes("onSwitchHighlightSettingsTab")
+      && bootstrapHighlightControllerSource.includes("onSelectBridgeHost")
+      && bootstrapHighlightControllerSource.includes("onSelectBridgeProgram")
+      && bootstrapHighlightControllerSource.includes("onAddBridgeManualFile")
+      && bootstrapHighlightControllerSource.includes("onRemoveBridgeManualFile")
+      && bootstrapHighlightControllerSource.includes("onResetBridge")
+      && bootstrapHighlightControllerSource.includes("getResolvedAnalysisBridgeState")
+      && bootstrapHighlightControllerSource.includes("refreshAnalysisBridgeStateForFile")
+      && bootstrapHighlightControllerSource.includes("applyAnalysisBridgeSettingsForFile")
       && bootstrapHighlightControllerSource.includes("handleActiveFileChanged")
       && bootstrapHighlightControllerSource.includes("beginProgressiveInteractiveAccuracy")
       && bootstrapHighlightControllerSource.includes("ensureRootPreciseReady")
@@ -731,7 +753,18 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("renderAnalysisBridgeControls")
+      && bootstrapHighlightUiSource.includes("highlightSettingsTabAnalyzerEl")
+      && bootstrapHighlightUiSource.includes("highlightSettingsPanelAnalyzerEl")
+      && bootstrapHighlightUiSource.includes("onSelectBridgeHost")
+      && bootstrapHighlightUiSource.includes("onSelectBridgeProgram")
+      && bootstrapHighlightUiSource.includes("onAddBridgeManualFile")
+      && bootstrapHighlightUiSource.includes("onResetBridge")
       && bootstrapHighlightUiSource.includes("layout.highlightSettings.state.on")
+      && layoutSource.includes("data-svv2-highlight-settings-tab-analyzer")
+      && layoutSource.includes("data-svv2-highlight-settings-panel-analyzer")
+      && layoutSource.includes("data-svv2-highlight-settings-bridge-host")
+      && layoutSource.includes("data-svv2-highlight-settings-bridge-manual-add")
       && bootstrapWorkerClientsSource.includes("setExternalMacros")
       && bootstrapWorkerClientsSource.includes("setHighlightAnalysisMode")
       && bootstrapSettingsSource.includes("resolvePreciseBranchTrackingEnabled")
@@ -745,10 +778,13 @@ async function verifyRuntimeSource(repoRoot) {
       && i18nSource.includes("\"interactive.progressive.signature.pending\"")
       && i18nSource.includes("\"interactive.progressive.status.fast\"")
       && i18nSource.includes("\"interactive.progressive.status.precise\"")
+      && i18nSource.includes("\"layout.highlightSettings.tabs.analyzer\"")
+      && i18nSource.includes("\"layout.highlightSettings.analyzer.host.title\"")
       && bootstrapSource.includes("renderLoadingLabelContent")
       && bootstrapSource.includes("createHighlightPreprocessController")
       && bootstrapSource.includes("resolveBootstrapRouting")
       && bootstrapSource.includes("resolveBootstrapSettings")
+      && bootstrapSource.includes("root.setAttribute(\"data-svv2-version-dir\", versionDir)")
       && bootstrapSource.includes("createRuntimeState")
       && bootstrapSource.includes("initializeWorkerClients")
       && bootstrapRuntimeStateSource.includes("createRuntimeState")
@@ -756,10 +792,20 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapRuntimeStateSource.includes("semanticTokensDidChange")
       && bootstrapRuntimeStateSource.includes("highlightAnalysisQueuedPopupTimerId")
       && bootstrapRuntimeStateSource.includes("highlightAnalysisQueuedPopupTaskKey")
+      && bootstrapRuntimeStateSource.includes("HighlightSettingsTabId")
+      && bootstrapRuntimeStateSource.includes("AnalysisBridgeSettings")
+      && bootstrapRuntimeStateSource.includes("analysisBridgeSettingsByFileId")
+      && bootstrapRuntimeStateSource.includes("analysisBridgeResolvedStateByFileId")
+      && bootstrapRuntimeStateSource.includes("highlightSettingsActiveTab")
+      && bootstrapSettingsSource.includes("readStoredAnalysisBridgeSettings")
+      && bootstrapSettingsSource.includes("persistAnalysisBridgeSettings")
+      && bootstrapSource.includes("storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings")
       && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
       && bootstrapRuntimeStateSource.includes("interactiveOverlayCoverageByFileId")
       && bootstrapRuntimeStateSource.includes("rootWarmupPlannerStateByFileId")
+      && bootstrapRuntimeStateSource.includes("PreciseDemandCompletenessState")
+      && bootstrapRuntimeStateSource.includes("preciseDemandCompletenessByFileId")
       && bootstrapRuntimeStateSource.includes("augmentTargetFileIds")
       && bootstrapEditorDocumentControllerSource.includes("semantic-tokens-provider-invalidate")
       && !bootstrapRuntimeStateSource.includes("interactiveOverlayAnalysisKeyByFileId")
@@ -776,6 +822,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessControllerSource.includes("createPreciseSnapshotSyncController")
       && bootstrapPreprocessControllerSource.includes("createPreprocessTaskQueueController")
       && bootstrapPreprocessControllerSource.includes("runWithBusyUi")
+      && bootstrapPreprocessControllerSource.includes("refreshAnalysisBridgeStateForFile")
+      && bootstrapPreprocessControllerSource.includes("applyAnalysisBridgeSettingsForFile")
+      && bootstrapPreprocessControllerSource.includes("setHighlightSettingsActiveTab")
       && !bootstrapPreprocessControllerSource.includes("buildPreciseInteractiveDecision")
       && !bootstrapPreprocessControllerSource.includes("buildRootPreciseDecision")
       && !bootstrapPreprocessControllerSource.includes("extractActiveIncludeTargetsFromSnapshot")
@@ -784,12 +833,31 @@ async function verifyRuntimeSource(repoRoot) {
     "preprocess-analysis-controller.ts must be a thin composition facade over extracted accuracy, overlay, queue, and precise-sync modules",
   );
   assert(
+    bootstrapAnalysisContextBridgeSource.includes("createDefaultAnalysisBridgeSettings")
+      && bootstrapAnalysisContextBridgeSource.includes("resolveAnalysisBridgeOverlay")
+      && bootstrapAnalysisContextBridgeSource.includes("resolveAnalysisBridgeOverlaySignature")
+      && bootstrapAnalysisContextBridgeSource.includes("isStrictAnalysisBridgeReady")
+      && bootstrapAnalysisContextBridgeSource.includes("refreshAnalysisBridgeState")
+      && bootstrapAnalysisContextBridgeSource.includes("hostProgramResolution")
+      && bootstrapAnalysisContextBridgeSource.includes("manualExtraFileIds")
+      && bootstrapAnalysisContextBridgeSource.includes("hostContext: {")
+      && bootstrapAnalysisContextBridgeSource.includes("mode: \"host-bridge\""),
+    "analysis-context-bridge.ts must own host/pass bridge derivation, overlay shaping, and persisted bridge-state resolution",
+  );
+  assert(
     bootstrapPreprocessOverlayStateSource.includes("buildPreciseInteractiveDecision")
+      && bootstrapPreprocessOverlayStateSource.includes("buildBestEffortPreciseAnalysisOverlay")
       && bootstrapPreprocessOverlayStateSource.includes("buildRootPreciseDecision")
+      && bootstrapPreprocessOverlayStateSource.includes("buildStrictRootPreciseDecision")
+      && bootstrapPreprocessOverlayStateSource.includes("resolveAnalysisBridgeOverlaySignature")
+      && bootstrapPreprocessOverlayStateSource.includes("resolveAnalysisBridgeOverlay(state, fileId)")
+      && bootstrapPreprocessOverlayStateSource.includes("isStrictAnalysisBridgeReady")
+      && bootstrapPreprocessOverlayStateSource.includes("isStrictRootPreciseReadyForFile")
+      && bootstrapPreprocessOverlayStateSource.includes("storePreciseDemandCompletenessState")
       && bootstrapPreprocessOverlayStateSource.includes("extractActiveIncludeTargetsFromSnapshot")
       && bootstrapPreprocessOverlayStateSource.includes("planRootWarmupTargets")
       && bootstrapPreprocessOverlayStateSource.includes("includeDirectives")
-      && bootstrapPreprocessOverlayStateSource.includes("analysisOverlay: overlayReady")
+      && bootstrapPreprocessOverlayStateSource.includes("analysisOverlay: buildBestEffortPreciseAnalysisOverlay(")
       && bootstrapPreprocessOverlayStateSource.includes("interactiveOverlayCoverageByFileId")
       && bootstrapPreprocessOverlayStateSource.includes("rootWarmupPlannerStateByFileId")
       && bootstrapPreprocessOverlayStateSource.includes("resolveRootWarmupPlannerAugmentTargets")
@@ -800,6 +868,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreprocessTaskQueueSource.includes("syncQueuedPreprocessTaskPopup")
       && bootstrapPreprocessTaskQueueSource.includes("popupPolicy: \"auto\"")
       && bootstrapPreprocessTaskQueueSource.includes("precise-include-source-prime")
+      && bootstrapPreprocessTaskQueueSource.includes("demandCompleteness")
+      && bootstrapPreprocessTaskQueueSource.includes("isStrictRootPreciseReadyForFile")
+      && bootstrapPreprocessTaskQueueSource.includes("existing.demandCompleteness = \"strict-complete\"")
       && bootstrapPreprocessTaskQueueSource.includes("planRootWarmupTargets(state, fileId, analysisKey, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("precise-warmup-plan")
       && bootstrapPreprocessTaskQueueSource.includes("plannerModeReason")
@@ -807,7 +878,13 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapPreprocessTaskQueueSource.includes("collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
       && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
+      && bootstrapInteractiveAccuracyRouterSource.includes("buildStrictRootPreciseDecision")
+      && bootstrapInteractiveAccuracyRouterSource.includes("resolvePreciseDemandCompletenessState")
+      && bootstrapInteractiveAccuracyRouterSource.includes("demandCompleteness: \"strict-complete\"")
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-root-precise-ready")
+      && bootstrapInteractiveAccuracyRouterSource.includes("strict-root-precise-incomplete")
+      && bootstrapInteractiveAccuracyRouterSource.includes("proceed: false")
+      && !bootstrapInteractiveAccuracyRouterSource.includes("buildRootPreciseDecision(")
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-overlay-coverage-hit")
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-overlay-coverage-miss")
       && bootstrapPreciseSnapshotSyncSource.includes("computePrecisePreprocessSnapshot")
@@ -827,6 +904,15 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreciseSnapshotSyncSource.includes("plannerModeReason")
       && bootstrapPreciseSnapshotSyncSource.includes("stickyAugmentTargetCount")
       && bootstrapPreciseSnapshotSyncSource.includes("fallbackStarted")
+      && bootstrapPreciseSnapshotSyncSource.includes("MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS")
+      && bootstrapPreciseSnapshotSyncSource.includes("MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS")
+      && bootstrapPreciseSnapshotSyncSource.includes("exactMissingRoundCount")
+      && bootstrapPreciseSnapshotSyncSource.includes("collectExactMissingTargets")
+      && bootstrapPreciseSnapshotSyncSource.includes("resolveDemandCompleteness() === \"strict-complete\"")
+      && bootstrapPreciseSnapshotSyncSource.includes("storePreciseDemandCompletenessState")
+      && bootstrapPreciseSnapshotSyncSource.includes("stoppedByNoProgress")
+      && bootstrapPreciseSnapshotSyncSource.includes("stoppedByRoundCap")
+      && bootstrapPreciseSnapshotSyncSource.includes("round: exactMissingRoundCount")
       && bootstrapPreciseSnapshotSyncSource.includes("rootPreciseReadyElapsedMs")
       && bootstrapPreciseSnapshotSyncSource.includes("applyMode =")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")

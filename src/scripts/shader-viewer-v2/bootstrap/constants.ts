@@ -32,6 +32,7 @@ export const PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY = "shader-viewer-v2.highli
 export const BACKGROUND_PRECISE_PREPARATION_STORAGE_KEY = "shader-viewer-v2.highlight.backgroundPrecisePreparation.v1";
 export const INACTIVE_SEMANTIC_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveSemantic.v1";
 export const INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactiveBranchRanges.v1";
+export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-viewer-v2.analysisBridgeSettings.v1:";
 export const DEFAULT_PRECISE_BRANCH_TRACKING = true;
 export const DEFAULT_BACKGROUND_PRECISE_PREPARATION = true;
 export const DEFAULT_INACTIVE_SEMANTIC_DIMMING = true;

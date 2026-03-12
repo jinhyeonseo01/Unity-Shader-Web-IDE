@@ -10,6 +10,7 @@ import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } f
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
+import { resolveAnalysisBridgeOverlay } from "./analysis-context-bridge";
 import {
   collectTransitiveIncludeTargets,
   buildHighlightAnalysisWarmupKey,
@@ -24,12 +25,17 @@ import {
   storeRootWarmupPlannerAugmentTargets,
   storeInteractiveOverlayCoverage,
   storePreciseActiveIncludeTargets,
+  storePreciseDemandCompletenessState,
 } from "./preprocess-overlay-state";
 import { PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
+import type { PreciseDemandCompletenessMode } from "./runtime-state";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
+
+const MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS = 3;
+const MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS = 12;
 
 export function createPreciseSnapshotSyncController(
   state: RuntimeState,
@@ -303,13 +309,22 @@ export function createPreciseSnapshotSyncController(
     analysisKey: string,
     progressToken: string | null,
     priority: number,
+    resolveDemandCompleteness: () => PreciseDemandCompletenessMode,
   ): Promise<void> {
     const startedAt = performance.now();
     let fallbackStarted = false;
+    let exactMissingRoundCount = 0;
+    let stoppedByNoProgress = false;
+    let stoppedByRoundCap = false;
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
     const warmupPlan = planRootWarmupTargets(state, fileId, analysisKey, 240);
+    const primedWarmupTargets = new Set<string>(warmupPlan.targetFileIds);
+    const directTargets = new Set(warmupPlan.directTargetFileIds);
+    const discoveredAugmentTargets = new Set(
+      warmupPlan.targetFileIds.filter((targetFileId) => !directTargets.has(targetFileId)),
+    );
     const capturedSnapshot = await deps.captureLiveModelSnapshot(state, fileId);
     const baseSnapshot: LSDocumentSnapshot = {
       source: capturedSnapshot.source,
@@ -357,23 +372,24 @@ export function createPreciseSnapshotSyncController(
         force: true,
       },
     );
-      traceRuntime("highlight", "precise-warmup-stage-a-complete", {
-        fileId,
-        analysisKey,
-        plannerMode: warmupPlan.plannerMode,
-        plannerModeReason: warmupPlan.plannerModeReason,
-        directTargetCount: warmupPlan.directTargetCount,
-        stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
-        rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
-        primedTargetCount: warmupPlan.targetFileIds.length,
-        stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
-      });
+    traceRuntime("highlight", "precise-warmup-stage-a-complete", {
+      fileId,
+      analysisKey,
+      plannerMode: warmupPlan.plannerMode,
+      plannerModeReason: warmupPlan.plannerModeReason,
+      directTargetCount: warmupPlan.directTargetCount,
+      stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
+      rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
+      primedTargetCount: warmupPlan.targetFileIds.length,
+      stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+    });
 
     async function computeRootSnapshot() {
       const preciseRequestSnapshot: LSDocumentSnapshot = {
         source: baseSnapshot.source,
         version: baseSnapshot.version,
       };
+      const bridgeOverlay = resolveAnalysisBridgeOverlay(state, fileId);
       traceRuntime("highlight", "precise-warmup-request-dispatch", {
         fileId,
         analysisKey,
@@ -385,6 +401,7 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         documentSnapshot: preciseRequestSnapshot,
         progressToken,
+        analysisOverlay: bridgeOverlay,
       }, {
         requestKey: `precise-preprocess:${fileId}`,
         dropStale: true,
@@ -392,7 +409,10 @@ export function createPreciseSnapshotSyncController(
     }
 
     async function finalizeRootSnapshot(result: Awaited<ReturnType<typeof computeRootSnapshot>>) {
-      const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", result);
+      const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", {
+        ...result,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
+      });
       if (!applyResult.applied) {
         traceRuntime("highlight", "precise-snapshot-apply-skipped", {
           fileId,
@@ -406,8 +426,19 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         version: result.version,
       });
+      const resolvedDemandCompleteness = resolveDemandCompleteness();
       const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
         .filter((target) => state.documentState.filesById.has(target));
+      storePreciseDemandCompletenessState(state, fileId, {
+        analysisKey,
+        requiredSourceComplete: result.requiredSourceComplete === true,
+        requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+        missingRequiredSourceFileIds: Array.isArray(result.missingRequiredSourceFileIds)
+          ? result.missingRequiredSourceFileIds
+          : [],
+        exactMissingRoundCount,
+        demandCompleteness: resolvedDemandCompleteness,
+      });
       state.preciseOverlayMacroStateByFileId.set(fileId, {
         analysisKey,
         macroNames: extractOverlayMacroNamesFromSnapshot(result.snapshot),
@@ -420,7 +451,6 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         readyFileIds: [],
       });
-      const directTargets = new Set(warmupPlan.directTargetFileIds);
       const stickyAugmentTargets = [...new Set(
         (Array.isArray(result.requiredSourceFileIds) ? result.requiredSourceFileIds : [])
           .map((targetFileId) => String(targetFileId || "").trim())
@@ -442,7 +472,13 @@ export function createPreciseSnapshotSyncController(
         requiredSourceComplete: result.requiredSourceComplete !== false,
         requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
         missingRequiredTargetCount: Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds.length : 0,
+        demandCompleteness: resolvedDemandCompleteness,
         fallbackStarted,
+        exactMissingRoundCount,
+        maxExactMissingRounds: MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS,
+        strictMaxExactMissingRounds: MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS,
+        stoppedByNoProgress,
+        stoppedByRoundCap,
         rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       traceRuntime("highlight", "precise-warmup-finalized", {
@@ -458,7 +494,13 @@ export function createPreciseSnapshotSyncController(
         requiredSourceComplete: result.requiredSourceComplete !== false,
         requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
         missingRequiredTargetCount: Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds.length : 0,
+        demandCompleteness: resolvedDemandCompleteness,
         fallbackStarted,
+        exactMissingRoundCount,
+        maxExactMissingRounds: MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS,
+        strictMaxExactMissingRounds: MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS,
+        stoppedByNoProgress,
+        stoppedByRoundCap,
         rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
@@ -476,23 +518,43 @@ export function createPreciseSnapshotSyncController(
       return buildHighlightAnalysisWarmupKey(state, currentFileId) === currentAnalysisKey;
     }
 
+    const ensureCurrentAnalysisKey = (nextResult: Awaited<ReturnType<typeof computeRootSnapshot>>): boolean => {
+      if (nextResult.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
+        traceRuntime("highlight", "precise-warmup-drop-stale", {
+          fileId,
+          expectedAnalysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
+          resultAnalysisKey: nextResult.analysisKey,
+        });
+        return false;
+      }
+      return true;
+    };
+
+    const collectExactMissingTargets = (
+      nextResult: Awaited<ReturnType<typeof computeRootSnapshot>>,
+    ): string[] => [...new Set(
+      (Array.isArray(nextResult.missingRequiredSourceFileIds) ? nextResult.missingRequiredSourceFileIds : [])
+        .map((targetFileId) => String(targetFileId || "").trim())
+        .filter((targetFileId) => (
+          !!targetFileId
+          && targetFileId !== fileId
+          && state.documentState.filesById.has(targetFileId)
+          && !primedWarmupTargets.has(targetFileId)
+        )),
+    )];
+
     let result = await computeRootSnapshot();
-    if (result.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
-      traceRuntime("highlight", "precise-warmup-drop-stale", {
-        fileId,
-        expectedAnalysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
-        resultAnalysisKey: result.analysisKey,
-      });
+    if (!ensureCurrentAnalysisKey(result)) {
       return;
     }
 
-    const exactMissingTargets = [...new Set(
-      (Array.isArray(result.missingRequiredSourceFileIds) ? result.missingRequiredSourceFileIds : [])
-        .map((targetFileId) => String(targetFileId || "").trim())
-        .filter((targetFileId) => !!targetFileId && targetFileId !== fileId && state.documentState.filesById.has(targetFileId)),
-    )];
-    if (result.requiredSourceComplete === false && exactMissingTargets.length > 0) {
+    let exactMissingTargets = collectExactMissingTargets(result);
+    const runExactMissingRound = async (): Promise<void> => {
       fallbackStarted = true;
+      exactMissingRoundCount += 1;
+      for (const targetFileId of exactMissingTargets) {
+        discoveredAugmentTargets.add(targetFileId);
+      }
       traceRuntime("highlight", "precise-warmup-fallback-start", {
         fileId,
         analysisKey,
@@ -504,11 +566,17 @@ export function createPreciseSnapshotSyncController(
         additionalTargetCount: exactMissingTargets.length,
         missingCount: Math.max(0, Number(result.reachableSourceMissingCount || 0)),
         requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+        demandCompleteness: resolveDemandCompleteness(),
+        round: exactMissingRoundCount,
+        maxRounds: resolveDemandCompleteness() === "strict-complete"
+          ? MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS
+          : MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS,
         priority,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
-      storeRootWarmupPlannerAugmentTargets(state, fileId, analysisKey, exactMissingTargets);
+      storeRootWarmupPlannerAugmentTargets(state, fileId, analysisKey, discoveredAugmentTargets);
       for (const targetFileId of exactMissingTargets) {
+        primedWarmupTargets.add(targetFileId);
         if (!isCurrentAnalysisKey()) {
           return;
         }
@@ -519,13 +587,40 @@ export function createPreciseSnapshotSyncController(
         return;
       }
       result = await computeRootSnapshot();
-      if (result.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
-        traceRuntime("highlight", "precise-warmup-drop-stale", {
-          fileId,
-          expectedAnalysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
-          resultAnalysisKey: result.analysisKey,
-        });
+      if (!ensureCurrentAnalysisKey(result)) {
         return;
+      }
+      exactMissingTargets = collectExactMissingTargets(result);
+    };
+
+    while (
+      result.requiredSourceComplete === false
+      && exactMissingTargets.length > 0
+      && exactMissingRoundCount < MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS
+    ) {
+      // eslint-disable-next-line no-await-in-loop
+      await runExactMissingRound();
+    }
+    while (
+      result.requiredSourceComplete === false
+      && exactMissingTargets.length > 0
+      && resolveDemandCompleteness() === "strict-complete"
+      && exactMissingRoundCount < MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS
+    ) {
+      // eslint-disable-next-line no-await-in-loop
+      await runExactMissingRound();
+    }
+    if (result.requiredSourceComplete === false) {
+      if (exactMissingTargets.length === 0) {
+        stoppedByNoProgress = true;
+      } else if (
+        exactMissingRoundCount >= (
+          resolveDemandCompleteness() === "strict-complete"
+            ? MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS
+            : MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS
+        )
+      ) {
+        stoppedByRoundCap = true;
       }
     }
     await finalizeRootSnapshot(result);
@@ -546,10 +641,22 @@ export function createPreciseSnapshotSyncController(
       return;
     }
     const overlayMacros = resolvePreciseOverlayMacroNames(state, fileId, analysisKey);
-    const macroOnlyOverlay = overlayMacros.length > 0
+    const bridgeOverlay = resolveAnalysisBridgeOverlay(state, fileId);
+    const macroOnlyOverlay = (
+      overlayMacros.length > 0
+      || bridgeOverlay?.hostContext
+      || (bridgeOverlay?.extraReachableFileIds?.length || 0) > 0
+      || (bridgeOverlay?.extraMacros?.length || 0) > 0
+    )
       ? {
-          extraReachableFileIds: [],
-          extraMacros: overlayMacros,
+          hostContext: bridgeOverlay?.hostContext || null,
+          extraReachableFileIds: [...new Set([
+            ...(bridgeOverlay?.extraReachableFileIds || []),
+          ])],
+          extraMacros: [...new Set([
+            ...(bridgeOverlay?.extraMacros || []),
+            ...overlayMacros,
+          ])],
         }
       : null;
     await deps.syncDocumentToWorkerTarget(
@@ -592,6 +699,7 @@ export function createPreciseSnapshotSyncController(
     const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", {
       ...snapshot,
       applyMode,
+      analysisOverlay: macroOnlyOverlay,
     });
     if (!applyResult.applied) {
       throw new Error(`interactive overlay precise snapshot apply skipped: ${nextFileId}`);

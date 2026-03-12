@@ -1,4 +1,5 @@
 import type {
+  ViewerV2AnalysisContextOverlay,
   ViewerV2Binding,
   ViewerV2DomainKind,
   ViewerV2Reference,
@@ -102,6 +103,8 @@ export class ProjectStore {
   private readonly bindingsByScopeId = new Map<string, ViewerV2Binding[]>();
 
   private readonly bindingsByFileId = new Map<string, ViewerV2Binding[]>();
+
+  private readonly appliedAnalysisOverlayByFileId = new Map<string, ViewerV2AnalysisContextOverlay | null>();
 
   private lexicalSet = new Set<string>();
 
@@ -282,6 +285,7 @@ export class ProjectStore {
     ) {
       this.openDocumentContentRevision += 1;
     }
+    this.appliedAnalysisOverlayByFileId.delete(index.fileId);
   }
 
   getDocument(fileId: string): DocumentIndex | null {
@@ -292,6 +296,19 @@ export class ProjectStore {
     if (this.documents.delete(fileId)) {
       this.openDocumentContentRevision += 1;
     }
+    this.appliedAnalysisOverlayByFileId.delete(fileId);
+  }
+
+  setAppliedAnalysisOverlay(fileId: string, overlay: ViewerV2AnalysisContextOverlay | null | undefined): void {
+    this.appliedAnalysisOverlayByFileId.set(String(fileId || "").trim(), overlay || null);
+  }
+
+  getAppliedAnalysisOverlay(fileId: string): ViewerV2AnalysisContextOverlay | null {
+    return this.appliedAnalysisOverlayByFileId.get(String(fileId || "").trim()) || null;
+  }
+
+  clearAppliedAnalysisOverlay(fileId: string): void {
+    this.appliedAnalysisOverlayByFileId.delete(String(fileId || "").trim());
   }
 
   getOpenDocuments(): DocumentIndex[] {

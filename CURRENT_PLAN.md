@@ -63,6 +63,12 @@ status: ready
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
   - hover, definition, and references now share one worker-level primary-target selection path, so include targets, type/directive positions, and callable overload winners are chosen through the same query-session entrypoint before feature-specific formatting/collection
+- Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
+  - highlight settings popover is now split into `일반` and `분석기` tabs
+  - `분석기` now persists per-file bridge settings (`hostShaderFileId`, `hostProgramBlockId`, `manualExtraFileIds`) and lets users choose a host `.shader`, accept auto-inferred program scope, or add/remove manual supplement `.hlsl` files
+  - `bootstrap/analysis-context-bridge.ts` now derives one bridge-aware `AnalysisContextOverlay` with structured `hostContext`, extra reachable files, and extra macros
+  - the same bridge overlay now feeds fast interactive reads, strict definition seeds, and precise preprocess snapshot compute/apply so hover/F12/references/highlighting stay on one context source of truth
+  - strict navigation now additionally treats ambiguous bridge program resolution as not strict-ready
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
@@ -272,6 +278,16 @@ status: ready
   - once root precise was ready, precise hover stayed about `1.9ms` to `2.3ms`, strict `F12` staging stayed about `2.2ms` to `5.9ms` (`definition-resolved` about `3.6ms` to `8.4ms`), and strict references staging stayed about `55.0ms` to `81.7ms` (`references-resolved` about `176.3ms` to `201.4ms`)
   - current-page highlighting remained correct on the repro: `InputData` recolored and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted on the current page
   - the reload-based harness did not prove sticky augment reuse because planner memory is page-local and resets on full reload; this needs a follow-up same-session validation after the next implementation step
+- Bounded iterative exact-missing rounds are now landed for root precise warm-up:
+  - `precise-snapshot-sync.ts` keeps stage A as `direct + augment`
+  - same-cycle fallback remains exact-missing only, but may now iterate up to `3` times for one `fileId + analysisKey`
+  - no raw-closure fallback was reintroduced; later rounds only prime newly discovered `missingRequiredSourceFileIds`
+  - next safe step is to rerun the canonical localhost repro and decide whether actual-demand completeness now converges or whether another bounded exact-missing tranche is justified
+- Strict root-complete readiness is now split from best-effort precise-ready:
+  - best-effort warm-up may still install a `precise-ready` snapshot for hover/highlighting after the bounded `3` exact-missing rounds
+  - strict `F12` / references now promote the same warm-up pipeline to `demandCompleteness = "strict-complete"` and allow up to `12` exact-missing rounds on the same `fileId + analysisKey`
+  - strict root readiness now additionally requires `requiredSourceComplete === true`, so incomplete precise snapshots remain best-effort only
+  - if strict continuation stops on no-progress or round cap while still incomplete, strict navigation is blocked instead of returning an inaccurate strict result
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -285,14 +301,13 @@ status: ready
 
 ## Next Execution Point
 
-1. Add bounded iterative exact-missing rounds to root precise warm-up on the canonical `LitForwardPass.hlsl` repro without changing the semantic/query-engine contract:
-   - keep `direct + augment` as stage A and keep same-cycle fallback exact-missing only
-   - allow at most `2` to `3` exact-missing recompute rounds per `fileId + analysisKey`
-   - preserve current stale-check rules, strict-navigation contract, generated schema, and persisted precise-snapshot eligibility
-2. Re-run the canonical localhost trace after iterative exact-missing rounds land:
-   - confirm whether `requiredSourceComplete` can now converge on the repro without widening to blanket raw-closure work
-   - verify whether same-session warm-ups start with non-zero `stickyAugmentTargetCount` once planner memory is allowed to persist
-3. Reassess hidden overlay parse/store cost and queue pressure only after the iterative exact-missing step:
+1. Re-run the canonical localhost trace after the strict root-complete split landed:
+   - confirm whether strict `F12` / references stay blocked whenever `requiredSourceComplete !== true`
+   - confirm whether hover/highlighting still reach best-effort `precise-ready` quickly on the same repro
+2. Reassess whether the strict `12`-round exact-missing continuation is enough or whether the repro still stops on no-progress / round cap:
+   - stop exact-missing work if strict root-complete now converges
+   - only continue warm-up policy work if strict root-complete still cannot converge on the canonical repro
+3. Reassess hidden overlay parse/store cost and queue pressure only after the strict completeness remeasurement:
    - keep strict definition/reference correctness unchanged
    - only optimize hidden materialization or runner fairness first if fresh runtime trace shows root warm-up is no longer the dominant cost
 4. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:

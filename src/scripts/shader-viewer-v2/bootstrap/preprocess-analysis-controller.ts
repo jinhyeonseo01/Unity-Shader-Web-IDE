@@ -1,4 +1,13 @@
 import {
+  createDefaultAnalysisBridgeSettings,
+  doesAnalysisBridgeDependOnFile,
+  isAnalysisBridgeSettingsEmpty,
+  refreshAnalysisBridgeState,
+  resolveAnalysisBridgeOverlaySignature,
+  resolveAnalysisBridgeSettings,
+} from "./analysis-context-bridge";
+import type { AnalysisBridgeSettings, HighlightSettingsTabId } from "./runtime-state";
+import {
   LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
@@ -16,6 +25,7 @@ import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
 import {
   persistBackgroundPrecisePreparationEnabled,
+  persistAnalysisBridgeSettings,
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
   persistPreciseBranchTrackingEnabled,
@@ -139,6 +149,12 @@ export function createPreprocessAnalysisController(
     options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null },
   ) => Promise<void>;
   clearHighlightAnalysisCachesFromUi: () => Promise<void>;
+  refreshAnalysisBridgeStateForFile: (fileId: string) => Promise<void>;
+  applyAnalysisBridgeSettingsForFile: (
+    fileId: string,
+    nextSettings: AnalysisBridgeSettings,
+  ) => Promise<void>;
+  setHighlightSettingsActiveTab: (tabId: HighlightSettingsTabId) => void;
 } {
   function bumpHighlightAnalysisProgressCount(delta = 1): void {
     if (!state.highlightAnalysisBusy) {
@@ -477,6 +493,72 @@ export function createPreprocessAnalysisController(
     }
   }
 
+  function setHighlightSettingsActiveTab(tabId: HighlightSettingsTabId): void {
+    state.highlightSettingsActiveTab = tabId;
+    deps.syncUi();
+  }
+
+  async function refreshAnalysisBridgeStateForFile(fileId: string): Promise<void> {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId) {
+      return;
+    }
+    await refreshAnalysisBridgeState(state, normalizedFileId, (targetFileId) => deps.loadFilePayload(state, targetFileId));
+    deps.syncUi();
+  }
+
+  function persistAnalysisBridgeSettingsState(): void {
+    persistAnalysisBridgeSettings(state.manifest.versionDir, state.analysisBridgeSettingsByFileId);
+  }
+
+  async function invalidateAnalysisBridgeOwnerFile(fileId: string, priority: number): Promise<void> {
+    state.inactiveBranchRangesByFileId.delete(fileId);
+    clearInteractiveOverlayStateForFile(state, fileId);
+    markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
+    if (state.documentState.currentFileId === fileId && state.backgroundPrecisePreparationEnabled) {
+      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
+        priority,
+        force: true,
+      }).catch((error) => {
+        console.warn("[shader-viewer-v2] bridge precise preparation failed", { fileId, error });
+      });
+    }
+  }
+
+  async function applyAnalysisBridgeSettingsForFile(
+    fileId: string,
+    nextSettings: AnalysisBridgeSettings,
+  ): Promise<void> {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId) {
+      return;
+    }
+    const normalizedSettings = {
+      hostShaderFileId: String(nextSettings.hostShaderFileId || "").trim() || null,
+      hostProgramBlockId: String(nextSettings.hostProgramBlockId || "").trim() || null,
+      manualExtraFileIds: [...new Set(
+        (Array.isArray(nextSettings.manualExtraFileIds) ? nextSettings.manualExtraFileIds : [])
+          .map((candidate) => String(candidate || "").trim())
+          .filter(Boolean),
+      )],
+    } satisfies AnalysisBridgeSettings;
+    const previousSettings = resolveAnalysisBridgeSettings(state, normalizedFileId);
+    const previousSerialized = JSON.stringify(previousSettings);
+    const nextSerialized = JSON.stringify(normalizedSettings);
+    if (previousSerialized === nextSerialized) {
+      await refreshAnalysisBridgeStateForFile(normalizedFileId);
+      return;
+    }
+    if (isAnalysisBridgeSettingsEmpty(normalizedSettings)) {
+      state.analysisBridgeSettingsByFileId.delete(normalizedFileId);
+    } else {
+      state.analysisBridgeSettingsByFileId.set(normalizedFileId, normalizedSettings);
+    }
+    persistAnalysisBridgeSettingsState();
+    await refreshAnalysisBridgeStateForFile(normalizedFileId);
+    await invalidateAnalysisBridgeOwnerFile(normalizedFileId, PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+  }
+
   function handleHighlightAnalysisProgress(payload: { progressToken?: string | null; recursiveVisitCount?: number }): void {
     preciseSync.handleHighlightAnalysisProgress(payload);
     if (state.highlightAnalysisPopupVisible) {
@@ -511,6 +593,7 @@ export function createPreprocessAnalysisController(
       preciseSync.clearAllInactiveBranchRangeDecorations();
       return;
     }
+    await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void preciseSync.refreshHighlightMacroContextCatalog();
     }
@@ -533,12 +616,31 @@ export function createPreprocessAnalysisController(
     state.inactiveBranchRangesByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
-    if (state.preciseBranchTrackingEnabled && state.backgroundPrecisePreparationEnabled && state.documentState.currentFileId === fileId) {
+    const currentFileId = state.documentState.currentFileId;
+    const currentBridgeDependsOnUpdatedFile = !!currentFileId
+      && currentFileId !== fileId
+      && doesAnalysisBridgeDependOnFile(state, currentFileId, fileId);
+    if (currentFileId && (currentFileId === fileId || currentBridgeDependsOnUpdatedFile)) {
+      const previousSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+      void refreshAnalysisBridgeStateForFile(currentFileId).then(async () => {
+        const nextSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+        if (currentFileId === fileId || currentBridgeDependsOnUpdatedFile || previousSignature !== nextSignature) {
+          await invalidateAnalysisBridgeOwnerFile(currentFileId, PREPROCESS_TASK_PRIORITY_BACKGROUND);
+        }
+      }).catch((error) => {
+        console.warn("[shader-viewer-v2] analysis bridge refresh after document update failed", {
+          currentFileId,
+          dependencyFileId: fileId,
+          error,
+        });
+      });
+    }
+    if (state.preciseBranchTrackingEnabled && state.backgroundPrecisePreparationEnabled && currentFileId === fileId) {
       void taskQueue.requestPreciseAnalysisWarmupForFile(fileId).catch((error) => {
         console.warn("[shader-viewer-v2] background precise preparation failed", { fileId, error });
       });
     }
-    if (state.highlightSettingsPopoverOpen && state.documentState.currentFileId === fileId) {
+    if (state.highlightSettingsPopoverOpen && currentFileId === fileId) {
       void preciseSync.refreshHighlightMacroContextCatalog();
     }
   }
@@ -563,6 +665,9 @@ export function createPreprocessAnalysisController(
     applyPreciseBranchTrackingSetting,
     commitHighlightMacroSelection,
     clearHighlightAnalysisCachesFromUi,
+    refreshAnalysisBridgeStateForFile,
+    applyAnalysisBridgeSettingsForFile,
+    setHighlightSettingsActiveTab,
   };
 }
 

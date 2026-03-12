@@ -55,14 +55,16 @@ export function createStrictNavigationController(
     isLsRequestCancelledError: (error: unknown) => boolean;
   },
 ) {
-  function buildPreciseNoOverlayAccuracy(): InteractiveAccuracyDecision {
+  function buildPreciseSeedAccuracy(
+    analysisOverlay: InteractiveAccuracyDecision["analysisOverlay"],
+  ): InteractiveAccuracyDecision {
     return {
       proceed: true,
       meta: {
         analysisRoute: "precise",
         isFallback: false,
       },
-      analysisOverlay: null,
+      analysisOverlay: analysisOverlay || null,
     };
   }
 
@@ -72,13 +74,14 @@ export function createStrictNavigationController(
     position: { lineNumber: number; column: number },
     token: MonacoCancellationTokenLike | null | undefined,
     requestKey: string,
+    analysisOverlay: InteractiveAccuracyDecision["analysisOverlay"],
   ): Promise<string[]> {
     const response = await deps.requestExecutor.requestInteractiveLs(model, requestKey, "getDefinitions", {
       fileId,
       position: deps.requestExecutor.toWorkerPosition(position),
       interactiveAccuracy: {
-        ...buildPreciseNoOverlayAccuracy().meta,
-        analysisOverlay: null,
+        ...buildPreciseSeedAccuracy(analysisOverlay).meta,
+        analysisOverlay: analysisOverlay || null,
       },
     }, token);
     if (!response) {
@@ -148,6 +151,7 @@ export function createStrictNavigationController(
       position,
       token,
       `${requestKey}:strict-seed`,
+      rootDecision.analysisOverlay || null,
     );
     const seedElapsedMs = Math.round((performance.now() - seedStartedAt) * 10) / 10;
     if (deps.requestExecutor.isCancellationRequested(token)) {

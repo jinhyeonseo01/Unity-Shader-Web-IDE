@@ -61,7 +61,7 @@ export type DocumentStoreController = {
   }) => Promise<string[]>;
   upsertDocument: (input: WorkerDocumentInput) => Promise<UpsertDocumentResult>;
   closeDocument: (fileId: string) => void;
-  applyPrecisePreprocessSnapshot: (payload: LSPrecisePreprocessSnapshotPayload) => Promise<ApplyPreciseSnapshotResult>;
+  applyPrecisePreprocessSnapshot: (payload: LSApplyPrecisePreprocessSnapshotPayload) => Promise<ApplyPreciseSnapshotResult>;
   refreshDocumentAnalysis: (fileId: string, progressToken?: string | null) => Promise<RefreshDocumentAnalysisResult>;
 };
 
@@ -155,6 +155,7 @@ export function createDocumentStoreController(
       progressReporter: null,
     });
     store.setDocument(parsed);
+    store.clearAppliedAnalysisOverlay(fileId);
     traceRuntime("ls-worker", "materialize-document-snapshot", {
       fileId,
       version: snapshot.version,
@@ -229,6 +230,7 @@ export function createDocumentStoreController(
       };
     }
     store.setDocument(await parseIncomingDocument(input, previous));
+    store.clearAppliedAnalysisOverlay(input.fileId);
     const reparsedDependentFileIds = await reparseOpenDocumentSet(store.getOpenDependentFileIds(input.fileId), {
       analysisMode: "fast",
     });
@@ -241,6 +243,7 @@ export function createDocumentStoreController(
 
   function closeDocument(fileId: string): void {
     store.deleteDocument(fileId);
+    store.clearAppliedAnalysisOverlay(fileId);
   }
 
   async function applyPrecisePreprocessSnapshot(
@@ -289,6 +292,7 @@ export function createDocumentStoreController(
       preprocessOverride,
     });
     store.setDocument(next);
+    store.setAppliedAnalysisOverlay(payload.fileId, payload.analysisOverlay || null);
     traceRuntime("ls-worker", "apply-precise-preprocess-snapshot", {
       fileId: payload.fileId,
       version: payload.version,

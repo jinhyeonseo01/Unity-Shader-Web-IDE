@@ -446,6 +446,51 @@
     flex: 0 0 auto;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.16rem;
+    border: 1px solid #3d3d41;
+    border-radius: 999px;
+    background: #1f1f22;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-tab {
+    border: 0;
+    background: transparent;
+    color: #adadad;
+    min-height: 1.9rem;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.71rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-tab:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-tab:focus-visible {
+    outline: none;
+    color: #f2f2f2;
+    background: #2c2c31;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-tab.is-active {
+    color: #ffffff;
+    background: rgba(0, 122, 204, 0.28);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-panel {
+    display: grid;
+    gap: 0.72rem;
+    min-width: 0;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -564,6 +609,12 @@
     flex-wrap: wrap;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-action-row--stacked {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-action-row .shader-viewer-v2-btn {
     min-width: 6.5rem;
   }
@@ -629,6 +680,22 @@
     font-size: 0.74rem;
     font-weight: 600;
     letter-spacing: 0.01em;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-bridge-summary {
+    margin: 0;
+    color: #c7d8f4;
+    font-size: 0.68rem;
+    line-height: 1.5;
+    padding: 0.58rem 0.62rem;
+    border: 1px solid rgba(80, 115, 162, 0.42);
+    border-radius: 0.32rem;
+    background: rgba(42, 54, 73, 0.44);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-bridge-list {
+    display: grid;
+    gap: 0.36rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-divider {

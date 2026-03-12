@@ -4,6 +4,7 @@ import {
   DEFAULT_BACKGROUND_PRECISE_PREPARATION,
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
+  ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX,
   DEFAULT_PRECISE_BRANCH_TRACKING,
   EDITOR_ZOOM_STORAGE_KEY,
   BACKGROUND_PRECISE_PREPARATION_STORAGE_KEY,
@@ -25,7 +26,7 @@ import {
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
 import { parseCollapsedDataset } from "../state/ui-state";
-import type { StoredHighlightMacroSettings } from "./runtime-state";
+import type { AnalysisBridgeSettings, StoredHighlightMacroSettings } from "./runtime-state";
 
 export type BootstrapSettings = {
   preciseBranchTrackingEnabled: boolean;
@@ -33,7 +34,17 @@ export type BootstrapSettings = {
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
+  storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   initialZoomPercent: number;
+};
+
+type PersistedAnalysisBridgeSettings = {
+  schemaVersion: 1;
+  files: Record<string, {
+    hostShaderFileId?: string | null;
+    hostProgramBlockId?: string | null;
+    manualExtraFileIds?: string[];
+  }>;
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -66,6 +77,75 @@ function createDefaultHighlightMacroSettings(): StoredHighlightMacroSettings {
     enabledMacros: new Set<string>(defaultMacros),
     savedCustomMacros: new Set<string>(),
   };
+}
+
+function buildAnalysisBridgeStorageKey(versionDir: string): string {
+  return `${ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX}${String(versionDir || "")}`;
+}
+
+function normalizeAnalysisBridgeSettings(
+  input: Partial<AnalysisBridgeSettings> | null | undefined,
+): AnalysisBridgeSettings {
+  return {
+    hostShaderFileId: String(input?.hostShaderFileId || "").trim() || null,
+    hostProgramBlockId: String(input?.hostProgramBlockId || "").trim() || null,
+    manualExtraFileIds: [...new Set(
+      (Array.isArray(input?.manualExtraFileIds) ? input?.manualExtraFileIds : [])
+        .map((fileId) => String(fileId || "").trim())
+        .filter(Boolean),
+    )],
+  };
+}
+
+export function readStoredAnalysisBridgeSettings(versionDir: string): Map<string, AnalysisBridgeSettings> {
+  try {
+    const raw = window.localStorage.getItem(buildAnalysisBridgeStorageKey(versionDir));
+    if (!raw) {
+      return new Map();
+    }
+    const parsed = JSON.parse(raw) as PersistedAnalysisBridgeSettings | null;
+    const files = parsed?.files && typeof parsed.files === "object" ? parsed.files : {};
+    const out = new Map<string, AnalysisBridgeSettings>();
+    for (const [fileId, value] of Object.entries(files)) {
+      const normalizedFileId = String(fileId || "").trim();
+      if (!normalizedFileId) continue;
+      const normalized = normalizeAnalysisBridgeSettings(value);
+      if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && normalized.manualExtraFileIds.length === 0) {
+        continue;
+      }
+      out.set(normalizedFileId, normalized);
+    }
+    return out;
+  } catch {
+    return new Map();
+  }
+}
+
+export function persistAnalysisBridgeSettings(
+  versionDir: string,
+  settingsByFileId: Map<string, AnalysisBridgeSettings>,
+): void {
+  const files: PersistedAnalysisBridgeSettings["files"] = {};
+  for (const [fileId, settings] of settingsByFileId) {
+    const normalizedFileId = String(fileId || "").trim();
+    if (!normalizedFileId) continue;
+    const normalized = normalizeAnalysisBridgeSettings(settings);
+    if (!normalized.hostShaderFileId && !normalized.hostProgramBlockId && normalized.manualExtraFileIds.length === 0) {
+      continue;
+    }
+    files[normalizedFileId] = normalized;
+  }
+  try {
+    window.localStorage.setItem(
+      buildAnalysisBridgeStorageKey(versionDir),
+      JSON.stringify({
+        schemaVersion: 1,
+        files,
+      } satisfies PersistedAnalysisBridgeSettings),
+    );
+  } catch {
+    // Ignore storage failures; runtime state still updates for the current session.
+  }
 }
 
 export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings {
@@ -209,12 +289,14 @@ export function storeEditorZoomPercent(percent: number): void {
 }
 
 export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
+  const versionDir = String(root.dataset.svv2VersionDir || "").trim();
   return {
     preciseBranchTrackingEnabled: resolvePreciseBranchTrackingEnabled(root),
     backgroundPrecisePreparationEnabled: resolveBackgroundPrecisePreparationEnabled(root),
     inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
     inactiveBranchRangeDimmingEnabled: resolveInactiveBranchRangeDimmingEnabled(root),
     storedHighlightMacroSettings: readStoredHighlightMacroSettings(),
+    storedAnalysisBridgeSettings: readStoredAnalysisBridgeSettings(versionDir),
     initialZoomPercent: loadStoredEditorZoomPercent(),
   };
 }

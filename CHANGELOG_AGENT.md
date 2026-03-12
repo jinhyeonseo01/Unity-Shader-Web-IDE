@@ -5,6 +5,28 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Landed the first host/pass bridge tranche for standalone `.hlsl` analysis without changing LS envelope or generated schema:
+  - added `bootstrap/analysis-context-bridge.ts` as the main-thread bridge builder for per-file persisted host/pass settings plus derived `AnalysisContextOverlay` payloads
+  - highlight settings popover is now split into `일반` and `분석기` tabs, with `분석기` handling host `.shader` selection, auto/manual program resolution, manual supplement file add/remove, and bridge reset
+  - bridge settings are now restored from/persisted to local storage per `versionDir + fileId`
+  - the same bridge-aware overlay now feeds fast interactive reads, strict definition seed collection, precise preprocess compute, and precise snapshot apply
+  - the interactive worker now stores the applied analysis overlay per file so diagnostics, semantic tokens, and other sync query-engine consumers keep the same host/pass context after precise apply
+  - strict root readiness now treats ambiguous host-program resolution as not strict-ready instead of silently forcing a guessed context
+  - `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, `TODOS.md`, and `tools/check-intellisense-v2.mjs` were updated to treat the bridge/analyzer tranche as landed rather than deferred
+- Split strict root-complete readiness from best-effort precise-ready without changing public LS/query-engine contracts:
+  - `runtime-state.ts` now keeps worker-local `PreciseDemandCompletenessState` per file/analysisKey, separate from `FilePreciseAnalysisState.status`
+  - `preprocess-task-queue.ts` now carries `demandCompleteness` on precise warm-up tasks and upgrades an existing same-key task to `strict-complete` instead of spawning a duplicate strict pipeline
+  - `precise-snapshot-sync.ts` now treats root warm-up as a two-tier policy:
+    - best-effort warm-up keeps the bounded `3` exact-missing rounds for hover/highlighting
+    - strict-complete continuation can extend the same exact-missing loop up to `12` rounds, with no-progress and round-cap stop reasons traced explicitly
+  - `interactive-accuracy-router.ts` now requires `buildStrictRootPreciseDecision(...)` for strict `F12` / references, and traces `strict-root-precise-incomplete` instead of letting `status === "precise-ready"` alone authorize strict navigation
+  - strict navigation now prefers blocking over inaccurate fallback whenever `requiredSourceComplete !== true`
+  - `tools/check-intellisense-v2.mjs`, `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and `TODOS.md` now record the strict root-complete contract
+- Added bounded iterative exact-missing rounds to root precise warm-up without changing semantic/query-engine contracts:
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts` now keeps stage A as `direct + augment`, but allows up to `3` same-key exact-missing recompute rounds before giving up
+  - later rounds still prime only newly discovered `missingRequiredSourceFileIds`; raw-closure fallback was not reintroduced
+  - trace payloads now include `exactMissingRoundCount` and `maxExactMissingRounds` so the canonical repro can tell whether iterative convergence is happening
+  - `tools/check-intellisense-v2.mjs`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and `TODOS.md` now reflect the bounded iterative contract
 - Validated the actual-demand warm-up mainline on the canonical localhost repro `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24`:
   - 3 reload-based runs all started with `plannerMode = direct-plus-augment`, `directTargetCount = 2`, `stickyAugmentTargetCount = 0`, and `rawClosureTargetCount = 65`
   - same-cycle fallback narrowed to `additionalTargetCount = 6` instead of widening back to raw closure remainder

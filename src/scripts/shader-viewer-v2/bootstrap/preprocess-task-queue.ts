@@ -10,6 +10,7 @@ import type {
   PreprocessBackgroundTask,
   PreprocessBackgroundTaskKind,
   PreprocessBackgroundTaskPopupPolicy,
+  PreciseDemandCompletenessMode,
   RuntimeState,
 } from "./runtime-state";
 import type {
@@ -20,6 +21,7 @@ import { traceRuntime } from "../runtime-trace";
 import {
   buildHighlightAnalysisWarmupKey,
   isPreciseAnalysisReadyForFile,
+  isStrictRootPreciseReadyForFile,
   isRequestedOverlayCovered,
   normalizeRequestedOverlayTargets,
   planRootWarmupTargets,
@@ -108,6 +110,7 @@ export function createPreprocessTaskQueueController(
       analysisKey: string,
       progressToken: string | null,
       priority: number,
+      resolveDemandCompleteness: () => PreciseDemandCompletenessMode,
     ) => Promise<void>;
     runPreciseOverlayPrimingTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
   },
@@ -224,6 +227,7 @@ export function createPreprocessTaskQueueController(
       priority: number;
       popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
       progressToken?: string | null;
+      demandCompleteness?: PreciseDemandCompletenessMode;
       dependsOn?: string[];
       run: () => Promise<void>;
     },
@@ -234,6 +238,9 @@ export function createPreprocessTaskQueueController(
       existing.priority = Math.max(existing.priority, input.priority);
       if (!existing.progressToken && input.progressToken) {
         existing.progressToken = input.progressToken;
+      }
+      if (input.demandCompleteness === "strict-complete") {
+        existing.demandCompleteness = "strict-complete";
       }
       return existing.promise;
     }
@@ -254,6 +261,7 @@ export function createPreprocessTaskQueueController(
       popupPolicy: input.popupPolicy || "none",
       dependsOn: [...(input.dependsOn || [])],
       progressToken: input.progressToken || null,
+      demandCompleteness: input.demandCompleteness || "best-effort",
       createdAt: Date.now(),
       status: "pending",
       run: input.run,
@@ -294,6 +302,7 @@ export function createPreprocessTaskQueueController(
       progressToken?: string | null;
       popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
       force?: boolean;
+      demandCompleteness?: PreciseDemandCompletenessMode;
     },
   ): Promise<void> {
     if (!state.preciseBranchTrackingEnabled) {
@@ -312,8 +321,14 @@ export function createPreprocessTaskQueueController(
       priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
       force: options?.force === true,
       popupPolicy: options?.popupPolicy || "none",
+      demandCompleteness: options?.demandCompleteness || "best-effort",
     });
-    if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+    const demandCompleteness = options?.demandCompleteness || "best-effort";
+    if (
+      demandCompleteness === "strict-complete"
+        ? isStrictRootPreciseReadyForFile(state, fileId, analysisKey)
+        : isPreciseAnalysisReadyForFile(state, fileId, analysisKey)
+    ) {
       return Promise.resolve();
     }
     getLiveModelForFile(state, fileId);
@@ -338,16 +353,26 @@ export function createPreprocessTaskQueueController(
       priority,
       popupPolicy: options?.popupPolicy || "none",
       progressToken: options?.progressToken || null,
+      demandCompleteness,
       dependsOn: includePrimeTaskKeys,
-      run: () => callbacks.runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null, priority),
+      run: () => callbacks.runPrecisePreprocessTask(
+        fileId,
+        analysisKey,
+        options?.progressToken || null,
+        priority,
+        () => state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey))?.demandCompleteness || demandCompleteness,
+      ),
     });
     const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
-    markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
+    if (!isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+      markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
+    }
     traceRuntime("highlight", "request-precise-warmup-staged", {
       fileId,
       analysisKey,
       includePrimeTargetCount: includePrimeTaskKeys.length,
       priority,
+      demandCompleteness: task?.demandCompleteness || demandCompleteness,
       plannerMode: warmupPlan.plannerMode,
       plannerModeReason: warmupPlan.plannerModeReason,
       stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,

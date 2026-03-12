@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-12
-spec_version: 13
+spec_version: 16
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -67,6 +67,7 @@ This spec does not cover:
   - `src/scripts/shader-viewer-v2/ls/protocol.ts`
   - `src/scripts/shader-viewer-v2/ls/client.ts`
 - Main-thread consumers:
+  - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
@@ -183,6 +184,7 @@ flowchart TD
 ### 5.1 Main-Thread Consumer Ownership
 
 - `highlight-preprocess-controller.ts` and `highlight-preprocess-ui.ts` own the user-facing settings surface, busy popup state, and macro-selection interactions, but they do not compute preprocess truth themselves.
+- `analysis-context-bridge.ts` owns host/pass bridge candidate collection, auto/manual program resolution, and the derived `AnalysisContextOverlay` extras used by both fast interactive reads and precise preprocess warm-up.
 - `preprocess-analysis-controller.ts` is the composition facade for preprocess orchestration.
 - The preprocess facade is split into dedicated ownership modules:
   - `interactive-accuracy-router.ts` owns `beginProgressiveInteractiveAccuracy(...)`, `ensureRootPreciseReady(...)`, `ensureStrictInteractiveAccuracyReady(...)`, and `ensureInteractiveAccuracyReady(...)`
@@ -230,7 +232,12 @@ Activation:
   - precise snapshot compute now returns two completeness views:
     - compatibility/debug reachable-source metadata derived from the raw transitive closure
     - actual-demand required-source metadata derived from include targets the composite evaluator actually needed under the current macro environment
-  - if the first root precise compute reports `requiredSourceComplete === false`, the same warm-up cycle must prime only `missingRequiredSourceFileIds` and recompute before the root file is marked `precise-ready`
+  - if the first root precise compute reports `requiredSourceComplete === false`, the same warm-up cycle must prime only `missingRequiredSourceFileIds` and recompute
+  - exact-missing continuation is now two-tier:
+    - best-effort warm-up may perform up to `3` exact-missing recompute rounds and may still leave the file in `precise-ready` best-effort state if a snapshot was applied
+    - strict-complete continuation may extend the same exact-missing loop up to `12` rounds and is the only path allowed to satisfy strict definition/reference readiness
+  - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
+  - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - once a given `fileId + analysisKey` discovers those exact-missing required targets, later same-key warm-ups should stage through `direct targets + sticky augment targets`; file-wide sticky `full-closure` mode is no longer the mainline contract
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
@@ -245,7 +252,7 @@ Activation:
   - root-file precise readiness and overlay readiness are separate:
     - hover/completion/signature may use the precise route as soon as the root file is `precise-ready`
     - definition/references now stage through `root precise -> precise no-overlay definition seed -> query-shaped overlay subset`
-  - `preprocess-analysis-controller.ensureRootPreciseReady(...)` is the strict-navigation stage that returns a precise decision with `analysisOverlay: null`
+  - `preprocess-analysis-controller.ensureRootPreciseReady(...)` is the strict-navigation stage that returns a precise decision with the current bridge-aware root overlay
     - `preprocess-analysis-controller.ensureStrictInteractiveAccuracyReady(...)` is the strict-navigation stage that blocks only on the requested overlay subset
     - `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the one-shot gate for non-strict reads and the compatibility full-subset fallback for any generic strict caller
     - `preprocess-analysis-controller.ensureNavigationReady(...)` is now a thin root-precise wrapper and no longer implies full strict overlay readiness by itself
@@ -261,7 +268,9 @@ Composite evaluation runs from:
 - optional interactive overlay inputs:
   - `extraMacros`
   - `extraReachableFileIds`
-  - `hostContext?` is reserved for future host/pass bridge work and is not populated in the current tranche
+  - `hostContext?`, which is now populated for the first host/pass bridge tranche with runtime-local host/pass context metadata
+    - the bridge builder derives this from the selected host `.shader`, the inferred or explicit program block, and any manual supplement `.hlsl` files
+    - strict navigation must treat `hostProgramResolution: "ambiguous"` as not strict-ready
 
 Planner/fallback rule:
 
@@ -272,6 +281,11 @@ Planner/fallback rule:
   - `requiredSourceFileIds`
   - `missingRequiredSourceFileIds`
 - stage B primes only `missingRequiredSourceFileIds`, not the blanket raw-closure remainder
+- if new exact-missing ids are discovered after a recompute, the same warm-up cycle may repeat that exact-missing stage up to the bounded round limit before giving up with best-effort precise truth
+- readiness contract:
+  - `status === "precise-ready"` means a precise snapshot has been applied
+  - strict root-complete additionally requires `requiredSourceComplete === true`
+  - strict definition/references must gate on that root-complete contract rather than on `status` alone
 - the existing reachable-source fingerprint contract remains in place for persisted precise-snapshot eligibility, cache identity, and debug/trace comparison
 - raw transitive closure stays available as a compatibility/debug comparison set, but it is no longer the warm-up readiness gate
 
@@ -359,11 +373,12 @@ Contract:
   - computes a precise snapshot for that target under the current root overlay macros
   - applies the snapshot back into the interactive worker
   - records the target as covered for the root file’s current `analysisKey`
-- Hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep `analysisOverlay: null` until the requested overlay subset is actually ready.
+- Hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep strict include-subset overlay extras out until the requested overlay subset is actually ready, but any already-derived host/pass bridge overlay may still be present.
 - The overlay is request-local runtime context only:
   - it must not widen generated `viewer-v2/**` schema
   - it must not be serialized into persisted project symbol data
-  - it may be reused later by future host/pass bridge work through the same `AnalysisContextOverlay` abstraction
+  - the same `AnalysisContextOverlay` abstraction is now reused by the landed host/pass bridge tranche for standalone `.hlsl` files
+  - hidden/current-file precise apply must preserve that applied overlay so diagnostics, semantic tokens, and inactive-branch dimming read the same bridge context as hover/F12
 
 ## 8. Flow Details by Trigger
 
@@ -402,6 +417,7 @@ Contract:
 - With enhanced accuracy mode on:
   - hover/completion/signature help return immediate fast results when the root precise snapshot is not already ready, and continue root precise warm-up in background
   - once the root file becomes `precise-ready`, hover/completion/signature help may upgrade to the precise route even if overlay priming is still pending
+  - when a standalone `.hlsl` has a selected host/pass bridge, the same bridge-derived overlay must feed both fast interactive reads and the precise preprocess path
   - if the background precise route becomes usable, Monaco may retrigger the corresponding interaction and replace the visible hover/completion/signature payload with the prepared precise result
   - if that precise attempt cannot be used, Monaco keeps the fast payload and marks the attached status overlay as `빠른 모드`
   - definition/references promote the same precise path to a blocking contract, but now only block on the query-shaped active-include subset inferred from the strict definition seed

@@ -18,12 +18,14 @@ import type { RuntimeState } from "./runtime-state";
 import {
   buildHighlightAnalysisWarmupKey,
   buildPreciseInteractiveDecision,
-  buildRootPreciseDecision,
+  buildStrictRootPreciseDecision,
   normalizeRequestedOverlayTargets,
   resolveInteractiveOverlayCoverage,
   resolvePreciseActiveIncludeTargets,
   resolvePreciseAnalysisState,
+  resolvePreciseDemandCompletenessState,
 } from "./preprocess-overlay-state";
+import { resolveAnalysisBridgeOverlay } from "./analysis-context-bridge";
 
 export function createInteractiveAccuracyRouter(
   state: RuntimeState,
@@ -43,6 +45,7 @@ export function createInteractiveAccuracyRouter(
         progressToken?: string | null;
         popupPolicy?: "none" | "auto" | "immediate";
         force?: boolean;
+        demandCompleteness?: "best-effort" | "strict-complete";
       },
     ) => Promise<void>;
     requestPreciseInteractiveOverlayForFile: (
@@ -58,32 +61,43 @@ export function createInteractiveAccuracyRouter(
     fileId: string,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ): Promise<InteractiveAccuracyDecision> {
-    traceRuntime("highlight", "ensure-root-precise-ready", {
-      fileId,
-      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
-    });
+    const traceEnsureRootPrecise = (
+      phase: "ensure-root-precise-ready" | "strict-root-precise-ready" | "strict-root-precise-incomplete",
+      analysisKey: string,
+    ): void => {
+      const completeness = resolvePreciseDemandCompletenessState(state, fileId, analysisKey);
+      traceRuntime("highlight", phase, {
+        fileId,
+        analysisKey,
+        preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+        preciseState: resolvePreciseAnalysisState(state, fileId)?.status || null,
+        requiredSourceComplete: completeness?.requiredSourceComplete === true,
+        requiredSourceMissingCount: completeness?.requiredSourceMissingCount || 0,
+        missingRequiredTargetCount: completeness?.missingRequiredSourceFileIds.length || 0,
+        exactMissingRoundCount: completeness?.exactMissingRoundCount || 0,
+        demandCompleteness: completeness?.demandCompleteness || null,
+        activeIncludeTargetCount: resolvePreciseActiveIncludeTargets(state, fileId, analysisKey).length,
+      });
+    };
     if (!state.preciseBranchTrackingEnabled) {
       return {
         proceed: true,
         meta: buildFastInteractiveMeta(false),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     if (isCancellationRequested(cancelToken)) {
       return {
         proceed: false,
         meta: buildFastInteractiveMeta(true, "cancelled"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
-    const existingRootDecision = buildRootPreciseDecision(state, fileId, analysisKey);
+    traceEnsureRootPrecise("ensure-root-precise-ready", analysisKey);
+    const existingRootDecision = buildStrictRootPreciseDecision(state, fileId, analysisKey);
     if (existingRootDecision) {
-      traceRuntime("highlight", "strict-root-precise-ready", {
-        fileId,
-        analysisKey,
-        activeIncludeTargetCount: resolvePreciseActiveIncludeTargets(state, fileId, analysisKey).length,
-      });
+      traceEnsureRootPrecise("strict-root-precise-ready", analysisKey);
       return existingRootDecision;
     }
     try {
@@ -93,6 +107,7 @@ export function createInteractiveAccuracyRouter(
           progressToken: state.highlightAnalysisProgressToken,
           popupPolicy: "immediate",
           force: true,
+          demandCompleteness: "strict-complete",
         });
       }, {
         trackProgress: true,
@@ -105,7 +120,7 @@ export function createInteractiveAccuracyRouter(
         return {
           proceed: false,
           meta: buildFastInteractiveMeta(true, "cancelled"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
       traceRuntime("highlight", "ensure-root-precise-error", {
@@ -115,24 +130,21 @@ export function createInteractiveAccuracyRouter(
       return {
         proceed: false,
         meta: buildFastInteractiveMeta(true, "error"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     const rootDecision = !isCancellationRequested(cancelToken)
-      ? buildRootPreciseDecision(state, fileId, analysisKey)
+      ? buildStrictRootPreciseDecision(state, fileId, analysisKey)
       : null;
     if (rootDecision) {
-      traceRuntime("highlight", "strict-root-precise-ready", {
-        fileId,
-        analysisKey,
-        activeIncludeTargetCount: resolvePreciseActiveIncludeTargets(state, fileId, analysisKey).length,
-      });
+      traceEnsureRootPrecise("strict-root-precise-ready", analysisKey);
       return rootDecision;
     }
+    traceEnsureRootPrecise("strict-root-precise-incomplete", analysisKey);
     return {
       proceed: false,
       meta: buildFastInteractiveMeta(true, "not-ready"),
-      analysisOverlay: null,
+      analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
     };
   }
 
@@ -155,7 +167,7 @@ export function createInteractiveAccuracyRouter(
       return {
         proceed: false,
         meta: buildFastInteractiveMeta(true, "cancelled"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
@@ -199,7 +211,7 @@ export function createInteractiveAccuracyRouter(
         return {
           proceed: false,
           meta: buildFastInteractiveMeta(true, "cancelled"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
       traceRuntime("highlight", "ensure-interactive-accuracy-error", {
@@ -210,7 +222,7 @@ export function createInteractiveAccuracyRouter(
       return {
         proceed: false,
         meta: buildFastInteractiveMeta(true, "error"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     const strictDecision = !isCancellationRequested(cancelToken)
@@ -229,7 +241,7 @@ export function createInteractiveAccuracyRouter(
     return strictDecision || {
       proceed: false,
       meta: buildFastInteractiveMeta(true, "not-ready"),
-      analysisOverlay: null,
+      analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
     };
   }
 
@@ -247,14 +259,14 @@ export function createInteractiveAccuracyRouter(
       return {
         proceed: true,
         meta: buildFastInteractiveMeta(false),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     if (isCancellationRequested(cancelToken)) {
       return {
         proceed: !isStrictInteractiveAccuracyKind(interactionKind),
         meta: buildFastInteractiveMeta(true, "cancelled"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
@@ -278,7 +290,7 @@ export function createInteractiveAccuracyRouter(
         return {
           proceed: true,
           meta: buildFastInteractiveMeta(true, "cancelled"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
       await helpers.requestPreciseAnalysisWarmupForFile(fileId, {
@@ -290,7 +302,7 @@ export function createInteractiveAccuracyRouter(
         return {
           proceed: true,
           meta: buildFastInteractiveMeta(true, "cancelled"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
     } catch (error) {
@@ -309,14 +321,14 @@ export function createInteractiveAccuracyRouter(
       return {
         proceed: true,
         meta: buildFastInteractiveMeta(true, "error"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     }
 
     return buildPreciseInteractiveDecision(state, fileId, analysisKey) || {
       proceed: true,
       meta: buildFastInteractiveMeta(true, "not-ready"),
-      analysisOverlay: null,
+      analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
     };
   }
 
@@ -335,7 +347,7 @@ export function createInteractiveAccuracyRouter(
         immediateDecision: {
           proceed: true,
           meta: buildFastInteractiveMeta(false),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         },
         preciseUpgradePromise: null,
       };
@@ -345,7 +357,7 @@ export function createInteractiveAccuracyRouter(
         immediateDecision: {
           proceed: true,
           meta: buildFastInteractiveMeta(true, "cancelled"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         },
         preciseUpgradePromise: null,
       };
@@ -371,7 +383,7 @@ export function createInteractiveAccuracyRouter(
           return {
             proceed: true,
             meta: buildFastInteractiveMeta(true, "cancelled"),
-            analysisOverlay: null,
+            analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
           };
         }
       } catch (error) {
@@ -379,7 +391,7 @@ export function createInteractiveAccuracyRouter(
           return {
             proceed: true,
             meta: buildFastInteractiveMeta(true, "cancelled"),
-            analysisOverlay: null,
+            analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
           };
         }
         traceRuntime("highlight", "begin-progressive-interactive-accuracy-error", {
@@ -390,14 +402,14 @@ export function createInteractiveAccuracyRouter(
         return {
           proceed: true,
           meta: buildFastInteractiveMeta(true, "error"),
-          analysisOverlay: null,
+          analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
 
       return buildPreciseInteractiveDecision(state, fileId, analysisKey) || {
         proceed: true,
         meta: buildFastInteractiveMeta(true, "not-ready"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       };
     })();
 
@@ -405,7 +417,7 @@ export function createInteractiveAccuracyRouter(
       immediateDecision: {
         proceed: true,
         meta: buildFastInteractiveMeta(true, "not-ready"),
-        analysisOverlay: null,
+        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
       },
       preciseUpgradePromise,
     };

@@ -83,6 +83,7 @@ export type LSApplyPrecisePreprocessMode = "full" | "silent";
 
 export type LSApplyPrecisePreprocessSnapshotPayload = LSPrecisePreprocessSnapshotPayload & {
   applyMode?: LSApplyPrecisePreprocessMode;
+  analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
 };
 
 export type LSComputePrecisePreprocessSnapshotPayload = {

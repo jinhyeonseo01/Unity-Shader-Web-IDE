@@ -5,6 +5,12 @@ import {
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
 import {
+  createDefaultAnalysisBridgeSettings,
+  getResolvedAnalysisBridgeState,
+  resolveAnalysisBridgeSettings,
+} from "./analysis-context-bridge";
+import type { HighlightSettingsTabId } from "./runtime-state";
+import {
   createPreprocessAnalysisController,
   type HighlightPreprocessAnalysisDeps,
   type InteractiveAccuracyDecision,
@@ -151,10 +157,34 @@ export function createHighlightPreprocessController(
     }
   }
 
+  async function refreshBridgeStateForCurrentFile(): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      syncUi();
+      return;
+    }
+    await analysis.refreshAnalysisBridgeStateForFile(currentFileId);
+  }
+
+  async function applyBridgeSettingsForCurrentFile(
+    update: (current: ReturnType<typeof createDefaultAnalysisBridgeSettings>) => ReturnType<typeof createDefaultAnalysisBridgeSettings>,
+  ): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      return;
+    }
+    const nextSettings = update(resolveAnalysisBridgeSettings(state, currentFileId));
+    await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, nextSettings);
+  }
+
   const ui = createHighlightPreprocessUi(state, deps.text, {
     onRefreshContextCatalog: () => {
       void analysis.refreshHighlightMacroContextCatalog();
     },
+    onRefreshAnalyzer: () => {
+      void refreshBridgeStateForCurrentFile();
+    },
+    onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
     onTogglePreciseBranchTracking: () => analysis.applyPreciseBranchTrackingSetting(!state.preciseBranchTrackingEnabled),
     onToggleBackgroundPrecisePreparation: () => analysis.applyBackgroundPrecisePreparationSetting(!state.backgroundPrecisePreparationEnabled),
     onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
@@ -164,6 +194,28 @@ export function createHighlightPreprocessController(
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
     onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
+    onSelectBridgeHost: (hostShaderFileId) => applyBridgeSettingsForCurrentFile((current) => ({
+      ...current,
+      hostShaderFileId,
+      hostProgramBlockId: null,
+    })),
+    onSelectBridgeProgram: (hostProgramBlockId) => applyBridgeSettingsForCurrentFile((current) => ({
+      ...current,
+      hostProgramBlockId,
+    })),
+    onAddBridgeManualFile: (manualFileId) => applyBridgeSettingsForCurrentFile((current) => ({
+      ...current,
+      manualExtraFileIds: [...current.manualExtraFileIds, manualFileId],
+    })),
+    onRemoveBridgeManualFile: (manualFileId) => applyBridgeSettingsForCurrentFile((current) => ({
+      ...current,
+      manualExtraFileIds: current.manualExtraFileIds.filter((candidate) => candidate !== manualFileId),
+    })),
+    onResetBridge: () => applyBridgeSettingsForCurrentFile(() => createDefaultAnalysisBridgeSettings()),
+    getResolvedBridgeState: () => {
+      const currentFileId = state.documentState.currentFileId;
+      return currentFileId ? getResolvedAnalysisBridgeState(state, currentFileId) : null;
+    },
   });
   syncUi = () => ui.syncUi();
 

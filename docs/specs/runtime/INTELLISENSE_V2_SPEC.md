@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 44
+spec_version: 47
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -106,6 +106,17 @@ Monaco Main Thread
   - inactive-branch dimming preference
   - inactive-branch range dimming preference
   - external macro presets/custom toggles
+- The highlight-settings popover is now tabbed:
+  - `일반` keeps preprocess and macro controls
+  - `분석기` owns per-file host/pass bridge controls for standalone `.hlsl` interpretation
+- Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
+  - `hostShaderFileId`
+  - `hostProgramBlockId`
+  - `manualExtraFileIds`
+- `bootstrap/analysis-context-bridge.ts` is the main-thread host/pass bridge builder:
+  - collects host `.shader` candidates from generated and virtual-workspace files
+  - auto-infers the matching program block when unique and marks ambiguous host-program resolution otherwise
+  - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass plus manual supplement files
 - Reuse the standard loading popup for user-triggered highlight-analysis syncs:
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
@@ -172,7 +183,11 @@ flowchart LR
    - the warm-up planner now stages `direct include targets + sticky actual-demand augment targets` instead of the raw transitive closure by default
    - unopened reachable include files are still primed into the precise worker as raw source-cache entries rather than parse-opened documents
    - precise snapshot compute now returns worker-private actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) alongside compatibility/debug reachable-source metadata
-   - if the first root precise compute reports `requiredSourceComplete === false`, the same warm-up cycle primes only `missingRequiredSourceFileIds` and recomputes before marking the root file `precise-ready`
+   - best-effort root warm-up may still mark the file `precise-ready` after bounded exact-missing continuation even when `requiredSourceComplete !== true`; `precise-ready` now means “snapshot applied”, not “strict root-complete”
+   - exact-missing fallback is now two-tier:
+     - best-effort warm-up may perform up to `3` exact-missing recompute rounds for one `fileId + analysisKey`
+     - strict root-complete continuation may extend that exact-missing loop up to `12` rounds
+     - both paths must stay exact-missing only and must not widen back to blanket raw-closure fallback
    - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
    - only the current file receives immediate full UI refresh on apply
 
@@ -196,7 +211,11 @@ flowchart LR
 4. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
 5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
 6. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
+   - when a standalone `.hlsl` file has a selected host/pass bridge context, those fast/precise interactive reads should still carry the same bridge-derived `analysisOverlay` so hover/F12/references/completion/signature help share one context source of truth
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
+   - strict definition/references now require `requiredSourceComplete === true` on the root precise snapshot before they may proceed into overlay/subset preparation
+   - strict root readiness must also honor bridge ambiguity: a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
+   - if strict root continuation reaches no-progress or the strict round cap while `requiredSourceComplete !== true`, the runtime must block navigation instead of continuing with inaccurate strict results
 8. Hidden overlay target materialization is silent by default:
    - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage
    - diagnostics publish plus semantic-token/inactive-range refresh remain reserved for the current or otherwise visible file
@@ -211,7 +230,7 @@ flowchart LR
 4. If a progressive immediate decision is `fast`, Monaco requests the fast LS result immediately, shows the attached status overlay as `더 정확한 ... 추적중`, and stores a short-lived session record keyed by kind/file/version/position.
 5. `requestInteractiveLs(...)` always attaches the live `documentSnapshot` plus the request-side `interactiveAccuracy` hint to the LS request.
 6. `worker/ls-worker-router.ts` materializes `documentSnapshot` first, then forwards `analysisOverlay` into the provider/resolver path and stamps the final response envelope with the supplied route metadata.
-7. Strict definition/reference seed collection uses the existing `getDefinitions` worker method with `analysisRoute: "precise"` and `analysisOverlay: null`; no extra LS method or schema field is introduced.
+7. Strict definition/reference seed collection uses the existing `getDefinitions` worker method with `analysisRoute: "precise"` and the current bridge-aware root overlay (without strict include-subset overlay extras yet); no extra LS method or schema field is introduced.
 8. When the background precise upgrade completes for hover/completion/signature help:
    - if the session is stale, Monaco ignores the late result
    - if the precise payload is identical to the already shown fast payload, Monaco keeps the existing popup/list/help and only flips the attached status overlay to `정밀 모드`
@@ -268,7 +287,7 @@ sequenceDiagram
   - does not answer Monaco providers directly
   - keeps a raw include-source cache separate from parsed open documents so unopened reachable includes can participate in precise preprocess without being parsed/indexed first
   - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
-  - snapshot compute results now carry worker-private actual-demand completeness metadata (`requiredSource*`) plus compatibility/debug reachable-source completeness metadata, so main-thread warm-up orchestration can decide whether exact-missing fallback is required without widening back to the raw closure by default
+  - snapshot compute results now carry worker-private actual-demand completeness metadata (`requiredSource*`) plus compatibility/debug reachable-source completeness metadata, so main-thread warm-up orchestration can decide whether bounded iterative exact-missing fallback is required without widening back to the raw closure by default
   - stays a single worker entrypoint, but now consumes the same narrow control-plane helpers as the interactive worker instead of keeping duplicate local progress/document gating helpers
 - Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.
 - Interactive semantic request assembly is split behind a stable facade:
@@ -360,6 +379,7 @@ Interactive overload ranking must recover the enclosing call from the document s
   - cursor-inside calls should keep `activeParameter` from the left-of-cursor comma count, but should still use the full argument list whenever the enclosing `)` is available
 Function overload candidate collection must be include-reachable and deduped by exact signature (`name + signature`) via shared context utilities.
 Interactive providers/resolvers may accept `AnalysisContextOverlay` input, but must treat it as request-local analysis context only.
+`AnalysisContextOverlay.hostContext` is now actively used for the first host/pass bridge tranche on standalone `.hlsl` files; it remains runtime-local request/session context and must not turn into a second semantic source outside the overlay path.
 Interactive providers/resolvers must return raw semantic data plus route metadata only; user-visible route/status copy is owned by the main-thread attached overlay controller rather than worker payload formatting.
 Completion/Definition/Diagnostics and semantic-token binding classification must share one worker-side request context that bundles the active document, include reachability, include lookup, known-file lookup, reachable open include documents, and identifier resolver state.
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
@@ -566,9 +586,10 @@ Additional internal request payload contracts:
     - `InteractiveMeta = { analysisRoute: "precise" | "fast"; isFallback: boolean; fallbackReason?: "cancelled" | "not-ready" | "error" }`
     - `InteractiveAccuracyHint = InteractiveMeta & { analysisOverlay?: AnalysisContextOverlay | null }`
     - `AnalysisContextOverlay = { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] }`
-  - `analysisOverlay.hostContext` is reserved for future host/pass bridge work and is not populated in the current tranche
+  - `analysisOverlay.hostContext` is now populated for the first host/pass bridge tranche with a runtime-local shape:
+    - `{ mode: "host-bridge"; ownerFileId: string; hostShaderFileId: string | null; hostProgramBlockId: string | null; hostProgramResolution: "auto" | "manual" | "ambiguous"; manualExtraFileIds: string[] }`
 - `applyPrecisePreprocessSnapshot`
-  - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot }`
+  - request: `{ fileId: string; version: number; analysisKey: string; sourceHash: string; snapshot: SerializedPrecisePreprocessSnapshot; analysisOverlay?: { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] } | null }`
   - response: `{ ok: true; applied: boolean }`
 - `computePrecisePreprocessSnapshot`
   - request: `{ fileId: string; analysisKey: string; documentSnapshot?: { source: string; version: number }; progressToken?: string | null; analysisOverlay?: { hostContext?: Record<string, unknown> | null; extraReachableFileIds?: string[]; extraMacros?: string[] } | null }`

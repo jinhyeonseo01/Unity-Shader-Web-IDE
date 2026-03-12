@@ -721,6 +721,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     activeHelpDocId: routing.activeHelpDocId,
   });
   root.setAttribute("data-svv2-locale", routing.locale);
+  root.setAttribute("data-svv2-version-dir", versionDir);
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
@@ -777,6 +778,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     preciseAnalysisClient: workerClients.preciseAnalysisClient,
     routePageId: routing.routePageId,
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
+    storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
     backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,

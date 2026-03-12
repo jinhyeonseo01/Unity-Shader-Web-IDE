@@ -17,7 +17,10 @@ export function createQueryEngineSync(
   fileId: string,
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null,
 ): QueryEngine | null {
-  return createInteractiveQuerySessionSync(store, fileId, analysisOverlay);
+  const resolvedOverlay = analysisOverlay === undefined
+    ? store.getAppliedAnalysisOverlay(fileId)
+    : analysisOverlay;
+  return createInteractiveQuerySessionSync(store, fileId, resolvedOverlay);
 }
 
 export async function createQueryEngine(
@@ -28,7 +31,18 @@ export async function createQueryEngine(
     analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
   },
 ): Promise<QueryEngine | null> {
-  return createInteractiveQuerySession(store, fileId, options);
+  if (options && "throwIfCanceled" in options) {
+    return createInteractiveQuerySession(store, fileId, {
+      control: options,
+      analysisOverlay: store.getAppliedAnalysisOverlay(fileId),
+    });
+  }
+  return createInteractiveQuerySession(store, fileId, {
+    control: options?.control,
+    analysisOverlay: options?.analysisOverlay === undefined
+      ? store.getAppliedAnalysisOverlay(fileId)
+      : options.analysisOverlay,
+  });
 }
 
 export type {
