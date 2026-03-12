@@ -170,6 +170,26 @@ Monaco Main Thread
   - preserves selected host-block include ancestry as `bridgeIncludeChains` instead of flattening the bridge to a pure reachable-file set
   - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass union plus manual supplement files
   - worker request-context must derive ancestor-prefix visibility and bridge-distance ranking from those include-chain edges so deep include files can still see declarations/macros that appear before the child include line in ancestor files
+- Bootstrap foundation facades must stay stable while delegating internal ownership:
+  - `bootstrap/runtime-state.ts` remains the import surface for `RuntimeState`, `createRuntimeState(...)`, and `markPreciseAnalysisState(...)`, while:
+    - `runtime-state-types.ts` owns the exported runtime-state type surface
+    - `runtime-state-factories.ts` owns `createMonacoEventEmitter(...)` plus grouped runtime-state slice factories
+    - `runtime-state-include-literals.ts` owns include-literal normalization and target-index construction
+  - `bootstrap/settings.ts` remains the only public settings facade, while:
+    - `settings-editor.ts` owns zoom normalization/font-size derivation/persistence
+    - `settings-highlight.ts` owns precise/background/dimming toggles plus highlight macro restore/default resolution
+    - `settings-analysis-bridge.ts` owns per-version analysis-bridge storage helpers
+  - `bootstrap/routing.ts` remains the only public routing facade, while:
+    - `routing-locale.ts` owns locale parsing and workbench-route normalization
+    - `routing-help-docs.ts` owns preloaded help-catalog parsing, doc-map construction, and initial help-doc resolution
+- The IntelliSense v2 source checker is now layered instead of one monolithic file:
+  - `tools/check-intellisense-v2.mjs` remains the single entry command and output surface
+  - `tools/check-intellisense-v2/assertions.mjs` owns shared source/assert helpers
+  - `tools/check-intellisense-v2/load-sources.mjs` owns repo file loading
+  - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs` guards facade/module-boundary ownership
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` guards worker/runtime/parser/preprocess architecture
+  - `tools/check-intellisense-v2/checks-generated-manifest.mjs` guards persisted manifest/domain payload invariants
+  - source checks for `runtime-state.ts`, `settings.ts`, and `routing.ts` must stay contract-oriented (facade exports, extracted helper ownership, absence of re-inlined bodies) rather than relying on exact local snippet placement
 - Reuse the standard loading popup for user-triggered highlight-analysis syncs:
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight

@@ -66,33 +66,6 @@
 - Most natural next step:
   - Map the current `reference-graph.ts` sections into render, interaction, and state-sync slices first, then move one slice at a time behind the existing mount entrypoint and smoke-check `/ide/graph`.
 
-### 2026-03-13 - Decouple `check-intellisense-v2` from brittle source-layout and literal-string assertions
-
-- Priority: `P2_LATER`
-- What remains:
-  - Refactor `tools/check-intellisense-v2.mjs` so the highest-value checks are grouped by domain instead of one large file that directly inspects many source files through `includes(...)` and order-sensitive string assertions.
-  - Replace the most layout-sensitive checks with narrower helpers, fixture-based assertions, or contract-oriented scans where possible so harmless file moves and helper extraction do not fail the safety net.
-  - Keep the script useful as a regression guardrail while making it friendlier to the next structural refactor wave.
-- Why deferred:
-  - The current script still catches real regressions and remains useful today.
-  - This is a guardrail-maintenance follow-up rather than an immediate product/runtime blocker, and part of the concern is already partially tracked under the earlier bootstrap-foundation split backlog item.
-- Objective:
-  - Make the IntelliSense v2 verification harness support refactors instead of resisting harmless module moves or literal-text cleanup.
-- Relevant context:
-  - `tools/check-intellisense-v2.mjs`
-  - `tools/check-ls-worker.mjs`
-  - `tools/check-precise-worker.mjs`
-  - `tools/check-model-lifecycle.mjs`
-  - `tools/check-hlsl-parser.mjs`
-- Current status:
-  - `check-intellisense-v2.mjs` is already large and still contains many assertions that are sensitive to concrete file placement, literal snippets, and exact local source order.
-  - The recent bridge/highlight mid-tranche refactor already required the checker to read split helper modules, which confirms the current source-layout coupling is still a real maintenance cost.
-- Open questions:
-  - Should the first cut split the file by domain (`bootstrap`, `worker`, `generation`, `UI`), or first replace only the most brittle `includes/order` assertions while leaving the file shape intact?
-  - Which invariants truly need source-structure checks versus behavior-oriented fixture/runtime validation?
-- Most natural next step:
-  - Extract shared assertion helpers, identify the noisiest layout-sensitive checks, and migrate one domain at a time toward contract/fixture-based verification.
-
 ### 2026-03-13 - Resolve recurring duplicate-id warning for IDE help detailed-settings hub pages
 
 - Priority: `P2_LATER`
@@ -214,41 +187,6 @@
 - Most natural next step:
   - If browser debugging remains frequent after the current stabilization wave, add one small debug toggle bound to the existing wrapper and keep the source-check/spec wording explicit that trace points must remain high-signal and flow-oriented.
 
-### 2026-03-10 - Split extracted bootstrap foundation helpers before they become mini-monoliths
-
-- Priority: `P2_LATER`
-- What remains:
-  - Break `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` into smaller internal slices:
-    - `RuntimeState` type surface versus `createRuntimeState(...)`
-    - domain-specific state factories for editor/document, workbench/page, preprocess/highlight, docs/help, and index/graph concerns
-    - standalone include-literal index helpers
-  - Split `src/scripts/shader-viewer-v2/bootstrap/settings.ts` by concern so editor zoom persistence is not coupled to highlight/preprocess storage and macro-setting restore.
-  - Split `src/scripts/shader-viewer-v2/bootstrap/routing.ts` by concern so locale/route/deep-link resolution is separate from help-catalog parsing and initial help-doc activation.
-  - Make `tools/check-intellisense-v2.mjs` less file-layout-sensitive so later bootstrap extractions do not require brittle source-location adjustments every time a helper moves.
-- Why deferred:
-  - Tranche 1 reduced the main `bootstrap.ts` hotspot safely, but it also concentrated several unrelated concerns into a handful of large helper files.
-  - Extracting those helpers further is easier once the matching controller tranches land, because the natural boundaries become clearer.
-- Objective:
-  - Prevent the new `bootstrap/**` helpers from becoming second-order hotspots after the original monolith shrinks.
-  - Keep future review and feature work aligned to smaller domains instead of broad "foundation" files.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `tools/check-intellisense-v2.mjs`
-- Current status:
-  - `runtime-state.ts` still defines a very wide `RuntimeState` plus the factory that initializes almost every domain map/set, and it imports from docs, layout, workspace, state, and index layers.
-  - `settings.ts` currently mixes editor zoom persistence, precise/background-prep toggles, inactive-dimming toggles, and highlight macro restore in one file.
-  - `routing.ts` currently mixes locale route normalization, deep-link parsing, help-catalog parsing, fallback loading, and initial help-doc activation.
-  - `tools/check-intellisense-v2.mjs` already had to learn the tranche-1 helper split, which exposed that some checks are still coupled to concrete file placement rather than the intended contract.
-- Open questions:
-  - Should `RuntimeState` be split by controller ownership, or should the first cut separate only type declarations from factories/utilities?
-  - Should help-doc bootstrap stay under routing, or move beside the docs/help catalog code it serves?
-  - Is the right harness improvement structure-aware source scanning, or more behavior-oriented runtime assertions?
-- Most natural next step:
-  - As each later bootstrap tranche lands, peel the matching settings/routing/state slice into a smaller adjacent helper instead of doing another one-shot split.
-
 ### 2026-03-10 - Add true cooperative interruption to the precise-analysis worker if latency still matters
 
 - Priority: `P2_LATER`
@@ -317,4 +255,18 @@
     - shared user-facing warning copy for slower initial load/highlight analysis
   - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
 
-Completed history was intentionally trimmed from `TODOS.md`. Refer to `CHANGELOG_AGENT.md` for landed work details.
+## Completed
+
+### 2026-03-13 - Landed the bootstrap foundation split + checker hardening tranche
+
+- `runtime-state.ts` is now a stable facade over `runtime-state-types.ts`, `runtime-state-factories.ts`, and `runtime-state-include-literals.ts`.
+- `settings.ts` is now a stable facade over `settings-editor.ts`, `settings-highlight.ts`, and `settings-analysis-bridge.ts`.
+- `routing.ts` is now a stable facade over `routing-locale.ts` and `routing-help-docs.ts`.
+- `tools/check-intellisense-v2.mjs` is now a thin entrypoint over the new `tools/check-intellisense-v2/**` helper modules, and the foundation checks for `runtime-state/settings/routing` are now contract-oriented instead of layout-sensitive.
+- Validation:
+  - `node tools/check-intellisense-v2.mjs`
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-hlsl-parser.mjs`
+  - `pnpm build`
+
+Completed history was intentionally trimmed from `TODOS.md`. Refer to `CHANGELOG_AGENT.md` for earlier landed work details.

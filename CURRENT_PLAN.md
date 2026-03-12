@@ -135,6 +135,24 @@ status: ready
     - `routing.ts`
     - `runtime-state.ts`
     - `worker-clients.ts`
+  - foundation follow-up split is now landed without changing the public import surface:
+    - `runtime-state.ts` now stays the public facade over:
+      - `runtime-state-types.ts`
+      - `runtime-state-factories.ts`
+      - `runtime-state-include-literals.ts`
+    - `settings.ts` now stays the public facade over:
+      - `settings-editor.ts`
+      - `settings-highlight.ts`
+      - `settings-analysis-bridge.ts`
+    - `routing.ts` now stays the public facade over:
+      - `routing-locale.ts`
+      - `routing-help-docs.ts`
+    - `tools/check-intellisense-v2.mjs` is now a thin orchestration entrypoint over:
+      - `tools/check-intellisense-v2/assertions.mjs`
+      - `tools/check-intellisense-v2/load-sources.mjs`
+      - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs`
+      - `tools/check-intellisense-v2/checks-runtime-contracts.mjs`
+      - `tools/check-intellisense-v2/checks-generated-manifest.mjs`
   - `mountSingle()` now reads more like a composition root for routing/settings resolution, runtime-state construction, controller creation, and startup-flow handoff
   - tranche 2 highlight/preprocess extraction is now landed under `src/scripts/shader-viewer-v2/bootstrap/**`:
     - `highlight-preprocess-controller.ts`
@@ -353,4 +371,4 @@ status: ready
 4. Resume the next intentional lower-priority cleanup/refactor tranche now that the latency pair is closed:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`
-   - or a deferred structural item such as the next bootstrap split / `check-intellisense-v2` hardening / `reference-graph` decoupling
+   - or a deferred structural item such as `reference-graph` decoupling or the remaining IDE help duplicate-id warning cleanup now that the bootstrap split / checker hardening tranche is closed

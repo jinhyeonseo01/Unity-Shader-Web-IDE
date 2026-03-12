@@ -5,6 +5,28 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Completed the bootstrap foundation split + checker hardening tranche without changing public runtime contracts:
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` now stays a stable facade over:
+    - `runtime-state-types.ts`
+    - `runtime-state-factories.ts`
+    - `runtime-state-include-literals.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings.ts` now stays a stable facade over:
+    - `settings-editor.ts`
+    - `settings-highlight.ts`
+    - `settings-analysis-bridge.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts` now stays a stable facade over:
+    - `routing-locale.ts`
+    - `routing-help-docs.ts`
+  - `tools/check-intellisense-v2.mjs` is now a thin orchestration entrypoint over:
+    - `tools/check-intellisense-v2/assertions.mjs`
+    - `tools/check-intellisense-v2/load-sources.mjs`
+    - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs`
+    - `tools/check-intellisense-v2/checks-runtime-contracts.mjs`
+    - `tools/check-intellisense-v2/checks-generated-manifest.mjs`
+  - the new checker keeps the same CLI entry/output but now source-checks `runtime-state/settings/routing` through facade/export/ownership contracts instead of exact local snippet placement
+  - updated `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, `docs/specs/PROJECT_STRUCTURE.md`, `CURRENT_PLAN.md`, and `TODOS.md` so the new ownership map is canonical
+  - validation: `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-hlsl-parser.mjs`, `pnpm build`
+
 - Closed the hidden overlay / queue-pressure latency pair on the canonical localhost repro as `neither-material`:
   - `src/scripts/shader-viewer-v2/runtime-trace.ts` now keeps the in-page `svv2Trace=1` buffer at full internal detail while preserving the existing summarized console output, so queue/apply metrics can be queried directly during browser validation
   - `preprocess-task-queue.ts`, `precise-snapshot-sync.ts`, and `worker/document-store-controller.ts` now emit enough runtime trace detail to attribute preprocess queue wait and overlay/apply phase cost without changing Monaco-facing behavior or schema

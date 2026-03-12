@@ -1,0 +1,387 @@
+import { assert, assertIncludesAll, assertSourceOrder } from "./assertions.mjs";
+import { loadSources } from "./load-sources.mjs";
+
+const SOURCE_PATHS = [
+  "src/scripts/shader-viewer-v2/bootstrap.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-analyzer.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/model-registry.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts",
+  "src/scripts/shader-viewer-v2/runtime-trace.ts",
+  "src/scripts/shader-viewer-v2/i18n.ts",
+  "src/scripts/shader-viewer-v2/ui/layout.ts",
+  "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
+  "src/scripts/shader-viewer-v2/symbol-index-loader.ts",
+  "src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts",
+  "src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts",
+  "src/scripts/shader-viewer-v2/symbol-index-loader-cache.ts",
+  "src/scripts/shader-viewer-v2/symbol-index-loader-transport.ts",
+  "src/scripts/shader-viewer-v2/worker/ls-worker.ts",
+  "src/scripts/shader-viewer-v2/worker/ls-worker-router.ts",
+  "src/scripts/shader-viewer-v2/worker/document-store-controller.ts",
+  "src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts",
+  "src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts",
+  "src/scripts/shader-viewer-v2/worker/worker-document-shared.ts",
+  "src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts",
+  "src/scripts/shader-viewer-v2/worker/hlsl-parser.ts",
+  "src/scripts/shader-viewer-v2/worker/hlsl-parser-shared.ts",
+  "src/scripts/shader-viewer-v2/worker/hlsl-parser-signatures.ts",
+  "src/scripts/shader-viewer-v2/worker/hlsl-parser-declarations.ts",
+  "src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/directive-program-cache.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/define-table.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts",
+  "src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts",
+];
+
+export async function runRuntimeContractChecks(repoRoot) {
+  const sources = await loadSources(repoRoot, SOURCE_PATHS);
+  const bootstrapSource = sources["src/scripts/shader-viewer-v2/bootstrap.ts"];
+  const highlightControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts"];
+  const highlightUiSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts"];
+  const highlightUiAnalyzerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-analyzer.ts"];
+  const highlightUiMacrosSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts"];
+  const highlightMacroStateSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts"];
+  const preprocessControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts"];
+  const preprocessTaskQueueSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts"];
+  const preciseSnapshotSyncSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts"];
+  const accuracyRouterSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts"];
+  const workbenchControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts"];
+  const workbenchPagesControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts"];
+  const workbenchPagesSessionSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts"];
+  const workbenchPagesSurfaceSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts"];
+  const workbenchPagesActionsSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts"];
+  const workspaceRuntimeControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts"];
+  const workspaceRuntimeSelectionContextSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts"];
+  const workspaceRuntimeSyncSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts"];
+  const workspaceRuntimeTransferSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts"];
+  const workspaceRuntimeMutationsSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts"];
+  const editorDocumentControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts"];
+  const monacoRegistrationControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts"];
+  const documentSourceControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts"];
+  const modelLifecycleControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts"];
+  const modelRegistrySource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/model-registry.ts"];
+  const interactiveProgressiveSessionSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts"];
+  const interactiveStatusOverlaySource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts"];
+  const projectSymbolHydrationControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts"];
+  const startupFlowSource = sources["src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts"];
+  const analysisContextBridgeSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts"];
+  const analysisBridgeSettingsSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts"];
+  const analysisContextBridgeCandidatesSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts"];
+  const analysisContextBridgeDeriveSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts"];
+  const workerClientsSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts"];
+  const runtimeTraceSource = sources["src/scripts/shader-viewer-v2/runtime-trace.ts"];
+  const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
+  const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
+  const macroControlsSource =
+    sources["src/scripts/shader-viewer-v2/highlight-macro-controls.ts"];
+  const symbolIndexLoaderSource =
+    sources["src/scripts/shader-viewer-v2/symbol-index-loader.ts"];
+  const symbolIndexLoaderSharedSource =
+    sources["src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts"];
+  const symbolIndexLoaderCheckpointSource =
+    sources["src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts"];
+  const symbolIndexLoaderCacheSource =
+    sources["src/scripts/shader-viewer-v2/symbol-index-loader-cache.ts"];
+  const symbolIndexLoaderTransportSource =
+    sources["src/scripts/shader-viewer-v2/symbol-index-loader-transport.ts"];
+  const workerSource = sources["src/scripts/shader-viewer-v2/worker/ls-worker.ts"];
+  const workerRouterSource =
+    sources["src/scripts/shader-viewer-v2/worker/ls-worker-router.ts"];
+  const documentStoreControllerSource =
+    sources["src/scripts/shader-viewer-v2/worker/document-store-controller.ts"];
+  const diagnosticsControllerSource =
+    sources["src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts"];
+  const highlightProgressSource =
+    sources["src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts"];
+  const workerDocumentSharedSource =
+    sources["src/scripts/shader-viewer-v2/worker/worker-document-shared.ts"];
+  const preciseWorkerSource =
+    sources["src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts"];
+  const parserSource = sources["src/scripts/shader-viewer-v2/worker/hlsl-parser.ts"];
+  const parserSharedSource =
+    sources["src/scripts/shader-viewer-v2/worker/hlsl-parser-shared.ts"];
+  const parserSignaturesSource =
+    sources["src/scripts/shader-viewer-v2/worker/hlsl-parser-signatures.ts"];
+  const parserDeclarationsSource =
+    sources["src/scripts/shader-viewer-v2/worker/hlsl-parser-declarations.ts"];
+  const parserUsageSource =
+    sources["src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts"];
+  const preprocessSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts"];
+  const directiveProgramCacheSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/directive-program-cache.ts"];
+  const defineTableSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/define-table.ts"];
+  const directiveEvaluatorSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts"];
+  const precisePreprocessRuntimeSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts"];
+  const reachableFingerprintSource =
+    sources["src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts"];
+  const queryEngineSource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts"];
+  const interactiveQuerySessionSource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts"];
+  const hoverResolverSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts"];
+  const definitionResolverSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts"];
+  const referenceResolverSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts"];
+
+  assert(
+    highlightControllerSource.includes("createHighlightPreprocessController")
+      && highlightControllerSource.includes("registerWorkerListeners")
+      && highlightControllerSource.includes("clearProjectSymbolCachesFromUi")
+      && highlightControllerSource.includes("resetDetailedSettingsToDefaults")
+      && highlightUiSource.includes("createHighlightPreprocessUi")
+      && highlightUiSource.includes("renderAnalysisBridgeControls")
+      && highlightUiSource.includes("renderHighlightMacroControls")
+      && highlightUiAnalyzerSource.includes("renderAnalysisBridgeControls")
+      && highlightUiMacrosSource.includes("renderHighlightMacroControls")
+      && highlightMacroStateSource.includes("persistHighlightMacroSettings"),
+    "highlight settings runtime must stay split across controller, composition root, analyzer UI, macros UI, and shared macro-state helpers",
+  );
+
+  assertSourceOrder(
+    highlightUiMacrosSource,
+    [
+      '{ presetId: "baseline-none" as HighlightMacroPresetId',
+      '{ presetId: "custom" as HighlightMacroPresetId',
+      '{ presetId: "lit-default" as HighlightMacroPresetId',
+    ],
+    "macro preset picker must keep visible presets in none -> custom -> lit order",
+  );
+
+  assert(
+    preprocessControllerSource.includes("createInteractiveAccuracyRouter")
+      && preprocessControllerSource.includes("createPreciseSnapshotSyncController")
+      && preprocessControllerSource.includes("createPreprocessTaskQueueController")
+      && !preprocessControllerSource.includes("computePrecisePreprocessSnapshot")
+      && preprocessTaskQueueSource.includes("queueLengthAtEnqueue")
+      && preprocessTaskQueueSource.includes("demandCompleteness")
+      && preciseSnapshotSyncSource.includes("exactMissingRoundCount")
+      && accuracyRouterSource.includes("buildStrictRootPreciseDecision"),
+    "preprocess runtime must stay split across controller, queue, precise snapshot sync, and strict accuracy routing",
+  );
+
+  assert(
+    analysisContextBridgeSource.includes("refreshAnalysisBridgeState")
+      && analysisContextBridgeSource.includes("resolveAnalysisBridgeOverlay")
+      && analysisBridgeSettingsSource.includes("DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID")
+      && analysisContextBridgeCandidatesSource.includes("collectRecursiveIncludeTargets")
+      && analysisContextBridgeCandidatesSource.includes("collectBridgeIncludeChains")
+      && analysisContextBridgeDeriveSource.includes("collectCommonShortestAutoBridgeSignatures")
+      && analysisContextBridgeDeriveSource.includes("buildCollapsedCommonBridgeIncludeChains"),
+    "analysis bridge runtime must stay split across settings, candidate discovery, derive helpers, and the public facade",
+  );
+
+  assert(
+    workbenchControllerSource.includes("createWorkbenchController")
+      && workbenchPagesControllerSource.includes("createWorkbenchPagesController")
+      && workbenchPagesSessionSource.includes("persistSessionSnapshot")
+      && workbenchPagesSurfaceSource.includes("renderIndexPage")
+      && workbenchPagesActionsSource.includes("buildShareUrl")
+      && workspaceRuntimeControllerSource.includes("createWorkspaceRuntimeController")
+      && workspaceRuntimeSelectionContextSource.includes("renderWorkspaceFilesPanel")
+      && workspaceRuntimeSyncSource.includes("syncVirtualWorkspaceRuntime")
+      && workspaceRuntimeTransferSource.includes("importWorkspaceZip")
+      && workspaceRuntimeMutationsSource.includes("runWorkspaceContextAction")
+      && !bootstrapSource.includes("function renderIndexPage(")
+      && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers",
+  );
+
+  assert(
+    editorDocumentControllerSource.includes("createEditorDocumentController")
+      && editorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
+      && documentSourceControllerSource.includes("createDocumentSourceController")
+      && modelLifecycleControllerSource.includes("createModelLifecycleController")
+      && monacoRegistrationControllerSource.includes("createMonacoRegistrationController")
+      && modelRegistrySource.includes("getLiveModelForFile")
+      && modelRegistrySource.includes("trackModelForFile")
+      && !bootstrapSource.includes("function openFile(")
+      && !bootstrapSource.includes("function registerProviders("),
+    "bootstrap must keep document-source, model lifecycle, editor flow, and Monaco registration behind extracted controllers",
+  );
+
+  assert(
+    projectSymbolHydrationControllerSource.includes("projectSymbolRefreshFailed")
+      && projectSymbolHydrationControllerSource.includes("projectSymbolLastFailureKind")
+      && projectSymbolHydrationControllerSource.includes("servedTreeMismatch")
+      && symbolIndexLoaderSource.includes("loadProjectSymbolsWithCache")
+      && symbolIndexLoaderSharedSource.includes("servedTreeMismatch")
+      && symbolIndexLoaderCheckpointSource.includes("checkpoint")
+      && symbolIndexLoaderCacheSource.includes("caches.open")
+      && symbolIndexLoaderTransportSource.includes("fetch"),
+    "project symbol hydration must stay split across controller plus loader shared/checkpoint/cache/transport helpers",
+  );
+
+  assertSourceOrder(
+    startupFlowSource,
+    [
+      "await initializeWorkers();",
+      "workbenchController.registerVirtualWorkspaceFiles();",
+      "highlightController.registerWorkerListeners();",
+      "await configureEmptyProjectState();",
+      "await registerRuntime();",
+      "scheduleProjectSymbolHydration();",
+    ],
+    "startup flow must keep worker init, restore, registration, and hydration in the documented order",
+  );
+
+  assert(
+    !monacoRegistrationControllerSource.includes("state.modelState.")
+      && !preprocessControllerSource.includes("state.modelState.")
+      && !editorDocumentControllerSource.includes("state.modelState.")
+      && !workspaceRuntimeSyncSource.includes("state.modelState."),
+    "only runtime-state, model-registry, and model-lifecycle should touch state.modelState directly",
+  );
+
+  assert(
+    runtimeTraceSource.includes("shader-viewer-v2.debug.runtimeTrace.v1")
+      && runtimeTraceSource.includes("svv2Trace")
+      && runtimeTraceSource.includes("__SVV2_RUNTIME_TRACE_EVENTS__")
+      && runtimeTraceSource.includes("traceRuntime("),
+    "runtime tracing must stay behind the shared runtime-trace wrapper",
+  );
+
+  assert(
+    workerSource.includes("createDocumentStoreController")
+      && workerSource.includes("createDiagnosticsController")
+      && workerRouterSource.includes("createLsWorkerRouter")
+      && documentStoreControllerSource.includes("applyPrecisePreprocessSnapshot")
+      && diagnosticsControllerSource.includes("function publishDiagnostics("),
+    "interactive worker must stay split across composition root, router, document store, and diagnostics controller",
+  );
+
+  assert(
+    preciseWorkerSource.includes("toPreciseProgressReporter")
+      && preciseWorkerSource.includes("shouldIgnoreIncomingDocument")
+      && highlightProgressSource.includes("createHighlightAnalysisProgressReporter")
+      && highlightProgressSource.includes("toPreciseProgressReporter")
+      && workerDocumentSharedSource.includes("normalizeWorkerDocumentSource")
+      && workerDocumentSharedSource.includes("shouldIgnoreIncomingDocument"),
+    "interactive and precise workers must keep shared control-plane helpers for progress and document rules",
+  );
+
+  assert(
+    parserSource.includes("parseHlslWithFallback")
+      && parserSource.includes("scanTopLevelConstructs")
+      && parserSharedSource.includes("makeRange")
+      && parserSharedSource.includes("normalizeSymbolTypeName")
+      && parserSignaturesSource.includes("parseFunction(")
+      && parserDeclarationsSource.includes("parseVariableDeclarationAtLine")
+      && parserUsageSource.includes("resolveCallUsageSymbol"),
+    "HLSL parser must stay split across shared, signature, declaration, and usage helper modules",
+  );
+
+  assert(
+    preprocessSource.includes("preprocessHlslSourceComposite")
+      && preprocessSource.includes("preprocessHlslSourceCompositeWithMetadata")
+      && directiveProgramCacheSource.includes("clearLocalDirectiveProgramCache")
+      && defineTableSource.includes("createInitialDefineState")
+      && directiveEvaluatorSource.includes("evaluateDirectiveProgram")
+      && precisePreprocessRuntimeSource.includes("reachable-source-fingerprint")
+      && reachableFingerprintSource.includes("buildReachableSourceFingerprintResult"),
+    "preprocess runtime must stay split across directive cache, define-table, evaluator, and reachable fingerprint helpers",
+  );
+
+  assert(
+    interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
+      && hoverResolverSource.includes("resolvePrimaryTargetAtPosition")
+      && definitionResolverSource.includes("resolvePrimaryTargetAtPosition")
+      && referenceResolverSource.includes("resolvePrimaryTargetAtPosition")
+      && !hoverResolverSource.includes("sortHoverFallbackCandidates")
+      && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]"),
+    "hover, definition, and references must keep using one shared primary-target selection path",
+  );
+
+  assert(
+    queryEngineSource.includes("createInteractiveQuerySession")
+      && interactiveQuerySessionSource.includes("resolveCallAtIdentifier")
+      && interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
+      && interactiveQuerySessionSource.includes("sortOverloads"),
+    "query-engine must keep overload-aware callsite ranking on one shared path",
+  );
+
+  assert(
+    macroControlsSource.includes('DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "lit-default"')
+      && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1")
+      && macroControlsSource.includes("INSTANCING_ON")
+      && macroControlsSource.includes("_REFLECTION_PROBE_ATLAS")
+      && workerClientsSource.includes("setExternalMacros")
+      && layoutSource.includes("data-svv2-highlight-settings-tab-analyzer")
+      && i18nSource.includes("\"layout.highlightSettings.tabs.analyzer\""),
+    "highlight macro catalog and analyzer-tab UI contract must stay aligned across controls, layout, worker sync, and i18n",
+  );
+}

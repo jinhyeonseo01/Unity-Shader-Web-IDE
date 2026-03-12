@@ -81,9 +81,17 @@ This document keeps only the information needed to understand project architectu
 - Bootstrap support modules:
   - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing-locale.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/routing-help-docs.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings-editor.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-factories.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-include-literals.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
@@ -184,6 +192,11 @@ This document keeps only the information needed to understand project architectu
 - Canonical behavior: `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - v2 viewer JSON: `tools/generate-shader-viewer-index-v2.mjs`
 - v2 verify: `tools/verify-shader-viewer-index-v2.mjs`
+- runtime/source verification:
+  - `tools/check-intellisense-v2.mjs`
+  - `tools/check-intellisense-v2/**`
+  - `tools/check-ls-worker.mjs`
+  - `tools/check-hlsl-parser.mjs`
 - Unity language catalog: `tools/collect-unity-language-catalog.mjs`
 - Package fallback policy: `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
 
