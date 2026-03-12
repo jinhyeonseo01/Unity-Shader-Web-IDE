@@ -279,7 +279,9 @@ export function createDocumentStoreController(
         applied: false,
       };
     }
+    const deserializeStartedAt = performance.now();
     const preprocessOverride = deserializePrecisePreprocessSnapshot(payload.snapshot);
+    const deserializeElapsedMs = Math.round((performance.now() - deserializeStartedAt) * 100) / 100;
     const parseStartedAt = performance.now();
     const next = parseDocument({
       fileId: previous.fileId,
@@ -291,14 +293,22 @@ export function createDocumentStoreController(
       externalDefines: store.getExternalMacros(),
       preprocessOverride,
     });
+    const parseElapsedMs = Math.round((performance.now() - parseStartedAt) * 100) / 100;
+    const storeStartedAt = performance.now();
     store.setDocument(next);
+    const storeDocumentElapsedMs = Math.round((performance.now() - storeStartedAt) * 100) / 100;
+    const overlayStoreStartedAt = performance.now();
     store.setAppliedAnalysisOverlay(payload.fileId, payload.analysisOverlay || null);
+    const overlayStoreElapsedMs = Math.round((performance.now() - overlayStoreStartedAt) * 100) / 100;
     traceRuntime("ls-worker", "apply-precise-preprocess-snapshot", {
       fileId: payload.fileId,
       version: payload.version,
       applyMode: payload.applyMode || "full",
       applied: true,
-      parseElapsedMs: Math.round((performance.now() - parseStartedAt) * 100) / 100,
+      deserializeElapsedMs,
+      parseElapsedMs,
+      storeDocumentElapsedMs,
+      overlayStoreElapsedMs,
       totalElapsedMs: Math.round((performance.now() - startedAt) * 100) / 100,
     });
     return {

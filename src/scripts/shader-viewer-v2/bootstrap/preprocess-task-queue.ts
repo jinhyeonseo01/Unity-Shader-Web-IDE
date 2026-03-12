@@ -43,6 +43,42 @@ function comparePreprocessTaskPriority(left: PreprocessBackgroundTask, right: Pr
   return left.createdAt - right.createdAt;
 }
 
+function tracePreprocessTaskEvent(
+  event: string,
+  task: Pick<
+    PreprocessBackgroundTask,
+    "taskId"
+    | "kind"
+    | "fileId"
+    | "analysisKey"
+    | "targetFileId"
+    | "priority"
+    | "demandCompleteness"
+    | "status"
+    | "createdAt"
+    | "enqueuedAt"
+    | "queueLengthAtEnqueue"
+    | "runSliceCount"
+  >,
+  detail?: Record<string, unknown>,
+): void {
+  traceRuntime("highlight", event, {
+    taskId: task.taskId,
+    taskKind: task.kind,
+    fileId: task.fileId,
+    analysisKey: task.analysisKey,
+    targetFileId: task.targetFileId,
+    priority: task.priority,
+    demandCompleteness: task.demandCompleteness,
+    status: task.status,
+    createdAt: task.createdAt,
+    enqueuedAt: task.enqueuedAt,
+    queueLengthAtEnqueue: task.queueLengthAtEnqueue,
+    runSliceCount: task.runSliceCount,
+    ...(detail || {}),
+  });
+}
+
 function clearQueuedHighlightAnalysisPopupTimer(state: RuntimeState): void {
   if (state.highlightAnalysisQueuedPopupTimerId !== null) {
     window.clearTimeout(state.highlightAnalysisQueuedPopupTimerId);
@@ -195,8 +231,18 @@ export function createPreprocessTaskQueueController(
             continue;
           }
           task.status = "running";
+          task.runSliceCount += 1;
+          const runStartedAt = performance.now();
+          const waitMs = Math.round((runStartedAt - task.enqueuedAt) * 10) / 10;
+          tracePreprocessTaskEvent("preprocess-task-run-start", task, {
+            waitMs,
+            queueLengthAtStart: state.preprocessTaskQueue.length,
+          });
           syncQueuedPreprocessTaskPopup();
+          let dependencyWaitMs = 0;
+          let runMs = 0;
           try {
+            const dependencyWaitStartedAt = performance.now();
             for (const dependencyKey of task.dependsOn) {
               const dependency = state.preprocessTaskByKey.get(dependencyKey);
               if (dependency) {
@@ -204,10 +250,33 @@ export function createPreprocessTaskQueueController(
                 await dependency.promise;
               }
             }
+            dependencyWaitMs = Math.round((performance.now() - dependencyWaitStartedAt) * 10) / 10;
+            tracePreprocessTaskEvent("preprocess-task-dependencies-ready", task, {
+              waitMs,
+              dependencyWaitMs,
+              dependencyCount: task.dependsOn.length,
+            });
+            const taskRunStartedAt = performance.now();
             await task.run();
+            runMs = Math.round((performance.now() - taskRunStartedAt) * 10) / 10;
             task.resolve();
+            tracePreprocessTaskEvent("preprocess-task-run-complete", task, {
+              waitMs,
+              dependencyWaitMs,
+              runMs,
+              totalElapsedMs: Math.round((performance.now() - runStartedAt) * 10) / 10,
+              outcome: "resolved",
+            });
           } catch (error) {
             task.reject(error);
+            tracePreprocessTaskEvent("preprocess-task-run-complete", task, {
+              waitMs,
+              dependencyWaitMs,
+              runMs,
+              totalElapsedMs: Math.round((performance.now() - runStartedAt) * 10) / 10,
+              outcome: "rejected",
+              error,
+            });
           } finally {
             state.preprocessTaskByKey.delete(task.taskKey);
             syncQueuedPreprocessTaskPopup();
@@ -240,6 +309,7 @@ export function createPreprocessTaskQueueController(
     const taskKey = buildPreprocessTaskKey(input.kind, input.fileId, input.analysisKey, input.targetFileId || null);
     const existing = state.preprocessTaskByKey.get(taskKey);
     if (existing) {
+      const previousPriority = existing.priority;
       existing.priority = Math.max(existing.priority, input.priority);
       if (!existing.progressToken && input.progressToken) {
         existing.progressToken = input.progressToken;
@@ -247,6 +317,12 @@ export function createPreprocessTaskQueueController(
       if (input.demandCompleteness === "strict-complete") {
         existing.demandCompleteness = "strict-complete";
       }
+      tracePreprocessTaskEvent("preprocess-task-reuse", existing, {
+        requestedPriority: input.priority,
+        previousPriority,
+        nextPriority: existing.priority,
+        requestedDemandCompleteness: input.demandCompleteness || "best-effort",
+      });
       return existing.promise;
     }
     let resolveTask = () => {};
@@ -268,6 +344,9 @@ export function createPreprocessTaskQueueController(
       progressToken: input.progressToken || null,
       demandCompleteness: input.demandCompleteness || "best-effort",
       createdAt: Date.now(),
+      enqueuedAt: performance.now(),
+      queueLengthAtEnqueue: state.preprocessTaskQueue.length,
+      runSliceCount: 0,
       status: "pending",
       run: input.run,
       promise,
@@ -276,6 +355,11 @@ export function createPreprocessTaskQueueController(
     };
     state.preprocessTaskByKey.set(taskKey, task);
     state.preprocessTaskQueue.push(task);
+    tracePreprocessTaskEvent("preprocess-task-enqueue", task, {
+      queueLengthAfterEnqueue: state.preprocessTaskQueue.length,
+      dependencyCount: task.dependsOn.length,
+      popupPolicy: task.popupPolicy,
+    });
     syncQueuedPreprocessTaskPopup();
     schedulePreprocessTaskRunner();
     return promise;
@@ -427,13 +511,16 @@ export function createPreprocessTaskQueueController(
 
   function cancelQueuedPreprocessTasks(
     predicate: (task: PreprocessBackgroundTask) => boolean,
+    options?: { reason?: string },
   ): void {
     const canceledTaskKeys = new Set<string>();
+    const canceledTasks: PreprocessBackgroundTask[] = [];
     for (const task of state.preprocessTaskQueue) {
       if (!predicate(task)) {
         continue;
       }
       canceledTaskKeys.add(task.taskKey);
+      canceledTasks.push(task);
       task.resolve();
       state.preprocessTaskByKey.delete(task.taskKey);
     }
@@ -441,6 +528,19 @@ export function createPreprocessTaskQueueController(
       return;
     }
     state.preprocessTaskQueue = state.preprocessTaskQueue.filter((task) => !canceledTaskKeys.has(task.taskKey));
+    traceRuntime("highlight", "preprocess-task-cancel-pending", {
+      canceledTaskCount: canceledTasks.length,
+      reason: options?.reason || null,
+      tasks: canceledTasks.map((task) => ({
+        taskId: task.taskId,
+        taskKind: task.kind,
+        fileId: task.fileId,
+        analysisKey: task.analysisKey,
+        targetFileId: task.targetFileId,
+        priority: task.priority,
+        demandCompleteness: task.demandCompleteness,
+      })),
+    });
     syncQueuedPreprocessTaskPopup();
   }
 

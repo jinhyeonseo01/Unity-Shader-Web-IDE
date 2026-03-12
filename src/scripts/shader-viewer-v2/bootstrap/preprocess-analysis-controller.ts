@@ -309,6 +309,7 @@ export function createPreprocessAnalysisController(
     if (!nextEnabled) {
       taskQueue.cancelQueuedPreprocessTasks(
         (task) => task.kind === "precise-preprocess" && task.status === "pending" && task.priority <= PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+        { reason: "background-precise-preparation-disabled" },
       );
     } else {
       taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
@@ -400,7 +401,10 @@ export function createPreprocessAnalysisController(
       persistPreciseBranchTrackingEnabled(nextEnabled);
     }
     if (!nextEnabled) {
-      taskQueue.cancelQueuedPreprocessTasks((task) => task.kind === "precise-preprocess" && task.status === "pending");
+      taskQueue.cancelQueuedPreprocessTasks(
+        (task) => task.kind === "precise-preprocess" && task.status === "pending",
+        { reason: "precise-branch-tracking-disabled" },
+      );
     } else {
       taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
     }
@@ -477,7 +481,7 @@ export function createPreprocessAnalysisController(
         state.lsClient.request("clearHighlightAnalysisCaches", {}),
         state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {}),
       ]);
-      taskQueue.cancelQueuedPreprocessTasks(() => true);
+      taskQueue.cancelQueuedPreprocessTasks(() => true, { reason: "clear-highlight-analysis-caches" });
       state.semanticTokenCacheByFileId.clear();
       state.inactiveBranchRangesByFileId.clear();
       clearAllInteractiveOverlayState(state);
@@ -617,6 +621,8 @@ export function createPreprocessAnalysisController(
         return task.demandCompleteness !== "strict-complete";
       }
       return false;
+    }, {
+      reason: "active-file-changed-noncurrent-best-effort",
     });
     await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {

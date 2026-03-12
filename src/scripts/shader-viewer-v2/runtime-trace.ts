@@ -4,24 +4,34 @@ export const DEFAULT_RUNTIME_TRACE_ENABLED = false;
 
 type TraceHost = typeof globalThis & {
   __SVV2_RUNTIME_TRACE__?: boolean;
+  __SVV2_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
   location?: { href?: string };
 };
 
 declare global {
   interface Window {
     __SVV2_RUNTIME_TRACE__?: boolean;
+    __SVV2_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
   }
 }
 
 let runtimeTraceEnabledCache: boolean | null = null;
 let runtimeTraceSequence = 0;
+const MAX_RUNTIME_TRACE_EVENTS = 4000;
 
 function truncateString(value: string, max = 160): string {
   if (value.length <= max) return value;
   return `${value.slice(0, max)}…(${value.length})`;
 }
 
-function summarizeForTrace(value: unknown, depth = 0): unknown {
+function summarizeForTrace(
+  value: unknown,
+  depth = 0,
+  options?: {
+    maxObjectKeys?: number;
+  },
+): unknown {
+  const maxObjectKeys = options?.maxObjectKeys ?? 12;
   if (value == null || typeof value === "boolean" || typeof value === "number") {
     return value;
   }
@@ -42,14 +52,14 @@ function summarizeForTrace(value: unknown, depth = 0): unknown {
     return {
       type: "array",
       length: value.length,
-      sample: value.slice(0, 6).map((item) => summarizeForTrace(item, depth + 1)),
+      sample: value.slice(0, 6).map((item) => summarizeForTrace(item, depth + 1, options)),
     };
   }
   if (value instanceof Set) {
     return {
       type: "set",
       size: value.size,
-      sample: [...value].slice(0, 6).map((item) => summarizeForTrace(item, depth + 1)),
+      sample: [...value].slice(0, 6).map((item) => summarizeForTrace(item, depth + 1, options)),
     };
   }
   if (value instanceof Map) {
@@ -57,8 +67,8 @@ function summarizeForTrace(value: unknown, depth = 0): unknown {
       type: "map",
       size: value.size,
       sample: [...value.entries()].slice(0, 6).map(([key, nested]) => ({
-        key: summarizeForTrace(key, depth + 1),
-        value: summarizeForTrace(nested, depth + 1),
+        key: summarizeForTrace(key, depth + 1, options),
+        value: summarizeForTrace(nested, depth + 1, options),
       })),
     };
   }
@@ -66,7 +76,7 @@ function summarizeForTrace(value: unknown, depth = 0): unknown {
     const objectValue = value as Record<string, unknown>;
     const summary: Record<string, unknown> = {};
     const keys = Object.keys(objectValue);
-    const limitedKeys = keys.slice(0, 12);
+    const limitedKeys = Number.isFinite(maxObjectKeys) ? keys.slice(0, maxObjectKeys) : keys;
     for (const key of limitedKeys) {
       const nested = objectValue[key];
       if (key === "source" || key === "markdown" || key === "html" || key === "content") {
@@ -84,9 +94,11 @@ function summarizeForTrace(value: unknown, depth = 0): unknown {
         };
         continue;
       }
-      summary[key] = depth >= 2 ? truncateString(String(nested), 80) : summarizeForTrace(nested, depth + 1);
+      summary[key] = depth >= 2
+        ? truncateString(String(nested), 80)
+        : summarizeForTrace(nested, depth + 1, options);
     }
-    if (keys.length > limitedKeys.length) {
+    if (Number.isFinite(maxObjectKeys) && keys.length > limitedKeys.length) {
       summary.__truncatedKeys = keys.length - limitedKeys.length;
     }
     return summary;
@@ -154,16 +166,31 @@ export function traceRuntime(
 ): void {
   if (!isRuntimeTraceEnabled()) return;
   runtimeTraceSequence += 1;
+  const atPerfMs = Math.round(performance.now() * 10) / 10;
   const payload: Record<string, unknown> = {
     seq: runtimeTraceSequence,
     at: new Date().toISOString(),
+    atPerfMs,
     category,
     event,
   };
   if (detail && Object.keys(detail).length > 0) {
-    payload.detail = summarizeForTrace(detail);
+    payload.detail = summarizeForTrace(detail, 0, { maxObjectKeys: Number.POSITIVE_INFINITY });
   }
-  console.log("[shader-viewer-v2][trace]", payload);
+  const host = globalThis as TraceHost;
+  const traceEvents = host.__SVV2_RUNTIME_TRACE_EVENTS__ || [];
+  traceEvents.push(payload);
+  if (traceEvents.length > MAX_RUNTIME_TRACE_EVENTS) {
+    traceEvents.splice(0, traceEvents.length - MAX_RUNTIME_TRACE_EVENTS);
+  }
+  host.__SVV2_RUNTIME_TRACE_EVENTS__ = traceEvents;
+  const consolePayload: Record<string, unknown> = {
+    ...payload,
+    detail: detail && Object.keys(detail).length > 0
+      ? summarizeForTrace(detail, 0, { maxObjectKeys: 12 })
+      : undefined,
+  };
+  console.log("[shader-viewer-v2][trace]", consolePayload);
 }
 
 export function traceRuntimeError(

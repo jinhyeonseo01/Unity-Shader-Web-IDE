@@ -715,6 +715,7 @@ export function createPreciseSnapshotSyncController(
           ])],
         }
       : null;
+    const lsSyncStartedAt = performance.now();
     await deps.syncDocumentToWorkerTarget(
       state,
       {
@@ -726,6 +727,8 @@ export function createPreciseSnapshotSyncController(
         analysisMode: "fast",
       },
     );
+    const lsSyncElapsedMs = Math.round((performance.now() - lsSyncStartedAt) * 10) / 10;
+    const preciseSyncStartedAt = performance.now();
     await deps.syncDocumentToWorkerTarget(
       state,
       {
@@ -738,6 +741,8 @@ export function createPreciseSnapshotSyncController(
         analysisMode: "fast",
       },
     );
+    const preciseSyncElapsedMs = Math.round((performance.now() - preciseSyncStartedAt) * 10) / 10;
+    const computeStartedAt = performance.now();
     const snapshot = await state.preciseAnalysisClient.request("computePrecisePreprocessSnapshot", {
       fileId: nextFileId,
       analysisKey: `${analysisKey}\u0001overlay:${nextFileId}`,
@@ -746,27 +751,37 @@ export function createPreciseSnapshotSyncController(
       requestKey: `interactive-overlay:${fileId}:${nextFileId}`,
       dropStale: true,
     });
+    const computeElapsedMs = Math.round((performance.now() - computeStartedAt) * 10) / 10;
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
       return;
     }
     const applyMode = state.documentState.currentFileId === nextFileId || !!getLiveModelForFile(state, nextFileId)
       ? "full"
       : "silent";
+    const applyStartedAt = performance.now();
     const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", {
       ...snapshot,
       applyMode,
       analysisOverlay: macroOnlyOverlay,
     });
+    const applyElapsedMs = Math.round((performance.now() - applyStartedAt) * 10) / 10;
     if (!applyResult.applied) {
       throw new Error(`interactive overlay precise snapshot apply skipped: ${nextFileId}`);
     }
+    const finalizeStartedAt = performance.now();
     markInteractiveOverlayTargetCovered(state, fileId, analysisKey, nextFileId);
+    const finalizeElapsedMs = Math.round((performance.now() - finalizeStartedAt) * 10) / 10;
     traceRuntime("highlight", "strict-overlay-target-materialized", {
       fileId,
       analysisKey,
       targetFileId: nextFileId,
       overlayMacroCount: overlayMacros.length,
       applyMode,
+      lsSyncElapsedMs,
+      preciseSyncElapsedMs,
+      computeElapsedMs,
+      applyElapsedMs,
+      finalizeElapsedMs,
       elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
   }

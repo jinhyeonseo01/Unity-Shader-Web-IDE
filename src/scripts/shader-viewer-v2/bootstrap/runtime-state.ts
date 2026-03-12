@@ -181,6 +181,9 @@ export type PreprocessBackgroundTask = {
   progressToken: string | null;
   demandCompleteness: PreciseDemandCompletenessMode;
   createdAt: number;
+  enqueuedAt: number;
+  queueLengthAtEnqueue: number;
+  runSliceCount: number;
   status: "pending" | "running";
   run: () => Promise<void>;
   promise: Promise<void>;

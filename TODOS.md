@@ -2,43 +2,32 @@
 
 ## Current TODOs
 
-### 2026-03-13 - Reassess hidden overlay parse/store cost and remaining queue pressure after strict root-complete validation
+### 2026-03-13 - Close the hidden overlay / queue-pressure reassessment on the canonical repro
 
-- Canonical localhost validation is now complete:
-  - best-effort hover/highlighting stayed fast on the canonical repro
-  - strict `F12` stayed blocked while `requiredSourceComplete !== true`
-  - same-session strict continuation converged to `requiredSourceComplete === true`
+- Canonical localhost validation is now complete across 3 cold reload runs on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)`.
+- Result:
+  - initial strict definition still blocked correctly at `root-precise` until same-session sticky augment convergence
+  - later strict references reached `requiredSourceComplete = true` with `rootReadyElapsedMs = 323.7ms - 347.3ms`
+  - no `strict-overlay-target-materialized` event fired after root readiness, and `overlayElapsedMs` stayed `0.4ms - 0.6ms`
+  - queue pressure did appear on the same-session strict references path (`queueLengthAtEnqueue = 56`), but later strict preprocess `waitMs` stayed `42.6ms - 60.9ms`, with only 1/3 runs crossing `50ms`
+  - no queue wait was observed after `strict-root-precise-ready`
 - Current objective:
-  - treat strict root-complete correctness as validated on the canonical repro
-  - stop redesigning root warm-up policy unless fresh evidence shows regressions on a new repro
-  - identify whether the next real latency bottleneck is hidden overlay materialization or remaining single-runner queue pressure
+  - keep this latency branch closed on the canonical repro
+  - only reopen overlay redesign or fairness patch work if a fresh repro shows post-root-ready overlay or queue cost that meets the material threshold
 - Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
   - `tools/reports/runtime-trace-current.txt`
 - Current status:
-  - strict root-complete split is landed and validated on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)`
-  - bridge-aware best-effort precise hover/highlighting remains fast
-  - strict `F12` / references no longer use incomplete precise snapshots as navigation authority
-- Ordered work units:
-  1. Re-run the canonical localhost trace with hidden overlay/queue-oriented attention.
-     - Distinguish root-complete wait from later hidden overlay materialization cost.
-     - Record whether any strict request still waits materially after `strict-root-precise-ready`.
-  2. Reassess non-current overlay apply/store cost.
-     - Confirm whether hidden overlay targets still cause meaningful worker-side parse/store churn after the silent/full split.
-  3. Reassess single-runner queue pressure.
-     - Confirm whether user-blocking strict requests still wait behind background units even after root completeness is already satisfied.
-  4. Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop after each latency-oriented change.
+  - `svv2Trace=1` now preserves full internal detail in the in-page runtime trace buffer, so queue/apply metrics can be queried directly without console-key truncation
+  - the canonical report is updated and records the branch conclusion as `neither-material`
+  - no fairness patch landed because the current evidence does not justify it
 - Sequencing note:
   - broader host-context follow-up work remains deferred.
   - bridge include-ancestry and ancestor-prefix visibility are now landed; do not reopen host bridge correctness work unless a fresh repro shows a remaining deep-include visibility gap.
-  - only reopen root warm-up policy redesign if new trace evidence shows strict root-complete is again the dominant unresolved cost.
+  - root convergence through sticky augment remains the dominant cost on this canonical path, but it is outside this closed overlay/queue tranche.
 
 ## Deferred Backlog
 

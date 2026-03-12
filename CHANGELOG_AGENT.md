@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Closed the hidden overlay / queue-pressure latency pair on the canonical localhost repro as `neither-material`:
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts` now keeps the in-page `svv2Trace=1` buffer at full internal detail while preserving the existing summarized console output, so queue/apply metrics can be queried directly during browser validation
+  - `preprocess-task-queue.ts`, `precise-snapshot-sync.ts`, and `worker/document-store-controller.ts` now emit enough runtime trace detail to attribute preprocess queue wait and overlay/apply phase cost without changing Monaco-facing behavior or schema
+  - 3 cold reload cycles on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)` showed no `strict-overlay-target-materialized` event after root readiness and only `0.4ms - 0.6ms` of overlay staging on later strict references
+  - the same-session strict references path still reached `queueLengthAtEnqueue = 56`, but later strict preprocess `waitMs` stayed `42.6ms - 60.9ms`, so queue pressure also failed the agreed material threshold
+  - no fairness patch landed; `tools/reports/runtime-trace-current.txt`, `CURRENT_PLAN.md`, and `TODOS.md` now record this branch as closed unless a new repro shows post-root-ready material latency
+  - validation: `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-hlsl-parser.mjs`, `pnpm build`
+
 - Completed the IntelliSense bootstrap mid-tranche bridge/highlight refactor without changing runtime behavior:
   - extracted bridge settings ownership into `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
   - extracted host/manual candidate discovery plus include-closure/include-chain collection into `analysis-context-bridge-candidates.ts`

@@ -311,6 +311,13 @@ status: ready
   - same-session strict continuation converged through sticky augment reuse, later reaching `plannerModeReason = sticky-augment`, `stickyAugmentTargetCount = 52`, and `requiredSourceComplete = true`
   - after convergence, strict references proceeded on the precise route with root-ready staging around `246.6ms` to `263.1ms`, total strict staging around `253.6ms` to `270.6ms`, and `references-resolved` around `376.7ms` to `397.7ms` for `46` refs
   - conclusion: the strict correctness contract is behaving as intended on the canonical repro, so the next latency branch moves from root-complete policy redesign to hidden overlay / queue pressure reassessment
+- Hidden overlay / queue-pressure reassessment is now closed on the same canonical localhost repro:
+  - runtime tracing now keeps full internal detail in the in-page `svv2Trace=1` buffer, so `waitMs`, `dependencyWaitMs`, `runMs`, and apply-phase fields are queryable directly instead of being lost behind console summarization
+  - across 3 cold reload runs, initial strict definition still blocked at `root-precise` around `1975.2ms` to `2071.7ms`, then same-session strict references converged through sticky augment and reached `requiredSourceComplete = true`
+  - after convergence, strict references staged with `rootReadyElapsedMs` around `323.7ms` to `347.3ms`, `overlayElapsedMs` around `0.4ms` to `0.6ms`, and `references-resolved` around `458.8ms` to `486.9ms`
+  - no `strict-overlay-target-materialized` event fired after root readiness, so hidden overlay parse/store work did not appear on this canonical path
+  - same-session strict references still hit a large same-file queue (`queueLengthAtEnqueue = 56`), but later strict preprocess `waitMs` stayed `42.6ms` to `60.9ms`; only 1 of 3 runs crossed `50ms`, so queue pressure also failed the material threshold
+  - conclusion: `neither-material`; no fairness patch landed, and this latency branch stays closed unless a fresh repro shows post-root-ready overlay or queue delay crossing the agreed threshold
 - Bounded iterative exact-missing rounds are now landed for root precise warm-up:
   - `precise-snapshot-sync.ts` keeps stage A as `direct + augment`
   - same-cycle fallback remains exact-missing only, but may now iterate up to `3` times for one `fileId + analysisKey`
@@ -334,18 +341,16 @@ status: ready
 
 ## Next Execution Point
 
-1. Reassess hidden overlay parse/store cost on the canonical localhost repro now that strict root-complete validation is confirmed:
-   - distinguish strict root-complete wait from later hidden overlay materialization/store cost
-   - confirm whether hidden non-current overlay targets still create meaningful worker churn after the silent/full apply split
-2. Reassess remaining single-runner queue pressure only after the hidden-overlay trace split is clear:
-   - confirm whether user-blocking strict requests still wait behind background units once root completeness is already satisfied
-   - only reopen queue/fairness work if fresh trace shows it is the dominant remaining latency source
-3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
+1. Keep the overlay/queue latency branch closed unless a fresh repro shows post-root-ready materiality:
+   - only reopen hidden overlay redesign if post-root-ready overlay work crosses the agreed threshold on a new trace
+   - only reopen queue/fairness work if a new repro shows user-blocking strict requests materially stalling after root readiness
+2. Keep the new interactive accuracy routing contract stable while the next non-latency tranche is chosen:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-4. Keep the hardened project-symbol hydration path stable while latency work resumes:
+3. Keep the hardened project-symbol hydration path stable while the next tranche is selected:
    - keep first-load failure and retry UI behavior intact
    - preserve the last successful project-symbol snapshot on refresh failure and keep `servedTreeMismatch` failure-kind diagnosis intact
-5. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
+4. Resume the next intentional lower-priority cleanup/refactor tranche now that the latency pair is closed:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`
+   - or a deferred structural item such as the next bootstrap split / `check-intellisense-v2` hardening / `reference-graph` decoupling

@@ -4,63 +4,97 @@ Date: 2026-03-13
 
 Summary
 
-- Goal: validate the landed strict root-complete split on the canonical localhost repro.
-- Result: strict correctness contract is behaving as intended.
-  - best-effort hover/highlighting stays fast on `precise-ready`
-  - strict `F12` blocks while `requiredSourceComplete !== true`
-  - same-session strict continuation converges to `requiredSourceComplete === true`
-- Next tranche: reassess hidden overlay parse/store cost and remaining single-runner queue pressure.
+- Goal: determine whether the next material latency after strict root-complete is hidden overlay materialization or remaining single-runner queue pressure.
+- Result: `neither-material` on this canonical repro.
+  - strict correctness still behaves as intended
+  - no `strict-overlay-target-materialized` event fired after root readiness in 3/3 runs
+  - queued same-file background units reached `queueLengthAtEnqueue = 56`, but the later strict preprocess wait stayed `42.6ms - 60.9ms`; only 1/3 runs crossed `50ms`
+  - no queue-fairness patch was justified or landed in this cycle
 
 Static sanity
 
 - `node tools/check-intellisense-v2.mjs`
 - `node tools/check-ls-worker.mjs`
 - `node tools/check-hlsl-parser.mjs`
-- `pnpm -s build`
+- `pnpm build`
 
 Runtime validation
 
-- Repeated localhost validation cycles on the canonical repro showed the same staged behavior:
-  - hover requests stayed on the best-effort precise lane with `analysisRoute = precise`
-  - initial strict definition requests saw an already applied best-effort precise snapshot but still treated root readiness as incomplete
-  - strict definition was blocked at `root-precise` until strict continuation completed
-  - later strict references in the same session proceeded after root completeness converged
+- Browser: local Chrome DevTools on the canonical repro URL with `svv2Trace=1`
+- Cold reload cycles: 3
+- Each cycle used the same steps:
+  1. Reload the canonical URL.
+  2. Trigger hover on `GetWorldSpaceNormalizeViewDir(...)`.
+  3. Trigger same-session strict `peek definition` once to force initial strict escalation.
+  4. Wait for the initial strict request to stop at `root-precise`.
+  5. Trigger same-session strict `Find References` on the same symbol.
+  6. Capture the later sticky-augment convergence plus post-root-ready timings.
 
-Observed values
+Overlay attribution repro
 
-- Best-effort hover:
-  - `plannerMode = direct-plus-augment`
-  - `directTargetCount = 2`
-  - `stickyAugmentTargetCount = 0`
-  - `requiredSourceComplete = false`
-  - `requiredSourceMissingCount = 1`
-  - `missingRequiredTargetCount = 1`
-  - `exactMissingRoundCount = 2`
-  - hover `totalElapsedMs ~= 2.0ms - 2.2ms`
-- Initial strict definition escalation:
-  - `demandCompleteness = strict-complete`
-  - `strict-root-precise-incomplete`
-  - `requiredSourceComplete = false`
-  - `requiredSourceMissingCount = 1`
-  - `missingRequiredTargetCount = 1`
-  - `exactMissingRoundCount = 4`
-  - strict definition `blockedAt = root-precise`
-  - `rootReadyElapsedMs ~= 1237.5ms - 1248.7ms`
-- Same-session strict convergence:
-  - later `precise-warmup-finalized` switched to `plannerModeReason = sticky-augment`
-  - `stickyAugmentTargetCount = 52`
-  - `requiredSourceComplete = true`
-  - `requiredSourceMissingCount = 0`
-  - `missingRequiredTargetCount = 0`
-  - `strict-root-precise-ready`
-- Strict references after convergence:
-  - `rootReadyElapsedMs ~= 246.6ms - 263.1ms`
-  - `seedElapsedMs ~= 6.1ms - 7.0ms`
+- Run 1:
+  - initial strict definition blocked at `root-precise` with `rootReadyElapsedMs = 2071.7ms`
+  - same-session strict references reached `requiredSourceComplete = true`
+  - `rootReadyElapsedMs = 338.5ms`
+  - `seedElapsedMs = 7.5ms`
   - `requestedOverlayTargetCount = 1`
-  - `overlayElapsedMs ~= 0.5ms - 0.9ms`
-  - staging `totalElapsedMs ~= 253.6ms - 270.6ms`
-  - `references-resolved.totalElapsedMs ~= 376.7ms - 397.7ms`
-  - references count: `46`
+  - `overlayElapsedMs = 0.4ms`
+  - `strict-navigation-stages.totalElapsedMs = 346.4ms`
+  - `references-resolved.totalElapsedMs = 480.2ms`
+  - `post-root-ready window = 141.7ms`
+- Run 2:
+  - initial strict definition blocked at `root-precise` with `rootReadyElapsedMs = 1975.2ms`
+  - same-session strict references reached `requiredSourceComplete = true`
+  - `rootReadyElapsedMs = 347.3ms`
+  - `seedElapsedMs = 6.7ms`
+  - `requestedOverlayTargetCount = 1`
+  - `overlayElapsedMs = 0.6ms`
+  - `strict-navigation-stages.totalElapsedMs = 354.6ms`
+  - `references-resolved.totalElapsedMs = 486.9ms`
+  - `post-root-ready window = 139.6ms`
+- Run 3:
+  - initial strict definition blocked at `root-precise` with `rootReadyElapsedMs = 1979.6ms`
+  - same-session strict references reached `requiredSourceComplete = true`
+  - `rootReadyElapsedMs = 323.7ms`
+  - `seedElapsedMs = 6.7ms`
+  - `requestedOverlayTargetCount = 1`
+  - `overlayElapsedMs = 0.6ms`
+  - `strict-navigation-stages.totalElapsedMs = 331.0ms`
+  - `references-resolved.totalElapsedMs = 458.8ms`
+  - `post-root-ready window = 135.1ms`
+
+Queue pressure repro
+
+- The same-session strict references step is the queue-pressure case on this repro:
+  - sticky augment widened the same-file prime queue to `55` include-source units before the later strict preprocess task was enqueued
+  - the later strict preprocess task always entered with `queueLengthAtEnqueue = 56`
+- Run 1:
+  - later strict preprocess `waitMs = 44.6ms`
+  - `dependencyWaitMs = 0.1ms`
+  - `runMs = 284.8ms`
+  - `queueLengthAtStart = 0`
+- Run 2:
+  - later strict preprocess `waitMs = 60.9ms`
+  - `dependencyWaitMs = 0.1ms`
+  - `runMs = 277.5ms`
+  - `queueLengthAtStart = 0`
+- Run 3:
+  - later strict preprocess `waitMs = 42.6ms`
+  - `dependencyWaitMs = 0.1ms`
+  - `runMs = 272.2ms`
+  - `queueLengthAtStart = 0`
+
+Median post-root-ready breakdown
+
+- `rootReadyElapsedMs = 338.5ms`
+- `seedElapsedMs = 6.7ms`
+- `overlayElapsedMs = 0.6ms`
+- `strict-navigation-stages.totalElapsedMs = 346.4ms`
+- `references-resolved.totalElapsedMs = 480.2ms`
+- `post-root-ready window = 139.6ms`
+- hidden overlay apply/store events observed after root ready: `0`
+- later strict preprocess queue wait: `44.6ms`
+- later strict preprocess run time: `277.5ms`
 
 Highlight verification
 
@@ -70,15 +104,21 @@ Highlight verification
 
 Interpretation
 
-- The strict split is now doing the right thing:
-  - best-effort precise state improves hover/highlighting without authorizing strict navigation
-  - strict navigation waits for actual root completeness instead of reusing an incomplete precise snapshot
-- Root warm-up policy no longer needs immediate redesign based on this repro.
-- The next useful latency investigation is downstream of root completeness:
-  - hidden overlay materialization cost
-  - remaining single-runner queue pressure
+- Hidden overlay work is not material on this repro:
+  - `overlayElapsedMs` stayed at `0.4ms - 0.6ms`
+  - no `strict-overlay-target-materialized` event fired after root readiness
+  - no worker-side hidden overlay parse/store breakdown was exercised after root readiness
+- Queue pressure is not material on this repro:
+  - the later strict preprocess did encounter a large same-file queue (`queueLengthAtEnqueue = 56`)
+  - but `waitMs` stayed at `42.6ms - 60.9ms`, only 1/3 runs met the `>= 50ms` threshold
+  - all observed queue wait happened before `strict-root-precise-ready`, not inside the post-root-ready window
+- The dominant cost on this canonical path is still same-session root convergence through sticky augment, not post-root-ready overlay or queue delay.
 
 Decision
 
-- Mark the strict root-complete validation tranche as complete.
-- Move the next execution point to hidden overlay parse/store cost and queue pressure reassessment.
+- Close the hidden overlay / queue-pressure reassessment on this canonical repro as `neither-material`.
+- Keep the current overlay/queue design unchanged.
+- Only reopen this branch if a fresh repro shows overlay or queue cost that is:
+  - `>= 50ms`
+  - present in at least 2 of 3 runs
+  - and `>= 25%` of the post-root-ready window
